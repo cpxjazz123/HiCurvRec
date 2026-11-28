@@ -19,8 +19,7 @@ MUTATIONS = [
      "the hinge's sign is flipped"),
     ("M2_margin_sign", "d_pos - d_neg + float(margin)", "d_pos - d_neg - float(margin)",
      "the margin enters with the wrong sign"),
-    ("M3_wrong_reduction", "return torch.relu(d_pos - d_neg + float(margin)).mean()",
-     "return torch.relu(d_pos - d_neg + float(margin)).sum()",
+    ("M3_wrong_reduction", "return hinge.mean()", "return hinge.sum()",
      "the mean over the groups is replaced by a sum"),
     ("M4_wrong_level", "F.embedding(tokens[:, int(level)], codebook)",
      "F.embedding(tokens[:, (int(level) + 1) % tokens.shape[1]], codebook)",
@@ -42,6 +41,8 @@ MUTATIONS = [
      "the encoder receives the codebook's tiny budget"),
     ("M11_forward_soft", "return c1.detach() + ", "return c1 + ",
      "the forward mixes the encoder output into the ranking distance"),
+    ("M12_weight_ignored", "return (hinge * w).sum() / w.sum()", "return hinge.mean()",
+     "the bucket weight is silently ignored"),
 ]
 
 
@@ -56,7 +57,7 @@ def _run_mutation(name: str, old: str, new: str) -> dict:
         (work / "pair_rank_loss.py").write_text(source.replace(old, new, 1))
         completed = subprocess.run(
             [PYTHON, "-m", "pytest", "tests/test_known_answers.py", "tests/test_pair_rank.py",
-             "tests/test_l1_supervision.py", "tests/test_encoder_route.py",
+             "tests/test_l1_supervision.py", "tests/test_encoder_route.py", "tests/test_bucket_weight.py",
              "-q", "--no-header", "-p", "no:cacheprovider"],
             cwd=work, capture_output=True, text=True, timeout=900)
         output = completed.stdout + completed.stderr

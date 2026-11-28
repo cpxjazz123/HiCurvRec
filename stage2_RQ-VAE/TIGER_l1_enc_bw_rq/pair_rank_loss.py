@@ -141,14 +141,42 @@ def pair_distances(q: torch.Tensor, pos_b, pos_c, neg_d, neg_e):
     return d_pos, d_neg
 
 
-def pair_ranking_loss(q: torch.Tensor, pos_b, pos_c, neg_d, neg_e, margin: float = MARGIN) -> torch.Tensor:
-    """``mean over the groups of max(0, d_pos - d_neg + margin)``."""
+def pair_ranking_loss(q: torch.Tensor, pos_b, pos_c, neg_d, neg_e, margin: float = MARGIN,
+                      weight=None) -> torch.Tensor:
+    """``mean over the groups of max(0, d_pos - d_neg + margin)``.
+
+    Issue #289 R04: with ``weight`` the mean is group-weighted (``sum(w*hinge)/sum(w)``), so the
+    hinge on the groups whose negative pair lives in a large L1 bucket can carry more of the loss.
+    """
     if not (margin > 0):
         raise ValueError("the margin must be positive")
     d_pos, d_neg = pair_distances(q, pos_b, pos_c, neg_d, neg_e)
     if d_pos.numel() == 0:
         return q.sum() * 0.0
-    return torch.relu(d_pos - d_neg + float(margin)).mean()
+    hinge = torch.relu(d_pos - d_neg + float(margin))
+    if weight is None:
+        return hinge.mean()
+    w = torch.as_tensor(weight, device=q.device, dtype=q.dtype)
+    if w.numel() != hinge.numel():
+        raise ValueError("one weight per group is required")
+    if not bool(torch.all(w > 0)):
+        raise ValueError("the group weights must be positive")
+    return (hinge * w).sum() / w.sum()
+
+
+def bucket_sizes(tokens, level: int = LEVEL) -> "np.ndarray":
+    """Issue #289 R04: the L1 bucket population of every item.
+
+    ``tokens`` is ``[items, levels]`` of the selected code indices; the result is, per item, the
+    number of items that share its L1 code — the population the validation N counts.
+    """
+    codes = np.asarray(tokens)[:, int(level)].astype(np.int64)
+    if codes.ndim != 1 or codes.size == 0:
+        raise ValueError("one code column is required")
+    if codes.min() < 0:
+        raise ValueError("code indices must be non-negative")
+    counts = np.bincount(codes)
+    return counts[codes].astype(np.float64)
 
 
 def pair_ranking_diagnostics(q: torch.Tensor, pos_b, pos_c, neg_d, neg_e,

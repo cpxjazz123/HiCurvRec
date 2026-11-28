@@ -120,3 +120,26 @@ the codebook receives `βc` and the Encoder `βe`, each calibrated at the traini
 
 * dispatch_id `stage2_26543c002a0b4037b673e19469b3513f`, worker PID 2240307, single-GPU A100-40G.
 * Tree `TIGER_l1_enc_l1l2_rq`; 27 tests pass before dispatch; contract `CONTRACT_R03.md`.
+
+## R03 result (refuted) and R04 contract
+
+**R03 (the L1+L2 hinge)**: P 0.0781698845731994, N 0.009137138249314135, C 0.15235693659250826.
+Against R02: C −0.00024 (no meaningful sharpening), P −0.0011, N +0.00029, hard ER 8.555 (the
+worst of the three). The hypothesis "the unsupervised L2 geometry carries the L3 collision" is
+**refuted**: the deeper-level supervision only coarsened the L1's behavioural purity.
+
+**R04 contract** (`TIGER_l1_enc_bw_rq`, from R02's tree):
+* The single main change: the hinge is **group-weighted by the L1 bucket population of its negative
+  pair** — `w_g = mean(bucket_size(neg_d), bucket_size(neg_e))`, the loss `sum(w*hinge)/sum(w)`.
+  Evidence: the validation N counts exactly the anchor bucket's random co-sharing, and R02's remaining
+  gap is dominated by the crowding of the negative pairs' buckets; the #287 round 7 measured the same
+  mechanism at N −5.3 % / C −3.2 % (at a P cost).
+* The weights track the partition they target: recomputed from the current L1 codes every
+  `BUCKET_REFRESH_EPOCHS = 100` epochs (a constant, not a tuned schedule).
+* Everything else is R02's frozen configuration (the codebook 10 %, the encoder 2 %, the index,
+  margin, ramp, groups, protocol, seed, 3000 epochs).
+
+## R04 dispatch (2026-11-29)
+
+* dispatch_id `stage2_7a54ae4af39547c6b4adcc72d043a410`, worker PID 2434959, single-GPU A100-40G.
+* Tree `TIGER_l1_enc_bw_rq`; 23 tests + the 12-mutation harness pass before dispatch.

@@ -9,7 +9,8 @@
         "test_insufficient_margin_is_zero",
         "test_reference_consistency_on_random_inputs",
         "test_the_gradient_reaches_the_l1_codebook_only",
-        "test_only_the_supervised_level_carries_the_pair_gradient"
+        "test_only_the_supervised_level_carries_the_pair_gradient",
+        "test_the_weighted_mean_is_hand_computed"
       ],
       "mutation": "M1_sign_flip",
       "returncode": 1
@@ -25,7 +26,8 @@
         "test_reference_consistency_on_random_inputs",
         "test_swapping_the_pairs_inverts_the_loss",
         "test_the_routing_is_exactly_the_two_scaled_paths",
-        "test_the_encoder_gradient_is_not_negligible_next_to_the_codebook"
+        "test_the_encoder_gradient_is_not_negligible_next_to_the_codebook",
+        "test_the_weighted_mean_is_hand_computed"
       ],
       "mutation": "M2_margin_sign",
       "returncode": 1
@@ -35,7 +37,8 @@
       "errors": [],
       "failed_tests": [
         "test_hand_computed_hinge_mean",
-        "test_reference_consistency_on_random_inputs"
+        "test_reference_consistency_on_random_inputs",
+        "test_the_weighted_mean_is_hand_computed"
       ],
       "mutation": "M3_wrong_reduction",
       "returncode": 1
@@ -64,7 +67,8 @@
         "test_only_the_supervised_level_carries_the_pair_gradient",
         "test_swapping_the_pairs_inverts_the_loss",
         "test_the_routing_is_exactly_the_two_scaled_paths",
-        "test_the_encoder_gradient_is_not_negligible_next_to_the_codebook"
+        "test_the_encoder_gradient_is_not_negligible_next_to_the_codebook",
+        "test_the_weighted_mean_is_hand_computed"
       ],
       "mutation": "M5_swapped_pairs",
       "returncode": 1
@@ -130,6 +134,15 @@
         "test_the_encoder_gradient_is_not_negligible_next_to_the_codebook"
       ],
       "mutation": "M11_forward_soft",
+      "returncode": 1
+    },
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_the_weighted_mean_is_hand_computed"
+      ],
+      "mutation": "M12_weight_ignored",
       "returncode": 1
     }
   ],
