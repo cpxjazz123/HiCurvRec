@@ -241,3 +241,15 @@ issue's round count and the dose evidence.
 ## R08 (phase 2, mask 50 %, the 10th formal round) dispatch
 
 * dispatch_id `stage2_dc1a933373904a86bf3eb5c7f90ac8db`, worker PID 1095209.
+
+## R08 (phase 2, mask 50 %) result
+
+`stage2_dc1a9333…`: **P 0.065983043, N 0.003954835, C 0.036442022**, ER 16.69.
+The mask ladder: P 0.070510 → 0.067341 → 0.065983 (monotone down); N 0.0038925 → 0.0038818 →
+0.0039548 (flat, slight rise); C 0.039858 → 0.039940 → 0.036442 (partial recovery, still above the
+unmasked base's 0.033514). The phase-2 direction is fully measured; the 100 % point (the tenth formal
+round) completes the C7 round count.
+
+## R09 (phase 2, mask 100 %, the tenth formal round) dispatch
+
+* dispatch_id `stage2_9824d484a8e64c23a9323aefc45c012f`, worker PID 1370607.
