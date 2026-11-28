@@ -68,3 +68,21 @@
 * dispatch_id `stage2_851600a1a56744eb85d036a624cf5a61`, worker PID 3100259, single-GPU (80 GB) mode.
 * Tree `TIGER_r48c10_rq`; the sampler startup ≈78 s (34k selections at 2.3 ms); the batch 16,384
   items / 8,192 pairs = the original r48k2 global sizes in one process.
+
+## Owner decision: option A (2026-11-29)
+
+The owner chose relaxation **A**: extend `patch_tree` to the r48k2-era quantiser so every candidate
+carries the assignment floor; the comparison base is the measured floored re-export
+(`FLOORED_REFERENCE.json`), and the acceptance still requires the issue's historical
+P > 0.13294103309598007, N < 0.008601498927791409, C < 0.0712978403221215 on the candidate's own SID.
+The Infra change is scoped to `tools/research/stage2/anticollapse/patch_tree.py` (the legacy family +
+the content-based family inference + the probe entry), with a regression test in
+`tools/research/stage2/tests/` per CLAUDE.md §73.
+
+## R01 re-dispatch with the floor (2026-11-29, option A)
+
+* `patch_tree` extended: `euclid_legacy` family + `infer_family` + the probe; the new regression test
+  `tools/research/stage2/tests/test_floor_install_on_legacy_r48k2.py` and the two existing floor tests
+  pass (3 passed). The candidate tree patched: 6 assignment sites guarded, the floor module installed,
+  the probe uses all 8 codewords (verify ok).
+* dispatch_id `stage2_ddac09e93b2e49ceac51157022ac0d21`, worker PID 3406027, single-GPU (80 GB).
