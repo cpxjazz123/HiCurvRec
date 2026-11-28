@@ -176,3 +176,13 @@ worst of the three). The hypothesis "the unsupervised L2 geometry carries the L3
 
 * dispatch_id `stage2_71ce5080a56e4859a97224fed669bc3d`, worker PID 2615465, single-GPU A100-40G.
 * Tree `TIGER_l1_enc_sa_rq`; 30 tests pass before dispatch; contract `CONTRACT_R05.md`.
+
+## R05 stopped (user request) and the task closed
+
+* The user asked to end the task while R05 was training (epoch ~1700/3000). `stage2_stop` terminated
+  the run (`stopped_at` 1795876889.8841827, PIDs 2623091/2623893/2623915); its smoke had passed
+  (collision 0.056371, digest 3812109815a7aea17ac2461310b63fd2ddfd13b7c720f112b3914476a7425457).
+  R05 has **no export and no evaluation** and is not counted as a round.
+* The task's final state is `STATUS.json`: 4 complete #289 candidates, R04 the first 2-of-3 (N, C)
+  with hard ER 9.332; P is the sole failing axis. The issue's ≥10-round clause is not met; the issue
+  is left OPEN with this evidence.

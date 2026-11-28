@@ -1,0 +1,21 @@
+{
+ "issue": 289,
+ "state": "STOPPED_BY_USER",
+ "stopped_at": "2026-11-29",
+ "infra_mode": "FROZEN",
+ "rounds": {
+  "R01": {"arm": "TIGER_l1_encb_rq", "dispatch": "stage2_604793caed234224b0a3be9bc1a534a8", "P": 0.07804801615627013, "N": 0.008745179160027223, "C": 0.15853906535974294, "passes": ["N"], "complete": true},
+  "R02": {"arm": "TIGER_l1_encb10_rq", "dispatch": "stage2_8695c75d94bd4c608922e0d9ddd64096", "P": 0.07926670032556277, "N": 0.0088506379235221, "C": 0.15260096799121492, "passes": [], "complete": true},
+  "R03": {"arm": "TIGER_l1_enc_l1l2_rq", "dispatch": "stage2_26543c002a0b4037b673e19469b3513f", "P": 0.0781698845731994, "N": 0.009137138249314135, "C": 0.15235693659250826, "passes": [], "complete": true},
+  "R04": {"arm": "TIGER_l1_enc_bw_rq", "dispatch": "stage2_7a54ae4af39547c6b4adcc72d043a410", "P": 0.07696861017775379, "N": 0.008248086155311729, "C": 0.14885915321104648, "passes": ["N", "C"], "complete": true},
+  "R05": {"arm": "TIGER_l1_enc_sa_rq", "dispatch": "stage2_71ce5080a56e4859a97224fed669bc3d", "complete": false, "stop_reason": "user requested the task end during the run (epoch ~1700/3000); no export, no evaluation"}
+ },
+ "thresholds": {"P_gt": 0.08097285816257246, "N_lt": 0.008752316503966327, "C_lt": 0.1511367795989751},
+ "finding": "R04 is the first candidate in the #287/#288/#289 family passing N and C simultaneously (5.8% and 1.5% margins) with the hard ER 9.332 above the 9.25 the three thresholds jointly imply; P (the L1 anchor-target co-bucket rate) remains the sole failing axis at 0.076969 (-4.9%).",
+ "evidence": {
+  "evaluations": "results/research/issue289/EVAL_289.json",
+  "diagnosis": "results/research/issue289/DIAGNOSIS.md",
+  "contracts": ["results/research/issue289/CONTRACT.md", "results/research/issue289/CONTRACT_R02.md", "results/research/issue289/CONTRACT_R03.md", "results/research/issue289/CONTRACT_R04.md", "results/research/issue289/CONTRACT_R05.md"],
+  "run_log": "results/research/issue289/RUN_LOG.md"
+ }
+}
