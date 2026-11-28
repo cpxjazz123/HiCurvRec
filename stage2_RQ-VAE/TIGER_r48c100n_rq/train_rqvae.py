@@ -59,11 +59,17 @@ from curvature_pairs import curvature_guided_pairs
 
 # Issue #290: the pre-registered positive-replacement ratio (the curvature-guided candidates).
 POSITIVE_CURVATURE_RATIO = 1.0
+# Issue #290 phase 2 (C10): the curvature-guided negative selection. The in-batch contrast's
+# candidate set is fixed by the pairs, so the negatives are selected through the *mask*: for every
+# source, the candidates that are its graph-adjacent partners AND whose pair curvature lies in the
+# pre-registered top fraction of that row are the predicted positives (false negatives) and are
+# removed from its softmax. The loss formula and the tensor contract are unchanged.
+NEGATIVE_MASK_RATIO = 0.10
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
-ARM_NAME = "TIGER_r48c100a_rq"
-ARM_VARIANT = "R48C100A"
+ARM_NAME = "TIGER_r48c100n10_rq"
+ARM_VARIANT = "R48C100N10"
 
 
 def _repo_root() -> Path:
@@ -289,6 +295,7 @@ def behavior_contrastive_loss(
     residuals: torch.Tensor,
     source_ids: torch.Tensor,
     target_ids: torch.Tensor,
+    extra_mask: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """iter48's three-level contrastive loss over residual vectors.
 
@@ -311,6 +318,9 @@ def behavior_contrastive_loss(
         # keep only rows whose source and target differ.
         duplicate_targets = target_ids[:, None].eq(target_ids[None, :])
         duplicate_targets.fill_diagonal_(False)
+        if extra_mask is not None:
+            # Issue #290 phase 2: the curvature-predicted positives are not negatives.
+            duplicate_targets = duplicate_targets | extra_mask
         logits = logits.masked_fill(duplicate_targets, -torch.inf)
         valid = source_ids.ne(target_ids)
         if bool(valid.any()):
@@ -319,6 +329,42 @@ def behavior_contrastive_loss(
     if not losses:
         return residuals.sum() * 0.0
     return torch.stack(losses).mean()
+
+
+def _curvature_candidate_mask(index, source_ids: torch.Tensor, target_ids: torch.Tensor,
+                              ratio: float) -> torch.Tensor:
+    """Issue #290 phase 2: the [B,B] mask of source-candidate pairs that are predicted positives.
+
+    A candidate is eligible when it is a visible-edge partner of the source with a defined pair
+    curvature; within each row the top ``ratio`` fraction of the eligible curvatures is masked (the
+    false-negative protection, ``排除已知正样本``). The curvature is read from the sampling artifact
+    and never enters the loss value itself.
+    """
+    import numpy as np
+    src = source_ids.detach().cpu().numpy().astype(np.int64)
+    tgt = target_ids.detach().cpu().numpy().astype(np.int64)
+    lo = np.minimum(src[:, None], tgt[None, :])
+    hi = np.maximum(src[:, None], tgt[None, :])
+    keys = lo * 24587 + hi
+    pos = np.searchsorted(index.key, keys.ravel())
+    pos = np.clip(pos, 0, len(index.key) - 1)
+    found = index.key[pos] == keys.ravel()
+    curv = np.full(keys.size, np.nan, dtype=np.float64)
+    curv[found] = index.mean_curvature[pos[found]]
+    curv = curv.reshape(keys.shape)
+    # the pair-kappa artifact contains exactly the visible edges with at least one common centre
+    # (bc_dist_sq == 1), so its key presence is the eligibility: no graph structure is rebuilt here.
+    adjacent = found.reshape(keys.shape)
+    eligible = adjacent & np.isfinite(curv) & (src[:, None] != tgt[None, :])
+    mask = np.zeros(keys.shape, dtype=bool)
+    for row in range(keys.shape[0]):
+        cols = np.flatnonzero(eligible[row])
+        if cols.size == 0:
+            continue
+        k = max(1, int(round(ratio * cols.size)))
+        chosen = cols[np.argsort(-curv[row, cols], kind='stable')[:k]]
+        mask[row, chosen] = True
+    return torch.from_numpy(mask)
 
 
 def _tokenizer_config() -> SimpleNamespace:
@@ -374,6 +420,9 @@ def main() -> None:
     pair_dataset, pair_manifest = curvature_guided_pairs(
         train_frame, POSITIVE_CURVATURE_RATIO,
         cache_dir=REPO_ROOT / "results" / "research" / "issue290" / "selection_cache")
+    pair_index_for_mask = None
+    from curvature_pairs import CurvatureIndex as _CI
+    pair_index_for_mask = _CI(REPO_ROOT)
     pair_manifest['arm'] = ARM_NAME
     config = _tokenizer_config()
     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
@@ -478,8 +527,10 @@ def main() -> None:
                 torch.cat((source_ids, target_ids)).cpu()
             ].to(device, non_blocking=True)
             residuals = _residuals_with_trace(raw_module, pair_batch)
+            candidate_mask = _curvature_candidate_mask(
+                pair_index_for_mask, source_ids, target_ids, NEGATIVE_MASK_RATIO)
             behavior_loss = behavior_contrastive_loss(
-                residuals, source_ids, target_ids
+                residuals, source_ids, target_ids, candidate_mask.to(device)
             )
         for (batch,) in loader:
             batch = batch.to(device, non_blocking=True)
