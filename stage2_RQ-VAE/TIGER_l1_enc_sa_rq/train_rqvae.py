@@ -66,7 +66,7 @@ REPO_ROOT = _repository_root()
 import sys as _sys
 _sys.path.insert(0, str(REPO_ROOT))
 # The arm name is this tree's promoted name; a candidate copy changes only this line.
-ARM_NAME = "TIGER_l1_enc_bw_rq"
+ARM_NAME = "TIGER_l1_enc_sa_rq"
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output" / "sentence_t5.npy"
@@ -82,9 +82,9 @@ METRICS_PATH   = LOG_DIR / "training_metrics.jsonl"
 # the supervised distance (the L1 selected codeword instead of the sum of the three levels).
 # The pair index is selected offline from the real graph's sectional curvature and is read-only
 # for the model: the curvature never enters the loss, the margin or a sample's weight.
-PAIR_INDEX_FILE   = REPO_ROOT / "results" / "research" / "issue274" / "pairs_index.npz"
+PAIR_INDEX_FILE   = REPO_ROOT / "results" / "research" / "issue287" / "pairs_same_anchor.npz"
 # The frozen margin, calibrated in advance on the frozen TIGER's training-pair distance scale.
-PAIR_MARGIN       = 0.2529585361480713
+PAIR_MARGIN       = 0.00643804669380188  # the same-anchor index's frozen L1-scale margin
 # The number of ranking groups per optimizer step.
 PAIR_GROUPS       = 256
 # The gradient budget: the weighted pair gradient must stay below this share of the
@@ -312,7 +312,9 @@ def _pair_terms(raw_module, catalogue, index, rng, groups, beta_c=1.0, beta_e=1.
     q = scaled_ste_q(c1, z, beta_c, beta_e)
     weight = None
     if bucket is not None:
-        weight = 0.5 * (bucket[index.neg_d[selected]] + bucket[index.neg_e[selected]])
+        # Issue #289 R05: the anchor's bucket population weights the separation (the round-7 rule;
+        # with the same-anchor index both pairs start at the anchor).
+        weight = bucket[index.pos_b[selected]]
     return pair_ranking_loss(q, *rows, PAIR_MARGIN, weight), q, rows
 
 
@@ -479,7 +481,13 @@ def main() -> None:
         dist.barrier()
 
     # === Issue #274: the frozen pair index and the gradient-budget-calibrated pair weight ===
-    pair_index = PairIndex.load(PAIR_INDEX_FILE)
+    # Issue #289 R05: the same-anchor index stores (anchor, pos, neg); the anchor is both the
+    # positive pair's and the negative pair's first element, so the frozen pair form evaluates the
+    # anchor-based contrast without any other change.
+    _sa = np.load(PAIR_INDEX_FILE)
+    pair_index = PairIndex(_sa['anchor'], _sa['anchor'], _sa['pos'],
+                           _sa['anchor'], _sa['neg'],
+                           _sa['pos_curvature'], _sa['neg_curvature'], _sa['is_holdout'])
     pair_catalogue = all_embeddings.to(device)
     pair_rng = np.random.default_rng(SEED + 1)
     pair_calibration = _calibrate_module_scales(

@@ -143,3 +143,36 @@ worst of the three). The hypothesis "the unsupervised L2 geometry carries the L3
 
 * dispatch_id `stage2_7a54ae4af39547c6b4adcc72d043a410`, worker PID 2434959, single-GPU A100-40G.
 * Tree `TIGER_l1_enc_bw_rq`; 23 tests + the 12-mutation harness pass before dispatch.
+
+## R04 result — the first 2-of-3 axes and the first ER above the requirement
+
+| metric | R04 (`bw`) | threshold | verdict | R02 (`encb10`) | Δ |
+|---|---|---|---|---|---|
+| P | 0.07696861017775379 | > 0.08097285816257246 | FAIL | 0.079267 | −0.0023 |
+| N | 0.008248086155311729 | < 0.008752316503966327 | **PASS** (5.8 % margin) | 0.008851 | −0.00060 |
+| C | 0.14885915321104648 | < 0.1511367795989751 | **PASS** (1.5 % margin) | 0.152601 | −0.00374 |
+
+* Hard ER **9.332** — the first candidate in the whole #287/#288/#289 family above the ER the three
+  thresholds jointly imply (P/N > 9.25). The bucket-population weighting moved N and C **across**
+  their ceilings (the #287 round 7's direction at a much larger magnitude on this host/config);
+  the L3 triples 20927 (the ceiling 20873).
+* The blocker is now P alone: +4.9 % short while N/C hold 5.8 %/1.5 % margins.
+
+## R05 contract — the same-anchor pair construction on R04's base
+
+* Tree `stage2_RQ-VAE/TIGER_l1_enc_sa_rq/` (R04's tree + the frozen same-anchor index; R04 archived).
+* **The single main change: the pair construction.** `results/research/issue287/pairs_same_anchor.npz`
+  (40,835 frozen groups of anchor/pos/neg; the positive = a direct training-graph neighbour, the
+  negative = a distance-two co-neighbour) replaces the #274 curvature index; the anchor is both the
+  positive and the negative pair's first element, so the same hinge evaluates the **anchor-based
+  contrast** `d(q_a,q_pos) < d(q_a,q_neg)` with the index's frozen L1-scale margin
+  (0.00643804669380188, the #287 round 2's frozen value).
+* Preserved: the per-module scaled STE (codebook 10 %, encoder 2 %), the bucket-population weight
+  (now the anchor's population, the round-7 rule), the ramp, groups, protocol, seed, 3000 epochs.
+* Rationale: the P axis is the only blocker after R04, and the same-anchor contrast is the family's
+  strongest measured P form (the #287 round 2: P 0.085064 vs round 1's 0.083532 at the same config).
+
+## R05 dispatch (2026-11-29)
+
+* dispatch_id `stage2_71ce5080a56e4859a97224fed669bc3d`, worker PID 2615465, single-GPU A100-40G.
+* Tree `TIGER_l1_enc_sa_rq`; 30 tests pass before dispatch; contract `CONTRACT_R05.md`.
