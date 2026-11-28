@@ -229,3 +229,15 @@ phase-2 ladder (25 %) to confirm the dose direction before the verdict.
 ## R07 (phase 2, mask 25 %) dispatch
 
 * dispatch_id `stage2_a55520b040f042c780c01fc708fb24cf`, worker PID 821761.
+
+## R07 (phase 2, mask 25 %) result — the phase-2 direction confirmed
+
+`stage2_a55520b0…`: **P 0.067341005, N 0.003881795, C 0.039939806**, ER 17.35.
+Against R06 (the mask 10 %): P −0.00317, N −0.000011, C +0.00008 (flat above the R05 base's 0.0335).
+The mask monotonically lowers P and leaves C above the unmasked base: the false-negative protection is
+a net loss in this contrast. The phase-2 ladder's 50 % point (the 10th formal round) completes the
+issue's round count and the dose evidence.
+
+## R08 (phase 2, mask 50 %, the 10th formal round) dispatch
+
+* dispatch_id `stage2_dc1a933373904a86bf3eb5c7f90ac8db`, worker PID 1095209.

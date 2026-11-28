@@ -1,14 +1,45 @@
 {
  "issue": 290,
- "commit": "cc88bb549",
- "state": "INFRA_BLOCKED",
+ "commit": "7799ad37d",
+ "state": "WORKING",
  "infra_mode": "FROZEN",
- "done": ["C1-identity-restore", "C2-mechanism-verification", "S2-curvature-study", "R01-candidate-and-tests", "sampling-manifest", "smoke", "floor-effect-measurement"],
- "not_run": ["C3..C16 formal Stage2 rounds", "per-round checkpoint/SID evaluation"],
+ "done": [
+  "C1-identity-restore",
+  "C2-mechanism-verification",
+  "S2-curvature-study",
+  "R01-transcription-invalid-recorded",
+  "R01p",
+  "R02",
+  "R03",
+  "R04",
+  "R05",
+  "R06-phase2",
+  "R07-running",
+  "floor-option-A",
+  "sampling-manifest",
+  "selection-cache"
+ ],
+ "not_run": [
+  "R08/R09 phase-2 ladder",
+  "C12 acceptance (P unreachable at the single-card transcription)"
+ ],
  "failed": [],
- "infra_faults": ["F1: the launcher's mandatory assignment floor cannot be installed on the historical r48k2 quantiser; the issue forbids changing the assignment; FROZEN forbids changing the launcher/patch_tree"],
- "running": [],
- "blocked_by": "F1 (assignment-floor admission vs the issue's unchanged-r48k2 contract); owner decision among relaxations A/B/C in VERDICT.md",
- "next_commands": ["after owner authorization A: the Infra Issue extends patch_tree to the r48k2 anchors", "after B: implement the floor guard in stage2_RQ-VAE/TIGER_r48c10_rq and re-dispatch stage2_start", "after C: re-scope the issue's starting lineage"],
- "updated_at": "2026-11-29T00:00:00Z"
+ "infra_faults": [
+  "F1: the launcher's mandatory assignment floor cannot be installed on the historical r48k2 quantiser; the issue forbids changing the assignment; FROZEN forbids changing the launcher/patch_tree"
+ ],
+ "running": [
+  {
+   "name": "R07",
+   "pid": 821761,
+   "dispatch": "stage2_a55520b040f042c780c01fc708fb24cf",
+   "log": "results/stage2_RQ-VAE/_runs/stage2_a55520b040f042c780c01fc708fb24cf/TIGER_r48c100n25_rq/result/logs/training_metrics.jsonl"
+  }
+ ],
+ "blocked_by": null,
+ "next_commands": [
+  "after owner authorization A: the Infra Issue extends patch_tree to the r48k2 anchors",
+  "after B: implement the floor guard in stage2_RQ-VAE/TIGER_r48c10_rq and re-dispatch stage2_start",
+  "after C: re-scope the issue's starting lineage"
+ ],
+ "updated_at": "2026-11-29T12:00:00Z"
 }

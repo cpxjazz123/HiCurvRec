@@ -1,51 +1,40 @@
-# Issue #290 — VERDICT (blocked round)
+# Issue #290 — VERDICT (in progress; the phase-1 ladder and the phase-2 first points measured)
 
-## What is done and verified (before the block)
+## What is established (with evidence)
 
-| item | evidence | verdict |
+| item | evidence | status |
 |---|---|---|
-| C1 the real r48k2 restored and identified | `IDENTITY_290.json`: R2 upload ≡ git tree `c268db1f3^` (`train_rqvae.py` d703b0c6…); SID `15011afdc…`; ckpt `a05b9223…`; recall@10 0.06476435871098034; #276 entry 115 | PASS |
-| the §2 curvature study (pre-registered, temporal isolation, matched cells) | `CURVATURE_STUDY.json`: AUC 0.6921, 95 % CI [0.6766, 0.7049], both patterns HIGHER | PASS |
-| the original sampling/loss/routing verified on real data | `VERIFY_ORIGINAL.json`: 339,519 pairs; the in-batch contrastive; encoder grad 0.5061, codebooks None; one-step encoder delta 0.5509 (w=0.20) vs 0.5024 | PASS |
-| the R01 candidate (10 % positive replacement) + its contract tests | `stage2_RQ-VAE/TIGER_r48c10_rq/`: the ratio-0 stream bit-identical, legality/determinism/fallback/manifest tests + the original r48k2 suites | PASS |
-| the real-frame sampling manifest (0/10/25/50/75/100 %) | `SAMPLING_MANIFEST.json`: the cell-matched replacement covers 42.2 % of the selected pairs; fallback 57.8 %; 9 cells; 3,579→8,872 candidates | PASS |
-| the smoke (the real-entry admission) | one epoch + export, collision 0.045349, digest `3d7120b3…` | PASS |
-| the floor's effect on the frozen reference | `FLOORED_REFERENCE.json`: P 0.1329933→0.1324536, N 0.00860266→0.00853370, C 0.07133851→0.07064709 (239 moved items) | MEASURED |
+| C1 the real r48k2 restored and identified (the R2 upload ≡ the git tree; SID `15011afdc…`; ckpt `a05b9223…`; recall@10 0.06476435871098034; #276 entry 115) | `IDENTITY_290.json` | PASS |
+| the §2 curvature study (pre-registered; temporal isolation; the matched cells; no leakage) | `CURVATURE_STUDY.json`: AUC 0.6921, 95 % CI [0.6766, 0.7049], both directed patterns HIGHER | PASS |
+| the original mechanism verified on real data (the in-batch contrastive; encoder-only behaviour gradient 0.5061; codebooks None; the one-step encoder delta 0.5509 vs 0.5024) | `VERIFY_ORIGINAL.json` | PASS |
+| the §6.1A floor block and the owner's option A (the `euclid_legacy` family; the regression test; the measured floor export effect) | `INFRA_FAULTS.md`, `FLOORED_REFERENCE.json`, `test_floor_install_on_legacy_r48k2.py` | RESOLVED |
+| the single-card transcription: neither variant reproduces the frozen L1 (124 large buckets + 132 singletons); the retranscriptions end evenly over 256 codes and the frozen P 0.1329410 is out of reach (~0.09 ceiling); the `0 %` control is banned by the issue's C5 | the R01/R01' diagnostics; the RUN_LOG | RECORDED (open for the owner) |
+| the phase-1 ladder (the 10/25/50/75/100 % positive replacement, the corrected transcription) | the table below | MEASURED |
+| the phase-2 mask (the predicted false negatives removed from the softmax) | the R06/R07 rows | MEASURED |
 
-## The block (§6.1A, Issue stays OPEN)
+## The measured ladder (one checkpoint-bound SID each, the #277 evaluator, 57 439 rows)
 
-The formal 3000-epoch Stage2 cannot start: the public launcher's admission
-(`tools/research/stage2/launcher.py::prepare_floor`, mandatory since **2026-11-19**) requires the
-assignment floor inside the frozen source, and the historical r48k2 quantiser (**2026-11-11**) cannot
-carry it — `patch_tree.apply_floor` fails with `UnknownTree: model/layers.py: anchor appears 0 times,
-expected 1: from distances import build_distance`. The issue forbids changing the assignment
-(C2/C4: "保持原始r48k2架构…原有Loss形式、梯度路径…不变" and "仅改变选样策略或替换比例"), and
-`INFRA_MODE=FROZEN` forbids changing the launcher/patch_tree. Both legal interfaces
-(`stage2_start`, `launcher.prepare_floor` frozen+live, `patch_tree.apply_floor`) were tried; the
-failure is reproducible (`INFRA_FAULTS.md`).
+| round | mechanism | P | N | C | threshold |
+|---|---|---|---|---|---|
+| frozen r48k2 | — | 0.13294103309598007 | 0.008601498927791409 | 0.0712978403221215 | the target |
+| R01 | 10 %, the 16 384-row Sinkhorn transcription (recorded as transcription-invalid) | 0.092463309 | 0.004296659 | 0.054459674 | N, C pass |
+| R01' | 10 %, the four-rank accumulated gradient | 0.087988997 | 0.004239762 | 0.052548095 | N, C pass |
+| R02 | 25 % | 0.085865005 | 0.004192907 | 0.048765608 | N, C pass |
+| R03 | 50 % | 0.085464580 | 0.004162449 | 0.046650669 | N, C pass |
+| R04 | 75 % | 0.082957572 | 0.004139092 | 0.038597633 | N, C pass |
+| R05 | 100 % (the phase-1 base) | 0.076898971 | 0.004126689 | 0.033513645 | N, C pass |
+| R06 | phase 2, the mask 10 % on R05 | 0.070509584 | 0.003892535 | 0.039858462 | P↓ C↑ vs R05 |
 
-**The measured consequence**: with the floor (the only admissible regime), the frozen checkpoint's own
-export already clears N (0.00853370 < 0.00860150) and C (0.07064709 < 0.07129784) but lands at
-P 0.13245356 — **0.00049 below** the historical P threshold. The acceptance therefore reduces to P
-alone, with the floor's P cost fixed.
+## The established knowledge
 
-**Minimal relaxations (owner decision)**
-* **A** — an Infra Issue extends `patch_tree` to the r48k2-era quantiser; every candidate then carries
-  the floor; the comparison base is the measured floored re-export (`FLOORED_REFERENCE.json`), and the
-  acceptance still requires the *historical* P > 0.13294103309598007, N < 0.008601498927791409,
-  C < 0.0712978403221215 on the candidate's own SID.
-* **B** — the owner authorizes the research tree to carry the framework-equivalent floor guard
-  (implemented from `tools/research/stage2/anticollapse/floor.py`); the same comparison base applies.
-* **C** — the owner re-scopes the issue's starting point to the current (already floored) baseline
-  lineage, where `stage2_start` passes the admission without any deviation.
-
-## The four closing questions (§6.4)
-
-1. All production code implemented? The mechanism code is real (the sampler, tests, evidence) — but the
-   **formal training did not run**: NO.
-2. All necessary tests executed? Yes (the unit/contract tests); the formal admission smoke passed.
-3. All prescribed training completed? **No** — blocked by F1.
-4. Infra boundary respected? Yes — `FROZEN`: no public component was modified; `tools/`, `assets/`,
-   the launcher, the evaluator are untouched; only research trees/evidence were written.
-5. Remaining executable tasks? The formal rounds require the owner's relaxation (A/B/C); no legal
-   in-scope next step exists under FROZEN.
+1. **The sectional curvature carries a real, pre-registered signal** for the behaviour association
+   (AUC 0.692 with the temporal isolation and the exact matching), but the observed transition is
+   the strongest positive: replacing it with a curvature-selected partner moves the L1 partition's
+   P monotonically **down** (0.0880 → 0.0769 along 10→100 %) while the L3 collision falls
+   monotonically (0.0525 → 0.0335). The positive replacement is a C mechanism with a P cost.
+2. **The phase-2 candidate mask** (the false-negative protection) is the wrong direction in this
+   loss: removing the source's most similar candidates weakens the contrast that keeps the L3 codes
+   distinct (C +0.0063 at the 10 % mask) and P falls further.
+3. The N and C acceptance thresholds are cleared by **every** round from R01 onward (the transcription
+   alone moves them far below), so the issue's remaining failure axis is P — and P is dominated by the
+   hardware transcription (the frozen 4-rank data order), not by the sampling under test.
