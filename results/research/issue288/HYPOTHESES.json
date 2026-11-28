@@ -1124,8 +1124,10 @@
   {
    "id": "H77",
    "statement": "The supervision position is the missing axis: the L2-prefix ranking (q = c1 + c2) on the #274 strict index at the 2 % budget yields an intermediate point between the final-q arm (N 0.008752, P 0.078361) and the L1 arm (P 0.083532, N 0.009392), ideally P > 0.080973, N < 0.008752, C < 0.151137.",
-   "status": "UNTESTED",
-   "evidence": [],
+   "status": "REFUTED",
+   "evidence": [
+    "results/research/issue288/results/R04.json"
+   ],
    "origin_issue": 288,
    "opened_round": "R04",
    "last_update": "2026-11-28",
@@ -1136,6 +1138,27 @@
     "supervised_representation": "the L2 prefix q = c1 + c2",
     "margin": 0.021722950041294098,
     "margin_rule": "median(d_negative - d_positive) on the frozen TIGER L2-prefix codewords over the frozen #274 pairs, computed before the run",
+    "budget": 0.02,
+    "groups": 256,
+    "ramp_steps": 200,
+    "falsifier": "the exported checkpoint SID fails any of the three thresholds"
+   },
+   "verdict_reason": "R04 export: P 0.082505 (pass), N 0.009703 (fail), C 0.154350 (fail).  The level axis is not monotone and the L2 prefix is dominated by the L1 codeword: the L1 (P 0.083532, N 0.009392, C 0.150933) beats the L2 on N and C at a higher P; the final q keeps the only N at the ceiling (0.008752) but the weakest P (0.078361).  No level gives the L1's C together with the final-q's N."
+  },
+  {
+   "id": "H78",
+   "statement": "The uniform group sampler wastes the step budget on the dominant direction pattern (the #274 index has 6 patterns with the counts 516-9,683); a pattern-stratified sampler gives the rare structural roles equal coverage and improves the behavioural signal (P up, the purity above 0.354), lowering N and C at the same force.",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 288,
+   "opened_round": "R05",
+   "last_update": "2026-11-29",
+   "reopen_reason": null,
+   "pre_registration": {
+    "index": "results/research/issue274/pairs_index.npz",
+    "sampler": "pattern-stratified: every step splits the 256 groups equally across the 6 observed direction patterns",
+    "supervised_representation": "the L1 selected codeword",
+    "margin": 0.2529585361480713,
     "budget": 0.02,
     "groups": 256,
     "ramp_steps": 200,

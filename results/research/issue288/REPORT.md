@@ -46,7 +46,27 @@ the schedule direction and H76 is REFUTED.  Together with R02 the measured pair-
 0 % -> N 0.011457 / C 0.169276 (TIGER), 2 % -> 0.009392 / 0.150933 (the #287 R1 form), 10 % (flat or
 end-phase) -> 0.010086-0.009789 / 0.157970-0.159312: **the 2 % strict form is the force optimum.**
 
-## R04 — the supervision position: the L2 prefix (pre-registered)
+## R04 — the supervision position: the L2 prefix (q = c1 + c2) — REFUTED
+
+*The measured result*: P 0.082505 (pass), N 0.009703 (fail), C 0.154350 (fail); the in-bucket purity
+0.34844, the collision-weighted bucket size 225.7.  The level axis is **not monotone and the L2 prefix
+is dominated by the L1 codeword**: the L1 (#287 R1: P 0.083532, N 0.009392, C 0.150933) beats the L2
+on N and on C at a higher P; the final q keeps the only N at the ceiling (0.008752) but the weakest P
+(0.078361).  No level gives the L1's C together with the final-q's N — H77 REFUTED.  The complete
+level curve: L1 (the best P and C) -> L2 (the worst N/C) -> final q (the best N, the worst P).
+
+## R05 — the sampling: the pattern-stratified sampler (pre-registered)
+
+*The change*: the sampling axis.  The frozen #274 index has 6 direction patterns with the counts
+516-9,683 (an 18.8x range): the uniform sampler spends 36 % of every step's 256 groups on one
+structural role and 1.9 % on another.  R05 splits every step's groups equally across the observed
+patterns (the rare roles get equal coverage); everything else is the #287 R1 form (the L1 selected
+codeword, the 2 % budget, the margin 0.2529585361480713, 256 groups, the 200-step ramp).
+
+*The falsifiable prediction*: P > 0.080973, N < 0.008752, C < 0.151137; the in-bucket purity above the
+0.3542 measured maximum, and the mechanism diagnostics must show the rare-pattern coverage in the
+step samples (the sampler test asserts the coverage on synthetic strata).
+
 
 *The change*: the level axis, the only un-swept direction.  The final q (all three levels) gave the
 best N (R2 0.008752) but the weakest P (0.078361); the L1 codeword gave the best P (0.083532) at
