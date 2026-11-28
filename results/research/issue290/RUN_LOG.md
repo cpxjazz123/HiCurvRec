@@ -103,3 +103,20 @@ the content-based family inference + the probe entry), with a regression test in
 ## R01 attempt 3 (2026-11-29)
 
 * dispatch_id `stage2_02e0e778ead2410db65de70725996723`, worker PID 3498813.
+
+## R01 (attempt 3) result and the transcription correction
+
+**R01** (the 10 % positive replacement, `stage2_02e0e778…`): P 0.0924633, N 0.00429666, C 0.05445967,
+ER 21.52 — N and C pass the issue's thresholds by a wide margin (0.0086015 / 0.0712978), **P fails**
+(0.1329410 required). Diagnostics: occupancy [256,256,256] vs the historical [124,133,256];
+L2 15203 (historical 9521), L3 23248, prefix entropy [7.86,13.51,14.46].
+
+**Diagnosis — the transcription, not the sampling**: the historical r48k2 ran four ranks × 4096 items;
+the single-card run of attempt 3 used one 16384-row batch, so the Sinkhorn assignment had a different
+row regime and the L1 codebook ended evenly used (256) while the historical argmin export left 132
+codes empty. The P gap (0.0925 vs 0.1329) is dominated by this partition difference, not by the 4.2 %
+positive replacement. Corrected transcription (attempt 4, `TIGER_r48c10a_rq`):
+* the per-rank item batch 4096 with the **four-rank gradient accumulated** into one optimizer step per
+  epoch (`loss/len(loader)` per chunk), the lr schedule over 3000 epochs — the historical step count;
+* one pair batch per epoch (the per-rank contrastive pool, 2048 candidates);
+* the ratio-0 sampling identity and the floor remain as verified.
