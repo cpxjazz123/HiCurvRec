@@ -1,0 +1,41 @@
+{
+ "schema": "genrec.issue290.identity/1",
+ "issue": 290,
+ "r48k2": {
+  "arm": "TIGER_r48k2_rq",
+  "sid_path": "results/stage2_RQ-VAE/TIGER_r48k2_rq/item_sids.json",
+  "sid_sha256": "15011afdc98c03b1d5ee1d53fd856ad3f880b05d60ee800b7fe5b59a7c16ce03",
+  "ckpt_sha256": "a05b9223a4220abd449286772e854cec79beb97132646b2889af3a19e574dc91",
+  "recall_at_10": 0.06476435871098034,
+  "n_eval": 57439,
+  "recall_source": "results/research/issue139/_r2_download/57/recall.json",
+  "sid_table_entry": "results/research/issue276/SID_TABLE.json group 115 (strong identity: git_bind/TIGER_r48k2_rq, label_sources 4, collision_verified true)",
+  "frozen_metrics": {
+   "P": 0.13294103309598007, "N": 0.008601498927791409, "C": 0.0712978403221215,
+   "hard_er": 15.45556585102256, "l2_pos_hit": 0.012848413099113843,
+   "l2_neg_hit": 0.00017863191451099656, "l2_distinct": 9521,
+   "l3_refine_bits": 1.7006115338532997, "distinct_l3_ratio": 0.9287021596778785,
+   "prefix_entropy_bits": [6.856862906076217, 12.712742948959699, 14.413354482812998],
+   "codebook_occupancy": [124, 133, 256]
+  }
+ },
+ "source": {
+  "r2_bundle": "results/research/issue139/_r2_download/57/TIGER_r48k2_rq/",
+  "git_tree": "c268db1f3^:stage2_RQ-VAE/TIGER_r48k2_rq/ (removed by c268db1f3, restored via git archive)",
+  "files": {
+   "train_rqvae.py": "d703b0c62d2406ed21975269c9201759f1d4f8ec41150363b15ef52e2e4afd0d",
+   "model/r48k_geometry.py": "3ee8f069513207b644b0f47d4f070d535c6e210b3380158f0576bbf2e583ff6a"
+  },
+  "kappa_table": {"path": "results/research/issue167/kappa.json", "sha256": "270b34f238e164950cbc3bb26acf74adc845b1a03b2ddfc62c1b6dcb588d73f2", "n_items": 24556, "mean_frozen": 0.12096147922805969}
+ },
+ "lineage": {
+  "iter48_contrast": "commit 348aed182",
+  "geometry": "issue #178/#179 (asinh Poincare distance, pair kappa sqrt(k_i k_j)), GEOMETRY_OFF=False in the frozen run",
+  "stage3_result_commit": "89a2656ca"
+ },
+ "assets_verified": {
+  "files": ["index", "item_summary", "node_moments", "distance_histogram", "shard_000..012", "item_ids", "node_features"],
+  "count": 19, "mismatch": 0, "missing": 0,
+  "manifest": "assets/manifest.json (issue 248 v4-full-sectional-248; GraphMoRE arXiv 2412.11085v1 Eq. A.1)"
+ }
+}

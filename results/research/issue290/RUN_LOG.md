@@ -1,0 +1,70 @@
+# Issue #290 — RUN_LOG (frozen 2026-11-29, before any candidate)
+
+* Issue: #290 `Stage2-only: progressively replace r48k2 behavior sampling with sectional-curvature-guided sampling`
+* Body sha256: `adb1078c8cf124d059200a5001161fc98d596390792cc602314f9fe0c09ff69d`
+* INFRA_MODE = **FROZEN** — the issue states verbatim: "单Agent，INFRA_MODE=FROZEN，只使用已有全量训练图/曲率/Graphlet资产和原评估器。不开发新公共infra".
+* Training required: **YES** — the acceptance metrics (P/N/C on a re-exported SID) require new Stage2 weights.
+
+## The frozen acceptance checklist (verbatim-derived)
+
+| id | the issue's criterion | judgement |
+|---|---|---|
+| C1 | restore the real r48k2 (code/hyperparams/sampler/pos-neg/gradient routing/level roles/weights/schedule/init/data/SID export), verify #276 SID_TABLE + #277 strong identity (SID hash prefix 15011afdc), recall@10 = 0.06476435871098034; record source commit/config/asset hashes; if unrecoverable record exactly, never fake | identity evidence in `IDENTITY_290.json` |
+| C2 | keep the r48k2 architecture, 768-dim input, 32-dim bottleneck, three-level SID, loss form, gradient path (the behavior term must actually update the Encoder; verify the original first — if it does not, record the conflict and request authorization), codebooks, weights, schedule, total, batch, seed | the tree = the recovered source |
+| C3 | each round retrains from the same historical init protocol; no fine-tuning the trained r48k2 | the launcher from scratch |
+| C4 | _only_ the sampling strategy / replacement ratio changes | the per-round contract |
+| C5 | single agent, FROZEN, existing assets/evaluator; no new infra, no TIGER retrain, no r48k2 0% retrain, no new baselines, no multi-seed | `INFRA.md` |
+| C6 | original legal hardware, record time; supervision only from the training graph; no val/test sampling; no Stage3/new test | the run records |
+| C7 | re-verify the original behavior sampling (pos/neg semantics, dynamic sampling, same-anchor constraint, candidate mask, frequency, direction, coverage); every curvature replacement preserves the original loss's legal samples and tensor contract — never replace same-anchor triples with two-pair rankings | `DIAGNOSIS.md` §sampling |
+| C8 | offline curvature-increment analysis among matched candidates (same graphlet type/center role/direction/graph distance/degree/CN); no baseline training; pre-registered screening direction; curvature only in sampling (not loss/weights/margin/distance/code/embedding) | `CURVATURE_STUDY.md` |
+| C9 | phase 1: positive-only replacement at 10/25/50/75/100% (0% = the frozen r48k2, no retrain); native sample count/anchors/legality preserved; requested vs actual ratio, fallback, coverage, dedup recorded; one main change per round | the round records |
+| C10 | phase 2 (after the phase-1 evidence): negative replacement at 10/25/50/75/100%, same-anchor/legal mask, exclude known positives; false-negative risk tracked | the round records |
+| C11 | if all acceptance conditions met early → freeze the winner; otherwise ≥10 new valid formal rounds of this issue; 10 rounds failing → keep OPEN and continue | the round table |
+| C12 | acceptance on one same-checkpoint SID (re-exported, hash verified), #277 evaluator, 57,439 rows, same legal negative population, same first-three-code collision: **P > 0.13294103309598007, N < 0.008601498927791409, C < 0.0712978403221215** strictly; Hard ER reported | `EVAL_290.json` |
+| C13 | report the frozen TIGER, frozen r48k2 and per-round results (no stitching): paired anchor CIs, recon/quant error, effective rank, per-level occupancy/L2 prefix/L3 refinement, bucket purity/collisions, curvature coverage, per-structure metrics, frozen predictor (diagnostic) | the reports |
+| C14 | original loss/entry unchanged; ratio 0 sampling = the original (offline/short diagnostics, no retrain); fixed samples + changed curvature must not change the loss; 100% replacement + fallback/legality/direction/mask/data-isolation tests; real-batch gradients (original and weighted behavior gradients, encoder/codebook norms/angles/actual updates) recorded; routing not detached; the behavior gradient actually updates the Encoder | the tests + `MODULE_CHECKS.json` |
+| C15 | per round: pre-registered unique main change, falsifiable expectation, the necessary validations, the complete formal Stage2, the checkpoint/SID identity, persistent commands/exit codes/logs, the sampling manifest, metrics, gradients and actual param updates, infra zero drift, time | the round records |
+| C16 | closure: one complete candidate's same SID strictly beats P/N/C; the original mechanism and isolation contract satisfied; deliverables complete and pushed; **no Stage3 even if successful** | the verdict |
+
+## The frozen acceptance thresholds (re-verified from the #276 SID_TABLE entry 115)
+
+| metric | r48k2 frozen value | target |
+|---|---|---|
+| P (l1_pos_hit) | 0.13294103309598007 | strictly higher |
+| N (l1_neg_hit) | 0.008601498927791409 | strictly lower |
+| C (l3_collision) | 0.0712978403221215 | strictly lower |
+| Hard ER | 15.45556585102256 | reported |
+
+## Restored r48k2 identity (C1)
+
+| item | value |
+|---|---|
+| SID `item_sids.json` sha256 | `15011afdc98c03b1d5ee1d53fd856ad3f880b05d60ee800b7fe5b59a7c16ce03` (matches the issue's prefix and #276 SID_TABLE entry 115) |
+| ckpt `rqvae_best.pth` sha256 | `a05b9223a4220abd449286772e854cec79beb97132646b2889af3a19e574dc91` (#276 vector_forward) |
+| recall@10 | 0.06476435871098034 (the R2 bundle `results/research/issue139/_r2_download/57/recall.json`, n_eval 57439) |
+| the R2 four-piece | `results/research/issue139/_r2_download/57/`: `TIGER_r48k2_rq/{train_rqvae.py,model/}`, `item_sids.json`, `rqvae_best.pth`, `recall.json` — the uploaded source is byte-identical to the git-restored tree (`train_rqvae.py` sha256 `d703b0c6…`, `r48k_geometry.py` `3ee8f069…`) |
+| the git origin | the tree at `c268db1f3^:stage2_RQ-VAE/TIGER_r48k2_rq/` (the last tracked state; removed by c268db1f3), restored read-only via `git archive` |
+| the source lineage | the iter48 contrast (commit 348aed182) + issue #178/#179 r48k geometry; the Stage3 result commit `89a2656ca` (issue 179) |
+
+## Per-round modification scope (this round: the restore/verification round)
+
+* Allowed: the candidate trees' sampling code + the mechanism-specific tests; the issue290 evidence files.
+* Not touched: `tools/`, `assets/`, the public evaluators/launchers, the r48k2 tree (read-only reference),
+  the baseline/TIGER, `CLAUDE.md`, the skill.
+
+## Housekeeping before R01
+
+* The frozen r48k2 reference tree moved to `stage2_RQ-VAE/_archive/TIGER_r48k2_rq` (same bytes:
+  `train_rqvae.py` d703b0c6…); `TIGER_mixed_rq/model/poincare_contract.py` stays as the read-only
+  reference the r48k2's own geometry test reads (restored from `c268db1f3^`, sha256 46791369…).
+* The sampling manifest on the real frame (`results/research/issue290/SAMPLING_MANIFEST.json`):
+  339,519 pairs; the cell-matched replacement covers 42.2 % of the *selected* pairs at every requested
+  ratio (the fallback 57.8 % — the observed successor's CN-bucket × directed-pattern cell has no
+  other legal candidate with a defined κ); the 10 % request therefore replaces 4.2 % of the stream,
+  the 100 % request 42.0 %. The distinct candidates 3,579→8,872; 9 cells used.
+
+## R01 dispatch (2026-11-29)
+
+* dispatch_id `stage2_851600a1a56744eb85d036a624cf5a61`, worker PID 3100259, single-GPU (80 GB) mode.
+* Tree `TIGER_r48c10_rq`; the sampler startup ≈78 s (34k selections at 2.3 ms); the batch 16,384
+  items / 8,192 pairs = the original r48k2 global sizes in one process.

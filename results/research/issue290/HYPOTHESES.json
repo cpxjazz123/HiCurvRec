@@ -1,0 +1,59 @@
+{
+ "schema": "genrec.hypotheses/1",
+ "issue": 290,
+ "inherited_from": null,
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "Among candidates matched on the graph relation, degree bucket, common-neighbour bucket and directed pattern, the sectional curvature (frozen assets, GraphMoRE) ranks the transitions that persist in the late training half above those that do not.",
+   "status": "SUPPORTED",
+   "evidence": ["results/research/issue290/CURVATURE_STUDY.json"],
+   "origin_issue": 290,
+   "opened_round": "pre-R01",
+   "last_update": "2026-11-29",
+   "reopen_reason": null,
+   "note": "AUC 0.6921, bootstrap 95% CI [0.6766, 0.7049]; both directed patterns HIGHER; temporal isolation (early-half graph vs late-half behaviour)."
+  },
+  {
+   "id": "H2",
+   "statement": "In the frozen r48k2, the behaviour contrastive reaches the encoder only; the three codebooks receive no behaviour gradient.",
+   "status": "SUPPORTED",
+   "evidence": ["results/research/issue290/VERIFY_ORIGINAL.json"],
+   "origin_issue": 290,
+   "opened_round": "pre-R01",
+   "last_update": "2026-11-29",
+   "reopen_reason": null,
+   "note": "encoder grad norm 0.5061 (geometry on) / 0.2608 (euclidean); codebook grads None; one step encoder delta 0.5509 with w=0.2 vs 0.5024 recon-only."
+  },
+  {
+   "id": "H3",
+   "statement": "The curvature-guided positive replacement at a pre-registered ratio raises the L1 positive sharing P without degrading N or C beyond the frozen r48k2 on the same-checkpoint SID.",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 290,
+   "opened_round": "R01",
+   "last_update": "2026-11-29",
+   "reopen_reason": null
+  },
+  {
+   "id": "H4",
+   "statement": "The replacement ratio has a monotone effect: larger ratios strengthen the curvature signal and move P further, with the fallback coverage recorded.",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 290,
+   "opened_round": "phase-1 plan",
+   "last_update": "2026-11-29",
+   "reopen_reason": null
+  },
+  {
+   "id": "H5",
+   "statement": "The curvature-guided negative replacement (phase 2) cannot be expressed in the r48k2's in-batch contrast without changing the loss tensor contract, so the phase 2 must be designed on the measured phase-1 evidence.",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 290,
+   "opened_round": "phase-2 plan",
+   "last_update": "2026-11-29",
+   "reopen_reason": null
+  }
+ ]
+}
