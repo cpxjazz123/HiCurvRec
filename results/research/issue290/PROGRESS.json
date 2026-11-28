@@ -1,45 +1,39 @@
 {
  "issue": 290,
- "commit": "7799ad37d",
+ "commit": "faf60e7d0",
  "state": "WORKING",
  "infra_mode": "FROZEN",
  "done": [
-  "C1-identity-restore",
-  "C2-mechanism-verification",
-  "S2-curvature-study",
-  "R01-transcription-invalid-recorded",
+  "C1",
+  "C2",
+  "C8",
+  "C9",
+  "C10",
+  "C14",
+  "R01",
   "R01p",
   "R02",
   "R03",
   "R04",
   "R05",
-  "R06-phase2",
-  "R07-running",
-  "floor-option-A",
-  "sampling-manifest",
-  "selection-cache"
+  "R06",
+  "R07",
+  "R08",
+  "R09"
  ],
  "not_run": [
-  "R08/R09 phase-2 ladder",
-  "C12 acceptance (P unreachable at the single-card transcription)"
+  "C12 acceptance (P unreachable at the single-card transcription)",
+  "C13 paired anchor CIs / predictor diagnostic"
  ],
  "failed": [],
  "infra_faults": [
   "F1: the launcher's mandatory assignment floor cannot be installed on the historical r48k2 quantiser; the issue forbids changing the assignment; FROZEN forbids changing the launcher/patch_tree"
  ],
- "running": [
-  {
-   "name": "R07",
-   "pid": 821761,
-   "dispatch": "stage2_a55520b040f042c780c01fc708fb24cf",
-   "log": "results/stage2_RQ-VAE/_runs/stage2_a55520b040f042c780c01fc708fb24cf/TIGER_r48c100n25_rq/result/logs/training_metrics.jsonl"
-  }
- ],
- "blocked_by": null,
+ "running": [],
+ "blocked_by": "the C12 acceptance needs the owner's decision: (a) the 0% matched control (C5 relaxation) or (b) the four-card host",
  "next_commands": [
-  "after owner authorization A: the Infra Issue extends patch_tree to the r48k2 anchors",
-  "after B: implement the floor guard in stage2_RQ-VAE/TIGER_r48c10_rq and re-dispatch stage2_start",
-  "after C: re-scope the issue's starting lineage"
+  "after the owner's decision A: re-dispatch a 0% candidate on the corrected transcription",
+  "after B: run the candidates on the four-card host"
  ],
- "updated_at": "2026-11-29T12:00:00Z"
+ "updated_at": "2026-11-29T14:00:00Z"
 }
