@@ -140,3 +140,19 @@ measurable knowledge).
   (`results/research/issue290/selection_cache`, the digest = the frame pairs + the pair-kappa +
   the visible-graph hashes) makes the startup 0.33 s after the first computation (86.9 s at 0.10).
 * dispatch_id `stage2_f3b953971654437fa12a89d6526e4919`, worker PID 3977362.
+
+## R02 (25 %) result — the dose–response is measured
+
+`stage2_f3b95397…`: **P 0.085865005, N 0.004192907, C 0.048765608**, ER 20.48.
+Against R01' (10 %): P −0.00212, N −0.000047, C −0.00378.
+
+The curvature-guided positive replacement moves the L1 partition **down on all three axes**: C and N
+toward (further below) their ceilings, P away from the frozen target (the observed transition is the
+strongest possible positive; a curvature-selected substitute is a predicted-strong associate but not
+the observed one, so the evaluation's true anchor–target co-bucket falls). The §2's AUC 0.692 predicts
+persistence *among graph neighbours*, which the positive replacement cannot convert into true-target
+co-sharing. Continue the pre-registered ladder (50/75/100 %) to complete the phase-1 dose–response.
+
+## R03 (50 %) dispatch (2026-11-29)
+
+* dispatch_id `stage2_ce8301d8db1d44b7982483ae4d3c4745`, worker PID 4176203.
