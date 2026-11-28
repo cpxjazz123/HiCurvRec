@@ -1,6 +1,6 @@
 {
  "issue": 288,
- "state": "WORKING",
+ "state": "PAUSED_BY_USER",
  "infra_mode": "FROZEN",
  "done": [
   "C1",
@@ -9,7 +9,8 @@
   "diagnosis",
   "R01",
   "R02",
-  "R03"
+  "R03",
+  "R04"
  ],
  "reused": [
   "issue277_evaluator:frozen",
@@ -19,8 +20,7 @@
   "issue274:margin"
  ],
  "not_run": [
-  "R04",
-  "R05",
+  "R05_restart",
   "R06",
   "R07",
   "R08",
@@ -29,16 +29,11 @@
  ],
  "failed": [],
  "infra_faults": [],
- "running": [
-  {
-   "name": "R04_train",
-   "arm": "TIGER_l2prefix_rq",
-   "dispatch": "stage2_8fe428913a134b64bb1bd14b97cdf1d9"
-  }
- ],
+ "running": [],
  "next_commands": [
-  "python3.10 results/research/issue288/finish_round.py R02 TIGER_l1_budget10_rq",
-  "record R02, comment the issue, design R03"
+  "resume: stage2_start on stage2_RQ-VAE/TIGER_l1_strata_rq (the pattern-stratified sampler, 28 tests green, the smoke passed)",
+  "then results/research/issue288/finish_round.py R05 TIGER_l1_strata_rq",
+  "then R06: the two-pair ranking (the #274 pair + the anchor-centred pair in one loss)"
  ],
  "rounds": {
   "R01": {
@@ -82,5 +77,16 @@
   }
  },
  "blocked_by": null,
- "updated_at": "2026-11-29T00:50:00Z"
+ "updated_at": "2026-11-29T01:30:00Z",
+ "stopped_at": "2026-11-29T01:30:00Z",
+ "stop_reason": "the owner asked to stop the running tasks (\"\u7ed3\u675f\u6b63\u5728\u8fd0\u884c\u7684\u4efb\u52a1\"); the R05 training was terminated by stage2_stop at ~epoch 600-800",
+ "interrupted": [
+  {
+   "round": "R05",
+   "arm": "TIGER_l1_strata_rq",
+   "dispatch": "stage2_940d7c8e19e847df842185b9cab266e3",
+   "note": "terminated by the owner's stop; an incomplete run does not count as a round per the issue's rule (\u5931\u8d25\u542f\u52a8/\u8c03\u8bd5/\u91cd\u590d\u8bd5\u9a8c\u4e0d\u8ba1\u8f6e\u6570)",
+   "sampler_test": "28 tree tests passed; the smoke passed (collision 0.05568)"
+  }
+ ]
 }
