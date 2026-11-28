@@ -86,3 +86,20 @@ the content-based family inference + the probe entry), with a regression test in
   pass (3 passed). The candidate tree patched: 6 assignment sites guarded, the floor module installed,
   the probe uses all 8 codewords (verify ok).
 * dispatch_id `stage2_ddac09e93b2e49ceac51157022ac0d21`, worker PID 3406027, single-GPU (80 GB).
+
+## R01 run 2 failed at epoch 1501 (CUDA OOM in the frozen contrastive) and the batch correction
+
+* The floor admission passed (epochs 1–1500 trained; the smoke collision 0.044942); at the first
+  behaviour step (w>0, epoch 1501) the frozen `r48k_geometry.behaviour_distances` OOM-ed:
+  `[8192, 8192, 32]` float64 expansions ≈ 17 GiB per tensor. The historical design ran this loss on
+  **4 ranks × 2048 pairs** (each rank's CE over its own 2048-candidate pool; the DDP averages the four
+  losses). My first single-card setting used 8192 pairs = a *different* loss (one CE over 8192
+  candidates, 4× the pool) and 4× the per-tensor memory.
+* Correction: `PAIR_BATCH_SIZE_PER_RANK = 2048` (the historical per-rank pool) — the item batch stays
+  16384 because the item loss averages associatively across ranks (the mean of means = the global
+  mean), while the contrastive's CE is nonlinear per row and must keep the 2048-candidate pool.
+  Recorded as the single-card transcription of the historical pair batch; no mechanism change.
+
+## R01 attempt 3 (2026-11-29)
+
+* dispatch_id `stage2_02e0e778ead2410db65de70725996723`, worker PID 3498813.

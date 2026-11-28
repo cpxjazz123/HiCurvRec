@@ -113,7 +113,7 @@ EVAL_INTERVAL       = 50
 BEHAVIOR_WEIGHT_MAX     = 0.20
 BEHAVIOR_TEMPERATURE    = 0.07
 RAMP_START_EPOCH        = 1500
-PAIR_BATCH_SIZE_PER_RANK = 8192   # Issue #290: the original r48k2 global pair batch (4 x 2048)
+PAIR_BATCH_SIZE_PER_RANK = 2048   # Issue #290: the historical per-rank pair pool (the contrastive candidate set; a single global CE over 8192 is NOT the 4-rank average)
 # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
 # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
 # 保留 best-collision checkpoint 仅作为导出用的最后一次快照.
