@@ -20,6 +20,8 @@ selection or embedding inputs.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +63,12 @@ class CurvatureIndex:
         self.degree = np.asarray(self.undirected.sum(axis=1)).ravel()
         positive = self.degree[self.degree > 0]
         self.degree_quantiles = np.quantile(positive, [0.25, 0.5, 0.75])
+        self.digest = hashlib.sha256(
+            table['mean_curvature'].tobytes() + table['key'].tobytes()
+            + Path(repo / 'assets' / 'train' / 'visible_undirected.npz').read_bytes()
+            + Path(repo / 'assets' / 'train' / 'visible_forward.npz').read_bytes()
+            + Path(repo / 'results' / 'research' / 'issue290' / 'pair_kappa.npz').read_bytes()
+        ).hexdigest()
         self.degree_bucket = np.digitize(self.degree, self.degree_quantiles)
         self._neighbours = [self.undirected.indices[self.undirected.indptr[i]:self.undirected.indptr[i + 1]]
                             for i in range(N_ITEMS)]
@@ -92,7 +100,8 @@ class CurvatureIndex:
         return None if row < 0 else float(self.mean_curvature[row])
 
 
-def curvature_guided_pairs(frame, ratio: float, index: CurvatureIndex | None = None):
+def curvature_guided_pairs(frame, ratio: float, index: CurvatureIndex | None = None,
+                           cache_dir=None):
     """Build the pair stream and (optionally) apply the pre-registered replacement.
 
     Returns ``(pairs_long_tensor, manifest)``; the replacement never changes the pair count, the
@@ -117,6 +126,16 @@ def curvature_guided_pairs(frame, ratio: float, index: CurvatureIndex | None = N
     if ratio <= 0.0:
         return torch.from_numpy(array), manifest
     index = index or CurvatureIndex(_repo_root())
+    cache = meta = None
+    if cache_dir is not None:
+        directory = Path(cache_dir)
+        directory.mkdir(parents=True, exist_ok=True)
+        digest = hashlib.sha256(array.tobytes() + np.float64(ratio).tobytes()
+                                + bytes.fromhex(index.digest)).hexdigest()[:16]
+        cache = directory / f'pairs_{ratio:.2f}_{digest}.npy'
+        meta = directory / f'pairs_{ratio:.2f}_{digest}.json'
+        if cache.is_file() and meta.is_file():
+            return torch.from_numpy(np.load(cache)), json.loads(meta.read_text())
     rng = np.random.default_rng(REPLACEMENT_SEED)
     order = rng.permutation(array.shape[0])
     selected = order[: max(1, int(round(ratio * array.shape[0])))]
@@ -159,4 +178,7 @@ def curvature_guided_pairs(frame, ratio: float, index: CurvatureIndex | None = N
         'cells_used': int(len(cells)),
         'replacement_seed': REPLACEMENT_SEED,
     })
+    if cache is not None:
+        np.save(cache, array)
+        meta.write_text(json.dumps(manifest, indent=1) + '\n')
     return torch.from_numpy(array), manifest

@@ -58,12 +58,12 @@ from model import RQVAE
 from curvature_pairs import curvature_guided_pairs
 
 # Issue #290: the pre-registered positive-replacement ratio (the curvature-guided candidates).
-POSITIVE_CURVATURE_RATIO = 0.1
+POSITIVE_CURVATURE_RATIO = 0.25
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
-ARM_NAME = "TIGER_r48c10a_rq"
-ARM_VARIANT = "R48C10A"
+ARM_NAME = "TIGER_r48c25a_rq"
+ARM_VARIANT = "R48C25A"
 
 
 def _repo_root() -> Path:
@@ -371,7 +371,9 @@ def main() -> None:
     # iter48's full transition stream, drawn by its own sampler so the item
     # batch above keeps exactly the rows, order and Sinkhorn balancing the
     # baseline sees.
-    pair_dataset, pair_manifest = curvature_guided_pairs(train_frame, POSITIVE_CURVATURE_RATIO)
+    pair_dataset, pair_manifest = curvature_guided_pairs(
+        train_frame, POSITIVE_CURVATURE_RATIO,
+        cache_dir=REPO_ROOT / "results" / "research" / "issue290" / "selection_cache")
     pair_manifest['arm'] = ARM_NAME
     config = _tokenizer_config()
     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)

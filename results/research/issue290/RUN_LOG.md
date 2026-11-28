@@ -120,3 +120,23 @@ positive replacement. Corrected transcription (attempt 4, `TIGER_r48c10a_rq`):
   epoch (`loss/len(loader)` per chunk), the lr schedule over 3000 epochs — the historical step count;
 * one pair batch per epoch (the per-rank contrastive pool, 2048 candidates);
 * the ratio-0 sampling identity and the floor remain as verified.
+
+## R01' (the corrected transcription, 10 %) result
+
+`stage2_8289f063…` (`TIGER_r48c10a_rq`): **P 0.087988997, N 0.004239762, C 0.052548095**, ER 20.75,
+occupancy [256,256,256]. Against R01 (the 16,384-row Sinkhorn transcription): P −0.00447, N −0.000057,
+C −0.00191. **Neither single-card transcription reproduces the historical P (0.1329)**: the frozen
+r48k2's L1 export was 124 large behavioural buckets + 132 far singletons; both retranscriptions end
+evenly spread over 256 codes. The 4-rank data order (the DistributedSampler shards) is part of the
+historical trajectory and is not reproducible on one visible GPU; the `0 %` retrain that would
+quantify this is the one control the issue's C5 forbids. The within-lineage comparisons (the ladder at
+one transcription) remain valid; the absolute acceptance vs the frozen r48k2 is confounded by ≈0.04 P.
+Recorded for the report; the ladder continues (the sampling's dose–response is the issue's remaining
+measurable knowledge).
+
+## R02 (25 %) dispatch (2026-11-29)
+
+* Tree `TIGER_r48c25a_rq` (the R01' transcription + the 25 % request); the selection cache
+  (`results/research/issue290/selection_cache`, the digest = the frame pairs + the pair-kappa +
+  the visible-graph hashes) makes the startup 0.33 s after the first computation (86.9 s at 0.10).
+* dispatch_id `stage2_f3b953971654437fa12a89d6526e4919`, worker PID 3977362.
