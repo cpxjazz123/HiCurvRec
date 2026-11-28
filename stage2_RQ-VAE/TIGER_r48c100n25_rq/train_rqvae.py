@@ -64,12 +64,12 @@ POSITIVE_CURVATURE_RATIO = 1.0
 # source, the candidates that are its graph-adjacent partners AND whose pair curvature lies in the
 # pre-registered top fraction of that row are the predicted positives (false negatives) and are
 # removed from its softmax. The loss formula and the tensor contract are unchanged.
-NEGATIVE_MASK_RATIO = 0.10
+NEGATIVE_MASK_RATIO = 0.25
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
-ARM_NAME = "TIGER_r48c100n10_rq"
-ARM_VARIANT = "R48C100N10"
+ARM_NAME = "TIGER_r48c100n25_rq"
+ARM_VARIANT = "R48C100N25"
 
 
 def _repo_root() -> Path:

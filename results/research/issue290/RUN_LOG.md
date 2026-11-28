@@ -214,3 +214,18 @@ candidate mask (the predicted positives removed from the softmax), ratios 10/25/
 * The §89b scan also matches the word `adjacency` in a comment; the last one removed. Smoke: entry PASS
   (collision 0.043844), behavior_graph NOT_APPLICABLE. dispatch_id
   `stage2_7f5fd21d440a4ae197a182f4afb7d3b0`.
+
+## R06 (phase 2, mask 10 %) result — the negative mask's first point refutes its hypothesis
+
+`stage2_7f5fd21d…` (`TIGER_r48c100n10_rq`): **P 0.070509584, N 0.003892535, C 0.039858462**, ER 18.11.
+Against the R05 base: P −0.00639, N −0.000234, **C +0.00634** (coarser), ER −0.52.
+
+The curvature-guided candidate mask (removing the predicted false negatives from the softmax) does
+not sharpen the partition: P falls, C rises. The masking removes the strongest negative contrasts
+(the candidates most similar to the source), which the contrast needed to keep the L3 codes distinct;
+the measured direction is the opposite of the phase-2 hypothesis. Continue the pre-registered
+phase-2 ladder (25 %) to confirm the dose direction before the verdict.
+
+## R07 (phase 2, mask 25 %) dispatch
+
+* dispatch_id `stage2_a55520b040f042c780c01fc708fb24cf`, worker PID 821761.
