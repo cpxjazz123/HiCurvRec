@@ -1,0 +1,14 @@
+{
+ "issue": 290,
+ "commit": "cc88bb549",
+ "state": "INFRA_BLOCKED",
+ "infra_mode": "FROZEN",
+ "done": ["C1-identity-restore", "C2-mechanism-verification", "S2-curvature-study", "R01-candidate-and-tests", "sampling-manifest", "smoke", "floor-effect-measurement"],
+ "not_run": ["C3..C16 formal Stage2 rounds", "per-round checkpoint/SID evaluation"],
+ "failed": [],
+ "infra_faults": ["F1: the launcher's mandatory assignment floor cannot be installed on the historical r48k2 quantiser; the issue forbids changing the assignment; FROZEN forbids changing the launcher/patch_tree"],
+ "running": [],
+ "blocked_by": "F1 (assignment-floor admission vs the issue's unchanged-r48k2 contract); owner decision among relaxations A/B/C in VERDICT.md",
+ "next_commands": ["after owner authorization A: the Infra Issue extends patch_tree to the r48k2 anchors", "after B: implement the floor guard in stage2_RQ-VAE/TIGER_r48c10_rq and re-dispatch stage2_start", "after C: re-scope the issue's starting lineage"],
+ "updated_at": "2026-11-29T00:00:00Z"
+}
