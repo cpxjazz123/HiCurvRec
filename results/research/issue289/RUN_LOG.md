@@ -90,3 +90,33 @@ the codebook receives `βc` and the Encoder `βe`, each calibrated at the traini
 * Tree `TIGER_l1_encb10_rq` (R01's exact copy; the single main change = `PAIR_BUDGET_CODEBOOK 0.02 → 0.10`,
   `PAIR_BUDGET_ENCODER = 0.02` unchanged). Tests before dispatch: 27 passed.
 * Contract: `results/research/issue289/CONTRACT_R02.md`.
+
+## R02 result (frozen #277 evaluation)
+
+| metric | R02 (`encb10`) | threshold | verdict | R01 (`encb`) | Δ vs R01 |
+|---|---|---|---|---|---|
+| P | 0.07926670032556277 | > 0.08097285816257246 | FAIL | 0.078048 | +0.00122 |
+| N | 0.0088506379235221 | < 0.008752316503966327 | FAIL | 0.008745 | +0.000105 |
+| C | 0.15260096799121492 | < 0.1511367795989751 | FAIL | 0.158539 | **−0.00594** |
+
+* The codebook budget ×5 moved the export exactly along the predicted direction: C −0.00594 (the
+  export collision 0.158539 → 0.152601, 40 distinct L3 triples short of the ceiling), P +0.00122,
+  N +0.000105 (crossing back above the N ceiling). Hard ER 8.956 (the family's best), the L2 distinct
+  prefixes 7816 → 7941, the L3 triples 20689 → 20835.
+* Verdict: FAIL (0 of 3 axes; each within 1.1–2.2 % of its ceiling). The measurements bracket the
+  target from both sides: R01 holds N (0.008745), R02 holds the better P and, nearly, C.
+
+## R03 contract (the two-level supervision)
+
+* Tree `stage2_RQ-VAE/TIGER_l1_enc_l1l2_rq/` (R02's tree with the pair term extended; R02 archived).
+* **The single main change: the same hinge also supervises the L2 codewords** (`PAIR_BUDGET_CODEBOOK_L2
+  = 0.10`, the same derivable 10 % rule at the second level; the L1 10 % and the encoder 2 % unchanged).
+  Evidence: the C is the L3-triple collision; the L2 codewords' geometry carries no behavioural signal
+  in R01/R02, and R02's C gain came from the L1 codebook's stronger geometry alone.
+* The forward values stay the real hard codewords at both levels; the STE routes each level's budget
+  to its own codebook and the encoder; the calibration measures all three modules on the real batches.
+
+## R03 dispatch (2026-11-29)
+
+* dispatch_id `stage2_26543c002a0b4037b673e19469b3513f`, worker PID 2240307, single-GPU A100-40G.
+* Tree `TIGER_l1_enc_l1l2_rq`; 27 tests pass before dispatch; contract `CONTRACT_R03.md`.
