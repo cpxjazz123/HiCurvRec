@@ -37,7 +37,28 @@ partition (N 0.009392 -> 0.010086, C 0.150933 -> 0.157970 against the 2 % form) 
 purity, so H75 is REFUTED.  With the TIGER (0 % budget, C 0.169276) and the 2 % form (C 0.150933),
 the C-vs-budget curve is non-monotone with its optimum near 2 %: the budget is not the lever.
 
-## R03 — the end-phase schedule (pre-registered)
+## R03 — the end-phase schedule (2 % -> 10 % over the last 20 %) — REFUTED
+
+*The measured result*: P 0.082418 (pass), N 0.009789 (fail), C 0.159312 (fail); the in-bucket purity
+0.34987, the collision-weighted bucket size 236.0 (the 2 % form's 223.7), the max 586.  The end-phase
+ramp **coarsened exactly like the flat 10 %** (R02), so the final-epoch drift is not addressable by
+the schedule direction and H76 is REFUTED.  Together with R02 the measured pair-force curve is
+0 % -> N 0.011457 / C 0.169276 (TIGER), 2 % -> 0.009392 / 0.150933 (the #287 R1 form), 10 % (flat or
+end-phase) -> 0.010086-0.009789 / 0.157970-0.159312: **the 2 % strict form is the force optimum.**
+
+## R04 — the supervision position: the L2 prefix (pre-registered)
+
+*The change*: the level axis, the only un-swept direction.  The final q (all three levels) gave the
+best N (R2 0.008752) but the weakest P (0.078361); the L1 codeword gave the best P (0.083532) at
+N 0.009392; the acceptance point (P > 0.080973, N < 0.008752) lies between them.  R04 ranks the
+**L2 prefix q = c1 + c2** on the #274 strict index at the 2 % budget, the frozen margin
+0.021722950041294098 (`MARGIN_R04.json`, the median gap on the L2-prefix codewords).
+
+*The falsifiable prediction*: P > 0.080973, N < 0.008752, C < 0.151137; if the level axis is
+monotone, the L2 point must fall between the final-q and the L1 points, and the acceptance is
+reachable only if the curve bows; a monotone L2 point below the N ceiling with P above the R3's would
+be the first passing candidate.
+
 
 *The change*: the #287 R1 form (the #274 index, the L1 selected codeword, the 2 % base budget, the
 frozen margin 0.2529585361480713, 256 groups, seed 42, batch 4096) with a **frozen schedule**: the

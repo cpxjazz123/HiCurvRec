@@ -1103,8 +1103,10 @@
   {
    "id": "H76",
    "statement": "The N/C losses come from the final-epoch optimisation drift (mid-training collisions 0.13-0.14 vs final 0.15-0.16); a frozen end-phase ramp of the pair weight (2 % -> 10 % over the last 20 % of the steps) keeps the behavioural partition and lowers N and C while keeping P.",
-   "status": "UNTESTED",
-   "evidence": [],
+   "status": "REFUTED",
+   "evidence": [
+    "results/research/issue288/results/R03.json"
+   ],
    "origin_issue": 288,
    "opened_round": "R03",
    "last_update": "2026-11-28",
@@ -1115,6 +1117,28 @@
     "margin": 0.2529585361480713,
     "budget": 0.02,
     "schedule": "pair_scale = min(1, step/200) * (1 + 4 * max(0, (step - 0.8T)/(0.2T))), T = 18000 steps",
+    "falsifier": "the exported checkpoint SID fails any of the three thresholds"
+   },
+   "verdict_reason": "R03 export: P 0.082418 (pass), N 0.009789 (fail), C 0.159312 (fail); the end-phase ramp coarsened exactly like the flat 10 % (the collision-weighted bucket size 223.7 -> 236.0, the purity 0.34987), so the final-epoch drift is not addressable by the schedule direction; H76 REFUTED.  With the flat 10 % (R02) and the end 10 % (R03) both worse than the 2 % form, the pair force optimum is 2 %."
+  },
+  {
+   "id": "H77",
+   "statement": "The supervision position is the missing axis: the L2-prefix ranking (q = c1 + c2) on the #274 strict index at the 2 % budget yields an intermediate point between the final-q arm (N 0.008752, P 0.078361) and the L1 arm (P 0.083532, N 0.009392), ideally P > 0.080973, N < 0.008752, C < 0.151137.",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 288,
+   "opened_round": "R04",
+   "last_update": "2026-11-28",
+   "reopen_reason": null,
+   "pre_registration": {
+    "index": "results/research/issue274/pairs_index.npz",
+    "index_sha256": "a3395e5446c4681279a2351881a8c38e80155459c4419cae846a2a76ba9f7469",
+    "supervised_representation": "the L2 prefix q = c1 + c2",
+    "margin": 0.021722950041294098,
+    "margin_rule": "median(d_negative - d_positive) on the frozen TIGER L2-prefix codewords over the frozen #274 pairs, computed before the run",
+    "budget": 0.02,
+    "groups": 256,
+    "ramp_steps": 200,
     "falsifier": "the exported checkpoint SID fails any of the three thresholds"
    }
   }
