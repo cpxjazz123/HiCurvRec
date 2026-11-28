@@ -1086,6 +1086,37 @@
     "falsifier": "the exported checkpoint SID fails any of the three thresholds"
    },
    "verdict_reason": "R01 export: P 0.081948 (pass), N 0.009817 (fail), C 0.162078 (fail); the same-anchor construction did raise P against R2 (+0.0036) as H73 predicted, but the final-q did not preserve R2's N/C (R2 0.008752/0.151137); the in-bucket purity 0.34958 did not exceed the 0.3542 #287 maximum"
+  },
+  {
+   "id": "H75",
+   "statement": "The pair term is too weak at the 2 % budget; raising it to 10 % (a stronger L1-codeword force) lowers N and C while keeping P.",
+   "status": "REFUTED",
+   "evidence": [
+    "results/research/issue288/results/R02.json"
+   ],
+   "origin_issue": 288,
+   "opened_round": "R02",
+   "last_update": "2026-11-28",
+   "reopen_reason": null,
+   "verdict_reason": "R02 export: P 0.084368 (pass), N 0.010086 (fail, worse than the 2 % form 0.009392), C 0.157970 (fail, worse than 0.150933); the in-bucket purity 0.35031 did not rise.  With TIGER (0 %) C 0.169276 and 2 % C 0.150933, the C-vs-budget curve is non-monotone with its optimum near 2 %; the budget is not the lever."
+  },
+  {
+   "id": "H76",
+   "statement": "The N/C losses come from the final-epoch optimisation drift (mid-training collisions 0.13-0.14 vs final 0.15-0.16); a frozen end-phase ramp of the pair weight (2 % -> 10 % over the last 20 % of the steps) keeps the behavioural partition and lowers N and C while keeping P.",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 288,
+   "opened_round": "R03",
+   "last_update": "2026-11-28",
+   "reopen_reason": null,
+   "pre_registration": {
+    "index": "results/research/issue274/pairs_index.npz",
+    "supervised_representation": "the L1 selected codeword (the #287 R1 form)",
+    "margin": 0.2529585361480713,
+    "budget": 0.02,
+    "schedule": "pair_scale = min(1, step/200) * (1 + 4 * max(0, (step - 0.8T)/(0.2T))), T = 18000 steps",
+    "falsifier": "the exported checkpoint SID fails any of the three thresholds"
+   }
   }
  ]
 }

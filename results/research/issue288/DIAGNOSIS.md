@@ -87,3 +87,32 @@ the reconstruction/pair cosine and the L1 assignment change rate.
 Whether the purity is attackable by *any* pair-level term (H2 says the ceiling is structural). If
 R01's purity stays ~0.35, R02 must change the factor (the pair set / the budget / the schedule), not
 the pair form; if the purity rises but P does not, the L2/L3 shaping is the misplaced lever.
+
+## The L2/L3 collision decomposition (`L23_DATA.json`, computed after R01)
+
+| export | C | in-bucket (L2,L3) refinement (mean) | refinement in the largest 10 % buckets | collision-weighted bucket size (sum n_k^2 / N) | anchor bucket mean |
+|---|---|---|---|---|---|
+| TIGER | 0.169276 | 0.918 | 0.771 | 266.5 | 268.7 |
+| R2 | 0.151137 | 0.9176 | 0.795 | 218.5 | 220.1 |
+| R3 | 0.154350 | 0.916 | 0.807 | 225.2 | 226.2 |
+| #287 r1 | **0.150933** | **0.922** | **0.821** | 223.7 | 225.4 |
+| R01 | 0.162078 | 0.9181 | 0.775 | 231.9 | 233.9 |
+
+Three facts:
+
+1. **The L2/L3 refinement is nearly constant (~0.92) across every mechanism** — the deeper levels
+   separate only ~8 % of the co-L1 items, and the large buckets separate *less* (0.77–0.82). The
+   collision is therefore dominated by the **L1 bucket sizes** (the same driver as N), not by the
+   L2/L3 shaping: the C ordering follows the bucket-size ordering (TIGER 266.5 → 0.169; R01 231.9 →
+   0.162; R3 225.2 → 0.154; r1 223.7 → 0.151; R2 218.5 → 0.151 with the best refinement 0.9176).
+2. **The validation anchors are not a biased subset** — their bucket sizes track the catalogue's
+   (the median 232 vs 232 for TIGER; 216 vs 216 for R01).  Note: the plain bucket mean is 24,587/256
+   = 96 for every export (the Sinkhorn balance holds); the *collision-weighted* mean
+   (sum n_k^2 / N) is the quantity above and the driver of N and C.
+3. **The r1 arm's C (0.150933) is the best because it combines small buckets (223.7) with the best
+   large-bucket refinement (0.821)**; R01's C regression is its bigger buckets (231.9) and the worst
+   large-bucket refinement (0.775).
+
+Implication for the rounds after R02: if the budget change does not move the bucket sizes, the
+remaining legal lever for C at a fixed bucket size is the **in-bucket L2/L3 refinement**, which the
+named boundary reaches through the final hard `q` (all levels) rather than the L1 prefix alone.
