@@ -1,0 +1,64 @@
+{
+ "schema": "genrec.issue289.eval/1",
+ "thresholds": {
+  "P_gt": 0.08097285816257246,
+  "N_lt": 0.008752316503966327,
+  "C_lt": 0.1511367795989751
+ },
+ "stretch": {
+  "P_ge": 0.09253295,
+  "C_band": [
+   0.0303,
+   0.0871
+  ]
+ },
+ "valid_sha256": "48a291d174654ffb014d4d023029600168c7bdffc25d2c1982c93ed422b353e9",
+ "evaluator": {
+  "path": "/fs04/ar57/wenyu/GeneRec/tools/issue252/layer_metrics.py",
+  "sha256": "b739ed1e8b7a3c745dec8d5de06c369464f6b8fb3c65a0eb52a221d33b688816"
+ },
+ "rows": [
+  {
+   "sid_path": "results/stage2_RQ-VAE/_runs/stage2_604793caed234224b0a3be9bc1a534a8/TIGER_l1_encb_rq/result/item_sids.json",
+   "sid_sha256": "b8fea5015024d18aa5d5c0e5846aa35e606f1632ee754f91d4566fd536e8e383",
+   "P": 0.07804801615627013,
+   "N": 0.008745179160027223,
+   "C": 0.15853906535974294,
+   "hard_er": 8.924690361178053,
+   "passes_P": false,
+   "passes_N": true,
+   "passes_C": false,
+   "passes_all": false,
+   "stretch_P": false,
+   "stretch_C_band": false,
+   "diagnostics": {
+    "distinct_l2_prefixes": 7816,
+    "distinct_l3_triples": 20689,
+    "l3_refinement_gain_bits": 2.0862857039617992,
+    "prefix_entropy_bits": [
+     7.163679458099865,
+     12.092827832096292,
+     14.179113536058091
+    ],
+    "codebook_occupancy": [
+     256,
+     256,
+     256
+    ],
+    "effective_rows": 57439,
+    "positive_hit_rates_by_level": [
+     0.07804801615627013,
+     0.008234823029648845,
+     0.0020543533139504517
+    ],
+    "negative_hit_probabilities_by_level": [
+     0.008745179160027223,
+     0.0003473936285383704,
+     2.504545307359633e-05
+    ],
+    "conditional_prefix_survival_difference": 0.17737614378780442,
+    "conditional_log_enrichment_bits": 1.7908973548207
+   }
+  }
+ ]
+}

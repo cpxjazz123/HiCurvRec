@@ -66,7 +66,7 @@ REPO_ROOT = _repository_root()
 import sys as _sys
 _sys.path.insert(0, str(REPO_ROOT))
 # The arm name is this tree's promoted name; a candidate copy changes only this line.
-ARM_NAME = "TIGER_l1_encb_rq"
+ARM_NAME = "TIGER_l1_encb10_rq"
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output" / "sentence_t5.npy"
@@ -89,7 +89,11 @@ PAIR_MARGIN       = 0.2529585361480713
 PAIR_GROUPS       = 256
 # The gradient budget: the weighted pair gradient must stay below this share of the
 # reconstruction gradient, module by module (the three codebooks).
-PAIR_BUDGET       = 0.02
+# Issue #289 R02: the per-module budgets, each a separate, measured constant.
+# The codebook budget is the #288 R02's 10 % (the family's best P at 0.084368); the encoder
+# budget stays R01's 2 % (the only measured path below the N ceiling).
+PAIR_BUDGET_CODEBOOK = 0.10
+PAIR_BUDGET_ENCODER  = 0.02
 # The progressive enablement: the pair term ramps in over this many optimizer steps.
 PAIR_RAMP_STEPS   = 200
 # The number of items the first step probes for the real L1 effect (issue #287 section 3).
@@ -294,7 +298,8 @@ def _pair_terms(raw_module, catalogue, index, rng, groups, beta_c=1.0, beta_e=1.
 
 
 def _calibrate_module_scales(raw_module, loader, catalogue, index, device, *,
-                            budget=PAIR_BUDGET, batches=8):
+                            codebook_budget=PAIR_BUDGET_CODEBOOK,
+                            encoder_budget=PAIR_BUDGET_ENCODER, batches=8):
     """Issue #289 R01: the per-module behavioural gradient scales.
 
     ``q = stopgrad(c1) + beta_c (c1 - stopgrad(c1)) + beta_e (z - stopgrad(z))`` — the forward is the
@@ -341,12 +346,13 @@ def _calibrate_module_scales(raw_module, loader, catalogue, index, device, *,
         pair_enc.append(penc_n); recon_enc.append(enc_n)
     if not cb_ratios or not enc_ratios:
         raise RuntimeError('the pair-ranking calibration produced no measurable gradient')
-    beta_c = float(budget * min(cb_ratios))
-    beta_e = float(budget * min(enc_ratios))
+    beta_c = float(codebook_budget * min(cb_ratios))
+    beta_e = float(encoder_budget * min(enc_ratios))
     if not (np.isfinite(beta_c) and beta_c > 0.0 and np.isfinite(beta_e) and beta_e > 0.0):
         raise RuntimeError('the calibrated module scales are not representable as positive floats')
     return {
-        'beta_c': beta_c, 'beta_e': beta_e, 'lambda': 1.0, 'budget': float(budget),
+        'beta_c': beta_c, 'beta_e': beta_e, 'lambda': 1.0,
+        'codebook_budget': float(codebook_budget), 'encoder_budget': float(encoder_budget),
         'binding_ratio_codebook': float(min(cb_ratios)),
         'binding_ratio_encoder': float(min(enc_ratios)),
         'median_ratio_codebook': float(np.median(cb_ratios)),

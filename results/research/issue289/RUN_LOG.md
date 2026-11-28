@@ -66,3 +66,27 @@ the codebook receives `βc` and the Encoder `βe`, each calibrated at the traini
   The full 3000-epoch run then started in the run contract snapshot:
   `results/stage2_RQ-VAE/_runs/stage2_604793caed234224b0a3be9bc1a534a8/TIGER_l1_encb_rq/{src,result}`,
   launcher PID 1865324.
+
+## R01 result (frozen #277 evaluation, 57,439 effective rows)
+
+| metric | R01 | threshold | verdict | round 1 (#287) | R2 (#287) |
+|---|---|---|---|---|---|
+| P | 0.07804801615627013 | > 0.08097285816257246 | **FAIL** | 0.083532 | 0.078361 |
+| N | 0.008745179160027223 | < 0.008752316503966327 | **PASS** | 0.009392 | 0.0087523 |
+| C | 0.15853906535974294 | < 0.1511367795989751 | **FAIL** | 0.150933 | 0.151137 |
+
+* R01 is the **first candidate below the N ceiling** (0.0087452 vs 0.0087523; the #287 report's
+  "N never below 0.009308" is superseded) — the per-module encoder path supplies the N mechanism.
+* Diagnostics: `hard_er` 8.9247 (P/N enrichment, the family's best), L2 prefixes 7816, L3 triples 20689,
+  refinement gain 2.086 bits, prefix entropy 7.164/12.093/14.179, occupancy 256/256/256,
+  positive hit rates 0.078048/0.008235/0.002054, negative 0.008745/0.000347/0.0000251.
+* The cost: P −0.0055 and C +0.0076 against the #287 round 1 (the encoder's 2 % path re-partitions the
+  L1 codes). The R01 evidence: the encoder budget drives N down monotonically (0.009392 → 0.008745)
+  while C rises (0.150933 → 0.158539). Verdict: FAIL (2 of 3 axes), continue with R02.
+
+## R02 dispatch (2026-11-29)
+
+* dispatch_id `stage2_8695c75d94bd4c608922e0d9ddd64096`, worker PID 2056432, single-GPU A100-40G.
+* Tree `TIGER_l1_encb10_rq` (R01's exact copy; the single main change = `PAIR_BUDGET_CODEBOOK 0.02 → 0.10`,
+  `PAIR_BUDGET_ENCODER = 0.02` unchanged). Tests before dispatch: 27 passed.
+* Contract: `results/research/issue289/CONTRACT_R02.md`.
