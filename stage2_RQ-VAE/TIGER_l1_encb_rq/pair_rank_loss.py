@@ -42,7 +42,7 @@ class PairIndex:
     """The frozen positive/negative pair index (read-only for the model)."""
 
     def __init__(self, centre, pos_b, pos_c, neg_d, neg_e, pos_curvature, neg_curvature,
-                 is_holdout, pattern=None, train_mask=None):
+                 is_holdout, train_mask=None):
         self.centre = np.asarray(centre, dtype=np.int64)
         self.pos_b = np.asarray(pos_b, dtype=np.int64)
         self.pos_c = np.asarray(pos_c, dtype=np.int64)
@@ -51,9 +51,6 @@ class PairIndex:
         self.pos_curvature = np.asarray(pos_curvature, dtype=np.float64)
         self.neg_curvature = np.asarray(neg_curvature, dtype=np.float64)
         self.is_holdout = np.asarray(is_holdout, dtype=bool)
-        # Issue #288 R05: the direction-pattern stratum of every group (the #274 `pattern` column).
-        self.pattern = (np.asarray(pattern, dtype=np.int64) if pattern is not None
-                        else np.zeros(len(self.centre), dtype=np.int64))
         if train_mask is None:
             train_mask = ~self.is_holdout
         self.train_mask = np.asarray(train_mask, dtype=bool)
@@ -64,38 +61,17 @@ class PairIndex:
     @classmethod
     def load(cls, path) -> "PairIndex":
         data = np.load(Path(path))
-        pattern = data["pattern"] if "pattern" in data.files else None
         return cls(data["centre"], data["pos_b"], data["pos_c"], data["neg_d"], data["neg_e"],
-                   data["pos_curvature"], data["neg_curvature"], data["is_holdout"], pattern)
+                   data["pos_curvature"], data["neg_curvature"], data["is_holdout"])
 
     def sample(self, rng: np.random.Generator, count: int) -> np.ndarray:
-        """Issue #288 R05: a deterministic **pattern-stratified** sample of training groups.
-
-        The frozen #274 index is measurably pattern-imbalanced (6 direction patterns, the counts
-        516-9,683, an 18.8x range): the uniform sampler spends 36 % of the steps on one pattern and
-        1.9 % on another.  The stratified sampler splits every step's `count` groups equally across
-        the observed patterns, so the rare structural roles get the same coverage as the dominant one.
-        """
+        """A deterministic sample of training group positions."""
         if count <= 0:
             return np.zeros(0, dtype=np.int64)
-        train = self.train_groups
-        if count >= train.size:
-            return train
-        patterns = np.unique(self.pattern[train])
-        per = max(1, int(count) // int(patterns.size))
-        picked = []
-        for p in patterns.tolist():
-            pool = train[self.pattern[train] == int(p)]
-            k = min(per, int(pool.size))
-            if k <= 0:
-                continue
-            sel = rng.choice(int(pool.size), size=k, replace=False)
-            picked.append(pool[np.sort(sel)])
-        out = np.concatenate(picked) if picked else np.zeros(0, dtype=np.int64)
-        if out.size > count:
-            sel = rng.choice(int(out.size), size=int(count), replace=False)
-            out = out[np.sort(sel)]
-        return np.sort(out)
+        if count >= self.train_groups.size:
+            return self.train_groups
+        picked = rng.choice(self.train_groups.size, size=count, replace=False)
+        return self.train_groups[np.sort(picked)]
 
     def items_of(self, groups: np.ndarray) -> np.ndarray:
         """The unique items referenced by the sampled groups."""
@@ -129,6 +105,21 @@ def hard_level_embedding(tokens: torch.Tensor, vq_layers, level: int = LEVEL) ->
         raise IndexError("the requested VQ level does not exist")
     codebook = vq_layers[int(level)].get_code_embs()
     return F.embedding(tokens[:, int(level)], codebook)
+
+
+def scaled_ste_q(c1: torch.Tensor, z: torch.Tensor, beta_c: float, beta_e: float) -> torch.Tensor:
+    """Issue #289 R01: the per-module scaled straight-through behavioural path.
+
+    The forward value is bit-identical to the **real hard selected L1 codeword** ``c1``; the backward
+    routes ``beta_c`` to the codeword embedding and ``beta_e`` to the encoder output ``z``, so the
+    same distance-ranking loss updates both modules with their *own* budget (the #287 R3's single
+    lambda bound the tiny L1 reconstruction gradient and starved the encoder to 0.0185 % of its own).
+    """
+    if not (beta_c > 0.0 and beta_e > 0.0):
+        raise ValueError("both behavioural scales must be positive")
+    if c1.shape != z.shape:
+        raise ValueError("c1 and z must share the shape")
+    return c1.detach() + float(beta_c) * (c1 - c1.detach()) + float(beta_e) * (z - z.detach())
 
 
 def pair_distances(q: torch.Tensor, pos_b, pos_c, neg_d, neg_e):

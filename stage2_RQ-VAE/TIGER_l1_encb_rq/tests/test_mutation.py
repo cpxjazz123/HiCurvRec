@@ -36,6 +36,12 @@ MUTATIONS = [
     ("M8_soft_assignment", "F.embedding(tokens[:, int(level)], codebook)",
      "codebook.mean(dim=0, keepdim=True).expand(tokens.shape[0], -1)",
      "the soft assignment replaces the hard selected codeword"),
+    ("M9_encoder_starved", "float(beta_e) * (z - z.detach())", "0.0 * (z - z.detach())",
+     "the encoder path is zero, so the behavioural loss cannot update the encoder"),
+    ("M10_beta_swap", "float(beta_e) * (z - z.detach())", "float(beta_c) * (z - z.detach())",
+     "the encoder receives the codebook's tiny budget"),
+    ("M11_forward_soft", "return c1.detach() + ", "return c1 + ",
+     "the forward mixes the encoder output into the ranking distance"),
 ]
 
 
@@ -50,7 +56,7 @@ def _run_mutation(name: str, old: str, new: str) -> dict:
         (work / "pair_rank_loss.py").write_text(source.replace(old, new, 1))
         completed = subprocess.run(
             [PYTHON, "-m", "pytest", "tests/test_known_answers.py", "tests/test_pair_rank.py",
-             "tests/test_l1_supervision.py",
+             "tests/test_l1_supervision.py", "tests/test_encoder_route.py",
              "-q", "--no-header", "-p", "no:cacheprovider"],
             cwd=work, capture_output=True, text=True, timeout=900)
         output = completed.stdout + completed.stderr

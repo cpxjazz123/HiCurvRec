@@ -42,7 +42,7 @@ from train_config import load_train_config
 # The frozen pair index and the frozen margin are Issue #274's; only the supervised distance
 # changes (the L1 codeword the model actually selected instead of the sum of the three levels).
 from pair_rank_loss import (LEVEL, PairIndex, hard_level_embedding, pair_ranking_diagnostics,
-                            pair_ranking_loss)
+                            pair_ranking_loss, scaled_ste_q)
 
 
 # === 路径常量（无绝对路径；由文件自身向上找仓库标记推导）===
@@ -66,7 +66,7 @@ REPO_ROOT = _repository_root()
 import sys as _sys
 _sys.path.insert(0, str(REPO_ROOT))
 # The arm name is this tree's promoted name; a candidate copy changes only this line.
-ARM_NAME = "TIGER_l1_strata_rq"
+ARM_NAME = "TIGER_l1_encb_rq"
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output" / "sentence_t5.npy"
@@ -77,12 +77,9 @@ CHECKPOINT     = RESULT_DIR / "rqvae_best.pth"
 LOG_DIR        = REPO_ROOT / "stage2_RQ-VAE" / ARM_NAME / "logs"
 METRICS_PATH   = LOG_DIR / "training_metrics.jsonl"
 
-# === Issue #288 R05: the #274 pair index with the pattern-stratified sampler, the frozen margin ===
-# The single main change against R01-R04 is the **sampling**: the uniform group sampler becomes a
-# direction-pattern-stratified sampler.  The measured rationale: the #274 index has 6 direction
-# patterns with the counts 516-9,683 (an 18.8x range), so the uniform sampling spends 36 % of every
-# step on one structural role and 1.9 % on another; the stratification gives the rare roles equal
-# coverage.  The L1 codeword supervision, the 2 % budget and the margin 0.2529585361480713 are #287's.
+# === Issue #287: the frozen #274 pair index, the frozen margin and the gradient budget ===
+# The pair index and the margin are Issue #274's frozen artifacts; the only change of this round is
+# the supervised distance (the L1 selected codeword instead of the sum of the three levels).
 # The pair index is selected offline from the real graph's sectional curvature and is read-only
 # for the model: the curvature never enters the loss, the margin or a sample's weight.
 PAIR_INDEX_FILE   = REPO_ROOT / "results" / "research" / "issue274" / "pairs_index.npz"
@@ -269,7 +266,7 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-def _pair_terms(raw_module, catalogue, index, rng, groups):
+def _pair_terms(raw_module, catalogue, index, rng, groups, beta_c=1.0, beta_e=1.0):
     """One step's pair-ranking term: the frozen pairs' L1 codewords and their hinge loss.
 
     The pair items' codes are selected with the same assignment the training forward uses
@@ -289,88 +286,82 @@ def _pair_terms(raw_module, catalogue, index, rng, groups):
         finally:
             for layer in raw_module.rq.vq_layers:
                 layer._skip_ddp_reduce = False
-    q = hard_level_embedding(tokens, raw_module.rq.vq_layers, LEVEL)
+    # Issue #289 R01: the real hard selected L1 codeword, with the per-module scaled backward.
+    c1 = hard_level_embedding(tokens, raw_module.rq.vq_layers, LEVEL)
+    z = raw_module.encoder(catalogue[items])
+    q = scaled_ste_q(c1, z, beta_c, beta_e)
     return pair_ranking_loss(q, *rows, PAIR_MARGIN), q, rows
 
 
-def _calibrate_pair_weight(raw_module, loader, catalogue, index, device, *,
-                           budget=PAIR_BUDGET, batches=8):
-    """Freeze lambda by the gradient budget on the real batches.
+def _calibrate_module_scales(raw_module, loader, catalogue, index, device, *,
+                            budget=PAIR_BUDGET, batches=8):
+    """Issue #289 R01: the per-module behavioural gradient scales.
 
-    The weighted pair-ranking gradient must stay below ``budget`` times the reconstruction
-    gradient for every codebook module; the frozen weight is the largest admissible one, so the
-    pair term can never dominate the reconstruction.  No loss value is used to pick the weight.
-    The measurement uses the real training loss and the real batches, never a stand-in loss.
-
-    Issue #287: the pair term reaches the **L1 codebook only** (the supervised level), so the
-    budget is binding on L1 and the L2/L3 codebooks keep their reconstruction gradient untouched.
-    The encoder receives no pair gradient at all, because the level selection is an argmin.
+    ``q = stopgrad(c1) + beta_c (c1 - stopgrad(c1)) + beta_e (z - stopgrad(z))`` — the forward is the
+    real hard L1 codeword and the backward routes ``beta_c`` to the L1 codebook and ``beta_e`` to the
+    encoder.  Each scale is set so the weighted pair gradient is ``budget`` of that module's **own**
+    reconstruction gradient.  The #287 R3 audit: one shared lambda bound the L1 codebook (its recon
+    gradient 9.72e-06 is the smallest) and left the encoder at 0.0185 % of its own recon gradient.
     """
     rng = np.random.default_rng(SEED)
-    codebooks = tuple(layer.embed.weight for layer in raw_module.rq.vq_layers)
+    codebook = raw_module.rq.vq_layers[LEVEL].embed.weight
     encoder_params = tuple(raw_module.encoder.parameters())
-    ratios = []
-    cosines = []
-    pair_norms = []
-    recon_norms = []
-    pair_encoder_norms = []
-    recon_encoder_norms = []
+    cb_ratios, enc_ratios, cosines, enc_cosines = [], [], [], []
+    pair_cb, recon_cb, pair_enc, recon_enc = [], [], [], []
     for batch_index, (batch,) in enumerate(loader):
         if batch_index >= batches:
             break
         batch = batch.to(device, non_blocking=True)
         reconstructed, quant_parts, _, _ = raw_module(batch)
         original, _components = CRITERION(reconstructed, batch, quant_parts)
-        original_g = torch.autograd.grad(original, codebooks, retain_graph=True, allow_unused=True)
-        original_g = tuple(torch.zeros_like(p) if g is None else g
-                           for p, g in zip(codebooks, original_g))
-        original_enc = torch.autograd.grad(original, encoder_params, retain_graph=True, allow_unused=True)
-        original_enc = tuple(torch.zeros_like(p) if g is None else g
-                             for p, g in zip(encoder_params, original_enc))
+        g_cb = torch.autograd.grad(original, [codebook], retain_graph=True, allow_unused=True)[0]
+        g_cb = torch.zeros_like(codebook) if g_cb is None else g_cb
+        g_enc = torch.autograd.grad(original, encoder_params, retain_graph=True, allow_unused=True)
+        g_enc = tuple(torch.zeros_like(p) if g is None else g for p, g in zip(encoder_params, g_enc))
         pair_loss, _q, _rows = _pair_terms(raw_module, catalogue, index, rng, PAIR_GROUPS)
         if pair_loss is None:
             continue
-        pair_g = torch.autograd.grad(pair_loss, codebooks, retain_graph=True, allow_unused=True)
-        pair_g = tuple(torch.zeros_like(p) if g is None else g for p, g in zip(codebooks, pair_g))
-        pair_enc = torch.autograd.grad(pair_loss, encoder_params, retain_graph=False, allow_unused=True)
-        pair_enc = tuple(torch.zeros_like(p) if g is None else g for p, g in zip(encoder_params, pair_enc))
-        pair_norms.append([float(torch.linalg.vector_norm(g)) for g in pair_g])
-        recon_norms.append([float(torch.linalg.vector_norm(g)) for g in original_g])
-        pair_encoder_norms.append(float(torch.linalg.vector_norm(
-            torch.cat([g.reshape(-1) for g in pair_enc]))))
-        recon_encoder_norms.append(float(torch.linalg.vector_norm(
-            torch.cat([g.reshape(-1) for g in original_enc]))))
-        for original_grad, pair_grad in zip(original_g, pair_g):
-            original_norm = float(torch.linalg.vector_norm(original_grad))
-            pair_norm = float(torch.linalg.vector_norm(pair_grad))
-            if original_norm <= 0.0 or pair_norm <= 0.0:
-                continue
-            ratios.append(original_norm / pair_norm)
-            cosines.append(float((original_grad.double() * pair_grad.double()).sum()
-                                  / (original_norm * pair_norm)))
-    if not ratios:
+        p_cb = torch.autograd.grad(pair_loss, [codebook], retain_graph=True, allow_unused=True)[0]
+        p_cb = torch.zeros_like(codebook) if p_cb is None else p_cb
+        p_enc = torch.autograd.grad(pair_loss, encoder_params, retain_graph=False, allow_unused=True)
+        p_enc = tuple(torch.zeros_like(p) if g is None else g for p, g in zip(encoder_params, p_enc))
+        cb_n = float(torch.linalg.vector_norm(g_cb))
+        pc_n = float(torch.linalg.vector_norm(p_cb))
+        enc_n = float(torch.linalg.vector_norm(torch.cat([g.reshape(-1) for g in g_enc])))
+        penc_n = float(torch.linalg.vector_norm(torch.cat([g.reshape(-1) for g in p_enc])))
+        if cb_n > 0.0 and pc_n > 0.0:
+            cb_ratios.append(cb_n / pc_n)
+            cosines.append(float((g_cb.double() * p_cb.double()).sum() / (cb_n * pc_n)))
+        if enc_n > 0.0 and penc_n > 0.0:
+            enc_ratios.append(enc_n / penc_n)
+            gcat = torch.cat([g.reshape(-1) for g in g_enc]).double()
+            pcat = torch.cat([g.reshape(-1) for g in p_enc]).double()
+            enc_cosines.append(float((gcat * pcat).sum() / (enc_n * penc_n)))
+        pair_cb.append(pc_n); recon_cb.append(cb_n)
+        pair_enc.append(penc_n); recon_enc.append(enc_n)
+    if not cb_ratios or not enc_ratios:
         raise RuntimeError('the pair-ranking calibration produced no measurable gradient')
-    weight = float(budget * min(ratios))
-    if not np.isfinite(weight) or weight <= 0:
-        raise RuntimeError('the calibrated pair weight is not representable as a positive float')
-    return weight, {
-        'lambda': weight,
-        'budget': float(budget),
-        'measured_batches': len(ratios),
-        'binding_ratio': float(min(ratios)),
-        'median_ratio': float(np.median(ratios)),
-        'reconstruction_cosine': float(np.mean(cosines)) if cosines else None,
-        'margin': PAIR_MARGIN,
-        'groups_per_step': PAIR_GROUPS,
-        'ramp_steps': PAIR_RAMP_STEPS,
-        'calibration_batch_items': int(PAIR_GROUPS * 4),
-        'supervised_level': int(LEVEL),
-        'pair_grad_norm_per_codebook': [round(float(np.mean([n[i] for n in pair_norms])), 8)
-                                        for i in range(len(codebooks))],
-        'recon_grad_norm_per_codebook': [round(float(np.mean([n[i] for n in recon_norms])), 8)
-                                         for i in range(len(codebooks))],
-        'pair_grad_norm_encoder': round(float(np.mean(pair_encoder_norms)), 8),
-        'recon_grad_norm_encoder': round(float(np.mean(recon_encoder_norms)), 8),
+    beta_c = float(budget * min(cb_ratios))
+    beta_e = float(budget * min(enc_ratios))
+    if not (np.isfinite(beta_c) and beta_c > 0.0 and np.isfinite(beta_e) and beta_e > 0.0):
+        raise RuntimeError('the calibrated module scales are not representable as positive floats')
+    return {
+        'beta_c': beta_c, 'beta_e': beta_e, 'lambda': 1.0, 'budget': float(budget),
+        'binding_ratio_codebook': float(min(cb_ratios)),
+        'binding_ratio_encoder': float(min(enc_ratios)),
+        'median_ratio_codebook': float(np.median(cb_ratios)),
+        'median_ratio_encoder': float(np.median(enc_ratios)),
+        'reconstruction_cosine_codebook': float(np.mean(cosines)) if cosines else None,
+        'reconstruction_cosine_encoder': float(np.mean(enc_cosines)) if enc_cosines else None,
+        'pair_grad_norm_codebook': round(float(np.mean(pair_cb)), 8),
+        'recon_grad_norm_codebook': round(float(np.mean(recon_cb)), 8),
+        'pair_grad_norm_encoder': round(float(np.mean(pair_enc)), 8),
+        'recon_grad_norm_encoder': round(float(np.mean(recon_enc)), 8),
+        'weighted_pair_grad_norm_codebook': round(float(np.mean(pair_cb)) * beta_c, 10),
+        'weighted_pair_grad_norm_encoder': round(float(np.mean(pair_enc)) * beta_e, 10),
+        'margin': PAIR_MARGIN, 'supervised_level': int(LEVEL),
+        'groups_per_step': PAIR_GROUPS, 'ramp_steps': PAIR_RAMP_STEPS,
+        'measured_batches': len(cb_ratios),
     }
 
 
@@ -466,18 +457,22 @@ def main() -> None:
     pair_index = PairIndex.load(PAIR_INDEX_FILE)
     pair_catalogue = all_embeddings.to(device)
     pair_rng = np.random.default_rng(SEED + 1)
-    pair_weight, pair_calibration = _calibrate_pair_weight(
+    pair_calibration = _calibrate_module_scales(
         raw_module, loader, pair_catalogue, pair_index, device)
+    beta_c = float(pair_calibration['beta_c'])
+    beta_e = float(pair_calibration['beta_e'])
     if world_size > 1:
-        # the codebooks are shared across the ranks, so the weight must be identical on every rank
-        holder = torch.tensor([pair_weight], device=device)
+        # the codebooks and the encoder are shared across the ranks, so the scales must agree
+        holder = torch.tensor([beta_c, beta_e], device=device)
         dist.all_reduce(holder, op=dist.ReduceOp.MIN)
-        pair_weight = float(holder.item())
-    pair_calibration['lambda'] = pair_weight
+        beta_c, beta_e = float(holder[0].item()), float(holder[1].item())
+    pair_calibration['beta_c'] = beta_c
+    pair_calibration['beta_e'] = beta_e
+    pair_weight = 1.0
     if rank == 0:
         _record(rank, "pair_calibration", **pair_calibration)
-        print(f"[RQ-VAE] pair-ranking weight={pair_weight:.6e} margin={PAIR_MARGIN:.6f} "
-              f"groups={PAIR_GROUPS} ramp={PAIR_RAMP_STEPS}", flush=True)
+        print(f"[RQ-VAE] behavioural scales beta_c={beta_c:.6e} beta_e={beta_e:.6e} "
+              f"margin={PAIR_MARGIN:.6f} groups={PAIR_GROUPS} ramp={PAIR_RAMP_STEPS}", flush=True)
 
     # Stage3 only consumes the final-epoch weights, so tracking the best
     # collision across epochs would be misleading; keep the last evaluation.
@@ -505,9 +500,9 @@ def main() -> None:
             global_step = (epoch - 1) * len(loader) + step
             pair_scale = min(1.0, global_step / PAIR_RAMP_STEPS)
             pair_loss, pair_q, pair_rows = _pair_terms(
-                raw_module, pair_catalogue, pair_index, pair_rng, PAIR_GROUPS)
+                raw_module, pair_catalogue, pair_index, pair_rng, PAIR_GROUPS, beta_c, beta_e)
             if pair_loss is not None:
-                loss = loss + pair_weight * pair_scale * pair_loss
+                loss = loss + pair_scale * pair_loss
                 pair_stats = pair_ranking_diagnostics(pair_q, *pair_rows, PAIR_MARGIN)
             else:
                 pair_stats = None

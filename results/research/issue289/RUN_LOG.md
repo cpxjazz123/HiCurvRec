@@ -1,0 +1,68 @@
+# Issue #289 — RUN_LOG (frozen 2026-11-29, before R01)
+
+* Issue: #289 `Stage2-only: curvature-guided pair ranking with mandatory Encoder updates and minimum 10 evidence-driven iterations`
+* Body sha256: `bedf3acca645662e36c4ed17a93683b90dcefd69d09af62ff8dd1891032e412e`
+* Predecessors: #274 (R2/R3 arms), #277 (the evaluator), #287 (7 rounds), #288 (4 completed rounds)
+
+## INFRA_MODE = FROZEN
+
+The issue body states verbatim: "保持单Agent、**INFRA_MODE=FROZEN**、无新公共infra、无新训练基线/多种子、复用冻结TIGER、Stage2-only。"
+No clause authorizes building or repairing public infrastructure → FROZEN.
+
+## Does this issue require training? YES
+
+The acceptance metrics (the exported SID's P/N/C) require new checkpoint weights; the issue demands
+"至少完成10轮**本Issue新增**有效3000-epoch Stage2候选" with each round's checkpoint-bound evaluation.
+
+## The frozen acceptance checklist
+
+| id | the issue's criterion (verbatim, abridged) | threshold / artifact |
+|---|---|---|
+| C1 | "每一轮正式候选的曲率选样距离排序 Loss 必须直接、有效地更新 Encoder 的可训练参数，而不是只通过原始重建损失更新 Encoder，或只更新码本" | the Encoder's behavioural gradient non-negligible at the measured scale; no detach/freeze |
+| C2 | "以#287 R1为起点…主要改变行为梯度到Encoder的路由。先审查#287 R3的STE实现与失败证据，并提出有可证伪区别的改动" | the R3 audit + a falsifiable routing difference |
+| C3 | the gradient measurement: "同一样本、同一参数状态…原始RQ-VAE loss、未加权排序loss及加权排序loss对Encoder和三层码本的梯度范数、余弦、比例；检查实际optimizer参数组、裁剪前后范数和实际参数更新…开启/关闭行为项" | recorded norms/cosines/ratios + the on/off short-step comparison |
+| C4 | "验证行为梯度更新后真实z变化、L1硬选码变化、其正负对归属变化及是否发生重建/量化退化；检查梯度冲突、同码字导致零距离梯度、分配边界跨越、梯度爆炸/坍缩。用真实batch和正负翻转、detach/遗漏Encoder的变异测试证实路由有效" | the routing tests (the real batch + the mutations) |
+| C5 | "正式训练记录多个阶段（开始/中期/末期）实际行为梯度和参数更新证据…量化Encoder相对码本的运动、桶内行为纯度、L1正负分配、L2/L3细化与重建变化" | the multi-stage gradient records |
+| C6 | P > 0.08097285816257246, N < 0.008752316503966327, C < 0.1511367795989751 on one checkpoint-bound SID | the frozen #277 evaluator on the 57,439 validation rows |
+| C7 | "至少完成10轮本Issue新增有效3000-epoch Stage2候选…每轮必须满足Encoder有效更新前置要求、提出有证据的主要改动、完成训练及checkpoint-bound统一评估" | ≥10 new rounds unless all pass earlier |
+| C8 | "不能降低阈值或凭有限失败宣称不可行" | no threshold changes; no infeasibility claims from finite tests |
+| C9 | the inherited #288 protocol: single agent, FROZEN, the curvature only for sampling, the distance ranking the only new supervision, 768-dim input, the 32-dim bottleneck, the three-level 256-code SID protocol, no Stage3 | the frozen protocol |
+| C10 | the per-round deliverables: DIAGNOSIS/HYPOTHESES/CONTRACT, the sample/asset manifest, the code+tests, the persistent commands/exit codes/logs, the real gradient/parameter-update evidence, the checkpoint/SID/export identity, the metrics + the PASS table, the frozen #277 predictions (diagnostic), the performance, the VERDICT, the infra zero drift, the commit+push | the evidence files |
+| C11 | each round: the commit, the threshold judgment, the failure-cause analysis (the bucket occupancy / the in-bucket purity / the anchor distribution / the L2-L3 collisions), the next-round intervention with the expected P/N/C, and continue immediately | the per-round records |
+
+## Frozen thresholds (re-verified in #287 to the last digit)
+
+R2 `9f6bf673…` P=0.0783613920855168, N=0.008752316503966327, C=0.1511367795989751;
+R3 `9d9f3d68…` P=0.08097285816257246, N=0.00901661164455637, C=0.1543498596819457.
+The gates: **P > 0.08097285816257246, N < 0.008752316503966327, C < 0.1511367795989751**.
+
+## This round's (R01) scope
+
+Mechanism files only: a new Stage2 candidate tree from the frozen baseline lineage (#287 R1's form,
+reused), plus its mechanism tests.  No public infra, no asset rebuild, no TIGER retraining, no Stage3.
+
+## R01 plan (the audit-driven routing change)
+
+The #287 R3 STE audit (the metrics replay): the R3's single λ bound the *L1 codebook* (its
+reconstruction gradient 9.72e-06 is the smallest), so the Encoder's weighted behavioural gradient was
+λ·0.02679 = 5.43e-08 against its own reconstruction gradient 2.93e-04 — **0.0185 % of the Encoder's
+reconstruction gradient, 108× below the intended 2 % budget**: the Encoder was behaviourally starved.
+R01 keeps the #287 R1 form (the #274 curvature index, the L1 hard forward, the protocol, the
+distance-ranking hinge) and changes the routing to **per-module scaled straight-through**:
+`q = stopgrad(c1) + βc·(c1 − stopgrad(c1)) + βe·(z − stopgrad(z))` — the forward is the real hard `c1`,
+the codebook receives `βc` and the Encoder `βe`, each calibrated at the training start to 2 % of its
+**own** reconstruction gradient (the falsifiable difference from R3: the Encoder at ~2 %, not 0.0185 %).
+
+## R01 dispatch (2026-11-29)
+
+* dispatch_id `stage2_604793caed234224b0a3be9bc1a534a8`, worker PID 1848396, single-GPU mode (A100-40G,
+  the §19d0b single-card branch keeps the global batch 4096).
+* source hash / the tree snapshot are captured by the launcher's contract; the result directory is
+  `results/stage2_RQ-VAE/TIGER_l1_encb_rq/`.
+* Test evidence before dispatch: 24 passed (the known answers + the pair rank + the L1 supervision +
+  the new encoder routing), the mutation harness M1–M11 all caught by assertions (`MUTATIONS.json`).
+* Smoke (the real-entry gate): **PASS** — one epoch + export, levels 256/256/256, collision 0.055802;
+  behavior_graph NOT_APPLICABLE; source_digest `7b6e3eecf07d29ec8fda8550091ecdec3dc020162042828cd9353f4e4417fe51`.
+  The full 3000-epoch run then started in the run contract snapshot:
+  `results/stage2_RQ-VAE/_runs/stage2_604793caed234224b0a3be9bc1a534a8/TIGER_l1_encb_rq/{src,result}`,
+  launcher PID 1865324.
