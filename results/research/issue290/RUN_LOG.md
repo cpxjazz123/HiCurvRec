@@ -156,3 +156,26 @@ co-sharing. Continue the pre-registered ladder (50/75/100 %) to complete the pha
 ## R03 (50 %) dispatch (2026-11-29)
 
 * dispatch_id `stage2_ce8301d8db1d44b7982483ae4d3c4745`, worker PID 4176203.
+
+## R03 (50 %) result
+
+`stage2_ce8301d8…`: **P 0.085464580, N 0.004162449, C 0.046650669**, ER 20.53.
+The ladder's dose response (all at the corrected transcription): P 0.087989 → 0.085865 → 0.085465
+(flattening), N 0.004240 → 0.004193 → 0.004162, C 0.052548 → 0.048766 → 0.046651 (monotone down).
+The positive replacement saturates P by 50 % while C keeps improving; continue the pre-registered
+75 %/100 % to complete the phase-1 ladder.
+
+## R04 (75 %) dispatch (2026-11-29)
+
+* dispatch_id `stage2_dc5499824f284239b84144cb818e10c4`, worker PID 172786.
+
+## R04 (75 %) result
+
+`stage2_dc549982…`: **P 0.082957572, N 0.004139092, C 0.038597633**, ER 20.04.
+The ladder: C 0.052548 → 0.048766 → 0.046651 → **0.038598** (monotone, accelerating), N 0.004240 →
+0.004139, P 0.087989 → 0.085865 → 0.085465 → 0.082958. The 75 % point shows the replacement's C
+mechanism is strong; P continues to fall away from the frozen target.
+
+## R05 (100 %, the phase-1 ladder's last point) dispatch
+
+* dispatch_id `stage2_bb0b6c491c404f3b9dbd64e1907317ee`, worker PID 349385.

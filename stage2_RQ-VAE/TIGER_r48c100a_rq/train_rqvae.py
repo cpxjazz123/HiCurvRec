@@ -58,12 +58,12 @@ from model import RQVAE
 from curvature_pairs import curvature_guided_pairs
 
 # Issue #290: the pre-registered positive-replacement ratio (the curvature-guided candidates).
-POSITIVE_CURVATURE_RATIO = 0.5
+POSITIVE_CURVATURE_RATIO = 1.0
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
-ARM_NAME = "TIGER_r48c50a_rq"
-ARM_VARIANT = "R48C50A"
+ARM_NAME = "TIGER_r48c100a_rq"
+ARM_VARIANT = "R48C100A"
 
 
 def _repo_root() -> Path:
