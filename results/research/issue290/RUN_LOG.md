@@ -391,3 +391,11 @@ round) completes the C7 round count.
   (mean|kappa-1| = 0.043 vs 0.55 on 2023).
 * train_HG-Rec.py gained TEST_ONLY_CKPT: skip training and run the final test on a given
   checkpoint (the first attempt loaded before the hook and tested a random model; fixed).
+
+## smoke verdict cache
+* stage2 smoke verdicts are keyed by (tree sources, config JSONs, checkpoint mtime, probed
+  run mode) and reused when PASS: reruns of an unchanged tree skip the 1-1.5 min smoke
+  process. The formal launch stays its own process because the gradient assertions live in
+  the framework smoke template, not the candidate trainer (which may only change ARM_NAME).
+* Euclidean-contrast rerun (GEOMETRY_OFF=True): epoch 750 collision 0.0557 vs 0.0729 for
+  the curvature variant and 0.0877 for the aliased-kappa variant.

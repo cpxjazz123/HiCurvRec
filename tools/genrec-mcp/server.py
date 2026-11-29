@@ -54,6 +54,7 @@ STAGE2_PORT_CONTRACT = 50202
 STATE_DIR = Path(os.path.expanduser("~/.cache/genrec-mcp"))
 # Generated framework drivers stay inside the repository (§86).
 HARNESS_DIR = REPO / "results/research/_mcp_runtime"
+STAGE2_SMOKE_CACHE_DIR = HARNESS_DIR / "smoke_cache"
 
 # Per-user shard dumps are a protocol-side constant, not a caller switch: the arm
 # this SID belongs to was evaluated with them on, and they do not change any
@@ -1829,6 +1830,25 @@ def probe_checkpoint(tree: Path, result_dir: Path) -> tuple[Path | None, str]:
     return None, "none"
 
 
+def _stage2_smoke_digest(tree: Path, checkpoint: Path | None, env: dict | None) -> str:
+    """Fingerprint the smoke's inputs: sources, config JSONs, checkpoint and mode."""
+    h = hashlib.sha256()
+    for pattern in ("*.py", "*.json"):
+        for item in sorted(tree.rglob(pattern)):
+            h.update(str(item.relative_to(tree)).encode())
+            h.update(b"\0")
+            h.update(item.read_bytes())
+            h.update(b"\0")
+    if checkpoint is not None and checkpoint.is_file():
+        h.update(str(checkpoint).encode())
+        h.update(str(checkpoint.stat().st_mtime_ns).encode())
+    for key in ("CUDA_VISIBLE_DEVICES", "GENREC_SINGLE_GPU", "TORCHINDUCTOR_FX_GRAPH_CACHE"):
+        if env and key in env:
+            h.update(f"{key}={env[key]}".encode())
+            h.update(b"\0")
+    return h.hexdigest()[:32]
+
+
 def run_stage2_smoke(
     tree: Path,
     python: str,
@@ -1845,6 +1865,28 @@ def run_stage2_smoke(
     or 4-rank layout the real run will use.
     """
     HARNESS_DIR.mkdir(parents=True, exist_ok=True)
+    # The smoke verdict is deterministic in the tree's sources, its config and the
+    # probed run mode, so a PASS is reusable: rerun only when one of them changes.
+    cache_key = _stage2_smoke_digest(tree, checkpoint, env)
+    cached = STAGE2_SMOKE_CACHE_DIR / f"{cache_key}.json"
+    if cached.is_file():
+        try:
+            hit = json.loads(cached.read_text(encoding="utf-8"))
+        except ValueError:
+            hit = None
+        if hit and hit.get("passed"):
+            return {
+                "passed": True,
+                "summary": hit.get("summary"),
+                "rc": 0,
+                "elapsed_s": 0.0,
+                "stderr_tail": "",
+                "scratch": "",
+                "log": None,
+                "cached": True,
+                "cache_key": cache_key,
+                "cached_at": hit.get("at"),
+            }
     started = time.monotonic()
     scratch = HARNESS_DIR / f"smoke_{re.sub(r'[^A-Za-z0-9._-]+', '_', tree.name)}"
     driver = HARNESS_DIR / f"smoke_driver_{re.sub(r'[^A-Za-z0-9._-]+', '_', tree.name)}.py"
@@ -1898,8 +1940,15 @@ def run_stage2_smoke(
         # The measured smoke is the only honest cost probe there is: it runs the
         # real trainer on the real data, so its step time projects the full run.
         summary["elapsed_s"] = round(elapsed, 3)
+    passed = result["rc"] == 0 and bool(summary and summary.get("passed"))
+    if passed:
+        STAGE2_SMOKE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps({
+            "passed": True, "summary": summary, "tree": str(tree),
+            "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "cache_key": cache_key,
+        }, sort_keys=True), encoding="utf-8")
     return {
-        "passed": result["rc"] == 0 and bool(summary and summary.get("passed")),
+        "passed": passed,
         "summary": summary,
         "rc": result["rc"],
         "elapsed_s": round(elapsed, 3),
