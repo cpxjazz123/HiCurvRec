@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 
 #: Switch: off returns the Euclidean cdist of R48, bitwise.
-GEOMETRY_OFF = False
+GEOMETRY_OFF = True    # original R48 behaviour loss: pure Euclidean contrast (owner 2026-11-29)
 #: Switch: on reshuffles the behaviour pairs within their own distribution (pairs never trained this way).
 BEHAVIOUR_OFF = False
 

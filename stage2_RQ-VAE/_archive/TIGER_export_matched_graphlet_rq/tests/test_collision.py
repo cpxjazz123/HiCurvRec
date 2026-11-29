@@ -132,32 +132,3 @@ def test_sampler_returns_cpu_rows_whatever_device_the_keys_came_from():
         left, right = C.candidate_pairs_from_prefix(
             keys.cuda(), 16, torch.Generator().manual_seed(3))
         assert left.device.type == "cpu" and right.device.type == "cpu"
-
-
-# --- the absolute budget (#233 extension): decoupled from reconstruction's magnitude -------------
-def test_absolute_budget_does_not_depend_on_the_reconstruction_gradient():
-    """The shipped budget is 10% of |dL_RQVAE/dtheta|, measured 7.58e-05 -- which let the bound
-    bite hardest on terms whose gradient was already negligible. The absolute form bounds the
-    step in parameter units instead, so the same auxiliary gets the same budget whatever
-    reconstruction's gradient happens to be."""
-    rms = 0.047
-    scale = C.absolute_budget_scale(0.915, rms, C.ABSOLUTE_STEP_FRACTION)
-    # 5% of the parameter RMS, divided by the term's own norm
-    assert scale == pytest.approx(C.ABSOLUTE_STEP_FRACTION * rms / 0.915)
-    # and it is the same answer for any reconstruction gradient in the world
-    assert C.absolute_budget_scale(0.915, rms, C.ABSOLUTE_STEP_FRACTION) == scale
-
-
-def test_absolute_budget_leaves_a_small_term_alone():
-    assert C.absolute_budget_scale(1e-4, 0.047, C.ABSOLUTE_STEP_FRACTION) == 1.0
-    assert C.absolute_budget_scale(0.0, 0.047, C.ABSOLUTE_STEP_FRACTION) == 0.0
-    assert C.absolute_budget_scale(1.0, 0.0, C.ABSOLUTE_STEP_FRACTION) == 0.0
-
-
-def test_absolute_budget_gives_the_structure_term_more_room_than_the_shipped_form():
-    """Measured: the graphlet term's norm is 0.915 and reconstruction's is 7.576e-05. The shipped
-    rule hands it 8.28e-06; the absolute rule hands it 2.57e-03, three hundred times more."""
-    rms = 0.04704
-    shipped = C.budget_scale(0.915, 7.576e-05, C.GRAPHLET_GRAD_BUDGET)
-    absolute = C.absolute_budget_scale(0.915, rms, C.ABSOLUTE_STEP_FRACTION)
-    assert absolute / shipped > 100.0

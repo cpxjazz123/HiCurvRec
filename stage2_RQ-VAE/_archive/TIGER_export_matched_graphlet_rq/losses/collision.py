@@ -41,40 +41,6 @@ def encoder_grad_norm(model) -> float:
     return total ** 0.5
 
 
-#: The budget's reference. `reconstruction` is what #233 shipped: 10% of `|dL_RQVAE/dθ|`, which
-#: measured 7.58e-05 -- twelve thousand times smaller than the graphlet term's own gradient, so
-#: the bound bit hardest on magnitudes that were already negligible.
-#: `absolute` decouples from that scale: the auxiliary's encoder step is bounded in the metric's
-#: own units, so the budget stops being a function of how small reconstruction's gradient happens
-#: to be. The number is a fraction of an encoder parameter's RMS magnitude (measured 0.013 on the
-#: frozen checkpoint), not of a gradient.
-BUDGET_REFERENCE = "reconstruction"
-ABSOLUTE_STEP_FRACTION = 0.05
-
-
-def absolute_budget_scale(aux_norm: float, parameter_rms: float, fraction: float,
-                          cap: float = MAX_UPSCALE) -> float:
-    """Budget the auxiliary in parameter-space units instead of reconstruction-Gaussian units.
-
-    `parameter_rms` is the RMS magnitude of the encoder's parameters; `fraction * parameter_rms`
-    is the displacement a single step may cause. The same cap applies: a term already below it is
-    left alone.
-    """
-    if aux_norm <= 0.0 or parameter_rms <= 0.0:
-        return 0.0
-    target = float(fraction) * float(parameter_rms)
-    if aux_norm <= target:
-        return 1.0
-    return min(target / float(aux_norm), cap)
-
-
-def encoder_parameter_rms(model) -> float:
-    params = [p for p in model.encoder.parameters() if p.requires_grad]
-    total = sum(float(p.detach().pow(2).sum()) for p in params)
-    count = sum(p.numel() for p in params)
-    return (total / count) ** 0.5 if count else 0.0
-
-
 def budget_scale(aux_norm: float, reference_norm: float, fraction: float,
                  cap: float = MAX_UPSCALE) -> float:
     """How much to multiply an auxiliary term so its gradient is `fraction` of the reference.
@@ -171,6 +137,7 @@ def collision_candidates(tokens: torch.Tensor):
 
 
 __all__ = ["capacity_term", "duplicate_term", "collision_candidates",
+           "candidate_pairs_from_prefix", "budget_scale",
            "candidate_pairs_from_prefix", "budget_scale", "absolute_budget_scale",
            "encoder_grad_norm", "encoder_parameter_rms", "BUDGET_REFERENCE",
            "ABSOLUTE_STEP_FRACTION", "GRAPHLET_GRAD_BUDGET", "COLLISION_GRAD_BUDGET",
