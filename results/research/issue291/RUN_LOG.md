@@ -80,3 +80,26 @@ python3.9 results/research/issue291/tests/test_*.py
 # then stage2_start on the control tree, then on the candidate tree
 python3.9 results/research/issue291/eval291.py
 ```
+
+## Instrument sanity (C7 pre-check)
+
+The frozen r48k2 SID (`results/stage2_RQ-VAE/TIGER_r48k2_rq/item_sids.json`, sha `15011afd…`) reproduces
+exactly P 0.13294103309598007 / N 0.008601498927791409 / C 0.0712978403221215 with
+`tools/issue252/layer_metrics.py` on the frozen valid population — the evaluator and the population are
+the same instruments #290 recorded.
+
+## Owner directive 2026-11-29: run on the 2018 dataset, 1000 epochs
+
+* The 2023/3000-epoch control (dispatch `stage2_428610503e90491fb92f12ba5be0867d`) was stopped at
+  epoch ~1530 on the owner's instruction.
+* The 2018 direction study (BFS estimator): AUC 0.6962, CI [0.6828, 0.7093], HIGHER
+  (`STUDY_2018_BFS.json`); the per-item kappa proxy gives 0.4964 [0.4800, 0.5117] — no signal
+  (`STUDY_2018.json`). The weights use the BFS estimator.
+* weights_2018.npz: 115,364 pairs, 73,447 defined (63.7 %), 35 cells, w ∈ [0.75, 1.25].
+* Candidate `TIGER_2018_kwt_rq` from `baseline/TIGER_2018_beh_rq`; 1000 epochs; SID sha
+  `1b38dd9bd2a79139…`; collision 0.0430 (control 0.0464).
+* Paired evaluation (2018 population, 24,772 rows, catalogue 9,922): control P 0.153439 / N 0.007450 /
+  C 0.046362; candidate P 0.144639 / N 0.006436 / C 0.043036. ΔP = −0.008800
+  CI [−0.011828, −0.005852]; ΔN = −0.001014; ΔC = −0.003326. C8 FAIL, C9 PASS, C10 N/A.
+* Verdict: the curvature reweighting trades L1 positive sharing (P down) for a sharper negative /
+  collision partition (N, C down); the mechanism is not supported on the 2018 contract.

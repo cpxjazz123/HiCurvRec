@@ -1,0 +1,91 @@
+{
+ "delta": {
+  "bootstrap": 2000,
+  "dC": -0.003325942350332567,
+  "dN": -0.0010137618259233282,
+  "dP": -0.008800258356208623,
+  "dP_ci95": [
+   -0.011827870176005168,
+   -0.005852373647666726
+  ],
+  "effective_rows": 24772,
+  "seed": 42
+ },
+ "evaluator": {
+  "path": "/fs04/ar57/wenyu/GeneRec/tools/issue252/layer_metrics.py",
+  "sha256": "b739ed1e8b7a3c745dec8d5de06c369464f6b8fb3c65a0eb52a221d33b688816"
+ },
+ "schema": "genrec.issue291.eval/1",
+ "sids": {
+  "candidate": {
+   "path": "results/stage2_RQ-VAE/_runs/stage2_2ff79a3ee78f414ebc937463ccaa98ce/TIGER_2018_kwt_rq/result/item_sids.json",
+   "sha256": "1b38dd9bd2a791392dfc8f933ee32022eecc0652ad537bd97cfa6073cfc964a8"
+  },
+  "control": {
+   "path": "results/stage2_RQ-VAE/_runs/stage2_dcb688995daf439fa1d4dbf6e7784253/TIGER_2018_beh_rq/result/item_sids.json",
+   "sha256": "a4aae887378631bfa8e94dddfff954233464a249606b364715c7e8784074bc82"
+  }
+ },
+ "stats": {
+  "candidate": {
+   "C": 0.043035678290667234,
+   "N": 0.006436180814096657,
+   "P": 0.14463910867108026,
+   "diagnostics": {
+    "codebook_occupancy": [
+     207,
+     249,
+     256
+    ],
+    "distinct_l2_prefixes": 6871,
+    "distinct_l3_triples": 9495,
+    "prefix_entropy_bits": [
+     7.345091497697911,
+     12.423613463038716,
+     13.181165945225962
+    ]
+   },
+   "effective_rows": 24772,
+   "per_row_N": 0.00643618081409669,
+   "per_row_P": 0.14463910867108026
+  },
+  "control": {
+   "C": 0.0463616206409998,
+   "N": 0.007449942640019985,
+   "P": 0.1534393670272889,
+   "diagnostics": {
+    "codebook_occupancy": [
+     172,
+     250,
+     256
+    ],
+    "distinct_l2_prefixes": 6658,
+    "distinct_l3_triples": 9462,
+    "prefix_entropy_bits": [
+     7.15836996454661,
+     12.376816219073062,
+     13.173794908347332
+    ]
+   },
+   "effective_rows": 24772,
+   "per_row_N": 0.007449942640019951,
+   "per_row_P": 0.1534393670272889
+  }
+ },
+ "thresholds": {
+  "C_lt": null,
+  "N_lt": null,
+  "P_gt": null,
+  "note": "the #290 absolute gate is a 2023-population quantity; not transferable to the 2018 population (owner-directed dataset change)"
+ },
+ "valid_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+ "verdict": {
+  "C10_absolute_gate_candidate": {
+   "reason": "the #290 absolute gate is a 2023-population quantity; not transferable to the 2018 population (owner-directed dataset change)",
+   "status": "NOT_APPLICABLE"
+  },
+  "C8_dP_lower_gt_zero": false,
+  "C9_dC_le_zero": true,
+  "C9_dN_le_zero": true
+ }
+}

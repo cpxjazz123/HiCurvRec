@@ -15,7 +15,7 @@ import torch
 import torch.nn.functional as F
 
 REPO = Path(__file__).resolve().parents[4]
-WT = REPO / "stage2_RQ-VAE" / "TIGER_k291_wt_rq" / "train_rqvae.py"
+WT = REPO / "stage2_RQ-VAE" / "TIGER_2018_kwt_rq" / "train_rqvae.py"
 FIXED = torch.tensor([[1.0, 1.05], [1.02, 1.0]])
 
 

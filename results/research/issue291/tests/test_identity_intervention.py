@@ -14,8 +14,8 @@ import numpy as np
 import torch
 
 REPO = Path(__file__).resolve().parents[4]
-CTL = REPO / "stage2_RQ-VAE" / "TIGER_k291_ctl_rq" / "train_rqvae.py"
-WT = REPO / "stage2_RQ-VAE" / "TIGER_k291_wt_rq" / "train_rqvae.py"
+CTL = REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_beh_rq" / "train_rqvae.py"
+WT = REPO / "stage2_RQ-VAE" / "TIGER_2018_kwt_rq" / "train_rqvae.py"
 
 
 def _load(name: str, path: Path):
@@ -92,13 +92,14 @@ def test_fallback_nan_rows_stay_at_weight_one_and_defined_rows_are_mean_one():
 
 def test_weight_table_lookup_matches_the_built_npz():
     candidate = _load("k291_wt_train", WT)
-    table = np.load(REPO / "results" / "research" / "issue291" / "weights_291.npz")
+    table = np.load(REPO / "results" / "research" / "issue291" / "weights_2018.npz")
     order = np.argsort(table["key"], kind="stable")
     keys = table["key"][order]
     values = table["weight"][order]
     sample = keys[::997][:16]
-    lo = sample // 24587
-    hi = sample % 24587
+    n_items = candidate.WEIGHTS_N_ITEMS
+    lo = sample // n_items
+    hi = sample % n_items
     got = candidate.pair_weights_for(torch.from_numpy(lo), torch.from_numpy(hi))
     expect = torch.from_numpy(values[::997][:16].astype(np.float32))
     assert torch.allclose(got, expect, equal_nan=True), (got, expect)
