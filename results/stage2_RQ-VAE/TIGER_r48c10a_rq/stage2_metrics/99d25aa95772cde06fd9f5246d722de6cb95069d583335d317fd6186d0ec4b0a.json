@@ -1,0 +1,46 @@
+{
+ "schema": "genrec.stage2.layer_metrics/1",
+ "issue": 290,
+ "candidate": "TIGER_r48c10a_rq",
+ "arm": "TIGER_r48c10a_rq",
+ "sid_path": "results/stage2_RQ-VAE/_runs/stage2_8289f063316f44f9a4baab06eb6ca58d/TIGER_r48c10a_rq/result/item_sids.json",
+ "sid_sha256": "99d25aa95772cde06fd9f5246d722de6cb95069d583335d317fd6186d0ec4b0a",
+ "training_input": "results/stage0_build_parquet/train.parquet",
+ "training_input_sha256": "80597e38d081029e57e7434c92ff7be2c872f82aebc2e5f072ef973d73e88815",
+ "validation_input": "results/stage0_build_parquet/valid.parquet",
+ "validation_input_sha256": "48a291d174654ffb014d4d023029600168c7bdffc25d2c1982c93ed422b353e9",
+ "evaluator": "tools/issue252/layer_metrics.py (the frozen #277 evaluator)",
+ "methodology": {
+  "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+  "L3": "first three semantic codes; the fourth collision-extension token ignored",
+  "collision": "item-weighted share of repeated three-token SIDs",
+  "refinement": "item-weighted mean log2(size of L2 bucket / size of L3 bucket)"
+ },
+ "metrics": {
+  "valid_l1_positive_hit_rate": 0.08804122634446979,
+  "valid_l1_negative_hit_rate": 0.0042395879796560424,
+  "valid_l1_hard_er": 20.76645814804215,
+  "level2_distinct_prefixes": 15237,
+  "level3_distinct_triples": 23298,
+  "l3_collision": 0.052426078822141786,
+  "l3_refinement_gain_bits": 0.9217433004911744,
+  "conditional_log_enrichment_bits": 1.2864429972174225,
+  "conditional_prefix_survival_difference": 0.10178578064035047,
+  "codebook_occupancy": [
+   256,
+   256,
+   256
+  ],
+  "prefix_entropy_bits": [
+   7.872693222993674,
+   13.542273340227203,
+   14.464016640718377
+  ],
+  "effective_rows": 57439
+ },
+ "thresholds_issue290": {
+  "P_gt": 0.13294103309598007,
+  "N_lt": 0.008601498927791409,
+  "C_lt": 0.0712978403221215
+ }
+}

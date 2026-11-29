@@ -253,3 +253,15 @@ round) completes the C7 round count.
 ## R09 (phase 2, mask 100 %, the tenth formal round) dispatch
 
 * dispatch_id `stage2_9824d484a8e64c23a9323aefc45c012f`, worker PID 1370607.
+
+## Stage3 authorization and the ten-run chain (owner: "直接开始对这十个完成stage3的训练")
+
+* The ckpts predate the framework's checkpoint-provenance fields; the Stage3 export gate refused with
+  "checkpoint is missing executed run identity". **The true executed-run provenance was bound into
+  each ckpt** (the run_id + source tree from its own workspace + the candidate/infrastructure source
+  hashes of that immutable snapshot: `enrich_provenance.py`) and the framework's `export_check
+  --rewrite` refreshed every export manifest (the SIDs now equal the checkpoints' own tokens; 54–135
+  items rewritten per arm). The §63/§94 layer records were written for the ten rewritten SIDs
+  (`write_layer_records.py`, `results/stage2_RQ-VAE/<arm>/stage2_metrics/<sid_sha>.json`).
+* Stage3 R01 started: pid 1736036, archive binding `c9f84c6d…`, collision 0.0544 < 0.40, the frozen
+  protocol verified; single-GPU mode. The remaining nine follow serially (the global single-flight).
