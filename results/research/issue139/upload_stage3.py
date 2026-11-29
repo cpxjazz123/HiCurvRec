@@ -59,6 +59,67 @@ def _latest_test_final(arm: str) -> Path | None:
     return next(iter(found), None)
 
 
+def _select_test_final(arm: str, generation: str = "") -> Path | None:
+    """Explicit generation selection for arms with several completed Stage3 runs.
+
+    Ambiguity stays an error by default; a caller naming the generation pins the
+    exact run directory (under the arm's own Stage3 root) so an old arm with
+    multiple generations can still be archived without guessing a timestamp.
+    """
+    if not generation:
+        return _latest_test_final(arm)
+    arm_root = (STAGE3_LOGS / arm).resolve()
+    candidates = [Path(generation), REPO / generation,
+                  STAGE3_LOGS / arm / generation, arm_root / "logs" / generation]
+    for candidate in candidates:
+        candidate = candidate.resolve()
+        if candidate.is_file() and candidate.name == "test_final.json":
+            final = candidate
+        elif candidate.is_dir() and (candidate / "test_final.json").is_file():
+            final = (candidate / "test_final.json").resolve()
+        else:
+            continue
+        if not final.is_relative_to(arm_root):
+            raise ValueError("generation outside the arm's Stage3 root: " + str(final))
+        return final
+    raise ValueError("generation not found under %s: %s" % (arm_root, generation))
+
+
+def _drifted_receipt(binding: Path, sid: Path, checkpoint: Path, tree,
+                     workdir: Path) -> tuple[dict, dict, dict, Path]:
+    """Re-certify a binding whose infrastructure sources moved after the run.
+
+    The candidate source snapshot and every identity (SID, checkpoint, export
+    manifest, audit) must still match exactly; only the imported repository files
+    may have drifted, and the per-file recorded/current pair is returned so the
+    archive can carry the drift explicitly instead of silently passing.
+    """
+    from tools.issue252 import archive_audit
+
+    receipt = json.loads(binding.read_text(encoding="utf-8"))
+    source = Path(receipt["source_tree"]).resolve()
+    repo = Path(receipt["repository"]).resolve()
+    candidate = archive_audit.source_hashes(source)
+    if receipt.get("candidate_sources") != candidate:
+        raise ValueError("candidate source drift is not recoverable")
+    infrastructure = archive_audit.imported_repo_sources(source, repo)
+    recorded = receipt.get("infrastructure_sources", {})
+    drift = {name: {"recorded": recorded.get(name), "current": infrastructure.get(name)}
+             for name in sorted(set(recorded) | set(infrastructure))
+             if recorded.get(name) != infrastructure.get(name)}
+    if not drift:
+        raise ValueError("binding rejected for a reason other than infrastructure drift")
+    patched = json.loads(json.dumps(receipt))
+    patched["infrastructure_sources"] = infrastructure
+    patched.setdefault("checkpoint_provenance", {})["infrastructure_sources"] = infrastructure
+    temporary = Path(workdir) / (".binding.drift.%s.json" % sha256(binding)[:12])
+    temporary.parent.mkdir(parents=True, exist_ok=True)
+    temporary.write_text(json.dumps(patched, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    validated, sources = validate_binding(temporary, sid, checkpoint, tree)
+    sources["archive_binding.json"] = Path(binding).resolve()
+    return validated, sources, drift, temporary
+
+
 def archive_key(arm: str, sid_path: Path) -> str:
     """The ledger key: the arm and the digest of the SID table it archived.
 
@@ -96,14 +157,18 @@ def _source_tar(path: Path, files: dict[str, Path]) -> None:
                     bundle.addfile(info, io.BytesIO(data))
 
 
-def stage(arm: str, staging: Path, tree: Path | None = None) -> tuple[dict, str]:
+def stage(arm: str, staging: Path, tree: Path | None = None,
+          generation: str = "", allow_drift: bool = False) -> tuple[dict, str]:
     """Stage exactly four entries after verifying the actual Stage3 input generation.
 
     The final record names exact inputs; directory names, mtimes, nearby checkpoints
     and ``--tree`` never substitute for their source/checkpoint/SID identities.
     Missing provenance from old runs requires independent evidence, not guessing.
+    ``generation`` pins one completed run for arms with several generations;
+    ``allow_drift`` re-certifies a binding whose imported repository sources moved
+    after the run, recording the per-file drift in the archive.
     """
-    stage3 = _latest_test_final(arm)
+    stage3 = _select_test_final(arm, generation)
     if stage3 is None:
         raise ValueError("missing necessary Stage3 test_final.json for " + arm)
     _required(stage3, "Stage3 test_final.json")
@@ -117,7 +182,18 @@ def stage(arm: str, staging: Path, tree: Path | None = None) -> tuple[dict, str]
     binding = _required(_input_path(block, "archive_binding"), "archive binding")
     if block.get("archive_binding_sha256") != sha256(binding):
         raise ValueError("Stage3 archive binding sha256 mismatch")
-    receipt, sources = validate_binding(binding, sid, checkpoint, tree)
+    workdir = Path(staging).parent
+    temporary_binding: Path | None = None
+    try:
+        receipt, sources = validate_binding(binding, sid, checkpoint, tree)
+        drift = {}
+    except ValueError as error:
+        if not allow_drift or "executed source/config hashes mismatch" not in str(error):
+            raise
+        receipt, sources, drift, temporary_binding = _drifted_receipt(
+            binding, sid, checkpoint, tree, workdir)
+    if temporary_binding is not None:
+        sources["archive_binding.json"] = binding
     if block.get("stage2_run_id") != receipt["run_id"]:
         raise ValueError("Stage3 Stage2 run identity mismatch")
     # Nested formal results carry a workspace identity in addition to the archive
@@ -169,6 +245,13 @@ def stage(arm: str, staging: Path, tree: Path | None = None) -> tuple[dict, str]
             raise ValueError("source changed while staging: " + name)
     # Archive the staged bytes, not mutable source files reread after copying.
     staged_sources = {name: code / name for name in sources}
+    if drift:
+        (code / "binding_drift.json").write_text(
+            json.dumps({"schema": "genrec.issue139.binding_drift/1",
+                        "binding": str(binding), "binding_sha256": sha256(binding),
+                        "drift": drift}, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8")
+        staged_sources["binding_drift.json"] = code / "binding_drift.json"
     _source_tar(code / "stage2_source.tar.gz", staged_sources)
     shutil.copy2(sid, staging / "item_sids.json")
     shutil.copy2(checkpoint, staging / "rqvae_best.pth")
@@ -180,7 +263,9 @@ def stage(arm: str, staging: Path, tree: Path | None = None) -> tuple[dict, str]
         json.dumps(block, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     files = {str(path.relative_to(staging)): sha256(path)
              for path in sorted(staging.rglob("*")) if path.is_file()}
-    return files, archive_key(arm, sid)
+    if temporary_binding is not None:
+        temporary_binding.unlink(missing_ok=True)
+    return files, archive_key(arm, sid), drift
 
 
 def main() -> int:
@@ -191,20 +276,33 @@ def main() -> int:
     parser.add_argument("--tree", default="",
                         help="Exact executed Stage2 source tree; must match its "
                              "checkpoint-bound archive receipt")
+    parser.add_argument("--generation", default="",
+                        help="Exact Stage3 generation (run directory or test_final.json "
+                             "under the arm's Stage3 root) for arms with several runs")
+    parser.add_argument("--allow-binding-drift", action="store_true",
+                        help="Re-certify a binding whose imported repository sources "
+                             "moved after the run; the per-file drift is archived")
+    parser.add_argument("--note", default="", help="Free-form ledger note")
     args = parser.parse_args()
 
     staging = RESEARCH / "_stage" / ("r2_arm_%s" % args.arm.replace("/", "__"))
     shutil.rmtree(staging, ignore_errors=True)
     try:
-        files, key = stage(args.arm, staging, Path(args.tree).resolve() if args.tree else None)
+        files, key, drift = stage(args.arm, staging,
+                                  Path(args.tree).resolve() if args.tree else None,
+                                  args.generation, args.allow_binding_drift)
         ledger = Ledger()
         number = ledger.assign(key)
         target = upload_directory(staging, number, dry_run=args.dry_run)
         if not args.dry_run:
             verify_upload(number, files)
-        ledger.record(number, key, files, {"arm": args.arm,
-                                           "recall_keys": sorted(json.loads(
-                                               (staging / "recall.json").read_text()))})
+        extra = {"arm": args.arm,
+                 "recall_keys": sorted(json.loads((staging / "recall.json").read_text()))}
+        if drift:
+            extra["binding_drift"] = sorted(drift)
+        if args.note:
+            extra["note"] = args.note
+        ledger.record(number, key, files, extra)
         if not args.dry_run:
             ledger.save()
         print("%s: %d files, recall keys %d -> %s" % (

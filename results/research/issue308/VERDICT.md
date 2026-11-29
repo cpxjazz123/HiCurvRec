@@ -18,9 +18,16 @@ sha recorded in `AUDIT_308.json`) on the same 2018 valid population (`valid.parq
 | Protocol-comparable main queue (150 epochs, seed 42, batch 4096, codebook [256,256,256,1], beam 20, 2018 dataset) | **7** |
 | Same-SID duplicate Stage3 generation excluded from independence | **1** (beh_rq/34480456: two runs, num_epochs=0 → protocol-inconsistent, listed separately) |
 
-The R2 bucket holds 117 numbers / 3,517 objects; only the brM2 and brLH SIDs are archived.
-The other five main-queue SIDs (base_rq, rq, beh_rq/2ad97bf6, beh_rq/dcb68899, rgeo_rq) are
-four-piece complete locally but **not present in the R2 archive** — an archive-completeness gap.
+**Backfill (2026-11-30, tool hardened + archived).** At audit time the bucket held 117 numbers /
+3,517 objects and only the brM2 and brLH SIDs were archived; the other six four-piece-complete SIDs
+(base_rq, rq, rgeo_rq, beh_rq/2ad97bf6, beh_rq/34480456, beh_rq/dcb68899) were missing. All six are
+now archived — 118 rgeo_rq, 119 base_rq, 120 rq, 121 beh_rq/2ad97bf6, 122 beh_rq/34480456,
+123 beh_rq/dcb68899 — so **8/8 four-piece SIDs are in the R2 bucket** (123 numbers, 3,760 objects).
+The uploader gained `--generation` (pin one completed Stage3 run instead of refusing multi-generation
+arms) and `--allow-binding-drift` (re-certify a binding whose imported repository sources moved after
+the run; the candidate source must still match exactly and the per-file recorded/current hashes are
+archived as `binding_drift.json` inside the code directory and recorded in the ledger). Entries
+119–123 carry the drift record; 116–118 are clean. Tests: `tests/test_upload_tool.py`.
 
 ## Per-model verification
 
