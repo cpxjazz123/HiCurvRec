@@ -108,6 +108,12 @@ def install(result_dir: Path | str, universe: int, seed: int = 42) -> Path | Non
         banks = load_banks()
     except (FileNotFoundError, RuntimeError):
         return None
+    # The banks are built from one behaviour graph. A tree over another dataset (the 2018
+    # switch: 9,922 items vs the banks' 24,587 ids) must not consume them -- the order would
+    # index past its own universe. Returning None leaves such a tree without the order file.
+    highest = max((int(value.max()) for value in banks.values() if value.size), default=-1)
+    if highest >= int(universe):
+        return None
     order = build_order(banks, universe=int(universe), seed=seed)
     target = Path(result_dir) / ORDER_FILENAME
     target.parent.mkdir(parents=True, exist_ok=True)
