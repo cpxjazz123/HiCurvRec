@@ -74,3 +74,8 @@ intervals are within-seed, not cross-seed confidence; the weighted table reuses 
 
 Artifacts: `STAGE2_RESULTS.json`, `STAGE3_RESULTS.json`, `EVAL_331.json`, `LAYERS_331.json`,
 `CROSS_SEED.json`, `PNC_331.json`, scripts `analysis_331.py`, `layers_331.py`; R2 archives per arm.
+
+## R2 archives (§6b)
+
+r2:genrec/125/ (brW43), r2:genrec/126/ (brS243), r2:genrec/127/ (brS143); each with the
+decode trace rank_mismatches = 0.
