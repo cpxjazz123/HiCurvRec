@@ -499,8 +499,10 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
    归档目标重名时使用带时间戳的独立目录,禁止覆盖、合并或删除既有归档。
 4. 同步仍需使用的路径常量、提示词与文档引用(§90);不改写历史运行的冻结证据。
    在 `INFRA.md` 记录旧路径 → 归档路径、执行命令及结果,并评论到 issue。
-5. 核对顶层不再残留任何旧机制目录后,才可从唯一来源 `baseline/TIGER_RQ-VAE`
+5. 核对顶层不再残留任何旧机制目录后,才可从唯一来源 `baseline/TIGER_2018_beh_rq`
    复制新候选并设置 `ARM_NAME`,保持顶层仅一个活跃机制。归档未完成,禁止开始新机制探索或复制基线。
+   冻结基线共两棵、只读:`baseline/TIGER_2018_beh_rq`(迭代基线,2018 欧氏行为对比,R@10 0.1036)
+   与 `baseline/TIGER_2018_base_rq`(纯基线参照,R@10 0.0845);禁止重训二者。
 
 普通状态查询、当前机制的修复或续跑不触发此步骤;不得把正在推进的当前机制误归档。
 
@@ -513,8 +515,8 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 | 数据 | 需要的 `results/stage0_build_parquet_2018/*.parquet`、`stage1_GeneEmbedding/output_2018/sentence_t5.npy`、`item_sids.json` 是否存在,sha256 是否记录 |
 | 基线/对照 | 对照臂的 SID、recall、stage2_metrics 路径与 sha256 |
 | 解释器 | Stage0/1/3 用 `genrec_env/bin/python3.10`,Stage2 用 `genrec_env_v2/bin/python3.9`(CLAUDE.md §6–§8) |
-| 硬件 | `nvidia-smi` 可见卡数、端口 50202/50201 空闲 |
-| 树 | 开始新机制前必须先按 §1.0a 归档全部旧机制,保留 `baseline/` 与 `_archive/`;确认后才从只读的 `stage2_RQ-VAE/baseline/TIGER_RQ-VAE` 复制候选树并只改 `ARM_NAME`(§19b/§90) |
+| 硬件 | `nvidia-smi` 可见卡数;四卡主机时端口 50202/50201 空闲,单卡主机由 launcher 自选端口(实测 50644 一类),无需手动占端口 |
+| 树 | 开始新机制前必须先按 §1.0a 归档全部旧机制,保留 `baseline/` 与 `_archive/`;确认后才从只读的 `stage2_RQ-VAE/baseline/TIGER_2018_beh_rq` 复制候选树并只改 `ARM_NAME`(§19b/§90);`baseline/TIGER_2018_base_rq` 只作参照 |
 | 依赖 | `sympy`/`sympytorch` 等只在项目解释器里;装完复查 GPU |
 
 `INFRA.md` 每条写:`需求 → 命令 → 输出摘要 → sha256 → PASS / FAIL / INFRA_FAULT`。
@@ -572,7 +574,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
      必须与当前文件一致;日志路径必须存在且非空。收据没有证据路径、文件缺失、哈希不符或日志为空
      → 视为失效,必须实跑。**不得只看 `status=PASS` 与指纹**;
    - `FAIL`、`NOT_RUN`、缺收据、陈旧收据、依赖闭包已变的 PASS **一律不得复用**,必须实跑;
-   - 机制数学与真实入口/四卡按 issue 实跑(这些结果不能由静态指纹替代);
+   - 机制数学与真实入口按 issue 实跑;四卡主机上再加四卡 DDP 检验,单卡主机用 `tools/research/stage2/ddp_probe.py` 的 collective 诊断(这些结果不能由静态指纹替代);
    - 性能只在计算路径或性能相关配置发生变化时重跑完整 60 epoch 基准;否则复用有效的
      `PERFORMANCE.json` 并标注 `reused:<指纹>`;
    - 最终 run 身份以不可变 run 记录证明,不重复创建第二个同机制 run。
@@ -613,8 +615,8 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 
 | 阶段 | 入口 | 约束 |
 |---|---|---|
-| Stage2 | `stage2_start` → `stage2_status` 轮询 | 1000 epoch(contract)、四卡、端口 50202、seed 42;单次运行;不早停;不调参;不做多种子 |
-| Stage3 | `stage3_start` → `stage3_status` 轮询 | 150 epoch 冻结协议、端口 50201;碰撞率硬门槛见 CLAUDE.md §89 |
+| Stage2 | `stage2_start` → `stage2_status` 轮询 | 1000 epoch(contract)、四卡(单卡主机为单卡模式,全局 batch 仍 4096,CLAUDE.md §19d0b)、seed 42;单次运行;不早停;不调参;不做多种子;冒烟判决按源码摘要缓存 |
+| Stage3 | `stage3_start` → `stage3_status` 轮询 | 150 epoch 冻结协议、端口 50201;碰撞率硬门槛见 CLAUDE.md §89。预测/推理栈全部由框架提供且研究迭代只调用不改:warm-fork daemon(`tools/stage3/warm_daemon.py`,冷启动 ~42 s)、`torch.compile`(~6.6 s/epoch)、向量化 SID beam(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致)、GPU 商品选择(`gpu_selection.py`)、`TEST_ONLY_CKPT`(测试专用路径,跳过训练直接评已有 checkpoint) |
 
 轮询单次等待 ≤ 60 秒,每次报告 epoch / 产物 / 进程;禁止 `sleep N; 检查` 丢后台。
 训练完成后按 CLAUDE.md §6b 归档 R2(四件齐全才上传)。
@@ -816,7 +818,7 @@ gh issue view <N> --json state      # 必须 CLOSED
 - 改动机制代码 → 该机制的确定性/参考/变异/分模块证据失效,必须重跑;
 - 只改报告/日志/证据文本 → 不触发计算证据失效,但要更新其中引用的哈希;
 - `FAIL`、`NOT_RUN`、缺收据、陈旧收据永远不得复用;
-- 机制数学与真实入口/四卡每次按 issue 实跑;性能只在计算路径/性能配置变化时重跑;
+- 机制数学与真实入口每次按 issue 实跑(四卡主机含 DDP 检验,单卡主机用 `ddp_probe.py`);性能只在计算路径/性能配置变化时重跑;
   最终 run 身份以既有不可变 run 证明,不重复创建。
 
 `VERDICT.md` 的每条 PASS 都要写出对应的 `path:sha256`,或写 `reused:<指纹>` 并附收据路径。
@@ -905,7 +907,7 @@ gh issue view <N> --json state      # 必须 CLOSED
   command、exit=0、日志非空、`output_sha256` 校验。FAIL/NOT_RUN/缺收据/证据损坏一律不得复用。
 * 收据按 `<unit>/<digest>/<generation>.json` 分代保存,不覆盖;长命令用 `execution.run` 或
   `run_and_record`,不要手写重定向。
-* 机制数学与真实入口/四卡仍按 issue 实跑;真实入口、行为图、admission 用 `Spec(cacheable=False)`,
+* 机制数学与真实入口仍按 issue 实跑(四卡主机含 DDP 检验,单卡主机用 `ddp_probe.py`);真实入口、行为图、admission 用 `Spec(cacheable=False)`,
   永不复用;性能基准仅在计算路径/性能配置变化时重跑;最终 run 身份以既有不可变 run 证明。
 * 训练仍只经 `stage2_start` / `stage3_start`(或 `launcher.launch`),不新写启动器。
 * 复算一律从原始产物(`item_sids.json`、`test_final.json`、predictions)重算,容差与期望值写死。
