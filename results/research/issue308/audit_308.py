@@ -118,7 +118,7 @@ def main() -> int:
             and protocol_keys["infer_size"] == 512 and protocol_keys["codebook_size"] == [256, 256, 256, 1]
             and protocol_keys["sid_length"] == 4 and protocol_keys["beam_size"] == 20
             and protocol_keys["dataset_name"] == "Amazon_2018_Instruments")
-        if not entry["four_piece_complete"] or not entry["protocol_comparable"]:
+        if not entry["four_piece_complete"]:
             continue
         rows_metric[key] = load_sid(sid, N_ITEMS, (256, 256, 256))
         canonical_block = json.loads((STAGE3 / canonical["generation"]).read_text())
@@ -150,28 +150,39 @@ def main() -> int:
                         "recall10": entry["generations"][0]["recall10"] if entry["generations"] else None}
                        for key, entry in sorted(seen_models.items(), key=lambda kv: kv[1]["arm"])]
     df = pd.DataFrame(table)
-    audit["table"] = table
     metrics_list = ["P", "N", "C", "hard_er", "l2_pos", "l3_pos", "enrich_bits", "ndcg10"]
-    corr = {}
-    y = df["recall10"].to_numpy(dtype=float)
-    for metric in metrics_list:
-        x = df[metric].to_numpy(dtype=float)
-        if np.isnan(x).any():
-            corr[metric] = {"status": "NA"}
-            continue
-        rho, p_rho = stats.spearmanr(x, y)
-        r, p_r = stats.pearsonr(x, y)
-        loo = []
-        for index in range(len(x)):
-            keep = np.arange(len(x)) != index
-            rho_l, _ = stats.spearmanr(x[keep], y[keep])
-            loo.append(float(rho_l))
-        corr[metric] = {"spearman": float(rho), "spearman_p": float(p_rho),
-                        "pearson": float(r), "pearson_p": float(p_r),
-                        "loo_spearman": loo, "loo_sign_stable": bool(
-                            all(v >= 0 for v in loo) or all(v <= 0 for v in loo))}
+
+    def correlations(frame: pd.DataFrame) -> dict:
+        out = {}
+        y_values = frame["recall10"].to_numpy(dtype=float)
+        for metric in metrics_list:
+            x_values = frame[metric].to_numpy(dtype=float)
+            if np.isnan(x_values).any():
+                out[metric] = {"status": "NA"}
+                continue
+            rho, p_rho = stats.spearmanr(x_values, y_values)
+            r, p_r = stats.pearsonr(x_values, y_values)
+            loo = []
+            for index in range(len(x_values)):
+                keep = np.arange(len(x_values)) != index
+                rho_l, _ = stats.spearmanr(x_values[keep], y_values[keep])
+                loo.append(float(rho_l))
+            out[metric] = {"spearman": float(rho), "spearman_p": float(p_rho),
+                           "pearson": float(r), "pearson_p": float(p_r),
+                           "loo_spearman": loo, "loo_sign_stable": bool(
+                               all(v >= 0 for v in loo) or all(v <= 0 for v in loo))}
+        return out
+
+    df_all = df
+    df_queue = df[df["protocol_comparable"]]
+    audit["table_all"] = table
+    audit["table"] = df_queue.to_dict(orient="records")
+    corr_all = correlations(df_all)
+    corr = correlations(df_queue)
+    audit["correlations_all_complete"] = corr_all
     audit["correlations"] = corr
-    audit["n_models"] = len(df)
+    audit["n_models_all"] = len(df_all)
+    audit["n_models"] = len(df_queue)
     r2 = json.loads((OUT / "R2_AUDIT_308.json").read_text()) if (OUT / "R2_AUDIT_308.json").is_file() else {}
     matches = r2.get("matches", {})
     archived = {}
@@ -210,6 +221,15 @@ def main() -> int:
     df.to_json(OUT / "TABLE_308.json", orient="records", indent=1)
     print(df.to_string(index=False, float_format=lambda value: f"{value:.6f}"))
     print()
+    print("=== all complete models (n=%d) ===" % len(df_all))
+    for metric in metrics_list:
+        record = corr_all[metric]
+        if record.get("status") != "NA":
+            print(f"{metric:8s} spearman {record['spearman']:+.3f} p={record['spearman_p']:.4f} "
+                  f"pearson {record['pearson']:+.3f} loo {[round(v,2) for v in record['loo_spearman']]} "
+                  f"stable={record['loo_sign_stable']}")
+    print()
+    print("=== protocol-comparable main queue (n=%d) ===" % len(df_queue))
     for metric in metrics_list:
         record = corr[metric]
         if record.get("status") != "NA":

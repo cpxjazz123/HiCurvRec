@@ -85,3 +85,27 @@ manifest: 0 differing items for the verified runs).
 * `SCATTER_308.png` / `SCATTER_308.svg` — P and L2 retention vs R@10 scatter with model labels.
 * `R2_AUDIT_308.json` — the actual-R2-object audit (117 numbers, 3,517 objects; 2 matches).
 * `audit_308.py`, `r2_audit_308.py` — recomputation scripts.
+
+## All eight four-piece models (n=8, includes beh_rq/34480456)
+
+Requested analysis over every four-piece-complete 2018 SID (the protocol-inconsistent
+beh_rq/34480456 included, marked as a hollow point in `SCATTER_308_N8.png`).
+
+| metric | Spearman ρ | p | Pearson r | LOO ρ range | sign stable |
+|---|---|---|---|---|---|
+| **L2 positive retention** | **−0.905** | **0.0020** | −0.190 | [−0.96, −0.86] | yes |
+| **P** | **−0.738** | **0.0366** | −0.170 | [−0.96, −0.61] | yes |
+| L3 positive retention | −0.595 | 0.120 | −0.056 | [−0.82, −0.46] | yes |
+| conditional enrichment bits | −0.548 | 0.160 | +0.037 | [−0.86, −0.36] | yes |
+| N | −0.333 | 0.420 | −0.181 | [−0.54, 0.00] | yes (weak) |
+| C | −0.144 | 0.734 | −0.271 | unstable | no |
+| Hard ER | +0.048 | 0.911 | +0.016 | unstable | no |
+| NDCG@10 (Stage3 output, trivial control) | +0.810 | 0.015 | +0.985 | positive | yes |
+
+The added model (beh_rq/34480456: P 0.1763, L2 retention 0.0639, R@10 0.080090) is consistent with
+the direction and makes **P significant at n=8 (ρ = −0.738, p = 0.0366)**; L2 positive retention
+stays the strongest (ρ = −0.905, p = 0.0020). Pearson stays weak (|r| ≤ 0.19) — the relation is
+monotone, not linear. Observational, n=8, single dataset, shared branch families; no causal claim.
+
+Artifacts: `AUDIT_308.json` (`correlations_all_complete`, `table_all`),
+`SCATTER_308_N8.png/svg`.

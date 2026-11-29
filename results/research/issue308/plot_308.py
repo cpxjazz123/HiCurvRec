@@ -1,29 +1,34 @@
-"""Issue #308: the P / L2-retention vs Stage3 R@10 scatter (reads TABLE_308.json)."""
+"""Issue #308: the 8-model scatter (all four-piece-complete 2018 sets)."""
+import json
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import pandas as pd
 
 OUT = Path(__file__).resolve().parent
-df = pd.read_json(OUT / "TABLE_308.json")
+audit = json.loads((OUT / "AUDIT_308.json").read_text())
+rows = audit["table_all"]
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
 for axis, metric, label in ((axes[0], "P", "L1 positive hit rate (P)"),
                             (axes[1], "l2_pos", "L2 positive retention")):
-    x = df[metric].to_numpy(dtype=float)
-    y = df["recall10"].to_numpy(dtype=float)
-    axis.scatter(x, y, color="tab:blue", zorder=3)
-    for index, (xi, yi) in enumerate(zip(x, y)):
-        tag = df.loc[index, "arm"].replace("TIGER_2018_", "")
+    for row in rows:
+        comparable = bool(row["protocol_comparable"])
+        tag = row["arm"].replace("TIGER_2018_", "")
         if tag == "beh_rq":
-            tag = "beh_rq/" + str(df.loc[index, "run_id"])[-6:]
-        axis.annotate(tag, (xi, yi), textcoords="offset points", xytext=(4, 4), fontsize=8)
+            tag = "beh_rq/" + str(row["run_id"])[-6:]
+        if not comparable:
+            tag += " (n_ep=0)"
+        axis.scatter(row[metric], row["recall10"], zorder=3,
+                     facecolor="tab:blue" if comparable else "none",
+                     edgecolor="tab:blue" if comparable else "tab:red")
+        axis.annotate(tag, (row[metric], row["recall10"]),
+                      textcoords="offset points", xytext=(4, 4), fontsize=8)
     axis.set_xlabel(label)
     axis.set_ylabel("Stage3 test Recall@10")
     axis.grid(alpha=0.3)
-    axis.set_title(f"n={len(x)} models (2018, same protocol)")
+    axis.set_title("n=%d models (2018; red outline = protocol-inconsistent)" % len(rows))
 fig.tight_layout()
-fig.savefig(OUT / "SCATTER_308.png", dpi=150)
-fig.savefig(OUT / "SCATTER_308.svg")
-print("saved", OUT / "SCATTER_308.png")
+fig.savefig(OUT / "SCATTER_308_N8.png", dpi=150)
+fig.savefig(OUT / "SCATTER_308_N8.svg")
+print("saved", OUT / "SCATTER_308_N8.png")
