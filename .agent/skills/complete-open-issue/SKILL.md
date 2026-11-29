@@ -209,7 +209,7 @@ flowchart TD
 - 本轮结束后更新 `HYPOTHESES.json`;下一轮选题必须引用其中仍 `SUPPORTED`/`UNTESTED` 的假设,
   或说明为什么重开某个 `REFUTED` 假设。
 - 保持不变:单 Agent 执行、Infra 冻结(`FROZEN`)、复用冻结 TIGER 基线、增量验证与收据复用、
-  不做多种子实验、不为诊断新建 Infra。
+  **永远不对同一机制跑多个 seed**(含对照与诊断;owner 2026-11-29)、不为诊断新建 Infra。
 
 > **每轮迭代必须产生可验证的知识增量。不得重复探索已被证伪的机制,除非存在新的证据或实质性机制变化。
 > 评价一轮实验不仅看最终 Recall,还要判断它是否解决了已发现的问题、排除了错误假设,并缩小了下一轮的搜索范围。**
@@ -512,7 +512,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 |---|---|
 | **既有 Infra 资产** | **先查 `assets/`**(见 1.0):需要的资产是否已在 `assets/manifest.json` 中登记;命中就引用其 `path:sha256`;缺失时按当前 `INFRA_MODE` 处理,`FROZEN` 下只记录不创建 |
 | 公共组件哈希基线 | 用 `tools/iteration/depgraph.py` 计算 `tools/iteration/`、`tools/research/stage2/`、`tools/research/verification/`、`assets/manifest.json`、Stage3 入口、`CLAUDE.md`、本 Skill 的 `path:sha256`;结束时重算比对;不新写工具 |
-| 数据 | 需要的 `results/stage0_build_parquet_2018/*.parquet`、`stage1_GeneEmbedding/output_2018/sentence_t5.npy`、`item_sids.json` 是否存在,sha256 是否记录 |
+| 数据 | 需要的 `results/stage0_build_parquet_2018/*.parquet`、`stage1_GeneEmbedding/output_2018/sentence_t5.npy`、`item_sids.json` 是否存在,sha256 是否记录;**只允许 2018 数据集参与对照与结论**(owner 2026-11-29),2023 资产不再用于新实验判定 |
 | 基线/对照 | 对照臂的 SID、recall、stage2_metrics 路径与 sha256 |
 | 解释器 | Stage0/1/3 用 `genrec_env/bin/python3.10`,Stage2 用 `genrec_env_v2/bin/python3.9`(CLAUDE.md §6–§8) |
 | 硬件 | `nvidia-smi` 可见卡数;四卡主机时端口 50202/50201 空闲,单卡主机由 launcher 自选端口(实测 50644 一类),无需手动占端口 |
@@ -615,7 +615,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 
 | 阶段 | 入口 | 约束 |
 |---|---|---|
-| Stage2 | `stage2_start` → `stage2_status` 轮询 | 1000 epoch(contract)、四卡(单卡主机为单卡模式,全局 batch 仍 4096,CLAUDE.md §19d0b)、seed 42;单次运行;不早停;不调参;不做多种子;冒烟判决按源码摘要缓存 |
+| Stage2 | `stage2_start` → `stage2_status` 轮询 | 1000 epoch(contract)、四卡(单卡主机为单卡模式,全局 batch 仍 4096,CLAUDE.md §19d0b)、seed 42;单次运行;不早停;不调参;**永远不对同一机制跑多个 seed**(含对照与诊断,owner 2026-11-29);冒烟判决按源码摘要缓存 |
 | Stage3 | `stage3_start` → `stage3_status` 轮询 | 150 epoch 冻结协议、端口 50201;碰撞率硬门槛见 CLAUDE.md §89。预测/推理栈全部由框架提供且研究迭代只调用不改:warm-fork daemon(`tools/stage3/warm_daemon.py`,冷启动 ~42 s)、`torch.compile`(~6.6 s/epoch)、向量化 SID beam(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致)、GPU 商品选择(`gpu_selection.py`)、`TEST_ONLY_CKPT`(测试专用路径,跳过训练直接评已有 checkpoint) |
 
 轮询单次等待 ≤ 60 秒,每次报告 epoch / 产物 / 进程;禁止 `sleep N; 检查` 丢后台。
@@ -623,7 +623,8 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 
 **训练前验证与基准的增量规则**:真实入口与行为图门槛每次按 issue 执行;60 epoch 性能基准只在
 计算路径或性能相关配置相对上一份有效 `PERFORMANCE.json` 发生变化时执行,否则复用并记录
-`reused:<指纹>`。冻结的 TIGER 基线结果直接引用,禁止重训基线。
+`reused:<指纹>`。冻结的 TIGER 基线结果直接引用,禁止重训基线。**禁止以 2023 数据集做任何对照或复现**(owner 2026-11-29);
+所有新实验的对照与结论只基于 2018 数据集。
 
 失败先分类再动手:
 
