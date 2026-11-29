@@ -1,0 +1,15 @@
+feat(issue291): 2018 curvature-weighted positive loss — negative result (C8 fail, C9 pass)
+
+- owner-directed scope: 2018 dataset, 1000 epochs, Euclidean behaviour contrast from
+  baseline/TIGER_2018_beh_rq; the 2023/3000-epoch control was stopped.
+- direction evidence on the 2018 graph: BFS sectional estimator AUC 0.6962 [0.6828, 0.7093]
+  HIGHER; the per-item kappa proxy 0.4964 (no signal) — weights use the BFS estimator.
+- weights_2018.npz: 115,364 pairs, 73,447 defined (63.7%), 35 cells, w in [0.75, 1.25].
+- candidate TIGER_2018_kwt_rq: 1000 epochs, SID 1b38dd9b..., collision 0.0430 (control
+  0.0464); unit-weight identity 0.0 on the real batch, 9.5e-7 on the reloaded checkpoint.
+- paired evaluation (24,772 rows, catalogue 9,922): control P 0.153439 / N 0.007450 /
+  C 0.046362; candidate P 0.144639 / N 0.006436 / C 0.043036; dP -0.008800
+  CI [-0.011828, -0.005852], dN -0.001014, dC -0.003326 -> C8 FAIL, C9 PASS.
+- conclusion: curvature reweighting trades L1 positive sharing for a sharper N/C
+  partition; the 2018 curvature predicts persistence but not the L1 sharing structure.
+- infra snapshot close: no protected-component drift (added/removed/changed empty).
