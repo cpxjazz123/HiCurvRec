@@ -77,7 +77,7 @@ def behaviour_distances(source: torch.Tensor, candidates: torch.Tensor,
 
 
 _TABLE: dict | None = None
-TABLE_RELPATH = Path("results") / "research" / "issue167" / "kappa.json"
+TABLE_RELPATH = Path("results") / "research" / "issue167" / "kappa_2018.json"
 
 
 def repo_root(start: Path | None = None) -> Path:
