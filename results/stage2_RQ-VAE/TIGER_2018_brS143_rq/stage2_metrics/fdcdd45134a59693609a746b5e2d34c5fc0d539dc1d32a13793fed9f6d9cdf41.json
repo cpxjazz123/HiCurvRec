@@ -1,0 +1,30 @@
+{
+ "schema": "genrec.stage2.layer_metrics/1",
+ "arm": "TIGER_2018_brS143_rq",
+ "sid_path": "results/stage2_RQ-VAE/_runs/stage2_a1c2f09f67bc43aea77ef9747f4236d3/TIGER_2018_brS143_rq/result/item_sids.json",
+ "sid_sha256": "fdcdd45134a59693609a746b5e2d34c5fc0d539dc1d32a13793fed9f6d9cdf41",
+ "train_input": "results/stage0_build_parquet_2018/train.parquet",
+ "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+ "valid_input": "results/stage0_build_parquet_2018/valid.parquet",
+ "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+ "items": 9922,
+ "l1_hard_er": 0.8490408610632827,
+ "l1_positive_prefix_hit_rate": 0.1509591389367173,
+ "distinct_l2_prefixes": 6290,
+ "distinct_l3_triples": 9373,
+ "l3_collision": 0.055331586373714936,
+ "l3_refinement_gain_bits": 0.8977399374991535,
+ "conditional_g3_bits": 0.8977399374991535,
+ "prefix_entropy_bits": [
+  7.012422015426463,
+  12.250239367659526,
+  13.14797930515868
+ ],
+ "codebook_occupancy": [
+  156,
+  247,
+  256
+ ],
+ "valid_pairs": 131837,
+ "definitions": "l3_collision=1-distinct_l3/items; l1_hard_er=1-mean L1 match over training pairs (a!=t)"
+}
