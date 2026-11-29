@@ -8,6 +8,9 @@ import tempfile
 from tools.research.stage2.anticollapse import patch_tree
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p/'stage2_RQ-VAE').is_dir())
+#: The floor installer still anchors the pre-behaviour baseline; the iteration
+#: baseline (TIGER_2018_beh_rq) restructured layers.py, so the installer correctly
+#: refuses it (UnknownTree) and the launcher skips installation (FLOOR_ENABLED=False).
 BASELINE = ROOT/'stage2_RQ-VAE/baseline/TIGER_2018_base_rq'
 
 

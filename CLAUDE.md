@@ -19,12 +19,12 @@
 | 活跃臂 | `stage2_RQ-VAE/TIGER_2018_rq`(2018 SID 构建源:r48k2 转录 + 单卡四卡梯度累积 + 行为对比监督;EPOCHS=1000,RAMP_START_EPOCH=500;三码碰撞率 0.0432) |
 | Stage3 模型 | 自定义轻量 T5(`T5Config` 随机初始化,**6 层 encoder / 4 层 decoder**,d=128、FFN=1024、6 头,5.48M 参数;非预训练权重) |
 | Stage3 推理栈 | 向量化 SID beam search(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致,实测 0.1–0.15 s/批 vs 7.5–7.9 s);GPU 商品映射/过滤(`gpu_selection.py`,与旧逐用户循环 200 组随机用例一致);`torch.compile`(6.65 s/epoch vs 12.1);warm-fork daemon(`tools/stage3/warm_daemon.py`,冷启动 42 s vs ~5 min) |
-| 冻结基线 | `stage2_RQ-VAE/baseline/TIGER_2018_base_rq`(只读,新臂唯一复制来源)+ `baseline/TIGER_2018_beh_rq`(2018 欧氏行为对比臂;R@10 0.1036,只读样例) |
+| 冻结基线 | **`stage2_RQ-VAE/baseline/TIGER_2018_beh_rq`(只读,新臂唯一复制来源;2018 欧氏行为对比臂,R@10 0.1036)**+ `baseline/TIGER_2018_base_rq`(纯基线参照,R@10 0.0845) |
 | **Infra 资产** | **`assets/`**(仓库根):全量截面曲率 `v4-full-sectional-248` = 28,391,948 行三元组表(13 shard)+ 逐商品曲率分布 + 逐节点精确距离直方图 + 节点矩 + 查询索引 + `manifest.json`(62 项)+ `coverage.json`。详见 §3a |
 
 ## 1. 仓库边界
 
-1. Stage2 仅使用冻结基线树(`stage2_RQ-VAE/baseline/TIGER_2018_base_rq`)或由其派生、单独命名且通过本轮准入的候选树。
+1. Stage2 仅使用冻结基线树(`stage2_RQ-VAE/baseline/TIGER_2018_beh_rq`)或由其派生、单独命名且通过本轮准入的候选树。
 2. Stage3 只使用 `stage3_T5Train/train_HG-Rec.py` 作为正式训练入口。
 3. 机制专属测试放在候选树的 `tests/` 与 `tools/research/verification/`(后者保留 `admission.py` 与
    `run_suites.py`);**训练与状态查询**走 `tools/stage2/server.py`、`tools/stage3/server.py`,验证走
@@ -88,7 +88,7 @@
 19b0. **源码中禁止绝对路径**:`stage2_RQ-VAE/` 下所有 trainer(含冻结基线)不得出现 `/home/...`、`/fs04/...`、
     `/tmp/...` 字面量,也不得用 `Path(__file__).parents[N]` 数父目录;仓库根由"向上查找含 `stage2_RQ-VAE/`
     的目录"推导,产物写在 `REPO_ROOT/"results"/"stage2_RQ-VAE"/ARM_NAME`,`ARM_NAME` 为单一常量。
-19b. **基线固定为冻结树**:每次新机制的**唯一**起点是 `stage2_RQ-VAE/baseline/TIGER_2018_base_rq`,不继承上一轮实现;
+19b. **基线固定为冻结树**:每次新机制的**唯一**起点是 `stage2_RQ-VAE/baseline/TIGER_2018_beh_rq`,不继承上一轮实现;
     每个候选新建独立副本,只允许改写 `ARM_NAME` 一个常量,其余源码逐文件一致;副本的输出目录不得与基线或
     其他候选冲突。解析实现见 `tools/research/rounds/baseline.py::baseline_path`(源缺失即失败关闭)。
 19d0. **Stage2 派发用冻结配方**:一个候选独占 4 张卡(`world_size=4`、全局 batch 4096、seed 42、3000 epoch);
@@ -273,8 +273,8 @@ rclone 通过环境变量配置。目标桶 `genrec`,第一层是 `01`、`02`…
     同时绑定候选源码、检查策略与图代际,代际漂移拒绝复用。该具名契约是机器可复验的图协议,不是候选白名单;
     未声明具名协议的树仍按 §89b 检查。
 90. **`stage2_RQ-VAE/` 顶层只允许保留一个活跃 Stage2 目录**,外加两个容器目录:
-    - `stage2_RQ-VAE/baseline/`:冻结基线。新臂唯一复制来源是 `baseline/TIGER_2018_base_rq`;
-      `baseline/TIGER_2018_beh_rq` 只作历史样例(2026-11-29 owner 指令替换旧基线)。二者只读。
+    - `stage2_RQ-VAE/baseline/`:冻结基线。新臂唯一复制来源是 `baseline/TIGER_2018_beh_rq`
+      (2026-11-29 owner 指令;2018 欧氏行为对比臂);`baseline/TIGER_2018_base_rq` 保留为纯基线参照。二者只读。
     - `stage2_RQ-VAE/_archive/`:历史树归档,不参与训练或准入。
     活跃臂必须是 `stage2_RQ-VAE/<ARM>/` 的直接子目录(`stage2_start`/`stage2_status` 只接受这一层);
     归档用 `git mv`,移动后同步所有引用该树路径的常量、提示词与文档。

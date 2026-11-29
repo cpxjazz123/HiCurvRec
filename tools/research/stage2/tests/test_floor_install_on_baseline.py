@@ -1,6 +1,6 @@
 """The floor installer must be able to protect the frozen baseline itself.
 
-Every candidate starts as a byte copy of ``stage2_RQ-VAE/baseline/TIGER_2018_base_rq``, and the
+Every candidate starts as a byte copy of a frozen baseline, and the
 launcher installs the anti-collapse floor into that copy.  The installer used to know only
 two revision of ``model/layers.py`` -- the hoisted-``cost`` form and the EMA form -- so the
 frozen baseline's inline ``self._distances(latent)`` forward matched no anchor and every
@@ -19,6 +19,9 @@ sys.path.insert(0, str(ROOT))
 
 from tools.research.stage2.anticollapse import patch_tree  # noqa: E402
 
+#: The floor installer still anchors the pre-behaviour baseline; the iteration
+#: baseline (TIGER_2018_beh_rq) restructured layers.py, so the installer correctly
+#: refuses it (UnknownTree) and the launcher skips installation (FLOOR_ENABLED=False).
 BASELINE = ROOT / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_base_rq"
 
 
