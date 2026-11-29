@@ -1,0 +1,32 @@
+{
+ "schema": "genrec.issue318.a/1",
+ "rows": 24772,
+ "seed": 42,
+ "aux_input": {
+  "definition": "encoder output of the single last-history item (anchor)",
+  "earlier_positions_read": false,
+  "earlier_positions_reason": "the pair/anchor input is history[-1] only; no earlier position enters the tensor"
+ },
+ "donor_changed": 21881,
+ "real": {
+  "top1": 0.23615372194413048,
+  "mrr": 0.37160782948370824
+ },
+ "anchor_swap": {
+  "top1": 0.23619409010172776,
+  "mrr": 0.37170814049544076
+ },
+ "top1_changed_fraction": 0.07189568868076861,
+ "classes": {
+  "not_read": 0.0,
+  "vector_changed_ranking_unchanged": 0.9281043113192314,
+  "vector_changed_ranking_changed": 0.07189568868076861
+ },
+ "mrr_diff_anchor_swap": {
+  "value": -0.00010031101173251953,
+  "ci95": [
+   -0.0003519700896916758,
+   0.00013964064584425786
+  ]
+ }
+}
