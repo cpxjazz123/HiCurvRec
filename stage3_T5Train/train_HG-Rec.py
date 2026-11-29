@@ -88,7 +88,7 @@ SINGLE_GPU_MODE = None            # None = 自动; True = 强制单卡; False = 
 REFERENCE_WORLD_SIZE = 4          # = _LAUNCHER["nproc"], 冻结数字所依赖的布局
 SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"      # MCP 探测后写入的启动模式
 LAUNCHED_ENV = "GENREC_STAGE3_LAUNCHED"    # 本进程已被 launcher 拉起, 不再二次 fork
-SINGLE_GPU_INFER_SIZE = 512       # 单卡 beam 生成 batch; 实测峰值见 skill 文档
+SINGLE_GPU_INFER_SIZE = 512       # 单卡 beam 生成 batch; 1024 实测无加速 (13.6s/it x 57 = 同 512 的 6.75s/it x 113), 回滚
 EVAL_INTERVAL    = 5      # validate every N epochs (NO_EVAL=False 时生效)
 EVAL_START_EPOCH = 75     # 200/400=50% 比例 → 150x0.5=75, 保持 50% 比例
 EARLY_EVAL_EPOCHS = (25, 50, 75, 100, 125)  # 早期诊断点, 仅记录走势; 不影响训练长度
@@ -98,7 +98,7 @@ COMPILE          = False  # torch.compile 总开关 (与 DDP functorch 旧栈有
 COMPILE_MODE     = "default"  # torch.compile 模式: default / reduce-overhead / max-autotune
 
 # 模型 / Transformer
-NUM_LAYERS          = 4
+NUM_LAYERS          = 6   # Issue #290: HG-Rec reference encoder depth (6 enc / 4 dec)
 NUM_DECODER_LAYERS  = 4
 D_MODEL             = 128
 D_FF                = 1024
@@ -134,11 +134,11 @@ N_USER_TOKENS = 1
 MAX_LEN       = 20
 
 # 数据集 / 路径
-DATASET_NAME  = "Amazon_2023_Instruments"
+DATASET_NAME  = "Amazon_2018_Instruments"
 # Stage0 emits train/valid/test.parquet into results/stage0_build_parquet/.
 # Stage3 reads from there directly -- the per-stage duplicate under
 # stage3_T5Train/dataset/Amazon_2023_Instruments/ is obsolete.
-DATASET_PATH  = "/home/wlia0047/ar57/wenyu/GeneRec/results/stage0_build_parquet/"
+DATASET_PATH  = "/home/wlia0047/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/"
 # Stage1 keeps ``sentence_t5.npy`` (and sidecar ``item_ids.json``) at
 # stage1_GeneEmbedding/output/ — declared here only so the contract is
 # visible; stage3 itself does not consume them.
@@ -237,6 +237,11 @@ SCREEN_START_EPOCH       = 40
 SCREEN_WINDOW            = 5
 SCREEN_MIN_NDCG_GAIN      = 0.001
 SCREEN_MIN_RECALL_GAIN   = 0.001
+# Issue #290: fixed-length SID beam search (sid_beam_search.py). The parity flag runs both the
+# generic generate() and the specialised search on every eval batch and reports token equality.
+USE_SID_BEAM_SEARCH      = False
+SID_BEAM_PARITY          = False
+SID_BEAM_PARITY_LIMIT    = 0       # >0: stop the debug eval after this many batches
 
 # DataLoader
 NUM_WORKERS          = 4  # 2026-09-24: 16 -> 4 (建议 <= 8; 64 fork 进程在 4-rank DDP 下反而慢)
@@ -512,6 +517,7 @@ def evaluate(
         sid_dump = open(sid_dump_path, "w", encoding="utf-8")
     n_eval = 0
     with torch.inference_mode():
+        _batch_index = 0
         for batch in tqdm(
             eval_loader,
             ncols=100,
@@ -520,17 +526,69 @@ def evaluate(
             input_ids = batch["input_ids"].to(device, non_blocking=True)
             attention_mask = batch["attention_mask"].to(device, non_blocking=True)
             batch_size = int(input_ids.shape[0])
+            _batch_index += 1
+            if SID_BEAM_PARITY and SID_BEAM_PARITY_LIMIT and _batch_index > SID_BEAM_PARITY_LIMIT:
+                break
 
             with _autocast_context(device, use_bf16):
                 # === R7-fix v7: 显式 max_new_tokens = n_digit+1 (含 SOS),
                 # 避免模型 generation_config.max_length 用训练期 n_digit=3 太短
                 # 导致生成只有 4 token, slice 1:5 只能取 3 个 SID token ===
+                _t_hf = 0.0
+                if SID_BEAM_PARITY:
+                    torch.cuda.synchronize()
+                    _t0 = time.time()
                 generated = raw_model.generate(
                     input_ids=input_ids,
                     attention_mask=attention_mask,
                     num_beams=beam_size,
                     max_new_tokens=eval_dataset.n_digit + 1,
                 )
+                if SID_BEAM_PARITY:
+                    torch.cuda.synchronize()
+                    _t_hf = time.time() - _t0
+                    _t0 = time.time()
+                if USE_SID_BEAM_SEARCH or SID_BEAM_PARITY:
+                    from sid_beam_search import sid_beam_search as _sid_search
+                    _t5 = raw_model.model if hasattr(raw_model, "model") else raw_model
+                    _custom = _sid_search(
+                        _t5, input_ids, attention_mask,
+                        beam_size=beam_size,
+                        n_digit=eval_dataset.n_digit,
+                        eos_token_id=_t5.config.eos_token_id,
+                        pad_token_id=_t5.config.pad_token_id,
+                        decoder_start_token_id=_t5.config.decoder_start_token_id,
+                    )
+                    _t_custom = 0.0
+                    if SID_BEAM_PARITY:
+                        torch.cuda.synchronize()
+                        _t_custom = time.time() - _t0
+                    if SID_BEAM_PARITY:
+                        _hf_tokens = generated.reshape(batch_size, beam_size, -1)[:, :, 1:1 + eval_dataset.n_digit]
+                        _match = (_hf_tokens == _custom[:, :, 1:1 + eval_dataset.n_digit]).all(dim=-1)
+                        _state = globals().setdefault(
+                            "_SID_BEAM_PARITY_STATE",
+                            {"rows": 0, "match": 0, "hf_time": 0.0, "custom_time": 0.0},
+                        )
+                        _state["rows"] += int(_match.numel())
+                        if _state.get("batches", 0) == 0:
+                            logging.info("SID_BEAM_PARITY_DEBUG hf=%s", _hf_tokens[0, :5].tolist())
+                            logging.info("SID_BEAM_PARITY_DEBUG custom=%s", _custom[0, :5, 1:1 + eval_dataset.n_digit].tolist())
+                            logging.info(
+                                "SID_BEAM_PARITY_DEBUG first_token_match=%.3f",
+                                float((_hf_tokens[0, :, 0] == _custom[0, :, 1]).float().mean()),
+                            )
+                        _state["batches"] = _state.get("batches", 0) + 1
+                        _state["match"] += int(_match.sum())
+                        _state["hf_time"] += float(_t_hf)
+                        _state["custom_time"] += float(_t_custom)
+                        logging.info(
+                            "SID_BEAM_PARITY batch rows=%d match=%d total=%d/%d hf=%.1fs custom=%.1fs",
+                            int(_match.numel()), int(_match.sum()), _state["match"], _state["rows"],
+                            _state["hf_time"], _state["custom_time"],
+                        )
+                    if USE_SID_BEAM_SEARCH:
+                        generated = _custom.reshape(batch_size * beam_size, -1)
             if generated.ndim != 2 or generated.shape[0] != batch_size * beam_size:
                 raise ValueError(
                     "Generation must return [batch * beam, sequence] when using "

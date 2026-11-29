@@ -1,0 +1,154 @@
+"""Fixed-length SID beam search, bit-compatible with HF ``generate()`` for T5 SID decoding.
+
+The Stage3 test generates exactly ``n_digit + 1`` new tokens per user (SOS + SID tokens).
+``model.generate(num_beams=20, max_new_tokens=n_digit+1)`` spends much of its wall time in the
+generic beam machinery: per-step input-id bookkeeping, the Python ``BeamSearchScorer`` and the
+``StoppingCriteria``. This module reproduces the scorer's semantics exactly
+(``length_penalty=1.0``, ``early_stopping=False``, ``decoder_prompt_len=0``) while removing the
+generic overhead:
+
+* the encoder runs once per batch and its K/V are shared by every beam;
+* the decoder is called incrementally through an HF ``past_key_values`` cache;
+* tokens are written into one preallocated [batch*beam, max_len] tensor;
+* ``torch.topk`` over the small vocab (791) is the only candidate search.
+
+Equality is checked empirically by ``results/research/issue290/beam_parity.py``: the generated
+SID tokens must match ``generate()`` row for row on real eval batches.
+"""
+from __future__ import annotations
+
+import torch
+
+
+class BeamHypotheses:
+    """HF ``BeamHypotheses`` with length_penalty=1.0, early_stopping=False.
+
+    ``score`` is the sum of log-probabilities normalised by ``generated_len`` at insertion,
+    exactly as HF compares and finally sorts beams.
+    """
+
+    def __init__(self, num_beams: int):
+        self.num_beams = int(num_beams)
+        self.beams: list[tuple[float, torch.Tensor]] = []
+        self.worst_score = float("inf")
+
+    def __len__(self) -> int:
+        return len(self.beams)
+
+    def add(self, tokens: torch.Tensor, sum_logprob: float, generated_len: int) -> None:
+        score = float(sum_logprob) / max(int(generated_len), 1)
+        if len(self) < self.num_beams or score > self.worst_score:
+            self.beams.append((score, tokens))
+            if len(self) > self.num_beams:
+                self.beams.sort(key=lambda item: item[0], reverse=True)
+                self.beams.pop()
+            self.worst_score = min(score for score, _ in self.beams)
+
+    def finalize(self) -> list[tuple[float, torch.Tensor]]:
+        return sorted(self.beams, key=lambda item: item[0], reverse=True)
+
+
+@torch.no_grad()
+def sid_beam_search(
+    model,
+    input_ids: torch.Tensor,
+    attention_mask: torch.Tensor,
+    *,
+    beam_size: int,
+    n_digit: int,
+    eos_token_id: int,
+    pad_token_id: int,
+    decoder_start_token_id: int,
+) -> torch.Tensor:
+    """Return ``[batch, beam, 1 + n_digit + 1]`` tokens in ``generate()``'s order.
+
+    A finished hypothesis is emitted as ``prefix + [eos] + [pad]*``, an open one keeps its
+    generated tokens and is padded with ``pad`` to ``max_len``; ``evaluate`` then slices
+    ``[:, :, 1:1+n_digit]`` exactly as it does for ``generate()``.
+    """
+    batch = int(input_ids.shape[0])
+    beam = int(beam_size)
+    vocab = int(model.config.vocab_size)
+    max_len = 1 + int(n_digit) + 1
+    device = input_ids.device
+
+    encoder_out = model.get_encoder()(input_ids=input_ids, attention_mask=attention_mask)
+    encoder_hidden = encoder_out.last_hidden_state.repeat_interleave(beam, dim=0)
+    enc_mask = attention_mask.repeat_interleave(beam, dim=0)
+
+    beam_scores = torch.full((batch, beam), -1e9, device=device)
+    beam_scores[:, 0] = 0.0
+    beam_scores = beam_scores.reshape(-1)
+    hypotheses = [BeamHypotheses(beam) for _ in range(batch)]
+    generated = torch.full((batch * beam, max_len), pad_token_id, dtype=torch.long, device=device)
+    generated[:, 0] = decoder_start_token_id
+
+    past_key_values = None
+    cur_len = 1  # the decoder start token has been consumed
+    while cur_len < max_len:
+        decoder_input = generated[:, cur_len - 1 : cur_len]
+        decoder_out = model.decoder(
+            input_ids=decoder_input,
+            encoder_hidden_states=encoder_hidden,
+            encoder_attention_mask=enc_mask,
+            past_key_values=past_key_values,
+            use_cache=True,
+        )
+        past_key_values = decoder_out.past_key_values
+        # T5ForConditionalGeneration.forward scales the decoder output by d_model**-0.5 before
+        # lm_head when the embeddings are tied (the default); without it the softmax temperature
+        # is wrong and the beam scores diverge from generate().
+        hidden = decoder_out.last_hidden_state[:, -1]
+        if getattr(model.config, "tie_word_embeddings", True):
+            hidden = hidden * (model.config.d_model ** -0.5)
+        logits = model.lm_head(hidden).float()
+        logprobs = torch.log_softmax(logits, dim=-1)
+        next_token_scores = (logprobs + beam_scores.unsqueeze(-1)).reshape(batch, beam * vocab)
+        topk_scores, topk_tokens = torch.topk(next_token_scores, 2 * beam, dim=-1, largest=True, sorted=True)
+        topk_beams = torch.div(topk_tokens, vocab, rounding_mode="floor")
+        topk_tokens = topk_tokens % vocab
+
+        next_scores = torch.zeros((batch, beam), device=device)
+        next_tokens = torch.zeros((batch, beam), dtype=torch.long, device=device)
+        next_beams = torch.zeros((batch, beam), dtype=torch.long, device=device)
+        for b in range(batch):
+            sent = 0
+            for rank in range(2 * beam):
+                if sent >= beam:
+                    break
+                token = int(topk_tokens[b, rank])
+                beam_idx = int(topk_beams[b, rank])
+                score = float(topk_scores[b, rank])
+                if token == eos_token_id:
+                    # HF stores the prefix (without EOS), normalised by the tokens so far;
+                    # candidates worse than the top beam never create a hypothesis.
+                    if rank < beam:
+                        hypotheses[b].add(generated[b * beam + beam_idx].clone(), score, cur_len)
+                    continue
+                next_scores[b, sent] = score
+                next_tokens[b, sent] = token
+                next_beams[b, sent] = beam_idx
+                sent += 1
+
+        beam_rows = torch.arange(batch, device=device).unsqueeze(-1) * beam
+        src = (beam_rows + next_beams).reshape(-1)
+        generated = generated.index_select(0, src)
+        generated[:, cur_len] = next_tokens.reshape(-1)
+        if past_key_values is not None:
+            # HF's reorder_cache: the cached K/V rows must follow the same beam permutation.
+            past_key_values = tuple(
+                tuple(t.index_select(0, src) for t in layer) for layer in past_key_values
+            )
+        beam_scores = next_scores.reshape(-1)
+        cur_len += 1
+
+    rows = torch.full((batch, beam, max_len), pad_token_id, dtype=torch.long, device=device)
+    for b in range(batch):
+        for beam_idx in range(beam):
+            hypotheses[b].add(generated[b * beam + beam_idx].clone(), float(beam_scores[b * beam + beam_idx]), max_len)
+        ordered = hypotheses[b].finalize()
+        if len(ordered) < beam:
+            ordered = ordered + [ordered[-1]] * (beam - len(ordered))
+        for slot, (_, tokens) in enumerate(ordered[:beam]):
+            rows[b, slot, : tokens.shape[0]] = tokens
+    return rows

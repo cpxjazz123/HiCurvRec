@@ -320,3 +320,21 @@ round) completes the C7 round count.
 * tests/test_pairwise_distance_parity.py proves the matrix form equals the expansion form
   (1e-5) and stays finite at coincidence; the chunk-parity tests still pass (4 passed).
 * dispatch `stage2_eeeb31bd2d944846b3a2f7c0cb2afe71`, worker 418776, per-arm lock and port.
+
+## Owner instruction 2026-11-29: Stage2 budget 3000 -> 1000 epochs for the 2018 arm
+
+* `TIGER_2018_rq` (the 2018-Instruments SID build) runs EPOCHS = 1000 instead of the frozen 3000
+  (CLAUDE.md §18 deviation by explicit owner instruction). The behaviour ramp keeps its fraction:
+  RAMP_START_EPOCH = 500 (formerly 1500 of 3000).
+
+## Dataset switch: Amazon_2023_Instruments -> Amazon_2018_Instruments
+
+* Source: /fs04/ar57/wenyu/DECOR/cache/AmazonReviews2018/Instruments/processed (24,772 users,
+  9,922 items) imported to dataset/Amazon_2018_Instruments/.
+* Stage0: results/stage0_build_parquet_2018/ (items 9,922 / train 131,837 / valid 24,772 /
+  test 24,772). Stage1: stage1_GeneEmbedding/output_2018/sentence_t5.npy (9,922 x 768).
+* Stage2: TIGER_2018_rq, 1000 epochs (owner instruction; RAMP_START_EPOCH=500), collision 0.0432.
+* Stage3: TIGER_2018_rq dispatched with the 6-layer custom T5 (NUM_LAYERS=6).
+* Framework fixes en route: sid_quality now resolves the stage1 embeddings from the SID run's
+  own src snapshot instead of a hardcoded 2023 path; enrich_provenance accepts per-run
+  embedding paths (the 2018 export_check rewrote 59 of 9,922 tokens from the checkpoint).

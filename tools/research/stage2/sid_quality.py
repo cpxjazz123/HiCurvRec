@@ -51,6 +51,30 @@ def repo_root() -> Path:
 DEFAULT_EMBEDDINGS = repo_root() / "stage1_GeneEmbedding" / "output" / "sentence_t5.npy"
 
 
+def _embeddings_for_sid(sid_path) -> Path:
+    """The stage1 embeddings the run that produced this SID actually trained against.
+
+    A frozen run snapshot keeps its trainer at ``_runs/<id>/<arm>/src/train_rqvae.py``; the
+    EMBEDDING_FILE constant there is the ground truth (the 2018 dataset uses output_2018).
+    Falls back to DEFAULT_EMBEDDINGS when the snapshot or the constant is unavailable.
+    """
+    import re
+    from pathlib import Path as _Path
+
+    sid_path = _Path(sid_path).resolve()
+    for parent in sid_path.parents:
+        candidate = parent / "src" / "train_rqvae.py"
+        if not candidate.is_file():
+            continue
+        match = re.search(r'EMBEDDING_FILE\s*=\s*REPO_ROOT((?:\s*/\s*"[^"]+")+)',
+                          candidate.read_text(encoding="utf-8"))
+        if match:
+            parts = re.findall(r'"([^"]+)"', match.group(1))
+            return repo_root().joinpath(*parts)
+        break
+    return DEFAULT_EMBEDDINGS
+
+
 def three_level_collision(payload: dict) -> float:
     triples = {tuple(value[:3]) for value in payload.values() if hasattr(value, "__len__")}
     return 1.0 - len(triples) / max(len(payload), 1)
@@ -212,7 +236,7 @@ def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
     if not checkpoint.is_file():
         verdict["reason"] = "checkpoint missing at %s: the quantisation error cannot be measured" % checkpoint
         return verdict
-    embeddings_file = Path(embeddings_path) if embeddings_path else DEFAULT_EMBEDDINGS
+    embeddings_file = Path(embeddings_path) if embeddings_path else _embeddings_for_sid(sid_path)
     if not embeddings_file.is_file():
         verdict["reason"] = "stage1 embeddings missing at %s" % embeddings_file
         return verdict

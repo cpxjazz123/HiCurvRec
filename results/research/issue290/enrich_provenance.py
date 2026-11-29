@@ -14,7 +14,14 @@ REPO = Path('/fs04/ar57/wenyu/GeneRec')
 sys.path.insert(0, str(REPO))
 from tools.issue252.archive_audit import imported_repo_sources, source_hashes  # noqa: E402
 
+EMBEDDINGS_BY_RUN = {
+    "stage2_efc25b9de1ce4b22aa1479fd507ae298/TIGER_2018_rq":
+        str(REPO / 'stage1_GeneEmbedding' / 'output_2018' / 'sentence_t5.npy'),
+}
+
 RUNS = [
+    "stage2_efc25b9de1ce4b22aa1479fd507ae298/TIGER_2018_rq",
+    "stage2_988f13fb870047bab4374c85d9313441/TIGER_r48c0a_rq",
     "stage2_02e0e778ead2410db65de70725996723/TIGER_r48c10_rq",
     "stage2_8289f063316f44f9a4baab06eb6ca58d/TIGER_r48c10a_rq",
     "stage2_f3b953971654437fa12a89d6526e4919/TIGER_r48c25a_rq",
@@ -33,21 +40,21 @@ for relative in RUNS:
     src, result = Path(ws['source']), Path(ws['result'])
     ckpt = result / 'rqvae_best.pth'
     payload = torch.load(ckpt, map_location='cpu', weights_only=False)
-    if payload.get('run_id') and payload.get('provenance'):
-        print(relative, 'already bound'); continue
-    payload['run_id'] = ws['run_id']
-    payload['source_tree'] = str(src.relative_to(REPO))
-    payload['provenance'] = {
-        'candidate_sources': source_hashes(src),
-        'infrastructure_sources': imported_repo_sources(src, REPO),
-    }
-    torch.save(payload, ckpt)
+    if not (payload.get('run_id') and payload.get('provenance')):
+        payload['run_id'] = ws['run_id']
+        payload['source_tree'] = str(src.relative_to(REPO))
+        payload['provenance'] = {
+            'candidate_sources': source_hashes(src),
+            'infrastructure_sources': imported_repo_sources(src, REPO),
+        }
+        torch.save(payload, ckpt)
     sid = result / 'item_sids.json'
     done = subprocess.run(
         [str(REPO / '..' / '..' / 'wenyu' / 'genrec_env_v2' / 'bin' / 'python3.9') if False else
          '/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9',
          '-m', 'tools.research.stage2.export_check', '--sid', str(sid), '--rewrite',
-         '--tree', str(src)],
+         '--tree', str(src),
+         '--embeddings', EMBEDDINGS_BY_RUN.get(relative, str(REPO / 'stage1_GeneEmbedding' / 'output' / 'sentence_t5.npy'))],
         cwd=str(REPO), capture_output=True, text=True, timeout=1800,
         env={**__import__('os').environ, 'PYTHONPATH': str(REPO)})
     print(relative, 'enriched; export_check rc=', done.returncode,
