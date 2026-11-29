@@ -97,6 +97,10 @@ BF16             = True   # BF16 autocast (require CUDA+bf16-supported)
 COMPILE_CACHE_DIR = Path(__file__).resolve().parents[1] / "results" / "research" / "torch_compile_cache"
 os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(COMPILE_CACHE_DIR / "inductor"))
 os.environ.setdefault("TRITON_CACHE_DIR", str(COMPILE_CACHE_DIR / "triton"))
+# Kernel-only caching still re-runs dynamo tracing + lowering every process (~2-3 min).
+# The FX graph cache persists the traced/lowered graph across processes; without it the
+# pinned cache dir buys little. The current run measured ~3 min start-to-epoch1.
+os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
 COMPILE          = True   # 2026-11-29: owner requested compile for the short 2018 epochs (single-GPU trainer)
 COMPILE_MODE     = "default"  # torch.compile 模式: default / reduce-overhead / max-autotune
 
