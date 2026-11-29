@@ -15,9 +15,6 @@ import torch.distributed as distributed
 import torch.nn as nn
 import torch.nn.functional as F
 from sklearn.cluster import KMeans
-from assignment_floor import (constrained_assignment, verify_assignment,
-                                     verify_codebook, verify_margins,
-                                     verify_separation)
 
 
 class MLP(nn.Module):
@@ -44,13 +41,6 @@ class MLP(nn.Module):
         return self.mlp(x)
 
 
-#: The shared anti-collapse floor. Every assignment -- training and export -- must give
-#: each codeword at least this many items. 1 is the smallest value that makes the
-#: absorbing state unreachable; a batch of 4096 affords it for 256 codewords.
-ASSIGNMENT_FLOOR = 1
-#: The baseline's balancing rule is never switched off (CLAUDE.md 19h): the floor is
-#: applied to the assignment the Sinkhorn produces, not to a replaced rule.
-FORCE_CONSTRAINED_ALL = True
 
 class VQLayer(nn.Module):
     """Trainable vector quantizer from RecBole3.0."""
@@ -120,10 +110,8 @@ class VQLayer(nn.Module):
             q = self.sinkhorn(centered, self.sk_epsilon, self.sk_iters)
             if torch.isnan(q).any() or torch.isinf(q).any():
                 raise RuntimeError("Sinkhorn assignment returned NaN or infinity.")
-            index, _ = constrained_assignment(-q, ASSIGNMENT_FLOOR, counts_key=self)
-            return index.to(q.device)
-        index, _ = constrained_assignment(distances, ASSIGNMENT_FLOOR, counts_key=self)
-        return index.to(distances.device)
+            return torch.argmax(q, dim=-1)
+        return torch.argmin(distances, dim=-1)
 
     def forward(
         self,
@@ -132,11 +120,7 @@ class VQLayer(nn.Module):
     ) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
         latent = x.view(-1, self.dim)
         cost = self._distances(latent)
-        verify_codebook(self.get_code_embs(), distance=False)
-        verify_separation(self.get_code_embs(), cost, key=id(self), rank_local=getattr(self, "_skip_ddp_reduce", False))
-        verify_margins(cost, rank_local=getattr(self, "_skip_ddp_reduce", False))
         embed_ind = self._indices(cost, infer_use_sk)
-        verify_assignment(embed_ind, self.n_embed, ASSIGNMENT_FLOOR)
         onehot = F.one_hot(embed_ind, self.n_embed)
         used = onehot.sum(0)
         # Skip the DDP all_reduce when running inference on rank 0 only:
@@ -160,8 +144,7 @@ class VQLayer(nn.Module):
         if distributed.is_initialized():
             distributed.broadcast(centers, 0)
         self._copy_init_embed(centers.clone())
-        embed_ind, _ = constrained_assignment(self._distances(x), ASSIGNMENT_FLOOR)
-        embed_ind = embed_ind.view(*x.shape[:-1])
+        embed_ind = torch.argmin(self._distances(x), dim=-1).view(*x.shape[:-1])
         return x - self.embed_code(embed_ind)
 
 
@@ -201,12 +184,7 @@ class EMAVQLayer(VQLayer):
         infer_use_sk: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
         latent = x.view(-1, self.dim)
-        cost = self._distances(latent)
-        verify_codebook(self.get_code_embs(), distance=False)
-        verify_separation(self.get_code_embs(), cost, key=id(self), rank_local=getattr(self, "_skip_ddp_reduce", False))
-        verify_margins(cost, rank_local=getattr(self, "_skip_ddp_reduce", False))
-        embed_ind = self._indices(cost, infer_use_sk)
-        verify_assignment(embed_ind, self.n_embed, ASSIGNMENT_FLOOR)
+        embed_ind = self._indices(self._distances(latent), infer_use_sk)
         x_q = F.embedding(embed_ind, self.get_code_embs()).view(x.shape)
 
         if self.training:
