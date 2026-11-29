@@ -1,0 +1,58 @@
+{
+ "candidate_tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_k291_wt_rq",
+ "census": {
+  "distinct_pairs": 323633,
+  "pairs": 339519,
+  "source_equals_target": 0,
+  "train_rows": 396958
+ },
+ "config": {
+  "BATCH_SIZE_PER_RANK": 4096,
+  "CURVATURE_WEIGHTS": "/fs04/ar57/wenyu/GeneRec/results/research/issue291/weights_291.npz",
+  "EPOCHS": 3000,
+  "GEOMETRY_OFF": false,
+  "LR": 0.001,
+  "PAIR_BATCH_SIZE_PER_RANK": 2048,
+  "POSITIVE_CURVATURE_RATIO": 0.0,
+  "SEED": 42,
+  "WARMUP_EPOCHS": 50
+ },
+ "control_tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_k291_ctl_rq",
+ "device": "cuda:0",
+ "identity": {
+  "abs_diff": 0.0,
+  "control": 73.37217712402344,
+  "unit": 73.37217712402344
+ },
+ "intervention": {
+  "abs_diff": 0.00296783447265625,
+  "real_loss": 73.17328643798828,
+  "swapped_loss": 73.17031860351562
+ },
+ "movement": {
+  "encoder_move_recon_only": 0.6951717734336853,
+  "encoder_move_with_behaviour": 0.5431836247444153
+ },
+ "residual_shape": [
+  3,
+  4096,
+  32
+ ],
+ "routing": {
+  "codebook_grad_norms": [
+   null,
+   null,
+   null
+  ],
+  "encoder_grad_norm": 0.5093443989753723
+ },
+ "schema": "genrec.issue291.c1_readout/1",
+ "weights": {
+  "batch": 2048,
+  "defined_max": 1.25,
+  "defined_mean": 1.0140084028244019,
+  "defined_min": 0.7505820989608765,
+  "defined_share": 0.4482421875,
+  "fallback_share": 0.5517578125
+ }
+}
