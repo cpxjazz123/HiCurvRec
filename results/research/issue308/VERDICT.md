@@ -1,0 +1,80 @@
+# Issue #308 — VERDICT
+
+## Scope
+
+Audit of every complete 2018 Stage2+Stage3 set (four pieces: Stage2 source, checkpoint, item
+SIDs, full recall block) and the correlation of SID-layer metrics with Stage3 test R@10. No
+retraining; only existing artifacts, the #277 frozen evaluator (`tools/issue252/layer_metrics.py`
+sha recorded in `AUDIT_308.json`) on the same 2018 valid population (`valid.parquet` sha
+`c6d90d58435f0eac` in `AUDIT_308.json`), same splits and evaluator for all models.
+
+## Counting
+
+| stage | count |
+|---|---|
+| Ledger-confirmed 2018 archives | **2** (116 brM2, 117 brLH) |
+| Actual R2 objects matched by SID sha256 | **2** (116, 117) |
+| Locally complete four-piece sets (identity verified) | **8** |
+| Protocol-comparable main queue (150 epochs, seed 42, batch 4096, codebook [256,256,256,1], beam 20, 2018 dataset) | **7** |
+| Same-SID duplicate Stage3 generation excluded from independence | **1** (beh_rq/34480456: two runs, num_epochs=0 → protocol-inconsistent, listed separately) |
+
+The R2 bucket holds 117 numbers / 3,517 objects; only the brM2 and brLH SIDs are archived.
+The other five main-queue SIDs (base_rq, rq, beh_rq/2ad97bf6, beh_rq/dcb68899, rgeo_rq) are
+four-piece complete locally but **not present in the R2 archive** — an archive-completeness gap.
+
+## Per-model verification
+
+Every main-queue model was verified by SHA-256: the Stage3 record's `sid_sha256`,
+`stage2_checkpoint_sha256`, `stage2_export_manifest_sha256` and `archive_binding_sha256` all match
+the actual files; the source tree exists; the dataset path is `results/stage0_build_parquet_2018`.
+The protocol fingerprint (150 epochs, seed 42, batch 4096, infer 512, codebook [256,256,256,1],
+sid_length 4, beam 20, dataset Amazon_2018_Instruments, completed=150, world_size 1) matches for
+all seven. Stage3 used the same SID whose export is bound to the Stage2 checkpoint (export
+manifest: 0 differing items for the verified runs).
+
+## Main queue (same protocol, same population, n=7)
+
+| model | P | N | C | Hard ER | L2 pos retention | R@10 |
+|---|---|---|---|---|---|---|
+| base_rq | 0.092161 | 0.009135 | 0.082544 | 10.088 | 0.035928 | 0.084491 |
+| rq | 0.127483 | 0.004666 | 0.043237 | 27.321 | 0.054214 | 0.081665 |
+| beh_rq/2ad97bf6 | 0.179477 | 0.010712 | 0.087684 | 16.754 | 0.067213 | 0.077184 |
+| beh_rq/dcb68899 | 0.153439 | 0.007450 | 0.046362 | 20.596 | 0.058171 | **0.103585** |
+| rgeo_rq | 0.153278 | 0.006950 | 0.046059 | 22.055 | 0.059139 | 0.080656 |
+| brM2_rq | 0.152793 | 0.007170 | 0.054626 | 21.311 | 0.058857 | 0.080817 |
+| brLH_rq | 0.158041 | 0.007450 | 0.043237 | 21.214 | 0.059785 | 0.078274 |
+
+## Correlations with Stage3 R@10 (n=7; Spearman primary, Pearson secondary, leave-one-out)
+
+| metric | Spearman ρ | p | Pearson r | LOO ρ range | sign stable |
+|---|---|---|---|---|---|
+| **L2 positive retention** | **−0.893** | **0.0068** | −0.153 | [−1.00, −0.83] | yes |
+| P | −0.643 | 0.119 | −0.120 | [−1.00, −0.43] | yes |
+| L3 positive retention | −0.571 | 0.180 | −0.029 | [−0.94, −0.31] | yes |
+| conditional enrichment bits | −0.571 | 0.180 | +0.054 | [−0.89, −0.37] | yes |
+| N | −0.107 | 0.819 | −0.118 | unstable | no |
+| C | −0.054 | 0.908 | −0.239 | unstable | no |
+| Hard ER | −0.071 | 0.879 | −0.022 | unstable | no |
+| NDCG@10 (Stage3 output, trivial control) | +0.821 | 0.023 | +0.985 | positive | yes |
+
+## Findings
+
+1. **The SID-layer metrics do not predict Stage3 R@10 in this cohort; the prefix-retention metric
+   inverts.** L2 positive retention has a significant negative Spearman ρ = −0.893 (p = 0.0068),
+   stable under leave-one-out. P is negative (ρ = −0.643) and sign-stable but not significant at
+   n=7; N/C/Hard ER show no monotone association.
+2. The apparent driver is the model-level spread: the highest-R@10 model (beh_rq/dcb68899,
+   0.103585) has mid P (0.153) and the highest P model (beh_rq/2ad97bf6, 0.179) has the second
+   lowest R@10 (0.077). The #306 LH arm fits the same pattern (high P 0.15804, R@10 0.078274).
+3. This is an observational, n=7, single-dataset (2018) result; no causal claim. The models share
+   branch families, so the correlation cannot be attributed to any one mechanism. A protocol-
+   inconsistent set (beh_rq/34480456, num_epochs=0 reruns: 0.004642 / 0.080090) is excluded from
+   the queue and listed separately.
+
+## Deliverables
+
+* `AUDIT_308.json` — per-model identity verification, protocol fingerprints, correlations.
+* `TABLE_308.json` — the main-queue table.
+* `SCATTER_308.png` / `SCATTER_308.svg` — P and L2 retention vs R@10 scatter with model labels.
+* `R2_AUDIT_308.json` — the actual-R2-object audit (117 numbers, 3,517 objects; 2 matches).
+* `audit_308.py`, `r2_audit_308.py` — recomputation scripts.
