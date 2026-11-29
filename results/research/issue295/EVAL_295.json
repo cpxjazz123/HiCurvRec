@@ -1,0 +1,124 @@
+{
+ "bootstrap": 2000,
+ "comparisons": {
+  "candidate_vs_cooc": {
+   "ci95": [
+    -0.0055248618784530384,
+    0.0007892659826361484
+   ],
+   "dC": -0.0006047167909695172,
+   "dL2neg": 6.149163285303788e-08,
+   "dLR2": -0.0023677979479084232,
+   "dN": 0.0,
+   "dP": 0.0
+  },
+  "candidate_vs_native": {
+   "ci95": [
+    -0.0055248618784530384,
+    0.0007892659826361484
+   ],
+   "dC": -0.0006047167909695172,
+   "dL2neg": 6.149163285303788e-08,
+   "dLR2": -0.0023677979479084232,
+   "dN": 0.0,
+   "dP": 0.0
+  },
+  "candidate_vs_shuffled": {
+   "ci95": [
+    -0.006577216521967903,
+    -0.0007892659826361484
+   ],
+   "dC": 0.0,
+   "dL2neg": -1.693501864981551e-06,
+   "dLR2": -0.003420152591423309,
+   "dN": 0.0,
+   "dP": 0.0
+  },
+  "cooc_vs_native": {
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "dC": 0.0,
+   "dL2neg": 0.0,
+   "dLR2": 0.0,
+   "dN": 0.0,
+   "dP": 0.0
+  },
+  "shuffled_vs_native": {
+   "ci95": [
+    -0.002104709287029729,
+    0.004209418574059458
+   ],
+   "dC": -0.0006047167909695172,
+   "dL2neg": 1.754993497834589e-06,
+   "dLR2": 0.0010523546435148856,
+   "dN": 0.0,
+   "dP": 0.0
+  }
+ },
+ "evaluator": {
+  "path": "/fs04/ar57/wenyu/GeneRec/tools/issue252/layer_metrics.py",
+  "sha256": "b739ed1e8b7a3c745dec8d5de06c369464f6b8fb3c65a0eb52a221d33b688816"
+ },
+ "schema": "genrec.issue295.eval/1",
+ "seed": 42,
+ "stats": {
+  "candidate": {
+   "C": 0.045756903850030284,
+   "L1_shared_rows": 3801,
+   "LR2": 0.3767429623783215,
+   "N": 0.007449942640019985,
+   "P": 0.1534393670272889,
+   "l1_equal_native": true,
+   "l2_negative_hit": 0.00018358960615403677,
+   "l2_occupancy": 250,
+   "l2_positive_hit": 0.057807201679315356,
+   "sid_sha256": "e3965b15fb00f0a35a59f5add45bf86cf5719eb223b1c08ed9d16c5646195cf0"
+  },
+  "cooc": {
+   "C": 0.0463616206409998,
+   "L1_shared_rows": 3801,
+   "LR2": 0.3791107603262299,
+   "N": 0.007449942640019985,
+   "P": 0.1534393670272889,
+   "l1_equal_native": true,
+   "l2_negative_hit": 0.00018352811452118374,
+   "l2_occupancy": 250,
+   "l2_positive_hit": 0.058170515097690945,
+   "sid_sha256": "116f5ceca4148c84a9006deae80e05b00aad301d09a8d1097c8d78f5d898a9c0"
+  },
+  "native": {
+   "C": 0.0463616206409998,
+   "L1_shared_rows": 3801,
+   "LR2": 0.3791107603262299,
+   "N": 0.007449942640019985,
+   "P": 0.1534393670272889,
+   "l1_equal_native": true,
+   "l2_negative_hit": 0.00018352811452118374,
+   "l2_occupancy": 250,
+   "l2_positive_hit": 0.058170515097690945,
+   "sid_sha256": "116f5ceca4148c84a9006deae80e05b00aad301d09a8d1097c8d78f5d898a9c0"
+  },
+  "shuffled": {
+   "C": 0.045756903850030284,
+   "L1_shared_rows": 3801,
+   "LR2": 0.3801631149697448,
+   "N": 0.007449942640019985,
+   "P": 0.1534393670272889,
+   "l1_equal_native": true,
+   "l2_negative_hit": 0.00018528310801901833,
+   "l2_occupancy": 250,
+   "l2_positive_hit": 0.05833198772808009,
+   "sid_sha256": "e3bc8fa0a7fde4e18e5794c60b0f0f77fa8dcce43569f5194641dd6376c73510"
+  }
+ },
+ "valid_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+ "verdict": {
+  "PASS_N2_l1_identical": true,
+  "PASS_N3_C_not_risen": true,
+  "PASS_N4_ci_vs_cooc": false,
+  "PASS_N4_ci_vs_shuffled": false,
+  "PASS_N4_l2neg_not_risen": false
+ }
+}
