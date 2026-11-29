@@ -177,9 +177,74 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
         with log_path.open("w", encoding="utf-8") as sink:
             completed = subprocess.run(command, cwd=str(result_dir), env=env,
                                        stdout=sink, stderr=subprocess.STDOUT)
+        if int(completed.returncode) == 0:
+            _bind_checkpoint_provenance(entry, result_dir)
     finally:
         release_serial(serial_lock_for(arm_of(entry)), os.getpid())
     return int(completed.returncode)
+
+
+def _embeddings_of(entry: Path) -> Path | None:
+    """The stage1 embeddings file the candidate's own source declares."""
+    import re
+    for candidate in (entry.parent / "train_rqvae.py", entry):
+        if not candidate.is_file():
+            continue
+        match = re.search(r'EMBEDDING_FILE\s*=\s*REPO_ROOT((?:\s*/\s*"[^"]+")+)',
+                          candidate.read_text(encoding="utf-8"))
+        if match:
+            parts = re.findall(r'"([^"]+)"', match.group(1))
+            return contract.resolve_root(entry).joinpath(*parts)
+    return None
+
+
+def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> None:
+    """Write the executed-run identity into the checkpoint the trainer just saved.
+
+    Old candidate trees (the r48k2 line) save a bare state_dict, so the Stage3 export
+    gate cannot trace the weights to an admitted run. The launcher is the only launch
+    path and knows the immutable snapshot's workspace, so it records the true identity
+    here (run_id, source tree, candidate and infrastructure source hashes) and lets
+    export_check rewrite the manifest -- nothing is invented; a failure leaves the
+    checkpoint untouched for the gate to refuse.
+    """
+    frozen = entry.parent.name == "src" and "_runs" in entry.parts
+    workspace = entry.parent.parent / "workspace.json"
+    checkpoint = Path(result_dir) / "rqvae_best.pth"
+    if not frozen or not workspace.is_file() or not checkpoint.is_file():
+        return
+    try:
+        import torch
+        from tools.issue252.archive_audit import imported_repo_sources, source_hashes
+
+        identity = json.loads(workspace.read_text(encoding="utf-8"))
+        payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        if not isinstance(payload, dict):
+            payload = {"state_dict": payload}
+        if payload.get("run_id") and payload.get("provenance"):
+            return
+        root = contract.resolve_root(entry)
+        src = Path(identity["source"])
+        payload["run_id"] = identity["run_id"]
+        payload["source_tree"] = str(src.relative_to(root))
+        payload["provenance"] = {
+            "candidate_sources": source_hashes(src),
+            "infrastructure_sources": imported_repo_sources(src, root),
+        }
+        torch.save(payload, checkpoint)
+        sid = Path(result_dir) / "item_sids.json"
+        embeddings = _embeddings_of(entry)
+        if sid.is_file() and embeddings is not None:
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(root) + os.pathsep + env.get("PYTHONPATH", "")
+            subprocess.run(
+                [sys.executable, "-m", "tools.research.stage2.export_check",
+                 "--sid", str(sid), "--rewrite", "--tree", str(src),
+                 "--embeddings", str(embeddings)],
+                cwd=str(root), env=env, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, timeout=1800, check=False)
+    except Exception:  # noqa: BLE001 - the gate refuses an untraceable checkpoint
+        return
 
 
 def in_single_card_mode() -> bool:

@@ -367,3 +367,11 @@ round) completes the C7 round count.
 * Measured after both: custom beam 0.1-0.15 s/batch vs generate 7.5-7.9 s (50-79x), token
   parity still 20,480/20,480. Note n_digit=4 on the 2018 SID, so max_new_tokens=5 is
   4 codes + EOS -- there is no redundant decoding step.
+
+## Old-tree checkpoints now self-bind provenance at launch (no manual enrich)
+
+* launcher.launch() gained _bind_checkpoint_provenance: after a successful frozen-snapshot run
+  it writes run_id / source_tree / provenance{candidate_sources, infrastructure_sources} into
+  rqvae_best.pth (from workspace.json + archive_audit helpers) and reruns export_check --rewrite.
+* Verified on stage2_d53fd9d9.../TIGER_2018_base_rq: keys present (16 candidate + 20 infra
+  files), export_manifest differing_items=0; the Stage3 gate no longer needs enrich_provenance.
