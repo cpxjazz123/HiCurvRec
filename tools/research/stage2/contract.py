@@ -20,7 +20,7 @@ from pathlib import Path
 #: a candidate may not change them, and the conformance check compares the
 #: candidate's own constants against this table.
 FROZEN = {
-    "epochs": 3000,
+    "epochs": 1000,   # owner instruction 2026-11-29 (formerly 3000); 2018 dataset budget
     "batch_size_per_rank": 1024,
     "learning_rate": 1e-3,
     "weight_decay": 1e-4,
@@ -47,11 +47,13 @@ STAGE2_PYTHON = "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9"
 #: single-card smoke sets it, and a trainer that ignores it breaks the smoke.
 SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
 
+#: Current input: Amazon-2018 Instruments (owner switch 2026-11-29). The 2023 artifacts
+#: remain on disk for the archived arms but are no longer the framework default.
 DATA_FILES = {
-    "train": ("results", "stage0_build_parquet", "train.parquet"),
-    "valid": ("results", "stage0_build_parquet", "valid.parquet"),
-    "test": ("results", "stage0_build_parquet", "test.parquet"),
-    "embeddings": ("stage1_GeneEmbedding", "output", "sentence_t5.npy"),
+    "train": ("results", "stage0_build_parquet_2018", "train.parquet"),
+    "valid": ("results", "stage0_build_parquet_2018", "valid.parquet"),
+    "test": ("results", "stage0_build_parquet_2018", "test.parquet"),
+    "embeddings": ("stage1_GeneEmbedding", "output_2018", "sentence_t5.npy"),
 }
 
 RESULT_ROOT = ("results", "stage2_RQ-VAE")
@@ -148,7 +150,12 @@ def launch_env(extra: dict | None = None) -> dict:
     # zero-byte log and the real error was gone; that cost three launches and
     # an hour before the cause was visible.
     env.setdefault("PYTHONUNBUFFERED", "1")
-    env.pop(SINGLE_GPU_ENV, None)
+    if env.get(SINGLE_GPU_ENV) == "1":
+        # The owner-authorised one-process branch keeps its marker so the trainer
+        # enters the single-card path (global batch stays 4096 in one process).
+        env[SINGLE_GPU_ENV] = "1"
+    else:
+        env.pop(SINGLE_GPU_ENV, None)
     if extra:
         env.update(extra)
     return env

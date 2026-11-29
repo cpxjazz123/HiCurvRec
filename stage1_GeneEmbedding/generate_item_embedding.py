@@ -65,9 +65,9 @@ DEVICE = "cuda"
 METADATA_FIELDS = ("title", "categories", "features", "description")
 
 # Stage0 output we depend on -- do not change without re-running stage0.
-INPUT_PATH = REPO_ROOT / "results" / "stage0_build_parquet" / "items.parquet"
+INPUT_PATH = REPO_ROOT / "results" / "stage0_build_parquet_2018" / "items.parquet"
 
-OUTPUT_DIR = SCRIPT_DIR / "output"
+OUTPUT_DIR = SCRIPT_DIR / "output_2018"
 NPY_NAME = "sentence_t5.npy"      # RecBole3.0 default (sem_emb_file)
 IDS_JSON_NAME = "item_ids.json"   # sidecar listing row order of sentence_t5.npy
                                    # (consumed by stage2/curvature_RQ-VAE)

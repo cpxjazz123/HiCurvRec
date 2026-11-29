@@ -8,15 +8,17 @@
 > §5 准入与验证 · §6 R2 归档 · §7 Git 与交付 · §8 MCP 运维 · §9 GPU 授权 · §10 指标与配对 · §11 工程不变量 ·
 > §12 临时文件 · §13 提交预检 · 附录 A 已废止条款
 
-## 0. 现状一览(2026-11-24)
+## 0. 现状一览(2026-11-29)
 
 | 项 | 现状 |
 |---|---|
 | 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py` → `tools/research/stage2/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
 | MCP 服务 | 三个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
 | `tools/research/` | 只保留启动与准入内核(§94),没有轮次、Agent、差分与科学分析模块 |
-| 数据 | `results/stage0_build_parquet/`(items 24,587;train 396,958)+ `stage1_GeneEmbedding/output/sentence_t5.npy` |
-| 活跃臂 | `stage2_RQ-VAE/TIGER_three_expert_attention_rq`(#253,三专家 {-1,0,+1} 完整双尺度 ego;正式 Stage2 3000 epoch 完成,Stage3 已派发)。旧机制均在 `_archive/` |
+| 数据 | **Amazon-2018 Instruments(当前输入)**:`results/stage0_build_parquet_2018/`(items 9,922;train 131,837;valid/test 24,772 用户)+ `stage1_GeneEmbedding/output_2018/sentence_t5.npy`(9,922×768)。2023 版资产保留在 `stage0_build_parquet/` 与 `output/` 供历史臂复现 |
+| 活跃臂 | `stage2_RQ-VAE/TIGER_2018_rq`(2018 SID 构建源:r48k2 转录 + 单卡四卡梯度累积 + 行为对比监督;EPOCHS=1000,RAMP_START_EPOCH=500;三码碰撞率 0.0432) |
+| Stage3 模型 | 自定义轻量 T5(`T5Config` 随机初始化,**6 层 encoder / 4 层 decoder**,d=128、FFN=1024、6 头,5.48M 参数;非预训练权重) |
+| Stage3 推理栈 | 向量化 SID beam search(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致,实测 0.1–0.15 s/批 vs 7.5–7.9 s);GPU 商品映射/过滤(`gpu_selection.py`,与旧逐用户循环 200 组随机用例一致);`torch.compile`(6.65 s/epoch vs 12.1);warm-fork daemon(`tools/stage3/warm_daemon.py`,冷启动 42 s vs ~5 min) |
 | 冻结基线 | `stage2_RQ-VAE/baseline/TIGER_RQ-VAE`(只读,新臂唯一复制来源) |
 | **Infra 资产** | **`assets/`**(仓库根):全量截面曲率 `v4-full-sectional-248` = 28,391,948 行三元组表(13 shard)+ 逐商品曲率分布 + 逐节点精确距离直方图 + 节点矩 + 查询索引 + `manifest.json`(62 项)+ `coverage.json`。详见 §3a |
 
@@ -40,8 +42,8 @@
 
 ## 3. 数据与产物
 
-11. Stage0 仅向 `results/stage0_build_parquet/` 写入 `items.parquet`、`train.parquet`、`valid.parquet` 和 `test.parquet`。
-12. Stage1 产物固定放在 `stage1_GeneEmbedding/output/`。
+11. Stage0 输出目录按数据集版本化:`results/stage0_build_parquet_2018/`(当前输入,构建脚本 `stage0_build_parquet/build_2018.py`);2023 版在 `results/stage0_build_parquet/` 保留供复现。每个目录只写 `items.parquet`、`train.parquet`、`valid.parquet` 和 `test.parquet`。
+12. Stage1 产物按数据集版本化:`stage1_GeneEmbedding/output_2018/`(当前输入,`generate_item_embedding.py` 默认);2023 版在 `output/` 保留。
 13. Stage2 模型、SID 与导出文件固定放在 `results/stage2_RQ-VAE/<ARM>/`,不得写入 Stage2 源码树。
 14. Stage3 日志和模型产物固定放在 `results/stage3_T5Train/<RQVAE_VARIANT>/`,且目录名必须与 Stage2 臂同名。
 15. #117 的研究状态与证据仅写入 `results/research/issue117/`,不得污染正式训练目录。
@@ -77,7 +79,7 @@
 
 ## 4. 训练预算与机制范围
 
-18. Stage2 保持 3000 epochs 的完整训练预算,禁止重新加入基于训练损失或验证指标的提前停止。
+18. Stage2 训练预算由 `tools/research/stage2/contract.py::FROZEN["epochs"]` 唯一定义:2026-11-29 owner 指令改为 **1000 epochs**(原 3000,随 2018 数据集切换);禁止重新加入基于训练损失或验证指标的提前停止。
 19. **机制范围门(Issue #121,文本仍有效)**:新机制必须是**训练只行为信号**与**显式曲线运算**在同一条
     连通计算通路上的耦合,去掉任一侧核心计算即改变;仅行为后缀、仅把欧氏距离换成双曲距离、两个互不相干的
     损失、继承但未使用的双曲代码都判 OUT_OF_SCOPE。提案必须写清:行为信号与算法、曲线运算与作用位置、
@@ -111,7 +113,7 @@
     `check_entry`(真实入口跑通 1 epoch 并导出 SID)与 `check_behavior_graph`(§89b 行为图契约);`FAIL`、
     缺失或 `NOT_RUN` 一律禁止启动。其余检查(`check_constants`/`check_four_rank`/`check_encoder_gradient`/
     `check_assignment_rule`/`check_reference_agreement` 等)在 §87/§88 之后只作独立诊断。
-22. Stage3 固定使用 `NUM_EPOCHS=150`、`EVAL_INTERVAL=5`、`EVAL_START_EPOCH=75`、`EARLY_EVAL_EPOCHS=(25,50,75,100,125)`、`SEED=42`、`BEAM_SIZE=20`、`NO_EVAL=True` 和 `SKIP_TEST=False`。
+22. Stage3 固定使用 `NUM_EPOCHS=150`、`EVAL_INTERVAL=5`、`EVAL_START_EPOCH=75`、`EARLY_EVAL_EPOCHS=(25,50,75,100,125)`、`SEED=42`、`BEAM_SIZE=20`、`NO_EVAL=True` 和 `SKIP_TEST=False`。评估路径使用向量化 SID beam search(与 `generate()` token 级一致,禁止更改语义)与 GPU 商品映射;训练启用 `torch.compile`。
 23. Stage3 只能更换合法的 SID 输入路径、结果路径和变体标识,禁止修改冻结训练超参数或恢复 early-stop。
 24. Stage2 的端口基数为 `50202`(逐臂叠加确定性偏移 `crc32(ARM)%1000`,保证并行臂互不抢绑定),Stage3 使用端口 `50201`。
 25. 当前实验的最终采纳标准为 Stage3 的 `test_R@10 > 0.065`,不得自动套用已关闭研究 Issue 的旧指标门槛。

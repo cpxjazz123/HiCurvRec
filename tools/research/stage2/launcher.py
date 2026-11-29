@@ -229,8 +229,7 @@ def _universe(entry: Path) -> int:
         if (parent / "stage1_GeneEmbedding").is_dir():
             root = parent
             break
-    array = np.load(Path(root) / "stage1_GeneEmbedding" / "output" / "sentence_t5.npy",
-                    mmap_mode="r")
+    array = np.load(Path(root).joinpath(*contract.DATA_FILES["embeddings"]), mmap_mode="r")
     return int(array.shape[0])
 
 

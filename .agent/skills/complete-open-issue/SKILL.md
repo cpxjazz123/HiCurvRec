@@ -510,7 +510,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 |---|---|
 | **既有 Infra 资产** | **先查 `assets/`**(见 1.0):需要的资产是否已在 `assets/manifest.json` 中登记;命中就引用其 `path:sha256`;缺失时按当前 `INFRA_MODE` 处理,`FROZEN` 下只记录不创建 |
 | 公共组件哈希基线 | 用 `tools/iteration/depgraph.py` 计算 `tools/iteration/`、`tools/research/stage2/`、`tools/research/verification/`、`assets/manifest.json`、Stage3 入口、`CLAUDE.md`、本 Skill 的 `path:sha256`;结束时重算比对;不新写工具 |
-| 数据 | 需要的 `results/stage0_build_parquet/*.parquet`、`stage1_GeneEmbedding/output/sentence_t5.npy`、`item_sids.json` 是否存在,sha256 是否记录 |
+| 数据 | 需要的 `results/stage0_build_parquet_2018/*.parquet`、`stage1_GeneEmbedding/output_2018/sentence_t5.npy`、`item_sids.json` 是否存在,sha256 是否记录 |
 | 基线/对照 | 对照臂的 SID、recall、stage2_metrics 路径与 sha256 |
 | 解释器 | Stage0/1/3 用 `genrec_env/bin/python3.10`,Stage2 用 `genrec_env_v2/bin/python3.9`(CLAUDE.md §6–§8) |
 | 硬件 | `nvidia-smi` 可见卡数、端口 50202/50201 空闲 |
@@ -613,7 +613,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 
 | 阶段 | 入口 | 约束 |
 |---|---|---|
-| Stage2 | `stage2_start` → `stage2_status` 轮询 | 3000 epoch、四卡、端口 50202、seed 42;单次运行;不早停;不调参;不做多种子 |
+| Stage2 | `stage2_start` → `stage2_status` 轮询 | 1000 epoch(contract)、四卡、端口 50202、seed 42;单次运行;不早停;不调参;不做多种子 |
 | Stage3 | `stage3_start` → `stage3_status` 轮询 | 150 epoch 冻结协议、端口 50201;碰撞率硬门槛见 CLAUDE.md §89 |
 
 轮询单次等待 ≤ 60 秒,每次报告 epoch / 产物 / 进程;禁止 `sleep N; 检查` 丢后台。
@@ -845,7 +845,7 @@ gh issue view <N> --json state      # 必须 CLOSED
 ## 反模式
 
 - 不看 issue 原文,按记忆或按上一个 issue 的判据做。
-- 不读 issue 就默认要训练,白烧一次 3000 epoch 预算;或反过来,以"这是分析型 issue"为借口跳过
+- 不读 issue 就默认要训练,白烧一次 1000 epoch 预算;或反过来,以"这是分析型 issue"为借口跳过
   issue 明确要求的训练。判定必须写进 `RUN_LOG.md` 并引 issue 原文。
 - 不先读 `assets/` 就动手造数据,或把已有资产重算一份、改名、复制到别处 —— 既浪费算力也让两个版本对不上。
 - 在 `FROZEN` 下新建或修复公共 Infra(控制器、launcher、评估器、统计器、依赖检测器、报告生成器、

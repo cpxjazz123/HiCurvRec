@@ -400,8 +400,8 @@ STAGE2_JOBS_PER_GPU = 2
 #: 0.14 s/epoch on four cards against 1.5 s/epoch on one.
 STAGE2_LAUNCH_STRATEGY = "ddp4"
 
-#: The frozen Stage2 run: 3000 epochs over 24556 items.
-STAGE2_FROZEN_EPOCHS = 3000
+#: The contract Stage2 budget (owner 2026-11-29: 1000 epochs on the 2018 data).
+STAGE2_FROZEN_EPOCHS = 1000
 #: How often a Stage 2 job may be put back into the queue after its worker
 #: process died, before the job is failed.
 MAX_STAGE2_JOB_ATTEMPTS = 3
@@ -539,7 +539,7 @@ def _stage2_finished(result_dir: Path, tree: Path = None) -> bool:
                 last_epoch = max(last_epoch, int(row["epoch"]))
     except OSError:
         return False
-    return last_epoch >= 3000
+    return last_epoch >= STAGE2_FROZEN_EPOCHS
 
 
 def _stop_stage2_job(job: dict) -> None:
@@ -3345,7 +3345,7 @@ TOOLS: dict[str, dict] = {
         "fn": tool_stage2_start,
         "args": {"source_dir": "string"},
         "description": "Start one Stage2 candidate: resolve the tree, probe the GPU "
-        "layout, run the real one-epoch gradient smoke, then the 3000-epoch training. "
+        "layout, run the real one-epoch gradient smoke, then the contract-epoch training. "
         "The agent-authored verification suites were removed with the sub-agents, so "
         "no verification_id is required or accepted; machine checks still apply.",
     },
