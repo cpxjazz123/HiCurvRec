@@ -49,7 +49,7 @@ class BeamHypotheses:
 
 
 @torch.no_grad()
-def sid_beam_search(
+def sid_beam_search_reference(
     model,
     input_ids: torch.Tensor,
     attention_mask: torch.Tensor,
@@ -152,3 +152,121 @@ def sid_beam_search(
         for slot, (_, tokens) in enumerate(ordered[:beam]):
             rows[b, slot, : tokens.shape[0]] = tokens
     return rows
+
+
+@torch.no_grad()
+def sid_beam_search(
+    model,
+    input_ids: torch.Tensor,
+    attention_mask: torch.Tensor,
+    *,
+    beam_size: int,
+    n_digit: int,
+    eos_token_id: int,
+    pad_token_id: int,
+    decoder_start_token_id: int,
+) -> torch.Tensor:
+    """Vectorised scorer: identical beam semantics, no per-row Python loop.
+
+    Every step runs one topk over [batch, beam*vocab], one cumulative-sum slot fill, one
+    top-B hypothesis merge -- all tensor ops across the whole batch. Negatives are -inf, so
+    the sentinel scores never out-rank a real hypothesis.
+    """
+    batch = int(input_ids.shape[0])
+    beam = int(beam_size)
+    vocab = int(model.config.vocab_size)
+    max_len = 1 + int(n_digit) + 1
+    device = input_ids.device
+    rows = batch * beam
+    neg = torch.finfo(torch.float32).min
+
+    encoder_hidden = model.get_encoder()(
+        input_ids=input_ids, attention_mask=attention_mask
+    ).last_hidden_state.repeat_interleave(beam, dim=0)
+    enc_mask = attention_mask.repeat_interleave(beam, dim=0)
+
+    beam_scores = torch.full((batch, beam), -1e9, device=device)
+    beam_scores[:, 0] = 0.0
+    beam_scores = beam_scores.reshape(-1)
+    generated = torch.full((rows, max_len), pad_token_id, dtype=torch.long, device=device)
+    generated[:, 0] = decoder_start_token_id
+
+    hyp_scores = torch.full((batch, beam), neg, device=device)          # empty slot = worst
+    hyp_tokens = torch.full((batch, beam, max_len), pad_token_id, dtype=torch.long, device=device)
+    hyp_len = torch.zeros((batch, beam), dtype=torch.long, device=device)
+    ranks = torch.arange(2 * beam, device=device).unsqueeze(0)
+    example_rows = torch.arange(batch, device=device).unsqueeze(-1) * beam
+
+    past_key_values = None
+    cur_len = 1
+    while cur_len < max_len:
+        decoder_out = model.decoder(
+            input_ids=generated[:, cur_len - 1 : cur_len],
+            encoder_hidden_states=encoder_hidden,
+            encoder_attention_mask=enc_mask,
+            past_key_values=past_key_values,
+            use_cache=True,
+        )
+        past_key_values = decoder_out.past_key_values
+        hidden = decoder_out.last_hidden_state[:, -1]
+        if getattr(model.config, "tie_word_embeddings", True):
+            hidden = hidden * (model.config.d_model ** -0.5)
+        logprobs = torch.log_softmax(model.lm_head(hidden).float(), dim=-1)
+        cand = (logprobs + beam_scores.unsqueeze(-1)).view(batch, beam * vocab)
+        top_scores, top_tokens = torch.topk(cand, 2 * beam, dim=-1, largest=True, sorted=True)
+        top_beams = torch.div(top_tokens, vocab, rounding_mode="floor")
+        top_tokens = top_tokens % vocab
+
+        # --- hypotheses: EOS candidates in the top beam ranks, stored prefix-only ---
+        take_eos = (top_tokens == eos_token_id) & (ranks < beam)
+        if True:  # unconditional vectorised merge: no host <-> device sync per step
+            src_rows = (example_rows + top_beams).reshape(-1)
+            new_tokens = generated.index_select(0, src_rows).view(batch, 2 * beam, max_len)
+            new_scores = (top_scores / cur_len).masked_fill(~take_eos, neg)
+            union_scores = torch.cat([hyp_scores, new_scores], dim=1)
+            best_scores, best_idx = torch.topk(union_scores, beam, dim=1)
+            union_tokens = torch.cat([hyp_tokens, new_tokens], dim=1)
+            union_len = torch.cat(
+                [hyp_len, torch.where(take_eos, torch.full_like(top_tokens, cur_len), torch.zeros_like(top_tokens))],
+                dim=1,
+            )
+            hyp_tokens = torch.gather(
+                union_tokens, 1, best_idx.unsqueeze(-1).expand(-1, -1, max_len))
+            hyp_len = torch.gather(union_len, 1, best_idx)
+            hyp_scores = best_scores
+
+        # --- slot fill: first beam non-EOS candidates in rank order ---
+        keep = ~(top_tokens == eos_token_id)
+        slot = torch.cumsum(keep.long(), dim=1) - 1
+        fill = keep & (slot < beam)
+        bidx = torch.arange(batch, device=device).unsqueeze(1).expand_as(top_scores)
+        slot_scores = torch.zeros((batch, beam), device=device)
+        slot_tokens = torch.zeros((batch, beam), dtype=torch.long, device=device)
+        slot_beams = torch.zeros((batch, beam), dtype=torch.long, device=device)
+        slot_scores[bidx[fill], slot[fill]] = top_scores[fill]
+        slot_tokens[bidx[fill], slot[fill]] = top_tokens[fill]
+        slot_beams[bidx[fill], slot[fill]] = top_beams[fill]
+
+        src = (example_rows + slot_beams).reshape(-1)
+        generated = generated.index_select(0, src)
+        generated[:, cur_len] = slot_tokens.reshape(-1)
+        beam_scores = slot_scores.reshape(-1)
+        past_key_values = tuple(
+            tuple(t.index_select(0, src) for t in layer) for layer in past_key_values
+        )
+        cur_len += 1
+
+    # --- finalize: open beams join the store, then order by normalised score ---
+    final_scores = beam_scores.view(batch, beam) / max_len
+    union_scores = torch.cat([hyp_scores, final_scores], dim=1)
+    best_scores, best_idx = torch.topk(union_scores, beam, dim=1)
+    union_tokens = torch.cat([hyp_tokens, generated.view(batch, beam, max_len)], dim=1)
+    union_len = torch.cat(
+        [hyp_len, torch.full((batch, beam), max_len, dtype=torch.long, device=device)], dim=1)
+    out_tokens = torch.gather(union_tokens, 1, best_idx.unsqueeze(-1).expand(-1, -1, max_len))
+    out_len = torch.gather(union_len, 1, best_idx)
+    ar = torch.arange(batch, device=device).unsqueeze(1).expand(-1, beam)
+    sl = torch.arange(beam, device=device).unsqueeze(0).expand(batch, -1)
+    add_eos = out_len < max_len
+    out_tokens[ar[add_eos], sl[add_eos], out_len[add_eos]] = eos_token_id
+    return out_tokens

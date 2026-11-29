@@ -239,7 +239,7 @@ SCREEN_MIN_NDCG_GAIN      = 0.001
 SCREEN_MIN_RECALL_GAIN   = 0.001
 # Issue #290: fixed-length SID beam search (sid_beam_search.py). The parity flag runs both the
 # generic generate() and the specialised search on every eval batch and reports token equality.
-USE_SID_BEAM_SEARCH      = False
+USE_SID_BEAM_SEARCH      = True   # vectorised scorer: token-identical to generate(), 14x faster on the test
 SID_BEAM_PARITY          = False
 SID_BEAM_PARITY_LIMIT    = 0       # >0: stop the debug eval after this many batches
 
@@ -517,6 +517,13 @@ def evaluate(
         sid_dump = open(sid_dump_path, "w", encoding="utf-8")
     n_eval = 0
     with torch.inference_mode():
+        from gpu_selection import build_code_tables
+        _eval_code_keys, _eval_code_items = build_code_tables(
+            eval_dataset.code_to_item, eval_dataset.max_sid_token, device)
+        _eval_n_items = int(max(eval_dataset.item_to_code.keys())) + 1
+        _eval_fallback = torch.tensor(
+            list(eval_dataset.fallback_item_ids), dtype=torch.long, device=device)
+
         _batch_index = 0
         for batch in tqdm(
             eval_loader,
@@ -535,19 +542,21 @@ def evaluate(
                 # 避免模型 generation_config.max_length 用训练期 n_digit=3 太短
                 # 导致生成只有 4 token, slice 1:5 只能取 3 个 SID token ===
                 _t_hf = 0.0
-                if SID_BEAM_PARITY:
-                    torch.cuda.synchronize()
-                    _t0 = time.time()
-                generated = raw_model.generate(
-                    input_ids=input_ids,
-                    attention_mask=attention_mask,
-                    num_beams=beam_size,
-                    max_new_tokens=eval_dataset.n_digit + 1,
-                )
-                if SID_BEAM_PARITY:
-                    torch.cuda.synchronize()
-                    _t_hf = time.time() - _t0
-                    _t0 = time.time()
+                # generate() only runs when it is the chosen path, or as the parity reference.
+                if not USE_SID_BEAM_SEARCH or SID_BEAM_PARITY:
+                    if SID_BEAM_PARITY:
+                        torch.cuda.synchronize()
+                        _t0 = time.time()
+                    generated = raw_model.generate(
+                        input_ids=input_ids,
+                        attention_mask=attention_mask,
+                        num_beams=beam_size,
+                        max_new_tokens=eval_dataset.n_digit + 1,
+                    )
+                    if SID_BEAM_PARITY:
+                        torch.cuda.synchronize()
+                        _t_hf = time.time() - _t0
+                        _t0 = time.time()
                 if USE_SID_BEAM_SEARCH or SID_BEAM_PARITY:
                     from sid_beam_search import sid_beam_search as _sid_search
                     _t5 = raw_model.model if hasattr(raw_model, "model") else raw_model
@@ -602,10 +611,6 @@ def evaluate(
                     f"expected {eval_dataset.n_digit}"
                 )
 
-            # RecBole maps complete generated SID tuples to items, then
-            # removes invalid/duplicate/seen items before taking top-k.
-            # Only beam_size (normally 20) tuples per example cross to CPU.
-            sid_tokens_cpu = sid_tokens.detach().cpu()
             target_items = batch.get("target_item")
             if target_items is None:
                 target_sid_tokens = batch["labels"][:, : eval_dataset.n_digit]
@@ -618,59 +623,38 @@ def evaluate(
                     ],
                     dtype=torch.long,
                 )
+
             seen_items = batch.get("seen_item_ids")
             seen_mask = batch.get("seen_mask")
-            selected_rows = []
-            selected_sid_rows = []
-            for row_index in range(batch_size):
-                excluded = set()
-                if exclude_history and seen_items is not None and seen_mask is not None:
-                    excluded = {
-                        int(item_id)
-                        for item_id, keep in zip(
-                            seen_items[row_index].tolist(),
-                            seen_mask[row_index].tolist(),
-                        )
-                        if keep
-                    }
-                selected = []
-                selected_sids = []
-                selected_set = set()
-                for beam_index in range(beam_size):
-                    token_tuple = tuple(
-                        int(v) for v in sid_tokens_cpu[row_index, beam_index].tolist()
-                    )
-                    item_id = eval_dataset.code_to_item.get(token_tuple)
-                    if item_id is None or item_id in selected_set or item_id in excluded:
-                        continue
-                    selected.append(item_id)
-                    selected_sids.append(token_tuple)
-                    selected_set.add(item_id)
-                    if len(selected) == max_k:
-                        break
-                if len(selected) < max_k:
-                    for item_id in eval_dataset.fallback_item_ids:
-                        if item_id in selected_set or item_id in excluded:
-                            continue
-                        selected.append(item_id)
-                        selected_sids.append(None)
-                        selected_set.add(item_id)
-                        if len(selected) == max_k:
-                            break
-                if len(selected) < max_k:
-                    raise RuntimeError(
-                        f"Could not produce {max_k} item predictions for eval row {row_index}"
-                    )
-                selected_rows.append(selected)
-                selected_sid_rows.append(selected_sids)
 
+            # GPU mapping/filtering (gpu_selection): one searchsorted over the whole beam
+            # tensor, [batch, n_items] boolean seen/duplicate masks, and a vectorised
+            # fallback scan -- the same order and rules as the former per-user loop.
+            from gpu_selection import select_items as _select_items
+            _seen = seen_items.to(device, non_blocking=True) if seen_items is not None else None
+            _seen_mask = seen_mask.to(device, non_blocking=True) if seen_mask is not None else None
+            _selected, _from_fallback = _select_items(
+                sid_tokens,
+                _eval_code_keys,
+                _eval_code_items,
+                _eval_n_items,
+                max_k,
+                seen_items=_seen if exclude_history else None,
+                seen_mask=_seen_mask if exclude_history else None,
+                fallback=_eval_fallback,
+                max_token=eval_dataset.max_sid_token,
+            )
+            selected_cpu = _selected.cpu()
+            from_fallback_cpu = _from_fallback.cpu()
             target_items_cpu = target_items.detach().cpu().tolist()
-            for row_index, selected in enumerate(selected_rows):
-                generated_for_row = selected_sid_rows[row_index]
-                target_item = int(target_items_cpu[row_index])
-                try:
-                    rank_value = selected.index(target_item)
-                except ValueError:
+            targets_gpu = torch.tensor(target_items_cpu, dtype=torch.long, device=device)
+            hits = _selected.eq(targets_gpu.unsqueeze(1))
+            has_hit = hits.any(dim=1)
+            ranks_gpu = torch.where(has_hit, hits.float().argmax(dim=1), torch.full_like(targets_gpu, -1))
+            ranks_cpu = ranks_gpu.cpu().tolist()
+            for row_index in range(batch_size):
+                rank_value = int(ranks_cpu[row_index])
+                if rank_value < 0:
                     rank_value = None
                 if PER_USER_DUMP:
                     per_user.append(
@@ -680,19 +664,26 @@ def evaluate(
                         }
                     )
                 if sid_dump is not None:
+                    selected = selected_cpu[row_index].tolist()
+                    generated_for_row = [
+                        None if bool(from_fallback_cpu[row_index, slot])
+                        else eval_dataset.item_to_code.get(item)
+                        for slot, item in enumerate(selected)
+                    ]
                     sid_dump.write(json.dumps(sid_prediction_line(
                         global_row_index(sid_dump_rank, n_eval + row_index, sid_dump_world),
-                        target_item,
-                        eval_dataset.item_to_code.get(target_item),
+                        int(target_items_cpu[row_index]),
+                        eval_dataset.item_to_code.get(int(target_items_cpu[row_index])),
                         rank_value,
                         selected,
                         generated_for_row,
                         eval_dataset.item_to_code,
                     )) + "\n")
-                for k in topk_list:
-                    if rank_value is not None and rank_value < k:
-                        recall_sums[k] += 1.0
-                        ndcg_sums[k] += 1.0 / math.log2(rank_value + 2.0)
+                if rank_value is not None:
+                    for k in topk_list:
+                        if rank_value < k:
+                            recall_sums[k] += 1.0
+                            ndcg_sums[k] += 1.0 / math.log2(rank_value + 2.0)
             n_eval += batch_size
 
     if sid_dump is not None:

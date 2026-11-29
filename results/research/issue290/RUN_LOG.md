@@ -347,3 +347,23 @@ round) completes the C7 round count.
 * Speed stack: warm daemon (fork inherits torch/transformers -> cold start 42 s instead of ~5 min;
   thread-per-request so one run never blocks the next) + torch.compile (12.1 -> 6.65 s/epoch).
   Total wall for 150 epochs + test: 25.5 min.
+
+## Vectorised SID beam search: 100% token parity, 14x faster test
+
+* sid_beam_search.py now has a fully vectorised scorer (one topk per step, cumsum slot fill,
+  top-B hypothesis merge across the whole batch) alongside the verified loop reference.
+* Real-data parity (TIGER_2018 SID, bf16, 2 batches = 20,480 beam rows): tokens match
+  generate() exactly (10,240/10,240 twice). Speed: 8.1+7.6 s (generate) vs 0.5+0.6 s
+  (vectorised) = 14.3x. USE_SID_BEAM_SEARCH is now the default.
+
+## GPU item selection + double-inference fix + sync removal
+
+* evaluate(): generate() now runs only when it is the chosen path (or the parity reference);
+  enabling the custom search no longer pays double inference (was 8 s wasted per batch).
+* gpu_selection.py replaces the per-user Python loop: one searchsorted for the whole beam
+  tensor, [batch, n_items] boolean seen/duplicate masks (scatter_add OR, duplicates fixed),
+  vectorised fallback scan. Parity oracle + 200 random cases (3,200 rows) exact.
+* sid_beam_search: the EOS-merge branch is unconditional (no host sync per step).
+* Measured after both: custom beam 0.1-0.15 s/batch vs generate 7.5-7.9 s (50-79x), token
+  parity still 20,480/20,480. Note n_digit=4 on the 2018 SID, so max_new_tokens=5 is
+  4 codes + EOS -- there is no redundant decoding step.
