@@ -109,3 +109,26 @@ monotone, not linear. Observational, n=8, single dataset, shared branch families
 
 Artifacts: `AUDIT_308.json` (`correlations_all_complete`, `table_all`),
 `SCATTER_308_N8.png/svg`.
+
+## Rigorous n=8 statistics (permutation 10,000 + user-level bootstrap 5,000)
+
+| metric | ρ | p (permutation) | bootstrap 95 % CI | Pearson r | LOO ρ | sign stable |
+|---|---|---|---|---|---|---|
+| **L2 positive retention** | **−0.905** | **0.0040** | [−1.00, −0.39] | −0.190 | [−0.96, −0.86] | yes |
+| **P** | **−0.738** | **0.0441** | [−1.00, +0.05] | −0.170 | [−0.96, −0.61] | yes |
+| L2 negative retention | −0.643 | 0.096 | [−1.00, +0.18] | −0.332 | [−0.89, −0.46] | yes |
+| L3 positive retention | −0.595 | 0.129 | [−1.00, +0.19] | −0.056 | [−0.82, −0.46] | yes |
+| conditional enrichment bits | −0.548 | 0.173 | [−1.00, +0.34] | +0.037 | [−0.86, −0.36] | yes |
+| N | −0.333 | 0.428 | [−0.97, +0.62] | −0.181 | [−0.54, 0.00] | yes (weak) |
+| L3 negative retention | −0.238 | 0.580 | [−1.00, +0.78] | −0.323 | unstable | no |
+| C | −0.144 | 0.742 | [−0.92, +0.79] | −0.271 | unstable | no |
+| Hard ER | +0.048 | 0.934 | [−0.62, +0.90] | +0.016 | unstable | no |
+| distinct L2 prefixes | +0.262 | 0.540 | [−0.66, +0.92] | +0.242 | unstable | no |
+| distinct L3 triples | +0.144 | 0.736 | [−0.78, +0.92] | +0.271 | unstable | no |
+| Stage3 R@5 (control) | +0.929 | 0.002 | [+0.42, +1.00] | +0.989 | [+0.89, +1.00] | yes |
+| Stage3 NDCG@10 (control) | +0.810 | 0.023 | [+0.11, +1.00] | +0.985 | [+0.71, +0.96] | yes |
+
+The permutation test confirms **L2 positive retention (p = 0.0040)** and **P (p = 0.0441)** as the
+two significant negative associations; the bootstrap CI for P touches zero at the upper end, so its
+significance rests on the permutation/LOO stability rather than the CI alone. All other
+associations are non-significant or unstable. Observational, n=8, no causal claim.
