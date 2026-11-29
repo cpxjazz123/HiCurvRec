@@ -30,8 +30,9 @@ class LauncherPortTests(unittest.TestCase):
                     launcher,'_universe',return_value=256),patch.object(
                     launcher.subprocess,'run',side_effect=execute):
                 self.assertEqual(launcher.launch(entry,root/'result',python=PYTHON),0)
-        self.assertEqual(captured['endpoint'].rsplit(':',1)[-1],'50202',
-            'PyTorch standalone mode must not silently replace the frozen master port with a random port')
+        expected=str(launcher.stage2_port_for(launcher.arm_of(entry)))
+        self.assertEqual(captured['endpoint'].rsplit(':',1)[-1],expected,
+            'PyTorch standalone mode must not silently replace the arm port derived from the frozen base')
 
 
 if __name__=='__main__':unittest.main()

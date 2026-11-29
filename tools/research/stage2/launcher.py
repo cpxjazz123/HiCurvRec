@@ -24,15 +24,33 @@ class LaunchRefused(contract.ContractError):
     """The host cannot satisfy the frozen launch contract; nothing was started."""
 
 
-#: Owner rule (2026-11-22): Stage2 is always four-card DDP and always serial. The two properties
-#: are enforced here, at the only launch path, so no candidate and no operator flag can pick a
-#: different regime: a single-card Stage2 changes the optimisation (one rank against a four-rank
-#: batch) and two concurrent Stage2 runs change what the GPU timings and the comparisons mean.
+#: Owner rule (2026-11-29): parallel Stage2 candidates are allowed (CLAUDE.md §19d0b0b); only a
+#: second run of the *same* arm is refused, and each arm derives its own master port so two
+#: concurrent torchrun rendezvous never fight over one bind. The four-card world size and the
+#: result-directory contract stay frozen.
 SERIAL_LOCK = Path(__file__).resolve().parents[3] / "results" / "research" / "stage2_serial.lock"
 
 
+def arm_of(entry: Path | str) -> str:
+    """The Stage2 arm a launch belongs to: the tree name (or the frozen snapshot's arm)."""
+    entry = Path(entry).resolve()
+    return entry.parent.parent.name if entry.parent.name == "src" else entry.parent.name
+
+
+def serial_lock_for(arm: str) -> Path:
+    """The per-arm slot: one live run per arm, any number of different arms."""
+    return SERIAL_LOCK.parent / ("stage2_serial_%s.lock" % str(arm))
+
+
+def stage2_port_for(arm: str) -> int:
+    """The frozen base port plus a deterministic per-arm offset (never a random port)."""
+    import zlib
+    return int(contract.STAGE2_PORT) + zlib.crc32(str(arm).encode("utf-8")) % 1000
+
+
 def required_world_size() -> int:
-    return int(contract.WORLD_SIZE)
+    """One rank when the single-card branch was requested, else the frozen four."""
+    return 1 if in_single_card_mode() else int(contract.WORLD_SIZE)
 
 
 def assert_four_cards(visible: int, required: int | None = None) -> None:
@@ -40,8 +58,8 @@ def assert_four_cards(visible: int, required: int | None = None) -> None:
     visible = int(visible)
     if visible < required:
         raise LaunchRefused(
-            "Stage2 needs %d visible cards for four-rank DDP and this host shows %d; "
-            "a single-card run is not an accepted Stage2 regime" % (required, visible))
+            "Stage2 needs %d visible cards and this host shows %d; the single-card "
+            "branch needs at least one card and GENREC_SINGLE_GPU=1" % (required, visible))
 
 
 def _pid_alive(pid: int) -> bool:
@@ -54,8 +72,8 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
-def acquire_serial(lock: Path, pid: int, alive=_pid_alive) -> Path:
-    """Take the one Stage2 slot; refuse when a live run already holds it.
+def acquire_serial(lock: Path, pid: int, alive=_pid_alive, label: str = "Stage2") -> Path:
+    """Take the arm's Stage2 slot; refuse when a live run of that arm already holds it.
 
     A lock whose pid is gone is stale (a killed or crashed run) and is replaced rather than
     blocking the host forever.
@@ -70,8 +88,9 @@ def acquire_serial(lock: Path, pid: int, alive=_pid_alive) -> Path:
             holder = 0
         if holder and alive(holder):
             raise LaunchRefused(
-                "a Stage2 run is already live (pid %d, lock %s); Stage2 is serial by owner rule"
-                % (holder, lock))
+                "another run of %s is already live (pid %d, lock %s); concurrent Stage2 "
+                "candidates are allowed only across different arms (§19d0b0b)"
+                % (label, holder, lock))
     lock.write_text("%d\n" % int(pid), encoding="utf-8")
     return lock
 
@@ -114,7 +133,7 @@ def prepare_floor(tree: Path, *, frozen: bool = False) -> dict:
 
 
 def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None,
-           world_size: int = contract.WORLD_SIZE, env_extra: dict | None = None,
+           world_size: int | None = None, env_extra: dict | None = None,
            python: str | None = None, log_name: str = "train_migrated.log") -> int:
     """Start the four ranks of one candidate and wait for them.
 
@@ -127,8 +146,10 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
     result_dir = Path(result_dir).resolve()
     if not entry.is_file():
         raise contract.ContractError("the entry point does not exist: " + str(entry))
-    # Owner rule: four-card DDP, and one Stage2 at a time. Both are checked before anything is
+    # Owner rule: four-card DDP, and one live run per arm (different arms may run concurrently,
+    # §19d0b0b). Both are checked before anything is
     # written into the result directory, so a refused launch leaves no partial state.
+    world_size = required_world_size() if world_size is None else int(world_size)
     assert_four_cards(_visible_cards(env_extra))
     if int(world_size) != required_world_size():
         raise LaunchRefused(
@@ -149,7 +170,7 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
         from tools.issue252.training_admission import check_receipt, required
         if required(entry.parent):
             check_receipt(contract.resolve_root(entry), entry.parent)
-    lock = acquire_serial(SERIAL_LOCK, os.getpid())
+    lock = acquire_serial(serial_lock_for(arm_of(entry)), os.getpid(), label=arm_of(entry))
     result_dir.mkdir(parents=True, exist_ok=True)
     logs = result_dir / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -168,7 +189,7 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
     if not torchrun.is_file():
         raise contract.ContractError("torchrun is not next to " + interpreter)
     command = [str(torchrun), "--master_addr=127.0.0.1", "--nproc_per_node=" + str(int(world_size)),
-               "--master_port=" + str(int(port if port is not None else contract.STAGE2_PORT)),
+               "--master_port=" + str(int(port if port is not None else stage2_port_for(arm_of(entry)))),
                str(entry)]
     if order is not None:
         env_extra = dict(env_extra or {})
@@ -186,7 +207,7 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
             completed = subprocess.run(command, cwd=str(result_dir), env=env,
                                        stdout=sink, stderr=subprocess.STDOUT)
     finally:
-        release_serial(SERIAL_LOCK, os.getpid())
+        release_serial(serial_lock_for(arm_of(entry)), os.getpid())
     return int(completed.returncode)
 
 

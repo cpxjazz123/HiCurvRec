@@ -1,12 +1,12 @@
-"""Owner rule (2026-11-22): Stage2 always runs four-card DDP, and Stage2 runs serially.
+"""Stage2 launches always run the frozen DDP world size and one live run per arm.
 
 Two properties, both enforced at the only launch path (`launcher.launch`), because the candidate
 trees must not be able to choose either:
 
 * ``world_size`` is the frozen four; a host that cannot give four cards fails closed rather than
   silently training one rank with the four-rank batch;
-* a second Stage2 launch while one is live is refused, so two arms never share the host -- the
-  concurrency that §19d0b once allowed.
+* a second launch of the same arm while one is live is refused (CLAUDE.md §19d0b0b allows
+  different arms to run concurrently, see ``test_parallel_arms.py``).
 """
 from __future__ import annotations
 

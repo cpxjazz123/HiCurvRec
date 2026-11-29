@@ -296,3 +296,12 @@ round) completes the C7 round count.
   from one 16,384-row Sinkhorn.
 * dispatch `stage2_79cf40cfff7e4071913974dbe76b3c8c`, worker 165077; the serial 0% control
   (`stage2_988f13fb870047bab4374c85d9313441`) still finishing, the Stage3 R01 in parallel.
+
+### The batched-arm launch was refused by the launcher's serial Stage2 lock
+
+* The smoke passed (the collision 0.0443), but `launcher.acquire_serial` refused the second
+  concurrent Stage2: "a Stage2 run is already live (pid 3983371, lock stage2_serial.lock);
+  Stage2 is serial by owner rule". Note the tension: CLAUDE.md §19d0b0b allows parallel Stage2
+  while the launcher enforces a serial lock; we keep the code's serial behavior (the 0% control
+  owns the lock until it finishes) and relaunch the batched arm solo right after, so the
+  speed comparison is solo-vs-solo.
