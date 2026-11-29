@@ -103,3 +103,10 @@ the same instruments #290 recorded.
   CI [−0.011828, −0.005852]; ΔN = −0.001014; ΔC = −0.003326. C8 FAIL, C9 PASS, C10 N/A.
 * Verdict: the curvature reweighting trades L1 positive sharing (P down) for a sharper negative /
   collision partition (N, C down); the mechanism is not supported on the 2018 contract.
+
+## Reference tests extended to both weight tables
+
+`tests/test_weights_reference.py` now verifies, for `weights_291.npz` (2023, #290 pair curvature)
+and `weights_2018.npz` (2018, the BFS curvature stored in the npz): common-neighbour counts by set
+intersection, the per-cell percentile formula (finite members only), coverage/range, and the
+monotone HIGHER direction with exact ties allowed. 4/4 PASS.
