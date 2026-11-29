@@ -265,3 +265,20 @@ round) completes the C7 round count.
   (`write_layer_records.py`, `results/stage2_RQ-VAE/<arm>/stage2_metrics/<sid_sha>.json`).
 * Stage3 R01 started: pid 1736036, archive binding `c9f84c6d…`, collision 0.0544 < 0.40, the frozen
   protocol verified; single-GPU mode. The remaining nine follow serially (the global single-flight).
+
+## Stage3 R01 interrupted by the owner's session close (epoch 94/150) and restarted
+
+* The external close killed the Stage3 process group at epoch 94 (11:59:32; no test_final). The
+  partial ckpt stays at `ckpt/Amazon_2023_Instruments/Nov-29-2026_11-17-20/`. No resume exists in the
+  frozen Stage3 protocol, so the run restarts from epoch 0 (the same SID, the same protocol).
+
+## The owner-authorized 0 % matched control (single-card transcription, original r48k2 code, no curvature sampling)
+
+* The owner (2026-11-29): "先使用原始 r48k2 代码和单卡训练协议，完整训练一次不引入新曲率选样的模型。"
+  This is the matched 0 % control the C12 adjudication needs (the C5 relaxation).
+* Tree `TIGER_r48c0a_rq` = the restored r48k2 + the single-card four-rank accumulated transcription
+  (the per-rank 4096 chunk, the 2048 pair batch, one optimizer step per epoch) + **the ratio 0.0**
+  (`curvature_guided_pairs(..., 0.0)` returns the untouched `TransitionPairs` stream, the C14
+  bit-identity path) + the assignment floor. The four sampler tests pass.
+* dispatch_id `stage2_988f13fb870047bab4374c85d9313441`, worker PID 3961094; runs concurrently with
+  the Stage3 R01 (the §19d0b0b Stage2-parallel rule; 4 GB vs the Stage3's 28 GB on the 80 GB card).
