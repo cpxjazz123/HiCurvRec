@@ -158,7 +158,8 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档五件齐
 42. 当前开发只向 `main` 提交,不建立长期研究分支。
 43. 每次迭代必须提交并成功推送到 GitHub 后才可声明完成。
 43b. **分阶段提交(2026-11-30 owner 指令)**:每完成一个修改阶段(脚本、表、候选树、文档等),必须立即
-    commit 并 push,不得积压到全部完成后再提交;阶段边界以一次可独立复核的改动为准。
+    commit 并 push,不得积压到全部完成后再提交;阶段边界以一次可独立复核的改动为准。任何时候只要拿到
+    Stage2、Stage3 或任何分析结果,也必须立即把结果记录 commit 并 push。
 44. 禁止未经明确授权执行 `git push --force` 或 `git push --force-with-lease`。
 45. 每次推送前必须核对远端地址,推送后必须确认本地 `main` 与远端 `main` 的 Commit SHA 一致。
 46. **二进制产物不入库**:Stage2/Stage3 的 `.pth`/`.pt`/`.npy` 不提交(2026-11-01 起,LFS 配额原因);
