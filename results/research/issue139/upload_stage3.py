@@ -1,15 +1,17 @@
 """Archive one finished Stage 3 run into the numbered layout.
 
-The rule (CLAUDE.md 6b): every time a Stage 3 run finishes, the four pieces are
+The rule (CLAUDE.md 6b): every time a Stage 3 run finishes, the five pieces are
 archived together -- the Stage 2 code it used, the SID table, the checkpoint that
-exported that table, and the complete recall block. The bucket's first level is a
-two-digit number and each number holds exactly those four entries:
+exported that table, the complete recall block, and the decode-history trace of
+the replayed inference. The bucket's first level is a two-digit number and each
+number holds exactly those five entries:
 
     r2:genrec/<NN>/<mechanism>/        complete bound source/config,
                                        stage2_source.tar.gz, archive_binding.json
     r2:genrec/<NN>/item_sids.json
     r2:genrec/<NN>/rqvae_best.pth
     r2:genrec/<NN>/recall.json         every key of test_final.json
+    r2:genrec/<NN>/decode_trace.npz    per-sample decode history (issue139/decode_trace.py)
 
 What the number refers to, and the checksum of every uploaded file, goes into
 `r2_ledger.json` beside this script.
@@ -24,6 +26,8 @@ import gzip
 import hashlib
 import io
 import json
+
+import numpy as np
 import shutil
 import sys
 import tarfile
@@ -42,6 +46,7 @@ from r2_layout import Ledger, sha256, upload_directory, verify_upload  # noqa: E
 RESULTS = REPO / "results"
 TREES = REPO / "stage2_RQ-VAE"
 STAGE3_LOGS = RESULTS / "stage3_T5Train"
+TRACE = "decode_trace.npz"
 
 
 
@@ -159,7 +164,7 @@ def _source_tar(path: Path, files: dict[str, Path]) -> None:
 
 def stage(arm: str, staging: Path, tree: Path | None = None,
           generation: str = "", allow_drift: bool = False) -> tuple[dict, str]:
-    """Stage exactly four entries after verifying the actual Stage3 input generation.
+    """Stage exactly five entries after verifying the actual Stage3 input generation.
 
     The final record names exact inputs; directory names, mtimes, nearby checkpoints
     and ``--tree`` never substitute for their source/checkpoint/SID identities.
@@ -225,9 +230,23 @@ def stage(arm: str, staging: Path, tree: Path | None = None,
         evidence[name] = {"content": content,
                           "sha256": hashlib.sha256(data).hexdigest()}
     block[evidence_key] = evidence
+    trace_path = _required(stage3.parent / TRACE, "decode trace")
+    trace = np.load(trace_path, allow_pickle=False)
+    identity = json.loads(str(trace["identity_json"]))
+    if identity.get("sid_sha256") != block["sid_sha256"]:
+        raise ValueError("decode trace SID identity mismatch")
+    checkpoint_expected = Path(block["best_checkpoint"]).resolve()
+    if identity.get("checkpoint") != str(checkpoint_expected):
+        raise ValueError("decode trace checkpoint identity mismatch")
+    if identity.get("checkpoint_sha256") != sha256(checkpoint_expected):
+        raise ValueError("decode trace checkpoint hash mismatch")
+    if abs(float(identity.get("r10", -1)) - float(block["test_recall@10"])) > 1e-12:
+        raise ValueError("decode trace recall differs from the final record")
+    if int(identity.get("rank_mismatches", 1)) != 0:
+        raise ValueError("decode trace does not reproduce the archived predictions")
     staging = Path(staging)
     if staging.exists() and any(staging.iterdir()):
-        raise ValueError("staging must be empty to preserve the four-entry layout")
+        raise ValueError("staging must be empty to preserve the five-entry layout")
     staging.mkdir(parents=True, exist_ok=True)
     code = staging / arm.replace("/", "__")
     code.mkdir()
@@ -255,6 +274,7 @@ def stage(arm: str, staging: Path, tree: Path | None = None,
     _source_tar(code / "stage2_source.tar.gz", staged_sources)
     shutil.copy2(sid, staging / "item_sids.json")
     shutil.copy2(checkpoint, staging / "rqvae_best.pth")
+    shutil.copy2(trace_path, staging / TRACE)
     if sha256(staging / "item_sids.json") != block["sid_sha256"]:
         raise ValueError("SID changed while staging")
     if sha256(staging / "rqvae_best.pth") != block["stage2_checkpoint_sha256"]:

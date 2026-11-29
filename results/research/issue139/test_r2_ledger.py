@@ -190,26 +190,34 @@ def test_the_archive_key_names_the_sid_it_holds() -> str:
 
 
 def test_the_staged_source_is_the_code_the_trainer_imports() -> str:
-    """The archive must hold the tree's own modules, not a fixed three-file list."""
+    """The archive must hold the tree's own modules and all five pieces."""
     import sys
     import tempfile
     sys.path.insert(0, str(HERE))
     import upload_stage3
 
-    sid = REPO / "results" / "stage2_RQ-VAE" / "TIGER_RQ-VAE" / "item_sids.json"
-    tree = REPO / "stage2_RQ-VAE" / "TIGER_RQ-VAE"
-    if not sid.is_file() or not tree.is_dir():
-        return "the baseline tree or its SID is absent; nothing to stage"
+    generation = (REPO / "results" / "stage3_T5Train" / "TIGER_2018_brLH_rq" / "logs"
+                  / "Amazon_2018_Instruments" / "Nov-30-2026_01-38-13")
+    if not (generation / "decode_trace.npz").is_file():
+        return "no traced Stage3 generation present; nothing to stage"
     with tempfile.TemporaryDirectory(dir=REPO / "results" / "research") as folder:
-        files, _key = upload_stage3.stage("TIGER_RQ-VAE", Path(folder))
+        files, _key, _drift = upload_stage3.stage("TIGER_2018_brLH_rq", Path(folder))
     staged = set(files)
-    root = "TIGER_RQ-VAE/"
-    required = [root + name for name in ("train_rqvae.py", "train_config.py",
-                                         "config/train_config.json")]
+    top = {name.split("/", 1)[0] for name in staged}
+    required_top = {"TIGER_2018_brLH_rq", "item_sids.json", "rqvae_best.pth",
+                    "recall.json", "decode_trace.npz"}
+    if top != required_top:
+        raise AssertionError("the archive is not the five-piece set: %r" % (sorted(top),))
+    root = "TIGER_2018_brLH_rq/"
+    result = REPO / "results/stage2_RQ-VAE/_runs" / "stage2_64407d56c4ee4e8c9c79146e3bc62115" \
+        / "TIGER_2018_brLH_rq" / "result"
+    binding_path = result / "archive_binding.json"
+    if not binding_path.is_file():
+        return "the brLH archive binding is absent; only the layout was checked"
+    receipt = json.loads(binding_path.read_text())
+    required = [root + name for name in
+                list(receipt["candidate_sources"]) + list(receipt["infrastructure_sources"])]
     missing = [name for name in required if name not in staged]
-    for prefix in ("losses/", "distances/", "model/"):
-        if not any(name.startswith(root + prefix) for name in staged):
-            missing.append(root + prefix + "*")
     if missing:
         raise AssertionError("the staged source misses %r, so the archive cannot run"
                              % (missing,))
@@ -217,6 +225,34 @@ def test_the_staged_source_is_the_code_the_trainer_imports() -> str:
     if any(name.endswith((".pth", ".pt", ".npy", ".parquet")) for name in inside_source):
         raise AssertionError("the staged source tree carries a binary artifact")
     return "the archive carries every module the trainer imports, and no artifacts"
+
+
+def test_the_archive_refuses_a_generation_without_a_decode_trace() -> str:
+    """The five-piece rule must fail closed when the decode history is missing."""
+    import sys
+    import tempfile
+    sys.path.insert(0, str(HERE))
+    import upload_stage3
+
+    generation = (REPO / "results" / "stage3_T5Train" / "TIGER_2018_brLH_rq" / "logs"
+                  / "Amazon_2018_Instruments" / "Nov-30-2026_01-38-13")
+    trace = generation / "decode_trace.npz"
+    if not trace.is_file():
+        return "no traced generation present; nothing to test"
+    hidden = trace.with_suffix(".npz.hidden")
+    trace.rename(hidden)
+    try:
+        with tempfile.TemporaryDirectory(dir=REPO / "results" / "research") as folder:
+            try:
+                upload_stage3.stage("TIGER_2018_brLH_rq", Path(folder))
+            except ValueError as error:
+                if "decode trace" not in str(error):
+                    raise
+            else:
+                raise AssertionError("a generation without a decode trace was staged")
+    finally:
+        hidden.rename(trace)
+    return "the archive refuses a generation that has no decode trace"
 
 
 def test_the_uploaders_stage_inside_the_repository() -> str:
@@ -239,6 +275,7 @@ if __name__ == "__main__":
                  test_the_staged_source_is_the_code_the_trainer_imports,
                  test_renumber_moves_a_number_and_rewrites_its_bucket_path,
                  test_renumber_refuses_a_number_that_is_taken_or_retired,
+                 test_the_archive_refuses_a_generation_without_a_decode_trace,
                  test_the_uploaders_stage_inside_the_repository):
         try:
             note = test()

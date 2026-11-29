@@ -37,11 +37,12 @@ RCLONE = Path("/home/wlia0047/bin/rclone")
 BUCKET = "r2:genrec"
 CREDENTIALS = REPO / "r2_apikey"
 
-#: The four entries every numbered directory carries: the code folder carries the
+#: The five entries every numbered directory carries: the code folder carries the
 #: mechanism's own name, so it is built per archive rather than fixed here.
 SID = "item_sids.json"
 CHECKPOINT = "rqvae_best.pth"
 RECALL = "recall.json"
+TRACE = "decode_trace.npz"
 
 
 def credentials() -> dict:
@@ -242,7 +243,7 @@ class Ledger:
 
 
 def verify_upload(number: str, files: dict[str, str], *, runner=None) -> None:
-    """Require the exact four-piece object set and hash every remote object's bytes.
+    """Require the exact five-piece object set and hash every remote object's bytes.
 
     ``files`` is the staged path-to-SHA256 snapshot. Verification never repairs
     old numbers or reconciles extra objects into the ledger.
@@ -250,10 +251,10 @@ def verify_upload(number: str, files: dict[str, str], *, runner=None) -> None:
     runner = rclone if runner is None else runner
     expected = set(files)
     top = {name.split("/", 1)[0] for name in expected}
-    required = {SID, CHECKPOINT, RECALL}
-    if (len(top) != 4 or not required <= expected
+    required = {SID, CHECKPOINT, RECALL, TRACE}
+    if (len(top) != 5 or not required <= expected
             or any(name in expected for name in top - required)):
-        raise ValueError("staged archive must contain exactly four first-level entries")
+        raise ValueError("staged archive must contain exactly five first-level entries")
     target = "%s/%s/" % (BUCKET, number)
     listed = runner(["lsf", target, "-R", "--files-only", "--format", "p"])
     if listed.returncode != 0:
