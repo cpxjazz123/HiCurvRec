@@ -51,7 +51,11 @@ def _repository_root() -> Path:
     """
     here = Path(__file__).resolve()
     for parent in here.parents:
-        if (parent / "stage2_RQ-VAE").is_dir():
+        # All three markers: an immutable snapshot lives under
+        # ``results/stage2_RQ-VAE/_runs/...``, where <repo>/results also has a
+        # ``stage2_RQ-VAE`` child -- the single-marker walk stops one level too early.
+        if all((parent / marker).is_dir()
+               for marker in ("stage2_RQ-VAE", "results", "stage1_GeneEmbedding")):
             return parent
     raise RuntimeError("cannot locate the repository root above " + str(here))
 
