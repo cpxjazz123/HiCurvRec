@@ -17,7 +17,6 @@ from pathlib import Path
 
 from . import contract
 from . import graph_batches
-from .anticollapse import patch_tree
 
 
 class LaunchRefused(contract.ContractError):
@@ -108,30 +107,6 @@ def release_serial(lock: Path, pid: int) -> None:
         lock.unlink()
 
 
-def prepare_floor(tree: Path, *, frozen: bool = False) -> dict:
-    """Repair a live tree, but only verify an immutable admitted generation."""
-    tree = Path(tree).resolve()
-    if not frozen:
-        return patch_tree.apply_floor(tree)
-    for family, spec in patch_tree.FAMILIES.items():
-        module = tree / spec.module
-        if module.is_file():
-            break
-    else:
-        raise LaunchRefused("immutable source has no known assignment-floor quantiser")
-    text = module.read_text(encoding="utf-8")
-    installed = tree / patch_tree.TARGET_NAME
-    if (patch_tree._migrate(text) != text or not patch_tree._already_patched(text)
-            or not installed.is_file() or installed.is_symlink()
-            or installed.read_bytes() != patch_tree.FLOOR_MODULE.read_bytes()):
-        raise LaunchRefused("immutable source requires an assignment-floor patch; re-admit live source")
-    patch_tree.floor_constant(tree, family)
-    if patch_tree.unguarded_sites(tree, family):
-        raise LaunchRefused("immutable source has unguarded assignment sites")
-    return {"family": family, "module": spec.module, "changed": False,
-            "reason": "immutable assignment floor verified"}
-
-
 def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None,
            world_size: int | None = None, env_extra: dict | None = None,
            python: str | None = None, log_name: str = "train_migrated.log") -> int:
@@ -164,7 +139,6 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
         if Path(run["entry"]) != entry or Path(run["result"]) != result_dir:
             raise LaunchRefused("immutable launcher paths cross run generations")
         check_run_admission(repo, run)
-    installed = prepare_floor(entry.parent, frozen=frozen)
     # Diagnostic entries collect the credential; only the formal trainer consumes it.
     if not frozen and entry.name == "train_rqvae.py":
         from tools.issue252.training_admission import check_receipt, required
@@ -175,8 +149,6 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
     logs = result_dir / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     # Never repair the snapshot after its admission/source inventory was frozen.
-    (result_dir / "assignment_floor.json").write_text(
-        json.dumps(installed, indent=1, sort_keys=True), encoding="utf-8")
     # Issue #230: hand the trainer an epoch order that carries whole graphlet instances.
     # The framework owns batching (§66); a tree that does not read the file is unaffected.
     order = graph_batches.install(result_dir, universe=_universe(entry))
@@ -200,7 +172,6 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
         if frozen:
             run = load_run(repo, identity["run_id"], identity["arm"])
             check_run_admission(repo, run)
-            prepare_floor(entry.parent, frozen=True)
         elif entry.name == "train_rqvae.py" and required(entry.parent):
             check_receipt(contract.resolve_root(entry), entry.parent)
         with log_path.open("w", encoding="utf-8") as sink:

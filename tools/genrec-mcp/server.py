@@ -1927,9 +1927,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
         }
     from tools.issue252.training_admission import check_receipt, required
     if required(tree):
-        from tools.research.stage2.anticollapse.patch_tree import apply_floor
         try:
-            apply_floor(tree)
             check_receipt(REPO, tree)
         except (OSError, ValueError, RuntimeError) as exc:
             return {"started": False, "refused": "Stage2 training admission: " + str(exc),
@@ -3067,9 +3065,7 @@ def machine_admission(tree: Path) -> dict:
     from tools.issue252.training_admission import check_receipt, required
     credential = None
     if required(tree):
-        from tools.research.stage2.anticollapse.patch_tree import apply_floor
         try:
-            apply_floor(tree)
             credential = check_receipt(REPO, tree)
         except (OSError, ValueError, RuntimeError) as exc:
             return {"passed": False, "refused": "Stage2 training admission: " + str(exc),

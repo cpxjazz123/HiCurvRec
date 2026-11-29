@@ -283,7 +283,7 @@ rclone 通过环境变量配置。目标桶 `genrec`,第一层是 `01`、`02`…
 94. **`tools/research/` 只保留 Stage2/Stage3 启动、状态与准入门槛所需的代码。** owner 要求
     "`tools/research` 可以删掉,但不要动 stage2/stage3 的训练启动"。保留:`stage2/{contract,launcher,checks,
     gpu_alloc,graph_contract,export_policy,export_check,sid_quality,ddp_probe,collapse_watch}.py`、
-    `stage2/anticollapse/{floor,artifact,patch_tree}.py`、`rounds/baseline.py`、`stage2/tests/`
+    `stage2/anticollapse/{floor,artifact,patch_tree}.py`(floor 与 patch_tree 自 2026-11-29 owner 指令起不再接入启动路径)、`rounds/baseline.py`、`stage2/tests/`
     的两个诊断辅助、`verification/{admission,run_suites}.py`、`settings.py`。其余 153 个文件已删除
     (rounds 其余、science、geometry、agents、core、mcp、pipeline_v2、integrations、tests、
     stage2 的诊断模块与其 tests)。**不变**:`stage2_start/status/stop`、`stage3_start/status`、训练入口。
