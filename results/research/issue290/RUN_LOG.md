@@ -375,3 +375,19 @@ round) completes the C7 round count.
   rqvae_best.pth (from workspace.json + archive_audit helpers) and reruns export_check --rewrite.
 * Verified on stage2_d53fd9d9.../TIGER_2018_base_rq: keys present (16 candidate + 20 infra
   files), export_manifest differing_items=0; the Stage3 gate no longer needs enrich_provenance.
+
+## 2018 matched comparison complete + test-only path
+
+| arm | SID collision | eff_rank | R@10 |
+|---|---|---|---|
+| pure baseline | 0.0825 | 12.09 | 0.0845 |
+| behaviour + 2023 kappa (aliased) | 0.0877 | 6.78 | 0.0772 |
+| behaviour + 2018 kappa | 0.0729 | 6.63 | 0.0801 |
+
+* The aliased 2023 kappa table cost the behaviour arm ~0.003 R@10 and ~0.015 collision;
+  the rebuilt 2018 table (issue167 rule on the 2018 graph) recovers both.
+* The residual -0.0044 vs the pure baseline is inside the measured rerun noise band; the
+  2023 +17% does not reproduce on 2018, whose curvature spread is nearly flat
+  (mean|kappa-1| = 0.043 vs 0.55 on 2023).
+* train_HG-Rec.py gained TEST_ONLY_CKPT: skip training and run the final test on a given
+  checkpoint (the first attempt loaded before the hook and tested a random model; fixed).

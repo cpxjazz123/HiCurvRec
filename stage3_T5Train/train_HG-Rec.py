@@ -238,7 +238,8 @@ def global_row_index(rank, local_row_index, world_size):
 TOPK_LIST                = [5, 10]   # 必须包含 10 (RecBole 监控 ndcg@10)
 BEAM_SIZE                = 20        # >= max(TOPK_LIST)
 NO_EVAL                  = True      # 2026-09-22: 150 epoch 短训练关闭评估, 仅 train_loss 监控
-SKIP_TEST                = False     # True 时训练后跳过 final test
+SKIP_TEST                = False
+TEST_ONLY_CKPT           = ""       # non-empty: skip training and test this checkpoint directly
 SCREEN_BASELINE_LOG      = ""        # 早期对照旧 run Recall/NDCG 曲线; 空串 = 不启用
 SCREEN_START_EPOCH       = 40
 SCREEN_WINDOW            = 5
@@ -1445,6 +1446,10 @@ def main():
         **loader_options,
     )
     raw_model = model.module if hasattr(model, "module") else model
+    if TEST_ONLY_CKPT:
+        if not os.path.exists(TEST_ONLY_CKPT):
+            raise FileNotFoundError("TEST_ONLY_CKPT does not exist: " + TEST_ONLY_CKPT)
+        best_checkpoint = TEST_ONLY_CKPT
     if best_checkpoint is not None and os.path.exists(best_checkpoint):
         raw_model.load_state_dict(torch.load(best_checkpoint, map_location=device))
     _t_test_start = time.time()
