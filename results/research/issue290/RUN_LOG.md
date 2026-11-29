@@ -305,3 +305,18 @@ round) completes the C7 round count.
   while the launcher enforces a serial lock; we keep the code's serial behavior (the 0% control
   owns the lock until it finishes) and relaunch the batched arm solo right after, so the
   speed comparison is solo-vs-solo.
+
+## Owner-requested speed optimisation: GPU-resident data, matrix-form distances, fewer syncs
+
+* The owner (2026-11-29) stops the batched arm at epoch ~1141 and asks for three optimisations.
+* Tree `TIGER_r48c0c_rq`:
+  (1) GPU residency — all 24,587 item vectors are moved to the GPU once; the epoch order is one
+      GPU randperm and the item chunks are GPU slices (the item DataLoader is deleted); the
+      contrastive `pair_batch` is a GPU lookup of the GPU pair ids (the per-epoch `.cpu()` is gone);
+  (2) matrix-form Poincaré distances — the [rows, cols, dim] projection tensor is algebraically
+      collapsed: the projection is a scalar rescale, so the squared norms and the dot product
+      live in [rows, cols] scalars and only one GEMM (src @ cand^T) touches the 32 dims;
+  (3) no per batch host sync — the loop no longer calls `.item()` per step.
+* tests/test_pairwise_distance_parity.py proves the matrix form equals the expansion form
+  (1e-5) and stays finite at coincidence; the chunk-parity tests still pass (4 passed).
+* dispatch `stage2_eeeb31bd2d944846b3a2f7c0cb2afe71`, worker 418776, per-arm lock and port.
