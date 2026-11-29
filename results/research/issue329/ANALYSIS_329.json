@@ -1,0 +1,77 @@
+{
+ "schema": "genrec.issue329.analysis/1",
+ "rows": 131837,
+ "dimension": 128,
+ "samples": 200000,
+ "seed": 42,
+ "windows": {
+  "window1": {
+   "edges": 60526,
+   "triples": 200000,
+   "skipped_unreached": 0,
+   "positive_share": 0.03972,
+   "negative_share": 0.96028,
+   "near_zero_share": 0.0,
+   "mean": -0.94042,
+   "std": 0.2929508893995715,
+   "quantiles": {
+    "0.05": -1.0,
+    "0.25": -1.0,
+    "0.5": -1.0,
+    "0.75": -1.0,
+    "0.95": -1.0
+   }
+  },
+  "window2": {
+   "edges": 58554,
+   "triples": 200000,
+   "skipped_unreached": 0,
+   "positive_share": 0.048565,
+   "negative_share": 0.951435,
+   "near_zero_share": 0.0,
+   "mean": -0.9271525,
+   "std": 0.32243525201775003,
+   "quantiles": {
+    "0.05": -1.0,
+    "0.25": -1.0,
+    "0.5": -1.0,
+    "0.75": -1.0,
+    "0.95": -1.0
+   }
+  }
+ },
+ "scale": {
+  "fit_on": "window1",
+  "negative_curvature_scale": 1.0,
+  "hyperbolic_curvature": -1.0
+ },
+ "control_degree_preserving": {
+  "swaps": 200000,
+  "triples": 200000,
+  "positive_share": 0.07303,
+  "negative_share": 0.92697,
+  "mean": -0.890455,
+  "std": 0.39027860942536935
+ },
+ "candidates": {
+  "euclidean": {
+   "curvature": 0.0,
+   "positive_share": 0.0,
+   "negative_share": 0.0
+  },
+  "hyperbolic": {
+   "curvature": -1.0,
+   "positive_share": 0.0,
+   "negative_share": 1.0
+  },
+  "hyperbolic_x_spherical": {
+   "mixture_positive": 0.03972,
+   "curvatures": [
+    -1.0,
+    1.0
+   ],
+   "positive_share": 0.03972,
+   "negative_share": 0.96028
+  }
+ }
+}
