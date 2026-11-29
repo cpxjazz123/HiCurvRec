@@ -282,3 +282,17 @@ round) completes the C7 round count.
   bit-identity path) + the assignment floor. The four sampler tests pass.
 * dispatch_id `stage2_988f13fb870047bab4374c85d9313441`, worker PID 3961094; runs concurrently with
   the Stage3 R01 (the §19d0b0b Stage2-parallel rule; 4 GB vs the Stage3's 28 GB on the 80 GB card).
+
+## Owner-requested batched item step (the multiple 4096 chunks computed in parallel)
+
+* The owner (2026-11-29): "把目前的 stage2 训练改为将原本串行处理的多个 4096 商品批次，尝试通过
+  批量化计算并行执行".
+* Tree `TIGER_r48c0b_rq`: `RQVAE.forward_chunks` runs one encoder pass over the concatenated 16,384
+  pool and one decoder pass, while the residual quantizer still walks each 4096 chunk separately
+  (the per-rank Sinkhorn row regime, the assignment floor counts, the codebook usage and the
+  per-chunk loss means stay the serial accumulation's). One backward; one optimizer step per epoch.
+* Parity test `tests/test_forward_chunks.py`: the batched step reproduces the serial accumulation's
+  total loss and every parameter gradient to 1e-5 (2 passed); the chunked regime provably differs
+  from one 16,384-row Sinkhorn.
+* dispatch `stage2_79cf40cfff7e4071913974dbe76b3c8c`, worker 165077; the serial 0% control
+  (`stage2_988f13fb870047bab4374c85d9313441`) still finishing, the Stage3 R01 in parallel.
