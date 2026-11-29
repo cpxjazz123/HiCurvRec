@@ -338,3 +338,12 @@ round) completes the C7 round count.
 * Framework fixes en route: sid_quality now resolves the stage1 embeddings from the SID run's
   own src snapshot instead of a hardcoded 2023 path; enrich_provenance accepts per-run
   embedding paths (the 2018 export_check rewrote 59 of 9,922 tokens from the checkpoint).
+
+## 2018 Stage3 first complete run (custom 6-layer T5, torch.compile, warm daemon)
+
+* TIGER_2018_rq Stage3: test_R@10 = 0.0817, R@5 = 0.0661, NDCG@10 = 0.0606 (n_eval 24,772).
+  Not comparable to the 2023 numbers (different dataset/scale); it is the 2018 baseline to match
+  future arms against.
+* Speed stack: warm daemon (fork inherits torch/transformers -> cold start 42 s instead of ~5 min;
+  thread-per-request so one run never blocks the next) + torch.compile (12.1 -> 6.65 s/epoch).
+  Total wall for 150 epochs + test: 25.5 min.

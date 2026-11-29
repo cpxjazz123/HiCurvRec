@@ -1153,6 +1153,33 @@ def _stage3_worker():
     trainer.main()
 
 
+def _warm_launch(script, env, log, banner):
+    """Fork a child from the persistent warm daemon when it is running (stdlib only)."""
+    import json as _json
+    import socket as _socket
+    path = "/dev/shm/genrec-stage3-warm.sock"
+    if not os.path.exists(path):
+        return None
+    try:
+        payload = _json.dumps({{"script": script,
+                                "env": {{k: v for k, v in env.items() if isinstance(v, str)}},
+                                "log": log, "banner": banner}}).encode() + b"\\n"
+        with _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM) as sock:
+            sock.settimeout(7200.0)
+            sock.connect(path)
+            sock.sendall(payload)
+            buf = b""
+            while not buf.endswith(b"\\n"):
+                chunk = sock.recv(65536)
+                if not chunk:
+                    return None
+                buf += chunk
+        reply = _json.loads(buf.decode())
+        return int(reply["rc"]) if "rc" in reply else None
+    except Exception:
+        return None
+
+
 def _stage3_parent():
     # This branch must stay stdlib-only. It is the measured cold-start path;
     # importing torch/transformers here would make every launch pay that cost
@@ -1178,7 +1205,7 @@ def _stage3_parent():
         "NCCL_TIMEOUT": "3600",
         "TORCH_NCCL_BLOCKING_WAIT": "1",
     }})
-    if os.environ.get("GENREC_STAGE3_PREWARM", "1") != "0":
+    if os.environ.get("GENREC_STAGE3_PREWARM", "0") != "0":
         phase("prewarming torch/transformers in a separate process")
         prewarm = subprocess.run(
             [sys.executable, "-c", "import torch, transformers"],
@@ -1198,10 +1225,12 @@ def _stage3_parent():
                "--master_port=50201", script]
         banner = "[RecBole HG-Rec] launching 4-GPU DDP run (lightweight parent)"
         phase("spawning 4-rank torchrun")
-    with open(log, "ab") as fout:
-        fout.write((banner + "\\n").encode("utf-8"))
-        fout.flush()
-        rc = subprocess.call(cmd, stdout=fout, stderr=subprocess.STDOUT, env=env)
+    rc = _warm_launch(script, env, log, banner)
+    if rc is None:
+        with open(log, "ab") as fout:
+            fout.write((banner + "\\n").encode("utf-8"))
+            fout.flush()
+            rc = subprocess.call(cmd, stdout=fout, stderr=subprocess.STDOUT, env=env)
     raise SystemExit(rc)
 
 

@@ -1,0 +1,100 @@
+"""Persistent Stage3 warm process: import torch/transformers once, fork per launch.
+
+The Stage3 harness pays a ~2-4 minute cold import of torch + transformers on this host
+(network filesystem). A forked child inherits those imports for free, so this daemon keeps
+them resident and handles one launch request per connection on a Unix socket.
+
+Protocol (one JSON line in, one JSON line out):
+  in : {"script": <harness path>, "env": {str: str}, "log": <log path>, "banner": <str>}
+  out: {"rc": <int>}
+
+Each request runs in its own thread, so a long training child never blocks the next launch.
+The daemon never initializes CUDA (only ``import torch``), so the fork happens before any
+CUDA context exists -- the standard fork-safe point.
+"""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import sys
+import threading
+import traceback
+
+SOCK_PATH = "/dev/shm/genrec-stage3-warm.sock"
+
+
+def _run_child(request: dict) -> None:
+    try:
+        os.environ.update({str(k): str(v) for k, v in request.get("env", {}).items()})
+        log = request.get("log")
+        if log:
+            handle = os.open(log, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+            os.write(handle, (str(request.get("banner", "")) + "\n").encode("utf-8"))
+            os.dup2(handle, 1)
+            os.dup2(handle, 2)
+            os.close(handle)
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "genrec_stage3_warm_child", request["script"])
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        rc = 0
+        try:
+            module._stage3_worker()  # type: ignore[attr-defined]
+        except SystemExit as exc:
+            rc = int(exc.code or 0)
+        except BaseException:  # noqa: BLE001
+            traceback.print_exc()
+            rc = 1
+    finally:
+        try:
+            sys.stdout.flush()
+            sys.stderr.flush()
+        except Exception:  # noqa: BLE001
+            pass
+        os._exit(rc)
+
+
+def _handle(conn: socket.socket) -> None:
+    with conn:
+        data = b""
+        while not data.endswith(b"\n"):
+            chunk = conn.recv(65536)
+            if not chunk:
+                break
+            data += chunk
+        try:
+            request = json.loads(data.decode())
+        except Exception:  # noqa: BLE001
+            conn.sendall(b'{"error": "bad request"}\n')
+            return
+        pid = os.fork()
+        if pid == 0:  # pragma: no cover - the child never returns
+            conn.close()
+            _run_child(request)
+        _, status = os.waitpid(pid, 0)
+        rc = os.waitstatus_to_exitcode(status)
+        conn.sendall(json.dumps({"rc": rc}).encode() + b"\n")
+
+
+def serve() -> None:
+    import torch  # noqa: F401  the whole point: pay this once
+    import transformers  # noqa: F401
+
+    if os.path.exists(SOCK_PATH):
+        os.unlink(SOCK_PATH)
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    server.bind(SOCK_PATH)
+    server.listen(8)
+    os.chmod(SOCK_PATH, 0o600)
+    print("stage3 warm daemon ready pid=%d" % os.getpid(), flush=True)
+
+    while True:
+        conn, _ = server.accept()
+        threading.Thread(target=_handle, args=(conn,), daemon=True).start()
+
+
+if __name__ == "__main__":
+    serve()

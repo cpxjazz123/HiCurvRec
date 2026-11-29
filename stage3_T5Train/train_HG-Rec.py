@@ -94,7 +94,7 @@ EVAL_START_EPOCH = 75     # 200/400=50% 比例 → 150x0.5=75, 保持 50% 比例
 EARLY_EVAL_EPOCHS = (25, 50, 75, 100, 125)  # 早期诊断点, 仅记录走势; 不影响训练长度
 FAST             = True   # A100 吞吐向: 关 deterministic, 开 cuDNN benchmark
 BF16             = True   # BF16 autocast (require CUDA+bf16-supported)
-COMPILE          = False  # torch.compile 总开关 (与 DDP functorch 旧栈有兼容问题)
+COMPILE          = True   # 2026-11-29: owner requested compile for the short 2018 epochs (single-GPU trainer)
 COMPILE_MODE     = "default"  # torch.compile 模式: default / reduce-overhead / max-autotune
 
 # 模型 / Transformer
