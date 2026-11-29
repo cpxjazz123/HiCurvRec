@@ -399,3 +399,17 @@ round) completes the C7 round count.
   the framework smoke template, not the candidate trainer (which may only change ARM_NAME).
 * Euclidean-contrast rerun (GEOMETRY_OFF=True): epoch 750 collision 0.0557 vs 0.0729 for
   the curvature variant and 0.0877 for the aliased-kappa variant.
+
+## Definitive: pure Euclidean behaviour supervision wins on 2018
+
+| arm | SID collision | R@10 | vs baseline |
+|---|---|---|---|
+| pure baseline | 0.0825 | 0.0845 | - |
+| behaviour, Euclidean contrast (GEOMETRY_OFF=True) | 0.0462 | **0.1036** | **+22.6%** |
+| behaviour + per-pair curvature, correct 2018 kappa | 0.0729 | 0.0801 | -5.2% |
+| behaviour + per-pair curvature, aliased 2023 kappa | 0.0877 | 0.0772 | -8.6% |
+
+* R@5 0.0827 (+13.5%), NDCG@10 0.0766 (+33%) for the Euclidean arm.
+* The original R48 behaviour supervision is curvature-free (pull related, push unrelated);
+  the per-pair curvature distance (#178) is a pure negative on top of it. The 0.0801 arm
+  was the curvature variant mislabelled as "behaviour"; the owner's memory was right.
