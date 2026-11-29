@@ -11,7 +11,7 @@ class AdmissionPolicyTests(unittest.TestCase):
         self.assertTrue(admission.required(ROOT/'stage2_RQ-VAE'/ARM),
                         'new full-ego arm must require four-rank source-bound entry evidence')
     def test_frozen_baseline_does_not_inherit_experiment_gate(self):
-        self.assertFalse(admission.required(ROOT/'stage2_RQ-VAE/baseline/TIGER_RQ-VAE'))
+        self.assertFalse(admission.required(ROOT/'stage2_RQ-VAE/baseline/TIGER_2018_base_rq'))
 
     def test_three_queries_are_required_and_removed_queries_are_rejected(self):
         names = ['encoder','decoder','GNN.input','GNN.layer','sharedKey','sharedValue','sharedScore']

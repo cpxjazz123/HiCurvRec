@@ -97,7 +97,7 @@ def validate_evidence(tree: Path, candidate_id: str) -> tuple[Path, dict, dict]:
         raise AdmissionError("candidate_id must be a safe, nonempty identifier")
     tree = Path(tree).resolve(strict=True)
     # Research candidates are new source trees; never relaunch the two baselines.
-    if tree.name in {"TIGER_RQ-VAE", "TIGER_BEHAVIOR_SAMPLE_RQ-VAE"}:
+    if tree.name in {"TIGER_2018_base_rq", "TIGER_2018_beh_rq"}:
         raise AdmissionError("research verification must target a distinct candidate source tree")
     path = EVIDENCE_ROOT / "verification" / candidate_id / "manifest.json"
     manifest = _read_json(path)

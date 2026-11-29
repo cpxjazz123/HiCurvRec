@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'stage2_RQ-VAE').is_dir())
 TREE = ROOT / 'stage2_RQ-VAE' / 'TIGER_role_conditioned_l3_rq'
 PARENT = ROOT / 'stage2_RQ-VAE' / '_archive' / 'TIGER_periodic_budget_prefix_rq'
-BASELINE = ROOT / 'stage2_RQ-VAE' / 'baseline' / 'TIGER_RQ-VAE'
+BASELINE = ROOT / 'stage2_RQ-VAE' / 'baseline' / 'TIGER_2018_base_rq'
 OUTPUT = ROOT / 'results/research/issue256/rounds/r04/LINEAGE.json'
 
 
@@ -84,7 +84,7 @@ def main() -> int:
                                 'change (the role table drives the level-3 cost); the copy is '
                                 'the archived R03 tree, which itself '
                                 'carries the #255 three-curvature lineage'),
-        'frozen_tiger_source': 'stage2_RQ-VAE/baseline/TIGER_RQ-VAE',
+        'frozen_tiger_source': 'stage2_RQ-VAE/baseline/TIGER_2018_base_rq',
         'baseline_source_hashes': baseline,
         'files': entries,
         'main_change': ('the level-1 curvature mixture comes from the item graphlet orbit '

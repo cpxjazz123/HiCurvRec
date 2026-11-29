@@ -1,7 +1,7 @@
 """The one permitted starting tree, and the copies made from it (Issue #121).
 
 Issue #121 fixes the baseline: every new mechanism starts from
-``/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_RQ-VAE`` and from
+``/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_2018_base_rq`` and from
 nothing else. This module copies that tree for a candidate, records the
 provenance of both the baseline and the copy, refuses to continue when the
 source is missing or unreadable, and refuses a candidate whose output paths
@@ -16,9 +16,10 @@ import shutil
 from pathlib import Path
 
 #: The only tree a new mechanism may be built from. The owner moved the frozen samples under
-#: ``stage2_RQ-VAE/baseline/`` on 2026-11-15; the path is absolute on purpose so a stale copy cannot
+#: ``stage2_RQ-VAE/baseline/`` on 2026-11-15 and replaced them with the 2018 trees on 2026-11-29;
+#: the path is absolute on purpose so a stale copy cannot
 #: be picked up by accident.
-CANONICAL_BASELINE = Path("/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_RQ-VAE")
+CANONICAL_BASELINE = Path("/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_2018_base_rq")
 
 #: Files that belong to a run, not to a source tree.
 _RUN_ARTIFACTS = ("logs", "results", "dataset", "__pycache__", "ckpt")
@@ -36,7 +37,7 @@ def baseline_path(root: Path = None) -> Path:
     """The tree a new candidate is copied from: always the frozen baseline.
 
     The chain does not carry over between rounds. Whatever an earlier round
-    trained, the next mechanism starts from the same frozen ``TIGER_RQ-VAE``
+    trained, the next mechanism starts from the same frozen ``TIGER_2018_base_rq``
     tree, so every round is compared against one reference and a losing arm can
     never become the ground the following one is built on. ``root`` is accepted
     for call compatibility and ignored: the issue names an absolute path, so the

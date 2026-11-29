@@ -8,7 +8,7 @@ import tempfile
 from tools.research.stage2.anticollapse import patch_tree
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p/'stage2_RQ-VAE').is_dir())
-BASELINE = ROOT/'stage2_RQ-VAE/baseline/TIGER_RQ-VAE'
+BASELINE = ROOT/'stage2_RQ-VAE/baseline/TIGER_2018_base_rq'
 
 
 def test_installed_quantizer_releases_history_without_changing_live_rotation():
