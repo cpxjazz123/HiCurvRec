@@ -47,3 +47,7 @@ user intervals are within-seed.
 
 Artifacts: `TABLES_333.json`, `STAGE2_RESULTS.json`, `STAGE3_RESULTS.json`, `EVAL_333.json`,
 `LAYERS_333_SEED42/43.json`, `build_tables333.py`, `analysis_333.py`; R2 archives per arm.
+
+## R2 archives (§6b)
+
+r2:genrec/130/ (brR2), r2:genrec/131/ (brR243); decode traces rank_mismatches = 0.
