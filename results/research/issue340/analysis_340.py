@@ -13,8 +13,8 @@ OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO))
 from tools.graph_infra.behavior_graph_2018 import load as load_graph
 
-ARMS = {"hardT": "results/stage3_T5Train/TIGER_2018_hardT_rq/logs/Amazon_2018_Instruments/Nov-30-2026_14-03-16",
-        "hardC": "results/stage3_T5Train/TIGER_2018_hardC_rq/logs/Amazon_2018_Instruments/Nov-30-2026_14-17-55"}
+ARMS = {"hardT": "results/stage3_T5Train/TIGER_2018_hardT_rq/logs/Amazon_2018_Instruments/Nov-30-2026_15-14-00",
+        "hardC": "results/stage3_T5Train/TIGER_2018_hardC_rq/logs/Amazon_2018_Instruments/Nov-30-2026_15-15-39"}
 RNG = np.random.default_rng(42)
 
 

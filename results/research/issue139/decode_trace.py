@@ -138,7 +138,8 @@ def traced_search(t5, input_ids, attention_mask, target_tokens, *, beam_size, n_
             continue
 
         cand = (logprobs + beam_scores.unsqueeze(-1)).view(batch, beam * vocab)
-        top_scores, top_tokens = torch.topk(cand, 2 * beam, dim=-1, largest=True, sorted=True)
+        _sorted, _idx = torch.sort(cand, dim=-1, descending=True, stable=True)
+        top_scores, top_tokens = _sorted[:, :2 * beam], _idx[:, :2 * beam]
         top_beams = torch.div(top_tokens, vocab, rounding_mode="floor")
         top_tokens = top_tokens % vocab
 
@@ -147,7 +148,8 @@ def traced_search(t5, input_ids, attention_mask, target_tokens, *, beam_size, n_
         new_tokens = generated.index_select(0, src_rows).view(batch, 2 * beam, max_len)
         new_scores = (top_scores / cur_len).masked_fill(~take_eos, neg)
         union_scores = torch.cat([hyp_scores, new_scores], dim=1)
-        best_scores, best_idx = torch.topk(union_scores, beam, dim=1)
+        _sorted, _idx = torch.sort(union_scores, dim=1, descending=True, stable=True)
+        best_scores, best_idx = _sorted[:, :beam], _idx[:, :beam]
         union_tokens = torch.cat([hyp_tokens, new_tokens], dim=1)
         union_len = torch.cat(
             [hyp_len, torch.where(take_eos, torch.full_like(top_tokens, cur_len),
@@ -184,7 +186,8 @@ def traced_search(t5, input_ids, attention_mask, target_tokens, *, beam_size, n_
 
     final_scores = beam_scores.view(batch, beam) / max_len
     union_scores = torch.cat([hyp_scores, final_scores], dim=1)
-    best_scores, best_idx = torch.topk(union_scores, beam, dim=1)
+    _sorted, _idx = torch.sort(union_scores, dim=1, descending=True, stable=True)
+    best_scores, best_idx = _sorted[:, :beam], _idx[:, :beam]
     union_tokens = torch.cat([hyp_tokens, generated.view(batch, beam, max_len)], dim=1)
     union_len = torch.cat(
         [hyp_len, torch.full((batch, beam), max_len, dtype=torch.long, device=device)], dim=1)

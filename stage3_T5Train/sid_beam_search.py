@@ -104,7 +104,10 @@ def sid_beam_search_reference(
         logits = model.lm_head(hidden).float()
         logprobs = torch.log_softmax(logits, dim=-1)
         next_token_scores = (logprobs + beam_scores.unsqueeze(-1)).reshape(batch, beam * vocab)
-        topk_scores, topk_tokens = torch.topk(next_token_scores, 2 * beam, dim=-1, largest=True, sorted=True)
+        # deterministic tie-break: the stable sort keeps the (parent beam, token) index order
+        # for equal scores, so the eval and a read-only replay agree exactly on ties
+        _sorted, _idx = torch.sort(next_token_scores, dim=-1, descending=True, stable=True)
+        topk_scores, topk_tokens = _sorted[:, :2 * beam], _idx[:, :2 * beam]
         topk_beams = torch.div(topk_tokens, vocab, rounding_mode="floor")
         topk_tokens = topk_tokens % vocab
 
@@ -213,7 +216,8 @@ def sid_beam_search(
             hidden = hidden * (model.config.d_model ** -0.5)
         logprobs = torch.log_softmax(model.lm_head(hidden).float(), dim=-1)
         cand = (logprobs + beam_scores.unsqueeze(-1)).view(batch, beam * vocab)
-        top_scores, top_tokens = torch.topk(cand, 2 * beam, dim=-1, largest=True, sorted=True)
+        _sorted, _idx = torch.sort(cand, dim=-1, descending=True, stable=True)
+        top_scores, top_tokens = _sorted[:, :2 * beam], _idx[:, :2 * beam]
         top_beams = torch.div(top_tokens, vocab, rounding_mode="floor")
         top_tokens = top_tokens % vocab
 
@@ -224,7 +228,8 @@ def sid_beam_search(
             new_tokens = generated.index_select(0, src_rows).view(batch, 2 * beam, max_len)
             new_scores = (top_scores / cur_len).masked_fill(~take_eos, neg)
             union_scores = torch.cat([hyp_scores, new_scores], dim=1)
-            best_scores, best_idx = torch.topk(union_scores, beam, dim=1)
+            _sorted, _idx = torch.sort(union_scores, dim=1, descending=True, stable=True)
+            best_scores, best_idx = _sorted[:, :beam], _idx[:, :beam]
             union_tokens = torch.cat([hyp_tokens, new_tokens], dim=1)
             union_len = torch.cat(
                 [hyp_len, torch.where(take_eos, torch.full_like(top_tokens, cur_len), torch.zeros_like(top_tokens))],
@@ -259,7 +264,8 @@ def sid_beam_search(
     # --- finalize: open beams join the store, then order by normalised score ---
     final_scores = beam_scores.view(batch, beam) / max_len
     union_scores = torch.cat([hyp_scores, final_scores], dim=1)
-    best_scores, best_idx = torch.topk(union_scores, beam, dim=1)
+    _sorted, _idx = torch.sort(union_scores, dim=1, descending=True, stable=True)
+    best_scores, best_idx = _sorted[:, :beam], _idx[:, :beam]
     union_tokens = torch.cat([hyp_tokens, generated.view(batch, beam, max_len)], dim=1)
     union_len = torch.cat(
         [hyp_len, torch.full((batch, beam), max_len, dtype=torch.long, device=device)], dim=1)

@@ -45,3 +45,9 @@ The DDP Stage3 runs lack decode_trace.npz: the existing producer assumes the sin
 predictions/rank0.jsonl and refuses the four per-rank shards (broadcast 24772 vs 6193). Per §6b
 the two runs are NOT uploaded; the four other pieces exist locally, the trace gap is recorded here
 and in the issue comment. This is an existing-tool limitation, not a fabricated archive.
+
+## R2 archive (updated)
+
+r2:genrec/132/ (hardT), r2:genrec/133/ (hardC) — the fixed-beam test-only re-evaluations with
+the decode traces (rank_mismatches 0). The original DDP-eval generations remain local (their
+traces could not be reproduced before the tie-break fix).
