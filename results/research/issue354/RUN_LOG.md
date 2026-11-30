@@ -27,3 +27,8 @@
 - 第 1 轮 `stage2_1c13b5a3…`：碰撞 0.048；checkpoint 未保存协同投影 → 激活无法重载重建。
 - 第 2 轮 `stage2_fcc1b85f…`（checkpoint 含 `letter_proj`）：碰撞 0.0427；闸门 ALLOW（quant 0.0404、rank 6.55，无告警）。
 - 激活：协同对齐 cos 同项 0.167 vs 随机 −0.064；L1 使用 200/256（熵 7.27 bits，最大占比 2.8%）。
+
+## 组 2 CoST — Stage2
+- run `stage2_75f3e825f6e14e22828f0795e9ed68e1`：碰撞 0.0450；闸门 ALLOW（quant 0.0399、rank 6.05，无告警）。
+- §63：L1 ER 116.9、refinement 0.913、P 0.1469 / N 0.00708。
+- Stage3 已派发（pid 533563）。
