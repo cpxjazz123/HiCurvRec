@@ -36,6 +36,20 @@ import tempfile
 import threading
 from pathlib import Path
 
+# --- the persistent torch.compile caches (owner instruction 2026-11-30) -------------------------
+# The inductor's codecache resolves TORCHINDUCTOR_CACHE_DIR at its FIRST import and then pins it;
+# the project imports below pull torch._inductor in, so a later setdefault is a no-op and every run
+# silently fell back to $TMPDIR/torchinductor_<user>. Pinning the caches here (before numpy/torch and
+# the project imports) makes the traced/lowered graphs and the triton kernels actually persist in
+# results/research/torch_compile_cache and be reused across launches.
+COMPILE_CACHE_DIR = Path(__file__).resolve().parents[1] / "results" / "research" / "torch_compile_cache"
+os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(COMPILE_CACHE_DIR / "inductor"))
+os.environ.setdefault("TRITON_CACHE_DIR", str(COMPILE_CACHE_DIR / "triton"))
+# Kernel-only caching still re-runs dynamo tracing + lowering every process; the FX graph cache
+# persists the traced/lowered graph across processes.
+os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
+# ----------------------------------------------------------------------------------------------
+
 import numpy as np
 import torch
 import torch.distributed as dist
@@ -94,13 +108,6 @@ EVAL_START_EPOCH = 75     # 200/400=50% 比例 → 150x0.5=75, 保持 50% 比例
 EARLY_EVAL_EPOCHS = (25, 50, 75, 100, 125)  # 早期诊断点, 仅记录走势; 不影响训练长度
 FAST             = True   # A100 吞吐向: 关 deterministic, 开 cuDNN benchmark
 BF16             = True   # BF16 autocast (require CUDA+bf16-supported)
-COMPILE_CACHE_DIR = Path(__file__).resolve().parents[1] / "results" / "research" / "torch_compile_cache"
-os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(COMPILE_CACHE_DIR / "inductor"))
-os.environ.setdefault("TRITON_CACHE_DIR", str(COMPILE_CACHE_DIR / "triton"))
-# Kernel-only caching still re-runs dynamo tracing + lowering every process (~2-3 min).
-# The FX graph cache persists the traced/lowered graph across processes; without it the
-# pinned cache dir buys little. The current run measured ~3 min start-to-epoch1.
-os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
 COMPILE          = True   # 2026-11-29: owner requested compile for the short 2018 epochs (single-GPU trainer)
 COMPILE_MODE     = "default"  # torch.compile 模式: default / reduce-overhead / max-autotune
 
