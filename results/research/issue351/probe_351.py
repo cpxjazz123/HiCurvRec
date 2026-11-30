@@ -11,7 +11,7 @@ import torch
 
 REPO = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-RUN = REPO / "results/stage2_RQ-VAE/_runs/__RUN__/TIGER_2018_jaccard_rq"
+RUN = REPO / "results/stage2_RQ-VAE/_runs/stage2_88520613cd2643d6b746206c9e398d67/TIGER_2018_jaccard_rq"
 sys.path.insert(0, str(RUN / "src"))
 import train_rqvae as t  # noqa: E402
 from model import RQVAE  # noqa: E402
@@ -58,7 +58,7 @@ def main() -> int:
     low = tgt < 0.1
     record = {
         "schema": "genrec.issue351.activation/1",
-        "run_id": "__RUN__",
+        "run_id": "stage2_88520613cd2643d6b746206c9e398d67",
         "checkpoint_sha256": sha(RUN / "result/rqvae_best.pth"),
         "sid_sha256": sha(RUN / "result/item_sids.json"),
         "pairs_evaluated": int(len(pred)),
