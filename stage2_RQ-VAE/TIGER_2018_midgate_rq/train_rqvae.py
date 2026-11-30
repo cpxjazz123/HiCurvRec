@@ -446,7 +446,7 @@ def main() -> None:
     if rank == 0:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     raw_module = model.module if isinstance(model, DDP) else model
-    # Issue #349: the common-neighbour-gated midpoint auxiliary (encoder-only, capped)
+    # Issue #349: the gated midpoint auxiliary (encoder-only, capped)
     mid_aux = MidpointAux(REPO_ROOT, ARM_NAME, all_embeddings, device, world_size, rank,
                           coeff=AUX_COEFF)
     with torch.no_grad():
