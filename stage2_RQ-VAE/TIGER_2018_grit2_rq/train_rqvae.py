@@ -56,6 +56,7 @@ from tqdm import tqdm
 
 from model import RQVAE
 from curvature_pairs import curvature_guided_pairs
+from zanchor import ZAnchorAux
 
 # Issue #290: the pre-registered positive-replacement ratio (the curvature-guided candidates).
 POSITIVE_CURVATURE_RATIO = 0.0
@@ -445,6 +446,8 @@ def main() -> None:
     if rank == 0:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     raw_module = model.module if isinstance(model, DDP) else model
+    # Scale anchor: keeps the encoder output norm at its initial scale (drift diagnosis)
+    zanchor_aux = ZAnchorAux(REPO_ROOT, ARM_NAME, all_embeddings, device, world_size, rank)
     with torch.no_grad():
         raw_module.init_codebook(train_embeddings.to(device))
     if world_size > 1:
@@ -494,6 +497,7 @@ def main() -> None:
             recons.append(float(recon_loss.detach()))
         if epoch_weight > 0.0:
             (epoch_weight * behavior_loss).backward()
+        zanchor_stats = zanchor_aux.step(raw_module, epoch_weight)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
