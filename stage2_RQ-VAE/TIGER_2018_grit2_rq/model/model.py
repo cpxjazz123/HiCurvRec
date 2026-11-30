@@ -11,6 +11,19 @@ import torch.nn.functional as F
 from .layers import MLP, GritRQLayer as RQLayer
 
 
+class NormalizedEncoder(nn.Module):
+    """Hard scale constraint: the latent radius is fixed, so the encoder cannot drift (issue 364 diagnosis)."""
+
+    def __init__(self, inner, radius: float = 1.0):
+        super().__init__()
+        self.inner = inner
+        self.radius = float(radius)
+
+    def forward(self, x):
+        z = self.inner(x)
+        return F.normalize(z, dim=-1) * self.radius
+
+
 class RQVAE(nn.Module):
     """Encode semantic item embeddings into residual-quantized integer SIDs."""
 
@@ -20,6 +33,7 @@ class RQVAE(nn.Module):
         hidden_sizes = tuple(int(size) for size in config.hidden_sizes)
         self.encoder_sizes = (int(in_dim), *hidden_sizes, int(config.codebook_dim))
         self.encoder = MLP(list(self.encoder_sizes), dropout=float(config.dropout))
+        self.encoder = NormalizedEncoder(self.encoder, radius=1.0)
         self.rq = RQLayer(config)
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
 
