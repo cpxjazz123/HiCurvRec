@@ -1,0 +1,1 @@
+已按 #361 实现并重训：`TIGER_2018_drqv_rq`（commit 8984f326e）。1000 epoch 连续 VAE 相位（decoder(encoder(x))，量化器完全旁路且零梯度），随后在冻结表示上逐层残差 k-means 替换三个码本并由 checkpoint 复现导出索引。Stage2 导出碰撞 0.9190（allow=false，门槛 0.40）：连续潜空间集中，k-means 无法分化；按 §19g 不重调重跑，记录为负结果。测试：连续相编码器有梯度、量化器无梯度。
