@@ -1,0 +1,43 @@
+{
+ "schema": "genrec.behavior_graph_2018/1",
+ "compatible_with": "results/research/behavior_graph/metadata.json (genrec.behavior_graph.v1)",
+ "definition": "E = {{i_t, i_{t+1}} | (i_1..i_T) in S_train}; undirected, deduplicated; the node id equals the stage 0 item id",
+ "source": {
+  "results/stage0_build_parquet_2018/train.parquet": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+ },
+ "construction": "the frozen behavior_graph definition applied to the 2018 sequences: the consecutive pairs inside each history plus the last->target pair; forward/reverse/undirected CSRs",
+ "nodes": 9922,
+ "directed_pairs": 858996,
+ "edges_undirected": 115364,
+ "degree": {
+  "mean": 23.25418262447087,
+  "median": 12.0,
+  "p90": 47.0,
+  "max": 835.0
+ },
+ "arrays": {
+  "forward": {
+   "file": "forward.npz",
+   "sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc",
+   "bytes": 261726
+  },
+  "reverse": {
+   "file": "reverse.npz",
+   "sha256": "686feaf9df3893aae9147e6a14de9ba0a19f65d4e278548dce6c3b872ef3e2af",
+   "bytes": 262013
+  },
+  "undirected": {
+   "file": "undirected.npz",
+   "sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+   "bytes": 481509
+  }
+ },
+ "item_ids": {
+  "file": "item_ids.npy",
+  "sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+  "bytes": 79504
+ },
+ "why_not_the_infra_graph": "results/research/behavior_graph is the 2023 construction (its metadata source is results/stage0_build_parquet/train.parquet); the 2018-only rule forbids mixing it.",
+ "created": "2026-11-30",
+ "origin": "issue #336 analysis (analysis_336.py)"
+}

@@ -178,3 +178,13 @@ incoming = set(zip(rows.tolist(), columns.tolist()))
 
 Rebuild with `python3.9 -m tools.issue255.build_direction_ego`; the builder verifies the frozen graph hashes, re-derives every token and appends its manifest registration only if absent.
 
+
+## The 2018 behavior graph (`behavior_graph_2018/`)
+
+Added 2026-11-30 (issue #336 follow-up): the **2018** training behavior graph built with the frozen
+`results/research/behavior_graph/metadata.json` construction on
+`results/stage0_build_parquet_2018/train.parquet` (9,922 nodes, 115,364 undirected edges). The
+`behavior_graph/` contract and `assets/train/` are the 2023 generation; the 2018-only rule forbids
+mixing them into 2018 analyses. The asset carries its own `behavior_graph_2018/metadata.json` (the
+source hash and the per-file sha256) and the loader
+`tools/graph_infra/behavior_graph_2018.py::load()` (which verifies the hashes).
