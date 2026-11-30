@@ -14,7 +14,7 @@ curvature*. Quotas: 880/925 genuine replacements (95.1 %; 114 stratum-exhaustion
 | arm | seed | L3 collision | SID sha16 |
 |---|---|---|---|
 | brR (random) | 42 | 0.043237 | 105bd9b27ce37168 |
-| brR43 (random) | 43 | 0.053719 | … |
+| brR43 (random) | 43 | 0.053719 | 93014eef3a2660f4 |
 
 P/N/C: recorded per SID in `STAGE2_RESULTS.json`.
 
@@ -55,3 +55,7 @@ reuses the #291 proxy.
 
 Artifacts: `STAGE2_RESULTS.json`, `STAGE3_RESULTS.json`, `EVAL_332.json`, `LAYERS_332*.json`,
 `build_tables332.py`, `analysis_332.py`; R2 archives per arm.
+
+## R2 archives (§6b)
+
+r2:genrec/128/ (brR), r2:genrec/129/ (brR43); decode traces rank_mismatches = 0.
