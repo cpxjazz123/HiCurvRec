@@ -1,0 +1,1 @@
+按式 (4) 口径重训完成：`TIGER_2018_letter3_rq`（commit aaf195734，Stage3 generation 05-36-12）。多样性项 = 每层硬分配的码字使用分布对均匀目标的 KL（constrained K-means 的均衡约束），单测覆盖 均匀=0、集中>0、软概率平坦但硬分配集中时仍>0。Stage2 碰撞 0.0481（ALLOW），Stage3 test_R@10 = 0.0946（LETTER2 0.0893 / 原 LETTER 0.0851），轨迹 rank_mismatches=0，R2 150 已 VERIFY_OK。十组总表已含 LETTER2（R2 149）与 LETTER3（R2 150）两行。
