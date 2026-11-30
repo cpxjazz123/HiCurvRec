@@ -55,3 +55,14 @@ def test_reconstruction_does_not_reach_the_codebook():
     q, _, _, _ = layer(x)
     q.pow(2).mean().backward()
     assert layer.embed.weight.grad is None or float(layer.embed.weight.grad.abs().sum()) == 0.0
+
+
+def test_shared_transform_is_bounded():
+    model = RQVAE(_cfg(), in_dim=32).eval()
+    layer = model.rq.vq_layers[0]
+    with torch.no_grad():
+        layer.shared.weight.mul_(1000.0)
+    w = layer.transformed()
+    base = layer.get_code_embs()
+    ratio = (w.norm(dim=-1) / (base.norm(dim=-1) + 1e-8)).mean()
+    assert float(ratio) < 2.0

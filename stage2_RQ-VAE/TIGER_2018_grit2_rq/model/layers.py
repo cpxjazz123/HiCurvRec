@@ -328,7 +328,12 @@ class GritVQLayer(VQLayer):
 
     def transformed(self):
         w = self.get_code_embs()
-        return self.shared(w) if self.shared is not None else w
+        if self.shared is None:
+            return w
+        mat = self.shared.weight
+        # Frobenius-normalised transform keeps the integrated map bounded at every step
+        scale = (mat.shape[0] ** 0.5) / (mat.norm() + 1e-8)
+        return F.linear(w, mat * scale)
 
     def _distances(self, latent):
         w = self.transformed()
