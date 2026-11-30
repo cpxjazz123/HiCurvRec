@@ -14,8 +14,14 @@ from .layers import MLP, RQLayer
 class RQVAE(nn.Module):
     """Encode semantic item embeddings into residual-quantized integer SIDs."""
 
+    # Issue #350: this arm's item input is the 9922-dim neighbour multi-hot, not the 768-dim
+    # stage-1 vector. The framework's export builder always passes in_dim=768; the arm declares
+    # its true width here so the saved checkpoint is rebuilt with the matching first layer.
+    INPUT_DIM = 9922
+
     def __init__(self, config: Any, *, in_dim: int):
         super().__init__()
+        in_dim = int(self.INPUT_DIM)
         self.config = config
         hidden_sizes = tuple(int(size) for size in config.hidden_sizes)
         self.encoder_sizes = (int(in_dim), *hidden_sizes, int(config.codebook_dim))
