@@ -13,3 +13,5 @@
 - SID `1e0151457c…`, Stage2 run `stage2_2a55fdc1ad8b4f4eb0382366d9e07de6`, checkpoint `a9655599…`.
 - Activation (`ACTIVATION_350.json`): neighbour recall@deg 8.5% (held-out items 0), edge pairs same-L1 13.1% vs random 3.9%,
   same-L1L2 0.895% vs 0.090%; collision 0.1098; 9 zero-degree items.
+- Stepwise (from the trace, `STEPWISE_351.json`): L1 in beam 87.2% (baseline 51.1%) but L2 20.3%, L3 10.5%,
+  full SID 9.6%; first drop moves from step1 to step2 (16,566 rows) — the neighbour SID is very easy at L1 and very hard at L2/L3.

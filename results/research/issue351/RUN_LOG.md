@@ -19,3 +19,8 @@
 - §63：L1 hard ER 66.31、refinement 1.763 bits、conditional G3 1.501 bits、P/N = 0.1023 / 0.0150。
 - 激活（`ACTIVATION_351.json`）：配对回归 MAE 0.543、Spearman 0.338（弱），平均预测 0.615 vs 目标 0.072（压缩到高相似）；
   高 J 对 same-L1 29.0% vs 低 J 5.8%，same-L1L2 19.7% vs 0.54%。
+
+## Stage3 — TIGER_2018_jaccard_rq (2026-12-01)
+- 冻结协议 150 epoch 单卡；`test_R@10 = 0.080050`，R@5 0.066769，NDCG@10 0.062261，n=24,772。
+- 基线 dcb68899 R@10 0.103585 → 原始差 ≈ −0.0235。
+- SID `78413878…`，Stage2 run `stage2_88520613cd2643d6b746206c9e398d67`，checkpoint `8c10cb8b…`。
