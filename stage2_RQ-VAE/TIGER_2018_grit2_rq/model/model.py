@@ -12,16 +12,19 @@ from .layers import MLP, GritRQLayer as RQLayer
 
 
 class NormalizedEncoder(nn.Module):
-    """Hard scale constraint: the latent radius is fixed, so the encoder cannot drift (issue 364 diagnosis)."""
+    """Soft radius constraint: the latent radius is bounded in [0.1, 1] and learned (issue 364 diagnosis)."""
 
-    def __init__(self, inner, radius: float = 1.0):
+    def __init__(self, inner, radius: float = 0.25):
         super().__init__()
         self.inner = inner
-        self.radius = float(radius)
+        self.radius_logit = nn.Parameter(torch.tensor(float(radius)))
+
+    def radius(self):
+        return 0.1 + 0.9 * torch.sigmoid(self.radius_logit)
 
     def forward(self, x):
         z = self.inner(x)
-        return F.normalize(z, dim=-1) * self.radius
+        return F.normalize(z, dim=-1) * self.radius()
 
 
 class RQVAE(nn.Module):
