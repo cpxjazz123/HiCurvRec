@@ -35,6 +35,24 @@ def sha(path: Path) -> str:
     return digest.hexdigest()
 
 
+def load_archived_predictions(generation: Path) -> list[dict]:
+    """The archived per-sample predictions, merged across the DDP per-rank shards.
+
+    A single-GPU run writes one predictions/rank0.jsonl; a 4-rank DDP run writes rank0..rank3.jsonl
+    covering the test set between them. The replay rows come in the dataset's global-row order, so
+    the merged list is sorted by global_row.
+    """
+    paths = sorted((Path(generation) / "predictions").glob("rank*.jsonl"))
+    rows = []
+    for path in paths:
+        with path.open() as handle:
+            rows.extend(json.loads(line) for line in handle if line.strip())
+    if not rows:
+        raise SystemExit("no archived predictions under %s/predictions" % generation)
+    rows.sort(key=lambda row: int(row["global_row"]))
+    return rows
+
+
 def load_trainer(module_name="genrec_stage3_trace"):
     spec = importlib.util.spec_from_file_location(module_name, STAGE3_DIR / "train_HG-Rec.py")
     module = importlib.util.module_from_spec(spec)
@@ -215,10 +233,10 @@ def main() -> int:
         raise SystemExit("missing Stage3 checkpoint: %s" % checkpoint)
     if sha(sid) != final["sid_sha256"]:
         raise SystemExit("SID sha256 mismatch")
-    archived = [json.loads(line) for line in
-                (generation / "predictions/rank0.jsonl").open() if line.strip()]
+    archived = load_archived_predictions(generation)
     archived_rank = np.array([row["target_rank"] if row["target_rank"] is not None else -1
                               for row in archived], dtype=np.int64)
+    archived_global = np.array([int(row["global_row"]) for row in archived], dtype=np.int64)
 
     device = torch.device("cuda:0")
     trainer = load_trainer()
@@ -292,13 +310,18 @@ def main() -> int:
         arrays["forced_hit"].append(forced_hit.cpu().numpy())
         for key in collected:
             collected[key].append(trace[key])
-    npz = {key: np.concatenate(values) for key, values in {**collected, **arrays}.items()}
+    order = np.argsort(np.concatenate(arrays["global_row"]).astype(np.int64), kind="stable")
+    npz = {key: np.concatenate(values)[order]
+           for key, values in {**collected, **arrays}.items()}
     npz["target_item"] = npz["target_item"].astype(np.int64)
     npz["hit"] = npz["hit"].astype(np.int64)
     npz["item_rank"] = npz["item_rank"].astype(np.int64)
     npz["sid_in_final"] = npz["sid_in_final"].astype(np.int64)
     npz["sid_final_rank"] = npz["sid_final_rank"].astype(np.int64)
     npz["forced_hit"] = npz["forced_hit"].astype(np.int64)
+    if not np.array_equal(npz["global_row"].astype(np.int64), archived_global):
+        raise SystemExit("replay rows do not align with the archived predictions "
+                         "(%d replay vs %d archived)" % (len(npz["global_row"]), len(archived_global)))
     rank_diff = int((npz["item_rank"] != archived_rank).sum())
     if rank_diff:
         raise SystemExit("replay does not reproduce the archived ranks (%d mismatches); "
