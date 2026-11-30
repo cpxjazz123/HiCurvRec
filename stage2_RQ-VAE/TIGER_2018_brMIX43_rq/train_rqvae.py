@@ -372,7 +372,7 @@ def topology_branch(residuals: torch.Tensor, source_ids: torch.Tensor,
         candidate_ids = torch.cat((selected_pos[rows], selected_neg[rows]), dim=1).reshape(-1)
         candidates = encoder(all_embeddings[candidate_ids].to(residuals.device)).reshape(
             len(rows), _BR_K_POS + _BR_K_NEG, -1)
-        logits = -torch.cdist(anchor_latent, candidates) / BEHAVIOR_TEMPERATURE
+        logits = -torch.cdist(anchor_latent.unsqueeze(1), candidates).squeeze(1) / BEHAVIOR_TEMPERATURE
         positive = logits[:, :_BR_K_POS]
         return -(torch.logsumexp(positive, dim=1) - torch.logsumexp(logits, dim=1))
 
