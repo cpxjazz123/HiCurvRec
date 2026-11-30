@@ -10,7 +10,7 @@ import torch
 
 TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
-import neighbors as nb  # noqa: E402
+import nbrvec as nb  # noqa: E402
 
 
 def test_hand_value_mixed_case():

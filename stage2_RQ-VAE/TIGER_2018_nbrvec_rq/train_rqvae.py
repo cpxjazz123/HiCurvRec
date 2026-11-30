@@ -56,7 +56,7 @@ from tqdm import tqdm
 
 from model import RQVAE
 from curvature_pairs import curvature_guided_pairs
-from neighbors import load_matrix, weighted_bce
+from nbrvec import load_matrix, weighted_bce
 
 # Issue #290: the pre-registered positive-replacement ratio (the curvature-guided candidates).
 POSITIVE_CURVATURE_RATIO = 0.0
@@ -361,7 +361,7 @@ def main() -> None:
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
     set_seed(SEED + rank)
-    # Issue #350: the item input IS the behaviour-neighbour multi-hot of the frozen training graph
+    # Issue #350: the item input IS the behaviour-adjacent multi-hot of the frozen training graph
     embeddings = load_matrix(REPO_ROOT)
     train_frame = pd.read_parquet(TRAIN_FILE)
     train_ids = np.unique(train_frame["target"].to_numpy(dtype=np.int64))
@@ -487,7 +487,7 @@ def main() -> None:
             batch = batch.to(device, non_blocking=True)
             reconstructed, quant_loss, _, _ = model(batch)
             # === DDP 包装下, 通过 .module 调 compute_loss (避免 DDP all_reduce 干扰) ===
-            # Issue #350: the only reconstruction target is the neighbour multi-hot
+            # Issue #350: the only reconstruction target is the item-pair multi-hot
             recon_loss = weighted_bce(reconstructed, batch)
             loss = recon_loss + quant_loss
             if not torch.isfinite(loss):
