@@ -70,3 +70,16 @@ def test_branch_gradients():
         assert any(p.grad is not None and float(p.grad.abs().sum()) > 0
                    for p in module.parameters()), name
     assert float(f.proj.weight.grad.abs().sum()) > 0
+
+
+def test_chunked_backward_shares_one_graph():
+    """The trainer's N chunk backwards reuse one fused table; only the last may free it."""
+    f = _tiny()
+    fused = f()
+    n = 3
+    for k in range(n):
+        seg = fused[k * 100:(k + 1) * 100]
+        seg.pow(2).mean().backward(retain_graph=(k < n - 1))
+    for name, module in (("o1", f.o1), ("a1", f.a1)):
+        assert any(p.grad is not None and float(p.grad.abs().sum()) > 0
+                   for p in module.parameters()), name

@@ -492,15 +492,19 @@ def main() -> None:
             behavior_loss = behavior_contrastive_loss(
                 residuals, source_ids, target_ids
             )
-        for (local_idx,) in loader:
+        n_chunk_steps = len(loader)
+        for chunk_i, (local_idx,) in enumerate(loader):
             batch = fused_train[local_idx.to(device, non_blocking=True)]
             reconstructed, quant_loss, _, _ = model(batch)
             # === DDP 包装下, 通过 .module 调 compute_loss (避免 DDP all_reduce 干扰) ===
             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
             if not torch.isfinite(loss):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            # the four-rank mean = the mean of the per-rank batch means
-            (loss / n_chunks).backward()
+            # the four-rank mean = the mean of the per-rank batch means.
+            # Issue #347: the fused table is one graph shared by every chunk and by the
+            # behaviour loss, so the graph is only released by the last backward.
+            keep_graph = (chunk_i < n_chunk_steps - 1) or (epoch_weight > 0.0)
+            (loss / n_chunks).backward(retain_graph=keep_graph)
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
         if epoch_weight > 0.0:
