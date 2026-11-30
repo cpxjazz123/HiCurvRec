@@ -1,0 +1,1 @@
+SC/PD 已接入主循环：`TIGER_2018_r3sc_rq`（commit e5a3c6070 及其设备修复）在训练循环内、behavior 反向之后调用 `r3_aux.step(raw_module, epoch_weight)`，其中 SC 为量化表示对 PPMI 邻域均值的 InfoNCE，PD 为正例/最难负例的 margin；单测 2/2。Stage2 碰撞 0.6871（allow=false），比仅 top-K 的 0.5667 更差，记录为负结果；747015b09 是未接 SC/PD 的旧臂，已被 r3sc 取代。

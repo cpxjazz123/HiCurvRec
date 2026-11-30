@@ -25,7 +25,7 @@ import pyarrow.parquet as pq
 REPO = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
 ARMS = {
-    "TIGER_2018_grit2_rq": "stage2_c20b5d7ee3e745388fa7161bfcc6a837",
+    "TIGER_2018_grit2_rq": "stage2_bb31f569617b47c59cc7b5a75486ecbc",
 }
 N = 9922
 SEED = 42
@@ -106,7 +106,9 @@ def main() -> int:
                                               "conditional_g3_bits", "l1_pos_prefix_hit",
                                               "l1_neg_prefix_hit")}, indent=1))
         print("written", target)
-    (OUT / "STAGE2_METRICS_347.json").write_text(json.dumps(out, indent=1))
+        tag = f"{arm}_{run[:12]}"
+        (OUT / f"STAGE2_METRICS_354_{tag}.json").write_text(
+            json.dumps({"schema": out["schema"], "arms": {arm: rec}}, indent=1))
     return 0
 
 
