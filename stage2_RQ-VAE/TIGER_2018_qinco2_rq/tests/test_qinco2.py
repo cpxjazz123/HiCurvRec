@@ -34,3 +34,13 @@ def test_per_row_selection_matches_manual_argmin():
     _, _, idx = layer.forward_level(latent, None, False)
     assert idx.tolist() == [0, 1, 2]
     assert idx.shape == (3,)
+
+
+def test_prefix_projection_is_bounded():
+    layer = L.QincoVQLayer(8, 4)
+    with torch.no_grad():
+        layer.partial_proj.weight.mul_(1000.0)
+    base = layer.get_code_embs()
+    cand = layer.candidates(torch.randn(2, 4))
+    delta = (cand - base.unsqueeze(0)).norm(dim=-1).max()
+    assert float(delta) < 10.0

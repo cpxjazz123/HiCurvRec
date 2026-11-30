@@ -314,7 +314,10 @@ class QincoVQLayer(VQLayer):
         base = self.get_code_embs()
         if partial is None:
             return base
-        return base.unsqueeze(0) + self.partial_proj(partial).unsqueeze(1)   # [B, K, D]
+        mat = self.partial_proj.weight
+        scale = (mat.shape[0] ** 0.5) / (mat.norm() + 1e-8)   # Frobenius-normalised prefix map
+        delta = _F.linear(partial, mat * scale)
+        return base.unsqueeze(0) + delta.unsqueeze(1)   # [B, K, D]
 
     def per_item_distances(self, latent, cand):
         if cand.dim() == 2:
