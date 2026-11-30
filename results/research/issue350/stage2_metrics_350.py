@@ -25,7 +25,7 @@ import pyarrow.parquet as pq
 REPO = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
 ARMS = {
-    "TIGER_2018_nbrvec_rq": "stage2_f5101c3237ee469da870098af250edee",
+    "TIGER_2018_nbrvec_rq": "stage2_2a55fdc1ad8b4f4eb0382366d9e07de6",
 }
 N = 9922
 SEED = 42
