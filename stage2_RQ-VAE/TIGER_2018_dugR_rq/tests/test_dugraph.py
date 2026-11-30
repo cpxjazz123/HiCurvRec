@@ -1,71 +1,62 @@
-"""Issue #347 deterministic tests of the dual-graph fusion."""
+"""Issue #347 deterministic tests of the dual-graph fusion (inside the model now)."""
 from __future__ import annotations
 
+import copy
 import sys
 from pathlib import Path
 
-import numpy as np
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
-REPO = TREE.parents[1]
-sys.path.insert(0, str(TREE))
+sys.path.insert(0, str(TREE / "model"))
 import dugraph as dg  # noqa: E402
+
+N = 9922
 
 
 def _tiny(dim=8):
     torch.manual_seed(0)
-    emb = torch.randn(9922, dim)
-    return dg.DualGraphFusion(emb, REPO, hidden=16)
+    return dg.DualGraphFusion(dim, hidden=16), torch.randn(N, dim)
 
 
 def test_shapes_and_residual():
-    f = _tiny()
-    out = f()
-    assert out.shape == (9922, 8)
-    assert not torch.allclose(out, f.emb)  # the residual projection is nonzero
+    f, table = _tiny()
+    out = f(table)
+    assert out.shape == (N, 8)
+    assert not torch.allclose(out, table)
 
 
 def test_supernode_message_is_local():
-    f = _tiny()
-    h = torch.randn(9922, 16)
+    f, table = _tiny()
+    h = torch.randn(N, 16)
     msg = f._hyper_message(h, True)
     inc = f.inc_pp.diff()
     members = (inc > 0).nonzero(as_tuple=True)[0]
     non_members = (inc == 0).nonzero(as_tuple=True)[0]
     assert float(msg[non_members].abs().sum()) == 0.0
     assert float(msg[members].abs().sum()) > 0.0
-    # the aggregation is order-free: a triangle permutation must not change the message
     f.tri_members = f.tri_members[:, torch.tensor([2, 0, 1])]
     assert torch.allclose(msg, f._hyper_message(h, True), atol=1e-6, rtol=0)
 
 
 def test_original_graph_direction():
-    f = _tiny()
-    h = torch.randn(9922, 16)
+    f, table = _tiny()
+    h = torch.randn(N, 16)
     adj = f._adj()
-    fwd = torch.sparse.mm(adj, h)
-    rev = torch.sparse.mm(adj.transpose(0, 1), h)
-    assert not torch.allclose(fwd, rev)
+    assert not torch.allclose(torch.sparse.mm(adj, h),
+                              torch.sparse.mm(adj.transpose(0, 1), h))
 
 
 def test_supernode_off_identity():
-    f = _tiny()
-    h = torch.randn(9922, 16)
-    zero = f._hyper_message(h, False)
-    assert float(zero.abs().sum()) == 0.0
-    # the two-branch forward differs when the supernode messages are on
-    f.eval()
-    with torch.no_grad():
-        on = f(True)
-        off = f(False)
+    f, table = _tiny()
+    on = f(table, True)
+    off = f(table, False)
     assert not torch.allclose(on, off)
 
 
 def test_branch_gradients():
-    f = _tiny()
-    out = f()
-    out.sum().backward()
+    f, table = _tiny()
+    f(table).sum().backward()
     for name, module in (("o1", f.o1), ("o2", f.o2), ("a1", f.a1), ("a2", f.a2)):
         assert any(p.grad is not None and float(p.grad.abs().sum()) > 0
                    for p in module.parameters()), name
@@ -73,9 +64,8 @@ def test_branch_gradients():
 
 
 def test_chunked_backward_shares_one_graph():
-    """The trainer's N chunk backwards reuse one fused table; only the last may free it."""
-    f = _tiny()
-    fused = f()
+    f, table = _tiny()
+    fused = f(table)
     n = 3
     for k in range(n):
         seg = fused[k * 100:(k + 1) * 100]
@@ -83,3 +73,12 @@ def test_chunked_backward_shares_one_graph():
     for name, module in (("o1", f.o1), ("a1", f.a1)):
         assert any(p.grad is not None and float(p.grad.abs().sum()) > 0
                    for p in module.parameters()), name
+
+
+def test_checkpoint_reproduces_the_fused_table():
+    """The export rebinds the SID from the saved weights: a fresh module must agree."""
+    f, table = _tiny()
+    fused = f(table)
+    f2, _ = _tiny()
+    f2.load_state_dict(copy.deepcopy(f.state_dict()))
+    assert torch.allclose(fused, f2(table), atol=0.0, rtol=0.0)

@@ -18,6 +18,13 @@ HIDDEN = 128
 DATA_FILE = ("results", "research", "issue347", "graph_347.npz")
 
 
+def repo_root() -> Path:
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "stage1_GeneEmbedding").is_dir() and (parent / "stage2_RQ-VAE").is_dir():
+            return parent
+    raise RuntimeError("repository root not found above " + __file__)
+
+
 class GGNNLayer(nn.Module):
     def __init__(self, dim: int):
         super().__init__()
@@ -34,13 +41,12 @@ class GGNNLayer(nn.Module):
 
 
 class DualGraphFusion(nn.Module):
-    def __init__(self, embeddings: torch.Tensor, repo_root: Path, hidden: int = HIDDEN):
+    def __init__(self, in_dim: int, hidden: int = HIDDEN):
         super().__init__()
-        path = Path(repo_root).joinpath(*DATA_FILE)
+        path = repo_root().joinpath(*DATA_FILE)
         data = np.load(path)
-        n = embeddings.shape[0]
-        dim = embeddings.shape[1]
-        self.register_buffer("emb", embeddings.float())
+        n = int(data["adj_indptr"].shape[0] - 1)
+        dim = int(in_dim)
         # the original graph, row-normalised (the weighted mean aggregate)
         indptr = data["adj_indptr"]; indices = data["adj_indices"]; vals = data["adj_data"]
         rows = np.repeat(np.arange(n), np.diff(indptr))
@@ -73,11 +79,11 @@ class DualGraphFusion(nn.Module):
 
     def _adj(self) -> torch.Tensor:
         return torch.sparse_csr_tensor(self.adj_pp, self.adj_ii, self.adj_vv,
-                                       size=(self.emb.shape[0], self.emb.shape[0]))
+                                       size=(self.adj_pp.shape[0] - 1, self.adj_pp.shape[0] - 1))
 
     def _inc(self) -> torch.Tensor:
         return torch.sparse_csr_tensor(self.inc_pp, self.inc_ii, self.inc_vv,
-                                       size=(self.emb.shape[0], self.n_super))
+                                       size=(self.adj_pp.shape[0] - 1, self.n_super))
 
     def _hyper_message(self, h: torch.Tensor, use_supernodes: bool = True) -> torch.Tensor:
         if not use_supernodes:
@@ -94,8 +100,8 @@ class DualGraphFusion(nn.Module):
         msg.index_add_(0, flat, sup.repeat_interleave(3, dim=0))
         return msg / self.inc_deg.unsqueeze(1)
 
-    def forward(self, use_supernodes: bool = True) -> torch.Tensor:
-        x = self.emb
+    def forward(self, table: torch.Tensor, use_supernodes: bool = True) -> torch.Tensor:
+        x = table.float()
         h = self.in_lin(x)
         adj = self._adj()
         ho = self.o2(self.o1(h, torch.sparse.mm(adj, h)), torch.sparse.mm(adj, h))

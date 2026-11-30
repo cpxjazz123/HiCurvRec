@@ -35,3 +35,19 @@ retraining, no extra training groups (the read-only supernode-off intervention i
 1. Start: archive the #345 tree per §1.0a, then copy the frozen baseline.
 2. Pre-dispatch: the pretraining gate.
 3. Pre-close: the final comparison.
+
+## Run 1 — stage2_843aeb2b2294464eb005063ccc65ee64 (2026-11-30)
+
+- 1000 epochs finished in 223 s on the single visible A100 (global batch 4096, ramp 500->1000, behaviour weight 0.2).
+- Trainer-exported SID (`item_sids.trainer.json` / `sids_for_hgrec.npy`): three-code collision 0.01078 (9815/9922 distinct), L1 158 codes.
+- The framework's checkpoint-bound re-export (`export_check`) rebuilt the arm from `model/` only and dropped the
+  out-of-model fusion, rewriting `item_sids.json` from the raw stage-1 table: three-code collision 0.66559
+  (3318/9922 distinct).
+- `sid_quality` (the Stage 3 gate) refused on that published table: `three-level collision 0.665592 is not below 0.40`.
+  No waiver requested; the run does not enter Stage 3.
+- Diagnosis: engineering fault, not a mechanism result. The mechanism's input transform lived in the trainer
+  (`dugraph.DualGraphFusion` outside `RQVAE`), so the checkpoint could not reproduce the export that CLAUDE.md §66
+  makes framework-owned.
+- Fix (regression test `test_checkpoint_reproduces_the_fused_table`): the fusion moved into `model/dugraph.py` and
+  is owned by `RQVAE` (`self.fusion`, `fuse()`), `get_indices()` fuses the raw table internally, and the trainer
+  calls `raw_module.fuse(...)` for the train/eval/export paths. The fusion weights are now part of `state_dict`.

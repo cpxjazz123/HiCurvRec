@@ -8,6 +8,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .dugraph import DualGraphFusion
 from .layers import MLP, RQLayer
 
 
@@ -22,6 +23,9 @@ class RQVAE(nn.Module):
         self.encoder = MLP(list(self.encoder_sizes), dropout=float(config.dropout))
         self.rq = RQLayer(config)
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
+        # Issue #347: the dual-graph GGNN fusion lives inside the model so the checkpoint
+        # alone reproduces the exported SID (CLAUDE.md 66: the framework owns the export).
+        self.fusion = DualGraphFusion(int(in_dim))
 
     def forward(self, embeddings: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
         encoded = self.encoder(embeddings)
@@ -29,9 +33,14 @@ class RQVAE(nn.Module):
         reconstructed = self.decoder(quantized)
         return reconstructed, quant_loss, int(unused_codes), tokens
 
+    def fuse(self, embeddings: torch.Tensor) -> torch.Tensor:
+        """The fused input the encoder consumes (the full table is the fusion's input)."""
+        return self.fusion(embeddings)
+
     @torch.no_grad()
     def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False) -> torch.Tensor:
-        encoded = self.encoder(embeddings)
+        # Issue #347: the raw stage-1 table enters here, exactly as the trainer's export did.
+        encoded = self.encoder(self.fuse(embeddings))
         _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk)
         return tokens
 
