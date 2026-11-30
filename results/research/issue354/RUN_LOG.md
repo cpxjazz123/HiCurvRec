@@ -32,3 +32,25 @@
 - run `stage2_75f3e825f6e14e22828f0795e9ed68e1`：碰撞 0.0450；闸门 ALLOW（quant 0.0399、rank 6.05，无告警）。
 - §63：L1 ER 116.9、refinement 0.913、P 0.1469 / N 0.00708。
 - Stage3 已派发（pid 533563）。
+
+## 组 1 LETTER — 终判与归档
+- test_R@10 0.0851（R@5 0.0681，n=24772，baseline 0.1036，Δ−0.0185）。
+- 解码轨迹（3.10 解释器；v2 的 transformers 4.57.6 无法导入 T5）：`rank_mismatches: 0`、survived_all 0.102。
+- R2 归档 `r2:genrec/143`：42 文件（src+4 工件），verify_upload VERIFY_OK。
+
+## 组 3 QuantGR — 构建
+- 新树 `TIGER_2018_quantgr_rq`：冻结基线 SID（dcb68899）的三层码字嵌入在静态 k=10 kNN 图上取邻域均值作为消息，与编码器输出做 InfoNCE（τ0.10、系数 0.10、编码器 10% 预算，码表不设上限）。
+- 测试 3/3（消息=手工均值、置换改变损失、梯度、零权重 no-op、基线 SID 身份）。
+- Stage2 已派发（`stage2_880ba465…`），与组 2 Stage3 并行（GPU 12+5 GB < 40 GB）。
+
+## 组 2 CoST — 终判与归档
+- test_R@10 0.0781（R@5 0.0640，n=24772；baseline 0.1036，Δ−0.0255）。
+- 解码轨迹 rank_mismatches 0、survived_all 0.095；R2 归档 `r2:genrec/144`（42 文件，VERIFY_OK）。
+
+## 组 3 QuantGR — 终判前
+- Stage2 碰撞 0.0411；§63 L1 ER/refinement 已记（P 0.1483 / N 0.0073）。
+- Stage3 `Dec-01-2026_02-06-42` 训练中。
+
+## Infra fault（2026-12-01 02:04）
+- 现象：`stage3_start` 后 launcher 停在 "spawning single-GPU child"，无子进程、GPU 空；两个 warm_daemon 并存（旧的 2729922 + 新 677706），socket 被旧 daemon 占用 → fork 挂起。
+- 处置：kill launcher + 两个 warm_daemon，重新 `stage3_start`（冷启动）→ 正常训练。此形态需回归测试：warm socket 被陈旧 daemon 持有时不得挂起。

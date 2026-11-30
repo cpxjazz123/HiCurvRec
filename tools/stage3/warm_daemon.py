@@ -68,7 +68,10 @@ def _handle(conn: socket.socket) -> None:
         try:
             request = json.loads(data.decode())
         except Exception:  # noqa: BLE001
-            conn.sendall(b'{"error": "bad request"}\n')
+            try:
+                conn.sendall(b'{"error": "bad request"}\n')
+            except OSError:
+                pass
             return
         pid = os.fork()
         if pid == 0:  # pragma: no cover - the child never returns
@@ -76,7 +79,10 @@ def _handle(conn: socket.socket) -> None:
             _run_child(request)
         _, status = os.waitpid(pid, 0)
         rc = os.waitstatus_to_exitcode(status)
-        conn.sendall(json.dumps({"rc": rc}).encode() + b"\n")
+        try:
+            conn.sendall(json.dumps({"rc": rc}).encode() + b"\n")
+        except OSError:
+            pass
 
 
 def serve() -> None:
@@ -93,7 +99,10 @@ def serve() -> None:
 
     while True:
         conn, _ = server.accept()
-        threading.Thread(target=_handle, args=(conn,), daemon=True).start()
+        # Handle synchronously: forking from a non-main thread can inherit a locked
+        # mutex and wedge the child forever. Stage3 is a serial singleton, so one
+        # in-flight request at a time is the supported contract.
+        _handle(conn)
 
 
 if __name__ == "__main__":
