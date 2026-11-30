@@ -12,7 +12,7 @@ import torch.nn.functional as F
 
 REPO = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-RUN = REPO / "results/stage2_RQ-VAE/_runs/stage2_1c13b5a3f339471eb16be5e277d884d9/TIGER_2018_letter_rq"
+RUN = REPO / "results/stage2_RQ-VAE/_runs/stage2_fcc1b85f5fcf47af9ad6b8baefadba22/TIGER_2018_letter_rq"
 sys.path.insert(0, str(RUN / "src"))
 import train_rqvae as t  # noqa: E402
 from model import RQVAE  # noqa: E402
@@ -51,7 +51,7 @@ def main() -> int:
                           "max_share": float(p.max())})
     record = {
         "schema": "genrec.issue354.group1_activation/1",
-        "run_id": "stage2_1c13b5a3f339471eb16be5e277d884d9",
+        "run_id": "stage2_fcc1b85f5fcf47af9ad6b8baefadba22",
         "checkpoint_sha256": sha(RUN / "result/rqvae_best.pth"),
         "sid_sha256": sha(RUN / "result/item_sids.json"),
         "collab": {"cos_same_mean": float(same.mean()), "cos_random_mean": float(rnd.mean())},

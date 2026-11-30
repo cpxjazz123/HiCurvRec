@@ -56,14 +56,14 @@ from tqdm import tqdm
 
 from model import RQVAE
 from curvature_pairs import curvature_guided_pairs
-from letter import LetterAux
+from cost import CostAux
 
 # Issue #290: the pre-registered positive-replacement ratio (the curvature-guided candidates).
 POSITIVE_CURVATURE_RATIO = 0.0
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
-ARM_NAME = "TIGER_2018_letter_rq"
+ARM_NAME = "TIGER_2018_cost_rq"
 ARM_VARIANT = "R48C0A"
 
 
@@ -446,9 +446,8 @@ def main() -> None:
     if rank == 0:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     raw_module = model.module if isinstance(model, DDP) else model
-    # Issue #354 group 1: LETTER collaborative contrast + code-usage diversity (encoder-capped)
-    letter_aux = LetterAux(REPO_ROOT, ARM_NAME, all_embeddings, device, world_size, rank)
-    optimizer.add_param_group({"params": list(letter_aux.proj.parameters()), "lr": LR, "weight_decay": WEIGHT_DECAY})
+    # Issue #354 group 2 (CoST-style): the quantisation-fidelity contrast between z and its quantised vector
+    cost_aux = CostAux(REPO_ROOT, ARM_NAME, all_embeddings, device, world_size, rank)
     with torch.no_grad():
         raw_module.init_codebook(train_embeddings.to(device))
     if world_size > 1:
@@ -498,8 +497,7 @@ def main() -> None:
             recons.append(float(recon_loss.detach()))
         if epoch_weight > 0.0:
             (epoch_weight * behavior_loss).backward()
-        # Issue #354 group 1: LETTER auxiliaries after the native gradients
-        letter_stats = letter_aux.step(raw_module, epoch_weight)
+        cost_stats = cost_aux.step(raw_module, epoch_weight)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
@@ -577,7 +575,6 @@ def main() -> None:
                 "epoch": EPOCHS,
                 "collision": final_collision,
                 "selection": "final_epoch",
-                "letter_proj": {k: v.detach().cpu().clone() for k, v in letter_aux.proj.state_dict().items()},
             },
             CHECKPOINT,
         )

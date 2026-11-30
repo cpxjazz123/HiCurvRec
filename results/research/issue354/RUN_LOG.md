@@ -22,3 +22,8 @@
 
 ## 进度
 - 2026-12-01: 冻结清单；开始组 1。
+
+## 组 1 LETTER — Stage2 两轮
+- 第 1 轮 `stage2_1c13b5a3…`：碰撞 0.048；checkpoint 未保存协同投影 → 激活无法重载重建。
+- 第 2 轮 `stage2_fcc1b85f…`（checkpoint 含 `letter_proj`）：碰撞 0.0427；闸门 ALLOW（quant 0.0404、rank 6.55，无告警）。
+- 激活：协同对齐 cos 同项 0.167 vs 随机 −0.064；L1 使用 200/256（熵 7.27 bits，最大占比 2.8%）。
