@@ -38,9 +38,9 @@ class R3SCAux:
         z = F.normalize(z, dim=-1)
         sim = z @ z.t()
         sim.fill_diagonal_(-2.0)
-        self.positives = torch.topk(sim, 4, dim=-1).indices.to(device)
-        self.neighbour_mean = z[self.positives].mean(1)
-        self.neighbour_mean = F.normalize(self.neighbour_mean, dim=-1).to(device)
+        self.positives = torch.topk(sim, 4, dim=-1).indices            # CPU index for the CPU table
+        self.neighbour_mean = F.normalize(z[self.positives].mean(1), dim=-1).to(device)
+        self.positives = self.positives.to(device)
         self.proj = torch.nn.Linear(32, z.shape[1]).to(device)
         self.rng = np.random.default_rng(SEED)
         self.cursor = 0
