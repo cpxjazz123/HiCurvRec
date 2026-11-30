@@ -54,3 +54,7 @@
 ## Infra fault（2026-12-01 02:04）
 - 现象：`stage3_start` 后 launcher 停在 "spawning single-GPU child"，无子进程、GPU 空；两个 warm_daemon 并存（旧的 2729922 + 新 677706），socket 被旧 daemon 占用 → fork 挂起。
 - 处置：kill launcher + 两个 warm_daemon，重新 `stage3_start`（冷启动）→ 正常训练。此形态需回归测试：warm socket 被陈旧 daemon 持有时不得挂起。
+
+## 组 4 OptG — Stage2
+- run `stage2_43f539e6…`：碰撞 0.2862（显著劣化，其余组 0.04 量级）；闸门仍 ALLOW（`collision<0.4`，quant 0.074、rank 6.11），训练损失平台 0.00046。
+- §63：P 0.229 / N 0.0233（前缀区分度差）。一次性运行，不做重调；照跑 Stage3 记录结论。
