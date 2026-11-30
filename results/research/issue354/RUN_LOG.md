@@ -67,3 +67,9 @@
 ## 组 6 DRQ — 构建
 - 新树 `TIGER_2018_drq_rq`：三层残差比 ||r2||²/||r1||²（STE 通路、尺度无关），码本梯度不设上限、编码器 10% 预算；系数 0.05。
 - 测试 2/2（零残差护栏、allow_unused 梯度、零权重 no-op）；Stage2 `stage2_7020ac57…` 冒烟中。
+
+## 口径修正（2026-12-01 02:49）
+- 复核 Issue #354 正文后确认：我先前建的 QuantGR/OptG/SI-DGR/DRQ-residual 四臂**不属于**正文的十组；正文第 3–10 组为 QuaSID、HG-Rec、Guided SID、DRQ（连续 VAE+冻结残差 k-means）、R3-VAE、GRIT-VQ、Rotation Trick、QINCo。
+- 处理：上述四臂归档为 out-of-scope 试验，不计入十行总表，且不跑 Stage3（OptG 的 Stage3 已中止）。
+- 正文组 3 QuaSID：`TIGER_2018_quasid_rq`（双塔协同 + CVPM InfoNCE + 逐层 Hamming 冲突 margin；掩蔽同商品与协同正例），测试 2/2，Stage2 `stage2_79d9ccd6…` 训练中。
+- 正文组 4 HG-Rec：`TIGER_2018_hgrec_rq`（Poincaré 球双曲量化，曲率 1；码字为切空间向量，距离用球度量，量化输出为选中的中心 log-map；模型包级替换保证训练/导出/闸门一致），测试 2/2，Stage2 `stage2_0ca8fd11…` 冒烟中。
