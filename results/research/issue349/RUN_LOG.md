@@ -19,3 +19,9 @@
 | C7 | 主验收：整体配对 R@10 提升，用户聚类 bootstrap 95% CI 下界 > 0 | CI 下界>0 | 全局行 | `ANALYSIS_349.json` |
 | C8 | 四档 1–5 / 6–20 / 21–100 / >100 各档：样本、仅候选、仅基线、净命中、差值、区间；目标：>100 净增且其余三档净≥0 | 分档 | 三角形样本 | 同上 |
 | C9 | 逐步 beam 分档：正确 L1 入围、共同 L1 后 L2/L3 存活、首次掉队、完整 SID；分开报告实现/激活/下游 | 只读 | decode_trace | 同上 |
+
+## Stage3 — TIGER_2018_midgate_rq (2026-11-30)
+
+- Frozen protocol 150 epochs, single card, NO_EVAL, final test only; wall 1195 s.
+- `test_final.json`: n_eval 24,772, R@5 0.084450, **R@10 0.103141**, NDCG@10 0.077327; SID sha `14dcab7c…`.
+- Baseline (dcb68899 generation Nov-29-2026_19-23-18): R@10 0.103585. Raw difference ≈ -0.00044.
