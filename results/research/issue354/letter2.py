@@ -72,12 +72,16 @@ class LetterAux:
         p = F.normalize(self.proj(q), dim=-1)
         logits = p @ self.collab.t() / TEMPERATURE
         collab_loss = F.cross_entropy(logits, torch.arange(len(idx), device=self.device))
-        # diversity on the residual input of each level (#355)
+        # codeword contrast under the constrained (balanced) assignment of LETTER Eq. (4):
+        # each level's hard usage distribution is pulled towards the uniform codeword target.
         residuals = self.level_residuals(raw_module, z)
         div = 0.0
         for layer, r in zip(raw_module.rq.vq_layers, residuals):
-            usage = F.softmax(-layer._distances(r) / TAU_DIST, dim=-1).mean(0)
-            div = div - (usage * torch.log(usage + 1e-12)).sum()
+            idx = torch.argmin(layer._distances(r), dim=-1)
+            counts = torch.bincount(idx, minlength=layer.n_embed).float()
+            usage = counts / counts.sum()
+            target = torch.full_like(usage, 1.0 / layer.n_embed)
+            div = div + F.kl_div((usage + 1e-12).log(), target, reduction="sum")
         div_loss = div / len(residuals)
         loss = COEFF_COLLAB * collab_loss + COEFF_DIV * div_loss
         enc_params = [p_ for p_ in raw_module.encoder.parameters() if p_.requires_grad]
@@ -111,4 +115,4 @@ class LetterAux:
         return {"collab_sha256": hashlib.sha256((self.repo_root / COLLAB).read_bytes()).hexdigest(),
                 "coeff_collab": COEFF_COLLAB, "coeff_div": COEFF_DIV, "temperature": TEMPERATURE,
                 "alignment": "quantised representation (LETTER Eq. 3)",
-                "diversity": "per-level residual input soft-usage entropy (#355)"}
+                "diversity": "per-level hard-usage KL to the uniform codeword target (constrained K-means contrast, LETTER Eq. 4)"}
