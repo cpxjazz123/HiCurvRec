@@ -313,7 +313,8 @@ class _RadiusSTE(_t.autograd.Function):
     def backward(ctx, grad):
         x, c, radius = ctx.saved_tensors
         per_item = (grad * (x - c)).sum(-1)   # one signal per item, not a global sum
-        return grad * radius.view(-1, 1), grad, per_item
+        # the reconstruction path must NOT reach the codebook: only the quantisation loss may
+        return grad * radius.view(-1, 1), None, per_item
 
 
 class GritVQLayer(VQLayer):

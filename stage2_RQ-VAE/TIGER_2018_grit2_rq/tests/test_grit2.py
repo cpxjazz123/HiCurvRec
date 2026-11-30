@@ -46,3 +46,12 @@ def test_backward_scales_with_bounded_radius():
     g = x.grad
     assert torch.allclose(g, torch.full_like(g, 0.5), atol=1e-5)
     assert layer.radius_logit.grad is not None
+
+
+def test_reconstruction_does_not_reach_the_codebook():
+    model = RQVAE(_cfg(), in_dim=32).eval()
+    layer = model.rq.vq_layers[0]
+    x = torch.randn(4, 32)
+    q, _, _, _ = layer(x)
+    q.pow(2).mean().backward()
+    assert layer.embed.weight.grad is None or float(layer.embed.weight.grad.abs().sum()) == 0.0
