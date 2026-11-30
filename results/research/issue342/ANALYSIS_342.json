@@ -1,0 +1,73 @@
+{
+ "schema": "genrec.issue342.analysis/1",
+ "rows": 24772,
+ "generations": {
+  "midpoint": "results/stage3_T5Train/TIGER_2018_midpoint_rq/logs/Amazon_2018_Instruments/Nov-30-2026_16-15-53",
+  "midpointP": "results/stage3_T5Train/TIGER_2018_midpointP_rq/logs/Amazon_2018_Instruments/Nov-30-2026_16-28-37"
+ },
+ "r10": {
+  "midpoint": 0.09765057322783788,
+  "midpointP": 0.09579363797836267
+ },
+ "test_final_r10": {
+  "midpoint": 0.09765057322783788,
+  "midpointP": 0.09579363797836267
+ },
+ "primary": {
+  "delta": 0.001856935249475214,
+  "ci95_user_bootstrap": [
+   -0.00036331341837558535,
+   0.0040378249636686524
+  ],
+  "net_hits": 46,
+  "cand_only": 386,
+  "ctrl_only": 340,
+  "rule": "the user-bootstrap 95% CI lower bound must be > 0",
+  "passes": false
+ },
+ "vs_native": {
+  "generation": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
+  "r10_native": 0.1035846923946391,
+  "delta": -0.005934119166801227,
+  "ci95_user_bootstrap": [
+   -0.008760899402551267,
+   -0.0028651299854674686
+  ],
+  "confirmatory": false,
+  "note": "descriptive only; no multiple-comparison correction was frozen"
+ },
+ "stepwise": {
+  "midpoint": {
+   "decode_trace": "results/stage3_T5Train/TIGER_2018_midpoint_rq/logs/Amazon_2018_Instruments/Nov-30-2026_16-15-53/decode_trace.npz",
+   "rank_mismatches": 0,
+   "l1_in_beam": 0.7766026158566123,
+   "l2_in_beam": 0.17636848054254803,
+   "l3_in_beam": 0.12885515905054093,
+   "sid_in_final": 0.11803649281446794,
+   "item_top10": 0.09765057322783788,
+   "first_drop": {
+    "step1": 5534,
+    "step2": 14869,
+    "step3": 1177,
+    "final20": 268,
+    "survived": 2924
+   }
+  },
+  "midpointP": {
+   "decode_trace": "results/stage3_T5Train/TIGER_2018_midpointP_rq/logs/Amazon_2018_Instruments/Nov-30-2026_16-28-37/decode_trace.npz",
+   "rank_mismatches": 0,
+   "l1_in_beam": 0.7082593250444049,
+   "l2_in_beam": 0.17955756499273373,
+   "l3_in_beam": 0.12974325851768126,
+   "sid_in_final": 0.11682544808654934,
+   "item_top10": 0.09579363797836267,
+   "first_drop": {
+    "step1": 7227,
+    "step2": 13097,
+    "step3": 1234,
+    "final20": 320,
+    "survived": 2894
+   }
+  }
+ }
+}
