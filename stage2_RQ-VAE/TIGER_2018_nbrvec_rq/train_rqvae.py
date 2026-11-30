@@ -77,7 +77,7 @@ def _repo_root() -> Path:
 
 REPO_ROOT = _repo_root()
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
-EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
+EMBEDDING_FILE = REPO_ROOT / "results" / "research" / "issue350" / "nbr_matrix.npy"
 TRAIN_FILE = REPO_ROOT / "results" / "stage0_build_parquet_2018" / "train.parquet"
 OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
 OUTPUT_JSON = RESULT_DIR / "item_sids.json"
@@ -361,8 +361,9 @@ def main() -> None:
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
     set_seed(SEED + rank)
-    # Issue #350: the item input IS the behaviour-adjacent multi-hot of the frozen training graph
-    embeddings = load_matrix(REPO_ROOT)
+    # Issue #350: the item input IS the behaviour-adjacent multi-hot shipped as this arm's
+    # declared input file (the framework's export and gate read the same table).
+    embeddings = np.asarray(np.load(EMBEDDING_FILE), dtype="float32")
     train_frame = pd.read_parquet(TRAIN_FILE)
     train_ids = np.unique(train_frame["target"].to_numpy(dtype=np.int64))
     if train_ids.size == 0 or train_ids.min() < 0 or train_ids.max() >= len(embeddings):
