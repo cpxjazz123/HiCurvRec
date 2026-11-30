@@ -1,0 +1,93 @@
+{
+ "schema": "genrec.issue344.analysis/1",
+ "rows": 24772,
+ "protocol_check": {
+  "candidate": {
+   "generation": "results/stage3_T5Train/TIGER_2018_tedsoft_rq/logs/Amazon_2018_Instruments/Nov-30-2026_17-56-52",
+   "num_epochs": 150,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "8b000e3a46750eab300867612f4a55a46a91c57a6a8b5b292f32f8987b24fcfd",
+   "stage2_checkpoint_sha256": "a30fcd91e7bcb04e6de4e6bcf666584c1d5b718aa8cf422782b07190a5e7b1bb",
+   "stage2_run_id": "stage2_fea5c5e9284d4806b5d8783cc1e5f366",
+   "test_recall@10": 0.08097852414015824
+  },
+  "baseline": {
+   "generation": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
+   "num_epochs": 150,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "a4aae887378631bfa8e94dddfff954233464a249606b364715c7e8784074bc82",
+   "stage2_checkpoint_sha256": "94f5e9e25bc27563badcc40ece32ae1b22acf276788f28fde2c6ef3f0c22802f",
+   "stage2_run_id": "stage2_dcb688995daf439fa1d4dbf6e7784253",
+   "test_recall@10": 0.1035846923946391
+  },
+  "candidate_test_only": {
+   "generation": "results/stage3_T5Train/TIGER_2018_tedsoft_rq/logs/Amazon_2018_Instruments/Nov-30-2026_17-56-52",
+   "num_epochs": 150,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "8b000e3a46750eab300867612f4a55a46a91c57a6a8b5b292f32f8987b24fcfd",
+   "stage2_checkpoint_sha256": "a30fcd91e7bcb04e6de4e6bcf666584c1d5b718aa8cf422782b07190a5e7b1bb",
+   "stage2_run_id": "stage2_fea5c5e9284d4806b5d8783cc1e5f366",
+   "test_recall@10": 0.08097852414015824
+  }
+ },
+ "primary_ddp": {
+  "r10_candidate": 0.08097852414015824,
+  "r10_baseline": 0.1035846923946391,
+  "delta": -0.022606168254480866,
+  "net_hits": -560,
+  "cand_only": 484,
+  "base_only": 1044,
+  "ci95_user_bootstrap": [
+   -0.025512675601485547,
+   -0.01941708380429517
+  ],
+  "rule": "95% CI lower bound > 0",
+  "passes": false
+ },
+ "test_only_reproduction": {
+  "candidate": "results/stage3_T5Train/TIGER_2018_tedsoft_rq/logs/Amazon_2018_Instruments/Nov-30-2026_17-56-52",
+  "r10": 0.08097852414015824
+ },
+ "l2_common_sample": {
+  "rows": 12655,
+  "candidate_l2": 0.44472540497826946,
+  "baseline_l2": 0.3399446858949032
+ },
+ "stepwise": {
+  "candidate": {
+   "decode_trace": "results/stage3_T5Train/TIGER_2018_tedsoft_rq/logs/Amazon_2018_Instruments/Nov-30-2026_17-56-52/decode_trace.npz",
+   "rank_mismatches": 0,
+   "l1_in_beam": 0.9999192636848054,
+   "l2_in_beam": 0.3039318585499758,
+   "l3_in_beam": 0.11258679153883416,
+   "sid_in_final": 0.09595511060875182,
+   "item_top10": 0.08097852414015824,
+   "first_drop": {
+    "step1": 2,
+    "step2": 17241,
+    "step3": 4740,
+    "final20": 412,
+    "survived": 2377
+   }
+  },
+  "baseline": {
+   "decode_trace": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18/decode_trace.npz",
+   "rank_mismatches": 0,
+   "l1_in_beam": 0.5108590343936703,
+   "l2_in_beam": 0.17366381398352979,
+   "l3_in_beam": 0.13349749717422896,
+   "sid_in_final": 0.12465687066042305,
+   "item_top10": 0.1035846923946391,
+   "first_drop": {
+    "step1": 12117,
+    "step2": 8353,
+    "step3": 995,
+    "final20": 219,
+    "survived": 3088
+   }
+  }
+ }
+}

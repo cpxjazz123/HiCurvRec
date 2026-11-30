@@ -46,3 +46,43 @@ reused (R2 123, SID `a4aae887…`), never retrained; no other arms.
   receive gradients; the STE proxy carries none into the codebook; the native quantisation loss
   does), the zero-weight native schedule (`behavior_weight(0) = 0`, (1000) = 0.20), and 6 mutations
   each caught by the named assertion (`MUTATIONS_344.md`).
+
+## Stage2 (the single candidate, seed 42, four-card DDP at dispatch, 1000 epochs)
+
+- run_id `stage2_fea5c5e9284d4806b5d8783cc1e5f366`; the smoke passed (entry collision 0.0387,
+  behaviour graph N/A); the full-run collision **0.232816** (raw_unique 7,612/9,922) — admissible at
+  the §89 gate (<0.40) but far above the baseline's 0.0432.
+- the soft term ran every epoch from epoch 501 (the frozen ramp): the soft CE ≈ 6.95, the batch
+  candidate set ≈ 1,648 items, the retained target mass 0.695, the coverage (all successors in C)
+  0.026, the smoothing share 1.6e-5 — recorded per the C1 requirement (the batch-shared candidate
+  set truncates ~30 % of the target mass; the corresponding q rows are renormalised).
+- the layered record (§63): L1 hard ER 6.03; L3 collision 0.2328; refinement gain 5.183 bits;
+  conditional G3 4.612; L1 pos/neg prefix hit 0.4076/0.1460 (the highest positive prefix hit of all
+  arms, but the coarse-code concentration is extreme).
+- SID quality at the Stage3 gate: collision 0.2328 < 0.40; quant error 0.0696 (in band); effective
+  rank 4.96 (below the 8.0 diagnostic limit).
+
+## Stage3 (single card; the host changed from four cards to one before this run)
+
+The stage3_start selected the single-card branch (the documented §19d0b deviation: the training
+batch 4096/process vs the four-card 16,384; the inference batch 512). The frozen protocol constants
+(150 epochs, beam 20, seed 42) verified. The archived baseline (beh_rq, R2 123) ran on the
+four-card layout: the layout difference is recorded as a comparability caveat (the issue's C5).
+
+## Stage3 (single card) and the primary comparison
+
+The generation `Nov-30-2026_17-56-52` (the single-card branch; the frozen protocol constants verified)
+reached **R@10 0.080979** (n_eval 24,772); the decode trace reproduces the archived ranks exactly
+(rank_mismatches 0 — the single-card generation is its own reproducible record). R2
+`genrec/137/` holds the five pieces.
+
+Primary (candidate vs the frozen beh_rq, SID `a4aae887…`, generation `19-23-18`): Δ **−0.022606**,
+net −560 hits (484 candidate-only / 1,044 baseline-only), the user-block bootstrap 95 % CI
+**[−0.025513, −0.019417]** — the pre-registered lower-bound rule fails; the candidate is far below
+the baseline.
+
+Stepwise (the reproducible traces): the candidate's true L1 in beam **0.9999** (the coarse code
+collapsed: 97 % of the items share a few L1 codes) vs the baseline's 0.5109; the conditional L2
+0.3039 vs 0.1737; the L2 on the common sample (both keep the true L1, 12,655 rows) **0.4447 vs
+0.3399**; the full SID in final 0.096 vs 0.1247; the Top-10 0.081 vs 0.1036. The first drop:
+step1 2 vs 12,117; step2 17,241 vs 8,353; step3 4,740 vs 995.

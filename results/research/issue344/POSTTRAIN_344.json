@@ -1,0 +1,63 @@
+{
+ "schema": "genrec.issue344.posttrain/1",
+ "heldout": 20000,
+ "probe": {
+  "steps": 3000,
+  "batch": 512,
+  "train_pairs": 131837
+ },
+ "arms": {
+  "baseline_beh": {
+   "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_dcb688995daf439fa1d4dbf6e7784253/TIGER_2018_beh_rq/result/rqvae_best.pth",
+   "checkpoint_sha256": "94f5e9e25bc27563badcc40ece32ae1b22acf276788f28fde2c6ef3f0c22802f",
+   "sid_sha256": "a4aae887378631bfa8e94dddfff954233464a249606b364715c7e8784074bc82",
+   "pre_quant": {
+    "evaluated": 1682,
+    "mrr": 0.1037859451034455,
+    "top1": 0.048156956004756245,
+    "top5": 0.1539833531510107,
+    "top10": 0.1938168846611177,
+    "nll": 6.257777136372896
+   },
+   "quantized": {
+    "evaluated": 1682,
+    "mrr": 0.10267541027783224,
+    "top1": 0.04875148632580262,
+    "top5": 0.1516052318668252,
+    "top10": 0.1938168846611177,
+    "nll": 6.261758579226935
+   },
+   "retention": {
+    "P_L1": 0.14799335543132808,
+    "N_L1L2": 0.05320206011969326,
+    "C_full": 0.0
+   }
+  },
+  "tedsoft": {
+   "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_fea5c5e9284d4806b5d8783cc1e5f366/TIGER_2018_tedsoft_rq/result/rqvae_best.pth",
+   "checkpoint_sha256": "a30fcd91e7bcb04e6de4e6bcf666584c1d5b718aa8cf422782b07190a5e7b1bb",
+   "sid_sha256": "8b000e3a46750eab300867612f4a55a46a91c57a6a8b5b292f32f8987b24fcfd",
+   "pre_quant": {
+    "evaluated": 1682,
+    "mrr": 0.08810311774803878,
+    "top1": 0.04042806183115339,
+    "top5": 0.12663495838287753,
+    "top10": 0.15992865636147444,
+    "nll": 6.2725717479919
+   },
+   "quantized": {
+    "evaluated": 1682,
+    "mrr": 0.08478776796161266,
+    "top1": 0.04102259215219976,
+    "top5": 0.12009512485136742,
+    "top10": 0.16765755053507728,
+    "nll": 6.280805777709634
+   },
+   "retention": {
+    "P_L1": 0.40758664107951487,
+    "N_L1L2": 0.0569718667748811,
+    "C_full": 0.0
+   }
+  }
+ }
+}
