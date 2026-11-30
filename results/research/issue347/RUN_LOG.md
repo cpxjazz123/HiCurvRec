@@ -51,3 +51,16 @@ retraining, no extra training groups (the read-only supernode-off intervention i
 - Fix (regression test `test_checkpoint_reproduces_the_fused_table`): the fusion moved into `model/dugraph.py` and
   is owned by `RQVAE` (`self.fusion`, `fuse()`), `get_indices()` fuses the raw table internally, and the trainer
   calls `raw_module.fuse(...)` for the train/eval/export paths. The fusion weights are now part of `state_dict`.
+
+## Run 2 — stage2_1f2f12b7ae99433d9c9dd58ddde855f9 (2026-11-30, post-fix)
+
+- Smoke: PASS (entry collision 0.007962 after one epoch).
+- 1000 epochs (single card, global batch 4096, ramp 500->1000, behaviour weight 0.2); trainer three-code collision 0.013505 (9788/9922).
+- Checkpoint-bound re-export (`export_manifest.json`): `same_l3 = 1.0`, `tokens_match = true`, `original_differing_items = 53`
+  (the in-memory vs fresh-load near ties), table rewritten from the checkpoint; the fusion now reproduces inside `RQVAE`.
+- `sid_quality`: ALLOW - collision 0.0135 < 0.40; quantisation error 0.248 (warning, above the 0.100 band),
+  effective rank 6.77 (limit 8.0). No waiver.
+- §63 layered record: `results/stage2_RQ-VAE/TIGER_2018_dugR_rq/stage2_metrics/cf05f506...json`
+  (L1 hard ER 137.09, distinct trigrams 9788, refinement gain 0.556 bits, conditional G3 0.526 bits,
+  L1 positive prefix hit 0.1441 vs negative 0.00614).
+- Stage 3 dispatched: `stage3_start` -> variant `TIGER_2018_dugR_rq`, single-card branch, frozen protocol verified.
