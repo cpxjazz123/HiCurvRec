@@ -44,3 +44,16 @@ fallback are byte-identical to #342; the model/init/data/budget/codebook/Sinkhor
 1. Start: archive the two #342 trees under `_archive/` per §1.0a, then copy the new candidate.
 2. Pre-dispatch: the pretraining gate evidence.
 3. Pre-close: the final comparison.
+
+## Stage2 (the single candidate, seed 42, four-card DDP, 1000 epochs)
+
+- run_id `stage2_f49363de11b642d1b0740eaaa623deb6`; the smoke passed (the entry collision 0.0397,
+  the behaviour graph N/A); the full-run collision **0.042330** (raw_unique 9,502/9,922).
+- the behavior weight is verified in every recorded epoch (`behavior_weight` = 0.150); the auxiliary
+  fired every epoch (`aux_loss` ≈0.6–1.1, `aux_scale`≈1e-3, i.e. the 10 % cap binding; `aux_shifted`=1).
+- the layered record (§63): L1 hard ER 63.58; L3 collision 0.0424; L3 refinement gain 1.090 bits;
+  conditional G3 0.9947; L1 pos/neg prefix hit 0.1728/0.0154.
+  File: `results/stage2_RQ-VAE/TIGER_2018_midpt75_rq/stage2_metrics/207f249b…json` (reused by the
+  stage3_start layer-record check, PASS).
+- SID quality at the Stage3 gate: collision 0.0424 < 0.40; quantisation error 0.0970 (in band);
+  effective rank 8.33 (WARNING above the 8.0 diagnostic limit, recorded, not a gate).

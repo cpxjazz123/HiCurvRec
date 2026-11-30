@@ -1,0 +1,88 @@
+{
+ "schema": "genrec.issue343.analysis/1",
+ "rows": 24772,
+ "protocol_check": {
+  "candidate": {
+   "generation": "results/stage3_T5Train/TIGER_2018_midpt75_rq/logs/Amazon_2018_Instruments/Nov-30-2026_16-50-04",
+   "num_epochs": 150,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "207f249b0bb96b3b91488cda1ca9cd692eb1761aa78091353aa2d674890cf21c",
+   "stage2_checkpoint_sha256": "2a2c35cd7c64e2e9d85d1f26d05d1a3c391e29096ded7cb2dfa716106dd9f195",
+   "stage2_run_id": "stage2_f49363de11b642d1b0740eaaa623deb6",
+   "test_recall@10": 0.0976102050702406
+  },
+  "baseline": {
+   "generation": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
+   "num_epochs": 150,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "a4aae887378631bfa8e94dddfff954233464a249606b364715c7e8784074bc82",
+   "stage2_checkpoint_sha256": "94f5e9e25bc27563badcc40ece32ae1b22acf276788f28fde2c6ef3f0c22802f",
+   "stage2_run_id": "stage2_dcb688995daf439fa1d4dbf6e7784253",
+   "test_recall@10": 0.1035846923946391
+  },
+  "candidate_test_only": {
+   "generation": "results/stage3_T5Train/TIGER_2018_midpt75_rq/logs/Amazon_2018_Instruments/Nov-30-2026_17-00-25",
+   "num_epochs": 0,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "207f249b0bb96b3b91488cda1ca9cd692eb1761aa78091353aa2d674890cf21c",
+   "stage2_checkpoint_sha256": "2a2c35cd7c64e2e9d85d1f26d05d1a3c391e29096ded7cb2dfa716106dd9f195",
+   "stage2_run_id": "stage2_f49363de11b642d1b0740eaaa623deb6",
+   "test_recall@10": 0.09744873243985144
+  }
+ },
+ "primary_ddp": {
+  "r10_candidate": 0.0976102050702406,
+  "r10_baseline": 0.1035846923946391,
+  "delta": -0.005974487324398515,
+  "net_hits": -148,
+  "cand_only": 636,
+  "base_only": 784,
+  "ci95_user_bootstrap": [
+   -0.008882003875343129,
+   -0.002906507347004683
+  ],
+  "rule": "95% CI lower bound > 0",
+  "passes": false
+ },
+ "test_only_reproduction": {
+  "candidate": "results/stage3_T5Train/TIGER_2018_midpt75_rq/logs/Amazon_2018_Instruments/Nov-30-2026_17-00-25",
+  "r10": 0.09744873243985144
+ },
+ "stepwise": {
+  "candidate": {
+   "decode_trace": "results/stage3_T5Train/TIGER_2018_midpt75_rq/logs/Amazon_2018_Instruments/Nov-30-2026_17-00-25/decode_trace.npz",
+   "rank_mismatches": 0,
+   "l1_in_beam": 0.690134022283223,
+   "l2_in_beam": 0.15626513805909897,
+   "l3_in_beam": 0.12554497012756338,
+   "sid_in_final": 0.11888422412401098,
+   "item_top10": 0.09744873243985144,
+   "first_drop": {
+    "step1": 7676,
+    "step2": 13225,
+    "step3": 761,
+    "final20": 165,
+    "survived": 2945
+   }
+  },
+  "baseline": {
+   "decode_trace": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18/decode_trace.npz",
+   "rank_mismatches": 0,
+   "l1_in_beam": 0.5108590343936703,
+   "l2_in_beam": 0.17366381398352979,
+   "l3_in_beam": 0.13349749717422896,
+   "sid_in_final": 0.12465687066042305,
+   "item_top10": 0.1035846923946391,
+   "first_drop": {
+    "step1": 12117,
+    "step2": 8353,
+    "step3": 995,
+    "final20": 219,
+    "survived": 3088
+   }
+  }
+ }
+}

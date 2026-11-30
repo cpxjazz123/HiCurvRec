@@ -16,3 +16,16 @@
   is `check_entry` (the real one-epoch entry) and `check_graph` (N/A).
 - Tried: re-running the baseline's own copy (read-only) reproduces the failures, proving they
   predate #343. No public framework file was modified (FROZEN).
+
+## F2 (observation, not a fault): the torch.compile cache is only partly reused across runs
+
+- The trainer sets `TORCHINDUCTOR_CACHE_DIR=<repo>/results/research/torch_compile_cache/inductor`
+  and `TRITON_CACHE_DIR=<repo>/results/research/torch_compile_cache/triton`
+  (`stage3_T5Train/train_HG-Rec.py:97-104`).
+- Persisted: the triton kernel cache (771 MB, `triton/` mtimes 2026-11-30 16:20, written by the
+  #342 run; the #343 launch reuses it).
+- Missing: the `inductor/` FX-graph cache directory never appears on disk, so the graph-level
+  compilation (tracing/lowering + guards, torch 2.13.0+cu130) repeats once per launch; the
+  measured pre-epoch time is ~1.5 min (launch 16:48:30 → first epoch ~16:50), not a cold 5 min.
+- Impact on #343: none beyond the fixed ~1.5 min launch overhead; the per-epoch cost is unchanged.
+  Recorded only (FROZEN: the Stage3 entry is public infra and is not modified).
