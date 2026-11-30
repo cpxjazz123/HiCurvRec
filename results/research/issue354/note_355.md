@@ -1,0 +1,1 @@
+已修并重训：`TIGER_2018_letter2_rq`（commit a7615a6ba）。多样性项现在对每层真实残差输入（z、z−q1、z−q1−q2）计算软使用熵，不再复用原始 latent；单测断言后层残差非零且与 z 不同。Stage2 碰撞 0.0466（ALLOW），Stage3 test_R@10 = 0.0893（原 LETTER 0.0851），轨迹 rank_mismatches=0，R2 149。
