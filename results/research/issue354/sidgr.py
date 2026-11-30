@@ -58,11 +58,12 @@ class SidGRAux:
         self.z = torch.from_numpy(collab["z"].astype(np.float32)).to(device)
         codes = _codes(self.repo_root, self.n_items)
         groups = prefix_siblings(codes)
-        self.messages = torch.zeros(self.n_items, self.z.shape[1])
+        messages = torch.zeros(self.n_items, self.z.shape[1])
+        z_cpu = self.z.cpu()
         for g in groups:
-            mean = self.z[torch.from_numpy(g)].mean(0, keepdim=True)
-            self.messages[torch.from_numpy(g)] = mean
-        self.messages = F.normalize(self.messages, dim=-1).to(device)
+            mean = z_cpu[torch.from_numpy(g)].mean(0, keepdim=True)
+            messages[torch.from_numpy(g)] = mean
+        self.messages = F.normalize(messages, dim=-1).to(device)
         gen = torch.Generator().manual_seed(SEED)
         proj = torch.nn.Linear(32, self.z.shape[1])
         with torch.no_grad():
