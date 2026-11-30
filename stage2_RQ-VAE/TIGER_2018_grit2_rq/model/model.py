@@ -33,7 +33,7 @@ class RQVAE(nn.Module):
         hidden_sizes = tuple(int(size) for size in config.hidden_sizes)
         self.encoder_sizes = (int(in_dim), *hidden_sizes, int(config.codebook_dim))
         self.encoder = MLP(list(self.encoder_sizes), dropout=float(config.dropout))
-        self.encoder = NormalizedEncoder(self.encoder, radius=1.0)
+        self.encoder = NormalizedEncoder(self.encoder, radius=0.25)
         self.rq = RQLayer(config)
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
 

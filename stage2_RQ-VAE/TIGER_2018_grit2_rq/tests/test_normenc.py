@@ -21,4 +21,4 @@ def _cfg():
 def test_encoder_radius_is_fixed():
     model = RQVAE(_cfg(), in_dim=32)
     z = model.encoder(torch.randn(8, 32) * 1000.0)
-    assert torch.allclose(z.norm(dim=-1), torch.ones(8), atol=1e-5)
+    assert torch.allclose(z.norm(dim=-1), torch.full((8,), 0.25), atol=1e-5)
