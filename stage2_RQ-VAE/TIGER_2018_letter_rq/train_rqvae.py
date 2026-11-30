@@ -577,6 +577,7 @@ def main() -> None:
                 "epoch": EPOCHS,
                 "collision": final_collision,
                 "selection": "final_epoch",
+                "letter_proj": {k: v.detach().cpu().clone() for k, v in letter_aux.proj.state_dict().items()},
             },
             CHECKPOINT,
         )
