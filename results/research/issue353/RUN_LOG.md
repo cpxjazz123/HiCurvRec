@@ -12,3 +12,11 @@
 - 1000 epoch 完成；训练器三码碰撞 **0.7432**（unique 2548/9922）→ `sid_quality` 拒绝（≥0.40）。
 - 根因（DIAGNOSIS.md H1）：CE 梯度经 STE 无约束进入编码器，量级远大于原生梯度，量化器塌缩。
 - 修复：issue 文本截断处要求的"梯度预算"落地为编码器 10% 上限（头不设限），机制其余不变，重跑一次。
+
+## Round 2 — stage2_9e17028177284319abf5ca44fdd0c23f (2026-12-01)
+- 1000 epoch 完成；训练器三码碰撞 0.0909；`sid_quality` **ALLOW**：collision 0.0911 < 0.40，
+  但告警 quant_error 0.028 < 0.035（码本复现向量）、effective_rank 8.64 > 8.0。
+- 导出复算 `tokens_match=true`；§63：L1 ER 86.71、refinement 1.488 bits、conditional G3 1.257 bits、P/N = 0.0878 / 0.0115。
+- 激活（`ACTIVATION_353.json`）：头已加载；code 范数 0.136；早段拟合/留出段评估：
+  直接后继 Recall@1/5/10 = 0.011/0.059/0.092（中位名次 724），结构候选 top-10 精度 **0.867**（中位名次 1065）。
+- Stage3 已按冻结协议派发。
