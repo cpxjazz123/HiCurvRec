@@ -73,3 +73,42 @@
 - 处理：上述四臂归档为 out-of-scope 试验，不计入十行总表，且不跑 Stage3（OptG 的 Stage3 已中止）。
 - 正文组 3 QuaSID：`TIGER_2018_quasid_rq`（双塔协同 + CVPM InfoNCE + 逐层 Hamming 冲突 margin；掩蔽同商品与协同正例），测试 2/2，Stage2 `stage2_79d9ccd6…` 训练中。
 - 正文组 4 HG-Rec：`TIGER_2018_hgrec_rq`（Poincaré 球双曲量化，曲率 1；码字为切空间向量，距离用球度量，量化输出为选中的中心 log-map；模型包级替换保证训练/导出/闸门一致），测试 2/2，Stage2 `stage2_0ca8fd11…` 冒烟中。
+
+## 十组推进（03:09）
+- 组 3 QuaSID：Stage2 碰撞 0.0490；Stage3 `Dec-01-2026_02-58-46` 训练中。
+- 组 4 HG-Rec：Stage2 碰撞 0.0471（quant 0.0402、rank 6.44）；§63 已记；Stage3 排队。
+- 组 6 DRQ：Stage2 碰撞 0.0481（quant 0.0403、rank 6.22）；§63 已记；Stage3 排队。
+- 组 7 R3、组 8 GRIT、组 9 Rotation、组 10 QINCo：树+测试完成并各自 Stage2 在跑；GRIT 训练损失发散（1e11 量级）、Rotation 亦放大（1e6 量级），按一次性原则记录不重调。
+- 组 5 Guided SID：2018 版 items 的 categories/features 全为空，缺前置属性，记录缺口（title 不替代类别）。
+
+## 组 8 GRIT-VQ — 准入失败（03:10）
+- 训练损失发散至 1.496e11；epoch 1000 碰撞 0.9998（2 个不同三码），`sid_quality` 裁决 allow=false：`three-level collision 0.999798 is not below 0.40`。
+- 缺口：学到的半径代理无界（radius 随时间放大），量化输出被缩放偏置 → 码本塌缩。恢复尝试（未执行，因 §19g 不做重调）：对 radius 做 sigmoid 有界化或固定为 1 的对照臂。
+- 组 8 不进入 Stage3，行记为 GRIT 准入失败（负结果）。
+
+## 组 9 Rotation Trick — 准入失败（03:11）
+- 训练损失发散至 1.12e6；epoch 1000 碰撞 0.9999（1 个不同三码），`sid_quality` allow=false。
+- 缺口：旋转/缩放代理在 32 维上每一步都按 ||x||/||x_q|| 放大梯度，码本无法分化 → 全部塌缩到同一码。恢复尝试（未执行，§19g）：对缩放比做上界截断或退化为纯旋转（去除缩放）。
+- 组 9 不进入 Stage3，行记为 Rotation Trick 准入失败（负结果）。
+
+## 组 7 R3-VAE — 准入失败（03:13）
+- epoch 1000 碰撞 0.5667（4291/9922 唯一三码），`sid_quality` allow=false（门槛 0.40）。
+- 缺口：参考向量引导 + top-4 软残差使选码集中，码本利用率下降。恢复尝试（未执行，§19g）：top-K 权重退化为 one-hot（纯参考引导、不软残差）。
+- 组 7 不进入 Stage3，行记为 R3-VAE 准入失败（负结果）。
+
+## Infra fault（03:15）
+- QINCo 首次派发的训练启动崩：`torch.distributed.DistNetworkError: EADDRINUSE port 50945`（单卡 --standalone 随机端口与并行 Stage2 撞端口）。冒烟本身 PASS。
+- 处置：其余 Stage2 结束后重派（新 run `stage2_02e56059…`）。需回归测试：单卡派发必须使用由 arm 派生的确定性端口，不得依赖随机端口。
+
+## 组 10 QINCo — 准入失败（03:19）
+- 重派后 epoch 1000 碰撞 0.9999（1 个唯一三码），损失 2.95e12；`sid_quality` allow=false。
+- 缺口：前缀调制投影 P_l 无约束增长，候选向量被前缀主导 → 全部选同一码。恢复尝试（未执行，§19g）：对 P_l 加 spectral norm 上界或零初始化（本臂已零初始化，仍发散）→ 需更强约束。
+- 组 10 不进入 Stage3，行记为 QINCo 准入失败（负结果）。
+
+## 组 3 QuaSID — 终判与归档
+- test_R@10 0.0780（R@5 0.0639，n=24772；baseline 0.1036，Δ−0.0256）。
+- 轨迹 rank_mismatches 0；R2 归档 `r2:genrec/146`（42 文件，VERIFY_OK）。
+
+## 组 4 HG-Rec — 终判与归档
+- test_R@10 0.0778（R@5 0.0630，n=24772；baseline 0.1036，Δ−0.0258）。
+- 轨迹 rank_mismatches 0；R2 归档 `r2:genrec/147`（42 文件，VERIFY_OK）。
