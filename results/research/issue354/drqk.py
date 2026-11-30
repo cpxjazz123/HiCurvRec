@@ -12,7 +12,8 @@ from sklearn.cluster import KMeans
 
 
 def residual_kmeans_refit(model, embeddings: torch.Tensor, seed: int = 42) -> dict:
-    device = embeddings.device
+    device = next(model.parameters()).device
+    embeddings = embeddings.to(device)
     with torch.no_grad():
         z = model.encoder(embeddings)
     residual = z.clone()
