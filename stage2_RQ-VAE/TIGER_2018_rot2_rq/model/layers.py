@@ -302,8 +302,8 @@ class RQLayer(nn.Module):
 import torch as _t
 import torch.nn.functional as _F
 
-SCALE_MIN = 0.5
-SCALE_MAX = 2.0
+SCALE_MIN = 1.0
+SCALE_MAX = 1.0   # pure rotation: the backward preserves the gradient norm
 COLLINEAR_EPS = 1e-6
 
 

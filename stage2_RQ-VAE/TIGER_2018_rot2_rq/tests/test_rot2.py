@@ -40,7 +40,7 @@ def test_branches_and_bounded_scale():
     x2 = x.clone().requires_grad_(True)
     L._RotationSTE.apply(x2, xq).backward(torch.ones_like(x2))
     # collinear inputs rotate to the identity but the norm ratio still scales the signal
-    assert torch.allclose(x2.grad, 0.5 * torch.ones_like(x2))
+    assert torch.allclose(x2.grad, torch.ones_like(x2))
     z = torch.zeros(1, 2, requires_grad=True)
     L._RotationSTE.apply(z, torch.tensor([[1.0, 0.0]])).backward(torch.ones(1, 2))
     assert torch.allclose(z.grad, torch.ones(1, 2))
@@ -49,3 +49,11 @@ def test_branches_and_bounded_scale():
     g = torch.ones(1, 2)
     ref = _vjp(big, small, g)
     assert float(ref.norm()) <= L.SCALE_MAX * float(g.norm()) + 1e-4
+
+
+def test_gradient_norm_preserved():
+    x = torch.tensor([[1.0, 0.3, 0.0]]).requires_grad_(True)
+    xq = torch.tensor([[0.2, 0.9, 0.4]])
+    g = torch.tensor([[0.3, -0.2, 0.9]])
+    L._RotationSTE.apply(x, xq).backward(g)
+    assert torch.allclose(x.grad.norm(), g.norm(), atol=1e-5)
