@@ -64,3 +64,17 @@ retraining, no extra training groups (the read-only supernode-off intervention i
   (L1 hard ER 137.09, distinct trigrams 9788, refinement gain 0.556 bits, conditional G3 0.526 bits,
   L1 positive prefix hit 0.1441 vs negative 0.00614).
 - Stage 3 dispatched: `stage3_start` -> variant `TIGER_2018_dugR_rq`, single-card branch, frozen protocol verified.
+
+## Stage 3 — TIGER_2018_dugR_rq (2026-11-30)
+
+- Frozen protocol: 150 epochs, beam 20, seed 42, single card (world_size 1, train batch 4096), NO_EVAL, final test only.
+  Wall 1182 s (training 6.6 s/epoch after torch.compile warmup; first epoch 1:53 including compilation).
+- `test_final.json`: n_eval 24,772, `test_recall@5` 0.065760, `test_recall@10` **0.078839**,
+  `test_ndcg@5` 0.056714, `test_ndcg@10` 0.060915. SID sha `cf05f506...`, stage2 run `stage2_1f2f12b7...`.
+- Absolute admission threshold (CLAUDE.md §25, test_R@10 > 0.065): PASSED.
+- Paired comparison against the frozen 2018 Euclidean behaviour baseline `TIGER_2018_beh_rq`
+  (`ANALYSIS_347.json`, 24,772 rows, user bootstrap 2,000 draws):
+  candidate 0.078839 vs baseline 0.103585, delta **-0.024746**, net hits -613 (cand_only 480, base_only 1093),
+  95% CI [-0.027935, -0.021516]. Pre-registered rule (CI lower bound > 0) **FAILS**.
+- Verdict: the triangle-supernode dual-graph fusion significantly degrades next-item recall against the frozen
+  baseline; it is a negative result for graph-side propagation into the quantiser input, not a win.

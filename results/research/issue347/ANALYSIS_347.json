@@ -1,0 +1,80 @@
+{
+ "schema": "genrec.issue347.analysis/1",
+ "rows": 24772,
+ "protocol_check": {
+  "candidate": {
+   "generation": "results/stage3_T5Train/TIGER_2018_dugR_rq/logs/Amazon_2018_Instruments/Nov-30-2026_19-18-43",
+   "num_epochs": 150,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "cf05f5062433c9c8eecffc1bee3539e264e1d38f68720eaffdb9f581c996ca77",
+   "stage2_checkpoint_sha256": "24584d3e17bbfc37b75f6f8e6c47d6d6f2a66895b559f59008264917980b6dd2",
+   "stage2_run_id": "stage2_1f2f12b7ae99433d9c9dd58ddde855f9",
+   "test_recall@10": 0.07883901178750202
+  },
+  "baseline": {
+   "generation": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
+   "num_epochs": 150,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "a4aae887378631bfa8e94dddfff954233464a249606b364715c7e8784074bc82",
+   "stage2_checkpoint_sha256": "94f5e9e25bc27563badcc40ece32ae1b22acf276788f28fde2c6ef3f0c22802f",
+   "stage2_run_id": "stage2_dcb688995daf439fa1d4dbf6e7784253",
+   "test_recall@10": 0.1035846923946391
+  },
+  "candidate_test_only": {
+   "generation": "results/stage3_T5Train/TIGER_2018_dugR_rq/logs/Amazon_2018_Instruments/Nov-30-2026_19-18-43",
+   "num_epochs": 150,
+   "beam_size": 20,
+   "seed": 42,
+   "sid_sha256": "cf05f5062433c9c8eecffc1bee3539e264e1d38f68720eaffdb9f581c996ca77",
+   "stage2_checkpoint_sha256": "24584d3e17bbfc37b75f6f8e6c47d6d6f2a66895b559f59008264917980b6dd2",
+   "stage2_run_id": "stage2_1f2f12b7ae99433d9c9dd58ddde855f9",
+   "test_recall@10": 0.07883901178750202
+  }
+ },
+ "primary_ddp": {
+  "r10_candidate": 0.07883901178750202,
+  "r10_baseline": 0.1035846923946391,
+  "delta": -0.02474568060713709,
+  "net_hits": -613,
+  "cand_only": 480,
+  "base_only": 1093,
+  "ci95_user_bootstrap": [
+   -0.027934765057322782,
+   -0.02151622799935411
+  ],
+  "rule": "95% CI lower bound > 0",
+  "passes": false
+ },
+ "test_only_reproduction": {
+  "candidate": "results/stage3_T5Train/TIGER_2018_dugR_rq/logs/Amazon_2018_Instruments/Nov-30-2026_19-18-43",
+  "r10": 0.07883901178750202
+ },
+ "stepwise": {
+  "candidate": {
+   "decode_trace": "missing"
+  },
+  "baseline": {
+   "decode_trace": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18/decode_trace.npz",
+   "rank_mismatches": 0,
+   "l1_in_beam": 0.5108590343936703,
+   "l2_in_beam": 0.17366381398352979,
+   "l3_in_beam": 0.13349749717422896,
+   "sid_in_final": 0.12465687066042305,
+   "item_top10": 0.1035846923946391,
+   "first_drop": {
+    "step1": 12117,
+    "step2": 8353,
+    "step3": 995,
+    "final20": 219,
+    "survived": 3088
+   },
+   "_surv": {
+    "L1_survived": "[False  True False ...  True False False]",
+    "L2_survived": "[False False False ... False False False]",
+    "L3_survived": "[False False False ... False False False]"
+   }
+  }
+ }
+}
