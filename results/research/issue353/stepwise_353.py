@@ -37,10 +37,10 @@ def main() -> int:
     out = {}
     for tag, gen in (("baseline", BASE),
                      ("nbrvec", REPO / "results/stage3_T5Train/TIGER_2018_nbrvec_rq/logs/Amazon_2018_Instruments/Nov-30-2026_22-48-22"),
-                     ("jaccard", REPO / "results/stage3_T5Train/TIGER_2018_mixpred_rq/logs/Amazon_2018_Instruments/__GEN__")):
+                     ("mixpred", REPO / "results/stage3_T5Train/TIGER_2018_mixpred_rq/logs/Amazon_2018_Instruments/Dec-01-2026_00-16-04")):
         out[tag] = summarize(gen)
     both = np.load(BASE / "decode_trace.npz")["L1_survived"]
-    for tag in ("nbrvec", "jaccard"):
+    for tag in ("nbrvec", "mixpred"):
         gen = out[tag]
     (OUT / "STEPWISE_353.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
