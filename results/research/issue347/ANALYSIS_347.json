@@ -51,9 +51,27 @@
   "candidate": "results/stage3_T5Train/TIGER_2018_dugR_rq/logs/Amazon_2018_Instruments/Nov-30-2026_19-18-43",
   "r10": 0.07883901178750202
  },
+ "l2_common_sample": {
+  "rows": 7386,
+  "candidate_l2": 0.37950176008665043,
+  "baseline_l2": 0.4577579203899269
+ },
  "stepwise": {
   "candidate": {
-   "decode_trace": "missing"
+   "decode_trace": "results/stage3_T5Train/TIGER_2018_dugR_rq/logs/Amazon_2018_Instruments/Nov-30-2026_19-18-43/decode_trace.npz",
+   "rank_mismatches": 0,
+   "l1_in_beam": 0.39149039237849187,
+   "l2_in_beam": 0.12348619409010173,
+   "l3_in_beam": 0.10059744873243985,
+   "sid_in_final": 0.09708541902147586,
+   "item_top10": 0.07883901178750202,
+   "first_drop": {
+    "step1": 15074,
+    "step2": 6639,
+    "step3": 567,
+    "final20": 87,
+    "survived": 2405
+   }
   },
   "baseline": {
    "decode_trace": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18/decode_trace.npz",
@@ -69,11 +87,6 @@
     "step3": 995,
     "final20": 219,
     "survived": 3088
-   },
-   "_surv": {
-    "L1_survived": "[False  True False ...  True False False]",
-    "L2_survived": "[False False False ... False False False]",
-    "L3_survived": "[False False False ... False False False]"
    }
   }
  }
