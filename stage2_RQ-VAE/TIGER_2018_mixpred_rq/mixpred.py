@@ -87,10 +87,30 @@ class MixPredAux:
         loss = target_loss / len(idx)
         if not torch.isfinite(loss):
             raise RuntimeError("mixed prediction loss became non-finite")
-        (float(weight) * loss).backward()
+        # Issue #353 frozen gradient budget: the encoder-side gradient is capped at 10% of the
+        # native encoder gradient (the head itself is unconstrained).
+        enc_params = [p for p in raw_module.encoder.parameters() if p.requires_grad]
+        head_params = list(self.head.parameters())
+        grads = torch.autograd.grad(loss, enc_params + head_params)
+        enc_grads, head_grads = grads[:len(enc_params)], grads[len(enc_params):]
+        native = torch.sqrt(sum((p.grad.pow(2).sum() for p in enc_params if p.grad is not None),
+                                torch.zeros((), device=self.device)))
+        aux = torch.sqrt(sum((g.pow(2).sum() for g in enc_grads), torch.zeros((), device=self.device)))
+        if float(native) >= 1e-12:
+            scale = min(1.0, 0.10 * float(native) / (float(aux) + 1e-30))
+        else:
+            scale = 0.0
+        for p, g in zip(enc_params, enc_grads):
+            if p.grad is None:
+                p.grad = torch.zeros_like(p)
+            p.grad.add_(g, alpha=float(weight) * scale)
+        for p, g in zip(head_params, head_grads):
+            if p.grad is None:
+                p.grad = torch.zeros_like(p)
+            p.grad.add_(g, alpha=float(weight))
         with torch.no_grad():
-            g = torch.sqrt(sum(p.grad.pow(2).sum() for p in self.head.parameters() if p.grad is not None))
+            g = torch.sqrt(sum(p.grad.pow(2).sum() for p in head_params if p.grad is not None))
         stats = {"pred_loss": float(loss.detach()), "anchors": int(len(idx)),
-                 "grad_norm": float(g.detach()), "weight": float(weight)}
+                 "grad_norm": float(g.detach()), "weight": float(weight), "enc_scale": float(scale)}
         self.last = stats
         return stats

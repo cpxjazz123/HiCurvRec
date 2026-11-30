@@ -80,6 +80,9 @@ def test_ste_head_reads_quantised_vectors_and_gradients_flow():
     emb = torch.randn(9922, 768)
     aux = mx.MixPredAux(REPO, "TIGER_2018_mixpred_rq", emb, torch.device("cpu"), 1, 0)
     assert aux.head[0].in_features == 32
+    # a native encoder gradient must exist for the frozen 10% budget to have a reference
+    native_out = model.encoder(emb[:64])
+    native_out.pow(2).mean().backward()
     stats = aux.step(model, weight=0.1)
     assert stats["anchors"] > 0 and np.isfinite(stats["pred_loss"])
     assert any(p.grad is not None and float(p.grad.abs().sum()) > 0 for p in model.encoder.parameters())
