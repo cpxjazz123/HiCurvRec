@@ -1,0 +1,179 @@
+{
+ "schema": "genrec.issue338.analysis/1",
+ "pairs": 24772,
+ "l1_delta": 0.06127886323268207,
+ "new_shared": 2212,
+ "lost_shared": 694,
+ "multi_label_coverage": {
+  "direct_same": 3409,
+  "direct_rev": 3329,
+  "direct": 4413,
+  "common_pred": 11814,
+  "common_succ": 11445,
+  "two_hop": 14294,
+  "triangle": 16444,
+  "closed": 4274
+ },
+ "disjoint_classes": {
+  "closed_triangle": {
+   "pairs": 4274,
+   "both": 1013,
+   "only_dcb": 977,
+   "only_base": 136,
+   "neither": 2148,
+   "net": 841,
+   "within_net_lift": 0.19677117454375292,
+   "contribution": 0.03394962053931858,
+   "lift_ci95": [
+    0.18272695367337388,
+    0.2110435189518016
+   ],
+   "contribution_ci95": [
+    0.03152652187954142,
+    0.03641207815275311
+   ]
+  },
+  "open_direct_edge": {
+   "pairs": 139,
+   "both": 28,
+   "only_dcb": 31,
+   "only_base": 13,
+   "neither": 67,
+   "net": 18,
+   "within_net_lift": 0.12949640287769784,
+   "contribution": 0.0007266268367511707,
+   "lift_ci95": [
+    0.03597122302158273,
+    0.22302158273381295
+   ],
+   "contribution_ci95": [
+    0.0002018407879864363,
+    0.001251412885515905
+   ]
+  },
+  "open_two_hop_chain": {
+   "pairs": 10110,
+   "both": 285,
+   "only_dcb": 581,
+   "only_base": 260,
+   "neither": 8984,
+   "net": 321,
+   "within_net_lift": 0.03175074183976261,
+   "contribution": 0.01295817858872921,
+   "lift_ci95": [
+    0.025813550939663702,
+    0.03758654797230465
+   ],
+   "contribution_ci95": [
+    0.010535079928952043,
+    0.015339899886969158
+   ]
+  },
+  "open_common_predecessor": {
+   "pairs": 1248,
+   "both": 37,
+   "only_dcb": 94,
+   "only_base": 28,
+   "neither": 1089,
+   "net": 66,
+   "within_net_lift": 0.052884615384615384,
+   "contribution": 0.0026642984014209592,
+   "lift_ci95": [
+    0.035256410256410256,
+    0.06971153846153846
+   ],
+   "contribution_ci95": [
+    0.0017761989342806395,
+    0.0035120297109639915
+   ]
+  },
+  "open_common_successor": {
+   "pairs": 812,
+   "both": 17,
+   "only_dcb": 63,
+   "only_base": 30,
+   "neither": 702,
+   "net": 33,
+   "within_net_lift": 0.04064039408866995,
+   "contribution": 0.0013321492007104796,
+   "lift_ci95": [
+    0.01847290640394089,
+    0.06403940886699508
+   ],
+   "contribution_ci95": [
+    0.0006055223639593089,
+    0.0020991441950589376
+   ]
+  },
+  "none": {
+   "pairs": 8189,
+   "both": 209,
+   "only_dcb": 466,
+   "only_base": 227,
+   "neither": 7287,
+   "net": 239,
+   "within_net_lift": 0.029185492734155574,
+   "contribution": 0.009647989665751654,
+   "lift_ci95": [
+    0.023198803272682866,
+    0.03577970448162169
+   ],
+   "contribution_ci95": [
+    0.007668940739544647,
+    0.011827870176005168
+   ]
+  }
+ },
+ "holdout_edges": 23072,
+ "holdout_l1_delta": 0.03809812760055478,
+ "holdout_classes": {
+  "closed_triangle": {
+   "pairs": 14710,
+   "net": 571,
+   "within_net_lift": 0.038817131203263085,
+   "contribution": 0.02474861303744799
+  },
+  "open_direct_edge": {
+   "pairs": 8362,
+   "net": 308,
+   "within_net_lift": 0.03683329347046161,
+   "contribution": 0.013349514563106795
+  }
+ },
+ "strata": {
+  "cooc_0": {
+   "pairs": 20359,
+   "delta": 0.032368976865268434
+  },
+  "cooc_1": {
+   "pairs": 341,
+   "delta": 0.09970674486803519
+  },
+  "cooc_2plus": {
+   "pairs": 4072,
+   "delta": 0.20260314341846758
+  },
+  "deg_low": {
+   "pairs": 2933,
+   "delta": 0.05148312308216843
+  },
+  "deg_mid": {
+   "pairs": 3325,
+   "delta": 0.06526315789473684
+  },
+  "deg_high": {
+   "pairs": 18514,
+   "delta": 0.06211515609808793
+  }
+ },
+ "precedence": "closed_triangle > open_direct_edge > open_two_hop_chain > open_common_predecessor > open_common_successor > none",
+ "graph": {
+  "source": "assets/behavior_graph_2018",
+  "directed_edges": 118942,
+  "undirected_edges": 115364
+ },
+ "sid_sha256": {
+  "123": "a4aae887378631bfa8e94dddfff954233464a249606b364715c7e8784074bc82",
+  "119": "c2421a21fcef630bdaa2fc41a4a74e418733ba189473fe9911899f6ee79b5174"
+ }
+}
