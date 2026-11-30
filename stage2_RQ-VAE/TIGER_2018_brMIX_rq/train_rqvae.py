@@ -378,7 +378,8 @@ def topology_branch(residuals: torch.Tensor, source_ids: torch.Tensor,
 
     loss_a = branch_loss(_BR_POS_A)
     loss_b = branch_loss(_BR_POS_B)
-    mixed = torch.where(_BR_MIX[rows].to(residuals.device), MIX_WEIGHT * loss_a + (1.0 - MIX_WEIGHT) * loss_b, loss_a)
+    mix = _BR_MIX[rows].to(residuals.device)[:, None]
+    mixed = torch.where(mix, MIX_WEIGHT * loss_a + (1.0 - MIX_WEIGHT) * loss_b, loss_a)
     return mixed.mean()
 
 _BR_ANCHORS, _BR_POS_A, _BR_POS_B, _BR_MIX, _BR_NEG, _BR_CAL = _branch_setup()
