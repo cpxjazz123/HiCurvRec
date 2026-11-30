@@ -101,7 +101,8 @@ class DualGraphFusion(nn.Module):
         return msg / self.inc_deg.unsqueeze(1)
 
     def forward(self, table: torch.Tensor, use_supernodes: bool = True) -> torch.Tensor:
-        x = table.float()
+        # the stage-1 table arrives on the CPU from the trainer; the graph lives with the model
+        x = table.to(device=self.in_lin.weight.device, dtype=torch.float32)
         h = self.in_lin(x)
         adj = self._adj()
         ho = self.o2(self.o1(h, torch.sparse.mm(adj, h)), torch.sparse.mm(adj, h))

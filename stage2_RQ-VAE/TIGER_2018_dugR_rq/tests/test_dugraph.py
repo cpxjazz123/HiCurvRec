@@ -82,3 +82,14 @@ def test_checkpoint_reproduces_the_fused_table():
     f2, _ = _tiny()
     f2.load_state_dict(copy.deepcopy(f.state_dict()))
     assert torch.allclose(fused, f2(table), atol=0.0, rtol=0.0)
+
+
+def test_fuse_accepts_a_cpu_table_on_a_cuda_model():
+    import pytest
+    if not torch.cuda.is_available():
+        pytest.skip("no CUDA")
+    f, table = _tiny()
+    f = f.cuda()
+    out = f(table)  # the trainer hands over the CPU stage-1 table
+    assert out.device.type == "cuda"
+    assert torch.allclose(out, f(table.cuda()), atol=1e-5, rtol=1e-4)
