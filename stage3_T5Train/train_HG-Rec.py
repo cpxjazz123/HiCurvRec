@@ -1635,8 +1635,18 @@ def main():
                 for s in _shards
             ]
         )
-        if (_stage2_input_provenance(code_file) != input_provenance
-                or _sha256_file(Path(__file__).resolve()) != trainer_sha256):
+        _end_input_provenance = _stage2_input_provenance(code_file)
+        _end_trainer_sha256 = _sha256_file(Path(__file__).resolve())
+        if (_end_input_provenance != input_provenance
+                or _end_trainer_sha256 != trainer_sha256):
+            _start_view = {k: input_provenance.get(k) for k in _end_input_provenance}
+            _drift = {k: (_start_view.get(k), _end_input_provenance.get(k))
+                      for k in _end_input_provenance if _start_view.get(k) != _end_input_provenance.get(k)}
+            print(f"[provenance] start={json.dumps(_start_view, sort_keys=True)}",
+                  f"[provenance] end={json.dumps(_end_input_provenance, sort_keys=True)}",
+                  f"[provenance] drift={json.dumps(_drift, sort_keys=True)}",
+                  f"[provenance] trainer={trainer_sha256} vs {_end_trainer_sha256}",
+                  flush=True)
             raise ValueError("Stage2 input or Stage3 trainer provenance changed during execution")
         test_result = {
             "best_checkpoint": best_checkpoint,
