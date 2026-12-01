@@ -355,7 +355,7 @@ def main() -> None:
             reconstructed, quant_parts, _, _ = model(batch)
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
-            recon_loss = components["reconstruction"]
+            recon_loss = components.get("reconstruction", components.get("cost"))
             if not torch.isfinite(loss):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
             (loss / n_chunks).backward()
