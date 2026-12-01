@@ -119,7 +119,7 @@ SEED                = 42
 NUM_WORKERS         = 0  # 2026-09-24: 0 防 DDP fork storm (4 rank × 4 worker = 16 子进程在 barrier 后挂死)
 EVAL_INTERVAL       = 50
 # === Mechanism: fixed graph-diffusion coordinate readout (issue #378) ===
-GRAPH_WEIGHT_MAX        = 0.015
+GRAPH_WEIGHT_MAX        = 0.02
 ROLE_WEIGHT_MAX         = 0.005
 ROLE_DIM                = 5
 GRAPH_HUBER_DELTA       = 1.0

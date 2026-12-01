@@ -12,14 +12,14 @@ import train_rqvae as T  # noqa: E402
 
 
 def test_ramp_matches_the_frozen_contract():
-    assert T.GRAPH_WEIGHT_MAX == 0.015
+    assert T.GRAPH_WEIGHT_MAX == 0.02
     assert T.ROLE_WEIGHT_MAX == 0.005
     assert T.RAMP_START_EPOCH == 500
     assert T.graph_weight(1) == 0.0
     assert T.graph_weight(500) == 0.0
-    assert T.graph_weight(750) == 0.0075
-    assert T.graph_weight(1000) == 0.015
-    assert T.graph_weight(1001) == 0.015
+    assert T.graph_weight(750) == 0.01
+    assert T.graph_weight(1000) == 0.02
+    assert T.graph_weight(1001) == 0.02
     assert T.graph_weight(1000, T.ROLE_WEIGHT_MAX) == 0.005
 
 
