@@ -37,6 +37,11 @@ def test_induced_roles_path_star_triangle():
     assert np.allclose(star[1],[0,0,0,0,1])
     tri=B.induced_counts(_graph([(0,1),(1,2),(0,2)],3))[0]
     assert tri[0,0]==1 and tri[0,3]==0 and tri[0,4]==0
+    k4=B.induced_counts(_graph([(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)],4))[0]
+    assert np.allclose(k4[0],[3,0,0,0,0])
+    leaf=B.induced_counts(_graph([(0,1),(1,2),(0,2),(1,3)],4))[0]
+    assert leaf[0,0]==1 and leaf[3,0]==0 and np.all(leaf[3,[1,2,3,4]]==0)
+    assert np.all(leaf[0,[1,2,3,4]]==0)
 
 def test_role_target_recomputes():
     target=G.RoleTarget(REPO/"results"/"research"/"issue386"/"role_targets.npz")
@@ -62,3 +67,13 @@ def test_zero_weight_zero():
     _,q=_model(seed=4); h=G.build_readout(8,2)
     z=G.graph_coordinate_loss(h,q,torch.randn(6,2),torch.ones(6,dtype=torch.bool),weight=0.0)
     assert float(z.detach())==0.0
+
+
+def test_induced_roles_are_permutation_equivariant():
+    edges=[(0,1),(1,2),(2,3),(3,0)]
+    perm=[2,0,3,1]
+    relabeled=[(perm[a],perm[b]) for a,b in edges]
+    base=B.induced_counts(_graph(edges,4))[0]
+    moved=B.induced_counts(_graph(relabeled,4))[0]
+    for old,new in enumerate(perm):
+        assert np.allclose(moved[new],base[old])

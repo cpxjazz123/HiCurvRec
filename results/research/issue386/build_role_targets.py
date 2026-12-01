@@ -16,14 +16,15 @@ def induced_counts(A):
         nv=sets[v]; d=len(nv)
         if d==0: continue
         # triangles through v = edges inside N(v)
-        m=0; W=0
+        m=0; W=0; sum_inside=0
         for u in nv:
             inter=sets[u]&nv
-            m+=len(inter); W+=len(inter)*(len(inter)-1)//2
+            m+=len(inter); sum_inside+=len(inter); W+=len(inter)*(len(inter)-1)//2
         m//=2
+        tri_n=sum_inside//6
         counts[v,0]=m
         if d>=3:
-            counts[v,3]=d*(d-1)*(d-2)/6 - m*(d-2) + W - m
+            counts[v,3]=d*(d-1)*(d-2)/6 - m*(d-2) + W - tri_n
         # star leaf
         total=0
         for u in nv:
@@ -53,6 +54,8 @@ def main():
     A=G.load_adjacency(REPO.joinpath(*G.GRAPH_REL))
     counts,deg=induced_counts(A)
     valid=deg>0; bucket=np.floor(np.log2(np.maximum(1,deg))).astype(np.int64)
+    if not np.isfinite(counts).all() or (counts < 0).any():
+        raise SystemExit("induced role counts contain negative/non-finite values")
     logc=np.log1p(counts)
     n=len(deg); k=counts.shape[1]; maxb=int(bucket.max())+1
     mu=np.zeros((maxb,k)); sd=np.zeros((maxb,k)); coords=np.zeros((n,k),dtype=np.float64)
