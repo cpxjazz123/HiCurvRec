@@ -126,7 +126,7 @@ def run_workspace(root: Path | str, run_id: str, arm: str) -> dict:
 
 
 def dispatch_claim(*, run_id: str, cmd: list[str], tree: Path, arm: str, result_dir: Path,
-                   gpu_probe: dict, logs: dict) -> dict:
+                   gpu_probe: dict, logs: dict, entrypoint: str | None = None) -> dict:
     """The state written before the worker spawns.
 
     It must carry ``run_id``: the stage3 entry check resolves the current persisted Stage2
@@ -141,6 +141,7 @@ def dispatch_claim(*, run_id: str, cmd: list[str], tree: Path, arm: str, result_
         "result_dir": str(result_dir),
         "dispatch_id": run_id,
         "run_id": run_id,
+        "entrypoint": entrypoint or str(tree / "train_rqvae.py"),
         "gpu_probe": gpu_probe,
         "assigned_card": gpu_probe.get("assigned_card"),
         **logs,

@@ -2127,7 +2127,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
     cmd = [python, str(entry)]
     state_key = f"stage2__{tree.name}"
     state = load_state(state_key)
-    current_entry = Path(state["entrypoint"]) if state.get("run_id") else entry
+    current_entry = Path(state["entrypoint"]) if state.get("run_id") and state.get("entrypoint") else entry
     existing = stage_processes(current_entry)
     worker_live = state_process_live(state.get("worker_pid"), HARNESS_DIR / "stage2_worker.py")
     # A pending smoke owns the tree even though no trainer is running yet, so a
@@ -2169,7 +2169,8 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
     )
     from tools.research.stage2.contract import dispatch_claim
     claim = dispatch_claim(run_id=run_id, cmd=cmd, tree=tree, arm=arm,
-                           result_dir=result_dir, gpu_probe=gpu_probe, logs=logs)
+                           result_dir=result_dir, gpu_probe=gpu_probe, logs=logs,
+                           entrypoint=str(entry))
     # Claim the tree before spawning so a worker that finishes early cannot have
     # its own result overwritten by the parent's stale pending state.
     save_state(state_key, claim)
