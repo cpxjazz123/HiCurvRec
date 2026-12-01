@@ -24,10 +24,11 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 FROZEN_COMMIT = "06223995cf812874905126f63330a48afaa2933d"
 FROZEN_TRAINER_SHA256 = "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96"
-VARIANT = "TIGER_2018_quasid2_rq"
-STAGE2_RUN = "stage2_05434c1ca9ed49dd9f4e5a178fce3a6f"
-SID = (REPO / "results/stage2_RQ-VAE/_runs" / STAGE2_RUN / VARIANT
-       / "result/item_sids.json")
+VARIANT = os.environ.get("GENREC_FROZEN_VARIANT", "TIGER_2018_quasid2_rq")
+STAGE2_RUN = os.environ.get("GENREC_FROZEN_STAGE2_RUN",
+                           "stage2_05434c1ca9ed49dd9f4e5a178fce3a6f")
+SID = Path(os.environ["GENREC_FROZEN_SID"]) if os.environ.get("GENREC_FROZEN_SID") else (
+    REPO / "results/stage2_RQ-VAE/_runs" / STAGE2_RUN / VARIANT / "result/item_sids.json")
 SNAPSHOT = REPO / "results/research/issue424/runs" / VARIANT
 SNAPSHOT_STAGE3 = SNAPSHOT / "stage3_T5Train"
 SNAPSHOT_TRAINER = SNAPSHOT_STAGE3 / "train_HG-Rec.py"
@@ -121,8 +122,26 @@ def _worker() -> int:
 
 
 def main() -> int:
+    global VARIANT, STAGE2_RUN, SID, SNAPSHOT, SNAPSHOT_STAGE3, SNAPSHOT_TRAINER, MANIFEST
     if "--worker" in sys.argv:
         return _worker()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--variant", default=VARIANT)
+    parser.add_argument("--stage2-run", default=STAGE2_RUN)
+    parser.add_argument("--sid", default="")
+    args = parser.parse_args()
+    VARIANT = args.variant
+    STAGE2_RUN = args.stage2_run
+    SID = Path(args.sid) if args.sid else (
+        REPO / "results/stage2_RQ-VAE/_runs" / STAGE2_RUN / VARIANT / "result/item_sids.json")
+    SNAPSHOT = REPO / "results/research/issue424/runs" / VARIANT
+    SNAPSHOT_STAGE3 = SNAPSHOT / "stage3_T5Train"
+    SNAPSHOT_TRAINER = SNAPSHOT_STAGE3 / "train_HG-Rec.py"
+    MANIFEST = SNAPSHOT / "snapshot_manifest.json"
+    os.environ["GENREC_FROZEN_VARIANT"] = VARIANT
+    os.environ["GENREC_FROZEN_STAGE2_RUN"] = STAGE2_RUN
+    os.environ["GENREC_FROZEN_SID"] = str(SID)
     _materialise()
     _write_manifest()
     env = os.environ.copy()
