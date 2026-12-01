@@ -76,24 +76,42 @@ class CurvatureTarget:
 WEIGHT_SCALE = 0.2
 
 
-def normalized_row_weights(target: "CurvatureTarget", coordinate_valid: np.ndarray):
-    """Issue #402: ``1 - 0.2 tanh(c_i)`` normalised by the valid global mean."""
+def normalized_row_weights(target: "CurvatureTarget", coordinate_valid: np.ndarray,
+                           train_ids: np.ndarray | None = None):
+    """Issue #402/#404: normalise over the frozen training item set only."""
     coordinate_valid = np.asarray(coordinate_valid, dtype=bool)
     curvature = target.features[:, 0].astype(np.float64)
     raw = 1.0 - WEIGHT_SCALE * np.tanh(curvature)
-    common = target.valid & coordinate_valid
-    if not bool(common.any()):
-        raise ValueError("no item is valid in both curvature and coordinate targets")
-    scale = float(raw[common].mean())
+    train_mask = np.zeros(curvature.shape, dtype=bool)
+    if train_ids is None:
+        train_mask[:] = True
+    else:
+        train_ids = np.asarray(train_ids, dtype=np.int64)
+        if train_ids.size == 0 or train_ids.min() < 0 or train_ids.max() >= len(train_mask):
+            raise ValueError("training item ids are outside the curvature table")
+        train_mask[np.unique(train_ids)] = True
+    denominator_rows = coordinate_valid & train_mask
+    if not bool(denominator_rows.any()):
+        raise ValueError("no training item is valid for the curvature normaliser")
+    denominator_values = np.where(target.valid, raw, 1.0)
+    scale = float(denominator_values[denominator_rows].mean())
+    fitted = target.valid & coordinate_valid
     weights = np.ones(curvature.shape, dtype=np.float64)
-    weights[common] = raw[common] / scale
-    missing = int((coordinate_valid & ~target.valid).sum())
+    weights[fitted] = raw[fitted] / scale
+    missing_train = int((coordinate_valid & train_mask & ~target.valid).sum())
+    target_ids = np.sort(np.unique(train_ids)) if train_ids is not None else np.arange(len(weights))
     return weights, {
         "weight_scale": WEIGHT_SCALE,
         "normalizer": scale,
-        "valid_common": int(common.sum()),
-        "missing_curvature": missing,
-        "min": float(weights[common].min()),
-        "max": float(weights[common].max()),
-        "mean": float(weights[common].mean()),
+        "normalizer_rows": int(denominator_rows.sum()),
+        "train_target_count": int(target_ids.size),
+        "train_target_sha256": __import__("hashlib").sha256(
+            np.ascontiguousarray(target_ids).tobytes()).hexdigest(),
+        "valid_common": int(fitted.sum()),
+        "missing_curvature": int((coordinate_valid & ~target.valid).sum()),
+        "missing_curvature_train": missing_train,
+        "min": float(weights[fitted].min()),
+        "max": float(weights[fitted].max()),
+        "mean": float(weights[fitted].mean()),
+        "train_mean": float(weights[denominator_rows].mean()),
     }

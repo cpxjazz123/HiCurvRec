@@ -338,7 +338,7 @@ def main() -> None:
     target_coords, target_valid = target.tensors(device)
     curvature_target = CurvatureTarget()
     weight_np, weight_stats = normalized_row_weights(
-        curvature_target, target.valid)
+        curvature_target, target.valid, train_ids)
     row_weights = torch.from_numpy(weight_np).to(device=device, dtype=torch.float32)
     _record(rank, "curvature_weights", **weight_stats,
             target_sha256=curvature_target.digest)

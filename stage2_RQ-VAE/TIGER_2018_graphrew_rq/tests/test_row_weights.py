@@ -55,3 +55,29 @@ def test_weight_range_and_normalisation():
     weights, stats = normalized_row_weights(target, target.valid)
     assert 0.5 < stats["min"] <= stats["max"] < 1.5
     assert abs(float(weights[target.valid].mean()) - 1.0) < 1e-6
+
+
+def test_normalizer_uses_only_train_ids(monkeypatch):
+    target = CurvatureTarget()
+    train_ids = np.array([0, 1, 2, 3], dtype=np.int64)
+    weights, stats = normalized_row_weights(target, target.valid, train_ids)
+    assert stats["normalizer_rows"] == 4
+    assert abs(stats["train_mean"] - 1.0) < 1e-12
+    before = weights.copy()
+    original = target.features.copy()
+    target.features[100] = 99.0
+    after, _ = normalized_row_weights(target, target.valid, train_ids)
+    assert np.array_equal(before[:4], after[:4])
+    target.features = original
+
+
+def test_missing_curvature_train_row_enters_mean_with_unit_weight():
+    from types import SimpleNamespace
+    import numpy as np
+    target = SimpleNamespace(features=np.zeros((4, 2), dtype=np.float32),
+                             valid=np.array([True, False, True, True]))
+    weights, stats = normalized_row_weights(target, np.ones(4, dtype=bool), np.array([0, 1, 2]))
+    assert stats["missing_curvature_train"] == 1
+    assert stats["normalizer_rows"] == 3
+    assert abs(stats["train_mean"] - 1.0) < 1e-12
+    assert weights[1] == 1.0
