@@ -168,7 +168,8 @@ def sid_beam_search(
     eos_token_id: int,
     pad_token_id: int,
     decoder_start_token_id: int,
-) -> torch.Tensor:
+    target_tokens: torch.Tensor | None = None,
+) -> torch.Tensor or tuple:
     """Vectorised scorer: identical beam semantics, no per-row Python loop.
 
     Every step runs one topk over [batch, beam*vocab], one cumulative-sum slot fill, one
@@ -200,6 +201,14 @@ def sid_beam_search(
     ranks = torch.arange(2 * beam, device=device).unsqueeze(0)
     example_rows = torch.arange(batch, device=device).unsqueeze(-1) * beam
 
+    target_rows = None
+    trace = None
+    if target_tokens is not None:
+        target_rows = target_tokens.to(device).long().repeat_interleave(beam, dim=0)
+        trace = {key: torch.full((batch,), -1, dtype=torch.long, device=device) for key in
+                 ("L1_rank", "L2_rank", "L3_rank", "L1_beam", "L2_beam", "L3_beam",
+                  "L1_survived", "L2_survived", "L3_survived")}
+
     past_key_values = None
     cur_len = 1
     while cur_len < max_len:
@@ -215,6 +224,20 @@ def sid_beam_search(
         if getattr(model.config, "tie_word_embeddings", True):
             hidden = hidden * (model.config.d_model ** -0.5)
         logprobs = torch.log_softmax(model.lm_head(hidden).float(), dim=-1)
+        if target_rows is not None and cur_len <= 3:
+            step = cur_len
+            prefix_ok = (generated[:, 1:cur_len] == target_rows[:, :cur_len - 1]).all(dim=1)
+            prefix_ok = prefix_ok.view(batch, beam)
+            scores_view = beam_scores.view(batch, beam)
+            best = torch.where(prefix_ok, scores_view,
+                               torch.full_like(scores_view, neg)).argmax(dim=1)
+            has = prefix_ok.any(dim=1)
+            token = target_tokens.to(device).long()[:, step - 1]
+            lp = logprobs.view(batch, beam, vocab)
+            chosen = lp[torch.arange(batch, device=device), best, token]
+            rank = (lp[torch.arange(batch, device=device), best] > chosen.unsqueeze(1)).sum(dim=1)
+            trace[f"L{step}_rank"] = torch.where(has, rank, torch.full_like(rank, -1))
+            trace[f"L{step}_beam"] = torch.where(has, best, torch.full_like(best, -1))
         cand = (logprobs + beam_scores.unsqueeze(-1)).view(batch, beam * vocab)
         _sorted, _idx = torch.sort(cand, dim=-1, descending=True, stable=True)
         top_scores, top_tokens = _sorted[:, :2 * beam], _idx[:, :2 * beam]
@@ -260,6 +283,11 @@ def sid_beam_search(
             tuple(t.index_select(0, src) for t in layer) for layer in past_key_values
         )
         cur_len += 1
+        if target_rows is not None and cur_len - 1 <= 3:
+            step = cur_len - 1
+            survived = ((generated[:, 1:step + 1] == target_rows[:, :step]).all(dim=1)
+                        .view(batch, beam).any(dim=1))
+            trace[f"L{step}_survived"] = survived.long()
 
     # --- finalize: open beams join the store, then order by normalised score ---
     final_scores = beam_scores.view(batch, beam) / max_len
@@ -275,4 +303,6 @@ def sid_beam_search(
     sl = torch.arange(beam, device=device).unsqueeze(0).expand(batch, -1)
     add_eos = out_len < max_len
     out_tokens[ar[add_eos], sl[add_eos], out_len[add_eos]] = eos_token_id
+    if trace is not None:
+        return out_tokens, trace
     return out_tokens

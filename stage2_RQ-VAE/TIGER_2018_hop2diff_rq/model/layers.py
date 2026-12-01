@@ -139,7 +139,7 @@ class VQLayer(nn.Module):
         return F.embedding(embed_id, self.get_code_embs())
 
     def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:
-        kmeans = KMeans(n_clusters=self.n_embed, n_init="auto").fit(x.detach().cpu().numpy())
+        kmeans = KMeans(n_clusters=self.n_embed, n_init="auto", random_state=42).fit(x.detach().cpu().numpy())
         centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
         if distributed.is_initialized():
             distributed.broadcast(centers, 0)

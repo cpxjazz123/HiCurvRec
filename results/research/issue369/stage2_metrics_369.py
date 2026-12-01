@@ -10,10 +10,10 @@ import numpy as np
 import pyarrow.parquet as pq
 
 REPO = Path(__file__).resolve().parents[3]
-RUN = REPO / "results/stage2_RQ-VAE/_runs/stage2_9cac1ded355c4f8bbb44df93f40d8123/TIGER_2018_hop2diff_rq/result"
+RUN = REPO / "results/stage2_RQ-VAE/_runs/stage2_622dd46d44774a5999d5aa3a43f2a30e/TIGER_2018_hop2diff_rq/result"
 SID = RUN / "item_sids.json"
 ARM = "TIGER_2018_hop2diff_rq"
-RUN_ID = "stage2_9cac1ded355c4f8bbb44df93f40d8123"
+RUN_ID = "stage2_622dd46d44774a5999d5aa3a43f2a30e"
 sys.path.insert(0, str(REPO))
 from tools.issue252.layer_metrics import catalogue_metrics, validation_metrics  # noqa: E402
 

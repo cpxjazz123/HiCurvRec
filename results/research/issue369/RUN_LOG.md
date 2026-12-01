@@ -59,3 +59,31 @@ issue-specified input derived from the frozen training parquet; it is not regist
   artifact-archiving and protocol gates); no trainer is started by hand.
 - Old mechanism trees were archived per skill §1.0a before the new candidate was copied; `baseline/` and `_archive/`
   were left in place.
+
+## Run chain after the owner-authorized fixes (2026-12-01)
+
+| Stage2 run | SID sha256 | collision | status |
+|---|---|---|---|
+| `stage2_9cac1ded...` (first formal) | `a155a0f0...` | 0.343883 | superseded: its Stage3 generation mixed rank-0 best and rank-1..3 final weights; not reproducible |
+| `stage2_af4491e5...` (forced rerun, old KMeans init) | `4ed02489...` | 0.446079 | rejected by the 0.40 gate; evidence of KMeans-init nondeterminism |
+| `stage2_622dd46d...` (deterministic `KMeans(random_state=42)`) | `8f66adfa...` | 0.387321 | formal run for the corrected Stage3 |
+
+The third run is the formal one: owner authorized the KMeans reproducibility fix after the two-run collision divergence.
+
+Stage3 generations:
+
+| generation | layout | status |
+|---|---|---|
+| `Dec-01-2026_12-46-06` | DDP4, mixed weights | invalid; recorded under `INFRA_FAULTS.md` |
+| current run | reported `single-gpu` (world_size=1, infer 512) | formal; in-test beam trace from the actual predictions |
+
+The single-card layout matches the archived `base_rq`/`beh_rq` references (both world_size=1), so the paired comparison is within the same layout.
+
+## Final Stage3 and archive
+
+- Formal Stage3 generation `Dec-01-2026_14-02-05`: DDP4, `world_size=4`, `test_R@10=0.079525`,
+  `test_R@5=0.068545`.
+- In-test `decode_trace.npz`: 24,772 rows, 0 rank mismatches, captured from the actual test beam.
+- R2 archive **159**: source tarball, `item_sids.json`, `rqvae_best.pth`, `recall.json`,
+  `decode_trace.npz`; ledger `results/research/issue139/r2_ledger.json`.
+- The earlier DDP4 generation `Dec-01-2026_12-46-06` is invalid (mixed best/final weights) and was not archived.

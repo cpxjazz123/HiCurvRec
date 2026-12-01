@@ -21,7 +21,8 @@ import sys
 import threading
 import traceback
 
-SOCK_PATH = "/dev/shm/genrec-stage3-warm.sock"
+SOCK_TEMPLATE = "/dev/shm/genrec-stage3-warm-{mode}.sock"
+MODES = ("ddp4", "single-gpu")
 
 
 def _run_child(request: dict) -> None:
@@ -34,6 +35,12 @@ def _run_child(request: dict) -> None:
             os.dup2(handle, 1)
             os.dup2(handle, 2)
             os.close(handle)
+        command = request.get("cmd")
+        if command:
+            import subprocess
+            rc = subprocess.call([str(part) for part in command], env=os.environ,
+                                 cwd=request.get("cwd") or None)
+            os._exit(int(rc))
         import importlib.util
 
         spec = importlib.util.spec_from_file_location(
@@ -85,17 +92,32 @@ def _handle(conn: socket.socket) -> None:
             pass
 
 
-def serve() -> None:
+def _mode_env(mode: str) -> None:
+    if mode == "single-gpu":
+        os.environ["GENREC_SINGLE_GPU"] = "1"
+        os.environ["CUDA_VISIBLE_DEVICES"] = "0"
+    elif mode == "ddp4":
+        os.environ["GENREC_SINGLE_GPU"] = "0"
+        os.environ["CUDA_VISIBLE_DEVICES"] = "0,1,2,3"
+    else:
+        raise SystemExit("unknown Stage3 warm-daemon mode: " + str(mode))
+
+
+def serve(mode: str = "ddp4") -> None:
+    if mode not in MODES:
+        raise SystemExit("unknown Stage3 warm-daemon mode: " + str(mode))
+    _mode_env(mode)
+    sock_path = SOCK_TEMPLATE.format(mode=mode)
     import torch  # noqa: F401  the whole point: pay this once
     import transformers  # noqa: F401
 
-    if os.path.exists(SOCK_PATH):
-        os.unlink(SOCK_PATH)
+    if os.path.exists(sock_path):
+        os.unlink(sock_path)
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    server.bind(SOCK_PATH)
+    server.bind(sock_path)
     server.listen(8)
-    os.chmod(SOCK_PATH, 0o600)
-    print("stage3 warm daemon ready pid=%d" % os.getpid(), flush=True)
+    os.chmod(sock_path, 0o600)
+    print("stage3 warm daemon ready mode=%s pid=%d" % (mode, os.getpid()), flush=True)
 
     while True:
         conn, _ = server.accept()
@@ -106,4 +128,4 @@ def serve() -> None:
 
 
 if __name__ == "__main__":
-    serve()
+    serve(sys.argv[1] if len(sys.argv) > 1 else "ddp4")

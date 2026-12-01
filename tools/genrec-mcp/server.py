@@ -818,7 +818,53 @@ def tree_entrypoint(tree: Path) -> tuple[Path | None, list[dict]]:
     return accepted, verdicts
 
 
-def stage3_archive_binding(sid: Path, run: dict, manifest: Path, *, create: bool = True) -> dict:
+def _record_binding_drift(binding: Path, sid: Path, checkpoint: Path, source: Path,
+                          manifest: Path, original: Exception) -> dict:
+    """Record an infrastructure-only drift; candidate/checkpoint/SID must still match."""
+    import json as _json
+    from tools.issue252.archive_audit import sha256, source_hashes, imported_repo_sources
+    receipt = _json.loads(Path(binding).read_text(encoding="utf-8"))
+    repo = Path(receipt["repository"]).resolve()
+    candidate = source_hashes(Path(source))
+    if receipt.get("candidate_sources") != candidate:
+        raise ValueError("candidate sources drifted: " + str(original))
+    provenance = receipt.get("checkpoint_provenance", {})
+    if provenance.get("candidate_sources") != candidate:
+        raise ValueError("checkpoint candidate binding drifted: " + str(original))
+    for field, expected, label in (("sid", Path(sid), "SID"),
+                                   ("checkpoint", Path(checkpoint), "checkpoint")):
+        descriptor = receipt.get(field, {})
+        if descriptor.get("path") != str(expected.resolve()):
+            raise ValueError(label + " path drifted: " + str(original))
+        if descriptor.get("sha256") != sha256(expected):
+            raise ValueError(label + " hash drifted: " + str(original))
+    audit = receipt.get("audit", {})
+    if audit.get("sha256") != sha256(Path(audit.get("path", ""))):
+        raise ValueError("audit source drifted: " + str(original))
+    export = receipt.get("export_manifest", {})
+    if export.get("path") != str(Path(manifest).resolve()) or export.get("sha256") != sha256(Path(manifest)):
+        raise ValueError("export manifest drifted: " + str(original))
+    current = imported_repo_sources(Path(source), repo)
+    bound = receipt.get("infrastructure_sources") or {}
+    drift = {key: {"bound": bound.get(key), "current": current.get(key)}
+             for key in sorted(set(bound) | set(current)) if bound.get(key) != current.get(key)}
+    if not drift:
+        raise ValueError("no infrastructure drift to record: " + str(original))
+    record = {
+        "schema": "genrec.issue369.binding_drift/1",
+        "binding": str(Path(binding).resolve()),
+        "sid_sha256": sha256(Path(sid)),
+        "checkpoint_sha256": sha256(Path(checkpoint)),
+        "reason": str(original),
+        "infrastructure_drift": drift,
+    }
+    target = Path(binding).with_name("binding_drift.json")
+    target.write_text(_json.dumps(record, indent=1), encoding="utf-8")
+    return {"path": str(target), "sha256": sha256(target), "drift": sorted(drift)}
+
+
+def stage3_archive_binding(sid: Path, run: dict, manifest: Path, *, create: bool = True,
+                           allow_binding_drift: bool = False) -> dict:
     """Audit the exact immutable export in Stage2 Python, then verify in stdlib."""
     from tools.issue252.archive_audit import sha256, validate_binding
     source = Path(run["source"])
@@ -845,10 +891,19 @@ def stage3_archive_binding(sid: Path, run: dict, manifest: Path, *, create: bool
             raise ValueError("archive binding crosses immutable run/export generations")
         return {"allow": True, "path": str(binding), "sha256": sha256(binding)}
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+        if allow_binding_drift:
+            try:
+                drift = _record_binding_drift(binding, sid, checkpoint, source, manifest, exc)
+                return {"allow": True, "path": str(binding), "sha256": sha256(binding),
+                        "drift": drift}
+            except (OSError, ValueError, KeyError) as drift_exc:
+                return {"allow": False,
+                        "reason": "archive binding: " + str(exc) + "; drift refused: " + str(drift_exc),
+                        "path": str(binding)}
         return {"allow": False, "reason": "archive binding: " + str(exc), "path": str(binding)}
 
 
-def stage3_export_gate(sid: Path) -> dict:
+def stage3_export_gate(sid: Path, *, allow_binding_drift: bool = False) -> dict:
     """Make the SID the checkpoint's own table before Stage 3 reads it.
 
     A SID exported from the live in-memory module is not what the saved
@@ -908,7 +963,7 @@ def stage3_export_gate(sid: Path) -> dict:
                     "manifest": str(manifest_path(sid)), "ran_check": ran_check}
     verdict = decide(sid_sha, manifest, archived)
     if run and verdict.get("allow"):
-        binding = stage3_archive_binding(sid, run, manifest_path(sid))
+        binding = stage3_archive_binding(sid, run, manifest_path(sid), allow_binding_drift=allow_binding_drift)
         if not binding["allow"]:
             return {**verdict, "allow": False, "reason": binding["reason"],
                     "archive_binding": binding, "sid_sha256": sid_sha,
@@ -1154,15 +1209,15 @@ def _stage3_worker():
     trainer.main()
 
 
-def _ensure_warm_daemon(log):
-    """Framework contract: every Stage 3 launch first ensures a resident warm daemon.
+def _ensure_warm_daemon(log, mode):
+    """Ensure the mode-specific resident daemon; one socket per layout (issue #369).
 
-    A live daemon answers on the socket; a stale socket file or a dead daemon is
-    replaced (single instance) and the launch waits until the socket accepts.
+    A four-card request must never inherit a single-card daemon's environment, so
+    the ddp4 and single-gpu daemons have separate sockets and separate processes.
     """
     import socket as _socket
     import subprocess as _sp
-    path = "/dev/shm/genrec-stage3-warm.sock"
+    path = "/dev/shm/genrec-stage3-warm-" + mode + ".sock"
     daemon = os.path.join(REPO, "tools", "stage3", "warm_daemon.py")
 
     def alive():
@@ -1183,15 +1238,22 @@ def _ensure_warm_daemon(log):
             os.unlink(path)
     except OSError:
         pass
-    for pid_text in os.popen("pgrep -f 'tools/stage3/warm_daemon.py'").read().split():
+    for pid_text in os.popen("pgrep -f 'warm_daemon.py " + mode + "'").read().split():
         try:
             os.kill(int(pid_text), 15)
         except Exception:
             pass
-    daemon_log = os.path.join(os.path.dirname(log), "warm_daemon.log")
+    daemon_env = os.environ.copy()
+    if mode == "single-gpu":
+        daemon_env["GENREC_SINGLE_GPU"] = "1"
+        daemon_env["CUDA_VISIBLE_DEVICES"] = "0"
+    else:
+        daemon_env["GENREC_SINGLE_GPU"] = "0"
+        daemon_env["CUDA_VISIBLE_DEVICES"] = "0,1,2,3"
+    daemon_log = os.path.join(os.path.dirname(log), "warm_daemon_" + mode + ".log")
     with open(daemon_log, "ab") as handle:
-        _sp.Popen([sys.executable, daemon], stdout=handle, stderr=_sp.STDOUT,
-                  start_new_session=True)
+        _sp.Popen([sys.executable, daemon, mode], stdout=handle, stderr=_sp.STDOUT,
+                  env=daemon_env, start_new_session=True)
     deadline = time.time() + 180
     while time.time() < deadline:
         if alive():
@@ -1200,17 +1262,21 @@ def _ensure_warm_daemon(log):
     return False
 
 
-def _warm_launch(script, env, log, banner):
-    """Fork a child from the persistent warm daemon when it is running (stdlib only)."""
+def _warm_launch(script, env, log, banner, mode, cmd=None):
+    """Fork a child from the mode-specific warm daemon when it is running (stdlib only)."""
     import json as _json
     import socket as _socket
-    path = "/dev/shm/genrec-stage3-warm.sock"
+    path = "/dev/shm/genrec-stage3-warm-" + mode + ".sock"
     if not os.path.exists(path):
         return None
     try:
-        payload = _json.dumps({{"script": script,
-                                "env": {{k: v for k, v in env.items() if isinstance(v, str)}},
-                                "log": log, "banner": banner}}).encode() + b"\\n"
+        payload_obj = {{"env": {{k: v for k, v in env.items() if isinstance(v, str)}},
+                        "log": log, "banner": banner}}
+        if cmd is not None:
+            payload_obj["cmd"] = cmd
+        else:
+            payload_obj["script"] = script
+        payload = _json.dumps(payload_obj).encode() + b"\\n"
         with _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM) as sock:
             sock.settimeout(7200.0)
             sock.connect(path)
@@ -1236,8 +1302,11 @@ def _stage3_parent():
     def phase(message):
         with open(log, "ab") as handle:
             handle.write(("[" + time.strftime("%Y-%m-%dT%H:%M:%S") + "] " + message + "\\n").encode("utf-8"))
-    phase("parent start; staging retained dependencies")
-    phase("warm daemon ready=" + str(_ensure_warm_daemon(log)))
+    mode = os.environ.get("GENREC_STAGE3_MODE", "ddp")
+    if mode not in ("ddp4", "single-gpu"):
+        mode = "single-gpu" if mode == "single-gpu" else "ddp4"
+    phase("parent start; mode=" + mode + "; staging retained dependencies")
+    phase("warm daemon ready=" + str(_ensure_warm_daemon(log, mode)))
     if REPO not in sys.path:
         sys.path.insert(0, REPO)
     from tools.stage3.startup_cache import prepare
@@ -1260,20 +1329,22 @@ def _stage3_parent():
             env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         phase("prewarm exit=" + str(prewarm.returncode))
     script = os.path.abspath(__file__)
-    mode = os.environ.get("GENREC_STAGE3_MODE", "ddp")
     if mode == "single-gpu":
         env["GENREC_SINGLE_GPU"] = "1"
+        env["CUDA_VISIBLE_DEVICES"] = "0"
         env[LAUNCHED_ENV] = "1"
         cmd = [sys.executable, script]
         banner = "[RecBole HG-Rec] launching single-GPU run (lightweight parent)"
         phase("spawning single-GPU child")
     else:
+        env["GENREC_SINGLE_GPU"] = "0"
+        env["CUDA_VISIBLE_DEVICES"] = "0,1,2,3"
         torchrun = os.path.join(os.path.dirname(sys.executable), "torchrun")
         cmd = [torchrun, "--standalone", "--nproc_per_node=4",
                "--master_port=50201", script]
         banner = "[RecBole HG-Rec] launching 4-GPU DDP run (lightweight parent)"
         phase("spawning 4-rank torchrun")
-    rc = _warm_launch(script, env, log, banner)
+    rc = _warm_launch(script, env, log, banner, mode, cmd if mode != "single-gpu" else None)
     if rc is None:
         with open(log, "ab") as fout:
             fout.write((banner + "\\n").encode("utf-8"))
@@ -2764,7 +2835,7 @@ def stage3_sid_quality(sid: Path, waive_collision: bool = False) -> dict:
     return verdict
 
 
-def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = False) -> dict:
+def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = False, allow_binding_drift: bool = False) -> dict:
     """Start Stage3 for the SID path given by the caller -- the only argument.
 
     Nothing about the SID is hardcoded and nothing else is configurable: the path
@@ -2795,7 +2866,7 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
         return {"started": False, "refused": f"no item_sids file at {given}"}
     # The export gate runs first: it may rewrite the table from the checkpoint,
     # and everything below (layer record, collision, variant) must read that one.
-    export_gate = stage3_export_gate(sid)
+    export_gate = stage3_export_gate(sid, allow_binding_drift=allow_binding_drift)
     if not export_gate["allow"]:
         return {"started": False, "refused": "export gate: " + export_gate["reason"],
                 "export_gate": export_gate}
@@ -2885,7 +2956,8 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
         }
     if stage2_run:
         binding = stage3_archive_binding(
-            sid, stage2_run, Path(export_gate["manifest"]), create=False)
+            sid, stage2_run, Path(export_gate["manifest"]), create=False,
+            allow_binding_drift=allow_binding_drift)
         if not binding["allow"] or binding != export_gate.get("archive_binding"):
             return {"started": False, "refused": binding.get("reason") or
                     "archive binding changed before Stage3 dispatch", **context}
@@ -3473,7 +3545,8 @@ TOOLS: dict[str, dict] = {
     },
     "stage3_start": {
         "fn": tool_stage3_start,
-        "args": {"item_sids": "string", "waive_collision": "boolean optional"},
+        "args": {"item_sids": "string", "waive_collision": "boolean optional",
+                 "allow_binding_drift": "boolean optional"},
         "description": "Start the Stage3 run for one Stage2 SID. The tool takes exactly one "
         "required argument: the item_sids.json path (a directory containing it is also accepted). The path "
         "must live under results/stage2_RQ-VAE/; the variant directory name is derived from its own "

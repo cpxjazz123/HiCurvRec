@@ -134,6 +134,7 @@ _LAUNCHER = {
     "master_port": 50202,
     "log":         str(LOG_DIR / "train_migrated.log"),
     "visible_dev": "0,1,2,3",
+    "single_visible_dev": "0",
 }
 
 
@@ -296,9 +297,35 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
+def resolve_single_gpu() -> bool:
+    """Probe the visible cards at startup and choose the Stage2 layout (owner request).
+
+    Four or more cards -> the frozen 4-rank DDP recipe; 1-3 -> the single-card branch
+    (one process, the historical global batches); zero -> fail closed. A torchrun rank
+    child is always the multi-card path. An explicit ``GENREC_SINGLE_GPU`` is accepted
+    only when it agrees with the probe.
+    """
+    visible = int(torch.cuda.device_count())
+    forced = os.environ.get(SINGLE_GPU_ENV)
+    if forced is not None and forced.strip() != "":
+        single = forced.strip() not in ("0", "false", "False")
+        if single and visible < 1:
+            raise RuntimeError("single-card Stage2 requested but no CUDA device is visible")
+        if not single and visible < 4:
+            raise RuntimeError("four-card Stage2 requested but only %d CUDA devices are visible" % visible)
+        return single
+    if int(os.environ.get("RANK", -1)) >= 0:
+        return False
+    if visible >= 4:
+        return False
+    if visible >= 1:
+        return True
+    raise RuntimeError("Stage2 needs at least one visible CUDA device; none was found")
+
+
 def main() -> None:
     # === DDP 初始化 ===
-    if os.environ.get(SINGLE_GPU_ENV) == "1":
+    if resolve_single_gpu():
         rank, world_size, local_rank = 0, 1, 0
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
         print("[single card] one process, one rank, the historical global batches", flush=True)
@@ -569,20 +596,28 @@ def _launch_via_torchrun() -> None:
     if int(os.environ.get("RANK", -1)) >= 0:
         return  # 已经在 torchrun 启动的子进程里
     LOG_DIR.mkdir(parents=True, exist_ok=True)
+    single = resolve_single_gpu()
     env = dict(os.environ)
-    env["CUDA_VISIBLE_DEVICES"] = _LAUNCHER["visible_dev"]
-    env["NCCL_IB_DISABLE"]     = "1"
+    if single:
+        env[SINGLE_GPU_ENV] = "1"
+        if "CUDA_VISIBLE_DEVICES" not in os.environ:
+            env["CUDA_VISIBLE_DEVICES"] = _LAUNCHER["single_visible_dev"]
+        env["NCCL_IB_DISABLE"]     = "1"
     env["NCCL_P2P_DISABLE"]    = "1"
     env["NCCL_SHM_DISABLE"]    = "1"
     env["NCCL_TIMEOUT"]        = "3600"
     env["TORCH_NCCL_BLOCKING_WAIT"] = "1"
-    cmd = [
-        _LAUNCHER["torchrun"],
-        "--standalone",
-        f"--nproc_per_node={_LAUNCHER['nproc']}",
-        f"--master_port={_LAUNCHER['master_port']}",
-        _LAUNCHER["script"],
-    ]
+    if single:
+        cmd = [sys.executable, _LAUNCHER["script"]]
+    else:
+        env["CUDA_VISIBLE_DEVICES"] = os.environ.get("CUDA_VISIBLE_DEVICES", _LAUNCHER["visible_dev"])
+        cmd = [
+            _LAUNCHER["torchrun"],
+            "--standalone",
+            f"--nproc_per_node={_LAUNCHER['nproc']}",
+            f"--master_port={_LAUNCHER['master_port']}",
+            _LAUNCHER["script"],
+        ]
     with open(_LAUNCHER["log"], "w", encoding="utf-8") as fout:
         rc = subprocess.call(cmd, stdout=fout, stderr=subprocess.STDOUT, env=env)
     sys.exit(rc)

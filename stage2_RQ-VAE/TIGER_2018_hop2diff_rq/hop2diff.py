@@ -229,18 +229,25 @@ class TwoHopDiffusion:
                 "l1_argmax_unique": 0, "twohop_valid_rows": 0,
             }
         support, probs, mask, valid_anchor = self.targets.batch(anchor_ids)
-        support = support.to(self.device)
-        probs = probs.to(self.device)
-        mask = mask.to(self.device)
+        if not bool(valid_anchor.any()):
+            anchor_zero = next(raw_module.parameters()).sum() * 0.0
+            return anchor_zero, {
+                "twohop_kl": 0.0, "l1_soft_conf": 0.0, "l1_soft_perplexity": 0.0,
+                "l1_argmax_unique": 0, "twohop_valid_rows": 0,
+            }
+        # Issue #370: filter anchors, support, targets and mask with the same valid
+        # index so a mixed batch of isolated and non-isolated anchors keeps its rows.
+        valid_anchor = valid_anchor.to(self.device)
+        anchors = anchor_ids.to(self.device)[valid_anchor]
+        support = support.to(self.device)[valid_anchor]
+        probs = probs.to(self.device)[valid_anchor]
+        mask = mask.to(self.device)[valid_anchor]
         batch, width = support.shape
-        anchor_rows = valid_anchor.to(self.device)
-        anchors = anchor_ids.to(self.device)
-        anchor_embedding = self.embeddings[anchors[anchor_rows]]
+        anchor_embedding = self.embeddings[anchors]
         support_embedding = self.embeddings[support.clamp_min(0).reshape(-1)]
         latent_anchor = raw_module.encoder(anchor_embedding)
         latent_support = raw_module.encoder(support_embedding)
         codebook = raw_module.rq.vq_layers[0].get_code_embs()
         q_anchor = coarse_soft_assignment(codebook, latent_anchor)
         q_support = coarse_soft_assignment(codebook, latent_support).view(batch, width, -1)
-        anchor_mask = mask & anchor_rows[:, None]
-        return diffusion_kl(q_anchor, q_support, probs, anchor_mask)
+        return diffusion_kl(q_anchor, q_support, probs, mask)

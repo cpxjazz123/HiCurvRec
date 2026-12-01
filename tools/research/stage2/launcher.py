@@ -57,8 +57,9 @@ def assert_four_cards(visible: int, required: int | None = None) -> None:
     visible = int(visible)
     if visible < required:
         raise LaunchRefused(
-            "Stage2 needs %d visible cards and this host shows %d; the single-card "
-            "branch needs at least one card and GENREC_SINGLE_GPU=1" % (required, visible))
+            "Stage2 needs %d visible cards and this host shows %d; with fewer than %d "
+            "cards the launcher selects the single-card branch, which still needs one card"
+            % (required, visible, int(contract.WORLD_SIZE)))
 
 
 def _pid_alive(pid: int) -> bool:
@@ -151,8 +152,11 @@ def _stage2_warm_run(entry: Path, env: dict, result_dir: Path, log_path: Path):
             _time.sleep(2.0)
         if not alive():
             return None
+    # The frozen execution_entry wires the trainer's RESULT/OUTPUT paths and calls
+    # main() when it runs as a child rank; RANK=0 makes the daemon child take that
+    # branch instead of re-entering launcher.launch (which holds the serial lock).
     request_env = {k: v for k, v in env.items() if isinstance(v, str)}
-    request_env["GENREC_SINGLE_GPU"] = "1"
+    request_env.update({"GENREC_SINGLE_GPU": "1", "RANK": "0", "WORLD_SIZE": "1", "LOCAL_RANK": "0"})
     payload = json.dumps({"script": str(entry), "cwd": str(result_dir),
                           "env": request_env, "log": str(log_path),
                           "banner": "[warm fork] stage2 single-card"}).encode() + b"\n"
@@ -318,9 +322,16 @@ def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> None:
         return
 
 
-def in_single_card_mode() -> bool:
-    """Whether the MCP asked for the frozen single-card branch."""
-    return os.environ.get(contract.SINGLE_GPU_ENV) == "1"
+def in_single_card_mode(env_extra: dict | None = None) -> bool:
+    """Probe the visible cards unless the caller explicitly forced a layout (owner request).
+
+    Four or more cards use the frozen 4-rank recipe; 1-3 use the single-card branch;
+    zero cards are refused by ``assert_four_cards``.
+    """
+    forced = os.environ.get(contract.SINGLE_GPU_ENV)
+    if forced is not None and forced.strip() != "":
+        return forced.strip() not in ("0", "false", "False")
+    return _visible_cards(env_extra) < int(contract.WORLD_SIZE)
 
 
 def is_child_rank() -> bool:

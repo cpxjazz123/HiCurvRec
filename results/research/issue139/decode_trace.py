@@ -27,6 +27,11 @@ sys.path.insert(0, str(STAGE3_DIR))
 BATCH = 512
 
 
+def trace_batch_size(config):
+    """Use the generation's own infer batch so the replay matches the test path."""
+    return int(config.get("infer_size") or BATCH)
+
+
 def sha(path: Path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -257,9 +262,9 @@ def main() -> int:
     t5 = model.model
     collator = trainer.make_sample_collator(dataset, include_eval_metadata=True)
     loader = trainer.GenRecDataLoader(
-        dataset, batch_size=BATCH, shuffle=False, sample_collator=collator,
-        max_token_seq_len=dataset.max_token_seq_len, include_seen=True,
-        num_workers=0, pin_memory=True)
+        dataset, batch_size=trace_batch_size(config), shuffle=False,
+        sample_collator=collator, max_token_seq_len=dataset.max_token_seq_len,
+        include_seen=True, num_workers=0, pin_memory=True)
     from gpu_selection import build_code_tables, select_items
     code_keys, code_items = build_code_tables(dataset.code_to_item, dataset.max_sid_token, device)
     n_items = int(max(dataset.item_to_code.keys())) + 1
@@ -371,6 +376,82 @@ def main() -> int:
     return 0
 
 
+def write_trace_from_shards(generation: Path, *, arm: str, checkpoint: Path,
+                            config: dict, trace_dir: Path) -> Path:
+    """Merge the per-rank traces captured by the actual test beam search.
+
+    Issue #371: no independent second decode. Every rank writes its own trace shard
+    during evaluate(); this function sorts them by global_row, verifies the archived
+    predictions row-for-row and rank-for-rank, and writes the canonical trace.
+    """
+    generation = Path(generation).resolve()
+    shards = sorted(Path(trace_dir).glob("rank*.npz"))
+    if not shards:
+        raise SystemExit("no decode-trace shards under " + str(trace_dir))
+    collected = {}
+    for shard in shards:
+        with np.load(shard) as data:
+            for key in data.files:
+                collected.setdefault(key, []).append(np.asarray(data[key]))
+    npz = {key: np.concatenate(values) for key, values in collected.items()}
+    order = np.argsort(npz["global_row"].astype(np.int64), kind="stable")
+    npz = {key: value[order] for key, value in npz.items()}
+    for key in ("target_item", "hit", "item_rank", "sid_in_final", "sid_final_rank", "forced_hit"):
+        if key in npz:
+            npz[key] = npz[key].astype(np.int64)
+    archived = load_archived_predictions(generation)
+    archived_rank = np.array([row["target_rank"] if row["target_rank"] is not None else -1
+                              for row in archived], dtype=np.int64)
+    archived_global = np.array([int(row["global_row"]) for row in archived], dtype=np.int64)
+    if not np.array_equal(npz["global_row"].astype(np.int64), archived_global):
+        raise SystemExit("in-test trace rows do not align with the archived predictions")
+    rank_diff = int((npz["item_rank"] != archived_rank).sum())
+    if rank_diff:
+        raise SystemExit("in-test trace does not reproduce the archived ranks (%d mismatches)" % rank_diff)
+    stage = np.full(len(npz["hit"]), -1, dtype=np.int64)
+    alive = np.ones(len(stage), dtype=bool)
+    for index in range(1, 4):
+        lost = alive & ~npz[f"L{index}_survived"].astype(bool)
+        stage[lost] = index - 1
+        alive &= ~lost
+    lost_final = alive & ~npz["sid_in_final"].astype(bool)
+    stage[lost_final] = 3
+    stage_names = ("step1", "step2", "step3", "final20")
+    summary = {
+        "rows": int(len(npz["hit"])),
+        "r10": float(npz["hit"].mean()),
+        "forced_first_hit_rate": None,
+        "sid_in_final_rate": float(npz["sid_in_final"].mean()),
+        "stage_counts": {stage_names[i]: int((stage == i).sum()) for i in range(4)},
+        "stage_share": {stage_names[i]: float((stage == i).mean()) for i in range(4)},
+        "survived_all": float((stage == -1).mean()),
+        "L1_rank_median": float(np.median(npz["L1_rank"])),
+        "rank_mismatches": rank_diff,
+    }
+    final = json.loads((generation / "test_final.json").read_text())
+    identity = {
+        "schema": "genrec.decode_trace/1",
+        "arm": arm,
+        "generation": str(generation.relative_to(REPO)),
+        "sid_sha256": final["sid_sha256"],
+        "checkpoint": str(checkpoint),
+        "checkpoint_sha256": sha(checkpoint),
+        "beam_size": 20,
+        "infer_batch": int(config.get("infer_size") or BATCH),
+        "rows": summary["rows"],
+        "r10": summary["r10"],
+        "rank_mismatches": rank_diff,
+        "capture": "actual test beam search (issue #371)",
+        "forced_hit_available": False,
+    }
+    npz["identity_json"] = np.array(json.dumps(identity, sort_keys=True))
+    npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
+    output = generation / "decode_trace.npz"
+    np.savez_compressed(output, **npz)
+    print(json.dumps({"output": str(output), "identity": identity, "summary": summary}, indent=1))
+    return output
+
+
 def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, loader_cls,
                       config: dict, device, checkpoint: Path) -> Path:
     """In-test recorder (issue: record during the Stage3 test instead of a separate replay).
@@ -385,7 +466,8 @@ def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, load
                               for row in archived], dtype=np.int64)
     archived_global = np.array([int(row["global_row"]) for row in archived], dtype=np.int64)
     from gpu_selection import build_code_tables, select_items
-    loader = loader_cls(dataset, batch_size=BATCH, shuffle=False, sample_collator=collator,
+    loader = loader_cls(dataset, batch_size=trace_batch_size(config),
+                        shuffle=False, sample_collator=collator,
                         max_token_seq_len=dataset.max_token_seq_len, include_seen=True,
                         num_workers=0, pin_memory=True)
     code_keys, code_items = build_code_tables(dataset.code_to_item, dataset.max_sid_token, device)
