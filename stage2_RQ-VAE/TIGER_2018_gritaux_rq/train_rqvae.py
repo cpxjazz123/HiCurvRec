@@ -448,6 +448,7 @@ def main() -> None:
     raw_module = model.module if isinstance(model, DDP) else model
     # Issue #364: GRIT radius surrogate as an auxiliary on the frozen quantiser
     grit_aux = GritAux(REPO_ROOT, ARM_NAME, all_embeddings, device, world_size, rank)
+    optimizer.add_param_group({"params": list(grit_aux.parameters())})
     with torch.no_grad():
         raw_module.init_codebook(train_embeddings.to(device))
     if world_size > 1:

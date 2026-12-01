@@ -448,6 +448,7 @@ def main() -> None:
     raw_module = model.module if isinstance(model, DDP) else model
     # Issue #363: R3-VAE SC/PD objectives on the frozen quantiser (no top-K replacement)
     r3_aux = R3SCAux(REPO_ROOT, ARM_NAME, all_embeddings, device, world_size, rank)
+    optimizer.add_param_group({"params": list(r3_aux.parameters())})
     with torch.no_grad():
         raw_module.init_codebook(train_embeddings.to(device))
     if world_size > 1:

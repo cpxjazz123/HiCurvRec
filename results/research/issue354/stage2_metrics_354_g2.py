@@ -106,7 +106,7 @@ def main() -> int:
                                               "conditional_g3_bits", "l1_pos_prefix_hit",
                                               "l1_neg_prefix_hit")}, indent=1))
         print("written", target)
-    (OUT / "STAGE2_METRICS_347.json").write_text(json.dumps(out, indent=1))
+    (OUT / "STAGE2_METRICS_354_TIGER_2018_cost_rq_stage2_75f3e.json").write_text(json.dumps(out, indent=1))
     return 0
 
 

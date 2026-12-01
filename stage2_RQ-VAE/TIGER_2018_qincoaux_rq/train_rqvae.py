@@ -448,6 +448,7 @@ def main() -> None:
     raw_module = model.module if isinstance(model, DDP) else model
     # Issue #366: QINCo prefix modulation as an auxiliary on the frozen quantiser
     qinco_aux = QincoAux(REPO_ROOT, ARM_NAME, all_embeddings, device, world_size, rank)
+    optimizer.add_param_group({"params": list(qinco_aux.parameters())})
     with torch.no_grad():
         raw_module.init_codebook(train_embeddings.to(device))
     if world_size > 1:
