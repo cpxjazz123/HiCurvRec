@@ -86,3 +86,16 @@
 - Run `stage2_435ec3f5`: three-level collision 0.691393, SID gate refused; Stage3
   kept pending by the rule (no bypass), recorded as the measured negative result
   (matches the historical paper-form 0.6715).
+
+## 2026-12-02 DRQ (#433) continuous stage + offline KMeans
+
+- Candidate `TIGER_2018_drqv2_rq` from the clean base_rq copy: train_drq.py
+  trains a continuous VAE (MSE + KL, quantiser bypassed) for 1000 epochs /
+  seed 42 / 4096 batch, then freezes the encoder and fits a deterministic
+  3x256 residual KMeans; the SID uses the standard export format.
+- Tests: the continuous forward has no quantiser, the loss gradients reach
+  encoder/decoder/logvar, replaying the offline KMeans reproduces every code.
+- Run: final collision 0.0396 (< 0.4). The SID gate tool refuses because its
+  RQ-specific checkpoint diagnostics (encoder.mlp/rq codebooks) cannot read a
+  KMeans-quantised continuous VAE, so Stage3 stays pending by the no-bypass
+  rule; recorded as measured.
