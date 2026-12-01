@@ -1,0 +1,113 @@
+{
+ "schema": "genrec.issue402.stage2_metrics/1",
+ "arm": "TIGER_2018_graphclin_rq",
+ "run_id": "stage2_289e3e0066e74382b4340b399f05d6cb",
+ "sid": {
+  "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_289e3e0066e74382b4340b399f05d6cb/TIGER_2018_graphclin_rq/result/item_sids.json",
+  "sha256": "d2c2deb34848c73051c3c2c05ff5825eda7ee6664df63dc7d0873ebb7e619673"
+ },
+ "inputs": {
+  "train": {
+   "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+   "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+  },
+  "valid": {
+   "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+   "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+  }
+ },
+ "catalogue": {
+  "items": 9922,
+  "distinct_l2_prefixes": 6425,
+  "distinct_l3_triples": 9585,
+  "l3_collision": 0.03396492642612381,
+  "l3_refinement_gain_bits": 0.8670797413144324,
+  "prefix_entropy_bits": [
+   7.543444636108559,
+   12.33131880541749,
+   13.198398546731923
+  ],
+  "codebook_occupancy": [
+   255,
+   256,
+   256
+  ]
+ },
+ "validation": {
+  "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+  "rows": 24772,
+  "effective_rows": 24772,
+  "excluded_empty_history": 0,
+  "excluded_empty_negative_population": 0,
+  "positive_hits_by_level": [
+   3026,
+   264,
+   133
+  ],
+  "expected_negative_mass_by_level": [
+   156.3962411466516,
+   4.365507090930367,
+   0.3321377073358038
+  ],
+  "positive_hit_rates_by_level": [
+   0.12215404488939124,
+   0.010657193605683837,
+   0.005368964960439206
+  ],
+  "negative_hit_probabilities_by_level": [
+   0.006313428110231374,
+   0.0001762274782387521,
+   1.3407787313733399e-05
+  ],
+  "l1_positive_hit_rate": 0.12215404488939124,
+  "l1_negative_hit_probability": 0.006313428110231374,
+  "l1_hard_er": 19.348291095836135,
+  "negative_sampling": false,
+  "conditional_g3": {
+   "status": "MISSING",
+   "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 2.727184135782754,
+  "conditional_prefix_survival_difference": 0.4277056046287457
+ },
+ "headline": {
+  "l1_hard_er": 19.348291095836135,
+  "l1_positive_hit_rate": 0.12215404488939124,
+  "l1_negative_hit_probability": 0.006313428110231374,
+  "distinct_l2_prefixes": 6425,
+  "distinct_l3_triples": 9585,
+  "l3_collision": 0.03396492642612381,
+  "l3_refinement_gain_bits": 0.8670797413144324,
+  "conditional_g3": "MISSING (frozen layer-metrics contract; not invented)",
+  "codebook_occupancy": [
+   255,
+   256,
+   256
+  ]
+ },
+ "graph_target": {
+  "path": "/fs04/ar57/wenyu/GeneRec/results/research/curvature_gain/graph_coords_lin.npz",
+  "sha256": "b5331b5443186610e26071c9ccb11621779b0c217437b9b028877b482a3f0911",
+  "content_digest": "2d80d674d1d4c729ebaef039e02cd039190ee5b0ba7d9eb176fb41954ff7ea13",
+  "curvature_target_sha256": "b5331b5443186610e26071c9ccb11621779b0c217437b9b028877b482a3f0911"
+ },
+ "levels": {
+  "unique": [
+   255,
+   256,
+   256
+  ],
+  "max_bucket": [
+   171,
+   219,
+   97
+  ]
+ },
+ "effective_rows": 24772,
+ "output": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_graphclin_rq/stage2_metrics/d2c2deb34848c73051c3c2c05ff5825eda7ee6664df63dc7d0873ebb7e619673.json",
+ "read_stage3_scores": false,
+ "evaluator": {
+  "path": "/fs04/ar57/wenyu/GeneRec/results/research/curvature_gain/stage2_metrics_clin.py",
+  "sha256": "8c390f1948bba4bd935d54e37f81efb239f8430ff54cc8fc3baa614f6a40226f"
+ }
+}
