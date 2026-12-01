@@ -2339,6 +2339,7 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
                 rows += 1
                 if row.get("event") == "train":
                     last_epoch = row.get("epoch")
+        first_train = _first_record(metrics_path, "train_start") or {}
         receipt = {
             "schema": "genrec.stage2.completion/1",
             "run_id": run["run_id"],
@@ -2352,6 +2353,9 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             "logs": run["logs"],
             "metrics_rows": rows,
             "last_epoch": last_epoch,
+            "world_size": int((gpu_probe or {}).get("required") or 0),
+            "batch_size_per_rank": first_train.get("batch_size_per_rank"),
+            "global_batch_size": first_train.get("global_batch_size"),
             "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
                                 if (result_dir / name).is_file()),
         }
