@@ -257,7 +257,7 @@ class LetterAux:
         return stats
 
     def checkpoint_state(self):
-        return {"letter2_proj": {k: v.detach().cpu() for k, v in self.proj.state_dict().items()}}
+        return {"letter2_proj": self.proj_weight.detach().cpu()}
 
     def identity(self):
         return {"collab_sha256": hashlib.sha256((self.repo_root / COLLAB).read_bytes()).hexdigest(),
