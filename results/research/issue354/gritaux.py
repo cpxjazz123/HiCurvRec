@@ -31,6 +31,9 @@ class GritAux:
     def radius(self):
         return torch.sigmoid(self.radius_logit).clamp(1e-3, 1.0)
 
+    def parameters(self):
+        return [self.radius_logit]
+
     def next_batch(self):
         total = self.batch_per_rank * self.world_size
         if self.cursor + total > self.n_items:

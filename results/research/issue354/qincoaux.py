@@ -30,6 +30,9 @@ class QincoAux:
         self.cursor = 0
         self.last = {"qinco_loss": 0.0}
 
+    def parameters(self):
+        return list(self.proj.parameters())
+
     def next_batch(self):
         total = self.batch_per_rank * self.world_size
         if self.cursor + total > self.n_items:
