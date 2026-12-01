@@ -28,10 +28,24 @@ tokenizer_config = type("C", (), {
     "ema_decay": getattr(config, "EMA_DECAY", 0.99), "fix_code_embs": False})()
 
 
-def export() -> np.ndarray:
+def _checkpoint_identity():
+    ckpt = torch.load(RESULT / "rqvae_best.pth", map_location="cpu", weights_only=False)
+    if not isinstance(ckpt, dict):
+        raise SystemExit("checkpoint is not a run wrapper")
+    if ckpt.get("epoch") != 1000:
+        raise SystemExit(f"checkpoint epoch is {ckpt.get('epoch')!r}, not 1000")
+    if ckpt.get("selection") != "final_epoch":
+        raise SystemExit(f"checkpoint selection is {ckpt.get('selection')!r}, not final_epoch")
+    for key in ("run_id", "source_tree", "provenance"):
+        if not ckpt.get(key):
+            raise SystemExit(f"checkpoint is missing {key}")
+    return ckpt
+
+
+def export(ckpt=None) -> np.ndarray:
+    ckpt = ckpt or _checkpoint_identity()
     model = RQVAE(tokenizer_config, in_dim=768)
-    ckpt = torch.load(RESULT / "rqvae_best.pth", map_location="cpu")
-    state = ckpt["state_dict"] if isinstance(ckpt, dict) and "state_dict" in ckpt else ckpt
+    state = ckpt["state_dict"]
     model.load_state_dict(state)
     model.eval()
     embeddings = np.load(REPO / "stage1_GeneEmbedding/output_2018/sentence_t5.npy").astype("float32")
@@ -57,13 +71,10 @@ def extend(tokens: np.ndarray, sizes: list) -> np.ndarray:
 def main() -> int:
     formal = RESULT / "item_sids.json"
     invalid = RESULT / "item_sids.binding_invalid.json"
-    if not invalid.is_file():
-        formal.rename(invalid)
-    first = export()
+    identity = _checkpoint_identity()
+    first = export(identity)
     sid = extend(first, list(config.CODEBOOK_SIZE))
-    payload = {str(item_id): [int(v) for v in row] for item_id, row in enumerate(sid.tolist())}
-    formal.write_text(json.dumps(payload))
-    second = extend(export(), list(config.CODEBOOK_SIZE))
+    second = extend(export(identity), list(config.CODEBOOK_SIZE))
     zero_diff = bool((second == sid).all())
     buckets = np.load(REPO / "results/research/issue354/guided_sid_buckets.npz")["buckets"]
     l1_bad = int(sum(1 for i, row in enumerate(first.tolist()) if row[0] != int(buckets[i])))
@@ -80,7 +91,18 @@ def main() -> int:
         "binding_invalid_sid_sha256": sha(invalid),
         "export": "CPU reload of the epoch-1000 checkpoint + frozen buckets, infer_use_sk=False",
     }
-    assert zero_diff and l1_bad == 0, manifest
+    if not zero_diff or l1_bad != 0:
+        raise SystemExit(f"export verification failed: zero_diff={zero_diff} l1_bad={l1_bad}")
+    # Atomic publish only after every check passed; the existing formal file
+    # stays intact on any failure.
+    if not invalid.is_file():
+        formal.rename(invalid)
+    payload = {str(item_id): [int(v) for v in row] for item_id, row in enumerate(sid.tolist())}
+    temp = formal.with_suffix(".json.partial")
+    temp.write_text(json.dumps(payload))
+    temp.replace(formal)
+    manifest["checkpoint_epoch"] = identity["epoch"]
+    manifest["checkpoint_selection"] = identity["selection"]
     (RESULT / "export_manifest.json").write_text(json.dumps(manifest, indent=2))
     print(json.dumps({k: manifest[k] for k in ("sid_sha256", "checkpoint_sha256", "checkpoint_epoch",
                                               "two_load_zero_diff", "l1_bucket_mismatch")}))
