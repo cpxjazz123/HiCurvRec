@@ -1,0 +1,138 @@
+{
+ "schema": "genrec.hypotheses/1",
+ "issue": 378,
+ "inherited_from": "results/research/issue376/HYPOTHESES.json",
+ "hypotheses": [
+  {
+   "id": "H5",
+   "statement": "The first-level coarse code ordering is the primary recall bottleneck",
+   "status": "REFUTED",
+   "evidence": [
+    "results/research/issue369/REPORT.md",
+    "results/research/issue378/DIAGNOSIS.md"
+   ],
+   "origin_issue": 369,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": "R2 159 has only 23 L1 codes and the issue reports L1 first-loss count 4; the coarse prefix is nearly free, so L1 ordering is not the dominant bottleneck."
+  },
+  {
+   "id": "H10",
+   "statement": "Improving L1 retention alone is not sufficient; L1-only gains trade against L2/L3 refinement",
+   "status": "SUPPORTED",
+   "evidence": [
+    "results/research/issue369/ANALYSIS_369.json"
+   ],
+   "origin_issue": 369,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-1",
+   "statement": "After L1 is nearly free, fine-layer L2/L3 ranking is the dominant recall bottleneck",
+   "status": "SUPPORTED",
+   "evidence": [
+    "results/research/issue376/DIAGNOSIS.md",
+    "results/research/issue378/DIAGNOSIS.md"
+   ],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-2",
+   "statement": "A global diffusion target dilutes the same-parent neighbours that compete at L2/L3; filtering the full support by the current hard parent prefix is required",
+   "status": "REFUTED",
+   "evidence": [
+    "results/stage2_RQ-VAE/_runs/stage2_b5142f27589242988f583ae2c6a1bffb/TIGER_2018_finehop_rq/result/item_sids.json",
+    "results/research/issue376/VERDICT.md"
+   ],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": "Prefix-filtered diffusion KL produced 16/69/87 L1/L2/L3 codes and collision 0.8474; the filtered variant did not preserve occupancy."
+  },
+  {
+   "id": "H376-3",
+   "statement": "Direct supervision of the fine-layer soft code distribution moves L2/L3 ranks without changing the public hard assignment/Sinkhorn",
+   "status": "REFUTED",
+   "evidence": [
+    "results/research/issue376/VERDICT.md",
+    "results/stage2_RQ-VAE/TIGER_2018_finehop_rq/stage2_metrics/8bcd97d161372d79dab9dea3545eeb9578034816ef5844938f723e7e0c8d6dff.json"
+   ],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-0",
+   "statement": "L2/L3 misses are beam/score artefacts and no fine-layer training signal can raise full recall",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-4",
+   "statement": "Prefix filtering leaves too few L3 anchors (about 1,267) and the term is too sparse to matter or overfits",
+   "status": "SUPPORTED",
+   "evidence": [
+    "results/research/issue376/MODULE_CHECKS.json",
+    "results/research/issue376/VERDICT.md"
+   ],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H378-A",
+   "statement": "Supervision that rewards co-assignment (behaviour contrastive or diffusion KL) concentrates the codebook; the concentration is accompanied by, and may cause, the loss of fine-prefix recall",
+   "status": "INCONCLUSIVE",
+   "evidence": [
+    "results/stage2_RQ-VAE/_runs/stage2_dcb688995daf439fa1d4dbf6e7784253/TIGER_2018_beh_rq/result/item_sids.json",
+    "results/stage2_RQ-VAE/_runs/stage2_622dd46d44774a5999d5aa3a43f2a30e/TIGER_2018_hop2diff_rq/result/item_sids.json",
+    "results/stage2_RQ-VAE/_runs/stage2_b5142f27589242988f583ae2c6a1bffb/TIGER_2018_finehop_rq/result/item_sids.json"
+   ],
+   "origin_issue": 378,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H378-B",
+   "statement": "Codebook concentration is mainly an optimization/schedule artefact (Sinkhorn plus auxiliary weight), so a fixed target at weight <= 0.02 preserves occupancy",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 378,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H378-C",
+   "statement": "The fine-prefix beam/score path is the remaining bottleneck; preserving codebook occupancy without a better fine-prefix signal will not raise Stage3 R@10",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 378,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H378-D",
+   "statement": "Null: the frozen Stage3 T5/beam capacity is the bottleneck and no Stage2 target change can improve full recall",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 378,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  }
+ ]
+}
