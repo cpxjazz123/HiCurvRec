@@ -55,6 +55,9 @@ class RQVAE(nn.Module):
         level_recon = getattr(self.rq, "last_level_reconstructions", None)
         recon_loss = F.mse_loss(reconstructed, embeddings)
         if level_recon:
-            total = torch.stack([F.mse_loss(xhat, embeddings) for xhat in level_recon]).sum()
+            # The quantizer input (latent space) is the per-level reconstruction target.
+            target = getattr(self.rq, "last_input", None)
+            target = embeddings if target is None else target
+            total = torch.stack([F.mse_loss(xhat, target) for xhat in level_recon]).sum()
             return total, recon_loss
         return recon_loss + quant_loss, recon_loss

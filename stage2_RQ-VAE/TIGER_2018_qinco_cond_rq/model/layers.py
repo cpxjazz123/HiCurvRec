@@ -358,6 +358,7 @@ class RQLayer(nn.Module):
         sum_quant_loss: torch.Tensor | float = 0.0
         num_unused_codes = 0.0
         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
+        self.last_input = x
         residual = x
         xhat = torch.zeros_like(x)
         reconstructed = torch.zeros_like(x)
