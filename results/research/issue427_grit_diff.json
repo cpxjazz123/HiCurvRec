@@ -4,11 +4,19 @@
   "candidate": "stage2_RQ-VAE/TIGER_2018_grit3_rq",
   "added": [
     "model/grit.py",
-    "tests/test_grit.py"
+    "tests/test_grit.py",
+    "tests/test_grit_factory.py"
   ],
   "removed": [],
   "changed": [
     "model/layers.py",
+    "train_config.py",
     "train_rqvae.py"
-  ]
+  ],
+  "config": {
+    "path": "config/train_config.json",
+    "sha256": "89025595906aa434821729af0da39e155bbdaa17894ed1500bb43d71cc0c1daf",
+    "vq_type": "grit"
+  },
+  "trainer_diff": "train_rqvae.py + train_config.py whitelist (grit) + model/layers.py factory + model/grit.py"
 }
