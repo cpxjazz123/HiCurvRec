@@ -27,7 +27,8 @@ def build_supports(adjacency):
     supports = []
     for node, weights in enumerate(adjacency):
         neighbours = sorted(weights, key=lambda j: (-weights[j], j))[:TOP_K]
-        masses = [0.5] + ([0.5 / len(neighbours)] * len(neighbours) if neighbours else [])
+        total = sum(weights[j] for j in neighbours)
+        masses = [0.5] + ([0.5 * weights[j] / total for j in neighbours] if neighbours else [])
         supports.append((np.asarray([node] + neighbours, dtype=np.int64),
                          np.asarray(masses, dtype=np.float64)))
     return supports
@@ -117,7 +118,9 @@ def main():
         "schema": "genrec.issue397.curvature/1",
         "graph_sha256": graphcoord.GRAPH_SHA256,
         "graphcoord_target_sha256": sha256(REPO / "results/research/issue378/graph_coords.npz"),
-        "top_k": TOP_K, "support_mass": 0.5, "edge_count": len(edges),
+        "top_k": TOP_K, "support_mass": 0.5,
+        "support_rule": "self 1/2; selected top-8 neighbours share 1/2 proportional to frozen edge weight",
+        "edge_count": len(edges),
         "isolated": int((~valid).sum()), "support_points_max": 9,
         "curvature_min": float(curv.min()), "curvature_max": float(curv.max()),
         "curvature_mean": float(curv.mean()), "low_variance_columns": int(low_variance),

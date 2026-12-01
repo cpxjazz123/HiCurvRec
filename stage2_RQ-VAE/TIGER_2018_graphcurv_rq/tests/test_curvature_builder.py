@@ -43,3 +43,23 @@ def test_truncated_distance_is_symmetric_and_capped_at_three():
         for b in range(5):
             assert B.truncated_distance(a, b, adjacency) == B.truncated_distance(b, a, adjacency)
             assert 0 <= B.truncated_distance(a, b, adjacency) <= 3
+
+
+def test_neighbour_mass_is_proportional_to_frozen_edge_weight():
+    adjacency = [{1: 3.0, 2: 1.0}, {0: 3.0}, {0: 1.0}]
+    nodes, masses = B.build_supports(adjacency)[0]
+    assert nodes.tolist() == [0, 1, 2]
+    assert np.allclose(masses, [0.5, 0.375, 0.125])
+    assert abs(float(masses.sum()) - 1.0) < 1e-12
+
+
+def test_equal_weights_degenerate_to_uniform_neighbour_mass():
+    adjacency = [{1: 1.0, 2: 1.0}, {0: 1.0}, {0: 1.0}]
+    _, masses = B.build_supports(adjacency)[0]
+    assert np.allclose(masses, [0.5, 0.25, 0.25])
+
+
+def test_unequal_star_has_hand_computable_w1():
+    adjacency = [{1: 3.0, 2: 1.0}, {0: 3.0}, {0: 1.0}]
+    supports = B.build_supports(adjacency)
+    assert abs(B.wasserstein(supports[0], supports[1], adjacency) - 0.25) < 1e-12
