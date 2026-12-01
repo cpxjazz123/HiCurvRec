@@ -60,6 +60,12 @@ def _materialise() -> None:
         tar.extractall(SNAPSHOT)
     if not SNAPSHOT_TRAINER.is_file():
         raise SystemExit("the frozen commit does not contain stage3_T5Train/train_HG-Rec.py")
+    # The frozen trainer derives the repo root from its own location; the dataset
+    # and Stage2 artifacts live under the real repo results. The symlink keeps the
+    # snapshot read-only while the run writes through the patched absolute paths.
+    results_link = SNAPSHOT / "results"
+    if not results_link.exists():
+        results_link.symlink_to(REPO / "results")
     actual = _sha256(SNAPSHOT_TRAINER)
     if actual != FROZEN_TRAINER_SHA256:
         raise SystemExit(f"frozen trainer hash mismatch: {actual}")
