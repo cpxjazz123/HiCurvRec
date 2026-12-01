@@ -373,7 +373,7 @@ def main() -> None:
         trigger = torch.arange(0, flat.numel(), 2, device=device)
         target_idx = torch.arange(1, flat.numel(), 2, device=device)
         loss_cl = dual_tower_loss(z, trigger, target_idx)
-        sids = raw_module.get_indices(z.detach())
+        _, _, _, sids = raw_module.rq(z.detach())
         loss_hamr = hamr_loss(z, sids)
         (LAMBDA_CL * loss_cl + loss_hamr).backward()
         if GRADIENT_CLIP_NORM > 0:

@@ -29,6 +29,8 @@ import json
 import logging
 import math
 import os
+import subprocess
+import sys
 import random
 import time
 import re
@@ -700,6 +702,9 @@ def evaluate(
                     "global_row": np.asarray([global_row_index(sid_dump_rank, int(r), sid_dump_world)
                                               for r in _rows], dtype=np.int64),
                     "target_item": targets_gpu.cpu().numpy(),
+                    "target_sid": np.asarray([
+                        eval_dataset.item_to_code.get(int(item), [-1, -1, -1, -1])[:4]
+                        for item in target_items_cpu], dtype=np.int64),
                     "hit": has_hit.cpu().numpy(),
                     "item_rank": ranks_gpu.cpu().numpy(),
                     "sid_in_final": _in_final.cpu().numpy(),
@@ -1549,6 +1554,27 @@ def main():
     else:
         shard_recalls, shard_ndcgs, shard_n = _test_eval
     _test_elapsed = time.time() - _t_test_start
+    if RECORD_DECODE_TRACE and _trace_path is not None:
+        _identity_path = os.path.join(os.path.dirname(_trace_path), f"rank{rank}.identity.json")
+        _identity = {
+            "schema": "genrec.decode_trace.identity/1",
+            "rank": int(rank),
+            "run_id": str(Path(log_path).resolve()),
+            "generation": str(Path(config["log_path"]) / config["dataset_name"] / cur_time),
+            "checkpoint_sha256": _checkpoint_sha256,
+            "sid_sha256": input_provenance["sid_sha256"],
+            "world_size": int(world_size),
+            "batch_size_per_rank": int(config["batch_size"]) // int(world_size),
+            "gradient_accumulation": int(config.get("gradient_accumulation_steps", 1)),
+            "global_batch_size": int(config["batch_size"]),
+            "epochs": int(config["num_epochs"]),
+            "seed": int(config["seed"]),
+            "beam_size": int(config["beam_size"]),
+            "shard_sha256": hashlib.sha256(Path(_trace_path).read_bytes()).hexdigest(),
+        }
+        with open(_identity_path + ".partial", "w", encoding="utf-8") as _fh:
+            json.dump(_identity, _fh, indent=2); _fh.flush(); os.fsync(_fh.fileno())
+        os.replace(_identity_path + ".partial", _identity_path)
     # Every rank can resolve `cur_time` (rank 0 publishes it, the others read it
     # back), so the shard directory is built from the rank-independent prefix.
     # `log_path` must not be used here: it is rank-0 only and is None elsewhere,
@@ -1649,10 +1675,33 @@ def main():
             _mod = _ilu.module_from_spec(_spec)
             _spec.loader.exec_module(_mod)
             _generation = Path(config["log_path"]) / config["dataset_name"] / cur_time
-            _mod.write_trace_from_shards(
-                _generation, arm=Path(log_path).resolve().parents[2].name,
-                checkpoint=Path(best_checkpoint), config=config,
-                trace_dir=_generation / "decode_trace_shards")
+            _manifest = {
+                "schema": "genrec.decode_trace.manifest/1",
+                "run_id": str(Path(log_path).resolve()),
+                "generation": str(_generation),
+                "sid_sha256": test_result.get("sid_sha256"),
+                "checkpoint_sha256": _checkpoint_sha256,
+                "world_size": int(world_size),
+                "batch_size_per_rank": int(config["batch_size"]) // int(world_size),
+                "gradient_accumulation": int(config.get("gradient_accumulation_steps", 1)),
+                "global_batch_size": int(config["batch_size"]),
+                "epochs": int(config["num_epochs"]),
+                "seed": int(config["seed"]),
+                "beam_size": int(config["beam_size"]),
+                "shards": {f"rank{other}.npz": hashlib.sha256(
+                    Path(_generation / "decode_trace_shards" / f"rank{other}.npz").read_bytes()
+                ).hexdigest() for other in range(world_size)},
+            }
+            (_generation / "decode_trace_manifest.json").write_text(
+                json.dumps(_manifest, indent=2), encoding="utf-8")
+            _merge_entry = (Path(__file__).resolve().parents[1] / "results" /
+                            "research" / "issue415" / "merge_existing_trace.py")
+            _merge = subprocess.run(
+                [sys.executable, str(_merge_entry), Path(log_path).resolve().parents[2].name,
+                 "--generation", str(_generation)],
+                capture_output=True, text=True, check=False)
+            if _merge.returncode != 0:
+                raise RuntimeError("merge-only decode trace failed: " + (_merge.stderr or _merge.stdout))
         _record(
             "test",
             epoch=config["num_epochs"],

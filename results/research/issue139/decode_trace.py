@@ -405,6 +405,16 @@ def write_trace_from_shards(generation: Path, *, arm: str, checkpoint: Path,
     archived_global = np.array([int(row["global_row"]) for row in archived], dtype=np.int64)
     if not np.array_equal(npz["global_row"].astype(np.int64), archived_global):
         raise SystemExit("in-test trace rows do not align with the archived predictions")
+    if "target_item" not in npz or "target_sid" not in npz:
+        raise SystemExit("trace lacks target_item/target_sid identity")
+    archived_item = np.array([int(row["target_item"]) for row in archived], dtype=np.int64)
+    if not np.array_equal(npz["target_item"].astype(np.int64), archived_item):
+        raise SystemExit("trace target_item disagrees with archived predictions")
+    archived_sid = np.array([list(map(int, row["target_sid"][:4])) for row in archived], dtype=np.int64)
+    if npz["target_sid"].shape != archived_sid.shape:
+        raise SystemExit("trace target_sid shape disagrees with archived predictions")
+    if not np.array_equal(npz["target_sid"].astype(np.int64), archived_sid):
+        raise SystemExit("trace target_sid disagrees with archived predictions")
     rank_diff = int((npz["item_rank"] != archived_rank).sum())
     if rank_diff:
         raise SystemExit("in-test trace does not reproduce the archived ranks (%d mismatches)" % rank_diff)

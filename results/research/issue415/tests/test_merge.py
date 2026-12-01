@@ -19,7 +19,9 @@ def make_generation(root: Path, *, mismatch=False, duplicate=False):
         if duplicate and rank == 1:
             rows = np.array([0, 0], dtype=np.int64)
         np.savez(gen / "decode_trace_shards" / f"rank{rank}.npz",
-                 global_row=rows, target_item=rows, hit=np.ones(len(rows), dtype=np.int64),
+                 global_row=rows, target_item=rows,
+                 target_sid=np.stack([rows, np.zeros_like(rows), np.zeros_like(rows), np.zeros_like(rows)], axis=1),
+                 hit=np.ones(len(rows), dtype=np.int64),
                  item_rank=(np.zeros(len(rows), dtype=np.int64) if not mismatch else np.full(len(rows), 5)),
                  sid_in_final=np.ones(len(rows), dtype=bool),
                  sid_final_rank=np.zeros(len(rows), dtype=np.int64),
@@ -43,6 +45,15 @@ def make_generation(root: Path, *, mismatch=False, duplicate=False):
     }))
     shards = {f"rank{i}.npz": __import__("hashlib").sha256(
         (gen / "decode_trace_shards" / f"rank{i}.npz").read_bytes()).hexdigest() for i in range(4)}
+    for i in range(4):
+        (gen / "decode_trace_shards" / f"rank{i}.identity.json").write_text(json.dumps({
+            "schema": "genrec.decode_trace.identity/1", "rank": i, "run_id": str(gen),
+            "generation": str(gen), "checkpoint_sha256": ckpt_sha,
+            "sid_sha256": __import__("hashlib").sha256(sid.read_bytes()).hexdigest(),
+            "world_size": 4, "batch_size_per_rank": 1024, "gradient_accumulation": 1,
+            "global_batch_size": 4096, "epochs": 150, "seed": 42, "beam_size": 20,
+            "shard_sha256": shards[f"rank{i}.npz"],
+        }))
     (gen / "decode_trace_manifest.json").write_text(json.dumps({
         "run_id": str(gen), "generation": str(gen), "sid_sha256": __import__("hashlib").sha256(sid.read_bytes()).hexdigest(),
         "checkpoint_sha256": ckpt_sha, "world_size": 4, "batch_size_per_rank": 1024,

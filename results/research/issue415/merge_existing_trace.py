@@ -44,10 +44,31 @@ def main() -> int:
     shard_hashes = {path.name: sha(path) for path in shards}
     if manifest.get("shards") != shard_hashes:
         return fail(generation, "manifest shard hashes disagree with files")
-    if manifest.get("run_id") != final.get("stage3_run_id"):
-        return fail(generation, "manifest run_id disagrees with test_final")
-    if Path(manifest.get("generation", "")).name != generation.name:
-        return fail(generation, "manifest generation disagrees")
+    run_id = manifest.get("run_id")
+    if not run_id or run_id != final.get("stage3_run_id"):
+        return fail(generation, "manifest run_id is empty or disagrees with test_final")
+    if Path(manifest.get("generation", "")).resolve() != generation.resolve():
+        return fail(generation, "manifest generation path disagrees")
+    identity_paths = sorted(shard_dir.glob("rank*.identity.json"))
+    identity_names = [path.name for path in identity_paths]
+    if identity_names != [f"rank{i}.identity.json" for i in range(4)]:
+        return fail(generation, "missing or extra rank identity receipts")
+    for rank, path in enumerate(identity_paths):
+        ident = json.loads(path.read_text())
+        expected_shard = sha(shard_dir / f"rank{rank}.npz")
+        if (ident.get("schema") != "genrec.decode_trace.identity/1"
+                or ident.get("rank") != rank or ident.get("run_id") != run_id
+                or Path(ident.get("generation", "")).resolve() != generation.resolve()
+                or ident.get("checkpoint_sha256") != manifest.get("checkpoint_sha256")
+                or ident.get("sid_sha256") != manifest.get("sid_sha256")
+                or ident.get("world_size") != 4
+                or ident.get("batch_size_per_rank") != 1024
+                or ident.get("gradient_accumulation") != 1
+                or ident.get("global_batch_size") != 4096
+                or ident.get("epochs") != 150 or ident.get("seed") != 42
+                or ident.get("beam_size") != 20
+                or ident.get("shard_sha256") != expected_shard):
+            return fail(generation, f"rank{rank} identity receipt disagrees")
     if manifest.get("sid_sha256") != final.get("sid_sha256"):
         return fail(generation, "manifest SID disagrees with test_final")
     if (manifest.get("world_size") != 4 or manifest.get("batch_size_per_rank") != 1024

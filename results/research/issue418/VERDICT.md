@@ -14,3 +14,10 @@
 | 旧产物 | 证据受限保留 | graphclin/bridge | PASS |
 
 Implementation-only; no model/decode/training.
+
+## Correction (Issue #420, appended)
+
+The identity checks above were merge-side only; production Stage3 did not emit rank identity
+receipts or `decode_trace_manifest.json`. #420 adds those at test time and makes merge verify
+rank receipts, full generation/run identity, trace target_item/target_sid against predictions,
+and actual completed-test evidence.
