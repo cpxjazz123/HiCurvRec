@@ -49,8 +49,9 @@ def test_selected_codeword_receives_gradient_and_updates():
     layer = RotationVQLayer(16, 32, 0.25, -1.0, -1)
     x = torch.randn(6, 32)
     before = layer.embed.weight.detach().clone()
-    _, quant_loss, _, idx = layer(x, False)
-    quant_loss.backward()
+    _, parts, _, idx = layer(x, False)
+    from losses.quantization import quantization_total
+    quantization_total([parts], layer.beta).backward()
     selected = idx.unique()
     assert layer.embed.weight.grad[selected].abs().sum() > 0
     opt = torch.optim.SGD(layer.parameters(), lr=0.1)

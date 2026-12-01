@@ -335,6 +335,11 @@ class RotationVQLayer(VQLayer):
         latent = x.view(-1, self.dim)
         cost = self._distances(latent)
         embed_ind = self._indices(cost, infer_use_sk)
+        onehot = F.one_hot(embed_ind, self.n_embed)
+        used = onehot.sum(0)
+        if distributed.is_initialized() and infer_use_sk is False and not getattr(self, "_skip_ddp_reduce", False):
+            distributed.all_reduce(used, op=distributed.ReduceOp.SUM)
+        unused_codes = int((used == 0).sum().item())
         xq = F.embedding(embed_ind, self.get_code_embs()).view(-1, self.dim)
         xn = latent.norm(dim=-1, keepdim=True)
         qn = xq.norm(dim=-1, keepdim=True)
@@ -344,8 +349,10 @@ class RotationVQLayer(VQLayer):
         pre = latent - 2 * (latent * w).sum(-1, keepdim=True) * w \
             + 2 * (latent * u.detach()).sum(-1, keepdim=True) * q_hat
         rotated = (pre * (qn / (xn + 1e-6)).detach()).view(x.shape)
-        quant_loss = F.mse_loss(xq.view(x.shape), x.detach()) + self.beta * F.mse_loss(x, xq.detach())
-        return rotated, quant_loss, 0.0, embed_ind.view(*x.shape[:-1])
+        # The codebook objective keeps the original selected embedding (the lookup before
+        # the rotation); the commitment target stays the detached codeword.
+        quant_parts = (commitment_loss(latent, xq), codebook_loss(latent, xq))
+        return rotated, quant_parts, unused_codes, embed_ind.view(*x.shape[:-1])
 
 
 class RotationRQLayer(RQLayer):
