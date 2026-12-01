@@ -12,3 +12,10 @@
 | 合成 fixture | 生产记录函数可合并 | tests | PASS |
 
 Implementation-only; no new training/analysis.
+
+## Correction (Issue #421, appended)
+
+The first production identity code used rank0-only `log_path` and treated the per-rank
+`batch_size` as a global batch, producing 256/1024 instead of 1024/4096. The identity builder is
+now `stage3_T5Train/trace_identity.py`, uses shared `config["log_path"]/dataset_name/cur_time`,
+records local batch 1024, accumulation 1 and global 4096, and is covered by a direct unit test.
