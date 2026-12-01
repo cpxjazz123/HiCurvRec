@@ -15,3 +15,10 @@
 
 The bridge initialization is implemented and formally trained, but the Stage3 result is negative.
 The missing R2 archive is an evidence gap reported to the task owner, not hidden as success.
+
+## Correction (Issue #415, appended)
+
+The Stage3 R@10 above is a repository-reported metric from `test_final.json`, not a full
+protocol PASS: the same-run decode-trace shards are absent for this generation, so no merged
+decode trace and no four-rank trace/config/checkpoint reconciliation exists. #414's archive gap
+remains; no evidence is promoted to a complete Stage3 result.
