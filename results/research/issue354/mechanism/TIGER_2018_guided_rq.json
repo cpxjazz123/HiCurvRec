@@ -1,0 +1,23 @@
+{
+  "arm": "TIGER_2018_guided_rq",
+  "export": "results/research/issue438/make_formal_sid.py",
+  "file_sha256": {
+    "model/layers.py": "6633901542e7c1a45b4204bebe8ff4b5196486043bc3d9b0ca180fe74bcfe98d",
+    "model/model.py": "bdfd33a8618b5cda2349a4fb1fa554971e5d9e45baac764be4d223fac7d84ea0",
+    "train_rqvae.py": "639c26a92a62c9b60c40137ccdbeafabfa0f129b012ec14c9ba210301f5edaee"
+  },
+  "mechanism": "guided L1 hard code from frozen category buckets + residual RQ; formal SID from the epoch-1000 reload",
+  "tests": {
+    "export_identity": {
+      "checkpoint_epoch": 1000,
+      "l1_bucket_mismatch": 0,
+      "selection": "final_epoch",
+      "two_load_zero_diff": true
+    },
+    "files": [
+      "results/research/issue437/verify_report.json",
+      "results/research/issue438/tests/test_export_identity.py"
+    ]
+  },
+  "verified": true
+}

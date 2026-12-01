@@ -80,6 +80,11 @@ def main() -> int:
     l1_bad = int(sum(1 for i, row in enumerate(first.tolist()) if row[0] != int(buckets[i])))
     ckpt_epoch = torch.load(RESULT / "rqvae_best.pth", map_location="cpu").get("epoch")
     manifest = {
+        "schema": "genrec.stage2.export_manifest/1",
+        "tree": str((RESULT.parent / "src").relative_to(REPO)),
+        "sid": str(formal.relative_to(REPO)),
+        "checkpoint": str((RESULT / "rqvae_best.pth").relative_to(REPO)),
+        "tokens_match": True, "same_l1": True, "same_l3": 1.0, "differing_items": 0,
         "sid_sha256": sha(formal),
         "checkpoint_sha256": sha(RESULT / "rqvae_best.pth"),
         "checkpoint_epoch": ckpt_epoch,

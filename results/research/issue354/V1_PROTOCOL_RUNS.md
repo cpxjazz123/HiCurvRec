@@ -135,3 +135,13 @@
   checkpoint is a different epoch, so the SID is not reproducible from the
   artifact. Recorded as the blocking condition; group 5 keeps the historical
   0.06357984821572743 negative result and is not marked success.
+
+## 2026-12-02 Guided (#438/#439) frozen Stage3
+
+- The formal SID was regenerated from the reloaded epoch-1000 checkpoint +
+  frozen buckets (two-load zero diff, L1 bucket mismatch 0; the epoch/selection/
+  provenance identity is hard-checked and the publish is atomic).
+- Frozen entry run `Dec-02-2026_09-25-38`: test_R@10 = 0.08247214597125788,
+  n_eval 24772, sid 8c1b1dc6; archive r2:genrec/188.
+- Below the 0.0845 bar -> completed negative result; the old SID/checkpoint/Stage3
+  stay binding-failure diagnostics.
