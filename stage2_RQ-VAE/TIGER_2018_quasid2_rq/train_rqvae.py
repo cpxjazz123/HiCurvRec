@@ -374,7 +374,10 @@ def main() -> None:
         target_idx = torch.arange(1, flat.numel(), 2, device=device)
         loss_cl = dual_tower_loss(z, trigger, target_idx)
         _, _, _, sids = raw_module.rq(z.detach())
-        loss_hamr = hamr_loss(z, sids)
+        # CVPM needs the real item ids and the constructed positive relations: the pair
+        # batch's trigger/target positions are the positives (bidirectional).
+        positive_pairs = torch.stack([trigger, target_idx], dim=1)
+        loss_hamr = hamr_loss(z, sids, pair_ids.reshape(-1).to(device), positive_pairs)
         (LAMBDA_CL * loss_cl + loss_hamr).backward()
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)

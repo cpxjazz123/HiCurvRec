@@ -50,18 +50,26 @@ def dual_tower_loss(z: torch.Tensor, trigger: torch.Tensor, target: torch.Tensor
     return F.cross_entropy(sim, labels)
 
 
-def cvpm_mask(n: int, device) -> torch.Tensor:
-    mask = torch.ones(n, n, device=device)
+def cvpm_mask(item_ids: torch.Tensor, positive_pairs: torch.Tensor) -> torch.Tensor:
+    """Mask the same item's every position and the constructed (bidirectional) positives."""
+    n = item_ids.numel()
+    mask = torch.ones(n, n, device=item_ids.device)
     mask.fill_diagonal_(0.0)
+    same = item_ids.unsqueeze(0) == item_ids.unsqueeze(1)
+    mask[same] = 0.0
+    rows = positive_pairs[:, 0]
+    cols = positive_pairs[:, 1]
+    mask[rows, cols] = 0.0
+    mask[cols, rows] = 0.0
     return mask
 
 
-def hamr_loss(z: torch.Tensor, sids: torch.Tensor) -> torch.Tensor:
+def hamr_loss(z: torch.Tensor, sids: torch.Tensor, item_ids: torch.Tensor,
+              positive_pairs: torch.Tensor) -> torch.Tensor:
     e = F.normalize(z, dim=-1)
     dist = 1.0 - e @ e.t()
     hamming = (sids.unsqueeze(0) != sids.unsqueeze(1)).sum(-1).float()
-    n = sids.shape[0]
-    mask = cvpm_mask(n, sids.device)
+    mask = cvpm_mask(item_ids, positive_pairs)
     full = ((hamming == 0) & (mask > 0)).float()
     partial = ((hamming > 0) & (hamming <= HAMMING_RADIUS) & (mask > 0)).float()
     loss_full = (full * F.relu(MARGIN_FULL - dist)).sum() / full.sum().clamp_min(1)
