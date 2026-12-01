@@ -277,6 +277,7 @@ class RQLayer(nn.Module):
         x: torch.Tensor,
         infer_use_sk: bool = False,
         return_levels: bool = False,
+        return_q2_aux: bool = False,
     ):
         quantized_x = torch.zeros(x.shape[0], self.codebook_dim, device=x.device)
         sum_quant_loss: torch.Tensor | float = 0.0
@@ -284,16 +285,26 @@ class RQLayer(nn.Module):
         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
         residual = x
         levels = []
+        q2_aux = None
         for level, vq_layer in enumerate(self.vq_layers):
             quant, quant_loss, unused, indices = vq_layer(residual, infer_use_sk)
             levels.append(quant)
+            if level == 1:
+                codebook = vq_layer.get_code_embs()
+                probabilities = torch.softmax(-vq_layer._distances(residual), dim=1)
+                soft = probabilities @ codebook
+                q2_aux = quant + (x - x.detach()) + (soft - soft.detach())
             residual = residual - quant
             quantized_x = quantized_x + quant
             sum_quant_loss = sum_quant_loss + quant_loss
             num_unused_codes += unused
             output[:, level] = indices
         result = (quantized_x, sum_quant_loss / self.codebook_num, num_unused_codes, output)
-        return (*result, levels) if return_levels else result
+        if return_levels:
+            result = (*result, levels)
+        if return_q2_aux:
+            result = (*result, q2_aux)
+        return result
 
     def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:
         residual = x

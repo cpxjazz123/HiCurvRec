@@ -342,6 +342,8 @@ def main() -> None:
     if role_target.roles != ROLE_DIM:
         raise ValueError("role target does not have five columns")
     role_coords, role_valid = role_target.tensors(device)
+    role_columns = torch.from_numpy(
+        (role_target.bucket_sd > 0).any(axis=0)).to(device)
     head = build_readout(CODEBOOK_DIM, GRAPH_COORD_DIM).to(device)
     role_head = torch.nn.Linear(CODEBOOK_DIM, ROLE_DIM).to(device)
     if world_size > 1:
@@ -447,15 +449,15 @@ def main() -> None:
         role_losses: list[float] = []
         graph_valid_rows: list[int] = []
         epoch_weight = graph_weight(epoch, GRAPH_WEIGHT_MAX)
-        role_weight = graph_weight(epoch, ROLE_WEIGHT_MAX)
+        role_weight = ROLE_WEIGHT_MAX
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
         for batch, ids in loader:
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
             if epoch_weight > 0.0:
-                reconstructed, quant_loss, _, _, quantized, levels = model(
-                    batch, return_quantized=True, return_levels=True)
+                reconstructed, quant_loss, _, _, quantized, levels, q2_aux = model(
+                    batch, return_quantized=True, return_levels=True, return_q2_aux=True)
             else:
                 reconstructed, quant_loss, _, _ = model(batch)
             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
@@ -467,11 +469,12 @@ def main() -> None:
                 )
                 role_valid_rows = role_valid[ids]
                 if bool(role_valid_rows.any()):
-                    role_pred = role_head(levels[1][role_valid_rows])
+                    role_pred = role_head(q2_aux[role_valid_rows])[:, role_columns]
+                    role_target_rows = role_coords[ids][role_valid_rows][:, role_columns]
                     role_loss = torch.nn.functional.smooth_l1_loss(
-                        role_pred, role_coords[ids][role_valid_rows], reduction="mean")
+                        role_pred, role_target_rows, reduction="mean")
                 else:
-                    role_loss = levels[1].sum() * 0.0
+                    role_loss = q2_aux.sum() * 0.0
                 role_aux = role_weight * role_loss
                 total = loss + aux + role_aux
                 graph_losses.append(float(aux.detach()))
@@ -594,9 +597,9 @@ def main() -> None:
             layer._skip_ddp_reduce = True
         try:
             with torch.no_grad():
-                _, _, _, _, audit_quantized, audit_levels = raw_module(
+                _, _, _, _, audit_quantized, audit_levels, audit_q2 = raw_module(
                     all_embeddings[audit_ids.cpu()].to(device), return_quantized=True,
-                    return_levels=True,
+                    return_levels=True, return_q2_aux=True,
                 )
                 audit_loss = graph_coordinate_loss(
                     head, audit_quantized, target_coords[audit_ids], target_valid[audit_ids],
@@ -611,11 +614,12 @@ def main() -> None:
                     weight=1.0, delta=GRAPH_HUBER_DELTA,
                 )
                 if bool(role_valid[audit_ids].any()):
-                    role_pred = role_head(audit_levels[1][role_valid[audit_ids]])
+                    role_pred = role_head(audit_q2[role_valid[audit_ids]])[:, role_columns]
+                    role_target_rows = role_coords[audit_ids][role_valid[audit_ids]][:, role_columns]
                     audit_role = torch.nn.functional.smooth_l1_loss(
-                        role_pred, role_coords[audit_ids][role_valid[audit_ids]], reduction="mean")
+                        role_pred, role_target_rows, reduction="mean")
                 else:
-                    audit_role = audit_levels[1].sum() * 0.0
+                    audit_role = audit_q2.sum() * 0.0
         finally:
             for layer in raw_module.rq.vq_layers:
                 layer._skip_ddp_reduce = False

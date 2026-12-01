@@ -24,15 +24,18 @@ class RQVAE(nn.Module):
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
 
     def forward(self, embeddings: torch.Tensor, return_quantized: bool = False,
-                return_levels: bool = False):
+                return_levels: bool = False, return_q2_aux: bool = False):
         encoded = self.encoder(embeddings)
-        quantized, quant_loss, unused_codes, tokens, levels = self.rq(encoded, return_levels=True)
+        quantized, quant_loss, unused_codes, tokens, levels, q2_aux = self.rq(
+            encoded, return_levels=True, return_q2_aux=True)
         reconstructed = self.decoder(quantized)
         base = (reconstructed, quant_loss, int(unused_codes), tokens)
         if return_quantized:
             base = (*base, quantized)
         if return_levels:
             base = (*base, levels)
+        if return_q2_aux:
+            base = (*base, q2_aux)
         return base
 
     @torch.no_grad()
