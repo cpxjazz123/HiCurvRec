@@ -87,3 +87,9 @@ class RoleTarget:
 
     def tensors(self, device: torch.device):
         return torch.from_numpy(self.coords).to(device), torch.from_numpy(self.valid).to(device)
+
+
+def element_mask(bucket, bucket_sd, valid, item_ids):
+    """Per-item, per-column mask: valid row and nonzero variance in its degree bucket."""
+    columns = bucket_sd[bucket[item_ids]] > 0
+    return columns & valid[item_ids].unsqueeze(1)

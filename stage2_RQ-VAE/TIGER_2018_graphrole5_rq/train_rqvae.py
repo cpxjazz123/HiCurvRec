@@ -46,7 +46,7 @@ from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 
 from model import RQVAE
 from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
-from roles import RoleTarget
+from roles import RoleTarget, element_mask
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
@@ -342,8 +342,11 @@ def main() -> None:
     if role_target.roles != ROLE_DIM:
         raise ValueError("role target does not have five columns")
     role_coords, role_valid = role_target.tensors(device)
-    role_columns = torch.from_numpy(
-        (role_target.bucket_sd > 0).any(axis=0)).to(device)
+    role_bucket = torch.from_numpy(role_target.bucket).to(device)
+    role_bucket_sd = torch.from_numpy(role_target.bucket_sd).to(device)
+
+    def role_element_mask(item_ids):
+        return element_mask(role_bucket, role_bucket_sd, role_valid, item_ids)
     head = build_readout(CODEBOOK_DIM, GRAPH_COORD_DIM).to(device)
     role_head = torch.nn.Linear(CODEBOOK_DIM, ROLE_DIM).to(device)
     if world_size > 1:
@@ -455,30 +458,28 @@ def main() -> None:
         for batch, ids in loader:
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
-            if epoch_weight > 0.0:
-                reconstructed, quant_loss, _, _, quantized, levels, q2_aux = model(
-                    batch, return_quantized=True, return_levels=True, return_q2_aux=True)
-            else:
-                reconstructed, quant_loss, _, _ = model(batch)
+            reconstructed, quant_loss, _, _, quantized, levels, q2_aux = model(
+                batch, return_quantized=True, return_levels=True, return_q2_aux=True)
             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
             total = loss
+            mask = role_element_mask(ids)
+            role_pred = role_head(q2_aux)
+            if bool(mask.any()):
+                per_element = torch.nn.functional.smooth_l1_loss(
+                    role_pred, role_coords[ids], reduction="none")
+                role_loss = (per_element * mask).sum() / mask.sum().clamp_min(1)
+            else:
+                role_loss = (role_pred.sum() + q2_aux.sum()) * 0.0
+            role_aux = role_weight * role_loss
+            total = total + role_aux
+            role_losses.append(float(role_aux.detach()))
             if epoch_weight > 0.0:
                 aux = graph_coordinate_loss(
                     head, quantized, target_coords[ids], target_valid[ids],
                     weight=epoch_weight, delta=GRAPH_HUBER_DELTA,
                 )
-                role_valid_rows = role_valid[ids]
-                if bool(role_valid_rows.any()):
-                    role_pred = role_head(q2_aux[role_valid_rows])[:, role_columns]
-                    role_target_rows = role_coords[ids][role_valid_rows][:, role_columns]
-                    role_loss = torch.nn.functional.smooth_l1_loss(
-                        role_pred, role_target_rows, reduction="mean")
-                else:
-                    role_loss = q2_aux.sum() * 0.0
-                role_aux = role_weight * role_loss
-                total = loss + aux + role_aux
+                total = total + aux
                 graph_losses.append(float(aux.detach()))
-                role_losses.append(float(role_aux.detach()))
                 graph_valid_rows.append(int(target_valid[ids].sum().item()))
             if not torch.isfinite(total):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
@@ -613,13 +614,14 @@ def main() -> None:
                     head, audit_quantized, swapped, target_valid[audit_ids],
                     weight=1.0, delta=GRAPH_HUBER_DELTA,
                 )
-                if bool(role_valid[audit_ids].any()):
-                    role_pred = role_head(audit_q2[role_valid[audit_ids]])[:, role_columns]
-                    role_target_rows = role_coords[audit_ids][role_valid[audit_ids]][:, role_columns]
-                    audit_role = torch.nn.functional.smooth_l1_loss(
-                        role_pred, role_target_rows, reduction="mean")
+                audit_mask = role_element_mask(audit_ids)
+                audit_pred = role_head(audit_q2)
+                if bool(audit_mask.any()):
+                    per_element = torch.nn.functional.smooth_l1_loss(
+                        audit_pred, role_coords[audit_ids], reduction="none")
+                    audit_role = (per_element * audit_mask).sum() / audit_mask.sum().clamp_min(1)
                 else:
-                    audit_role = audit_q2.sum() * 0.0
+                    audit_role = audit_pred.sum() * 0.0
         finally:
             for layer in raw_module.rq.vq_layers:
                 layer._skip_ddp_reduce = False
