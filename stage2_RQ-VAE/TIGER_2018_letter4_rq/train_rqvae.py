@@ -1,7 +1,7 @@
 """TIGER + the historical Iter48 behaviour-contrastive mechanism (arm C).
 
 Arm C isolates the iter48 mechanism (commit 348aed182) on top of the current
-TIGER recipe. Everything the current baseline fixes stays fixed: 3000 epochs,
+TIGER recipe. Everything the current baseline fixes stays fixed: 1000 epochs,
 the deduplicated-item batch, AdamW warmup + linear decay, codebook sizes and
 KMeans init, seed 42, 1024 items per rank. `model/` is byte-identical to the
 baseline, so L1/L2 argmin and L3 global Sinkhorn are unchanged.
@@ -16,7 +16,7 @@ What is ported from iter48, and only this:
 
 The ramp is expressed in epochs instead of the original 40,000 global steps:
 iter48 raised the weight over the last 50% of its budget, so here it ramps over
-the last 50% of the 3000-epoch budget, i.e. from epoch 1500 to epoch 3000.
+the last 50% of the 1000-epoch budget, i.e. from epoch 500 to epoch 1000.
 
 2026-09-22 改造 (CLAUDE.md §1 + §3):
 - 参数全部硬编码为模块常量 (禁 argparse/CLI flag)
@@ -113,7 +113,7 @@ EVAL_INTERVAL       = 50
 # BEHAVIOR_WEIGHT_MAX, 对应历史 20k/40k global step 的后半程。
 BEHAVIOR_WEIGHT_MAX     = 0.20
 BEHAVIOR_TEMPERATURE    = 0.07
-RAMP_START_EPOCH        = 500    # half the 1000-epoch budget, same fraction as the 3000-epoch recipe
+RAMP_START_EPOCH        = 500    # half the 1000-epoch budget (same 50% fraction as the original recipe)
 PAIR_BATCH_SIZE_PER_RANK = 2048   # Issue #290: the historical per-rank pair pool (the contrastive candidate set; a single global CE over 8192 is NOT the 4-rank average)
 # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
 # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
@@ -239,7 +239,7 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
 
 
 def behavior_weight(epoch: int) -> float:
-    """iter48's delayed ramp, re-expressed in epochs over the 3000-epoch budget."""
+    """iter48's delayed ramp, re-expressed in epochs over the 1000-epoch budget."""
     span = max(EPOCHS - RAMP_START_EPOCH, 1)
     alpha = min(max((epoch - RAMP_START_EPOCH) / span, 0.0), 1.0)
     return BEHAVIOR_WEIGHT_MAX * alpha
