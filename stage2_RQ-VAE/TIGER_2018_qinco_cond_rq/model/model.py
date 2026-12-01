@@ -46,5 +46,15 @@ class RQVAE(nn.Module):
         reconstructed: torch.Tensor,
         quant_loss: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor]:
+        """QINCo v1 per-level reconstruction loss (issue #388).
+
+        The official objective sums ``||xhat_level - x||^2`` over the levels with the decode
+        path differentiated; the codes are the per-level argmin selections. The plain RQ
+        quantisation proxies (STE quant loss) are not part of this loss.
+        """
+        level_recon = getattr(self.rq, "last_level_reconstructions", None)
         recon_loss = F.mse_loss(reconstructed, embeddings)
+        if level_recon:
+            total = torch.stack([F.mse_loss(xhat, embeddings) for xhat in level_recon]).sum()
+            return total, recon_loss
         return recon_loss + quant_loss, recon_loss

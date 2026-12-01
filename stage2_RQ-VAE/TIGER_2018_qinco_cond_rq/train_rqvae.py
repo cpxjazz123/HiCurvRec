@@ -398,7 +398,6 @@ def main() -> None:
         with torch.no_grad():
             for level, layer in enumerate(model.rq.vq_layers):
                 layer.embed.weight.data.copy_(state[f"rq.vq_layers.{level}.embed.weight"].to(device))
-        model.rq.vq_layers[0].embed.weight.requires_grad_(False)
         print("[RecBole RQ-VAE] QINCo codebooks initialised from the RQ-VAE centroids", flush=True)
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)

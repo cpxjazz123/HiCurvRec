@@ -131,6 +131,7 @@ class VQLayer(nn.Module):
         unused_codes = int((used == 0).sum().item())
 
         x_q = F.embedding(embed_ind, self.get_code_embs()).view(x.shape)
+        self.last_picked = x_q
         quant_loss = F.mse_loss(x_q, x.detach()) + self.beta * F.mse_loss(x, x_q.detach())
         x_q = x + (x_q - x).detach()
         return x_q, quant_loss, unused_codes, embed_ind.view(*x.shape[:-1])
@@ -182,13 +183,7 @@ class QincoVQLayer(VQLayer):
             )
             for _ in range(int(l_blocks))
         )
-        # Zero-initialise the output paths (trained weights learn the prefix offsets;
-        # at step 0 the candidates equal the k-means/RQ codebook).
-        with torch.no_grad():
-            self.mlp_concat.weight.zero_()
-            self.mlp_concat.bias.zero_()
-            for block in self.residual_blocks:
-                block[2].weight.zero_()
+        # Reference initialisation: the conditional linears keep PyTorch default init.
 
     def _candidates(self, xhat: torch.Tensor) -> torch.Tensor:
         """Conditional residual-space candidates ``(batch, K, dim)``."""
@@ -219,6 +214,7 @@ class QincoVQLayer(VQLayer):
             distributed.all_reduce(used, op=distributed.ReduceOp.SUM)
         unused_codes = int((used == 0).sum().item())
         picked = torch.gather(candidates, 1, embed_ind.unsqueeze(1).unsqueeze(-1).repeat(1, 1, self.dim)).squeeze(1)
+        self.last_picked = picked.view(residual.shape)
         x_q = picked.view(residual.shape)
         quant_loss = F.mse_loss(x_q, residual.detach()) + self.beta * F.mse_loss(residual, x_q.detach())
         x_q = residual + (x_q - residual).detach()
@@ -339,7 +335,9 @@ class RQLayer(nn.Module):
             epsilon = self.sk_epsilon if level == self.codebook_num - 1 else -1.0
             iterations = self.sk_iters if level == self.codebook_num - 1 else -1
             if self.vq_type == "vq" and level > 0:
-                layer = QincoVQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations)
+                # Issue #388: the candidate path selects by minimum residual distance;
+                # Sinkhorn is not applied to the conditional codebooks.
+                layer = QincoVQLayer(size, self.codebook_dim, self.vq_beta, -1.0, -1)
             elif self.vq_type == "vq":
                 layer = VQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations)
             elif self.vq_type == "ema":
@@ -362,6 +360,8 @@ class RQLayer(nn.Module):
         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
         residual = x
         xhat = torch.zeros_like(x)
+        reconstructed = torch.zeros_like(x)
+        level_reconstructions = []
         for level, vq_layer in enumerate(self.vq_layers):
             if isinstance(vq_layer, QincoVQLayer):
                 quant, quant_loss, unused, indices = vq_layer(residual, xhat, infer_use_sk)
@@ -370,9 +370,12 @@ class RQLayer(nn.Module):
             residual = residual - quant
             xhat = xhat + quant
             quantized_x = quantized_x + quant
+            reconstructed = reconstructed + vq_layer.last_picked
+            level_reconstructions.append(reconstructed)
             sum_quant_loss = sum_quant_loss + quant_loss
             num_unused_codes += unused
             output[:, level] = indices
+        self.last_level_reconstructions = level_reconstructions
         return quantized_x, sum_quant_loss / self.codebook_num, num_unused_codes, output
 
     def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:

@@ -141,3 +141,23 @@ def test_forward_round_trip_and_shapes():
     clone.load_state_dict(model.state_dict())
     q2, _, _, idx2 = clone.rq(x)
     assert torch.equal(indices, idx2)
+
+
+def test_per_level_reconstruction_loss_and_shared_selection():
+    """Issue #388: the training loss is the per-level reconstruction and the codes are
+    the same argmin selections used by the SID export, before and after a reload."""
+    model = RQVAE(_cfg(), in_dim=32)
+    x = torch.randn(9, 32)
+    q, quant_loss, _, idx1 = model.rq(x)
+    loss, recon = model.compute_loss(x, q, quant_loss)
+    assert torch.isfinite(loss) and loss > 0 and torch.isfinite(recon)
+    level = model.rq.last_level_reconstructions
+    assert len(level) == 3
+    with torch.no_grad():
+        _, _, _, idx2 = model.rq(x)
+    assert torch.equal(idx1, idx2)
+    clone = RQVAE(_cfg(), in_dim=32)
+    clone.load_state_dict(model.state_dict())
+    with torch.no_grad():
+        _, _, _, idx3 = clone.rq(x)
+    assert torch.equal(idx1, idx3)
