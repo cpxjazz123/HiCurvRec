@@ -49,10 +49,11 @@ def r2_arms():
 
 
 def tests(prefix):
-    tree = REPO / "stage2_RQ-VAE" / f"TIGER_2018_{prefix}_rq"
-    if not tree.is_dir():
-        return 0
-    return len(list((tree / "tests").glob("test_*.py"))) if (tree / "tests").is_dir() else 0
+    for base in (REPO / "stage2_RQ-VAE", REPO / "stage2_RQ-VAE" / "_archive"):
+        tree = base / f"TIGER_2018_{prefix}_rq"
+        if tree.is_dir():
+            return len(list((tree / "tests").glob("test_*.py"))) if (tree / "tests").is_dir() else 0
+    return 0
 
 
 rows = []
