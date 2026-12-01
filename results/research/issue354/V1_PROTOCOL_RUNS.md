@@ -99,3 +99,16 @@
   RQ-specific checkpoint diagnostics (encoder.mlp/rq codebooks) cannot read a
   KMeans-quantised continuous VAE, so Stage3 stays pending by the no-bypass
   rule; recorded as measured.
+
+## 2026-12-02 DRQ admission adapter (#434)
+
+- adapter.py exposes the real continuous checkpoint through the admission
+  interface (encoder Linear layers -> encoder.mlp.<i>, saved KMeans centroids ->
+  rq.levels.<l>.embed.weight) and writes the embeddings shim; no weights changed.
+- The admission tool now reads it and returns allow=true (collision 0.0414,
+  quant_error 0.019, effective rank 27.42 - both warnings).
+- The per-item SID replay against the saved centroids mismatches 29749/29766:
+  the continuous latent collapsed (mu std 7.5e-5), so the KMeans assignments are
+  numerically unstable and the export cannot be reproduced from the checkpoint.
+  The SID therefore fails the adapter acceptance requirement and Stage3 is not
+  started; recorded as the specific blocking condition.

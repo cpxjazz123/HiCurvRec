@@ -35,7 +35,7 @@ if REPO is None:
 ARM = "TIGER_2018_drqv2_rq"
 TREE = here.parent
 RESULT = REPO / "results" / "stage2_RQ-VAE" / ARM
-EMBEDDINGS = REPO / "results/stage1_GeneEmbedding/output_2018/sentence_t5.npy"
+EMBEDDINGS = REPO / "stage1_GeneEmbedding/output_2018/sentence_t5.npy"
 TRAIN = REPO / "results/stage0_build_parquet_2018/train.parquet"
 ITEMS = REPO / "results/stage0_build_parquet_2018/items.parquet"
 EPOCHS = 1000
@@ -44,7 +44,7 @@ SEED = 42
 LR = 1e-3
 HIDDEN = (512, 256)
 DIM = 32
-KL_WEIGHT = 1.0
+KL_WEIGHT = 1e-3
 LEVELS = 3
 CODEBOOK = 256
 
@@ -123,13 +123,16 @@ def main() -> int:
     with torch.no_grad():
         mu = model.encode_mu(x_all.to(device)).cpu().numpy()
     levels = []
+    centroids = []
     residual = mu
     for level in range(LEVELS):
         km = KMeans(n_clusters=CODEBOOK, n_init="auto", random_state=SEED + level).fit(residual)
         labels = km.labels_.astype(np.int64)
-        centers = km.cluster_centers_[labels]
+        centers = km.cluster_centers_.astype(np.float32)
+        centroids.append(centers)
         levels.append(labels)
-        residual = residual - centers
+        residual = residual - centers[labels]
+    np.savez(result / "centroids.npz", *centroids)
     codes = np.stack(levels, axis=1)
     groups = {}
     for item_id, row in enumerate(codes.tolist()):
