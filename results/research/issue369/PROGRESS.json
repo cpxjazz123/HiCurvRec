@@ -1,0 +1,31 @@
+{
+ "issue": 369,
+ "commit": null,
+ "state": "INFRA_BLOCKED",
+ "infra_mode": "FROZEN",
+ "done": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6-partial",
+  "stage2",
+  "stage3"
+ ],
+ "reused": [],
+ "not_run": [
+  "r2-archive",
+  "decode-trace"
+ ],
+ "failed": [],
+ "infra_faults": [
+  "decode_trace.py / in-test record_with_model replay the full set on rank 0; a four-rank generation has 724 rank mismatches (rank0 0, rank1 254, rank2 243, rank3 227)"
+ ],
+ "running": [],
+ "next_commands": [
+  "owner decision A/B/C in results/research/issue369/INFRA_FAULTS.md"
+ ],
+ "blocked_by": "decode-trace producer is single-rank only; five-piece archive blocked per CLAUDE.md 6b",
+ "updated_at": "2026-12-01"
+}

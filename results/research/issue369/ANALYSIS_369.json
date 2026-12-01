@@ -1,0 +1,106 @@
+{
+ "issue": 369,
+ "runs": {
+  "hop2diff": {
+   "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_hop2diff_rq/logs/Amazon_2018_Instruments/Dec-01-2026_12-46-06/test_final.json",
+   "predictions": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_hop2diff_rq/logs/Amazon_2018_Instruments/Dec-01-2026_12-46-06/predictions/rank0.jsonl",
+   "test_final_recall@10": 0.07904085257548846,
+   "rows": 24772,
+   "recall@10": 0.07904085257548846,
+   "l1_in_final_top10": 18036,
+   "l2_in_final_top10": 5281,
+   "l3_in_final_top10": 2084,
+   "full_in_final_top10": 1958,
+   "l2_given_l1": 0.2928032823242404,
+   "l3_given_l2": 0.39462223063813673,
+   "first_dropout": {
+    "L1": 6736,
+    "L2": 12755,
+    "L3": 3197,
+    "FULL": 126
+   },
+   "first_dropout_rate": {
+    "L1": 0.27191990957532697,
+    "L2": 0.514895850153399,
+    "L3": 0.12905699983852736,
+    "FULL": 0.0050863878572581945
+   }
+  },
+  "base": {
+   "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Nov-29-2026_17-30-44/test_final.json",
+   "predictions": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Nov-29-2026_17-30-44/predictions/rank0.jsonl",
+   "test_final_recall@10": 0.08449055385112224,
+   "rows": 24772,
+   "recall@10": 0.08449055385112224,
+   "l1_in_final_top10": 5537,
+   "l2_in_final_top10": 2427,
+   "l3_in_final_top10": 2142,
+   "full_in_final_top10": 2093,
+   "l2_given_l1": 0.4383240021672386,
+   "l3_given_l2": 0.8825710754017305,
+   "first_dropout": {
+    "L1": 19235,
+    "L2": 3110,
+    "L3": 285,
+    "FULL": 49
+   },
+   "first_dropout_rate": {
+    "L1": 0.7764815113838205,
+    "L2": 0.12554497012756338,
+    "L3": 0.01150492491522687,
+    "FULL": 0.0019780397222670756
+   }
+  },
+  "beh": {
+   "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18/test_final.json",
+   "predictions": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18/predictions/rank0.jsonl",
+   "test_final_recall@10": 0.1035846923946391,
+   "rows": 24772,
+   "recall@10": 0.1035846923946391,
+   "l1_in_final_top10": 7107,
+   "l2_in_final_top10": 3051,
+   "l3_in_final_top10": 2605,
+   "full_in_final_top10": 2566,
+   "l2_given_l1": 0.42929506120726046,
+   "l3_given_l2": 0.8538184201901016,
+   "first_dropout": {
+    "L1": 17665,
+    "L2": 4056,
+    "L3": 446,
+    "FULL": 39
+   },
+   "first_dropout_rate": {
+    "L1": 0.7131035039560795,
+    "L2": 0.16373324721459712,
+    "L3": 0.018004198288390116,
+    "FULL": 0.0015743581462942032
+   }
+  }
+ },
+ "paired": {
+  "hop2diff_vs_base": {
+   "mean_difference": -0.00544970127563378,
+   "ci95_user_cluster": [
+    -0.00839657678023575,
+    -0.0026632891974810325
+   ],
+   "rows_a": 1958,
+   "rows_b": 2093,
+   "both": 1325,
+   "only_a": 633,
+   "only_b": 768
+  },
+  "hop2diff_vs_beh": {
+   "mean_difference": -0.024543839819150655,
+   "ci95_user_cluster": [
+    -0.027773292426933636,
+    -0.02135475536896496
+   ],
+   "rows_a": 1958,
+   "rows_b": 2566,
+   "both": 1480,
+   "only_a": 478,
+   "only_b": 1086
+  }
+ }
+}
