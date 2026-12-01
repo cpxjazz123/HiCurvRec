@@ -23,3 +23,29 @@ def trace_identity(config, rank, world_size, cur_time, checkpoint_sha256, sid_sh
         "beam_size": int(config["beam_size"]),
         "shard_sha256": shard_sha256,
     }
+
+
+def validate_frozen_batch(config, world_size):
+    if (int(world_size) == 4 and
+            (int(config["batch_size"]) != 1024
+             or int(config.get("gradient_accumulation_steps", 1)) != 1)):
+        raise ValueError("four-rank Stage3 requires 1024 per rank and accumulation 1")
+
+
+def trace_manifest(config, world_size, generation, sid_sha256, checkpoint_sha256, shards):
+    local = int(config["batch_size"])
+    return {
+        "schema": "genrec.decode_trace.manifest/1",
+        "run_id": str(Path(generation).resolve()),
+        "generation": str(generation),
+        "sid_sha256": sid_sha256,
+        "checkpoint_sha256": checkpoint_sha256,
+        "world_size": int(world_size),
+        "batch_size_per_rank": local,
+        "gradient_accumulation": int(config.get("gradient_accumulation_steps", 1)),
+        "global_batch_size": local * int(world_size) * int(config.get("gradient_accumulation_steps", 1)),
+        "epochs": int(config["num_epochs"]),
+        "seed": int(config["seed"]),
+        "beam_size": int(config["beam_size"]),
+        "shards": dict(shards),
+    }
