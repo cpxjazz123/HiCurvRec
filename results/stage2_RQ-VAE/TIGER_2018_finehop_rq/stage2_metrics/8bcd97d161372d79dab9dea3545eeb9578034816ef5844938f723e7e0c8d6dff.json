@@ -1,0 +1,79 @@
+{
+ "schema": "genrec.issue376.stage2_metrics/1",
+ "arm": "TIGER_2018_finehop_rq",
+ "run_id": "stage2_b5142f27589242988f583ae2c6a1bffb",
+ "sid": {
+  "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b5142f27589242988f583ae2c6a1bffb/TIGER_2018_finehop_rq/result/item_sids.json",
+  "sha256": "8bcd97d161372d79dab9dea3545eeb9578034816ef5844938f723e7e0c8d6dff"
+ },
+ "inputs": {
+  "train": {
+   "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+   "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+  },
+  "valid": {
+   "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+   "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+  }
+ },
+ "catalogue": {
+  "items": 9922,
+  "distinct_l2_prefixes": 242,
+  "distinct_l3_triples": 1514,
+  "l3_collision": 0.8474097964120137,
+  "l3_refinement_gain_bits": 3.1367272971372184,
+  "prefix_entropy_bits": [
+   2.6334082252021473,
+   5.667178813181232,
+   8.80390611031845
+  ],
+  "codebook_occupancy": [
+   16,
+   69,
+   87
+  ]
+ },
+ "validation": {
+  "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+  "rows": 24772,
+  "effective_rows": 24772,
+  "excluded_empty_history": 0,
+  "excluded_empty_negative_population": 0,
+  "positive_hits_by_level": [
+   9299,
+   2654,
+   1514
+  ],
+  "expected_negative_mass_by_level": [
+   5614.535616587663,
+   755.7454271196606,
+   166.45329021255392
+  ],
+  "positive_hit_rates_by_level": [
+   0.37538349749717426,
+   0.10713709026320038,
+   0.06111739060229291
+  ],
+  "negative_hit_probabilities_by_level": [
+   0.22664845860599317,
+   0.03050805050539563,
+   0.00671941265188737
+  ],
+  "l1_positive_hit_rate": 0.37538349749717426,
+  "l1_negative_hit_probability": 0.22664845860599317,
+  "l1_hard_er": 1.6562367103927358,
+  "negative_sampling": false,
+  "conditional_g3": {
+   "status": "MISSING",
+   "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 1.3729797910960455,
+  "conditional_prefix_survival_difference": 0.3502092072920091
+ },
+ "output": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_finehop_rq/stage2_metrics/8bcd97d161372d79dab9dea3545eeb9578034816ef5844938f723e7e0c8d6dff.json",
+ "read_stage3_scores": false,
+ "evaluator": {
+  "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue376/stage2_metrics_376.py",
+  "sha256": "33b7a89992a68b11753862dbbf8888fe2f84180d55acafa99a1df531c3f5a872"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "schema": "genrec.hypotheses/1",
+ "issue": 376,
+ "inherited_from": "results/research/issue369/HYPOTHESES.json",
+ "hypotheses": [
+  {
+   "id": "H5",
+   "statement": "The first-level coarse code ordering is the primary recall bottleneck",
+   "status": "SUPPORTED",
+   "evidence": [
+    "results/research/issue369/REPORT.md"
+   ],
+   "origin_issue": 369,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H10",
+   "statement": "Improving L1 retention alone is not sufficient; L1-only gains trade against L2/L3 refinement",
+   "status": "SUPPORTED",
+   "evidence": [
+    "results/research/issue369/ANALYSIS_369.json"
+   ],
+   "origin_issue": 369,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-1",
+   "statement": "After L1 is nearly free, fine-layer L2/L3 ranking is the dominant recall bottleneck",
+   "status": "SUPPORTED",
+   "evidence": [
+    "results/research/issue376/DIAGNOSIS.md"
+   ],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-2",
+   "statement": "A global diffusion target dilutes the same-parent neighbours that compete at L2/L3; filtering the full support by the current hard parent prefix is required",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-3",
+   "statement": "Direct supervision of the fine-layer soft code distribution moves L2/L3 ranks without changing the public hard assignment/Sinkhorn",
+   "status": "REFUTED",
+   "evidence": [
+    "results/research/issue376/VERDICT.md",
+    "results/stage2_RQ-VAE/TIGER_2018_finehop_rq/stage2_metrics/8bcd97d161372d79dab9dea3545eeb9578034816ef5844938f723e7e0c8d6dff.json"
+   ],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-0",
+   "statement": "L2/L3 misses are beam/score artefacts and no fine-layer training signal can raise full recall",
+   "status": "UNTESTED",
+   "evidence": [],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  },
+  {
+   "id": "H376-4",
+   "statement": "Prefix filtering leaves too few L3 anchors (about 1,267) and the term is too sparse to matter or overfits",
+   "status": "SUPPORTED",
+   "evidence": [
+    "results/research/issue376/MODULE_CHECKS.json",
+    "results/research/issue376/VERDICT.md"
+   ],
+   "origin_issue": 376,
+   "opened_round": "r01",
+   "last_update": "2026-12-01",
+   "reopen_reason": null
+  }
+ ]
+}
