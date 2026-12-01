@@ -1154,6 +1154,52 @@ def _stage3_worker():
     trainer.main()
 
 
+def _ensure_warm_daemon(log):
+    """Framework contract: every Stage 3 launch first ensures a resident warm daemon.
+
+    A live daemon answers on the socket; a stale socket file or a dead daemon is
+    replaced (single instance) and the launch waits until the socket accepts.
+    """
+    import socket as _socket
+    import subprocess as _sp
+    path = "/dev/shm/genrec-stage3-warm.sock"
+    daemon = os.path.join(REPO, "tools", "stage3", "warm_daemon.py")
+
+    def alive():
+        if not os.path.exists(path):
+            return False
+        try:
+            with _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM) as probe:
+                probe.settimeout(1.0)
+                probe.connect(path)
+            return True
+        except Exception:
+            return False
+
+    if alive():
+        return True
+    try:
+        if os.path.exists(path):
+            os.unlink(path)
+    except OSError:
+        pass
+    for pid_text in os.popen("pgrep -f 'tools/stage3/warm_daemon.py'").read().split():
+        try:
+            os.kill(int(pid_text), 15)
+        except Exception:
+            pass
+    daemon_log = os.path.join(os.path.dirname(log), "warm_daemon.log")
+    with open(daemon_log, "ab") as handle:
+        _sp.Popen([sys.executable, daemon], stdout=handle, stderr=_sp.STDOUT,
+                  start_new_session=True)
+    deadline = time.time() + 180
+    while time.time() < deadline:
+        if alive():
+            return True
+        time.sleep(2.0)
+    return False
+
+
 def _warm_launch(script, env, log, banner):
     """Fork a child from the persistent warm daemon when it is running (stdlib only)."""
     import json as _json
@@ -1191,6 +1237,7 @@ def _stage3_parent():
         with open(log, "ab") as handle:
             handle.write(("[" + time.strftime("%Y-%m-%dT%H:%M:%S") + "] " + message + "\\n").encode("utf-8"))
     phase("parent start; staging retained dependencies")
+    phase("warm daemon ready=" + str(_ensure_warm_daemon(log)))
     if REPO not in sys.path:
         sys.path.insert(0, REPO)
     from tools.stage3.startup_cache import prepare
