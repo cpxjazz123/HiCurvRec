@@ -175,13 +175,15 @@ class QincoVQLayer(VQLayer):
             q = torch.nn.functional.embedding(embed_ind, self.get_code_embs())
         else:
             q, embed_ind = self.cond(latent)
-        x_q = q.view(x.shape)
+        # STE for the decoder path; the quantisation terms keep the live q so the
+        # base codebook / conditional network receive their gradients.
+        x_q = (latent + (q - latent).detach()).view(x.shape)
         onehot = torch.nn.functional.one_hot(embed_ind, self.n_embed)
         used = onehot.sum(0)
         if distributed.is_initialized() and infer_use_sk is False and not getattr(self, "_skip_ddp_reduce", False):
             distributed.all_reduce(used, op=distributed.ReduceOp.SUM)
         unused_codes = int((used == 0).sum().item())
-        quant_parts = (commitment_loss(latent, q.detach()), codebook_loss(latent, q.detach()))
+        quant_parts = (commitment_loss(latent, q), codebook_loss(latent, q))
         return x_q, quant_parts, unused_codes, embed_ind.view(*x.shape[:-1])
 
     def get_code_embs(self):
