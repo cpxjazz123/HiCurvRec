@@ -125,6 +125,28 @@ def run_workspace(root: Path | str, run_id: str, arm: str) -> dict:
             "metrics": result / "logs" / "training_metrics.jsonl"}
 
 
+def dispatch_claim(*, run_id: str, cmd: list[str], tree: Path, arm: str, result_dir: Path,
+                   gpu_probe: dict, logs: dict) -> dict:
+    """The state written before the worker spawns.
+
+    It must carry ``run_id``: the stage3 entry check resolves the current persisted Stage2
+    run by this field, and a claim without it silently makes every SID look foreign.
+    """
+    return {
+        "status": "starting",
+        "cmd": " ".join(cmd),
+        "cwd": str(tree),
+        "tree": str(tree),
+        "arm": arm,
+        "result_dir": str(result_dir),
+        "dispatch_id": run_id,
+        "run_id": run_id,
+        "gpu_probe": gpu_probe,
+        "assigned_card": gpu_probe.get("assigned_card"),
+        **logs,
+    }
+
+
 def launch_env(extra: dict | None = None) -> dict:
     """The environment of a training subprocess.
 

@@ -2167,18 +2167,9 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
             "verification_id": verification_id,
         }
     )
-    claim = {
-        "status": "starting",
-        "cmd": " ".join(cmd),
-        "cwd": str(tree),
-        "tree": str(tree),
-        "arm": arm,
-        "result_dir": str(result_dir),
-        "dispatch_id": run_id,
-        "gpu_probe": gpu_probe,
-        "assigned_card": gpu_probe.get("assigned_card"),
-        **logs,
-    }
+    from tools.research.stage2.contract import dispatch_claim
+    claim = dispatch_claim(run_id=run_id, cmd=cmd, tree=tree, arm=arm,
+                           result_dir=result_dir, gpu_probe=gpu_probe, logs=logs)
     # Claim the tree before spawning so a worker that finishes early cannot have
     # its own result overwritten by the parent's stale pending state.
     save_state(state_key, claim)

@@ -244,10 +244,7 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
             check_run_admission(repo, run)
         elif entry.name == "train_rqvae.py" and required(entry.parent):
             check_receipt(contract.resolve_root(entry), entry.parent)
-        # Disabled: the warm fork bypasses the persisted claim (state run_id stayed None),
-        # which breaks the stage3 "current persisted Stage2 run" check. Re-enable only after
-        # the claim is persisted for warm launches.
-        warm_rc = None
+        warm_rc = _stage2_warm_run(entry, env, result_dir, log_path) if int(world_size) == 1 else None
         if warm_rc is None:
             with log_path.open("w", encoding="utf-8") as sink:
                 completed = subprocess.run(command, cwd=str(result_dir), env=env,
