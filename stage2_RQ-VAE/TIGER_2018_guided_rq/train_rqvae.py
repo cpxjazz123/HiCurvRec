@@ -62,7 +62,7 @@ def _repository_root() -> Path:
 
 REPO_ROOT = _repository_root()
 # The arm name is this tree's promoted name; a candidate copy changes only this line.
-ARM_NAME = "TIGER_2018_base_rq"
+ARM_NAME = "TIGER_2018_guided_rq"
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
@@ -290,7 +290,7 @@ def main() -> None:
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
 
-    buckets_path = REPO / "results" / "research" / "issue354" / "guided_sid_buckets.npz"
+    buckets_path = REPO_ROOT / "results" / "research" / "issue354" / "guided_sid_buckets.npz"
     bucket_all = torch.from_numpy(np.load(buckets_path)["buckets"].astype(np.int64))
     bucket_train = bucket_all[torch.from_numpy(train_ids)]
     train_dataset = TensorDataset(train_embeddings, bucket_train)
