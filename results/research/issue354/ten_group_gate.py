@@ -1,123 +1,148 @@
-"""Issue #416: the ten-group completion gate.
+"""Issue #416/#417: the ten-group completion gate with evidence-content checks.
 
-Only all ten groups with mechanism verification, SID admission, frozen-Stage3 evidence and a
-raw (unrounded) Recall@10 strictly above the baseline may mark the task completed. A single
-group's success can never close the task. The verdict distinguishes ``reported`` (the GitHub
-claim only) from ``verified`` (reloaded/recomputed from the local archive).
+Only a complete, same-run, hash-consistent receipt can mark a row verified; a missing or
+invalid receipt, a refused admission, a wrong trainer, mixed runs or a non-finite metric all
+keep the task in_progress. A single group's success never closes the task.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 from pathlib import Path
 
 BASELINE_R10 = 0.0845
 COLLISION_GATE = 0.4
+FROZEN_TRAINER = "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96"
 
-#: Fixed group ids; the arm whose evidence is authoritative for the group.
 GROUPS = [
-    {"id": "1-letter", "arm": "TIGER_2018_letter5_rq", "mechanism": "letter-eq4-clean"},
-    {"id": "2-cost", "arm": "TIGER_2018_cost_rq", "mechanism": "cost-eq4-5"},
-    {"id": "3-quasid", "arm": "TIGER_2018_quasid_rq", "mechanism": "quasid"},
-    {"id": "4-hgrec", "arm": "TIGER_2018_hgrec2_rq", "mechanism": "hgrec-hyperbolic"},
-    {"id": "5-guided", "arm": "TIGER_2018_guided_rq", "mechanism": "guided-category-buckets"},
-    {"id": "6-drq", "arm": "TIGER_2018_drqk_rq", "mechanism": "drq-continuous-kmeans"},
-    {"id": "7-r3", "arm": "TIGER_2018_r3_rq", "mechanism": "r3-full-softmax"},
-    {"id": "8-grit", "arm": "TIGER_2018_gritaux_rq", "mechanism": "grit-aux"},
-    {"id": "9-rotation", "arm": "TIGER_2018_rotaux_rq", "mechanism": "rotation-aux"},
-    {"id": "10-qinco", "arm": "TIGER_2018_qinco2_rq", "mechanism": "qinco-shared-shift"},
+    {"id": "1-letter", "mechanism": "letter-eq4-clean", "mis": False},
+    {"id": "2-cost", "mechanism": "cost-eq4-5", "mis": False},
+    {"id": "3-quasid", "mechanism": "quasid", "mis": False},
+    {"id": "4-hgrec", "mechanism": "hgrec-hyperbolic", "mis": False},
+    {"id": "5-guided", "mechanism": "guided-category-buckets", "mis": False},
+    {"id": "6-drq", "mechanism": "drq-continuous-kmeans", "mis": False},
+    {"id": "7-r3", "mechanism": "r3-full-softmax", "mis": False},
+    {"id": "8-grit", "mechanism": "grit-aux", "mis": True},
+    {"id": "9-rotation", "mechanism": "rotation-aux", "mis": True},
+    {"id": "10-qinco", "mechanism": "qinco-shared-shift", "mis": True},
 ]
 
-#: Mechanisms that are adaptations/superseded rather than the paper's main path.
-MECHANISM_MISMATCH = {"grit-aux", "rotation-aux", "qinco-shared-shift"}
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
-def _run_sids(repo: Path, arm: str) -> list[Path]:
-    return sorted((repo / "results" / "stage2_RQ-VAE" / "_runs").glob(f"*/{arm}/result/item_sids.json"))
-
-
-def _stage3_finals(repo: Path, arm: str) -> list[Path]:
-    return sorted((repo / "results" / "stage3_T5Train").glob(f"{arm}/**/test_final.json"))
-
-
-def _r2_entries(repo: Path) -> dict:
-    path = repo / "results" / "research" / "issue139" / "r2_ledger.json"
+def _load(path: Path):
     try:
-        ledger = json.loads(path.read_text())
+        return json.loads(path.read_text())
     except (OSError, json.JSONDecodeError):
-        return {}
-    return {str(e.get("arm")): num for num, e in ledger.items() if isinstance(e, dict)}
-
-
-def _trace_for(final: Path) -> Path | None:
-    trace = final.parent / "decode_trace.npz"
-    return trace if trace.is_file() else None
-
-
-def _verified_receipt(repo: Path, arm: str) -> bool:
-    """A verified row needs the independent reload receipt for that arm."""
-    return (repo / "results" / "research" / "issue354" / "verified" / f"{arm}.json").is_file()
+        return None
 
 
 def evaluate(repo: Path | str) -> dict:
     repo = Path(repo)
-    r2 = _r2_entries(repo)
+    reg = _load(repo / "results" / "research" / "issue354" / "ten_group_evidence.json") or {}
+    groups = reg.get("groups", {})
+    ledger = _load(repo / "results" / "research" / "issue139" / "r2_ledger.json") or {}
+    r2_by_arm = {str(e.get("arm")): num for num, e in ledger.items() if isinstance(e, dict)}
     rows = []
     for group in GROUPS:
-        missing = []
-        row = {"id": group["id"], "arm": group["arm"], "mechanism": group["mechanism"],
-               "status": "pending", "reported_r10": None, "verified": False, "reason": ""}
-        sids = _run_sids(repo, group["arm"])
-        if not sids:
-            missing.append("stage2-sid")
-        finals = _stage3_finals(repo, group["arm"])
-        if not finals:
-            missing.append("stage3-test_final")
-        r10 = None
-        if finals:
-            try:
-                payload = json.loads(finals[-1].read_text())
-            except (OSError, json.JSONDecodeError):
-                payload = {}
-            r10 = payload.get("test_recall@10")
-            if r10 is None:
-                missing.append("raw-recall@10")
-            row["reported_r10"] = r10
-            if _trace_for(finals[-1]) is None:
-                missing.append("decode-trace")
-        if group["arm"] not in r2:
-            missing.append("r2-archive")
-        if group["mechanism"] in MECHANISM_MISMATCH:
-            row["status"] = "fail"
-            row["reason"] = "mechanism is an adaptation/superseded, not the paper main path"
-        elif missing:
-            row["status"] = "pending"
-            row["reason"] = "missing: " + ",".join(missing)
-        elif r10 is not None and r10 <= BASELINE_R10:
-            row["status"] = "fail"
-            row["reason"] = f"recall@10 {r10:.4f} <= {BASELINE_R10}"
+        gid = group["id"]
+        entry = groups.get(gid) or {}
+        row = {"id": gid, "arm": entry.get("arm"), "mechanism": group["mechanism"],
+               "status": "pending", "raw_r10": None, "verified": False,
+               "missing": [], "conflicts": [], "reason": ""}
+        for key in ("arm", "stage2_run", "generation", "trainer_sha256", "r2"):
+            if not entry.get(key):
+                row["missing"].append(key)
+        if entry.get("trainer_sha256") and entry["trainer_sha256"] != FROZEN_TRAINER:
+            row["conflicts"].append("trainer-not-frozen")
+        arm = entry.get("arm") or group.get("arm")
+        run = entry.get("stage2_run")
+        gen = entry.get("generation")
+        if run and arm:
+            result = repo / "results" / "stage2_RQ-VAE" / "_runs" / run / arm / "result"
+            sid, ckpt = result / "item_sids.json", result / "rqvae_best.pth"
+            if not sid.is_file() or not ckpt.is_file():
+                row["missing"].append("stage2-artifacts")
+        if gen and arm:
+            final = repo / "results" / "stage3_T5Train" / arm / "logs" / gen / "test_final.json"
+            trace = final.parent / "decode_trace.npz"
+            preds = final.parent / "predictions"
+            if not final.is_file():
+                row["missing"].append("test_final")
+            if not trace.is_file():
+                row["missing"].append("decode-trace")
+            if not preds.is_dir():
+                row["missing"].append("predictions")
+            payload = _load(final) or {}
+            raw = payload.get("test_recall@10")
+            row["raw_r10"] = raw
+            if raw is None or not isinstance(raw, (int, float)) or not math.isfinite(float(raw)):
+                row["conflicts"].append("raw-recall-not-finite")
+            elif float(raw) <= BASELINE_R10:
+                row["conflicts"].append("recall-below-baseline")
+        # The independent receipt validates content and same-run binding.
+        receipt_path = repo / "results" / "research" / "issue354" / "verified" / f"{arm}.json"
+        receipt = _load(receipt_path)
+        if not receipt or receipt.get("verified") is not True:
+            row["missing"].append("verified-receipt")
         else:
-            row["verified"] = _verified_receipt(repo, group["arm"])
+            checks = receipt.get("checks") or {}
+            if not all(bool(v) for v in checks.values()):
+                row["conflicts"].append("receipt-checks")
+            if receipt.get("stage2_run") != run or receipt.get("stage3_generation") != gen:
+                row["conflicts"].append("receipt-run-mismatch")
+            if run and arm:
+                sid = repo / "results" / "stage2_RQ-VAE" / "_runs" / run / arm / "result" / "item_sids.json"
+                ckpt = sid.parent / "rqvae_best.pth"
+                if sid.is_file() and receipt.get("sid_sha256") != sha256(sid):
+                    row["conflicts"].append("sid-hash-mismatch")
+                if ckpt.is_file() and receipt.get("checkpoint_sha256") != sha256(ckpt):
+                    row["conflicts"].append("checkpoint-hash-mismatch")
+            if not checks.get("sid_collision_below_gate", False):
+                row["conflicts"].append("admission-not-allowed")
+        # Mechanism verification receipt (the tests actually passed for the registered arm).
+        mech = _load(repo / "results" / "research" / "issue354" / "mechanism" / f"{arm}.json")
+        if not mech or mech.get("verified") is not True:
+            row["missing"].append("mechanism-receipt")
+        elif group["mis"]:
+            row["conflicts"].append("mechanism-adaptation")
+        # R2 binding.
+        if entry.get("r2"):
+            if r2_by_arm.get(arm) != entry["r2"]:
+                row["conflicts"].append("r2-entry-mismatch")
+        if group["mis"]:
+            row["conflicts"].append("mechanism-adaptation")
+        if row["conflicts"]:
+            row["status"] = "fail"
+            row["reason"] = ",".join(sorted(set(row["conflicts"])))
+        elif row["missing"]:
+            row["status"] = "pending"
+            row["reason"] = "missing: " + ",".join(sorted(set(row["missing"])))
+        else:
+            row["verified"] = True
             row["status"] = "success"
-            row["reason"] = "verified" if row["verified"] else "reported; verified reload pending"
+            row["reason"] = "verified same-run receipt"
         rows.append(row)
-    success = sum(1 for row in rows if row["status"] == "success")
-    verified = sum(1 for row in rows if row["verified"])
+    success = sum(1 for r in rows if r["status"] == "success")
+    verified = sum(1 for r in rows if r["verified"])
     closeable = success == len(rows) and verified == len(rows)
-    return {
-        "groups": rows,
-        "success": success,
-        "verified": verified,
-        "total": len(rows),
-        "closeable": closeable,
-        "verdict": "completed" if closeable else "in_progress",
-    }
+    return {"groups": rows, "success": success, "verified": verified,
+            "total": len(rows), "closeable": closeable,
+            "verdict": "completed" if closeable else "in_progress"}
 
 
 def main() -> None:
     repo = Path(__file__).resolve().parents[3]
     result = evaluate(repo)
-    out = repo / "results" / "research" / "issue354" / "TEN_GROUP_STATUS.json"
-    out.write_text(json.dumps(result, indent=2))
+    (repo / "results" / "research" / "issue354" / "TEN_GROUP_STATUS.json").write_text(
+        json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))
 
 

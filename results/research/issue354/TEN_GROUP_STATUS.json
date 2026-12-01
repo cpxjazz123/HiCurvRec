@@ -5,90 +5,172 @@
       "arm": "TIGER_2018_letter5_rq",
       "mechanism": "letter-eq4-clean",
       "status": "success",
-      "reported_r10": 0.10225254319392862,
+      "raw_r10": 0.10225254319392862,
       "verified": true,
-      "reason": "verified"
+      "missing": [],
+      "conflicts": [],
+      "reason": "verified same-run receipt"
     },
     {
       "id": "2-cost",
       "arm": "TIGER_2018_cost_rq",
       "mechanism": "cost-eq4-5",
-      "status": "fail",
-      "reported_r10": 0.07811238495075085,
+      "status": "pending",
+      "raw_r10": null,
       "verified": false,
-      "reason": "recall@10 0.0781 <= 0.0845"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [],
+      "reason": "missing: generation,mechanism-receipt,stage2_run,trainer_sha256,verified-receipt"
     },
     {
       "id": "3-quasid",
       "arm": "TIGER_2018_quasid_rq",
       "mechanism": "quasid",
-      "status": "fail",
-      "reported_r10": 0.07795091232036169,
+      "status": "pending",
+      "raw_r10": null,
       "verified": false,
-      "reason": "recall@10 0.0780 <= 0.0845"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [],
+      "reason": "missing: generation,mechanism-receipt,stage2_run,trainer_sha256,verified-receipt"
     },
     {
       "id": "4-hgrec",
       "arm": "TIGER_2018_hgrec2_rq",
       "mechanism": "hgrec-hyperbolic",
-      "status": "fail",
-      "reported_r10": 0.08255288228645245,
+      "status": "pending",
+      "raw_r10": null,
       "verified": false,
-      "reason": "recall@10 0.0826 <= 0.0845"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [],
+      "reason": "missing: generation,mechanism-receipt,stage2_run,trainer_sha256,verified-receipt"
     },
     {
       "id": "5-guided",
       "arm": "TIGER_2018_guided_rq",
       "mechanism": "guided-category-buckets",
-      "status": "fail",
-      "reported_r10": 0.06357984821572743,
+      "status": "pending",
+      "raw_r10": null,
       "verified": false,
-      "reason": "recall@10 0.0636 <= 0.0845"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [],
+      "reason": "missing: generation,mechanism-receipt,stage2_run,trainer_sha256,verified-receipt"
     },
     {
       "id": "6-drq",
       "arm": "TIGER_2018_drqk_rq",
       "mechanism": "drq-continuous-kmeans",
-      "status": "fail",
-      "reported_r10": 0.07992895204262877,
+      "status": "pending",
+      "raw_r10": null,
       "verified": false,
-      "reason": "recall@10 0.0799 <= 0.0845"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [],
+      "reason": "missing: generation,mechanism-receipt,stage2_run,trainer_sha256,verified-receipt"
     },
     {
       "id": "7-r3",
       "arm": "TIGER_2018_r3_rq",
       "mechanism": "r3-full-softmax",
       "status": "pending",
-      "reported_r10": 0.0839657678023575,
+      "raw_r10": null,
       "verified": false,
-      "reason": "missing: decode-trace,r2-archive"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "r2",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [],
+      "reason": "missing: generation,mechanism-receipt,r2,stage2_run,trainer_sha256,verified-receipt"
     },
     {
       "id": "8-grit",
       "arm": "TIGER_2018_gritaux_rq",
       "mechanism": "grit-aux",
       "status": "fail",
-      "reported_r10": 0.08057484256418537,
+      "raw_r10": null,
       "verified": false,
-      "reason": "mechanism is an adaptation/superseded, not the paper main path"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [
+        "mechanism-adaptation"
+      ],
+      "reason": "mechanism-adaptation"
     },
     {
       "id": "9-rotation",
       "arm": "TIGER_2018_rotaux_rq",
       "mechanism": "rotation-aux",
       "status": "fail",
-      "reported_r10": 0.07678023575004037,
+      "raw_r10": null,
       "verified": false,
-      "reason": "mechanism is an adaptation/superseded, not the paper main path"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [
+        "mechanism-adaptation"
+      ],
+      "reason": "mechanism-adaptation"
     },
     {
       "id": "10-qinco",
       "arm": "TIGER_2018_qinco2_rq",
       "mechanism": "qinco-shared-shift",
       "status": "fail",
-      "reported_r10": 0.0903035685451316,
+      "raw_r10": null,
       "verified": false,
-      "reason": "mechanism is an adaptation/superseded, not the paper main path"
+      "missing": [
+        "stage2_run",
+        "generation",
+        "trainer_sha256",
+        "verified-receipt",
+        "mechanism-receipt"
+      ],
+      "conflicts": [
+        "r2-entry-mismatch",
+        "mechanism-adaptation"
+      ],
+      "reason": "mechanism-adaptation,r2-entry-mismatch"
     }
   ],
   "success": 1,
