@@ -1,0 +1,31 @@
+{
+  "purpose": "Guided SID (issue #354 group 5) attribute source: Amazon-2018 Instruments item categories/features, which the local build stored as None",
+  "source": {
+    "url": "https://mcauleylab.ucsd.edu:8443/public_datasets/data/amazon_v2/metaFiles2/meta_Musical_Instruments.json.gz",
+    "dataset": "Amazon Review Data 2018 (v2), Musical_Instruments metadata",
+    "sha256": "8e3f0dbe4c6c1aa5b32d350aa26072232beb6160ff3c5dadb44bca2c473a8b41",
+    "bytes": 173201671,
+    "meta_items": 120310,
+    "fields_used": ["asin", "title", "brand", "category", "feature", "main_cat"]
+  },
+  "join": {
+    "method": "normalised HTML-unescaped title prefix; token-prefix fallback (>=5 shared leading tokens)",
+    "items": 9922,
+    "matched": 9668,
+    "matched_exact_title": 9224,
+    "matched_token_prefix": 444,
+    "unmatched": 254,
+    "with_category": 9405,
+    "with_feature": 9313
+  },
+  "local_artifacts": {
+    "raw_metadata": "dataset/Amazon_2018_Instruments/meta_Musical_Instruments.json.gz",
+    "attributes_jsonl": "dataset/Amazon_2018_Instruments/metadata.attributes.jsonl",
+    "attributes_bytes": 7414272,
+    "script": "results/research/issue354/guided_sid_join.py"
+  },
+  "notes": [
+    "dataset/Amazon_2018_Instruments/ is gitignored; regenerate the JSONL with guided_sid_join.py.",
+    "categories are the Amazon breadcrumb list; features are the bullet list; both are usable for first-level category buckets."
+  ]
+}
