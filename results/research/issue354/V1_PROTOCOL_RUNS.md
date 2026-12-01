@@ -74,3 +74,15 @@
 - Run `stage2_cd43b37f` (two-segment stack): final_collision 0.999798, gate
   refused; no Stage3 (the SID must not bypass the gate). Recorded as the
   measured negative result; the tests (5) cover the author formula and grads.
+
+## 2026-12-02 CoST (#432) Stage2 result
+
+- Candidate `TIGER_2018_cost2_rq` from the clean base_rq: Eq. 4 contrastive
+  reconstruction (cosine logits over the batch's decoder outputs, same-item
+  diagonal positives, tau=0.1) replaces the MSE at the original insertion point;
+  the quantisation objective is kept; no latent auxiliary/behaviour losses.
+- Tests: Eq. 4 fixed-tensor reconciliation, gradients through the real
+  encoder->RQ->decoder to decoder/encoder/codebook, reload reproduces the SID.
+- Run `stage2_435ec3f5`: three-level collision 0.691393, SID gate refused; Stage3
+  kept pending by the rule (no bypass), recorded as the measured negative result
+  (matches the historical paper-form 0.6715).
