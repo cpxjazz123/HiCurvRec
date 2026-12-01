@@ -36,3 +36,7 @@
   `test_recall@10 = 0.08994025512675602`, n_eval 24772, metrics stream ends with
   train_end + test; predictions under the generation dir.
 - The two earlier runs stay recorded as protocol-invalid diagnostics.
+
+- Archive: `r2:genrec/185/` (45 files, recall keys 23); receipts at
+  `results/research/issue354/receipts/quasid2_{mechanism,sixtuple}.json`
+  (trace sha256 ef62353f…, sid 16151cf5…, checkpoint e31711e7…).

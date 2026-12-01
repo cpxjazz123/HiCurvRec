@@ -1,0 +1,576 @@
+"""Decode-history producer for the 5-piece archive (CLAUDE.md 6b).
+
+Replays one finished Stage3 generation read-only (checkpoint never modified), records the
+per-sample decode history, and writes ``decode_trace.npz`` next to its ``test_final.json``. The
+replay must reproduce the archived per-sample target_rank exactly (0 mismatches) or the trace is
+refused: the archive may only carry a decode history that is the measured one.
+
+    python3 results/research/issue139/decode_trace.py TIGER_2018_brLH_rq \
+        --generation Amazon_2018_Instruments/Nov-30-2026_01-38-13
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+STAGE3_DIR = REPO / "results/research/issue424/runs/TIGER_2018_quasid2_rq/stage3_T5Train"
+sys.path.insert(0, str(STAGE3_DIR))
+BATCH = 512
+
+
+def trace_batch_size(config):
+    """Use the generation's own infer batch so the replay matches the test path."""
+    return int(config.get("infer_size") or BATCH)
+
+
+def sha(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_archived_predictions(generation: Path) -> list[dict]:
+    """The archived per-sample predictions, merged across the DDP per-rank shards.
+
+    A single-GPU run writes one predictions/rank0.jsonl; a 4-rank DDP run writes rank0..rank3.jsonl
+    covering the test set between them. The replay rows come in the dataset's global-row order, so
+    the merged list is sorted by global_row.
+    """
+    paths = sorted((Path(generation) / "predictions").glob("rank*.jsonl"))
+    rows = []
+    for path in paths:
+        with path.open() as handle:
+            rows.extend(json.loads(line) for line in handle if line.strip())
+    if not rows:
+        raise SystemExit("no archived predictions under %s/predictions" % generation)
+    rows.sort(key=lambda row: int(row["global_row"]))
+    return rows
+
+
+def load_trainer(module_name="genrec_stage3_trace"):
+    spec = importlib.util.spec_from_file_location(module_name, STAGE3_DIR / "train_HG-Rec.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@torch.no_grad()
+def traced_search(t5, input_ids, attention_mask, target_tokens, *, beam_size, n_digit,
+                  eos_token_id, pad_token_id, decoder_start_token_id, force_first=False):
+    """sid_beam_search with per-step tracing of the true prefix; returns tokens + arrays."""
+    batch = int(input_ids.shape[0])
+    beam = int(beam_size)
+    vocab = int(t5.config.vocab_size)
+    max_len = 1 + int(n_digit) + 1
+    device = input_ids.device
+    rows = batch * beam
+    neg = torch.finfo(torch.float32).min
+    target = target_tokens.to(device).long()
+    target_rows = target.repeat_interleave(beam, dim=0)
+
+    encoder_hidden = t5.get_encoder()(input_ids=input_ids, attention_mask=attention_mask
+                                      ).last_hidden_state.repeat_interleave(beam, dim=0)
+    enc_mask = attention_mask.repeat_interleave(beam, dim=0)
+    beam_scores = torch.full((batch, beam), -1e9, device=device)
+    beam_scores[:, 0] = 0.0
+    beam_scores = beam_scores.reshape(-1)
+    generated = torch.full((rows, max_len), pad_token_id, dtype=torch.long, device=device)
+    generated[:, 0] = decoder_start_token_id
+
+    trace = {key: np.full(batch, -1, dtype=np.int64) for key in
+             ("L1_rank", "L2_rank", "L3_rank", "L1_beam", "L2_beam", "L3_beam",
+              "L1_survived", "L2_survived", "L3_survived")}
+    hyp_scores = torch.full((batch, beam), neg, device=device)
+    hyp_tokens = torch.full((batch, beam, max_len), pad_token_id, dtype=torch.long, device=device)
+    hyp_len = torch.zeros((batch, beam), dtype=torch.long, device=device)
+    ranks = torch.arange(2 * beam, device=device).unsqueeze(0)
+    example_rows = torch.arange(batch, device=device).unsqueeze(-1) * beam
+
+    past_key_values = None
+    cur_len = 1
+    while cur_len < max_len:
+        decoder_out = t5.decoder(
+            input_ids=generated[:, cur_len - 1:cur_len],
+            encoder_hidden_states=encoder_hidden,
+            encoder_attention_mask=enc_mask,
+            past_key_values=past_key_values,
+            use_cache=True,
+        )
+        past_key_values = decoder_out.past_key_values
+        hidden = decoder_out.last_hidden_state[:, -1]
+        if getattr(t5.config, "tie_word_embeddings", True):
+            hidden = hidden * (t5.config.d_model ** -0.5)
+        logprobs = torch.log_softmax(t5.lm_head(hidden).float(), dim=-1)
+
+        if cur_len <= 3:
+            step = cur_len
+            prefix_ok = (generated[:, 1:cur_len] == target_rows[:, :cur_len - 1]).all(dim=1)
+            prefix_ok = prefix_ok.view(batch, beam)
+            scores_view = beam_scores.view(batch, beam)
+            best = torch.where(prefix_ok, scores_view,
+                               torch.full_like(scores_view, neg)).argmax(dim=1)
+            has = prefix_ok.any(dim=1)
+            token = target[:, step - 1]
+            lp = logprobs.view(batch, beam, vocab)
+            chosen = lp[torch.arange(batch, device=device), best, token]
+            rank = (lp[torch.arange(batch, device=device), best] > chosen.unsqueeze(1)).sum(dim=1)
+            rank = torch.where(has, rank, torch.full_like(rank, -1))
+            trace[f"L{step}_rank"] = rank.cpu().numpy()
+            trace[f"L{step}_beam"] = torch.where(has, best, torch.full_like(best, -1)).cpu().numpy()
+
+        if force_first and cur_len == 1:
+            token = target[:, 0]
+            score = logprobs.view(batch, beam, vocab)[:, 0, :].gather(
+                1, token.unsqueeze(1)).squeeze(1)
+            beam_scores = torch.full((rows,), neg, device=device)
+            beam_scores[example_rows.reshape(-1)] = score
+            generated = torch.full((rows, max_len), pad_token_id, dtype=torch.long, device=device)
+            generated[:, 0] = decoder_start_token_id
+            generated[:, 1] = token.repeat_interleave(beam)
+            cur_len += 1
+            continue
+
+        cand = (logprobs + beam_scores.unsqueeze(-1)).view(batch, beam * vocab)
+        _sorted, _idx = torch.sort(cand, dim=-1, descending=True, stable=True)
+        top_scores, top_tokens = _sorted[:, :2 * beam], _idx[:, :2 * beam]
+        top_beams = torch.div(top_tokens, vocab, rounding_mode="floor")
+        top_tokens = top_tokens % vocab
+
+        take_eos = (top_tokens == eos_token_id) & (ranks < beam)
+        src_rows = (example_rows + top_beams).reshape(-1)
+        new_tokens = generated.index_select(0, src_rows).view(batch, 2 * beam, max_len)
+        new_scores = (top_scores / cur_len).masked_fill(~take_eos, neg)
+        union_scores = torch.cat([hyp_scores, new_scores], dim=1)
+        _sorted, _idx = torch.sort(union_scores, dim=1, descending=True, stable=True)
+        best_scores, best_idx = _sorted[:, :beam], _idx[:, :beam]
+        union_tokens = torch.cat([hyp_tokens, new_tokens], dim=1)
+        union_len = torch.cat(
+            [hyp_len, torch.where(take_eos, torch.full_like(top_tokens, cur_len),
+                                  torch.zeros_like(top_tokens))], dim=1)
+        hyp_tokens = torch.gather(union_tokens, 1, best_idx.unsqueeze(-1).expand(-1, -1, max_len))
+        hyp_len = torch.gather(union_len, 1, best_idx)
+        hyp_scores = best_scores
+
+        keep = ~(top_tokens == eos_token_id)
+        slot = torch.cumsum(keep.long(), dim=1) - 1
+        fill = keep & (slot < beam)
+        bidx = torch.arange(batch, device=device).unsqueeze(1).expand_as(top_scores)
+        slot_scores = torch.zeros((batch, beam), device=device)
+        slot_tokens = torch.zeros((batch, beam), dtype=torch.long, device=device)
+        slot_beams = torch.zeros((batch, beam), dtype=torch.long, device=device)
+        slot_scores[bidx[fill], slot[fill]] = top_scores[fill]
+        slot_tokens[bidx[fill], slot[fill]] = top_tokens[fill]
+        slot_beams[bidx[fill], slot[fill]] = top_beams[fill]
+
+        src = (example_rows + slot_beams).reshape(-1)
+        generated = generated.index_select(0, src)
+        generated[:, cur_len] = slot_tokens.reshape(-1)
+        beam_scores = slot_scores.reshape(-1)
+        past_key_values = tuple(tuple(t.index_select(0, src) for t in layer)
+                                for layer in past_key_values)
+        cur_len += 1
+
+        if cur_len <= 4:
+            step = cur_len - 1
+            if step <= 3:
+                survived = ((generated[:, 1:step + 1] == target_rows[:, :step]).all(dim=1)
+                            .view(batch, beam).any(dim=1))
+                trace[f"L{step}_survived"] = survived.cpu().numpy()
+
+    final_scores = beam_scores.view(batch, beam) / max_len
+    union_scores = torch.cat([hyp_scores, final_scores], dim=1)
+    _sorted, _idx = torch.sort(union_scores, dim=1, descending=True, stable=True)
+    best_scores, best_idx = _sorted[:, :beam], _idx[:, :beam]
+    union_tokens = torch.cat([hyp_tokens, generated.view(batch, beam, max_len)], dim=1)
+    union_len = torch.cat(
+        [hyp_len, torch.full((batch, beam), max_len, dtype=torch.long, device=device)], dim=1)
+    out_tokens = torch.gather(union_tokens, 1, best_idx.unsqueeze(-1).expand(-1, -1, max_len))
+    out_len = torch.gather(union_len, 1, best_idx)
+    ar = torch.arange(batch, device=device).unsqueeze(1).expand(-1, beam)
+    sl = torch.arange(beam, device=device).unsqueeze(0).expand(batch, -1)
+    add_eos = out_len < max_len
+    out_tokens[ar[add_eos], sl[add_eos], out_len[add_eos]] = eos_token_id
+    matches = (out_tokens[:, :, 1:1 + n_digit] == target.unsqueeze(1)).all(dim=-1)
+    in_final = matches.any(dim=1)
+    final_rank = torch.where(in_final, matches.float().argmax(dim=1),
+                             torch.full((batch,), -1, dtype=torch.long, device=device))
+    return out_tokens, trace, in_final.cpu().numpy(), final_rank.cpu().numpy()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("arm")
+    parser.add_argument("--generation", default="",
+                        help="Stage3 generation (run directory or test_final.json path)")
+    args = parser.parse_args()
+    stage3_root = REPO / "results/stage3_T5Train" / args.arm
+    if args.generation:
+        generation = None
+        for candidate in (Path(args.generation), stage3_root / args.generation,
+                          stage3_root / "logs" / args.generation):
+            if (candidate / "test_final.json").is_file():
+                generation = candidate.resolve()
+                break
+        if generation is None:
+            raise SystemExit("generation not found under %s" % stage3_root)
+    else:
+        found = sorted(stage3_root.glob("logs/*/*/test_final.json"))
+        if len(found) != 1:
+            raise SystemExit("generation is ambiguous or missing; pass --generation")
+        generation = found[0].parent
+    generation = generation.resolve()
+    if not generation.is_relative_to((REPO / "results/stage3_T5Train").resolve()):
+        raise SystemExit("generation outside results/stage3_T5Train")
+    final = json.loads((generation / "test_final.json").read_text())
+    config = final["stage3_input_config"]
+    checkpoint = Path(final["best_checkpoint"]).resolve()
+    sid = Path(final["sid_path"]).resolve()
+    if not checkpoint.is_file():
+        raise SystemExit("missing Stage3 checkpoint: %s" % checkpoint)
+    if sha(sid) != final["sid_sha256"]:
+        raise SystemExit("SID sha256 mismatch")
+    archived = load_archived_predictions(generation)
+    archived_rank = np.array([row["target_rank"] if row["target_rank"] is not None else -1
+                              for row in archived], dtype=np.int64)
+    archived_global = np.array([int(row["global_row"]) for row in archived], dtype=np.int64)
+
+    device = torch.device("cuda:0")
+    trainer = load_trainer()
+    dataset = trainer.GenRecDataset(
+        dataset_path=str(REPO / "results/stage0_build_parquet_2018/test.parquet"),
+        code_path=str(sid), mode="evaluation",
+        codebook_size=config["codebook_size"], max_len=config["max_len"],
+        PAD_TOKEN=config["pad_token_id"], n_user_tokens=config["n_user_tokens"])
+    config["dataset_path"] = str(REPO / "results/stage0_build_parquet_2018")
+    config["vocab_size"] = dataset.vocab_size
+    config["eos_token_id"] = dataset.eos_token
+    model = trainer.HG_Rec(config).to(device)
+    model.load_state_dict(torch.load(checkpoint, map_location=device))
+    model.eval()
+    t5 = model.model
+    collator = trainer.make_sample_collator(dataset, include_eval_metadata=True)
+    loader = trainer.GenRecDataLoader(
+        dataset, batch_size=trace_batch_size(config), shuffle=False,
+        sample_collator=collator, max_token_seq_len=dataset.max_token_seq_len,
+        include_seen=True, num_workers=0, pin_memory=True)
+    from gpu_selection import build_code_tables, select_items
+    code_keys, code_items = build_code_tables(dataset.code_to_item, dataset.max_sid_token, device)
+    n_items = int(max(dataset.item_to_code.keys())) + 1
+    fallback = torch.tensor(list(dataset.fallback_item_ids), dtype=torch.long, device=device)
+    collected = {key: [] for key in ("L1_rank", "L2_rank", "L3_rank", "L1_beam", "L2_beam",
+                                     "L3_beam", "L1_survived", "L2_survived", "L3_survived")}
+    arrays = {key: [] for key in ("global_row", "target_item", "hit", "item_rank",
+                                  "sid_in_final", "sid_final_rank", "forced_hit")}
+    for batch in loader:
+        input_ids = batch["input_ids"].to(device, non_blocking=True)
+        attention_mask = batch["attention_mask"].to(device, non_blocking=True)
+        target_tokens = batch["labels"][:, :dataset.n_digit]
+        target_items = batch["target_item"].to(device)
+        seen_items = batch["seen_item_ids"].to(device)
+        seen_mask = batch["seen_mask"].to(device)
+        with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+            out_tokens, trace, in_final, final_rank = traced_search(
+                t5, input_ids, attention_mask, target_tokens,
+                beam_size=20, n_digit=dataset.n_digit,
+                eos_token_id=t5.config.eos_token_id,
+                pad_token_id=t5.config.pad_token_id,
+                decoder_start_token_id=t5.config.decoder_start_token_id)
+            forced_tokens, _, _, _ = traced_search(
+                t5, input_ids, attention_mask, target_tokens,
+                beam_size=20, n_digit=dataset.n_digit,
+                eos_token_id=t5.config.eos_token_id,
+                pad_token_id=t5.config.pad_token_id,
+                decoder_start_token_id=t5.config.decoder_start_token_id, force_first=True)
+        selected, from_fallback = select_items(
+            out_tokens[:, :, 1:1 + dataset.n_digit], code_keys, code_items, n_items, 10,
+            seen_items=seen_items, seen_mask=seen_mask, fallback=fallback,
+            max_token=dataset.max_sid_token)
+        hit = selected.eq(target_items.unsqueeze(1))
+        hit_any = hit.any(dim=1)
+        rank = torch.where(hit_any, hit.float().argmax(dim=1),
+                           torch.full_like(target_items, -1))
+        forced, _ = select_items(
+            forced_tokens[:, :, 1:1 + dataset.n_digit], code_keys, code_items, n_items, 10,
+            seen_items=seen_items, seen_mask=seen_mask, fallback=fallback,
+            max_token=dataset.max_sid_token)
+        forced_hit = forced.eq(target_items.unsqueeze(1)).any(dim=1)
+        arrays["global_row"].append(batch["global_row"].numpy()
+                                    if "global_row" in batch else
+                                    np.arange(len(hit_any)) + len(np.concatenate(arrays["hit"]))
+                                    if arrays["hit"] else np.arange(len(hit_any)))
+        arrays["target_item"].append(target_items.cpu().numpy())
+        arrays["hit"].append(hit_any.cpu().numpy())
+        arrays["item_rank"].append(rank.cpu().numpy())
+        arrays["sid_in_final"].append(in_final)
+        arrays["sid_final_rank"].append(final_rank)
+        arrays["forced_hit"].append(forced_hit.cpu().numpy())
+        for key in collected:
+            collected[key].append(trace[key])
+    order = np.argsort(np.concatenate(arrays["global_row"]).astype(np.int64), kind="stable")
+    npz = {key: np.concatenate(values)[order]
+           for key, values in {**collected, **arrays}.items()}
+    npz["target_item"] = npz["target_item"].astype(np.int64)
+    npz["hit"] = npz["hit"].astype(np.int64)
+    npz["item_rank"] = npz["item_rank"].astype(np.int64)
+    npz["sid_in_final"] = npz["sid_in_final"].astype(np.int64)
+    npz["sid_final_rank"] = npz["sid_final_rank"].astype(np.int64)
+    npz["forced_hit"] = npz["forced_hit"].astype(np.int64)
+    if not np.array_equal(npz["global_row"].astype(np.int64), archived_global):
+        raise SystemExit("replay rows do not align with the archived predictions "
+                         "(%d replay vs %d archived)" % (len(npz["global_row"]), len(archived_global)))
+    rank_diff = int((npz["item_rank"] != archived_rank).sum())
+    if rank_diff:
+        raise SystemExit("replay does not reproduce the archived ranks (%d mismatches); "
+                         "refusing to write a decode trace" % rank_diff)
+    stage = np.full(len(npz["hit"]), -1, dtype=np.int64)
+    alive = np.ones(len(stage), dtype=bool)
+    for index in range(1, 4):
+        lost = alive & ~npz[f"L{index}_survived"].astype(bool)
+        stage[lost] = index - 1
+        alive &= ~lost
+    lost_final = alive & ~npz["sid_in_final"].astype(bool)
+    stage[lost_final] = 3
+    stage_names = ("step1", "step2", "step3", "final20")
+    summary = {
+        "rows": int(len(npz["hit"])),
+        "r10": float(npz["hit"].mean()),
+        "forced_first_hit_rate": float(npz["forced_hit"].mean()),
+        "sid_in_final_rate": float(npz["sid_in_final"].mean()),
+        "stage_counts": {stage_names[i]: int((stage == i).sum()) for i in range(4)},
+        "stage_share": {stage_names[i]: float((stage == i).mean()) for i in range(4)},
+        "survived_all": float((stage == -1).mean()),
+        "L1_rank_median": float(np.median(npz["L1_rank"])),
+        "rank_mismatches": rank_diff,
+    }
+    identity = {
+        "schema": "genrec.decode_trace/1",
+        "arm": args.arm,
+        "generation": str(generation.relative_to(REPO)),
+        "sid_sha256": final["sid_sha256"],
+        "checkpoint": str(checkpoint),
+        "checkpoint_sha256": sha(checkpoint),
+        "beam_size": 20,
+        "infer_batch": BATCH,
+        "rows": summary["rows"],
+        "r10": summary["r10"],
+        "rank_mismatches": rank_diff,
+    }
+    npz["identity_json"] = np.array(json.dumps(identity, sort_keys=True))
+    npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
+    output = generation / "decode_trace.npz"
+    np.savez_compressed(output, **npz)
+    print(json.dumps({"output": str(output), "identity": identity, "summary": summary},
+                     indent=1))
+    return 0
+
+
+def write_trace_from_shards(generation: Path, *, arm: str, checkpoint: Path,
+                            config: dict, trace_dir: Path) -> Path:
+    """Merge the per-rank traces captured by the actual test beam search.
+
+    Issue #371: no independent second decode. Every rank writes its own trace shard
+    during evaluate(); this function sorts them by global_row, verifies the archived
+    predictions row-for-row and rank-for-rank, and writes the canonical trace.
+    """
+    generation = Path(generation).resolve()
+    shards = sorted(Path(trace_dir).glob("rank*.npz"))
+    if not shards:
+        raise SystemExit("no decode-trace shards under " + str(trace_dir))
+    collected = {}
+    for shard in shards:
+        with np.load(shard) as data:
+            for key in data.files:
+                collected.setdefault(key, []).append(np.asarray(data[key]))
+    npz = {key: np.concatenate(values) for key, values in collected.items()}
+    order = np.argsort(npz["global_row"].astype(np.int64), kind="stable")
+    npz = {key: value[order] for key, value in npz.items()}
+    for key in ("target_item", "hit", "item_rank", "sid_in_final", "sid_final_rank", "forced_hit"):
+        if key in npz:
+            npz[key] = npz[key].astype(np.int64)
+    archived = load_archived_predictions(generation)
+    archived_rank = np.array([row["target_rank"] if row["target_rank"] is not None else -1
+                              for row in archived], dtype=np.int64)
+    archived_global = np.array([int(row["global_row"]) for row in archived], dtype=np.int64)
+    if not np.array_equal(npz["global_row"].astype(np.int64), archived_global):
+        raise SystemExit("in-test trace rows do not align with the archived predictions")
+    if "target_item" not in npz or "target_sid" not in npz:
+        raise SystemExit("trace lacks target_item/target_sid identity")
+    archived_item = np.array([int(row["target_item"]) for row in archived], dtype=np.int64)
+    if not np.array_equal(npz["target_item"].astype(np.int64), archived_item):
+        raise SystemExit("trace target_item disagrees with archived predictions")
+    archived_sid = np.array([list(map(int, row["target_sid"][:4])) for row in archived], dtype=np.int64)
+    if npz["target_sid"].shape != archived_sid.shape:
+        raise SystemExit("trace target_sid shape disagrees with archived predictions")
+    if not np.array_equal(npz["target_sid"].astype(np.int64), archived_sid):
+        raise SystemExit("trace target_sid disagrees with archived predictions")
+    rank_diff = int((npz["item_rank"] != archived_rank).sum())
+    if rank_diff:
+        raise SystemExit("in-test trace does not reproduce the archived ranks (%d mismatches)" % rank_diff)
+    stage = np.full(len(npz["hit"]), -1, dtype=np.int64)
+    alive = np.ones(len(stage), dtype=bool)
+    for index in range(1, 4):
+        lost = alive & ~npz[f"L{index}_survived"].astype(bool)
+        stage[lost] = index - 1
+        alive &= ~lost
+    lost_final = alive & ~npz["sid_in_final"].astype(bool)
+    stage[lost_final] = 3
+    stage_names = ("step1", "step2", "step3", "final20")
+    summary = {
+        "rows": int(len(npz["hit"])),
+        "r10": float(npz["hit"].mean()),
+        "forced_first_hit_rate": None,
+        "sid_in_final_rate": float(npz["sid_in_final"].mean()),
+        "stage_counts": {stage_names[i]: int((stage == i).sum()) for i in range(4)},
+        "stage_share": {stage_names[i]: float((stage == i).mean()) for i in range(4)},
+        "survived_all": float((stage == -1).mean()),
+        "L1_rank_median": float(np.median(npz["L1_rank"])),
+        "rank_mismatches": rank_diff,
+    }
+    final = json.loads((generation / "test_final.json").read_text())
+    identity = {
+        "schema": "genrec.decode_trace/1",
+        "arm": arm,
+        "generation": str(generation.relative_to(REPO)),
+        "sid_sha256": final["sid_sha256"],
+        "checkpoint": str(checkpoint),
+        "checkpoint_sha256": sha(checkpoint),
+        "beam_size": 20,
+        "infer_batch": int(config.get("infer_size") or BATCH),
+        "rows": summary["rows"],
+        "r10": summary["r10"],
+        "rank_mismatches": rank_diff,
+        "capture": "actual test beam search (issue #371)",
+        "forced_hit_available": False,
+    }
+    npz["identity_json"] = np.array(json.dumps(identity, sort_keys=True))
+    npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
+    output = generation / "decode_trace.npz"
+    np.savez_compressed(output, **npz)
+    print(json.dumps({"output": str(output), "identity": identity, "summary": summary}, indent=1))
+    return output
+
+
+def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, loader_cls,
+                      config: dict, device, checkpoint: Path) -> Path:
+    """In-test recorder (issue: record during the Stage3 test instead of a separate replay).
+
+    Mirrors main()'s loop with the already-loaded model and test dataset. The archived
+    predictions written by the same test run are the identity check (0 rank mismatches).
+    """
+    generation = Path(generation).resolve()
+    final = json.loads((generation / "test_final.json").read_text())
+    archived = load_archived_predictions(generation)
+    archived_rank = np.array([row["target_rank"] if row["target_rank"] is not None else -1
+                              for row in archived], dtype=np.int64)
+    archived_global = np.array([int(row["global_row"]) for row in archived], dtype=np.int64)
+    from gpu_selection import build_code_tables, select_items
+    loader = loader_cls(dataset, batch_size=trace_batch_size(config),
+                        shuffle=False, sample_collator=collator,
+                        max_token_seq_len=dataset.max_token_seq_len, include_seen=True,
+                        num_workers=0, pin_memory=True)
+    code_keys, code_items = build_code_tables(dataset.code_to_item, dataset.max_sid_token, device)
+    n_items = int(max(dataset.item_to_code.keys())) + 1
+    fallback = torch.tensor(list(dataset.fallback_item_ids), dtype=torch.long, device=device)
+    collected = {key: [] for key in ("L1_rank", "L2_rank", "L3_rank", "L1_beam", "L2_beam",
+                                     "L3_beam", "L1_survived", "L2_survived", "L3_survived")}
+    arrays = {key: [] for key in ("global_row", "target_item", "hit", "item_rank",
+                                  "sid_in_final", "sid_final_rank", "forced_hit")}
+    for batch in loader:
+        input_ids = batch["input_ids"].to(device, non_blocking=True)
+        attention_mask = batch["attention_mask"].to(device, non_blocking=True)
+        target_tokens = batch["labels"][:, :dataset.n_digit]
+        target_items = batch["target_item"].to(device)
+        seen_items = batch["seen_item_ids"].to(device)
+        seen_mask = batch["seen_mask"].to(device)
+        with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+            out_tokens, trace, in_final, final_rank = traced_search(
+                t5, input_ids, attention_mask, target_tokens,
+                beam_size=20, n_digit=dataset.n_digit,
+                eos_token_id=t5.config.eos_token_id,
+                pad_token_id=t5.config.pad_token_id,
+                decoder_start_token_id=t5.config.decoder_start_token_id)
+            forced_tokens, _, _, _ = traced_search(
+                t5, input_ids, attention_mask, target_tokens,
+                beam_size=20, n_digit=dataset.n_digit,
+                eos_token_id=t5.config.eos_token_id,
+                pad_token_id=t5.config.pad_token_id,
+                decoder_start_token_id=t5.config.decoder_start_token_id, force_first=True)
+        selected, _ = select_items(out_tokens[:, :, 1:1 + dataset.n_digit], code_keys, code_items,
+                                   n_items, 10, seen_items=seen_items, seen_mask=seen_mask,
+                                   fallback=fallback, max_token=dataset.max_sid_token)
+        hit = selected.eq(target_items.unsqueeze(1))
+        hit_any = hit.any(dim=1)
+        rank = torch.where(hit_any, hit.float().argmax(dim=1),
+                           torch.full_like(target_items, -1))
+        forced, _ = select_items(forced_tokens[:, :, 1:1 + dataset.n_digit], code_keys, code_items,
+                                 n_items, 10, seen_items=seen_items, seen_mask=seen_mask,
+                                 fallback=fallback, max_token=dataset.max_sid_token)
+        forced_hit = forced.eq(target_items.unsqueeze(1)).any(dim=1)
+        arrays["global_row"].append(batch["global_row"].numpy() if "global_row" in batch else
+                                    np.arange(len(hit_any)) + (len(np.concatenate(arrays["hit"])) if arrays["hit"] else 0))
+        arrays["target_item"].append(target_items.cpu().numpy())
+        arrays["hit"].append(hit_any.cpu().numpy())
+        arrays["item_rank"].append(rank.cpu().numpy())
+        arrays["sid_in_final"].append(in_final)
+        arrays["sid_final_rank"].append(final_rank)
+        arrays["forced_hit"].append(forced_hit.cpu().numpy())
+        for key in collected:
+            collected[key].append(trace[key])
+    order = np.argsort(np.concatenate(arrays["global_row"]).astype(np.int64), kind="stable")
+    npz = {key: np.concatenate(values)[order] for key, values in {**collected, **arrays}.items()}
+    for key in ("target_item", "hit", "item_rank", "sid_in_final", "sid_final_rank", "forced_hit"):
+        npz[key] = npz[key].astype(np.int64)
+    if not np.array_equal(npz["global_row"].astype(np.int64), archived_global):
+        raise SystemExit("in-test rows do not align with the archived predictions")
+    rank_diff = int((npz["item_rank"] != archived_rank).sum())
+    if rank_diff:
+        raise SystemExit("in-test trace does not reproduce the archived ranks (%d mismatches)" % rank_diff)
+    stage = np.full(len(npz["hit"]), -1, dtype=np.int64)
+    alive = np.ones(len(stage), dtype=bool)
+    for index in range(1, 4):
+        lost = alive & ~npz[f"L{index}_survived"].astype(bool)
+        stage[lost] = index - 1
+        alive &= ~lost
+    lost_final = alive & ~npz["sid_in_final"].astype(bool)
+    stage[lost_final] = 3
+    stage_names = ("step1", "step2", "step3", "final20")
+    summary = {
+        "rows": int(len(npz["hit"])), "r10": float(npz["hit"].mean()),
+        "forced_first_hit_rate": float(npz["forced_hit"].mean()),
+        "sid_in_final_rate": float(npz["sid_in_final"].mean()),
+        "stage_counts": {stage_names[i]: int((stage == i).sum()) for i in range(4)},
+        "stage_share": {stage_names[i]: float((stage == i).mean()) for i in range(4)},
+        "survived_all": float((stage == -1).mean()),
+        "L1_rank_median": float(np.median(npz["L1_rank"])),
+        "rank_mismatches": rank_diff, "recorded_in_test": True,
+    }
+    identity = {
+        "schema": "genrec.decode_trace/1", "arm": arm,
+        "generation": str(generation.relative_to(REPO)),
+        "sid_sha256": final["sid_sha256"], "checkpoint": str(checkpoint),
+        "checkpoint_sha256": sha(checkpoint), "beam_size": 20, "infer_batch": BATCH,
+        "rows": summary["rows"], "r10": summary["r10"], "rank_mismatches": rank_diff,
+        "recorded_in_test": True,
+    }
+    npz["identity_json"] = np.array(json.dumps(identity, sort_keys=True))
+    npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
+    output = generation / "decode_trace.npz"
+    np.savez_compressed(output, **npz)
+    print(json.dumps({"output": str(output), "summary": summary}, indent=1))
+    return output
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
