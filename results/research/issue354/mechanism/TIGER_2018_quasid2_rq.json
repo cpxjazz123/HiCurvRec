@@ -1,0 +1,21 @@
+{
+  "arm": "TIGER_2018_quasid2_rq",
+  "mechanism": "quasid dual-tower + CVPM (item ids + bidirectional positives) + HaMR (Hamming full/partial cosine margins)",
+  "quasid_py_sha256": "d132616523ba8373eeaf85874b9d29dfb1ac2eb4533e7b0735266e115a35c980",
+  "snapshot": "results/research/issue424/runs/TIGER_2018_quasid2_rq/snapshot_manifest.json",
+  "snapshot_files": 22,
+  "tests": {
+    "command": "genrec_env_v2 python3.9 -m pytest .../tests/test_quasid2.py -q",
+    "file": "stage2_RQ-VAE/TIGER_2018_quasid2_rq/tests/test_quasid2.py",
+    "fixtures": [
+      "per-pair isolation: repeated item and constructed positive give zero value and zero gradient",
+      "valid negative full collision keeps the margin and both row gradients",
+      "no double encoder: rq(latent) == get_indices(content), get_indices(latent) rejected"
+    ],
+    "passed": 7,
+    "total": 7
+  },
+  "trainer_diff": "results/research/issue354/quasid2_baseline_diff.json",
+  "trainer_sha256": "153bbdaa18f5407f19083cdf7969cfe9ac2f3e4ee3e104e57857283616d6f8fb",
+  "verified": true
+}

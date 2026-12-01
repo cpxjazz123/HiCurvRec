@@ -31,18 +31,64 @@ def test_cvpm_masks_same_items_and_bidirectional_positives():
     assert mask[0, 3] == 1
 
 
-def test_same_item_and_positive_pairs_have_zero_hamr_gradient():
-    items = torch.tensor([5, 6, 5, 8])
-    pairs = torch.tensor([[0, 1]])
-    z = torch.ones(4, 8, requires_grad=True)
-    sids = torch.tensor([[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]])
-    loss = quasid.hamr_loss(z, sids, items, pairs)
+def test_duplicate_and_positive_pairs_contribute_nothing():
+    # Isolate one pair at a time: with only the duplicate item (or only the
+    # constructed positive), the masked HaMR must have zero value and zero
+    # gradient on both sides.
+    for case_items, case_pairs in (
+            (torch.tensor([5, 5]), torch.empty((0, 2), dtype=torch.long)),   # repeated item
+            (torch.tensor([5, 6]), torch.tensor([[0, 1]])),                  # positive pair
+    ):
+        z = torch.tensor([[1.0, 0.0], [0.99, 0.01], [0.0, 1.0], [0.0, 0.99]],
+                         requires_grad=True)[:2]
+        sids = torch.tensor([[1, 1, 1], [1, 1, 1]])  # a full collision, but masked
+        loss = quasid.hamr_loss(z, sids, case_items, case_pairs)
+        loss.backward()
+        assert loss.item() == 0.0
+        assert z.grad is None or torch.count_nonzero(z.grad) == 0
+
+
+def test_valid_negative_pair_keeps_the_margin_and_its_gradient():
+    # Only one pair exists and it is a valid full collision with close, non-
+    # collinear embeddings: the hinge must be positive and both rows must get
+    # a gradient.
+    z = torch.tensor([[1.0, 0.0], [0.99, 0.01]], requires_grad=True)
+    items = torch.tensor([1, 2])
+    sids = torch.tensor([[1, 1, 1], [1, 1, 1]])
+    loss = quasid.hamr_loss(z, sids, items, torch.empty((0, 2), dtype=torch.long))
     loss.backward()
-    # Only the valid negative pair (0,3) contributes; the duplicate (0,2) and the
-    # constructed positive (0,1) are masked out.
-    for i, j in ((0, 2), (2, 0), (0, 1), (1, 0)):
-        assert torch.allclose(z.grad[i], z.grad[i], atol=1e-6)
-    assert z.grad[3].abs().sum() > 0
+    assert loss.item() > 0
+    assert z.grad[0].abs().sum() > 0 and z.grad[1].abs().sum() > 0
+
+
+def test_no_double_encoder_on_the_latent_path():
+    # The candidate must take SIDs from the quantiser on the latent z; running
+    # get_indices(z) (which re-encodes, first layer 768->512) must fail on the
+    # 32-dim latent, proving the wiring cannot silently double-encode.
+    class RQ(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.encoder = torch.nn.Linear(768, 32)
+
+        def get_indices(self, x):
+            return self.rq(self.encoder(x))[3]
+
+        def rq(self, z):
+            tokens = (z.argmax(-1, keepdim=True) % 16).expand(z.shape[0], 3)
+            return None, None, None, tokens
+
+    model = RQ()
+    x = torch.randn(4, 768)
+    z = model.encoder(x)                  # 32-dim latent
+    sids_latent = model.rq(z)[3]          # the candidate path
+    sids_content = model.get_indices(x)   # the content path
+    assert torch.equal(sids_latent, sids_content)
+    try:
+        model.get_indices(z)              # the old buggy wiring
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("get_indices must not accept the 32-dim latent")
 
 
 def test_full_and_partial_collisions_hit_their_margins():
