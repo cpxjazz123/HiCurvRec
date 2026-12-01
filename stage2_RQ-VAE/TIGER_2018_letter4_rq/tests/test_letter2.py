@@ -15,7 +15,7 @@ from model import RQVAE  # noqa: E402
 
 
 def _cfg():
-    return SimpleNamespace(hidden_sizes=(16, 32), codebook_num=3, codebook_size=(16, 16, 16),
+    return SimpleNamespace(hidden_sizes=(16, 32), codebook_num=3, codebook_size=(64, 64, 64),
                            codebook_dim=32, dropout=0.0, beta=0.25, vq_type="vq",
                            ema_decay=0.99, fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
 

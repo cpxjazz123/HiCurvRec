@@ -23,21 +23,24 @@ from model import RQVAE  # noqa: E402
 
 
 def _cfg():
-    return SimpleNamespace(hidden_sizes=(16, 32), codebook_num=3, codebook_size=(16, 16, 16),
+    return SimpleNamespace(hidden_sizes=(16, 32), codebook_num=3, codebook_size=(64, 64, 64),
                            codebook_dim=32, dropout=0.0, beta=0.25, vq_type="vq",
                            ema_decay=0.99, fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
 
 
-def test_constrained_labels_deterministic_and_capacities():
-    torch.manual_seed(0)
-    codebook = torch.randn(64, 8)
-    a = l2.constrained_labels(codebook, n_clusters=4)
-    b = l2.constrained_labels(codebook, n_clusters=4)
-    assert np.array_equal(a, b)
-    counts = np.bincount(a, minlength=4)
-    size_min = min(64 // (4 * 2), 50)          # 8
-    assert counts.min() >= size_min
-    assert counts.max() <= size_min * 4
+def test_constrained_labels_match_the_author_solver():
+    import json
+
+    fixture = json.loads((TREE / "tests" / "fixtures" / "letter_reference_labels.json").read_text())
+    for key, item in fixture.items():
+        rng = np.random.default_rng(int(item["codebook_seed"]))
+        codebook = torch.from_numpy(rng.normal(size=(256, 32)))
+        labels = l2.constrained_labels(codebook, n_clusters=10)
+        reference = np.array(item["labels"], dtype=np.int64)
+        # The author solver's labels reproduced exactly (same seeds and configuration).
+        assert np.array_equal(labels, reference), key
+        counts = np.bincount(labels, minlength=10)
+        assert counts.min() >= 10 and counts.max() <= 60
 
 
 def test_eq4_masks_self_and_samples_same_cluster():
