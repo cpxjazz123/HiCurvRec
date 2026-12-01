@@ -30,7 +30,7 @@ FIELDS = {
     "CODEBOOK_SIZE": ("int_list", None),
     "CODEBOOK_DIM": ("int", None),
     "BETA": ("float", None),
-    "VQ_TYPE": ("str", {"vq", "ema", "simvq"}),
+    "VQ_TYPE": ("str", {"vq", "ema", "simvq", "grit"}),
     "EMA_DECAY": ("float", None),
     "SK_EPSILON": ("float", None),
     "SK_ITERS": ("int", None),
