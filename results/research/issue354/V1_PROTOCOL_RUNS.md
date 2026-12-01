@@ -40,3 +40,13 @@
 - Archive: `r2:genrec/185/` (45 files, recall keys 23); receipts at
   `results/research/issue354/receipts/quasid2_{mechanism,sixtuple}.json`
   (trace sha256 ef62353f…, sid 16151cf5…, checkpoint e31711e7…).
+
+## 2026-12-02 GRIT-VQ (#427) frozen Stage3
+
+- Candidate `TIGER_2018_grit3_rq` from the clean base_rq (model/grit.py:
+  z_q = z + r*sg[(zhat-z)/r], r = ||zhat-z||^0.5; GritVQLayer with the
+  per-level shared linear integrated transform C'=A C, vq_type=grit).
+- Stage2 `stage2_3c4f4758…`: collision 0.1067 (allowed), §63 record 0017407d.
+- Frozen entry snapshot run `Dec-02-2026_05-20-35` (binding present):
+  test_R@10 = 0.08614564831261101, n_eval 24772; archive r2:genrec/186.
+  The earlier unbindable run (0.079323) stays a diagnostic.

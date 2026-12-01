@@ -1,0 +1,32 @@
+{
+  "arm": "TIGER_2018_grit3_rq",
+  "file_sha256": {
+    "model/grit.py": "1ae42eaa862e360c49b3f116d35afe7d6265b1092e637e20180da20fc615fd26",
+    "model/layers.py": "eb8f01e7c71e854b495aa171f8977d12ebd2beb03faccb43f4c5ba3a5563bc79",
+    "tests/test_grit.py": "a3344d83d657871dff69dbea93e83bf5788489c6cc8604fb72e4d759ed04fbf1",
+    "tests/test_grit_factory.py": "ce81dbebee67684201dc7adf0d84453aa658f88834a1dbec9e2709dc6ccbc7e0",
+    "train_config.py": "8fe92ce9efb162f6e9f7da7755bbf9875026b45dbe8be5d6592bc4c3c6b18006",
+    "train_rqvae.py": "8467ceefbdf7cde017942469f4736b4a9301805a6f42df2ba3bdbed8e7517e28"
+  },
+  "mechanism": "GRIT-VQ: hard forward over the integrated transform, power-radius (alpha=0.5) surrogate backward",
+  "snapshot": "results/research/issue424/runs/TIGER_2018_grit3_rq/snapshot_manifest.json",
+  "tests": {
+    "command": "genrec_env_v2 python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_grit3_rq/tests -q",
+    "files": [
+      "stage2_RQ-VAE/TIGER_2018_grit3_rq/tests/test_grit.py",
+      "stage2_RQ-VAE/TIGER_2018_grit3_rq/tests/test_grit_factory.py"
+    ],
+    "fixtures": [
+      "hard forward equals the transformed argmin code",
+      "radius changes the encoder gradient versus pure STE",
+      "shared transform and codebook receive gradients on the real loss path",
+      "checkpoint reload reproduces the SID",
+      "real candidate config + trainer adapter build GritVQLayer on every level",
+      "unknown vq_type still rejected"
+    ],
+    "passed": 6,
+    "total": 6
+  },
+  "trainer_diff": "results/research/issue427_grit_diff.json",
+  "verified": true
+}

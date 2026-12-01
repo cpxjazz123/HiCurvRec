@@ -23,7 +23,7 @@ GROUPS = [
     {"id": "5-guided", "mechanism": "guided-category-buckets", "mis": False},
     {"id": "6-drq", "mechanism": "drq-continuous-kmeans", "mis": False},
     {"id": "7-r3", "mechanism": "r3-full-softmax", "mis": False},
-    {"id": "8-grit", "mechanism": "grit-aux", "mis": True},
+    {"id": "8-grit", "mechanism": "grit-vq", "mis": False},
     {"id": "9-rotation", "mechanism": "rotation-aux", "mis": True},
     {"id": "10-qinco", "mechanism": "qinco-shared-shift", "mis": True},
 ]
