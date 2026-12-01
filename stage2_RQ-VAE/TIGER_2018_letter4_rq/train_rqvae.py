@@ -497,7 +497,7 @@ def main() -> None:
             recons.append(float(recon_loss.detach()))
         if epoch_weight > 0.0:
             (epoch_weight * behavior_loss).backward()
-        letter_stats = letter_aux.step(raw_module, epoch_weight)
+        letter_stats = letter_aux.step(raw_module, epoch_weight, epoch)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()

@@ -86,4 +86,22 @@ def test_eq4_reaches_encoder_and_codebook_gradients():
 
     assert delta(list(model.encoder.parameters())) > 0.0
     assert delta([p for layer in model.rq.vq_layers for p in layer.parameters()]) > 0.0
-    assert delta(list(aux.proj.parameters())) > 0.0
+    assert aux.proj_weight.grad_fn is None and aux.proj_weight.shape == (64, 32)
+    assert not aux.proj_weight.requires_grad
+
+
+def test_labels_refresh_at_epoch_entry():
+    model = RQVAE(_cfg(), in_dim=32)
+    emb = torch.randn(2000, 32)
+    aux = l2.LetterAux(REPO, "TIGER_2018_letter4_rq", emb, torch.device("cpu"), 1, 0)
+    model.encoder(emb[:64]).pow(2).mean().backward()
+    aux.step(model, weight=0.5, epoch=1)
+    first = {k: v.copy() for k, v in aux._labels.items()}
+    assert aux._labels_epoch == 1
+    with torch.no_grad():
+        for layer in model.rq.vq_layers:
+            layer.embed.weight.add_(0.25 * torch.randn_like(layer.embed.weight))
+    aux.step(model, weight=0.5, epoch=2)
+    assert aux._labels_epoch == 2
+    refreshed = {k: v.copy() for k, v in aux._labels.items()}
+    assert any(not np.array_equal(first[k], refreshed[k]) for k in first)

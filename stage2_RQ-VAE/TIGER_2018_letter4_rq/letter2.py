@@ -102,14 +102,18 @@ class LetterAux:
         collab = np.load(self.repo_root / COLLAB)
         self.collab = torch.from_numpy(collab["z"].astype(np.float32)).to(device)
         self.collab = F.normalize(self.collab, dim=-1)
-        self.proj = torch.nn.Linear(32, self.collab.shape[1]).to(device)
-        nn_init = torch.nn.init
-        with torch.no_grad():
-            self.proj.weight.copy_(torch.eye(self.proj.weight.shape[0], self.proj.weight.shape[1]))
-            self.proj.bias.zero_()
+        # Fixed dimension adaptation 32 -> 64 (the frozen teacher is 64-d): a seeded
+        # orthonormal projection with no gradient. The co-alignment objective reaches the
+        # quantised path through q; the projection itself is not a trainable parameter and
+        # never needs an optimizer.
+        gen = torch.Generator().manual_seed(SEED)
+        basis = torch.randn(self.collab.shape[1], 32, generator=gen)
+        q_basis, _ = torch.linalg.qr(basis)            # 64 x 32 orthonormal columns
+        self.proj_weight = q_basis.to(device)          # 64 x 32
         self.rng = np.random.default_rng(SEED)
         self.cursor = 0
         self._labels: dict[int, np.ndarray] = {}
+        self._labels_epoch: int | None = None
         self.last = {"collab": 0.0, "div": 0.0, "scale": 0.0}
 
     def next_batch(self):
@@ -133,16 +137,27 @@ class LetterAux:
             r = r - q
         return residuals
 
-    def step(self, raw_module, weight):
+    def _labels_for(self, layer):
+        return self._labels[id(layer)]
+
+    def _refresh_labels(self, raw_module):
+        """Re-cluster every level from the current codebook at the epoch entry."""
+        self._labels = {id(layer): constrained_labels(layer.embed.weight)
+                        for layer in raw_module.rq.vq_layers}
+
+    def step(self, raw_module, weight, epoch=None):
         stats = {"collab": 0.0, "div": 0.0, "scale": 0.0}
         if weight <= 0.0:
             self.last = stats
             return stats
+        if epoch is not None and self._labels_epoch != epoch:
+            self._refresh_labels(raw_module)
+            self._labels_epoch = epoch
         idx = self.next_batch()
         items = torch.from_numpy(idx.astype(np.int64)).to(self.device)
         z = raw_module.encoder(self.embeddings[items])
         q, _, _, _ = raw_module.rq(z)           # quantised representation (LETTER Eq. 3 target)
-        p = F.normalize(self.proj(q), dim=-1)
+        p = F.normalize(q @ self.proj_weight.t(), dim=-1)
         logits = p @ self.collab.t() / TEMPERATURE
         collab_loss = F.cross_entropy(logits, torch.arange(len(idx), device=self.device))
         # LETTER Eq. (4): same-cluster codeword contrastive loss per level. The cluster labels are
@@ -164,8 +179,7 @@ class LetterAux:
         enc_params = [p_ for p_ in raw_module.encoder.parameters() if p_.requires_grad]
         code_params = [p_ for layer_ in raw_module.rq.vq_layers for p_ in layer_.parameters()
                        if p_.requires_grad]
-        grads = torch.autograd.grad(loss, enc_params + code_params + list(self.proj.parameters()),
-                                    allow_unused=True)
+        grads = torch.autograd.grad(loss, enc_params + code_params, allow_unused=True)
         n_enc = len(enc_params)
         n_code = len(code_params)
         native = torch.sqrt(sum((p_.grad.pow(2).sum() for p_ in enc_params if p_.grad is not None),
@@ -179,12 +193,6 @@ class LetterAux:
             if p_.grad is None:
                 p_.grad = torch.zeros_like(p_)
             p_.grad.add_(g, alpha=float(weight) * scale)
-        for p_, g in zip(self.proj.parameters(), grads[n_enc + n_code:]):
-            if g is None:
-                continue
-            if p_.grad is None:
-                p_.grad = torch.zeros_like(p_)
-            p_.grad.add_(g, alpha=float(weight))
         stats = {"collab": float(collab_loss.detach()), "div": float(div_loss.detach()), "scale": float(scale)}
         self.last = stats
         return stats
@@ -195,5 +203,5 @@ class LetterAux:
     def identity(self):
         return {"collab_sha256": hashlib.sha256((self.repo_root / COLLAB).read_bytes()).hexdigest(),
                 "coeff_collab": COEFF_COLLAB, "coeff_div": COEFF_DIV, "temperature": TEMPERATURE,
-                "alignment": "quantised representation (LETTER Eq. 3)",
-                "diversity": "LETTER Eq. 4: capacity-constrained codebook clustering + seeded same-cluster codeword contrastive CE" , "clusters": CLUSTERS, "kmeans_iters": KMEANS_ITERS}
+                "alignment": "quantised representation (LETTER Eq. 3) through a fixed seeded 32->64 orthonormal projection",
+                "diversity": "LETTER Eq. 4: per-epoch capacity-constrained codebook clustering + seeded same-cluster codeword contrastive CE", "clusters": CLUSTERS, "kmeans_iters": KMEANS_ITERS}
