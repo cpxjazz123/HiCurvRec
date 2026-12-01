@@ -188,6 +188,53 @@ def check_entry(tree: Path | str) -> dict:
                "setattr(t, 'EXPORT_MANIFEST', t.RESULT_DIR / 'export_manifest.json')"
                " if hasattr(t, 'EXPORT_MANIFEST') else None;"
                "t.main()"]
+    # The smoke re-runs the full entry; a cold process pays the torch/sklearn import and
+    # the whole init before the one epoch. Route it through the resident warm daemon when
+    # the tree is single-card (the daemon forks the child with imports already warm); the
+    # plain subprocess below remains the fallback (multi-card trees, no daemon).
+    warm_rc = None
+    warm_log = scratch / "smoke_run.log"
+    smoke_script = scratch / "smoke_entry.py"
+    smoke_script.write_text(
+        "import os, sys, pathlib\n"
+        "os.environ['" + contract.SINGLE_GPU_ENV + "'] = '1'\n"
+        "sys.path.insert(0, " + repr(str(tree)) + ")\n"
+        "import train_rqvae as t\n"
+        "t.EPOCHS = 1\n"
+        "t.RESULT_DIR = pathlib.Path(" + repr(str(scratch)) + ")\n"
+        "t.OUTPUT_SID = t.RESULT_DIR / 'sids_for_hgrec.npy'\n"
+        "t.OUTPUT_JSON = t.RESULT_DIR / 'item_sids.json'\n"
+        "t.CHECKPOINT = t.RESULT_DIR / 'rqvae_best.pth'\n"
+        "t.LOG_DIR = t.RESULT_DIR / 'logs'\n"
+        "if hasattr(t, 'METRICS_PATH'):\n"
+        "    t.METRICS_PATH = t.LOG_DIR / 'training_metrics.jsonl'\n"
+        "if hasattr(t, 'EXPORT_MANIFEST'):\n"
+        "    t.EXPORT_MANIFEST = t.RESULT_DIR / 'export_manifest.json'\n"
+        "t.main()\n", encoding="utf-8")
+    try:
+        from tools.research.stage2 import launcher as _launcher
+        warm_env = {**contract.launch_env(), contract.SINGLE_GPU_ENV: "1"}
+        warm_rc = _launcher._stage2_warm_run(smoke_script, warm_env, scratch, warm_log)
+    except Exception:  # noqa: BLE001 - the cold subprocess below is the fallback
+        warm_rc = None
+    if warm_rc is not None:
+        if warm_rc != 0:
+            tail_text = warm_log.read_text(errors="replace") if warm_log.is_file() else ""
+            tail = tail_text.strip().splitlines()[-12:]
+            return {"status": "FAIL", "name": "entry",
+                    "detail": "the entry point exited " + str(warm_rc) + ": " + " | ".join(tail)}
+        sid = scratch / "item_sids.json"
+        if not sid.is_file():
+            return {"status": "FAIL", "name": "entry", "detail": "one epoch wrote no item_sids.json"}
+        from .anticollapse import audit_sid
+        artifact = audit_sid(sid, enforce_gate=CHECK_ENTRY_ENFORCE_COLLISION)
+        if artifact["status"] != "PASS":
+            return {"status": "FAIL", "name": "entry",
+                    "detail": "the exported identifier is degenerate: " + artifact["detail"]}
+        return {"status": "PASS", "name": "entry",
+                "detail": ("one epoch runs and exports the identifier (" + artifact["detail"]
+                           + ", collision " + str(artifact["collision"]) + ", "
+                           + ("allowed at the stage3 gate)" if artifact["collision"] < 0.4 else "REFUSED at the stage3 gate)"))}
     try:
         done = subprocess.run(command, cwd=str(tree), capture_output=True, text=True,
                               timeout=3600,
