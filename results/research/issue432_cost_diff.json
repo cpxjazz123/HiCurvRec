@@ -1,0 +1,15 @@
+{
+  "baseline": "stage2_RQ-VAE/baseline/TIGER_2018_base_rq",
+  "baseline_commit": "06223995cf812874905126f63330a48afaa2933d",
+  "candidate": "stage2_RQ-VAE/TIGER_2018_cost2_rq",
+  "added": [
+    "losses/cost.py",
+    "tests/test_cost.py"
+  ],
+  "removed": [],
+  "changed": [
+    "losses/__init__.py",
+    "train_rqvae.py"
+  ],
+  "adaptation": "CoST Eq. 4/5 replaces the reconstruction MSE at the original loss insertion point; tau=0.1 (paper Sec. 4); the quantisation objective is kept; no latent auxiliary or behaviour losses"
+}

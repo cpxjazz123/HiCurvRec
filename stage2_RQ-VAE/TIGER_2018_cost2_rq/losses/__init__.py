@@ -23,9 +23,9 @@ from . import commitment as _commitment
 from . import quantization as _quantization
 from . import reconstruction as _reconstruction
 from .commitment import commitment_loss
-from .cost import cost_contrastive, NAME as _COST_NAME, DESCRIPTION as _COST_DESC, TEMPERATURE as _COST_TEMP
 from .quantization import quantization_loss, quantization_total
 from .reconstruction import reconstruction_loss
+from .cost import cost_reconstruction_loss
 
 __all__ = [
     "LOSSES", "LossError", "TotalLoss", "build_loss",
@@ -55,15 +55,10 @@ LOSSES = {
         "function": quantization_total,
         "spec": _quantization.SPEC,
     },
-    "cost": {
-        "description": _COST_DESC,
-        "function": cost_contrastive,
-        "spec": {"temperature": _COST_TEMP},
-    },
 }
 
 #: The pair the baseline trains with, in the order it adds them.
-DEFAULT_TERMS = ("cost", "quantization")
+DEFAULT_TERMS = ("reconstruction", "quantization")
 
 
 class LossError(RuntimeError):
@@ -81,9 +76,7 @@ class TotalLoss:
         components = {}
         for name in self.terms:
             if name == "reconstruction":
-                components[name] = reconstruction_loss(reconstructed, target)
-            elif name == "cost":
-                components[name] = cost_contrastive(reconstructed, target)
+                components[name] = cost_reconstruction_loss(target, reconstructed)
             elif name == "quantization":
                 components[name] = quantization_total(quant_parts, self.beta)
             elif name == "commitment" or name == "codebook":

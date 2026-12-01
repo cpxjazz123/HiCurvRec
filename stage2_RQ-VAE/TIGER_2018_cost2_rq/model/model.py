@@ -47,8 +47,6 @@ class RQVAE(nn.Module):
         encoded = self.encoder(embeddings)
         self.rq.init_codebook(encoded, embeddings.device)
 
-    COST_TAU = 0.1  # CoST paper section 3.1 temperature (recorded before training)
-
     def compute_loss(
         self,
         embeddings: torch.Tensor,
