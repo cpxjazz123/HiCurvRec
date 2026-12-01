@@ -13,7 +13,7 @@
 | 2 CoST | 量化保真对比（z↔q̂ 批内 InfoNCE） | 0.0450 | ALLOW | **0.0781** | R2 144 |
 | 3 QuaSID | 双塔协同 + CVPM + HaMR 冲突 margin | 0.0490 | ALLOW | **0.0780** | R2 146 |
 | 4 HG-Rec | Poincaré 球双曲量化 | 0.0471 | ALLOW | **0.0778** | R2 147 |
-| 5 Guided SID | 类别桶约束首层 | — | — | — | 数据缺口：categories/features 全空 |
+| 5 Guided SID | 类别桶约束首层（前三段类别 trie 合并，97 桶） | 0.1373 | ALLOW | **0.0636** | R2 172, 内建轨迹 0 失配 |
 | 6 DRQ | 连续表示冻结后逐层残差 k-means | 0.0481 | ALLOW | **0.0799** | R2 148 |
 | 7 R3-VAE | 参考向量 + top-K 加权残差 | 0.5667 | REJECT (<0.40 门槛) | 未入场 | 负结果 |
 | 8 GRIT-VQ | 硬前向 + 半径代理 + 共享变换 | 0.9998 | REJECT | 未入场 | 负结果（半径无界） |
