@@ -119,7 +119,14 @@ def evaluate(repo: Path | str) -> dict:
                 row["conflicts"].append("r2-entry-mismatch")
         if group["mis"]:
             row["conflicts"].append("mechanism-adaptation")
-        if row["conflicts"]:
+        refusal_path = repo / "results" / "research" / "issue354" / "refusals" / f"{arm}.json"
+        refusal = _load(refusal_path)
+        if not row["conflicts"] and refusal and refusal.get("admission", {}).get("allow") is False:
+            row["status"] = "refused"
+            row["verified"] = False
+            row["reason"] = "stage2-refused: " + str(refusal["admission"].get("reason"))[:120]
+            row["refusal"] = {"arm": arm, "run": refusal.get("run"), "sid_sha256": refusal.get("sid_sha256")}
+        elif row["conflicts"]:
             row["status"] = "fail"
             row["reason"] = ",".join(sorted(set(row["conflicts"])))
         elif row["missing"]:

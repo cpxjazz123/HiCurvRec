@@ -1,7 +1,8 @@
 """Issue #342 / CLAUDE 63: the layered SID metrics record for the two arms (hand recompute).
 
 Definitions (documented, recomputed from the exported SID only; the historical script is gone):
-  l1_hard_er            participation ratio (sum p)^2 / sum p^2 of the level-1 code distribution
+  l1_effective_codes    participation ratio (sum p)^2 / sum p^2 of the level-1 code distribution
+  l1_train_hard_er      train-pair positive/negative L1 prefix hit ratio (pos_share/neg_share);None when not computable
   distinct_l1/l2_prefixes / distinct_trigrams / distinct_full   the distinct code counts
   l3_collision          (items - distinct_trigrams) / items; l4_collision similar over the full code
   l1_pos_prefix_hit     fraction of train (anchor, target) pairs with equal level-1 codes
@@ -33,6 +34,13 @@ SEED = 42
 
 def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def hard_er(pos_hit: float, neg_hit: float):
+    """The train-pair ER = pos_share/neg_share; None when not computable."""
+    if pos_hit <= 0 or neg_hit <= 0:
+        return None, "not computable: zero denominator or no legal negatives"
+    return float(pos_hit / neg_hit), None
 
 
 def entropy_bits(counts: np.ndarray) -> float:
@@ -72,15 +80,24 @@ def main() -> int:
             h_cond += (n_ab / total) * float(-(p * np.log2(p)).sum())
         al = l1[pairs[:, 0]]; tl = l1[pairs[:, 1]]
         pos_hit = float((al == tl).mean())
-        negs = np.array([rng.integers(0, N) for _ in range(len(pairs))], dtype=np.int64)
-        for i, (a, _t) in enumerate(pairs):
+        legal = []
+        for a, _t in pairs:
             obs = observed.get(int(a), set())
-            for _ in range(100):
-                if int(negs[i]) not in obs and int(negs[i]) != int(a):
-                    break
-                negs[i] = rng.integers(0, N)
+            choices = [j for j in range(N) if j not in obs and j != int(a)]
+            if not choices:
+                raise SystemExit(f"no legal negative for item {int(a)}")
+            legal.append(int(rng.choice(choices)))
+        negs = np.asarray(legal, dtype=np.int64)
         neg_hit = float((al == l1[negs]).mean())
-        er = float((c1.sum() ** 2) / (c1 ** 2).sum())
+        effective = float((c1.sum() ** 2) / (c1 ** 2).sum())
+        pos_denom = float(len(pairs))
+        neg_denom = float(len(negs))
+        if pos_denom > 0 and neg_denom > 0 and neg_hit > 0:
+            hard_er = float(pos_hit / neg_hit)
+            er_note = None
+        else:
+            hard_er = None
+            er_note = "not computable: zero denominator or no legal negatives"
         rec = {"schema": "genrec.sid_layers/1",
                "arm": arm, "run_id": run,
                "sid": {"path": str(sid_path), "sha256": sha(sid_path)},
@@ -89,12 +106,15 @@ def main() -> int:
                "train_input": str(REPO / "results/stage0_build_parquet_2018/train.parquet"),
                "train_input_sha256": sha(REPO / "results/stage0_build_parquet_2018/train.parquet"),
                "items": N, "pairs": int(len(pairs)),
-               "l1_hard_er": er,
+               "l1_effective_codes": effective,
+               "l1_train_hard_er": hard_er,
+               "l1_train_hard_er_note": er_note,
+               "supersedes": "pre-fix record where l1_hard_er held the participation ratio (semantic-invalid)",
                "l1_distinct": int(len(c1.nonzero()[0])),
                "distinct_l2_prefixes": int(len(c2)), "distinct_trigrams": int(len(c3)),
                "distinct_full": int(len(c4)),
                "l3_collision": float(1 - len(c3) / N), "l4_collision": float(1 - len(c4) / N),
-               "l1_pos_prefix_hit": pos_hit, "l1_neg_prefix_hit": neg_hit,
+               "l1_train_pos_prefix_hit": pos_hit, "l1_train_neg_prefix_hit": neg_hit,
                "l3_refinement_gain_bits": float(np.log2(prefix_group).mean()),
                "conditional_g3_bits": h_cond,
                "entropy_bits": {"l1": entropy_bits(c1)}}
@@ -102,9 +122,10 @@ def main() -> int:
         target = REPO / "results/stage2_RQ-VAE" / arm / "stage2_metrics" / (rec["sid_sha256"] + ".json")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(rec, indent=1))
-        print(json.dumps({k: rec[k] for k in ("arm", "l1_hard_er", "l3_collision", "l3_refinement_gain_bits",
-                                              "conditional_g3_bits", "l1_pos_prefix_hit",
-                                              "l1_neg_prefix_hit")}, indent=1))
+        print(json.dumps({k: rec[k] for k in ("arm", "l1_effective_codes", "l1_train_hard_er",
+                                              "l3_collision", "l3_refinement_gain_bits",
+                                              "conditional_g3_bits", "l1_train_pos_prefix_hit",
+                                              "l1_train_neg_prefix_hit")}, indent=1))
         print("written", target)
         tag = f"{arm}_{run[:12]}"
         (OUT / f"STAGE2_METRICS_354_{tag}.json").write_text(
