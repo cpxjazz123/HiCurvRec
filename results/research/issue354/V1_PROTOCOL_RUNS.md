@@ -145,3 +145,14 @@
   n_eval 24772, sid 8c1b1dc6; archive r2:genrec/188.
 - Below the 0.0845 bar -> completed negative result; the old SID/checkpoint/Stage3
   stay binding-failure diagnostics.
+
+## 2026-12-02 R3-VAE (#445) Stage2 refusal
+
+- The actual group-7 candidate is `TIGER_2018_r3b_rq` (run
+  stage2_9d318687…): reference-vector scoring (reference-weighted squared
+  distances, full-codebook softmax, Top-K raw weights, highest-weight SID);
+  no beh_rq pairs/proxy losses; mechanism tests 2/2.
+- Stage2 SID admission refuses: three-level collision 0.995868 >= 0.40, so no
+  Stage3; the §63 record 0e3f2d9e and the machine-readable refusal
+  (results/research/issue445/refusal.json) are registered. The old r3_rq
+  placeholder is replaced by the actual arm in the ten-group registry.
