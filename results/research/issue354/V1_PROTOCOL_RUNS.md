@@ -61,3 +61,16 @@
 - Frozen entry snapshot run `Dec-02-2026_06-08-12`: test_R@10 =
   0.08154367834652027, n_eval 24772; archive r2:genrec/187. Below the 0.0845
   bar — recorded as measured, not success.
+
+## 2026-12-02 QINCo (#430/#431) Stage2 diagnostics
+
+- Candidate `TIGER_2018_qinco3_rq` from the clean base_rq (per-candidate
+  conditional networks over the cumulative reconstruction; two-segment forward:
+  no_grad integer indices, then differentiable cumulative reconstruction).
+- Run `stage2_668d274b` (detached-q bug): collision 0.9999, refused.
+- Run `stage2_c061c3c3` (STE + live quant terms, residual conditioning):
+  collision 0.3034 allowed, but the stack lacked the cumulative two-segment
+  drive (#431); its Stage3 was stopped as non-compliant.
+- Run `stage2_cd43b37f` (two-segment stack): final_collision 0.999798, gate
+  refused; no Stage3 (the SID must not bypass the gate). Recorded as the
+  measured negative result; the tests (5) cover the author formula and grads.
