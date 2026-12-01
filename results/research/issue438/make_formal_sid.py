@@ -29,6 +29,7 @@ RESULT = REPO / "results/stage2_RQ-VAE/_runs" / RUN / ARM / "result"
 TREE = REPO / "stage2_RQ-VAE" / ARM
 SPEC = REPO / "results/research/issue354/guided_sid_buckets.npz"
 EMBEDDINGS = REPO / "stage1_GeneEmbedding/output_2018/sentence_t5.npy"
+EXPECTED_EMBEDDINGS_SHA256 = "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
 EXPECTED_BUCKETS_SHA256 = "14d677c59cdc65c59546a757411daa192abf78a8f52c744cac54921368c98f82"
 sys.path.insert(0, str(TREE))
 from model.model import RQVAE  # noqa: E402
@@ -54,8 +55,10 @@ def _checkpoint_identity():
         raise SystemExit(f"checkpoint selection is {ckpt.get('selection')!r}, not final_epoch")
     provenance = ckpt.get("provenance") or {}
     source = ckpt.get("source_tree")
-    if not ckpt.get("run_id") or not source:
-        raise SystemExit("checkpoint is missing the run/source identity")
+    if ckpt.get("run_id") != RUN:
+        raise SystemExit(f"checkpoint run_id {ckpt.get('run_id')!r} is not the registered run")
+    if not source:
+        raise SystemExit("checkpoint is missing the source identity")
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     from tools.issue252.archive_audit import source_hashes
@@ -65,8 +68,14 @@ def _checkpoint_identity():
     if provenance.get("candidate_sources") != source_hashes(source_path):
         raise SystemExit("checkpoint candidate source hashes do not match the tree")
     config_sha = sha(TREE / "config/train_config.json")
-    if provenance.get("candidate_sources", {}).get("config/train_config.json") != config_sha:
+    candidates = provenance.get("candidate_sources", {})
+    if candidates.get("config/train_config.json") != config_sha:
         raise SystemExit("checkpoint config hash does not match the frozen config")
+    for relative in ("train_rqvae.py", "model/model.py", "model/layers.py"):
+        if candidates.get(relative) != sha(TREE / relative):
+            raise SystemExit(f"checkpoint provenance does not match the imported {relative}")
+    if sha(EMBEDDINGS) != EXPECTED_EMBEDDINGS_SHA256:
+        raise SystemExit("input embeddings differ from the frozen training input")
     return ckpt
 
 
