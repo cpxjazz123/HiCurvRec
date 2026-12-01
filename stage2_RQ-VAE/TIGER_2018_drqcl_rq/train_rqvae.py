@@ -351,7 +351,7 @@ def main() -> None:
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
         pair_batch = np.random.default_rng(SEED + epoch).choice(len(cl_pairs), size=min(PAIR_BATCH, len(cl_pairs)), replace=False)
-        cl_ids = torch.from_numpy(cl_pairs[pair_batch].reshape(-1)).to(device)
+        cl_ids = torch.from_numpy(cl_pairs[pair_batch].reshape(-1))
         for (batch,) in loader:
             batch = batch.to(device, non_blocking=True)
             # Issue #361 (DRQ): continuous VAE phase; the residual quantiser is bypassed during training.
