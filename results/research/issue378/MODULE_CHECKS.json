@@ -1,0 +1,72 @@
+{
+ "batch_rows": 4096,
+ "batch_valid_rows": 4096,
+ "checks": {
+  "aux_off_head": {
+   "abs_sum": 0.0,
+   "finite": false,
+   "status": "PASS"
+  },
+  "codebook_gradient_from_readout": {
+   "abs_sum": 0.0,
+   "finite": false,
+   "status": "PASS"
+  },
+  "coverage": {
+   "status": "PASS",
+   "value": 0.9990929248135456
+  },
+  "encoder_gradient": {
+   "abs_sum": 0.7656059861183167,
+   "finite": true,
+   "status": "PASS"
+  },
+  "hard_quantized_equals_sum_selected_codes": {
+   "max_abs_gap": 7.450580596923828e-09,
+   "status": "PASS",
+   "value": true
+  },
+  "hard_vs_continuous_mean_abs_gap": {
+   "status": "PASS",
+   "value": 0.0025814680848270655
+  },
+  "head_gradient": {
+   "abs_sum": 0.017754489555954933,
+   "finite": true,
+   "status": "PASS"
+  },
+  "isolated_rows_encoder": {
+   "abs_sum": 0.0,
+   "finite": true,
+   "status": "PASS"
+  },
+  "isolated_rows_head": {
+   "abs_sum": 0.0,
+   "finite": true,
+   "status": "PASS"
+  },
+  "kmeans_random_state_deterministic": {
+   "status": "PASS",
+   "value": true
+  },
+  "occupancy": {
+   "status": "PASS",
+   "value": {
+    "l1_max_bucket": 179,
+    "l1_unique": 256,
+    "l2_max_bucket": 219,
+    "l2_unique": 256,
+    "l3_max_bucket": 273,
+    "l3_unique": 256
+   }
+  },
+  "target_swap_loss_delta": {
+   "status": "PASS",
+   "value": 0.00011004507541656494
+  }
+ },
+ "device": "cuda:0",
+ "issue": 378,
+ "target_coverage": 0.9990929248135456,
+ "target_digest": "3b77e7b0f69713ef3e20e1c765e85bd29029f043b8b3ed70aa447e03afae219c"
+}

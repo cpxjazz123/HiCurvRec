@@ -1,0 +1,108 @@
+{
+  "status": "running",
+  "completion_evidence": null,
+  "tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq",
+  "arm": "TIGER_2018_graphcoord_rq",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/result",
+  "run_id": "stage2_82f2172425bb4360aff57c47d723b570",
+  "source_tree": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/src",
+  "entrypoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/src/execution_entry.py",
+  "gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": "0",
+    "requested": [
+      "0"
+    ],
+    "visible": [
+      "0"
+    ],
+    "visible_count": 1,
+    "required": 4,
+    "mode": "single-gpu"
+  },
+  "current_gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": "0",
+    "requested": [
+      "0"
+    ],
+    "visible": [
+      "0"
+    ],
+    "visible_count": 1,
+    "required": 4,
+    "mode": "single-gpu"
+  },
+  "worker_pid": null,
+  "worker_alive": false,
+  "worker_log": null,
+  "worker_log_tail": "",
+  "pid": 621025,
+  "launched_at": 1796098302.8621843,
+  "live_processes": [
+    {
+      "pid": 621025,
+      "role": "launcher",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 /fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/src/execution_entry.py"
+    },
+    {
+      "pid": 621317,
+      "role": "torchrun",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python /home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/torchrun --master_addr=127.0.0.1 --nproc_per_node=1 --master_port=50990 /fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/src/execution_entry.py"
+    },
+    {
+      "pid": 622000,
+      "role": "rank",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python -u /fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/src/execution_entry.py"
+    }
+  ],
+  "gpu_processes": [
+    {
+      "pid": 622000,
+      "used_memory_mib": "654"
+    }
+  ],
+  "latest_train": null,
+  "train_end": null,
+  "smoke_log": "/fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/smoke_TIGER_2018_graphcoord_rq.log",
+  "smoke_log_tail": "",
+  "run_log_tail": "",
+  "native_log_tail": "[RecBole RQ-VAE] device=cuda:0 all_items=9922 train_items=9892 world_size=1\n[RecBole RQ-VAE] config: epochs=1000 batch_size_per_rank=4096 total_batch=4096 lr=0.001\n[RecBole RQ-VAE] initializing codebooks with KMeans\n",
+  "smoke": {
+    "passed": true,
+    "checks": [
+      {
+        "status": "PASS",
+        "name": "entry",
+        "detail": "one epoch runs and exports the identifier (levels 256/256/255, collision 0.036686, allowed at the stage3 gate)"
+      },
+      {
+        "status": "NOT_APPLICABLE",
+        "name": "behavior_graph",
+        "detail": "the tree does not use a behaviour graph"
+      }
+    ],
+    "source_digest": "f5f585c63e87624d2c61f5dcc5b86bd95a22f8b34b09c76516cb5343b69d8df7",
+    "graph_identity": null
+  },
+  "refused": null,
+  "traceback": null,
+  "artifacts": {},
+  "assigned_card": null,
+  "card_conflicts": {},
+  "metrics": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/result/logs/training_metrics.jsonl",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/result/logs/train_migrated.log",
+  "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/result/logs/train_run.log"
+}

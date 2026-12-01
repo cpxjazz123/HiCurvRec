@@ -1,0 +1,85 @@
+{
+  "status": "running",
+  "test_result_scope": "this launch",
+  "variant": "TIGER_2018_graphcoord_rq",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/result/item_sids.json",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord_rq",
+  "gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": "0",
+    "requested": [
+      "0"
+    ],
+    "visible": [
+      "0"
+    ],
+    "visible_count": 1,
+    "required": 4,
+    "mode": "single-gpu",
+    "entrypoint_supports_single_gpu": true
+  },
+  "current_gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": "0",
+    "requested": [
+      "0"
+    ],
+    "visible": [
+      "0"
+    ],
+    "visible_count": 1,
+    "required": 4,
+    "mode": "single-gpu"
+  },
+  "pid": 645652,
+  "launched_at": 1796098448.8678617,
+  "live_processes": [
+    {
+      "pid": 645652,
+      "role": "launcher",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_graphcoord_rq.py"
+    }
+  ],
+  "gpu_processes": [
+    {
+      "pid": 667888,
+      "used_memory_mib": "468"
+    }
+  ],
+  "launch": {
+    "dispatch_mode": "single-gpu",
+    "reported_mode": "single-gpu",
+    "world_size": 1,
+    "train_batch_per_process": 4096,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 512,
+    "cuda_visible_devices": "0"
+  },
+  "latest_train": null,
+  "progress": null,
+  "total_epochs": "150",
+  "protocol_ok": true,
+  "metrics": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-17-46/training_metrics.jsonl",
+  "test_final": null,
+  "test_final_stale": null,
+  "test_result": null,
+  "ckpt_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord_rq/ckpt",
+  "ckpt_files": [],
+  "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/_stage3_run.log",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/_stage3_launcher.log",
+  "run_log_tail": "",
+  "native_log_tail": "[2026-12-01T15:14:10] parent start; mode=single-gpu; staging retained dependencies\n[2026-12-01T15:16:03] warm daemon ready=True\n[2026-12-01T15:16:05] dependency staging ready: /dev/shm/genrec-stage3-deps/site-60e76b30b5235b17af4d37f7\n[2026-12-01T15:16:05] spawning single-GPU child\n[RecBole HG-Rec] launching single-GPU run (lightweight parent)\n[layout] mode=single-gpu world_size=1 train_batch=4096/process global_train_batch=4096 infer_batch=512/process CUDA_VISIBLE_DEVICES=0\n[RecBole-aligned] train=131837 valid=skipped num_items=9922 vocab=783 eos=782 n_digit=4 beam=20 topk=[5, 10] exclude_history=True\n[AMP] BF16 autocast enabled for train/eval\n[CompileCompat] aliased draw_joint_graph -> draw_graph\n[Compile] torch.compile enabled for training (default); evaluation remains uncompiled\n#Embedding parameters: 100224\n#Non-embedding parameters: 5377664\n#Total trainable parameters: 5477888\n\n\r\u001b[1;35mTraining Epoch 1\u001b[0m:   0%|                                                      | 0/33 [00:00<?, ?it/s]\u001b[0m",
+  "error_markers": []
+}
