@@ -1,0 +1,1 @@
+可微 KL 已落地并出终判：`TIGER_2018_letter4_rq`（`letter4.py`：Sinkhorn 软分配 + 使用率 KL，测试证明编码器梯度非零）。Stage2 有效 SID 0.0453（run `stage2_1d8f1e03`，§63 已记）；Stage3 test_R@10 = 0.0882（R@5 0.0721），`decode_trace.npz` 由本次 test 直接产出（rows 24772、r10 与 test_final 一致、rank_mismatches 0），R2 160 VERIFY_OK。
