@@ -19,6 +19,9 @@ SOCK_PATH = "/dev/shm/genrec-stage2-warm.sock"
 
 
 def _run_child(request: dict) -> None:
+    # Initialise before the outer try: a failure in the request setup (env/cwd/log)
+    # must report its own traceback, not an UnboundLocalError from this finally.
+    rc = 1
     try:
         os.environ.update({str(k): str(v) for k, v in request.get("env", {}).items()})
         cwd = request.get("cwd")
@@ -33,12 +36,26 @@ def _run_child(request: dict) -> None:
             os.close(handle)
         rc = 0
         try:
-            runpy.run_path(request["script"], run_name="__main__")
+            # runpy does not prepend the script directory to sys.path (unlike ``python script.py``)
+            sys.path.insert(0, os.path.dirname(os.path.abspath(request["script"])))
+            if request.get("call") == "main":
+                import importlib.util
+
+                spec = importlib.util.spec_from_file_location(
+                    "genrec_stage2_warm_main", request["script"])
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                module.main()
+            else:
+                runpy.run_path(request["script"], run_name="__main__")
         except SystemExit as exc:
             rc = int(exc.code or 0)
         except BaseException:  # noqa: BLE001
             traceback.print_exc()
             rc = 1
+    except BaseException:  # noqa: BLE001
+        traceback.print_exc()
+        rc = 1
     finally:
         try:
             sys.stdout.flush()
