@@ -24,6 +24,7 @@ checkpoint or read by the exporter.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import random
@@ -65,6 +66,25 @@ def _repo_root() -> Path:
 
 
 REPO_ROOT = _repo_root()
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _state_dict_sha256(state: dict) -> str:
+    digest = hashlib.sha256()
+    for name in sorted(state):
+        value = state[name]
+        digest.update(name.encode())
+        digest.update(str(tuple(value.shape)).encode())
+        digest.update(str(value.dtype).encode())
+        digest.update(value.detach().cpu().numpy().tobytes())
+    return digest.hexdigest()
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
 TRAIN_FILE = REPO_ROOT / "results" / "stage0_build_parquet_2018" / "train.parquet"
@@ -77,7 +97,7 @@ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 
 # === 硬编码超参 (原 argparse default 值, 保留原 TIGER 默认) ===
 EPOCHS              = 1000   # owner instruction 2026-11-29: 2018 dataset runs the shortened budget
-BATCH_SIZE_PER_RANK = 4096       # Issue #290: the historical per-rank batch; the four-rank gradient is accumulated
+BATCH_SIZE_PER_RANK = 1024       # issue #380: 1024 x 4 ranks = the frozen global 4096
 LR                  = 1e-3
 WEIGHT_DECAY        = 1e-4
 HIDDEN_SIZES        = (512, 256, 128)
@@ -371,12 +391,14 @@ def main() -> None:
     )
     print(
         f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} "
-        f"total_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}",
+        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}",
         flush=True,
     )
     _record(
         rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK,
-        total_batch_size=BATCH_SIZE_PER_RANK * world_size, lr=LR, weight_decay=WEIGHT_DECAY,
+        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=1,
+        total_batch_size=BATCH_SIZE_PER_RANK * world_size,
+        global_batch_size=BATCH_SIZE_PER_RANK * world_size, lr=LR, weight_decay=WEIGHT_DECAY,
         hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM,
         codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA,
         vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS,
@@ -417,7 +439,6 @@ def main() -> None:
         epoch_weight = graph_weight(epoch)
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
-        n_chunks = max(1, len(loader))
         for batch, ids in loader:
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
@@ -437,19 +458,20 @@ def main() -> None:
                 graph_valid_rows.append(int(target_valid[ids].sum().item()))
             if not torch.isfinite(total):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            (total / n_chunks).backward()
+            total.backward()
+            if world_size > 1:
+                for parameter in head.parameters():
+                    if parameter.grad is not None:
+                        dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
+                        parameter.grad /= world_size
+            if GRADIENT_CLIP_NORM > 0:
+                torch.nn.utils.clip_grad_norm_(
+                    list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
+                )
+            optimizer.step()
+            optimizer.zero_grad(set_to_none=True)
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
-        if world_size > 1:
-            for parameter in head.parameters():
-                if parameter.grad is not None:
-                    dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
-                    parameter.grad /= world_size
-        if GRADIENT_CLIP_NORM > 0:
-            torch.nn.utils.clip_grad_norm_(
-                list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
-            )
-        optimizer.step()
         scheduler.step()
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
@@ -539,6 +561,76 @@ def main() -> None:
             reason="final_epoch", collision=final_collision,
             raw_unique=final_raw_unique,
         )
+        result_dir = Path(RESULT_DIR)
+        raw_module.eval()
+        head.eval()
+        audit_ids = torch.from_numpy(train_ids.astype(np.int64)).to(device)
+        for layer in raw_module.rq.vq_layers:
+            layer._skip_ddp_reduce = True
+        try:
+            with torch.no_grad():
+                _, _, _, _, audit_quantized = raw_module(
+                    all_embeddings[audit_ids.cpu()].to(device), return_quantized=True
+                )
+                audit_loss = graph_coordinate_loss(
+                    head, audit_quantized, target_coords[audit_ids], target_valid[audit_ids],
+                    weight=1.0, delta=GRAPH_HUBER_DELTA,
+                )
+                swapped = target_coords[audit_ids].clone()
+                valid_rows = torch.where(target_valid[audit_ids])[0]
+                if int(valid_rows.numel()) > 0:
+                    swapped[int(valid_rows[0])] = swapped[int(valid_rows[0])] + 1.0
+                audit_swap = graph_coordinate_loss(
+                    head, audit_quantized, swapped, target_valid[audit_ids],
+                    weight=1.0, delta=GRAPH_HUBER_DELTA,
+                )
+        finally:
+            for layer in raw_module.rq.vq_layers:
+                layer._skip_ddp_reduce = False
+        head_path = result_dir / "graphcoord_head.pth"
+        head_meta_path = result_dir / "graphcoord_head.json"
+        torch.save(
+            {
+                "state_dict": {name: value.detach().cpu().clone()
+                               for name, value in head.state_dict().items()},
+                "input_dim": CODEBOOK_DIM,
+                "output_dim": GRAPH_COORD_DIM,
+                "epoch": EPOCHS,
+                "selection": "final_epoch",
+                "target_path": str(target.path),
+                "target_sha256": _sha256_file(target.path),
+                "target_digest": target.digest,
+                "rqvae_checkpoint": str(CHECKPOINT),
+                "rqvae_checkpoint_sha256": _sha256_file(CHECKPOINT),
+                "run_id": globals().get("RUN_ID"),
+            },
+            head_path,
+        )
+        head_meta = {
+            "schema": "genrec.issue378.graphcoord_head/1",
+            "head": str(head_path),
+            "head_sha256": _sha256_file(head_path),
+            "input_dim": CODEBOOK_DIM,
+            "output_dim": GRAPH_COORD_DIM,
+            "epoch": EPOCHS,
+            "run_id": globals().get("RUN_ID"),
+            "target_path": str(target.path),
+            "target_sha256": _sha256_file(target.path),
+            "target_digest": target.digest,
+            "target_coverage": target.coverage,
+            "rqvae_checkpoint": str(CHECKPOINT),
+            "rqvae_checkpoint_sha256": _sha256_file(CHECKPOINT),
+            "rqvae_state_dict_sha256": _state_dict_sha256(final_state),
+            "audit_rows": int(audit_ids.numel()),
+            "audit_loss": float(audit_loss.detach()),
+            "audit_swap_delta": float((audit_swap - audit_loss).detach()),
+        }
+        head_meta_path.write_text(json.dumps(head_meta, indent=2), encoding="utf-8")
+        _record(rank, "head_saved", epoch=EPOCHS, path=str(head_path),
+                head_sha256=head_meta["head_sha256"],
+                rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+                target_digest=target.digest, audit_loss=head_meta["audit_loss"],
+                audit_swap_delta=head_meta["audit_swap_delta"])
         raw_module.eval()
         for layer in raw_module.rq.vq_layers:
             layer._skip_ddp_reduce = True
@@ -575,6 +667,11 @@ def main() -> None:
             "raw_total": int(len(raw_tokens)),
             "occupancy": occupancy,
             "unique_after_extend": int(len(np.unique(sid, axis=0))),
+            "head_checkpoint": str(head_path),
+            "head_sha256": head_meta["head_sha256"],
+            "head_meta": str(head_meta_path),
+            "audit_loss": head_meta["audit_loss"],
+            "audit_swap_delta": head_meta["audit_swap_delta"],
         }
         (RESULT_DIR / "graphcoord_summary.json").write_text(
             json.dumps(summary, indent=2), encoding="utf-8"
@@ -589,7 +686,11 @@ def main() -> None:
             final_collision=final_collision, checkpoint_selection="final_epoch",
             sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID),
             output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)),
-            target_digest=target.digest, target_coverage=target.coverage, **occupancy,
+            target_digest=target.digest, target_coverage=target.coverage,
+            head_sha256=head_meta["head_sha256"],
+            rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+            audit_loss=head_meta["audit_loss"], audit_swap_delta=head_meta["audit_swap_delta"],
+            **occupancy,
         )
     if world_size > 1:
         dist.barrier()

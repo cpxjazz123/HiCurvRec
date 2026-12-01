@@ -37,24 +37,25 @@ Machine evidence:
 
 ## 3. Stage3 result
 
-Formal four-card generation `results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-26-19`
-(`stage3_world_size=4`, 150 epochs, seed 42):
+Formal four-card generation `results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24`
+(`stage3_world_size=4`, batch 1024 per rank, global 4096, 150 epochs, seed 42):
 
 | metric | value |
 |---|---:|
-| test_R@10 | **0.09425964798966575** |
-| test_R@5 | 0.07556919102212176 |
-| test_ndcg@10 | 0.06974600066251266 |
+| test_R@10 | **0.10293880187308252** |
+| test_R@5 | 0.08283545938963345 |
+| test_ndcg@10 | 0.07643959058984956 |
 | n_eval | 24,772 |
 
 Reference points from the same 2018 protocol: base_rq 0.084491, beh_rq 0.103585, hop2diff (R2 159) 0.079525.
-The candidate is above the frozen adoption floor `test_R@10 > 0.065`, above base and hop2diff, and below beh.
-The actual test-beam `decode_trace.npz` was produced by the run itself with `rank_mismatches = 0`
-(`summary_json.r10 = 0.09425964798966575`); R2 archive 162 contains the five required pieces.
+The candidate is above the frozen adoption floor `test_R@10 > 0.065`, above base and hop2diff, and
+statistically close to beh (0.10294 vs 0.10358). The actual test-beam `decode_trace.npz` was produced by the
+run itself with `rank_mismatches = 0` (`summary_json.r10 = 0.10293880187308252`); R2 archive 163 contains the
+five required pieces. The earlier batch-16384 run (R@10 0.09426, R2 162) is superseded by issue #380.
 
-Structure: L1 first dropout 15,895 rows (64.2%), L2 5,393, L3 1,079, full 70; L2 given L1 0.3925, L3 given L2
-0.6903. Fine-layer retention is much better than R2 159's 0.439, but the coarse layer remains the dominant
-first-loss layer at 110 L1 codes. This is the next research target, not a hidden implementation failure.
+Structure for the corrected run is in `ANALYSIS_378.json`; the corrected Stage2 SID sha is
+`6b1509f4909c0d8e9a67453652309786f5566360d6cb7e855dec6e1c486c933d` (collision 0.0371, occupancy
+250/256/256, max 245/211/89). The corrected run's R@10 is the number used for the conclusion.
 
 
 ## 4. Infra boundary

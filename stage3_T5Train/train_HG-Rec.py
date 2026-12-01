@@ -78,9 +78,9 @@ torch.set_float32_matmul_precision("high")
 # 训练 / 吞吐
 # BATCH_SIZE / INFER_SIZE 都是「每个进程」的 batch: main() 把它们原样传给
 # GenRecDataLoader, 代码里没有按 world_size 缩放的地方 (DistributedSampler 只分样本,
-# 不缩 batch)。所以 4 卡 DDP 下每步的全局 train batch = BATCH_SIZE * 4 = 16384,
+# 不缩 batch)。issue #380: 4 卡 DDP 下每步的全局 train batch = 1024 * 4 = 4096,
 # test/valid 的 infer batch 是每 rank INFER_SIZE。
-BATCH_SIZE       = 4096   # 每 rank micro-batch (8192 OOM @ 46GB L40S, 4096 安全)
+BATCH_SIZE       = 1024   # issue #380: 1024 x 4 ranks = frozen global train batch 4096
 RECORD_DECODE_TRACE = True   # record decode_trace.npz inside the test (owner request)
 INFER_SIZE       = 1024   # 每 rank beam 生成 batch (4 卡时在 46GB 卡上跑通过 test)
 NUM_EPOCHS       = 150      # 2026-09-22 恢复 post-R53 短训练设定
@@ -92,10 +92,8 @@ NUM_EPOCHS       = 150      # 2026-09-22 恢复 post-R53 短训练设定
 # 约定与 stage2 的单卡路径完全一致 (同名 env、同一个 marker), 所以 genrec MCP 能用
 # 同一个 SINGLE_GPU_MARKER 判定入口是否支持单卡。
 #
-# batch 语义 (不要拿单卡数字与 4 卡基线直接比):
-#   train  BATCH_SIZE 原样不动。单卡每步的全局 batch 是 4096, 4 卡是 16384, 单卡每
-#          epoch 的 optimizer 步数是 4 倍。这是为了保住超参与显存峰值 (单卡 peak
-#          = 今天 4 卡里每张卡的 peak), 代价是优化轨迹不同。
+# batch 语义:
+#   train  BATCH_SIZE 是每 rank 值; 4 卡每步全局 4096 (issue #380), 单卡每步全局 1024。
 #   infer  INFER_SIZE 是每 rank 值且随 beam=20 的生成峰值线性涨, 4 卡时在 46GB 卡上
 #          才装得下; 单卡 (40GB) 用 SINGLE_GPU_INFER_SIZE。infer batch 只影响吞吐,
 #          不影响指标: 每行独立 beam search, 按行 reduce, 所以缩小它不改 test 数字。
