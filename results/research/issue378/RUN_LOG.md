@@ -71,13 +71,17 @@ baseline's 4096, seed 42, 1000 epochs. No early stop, no seed search, no ablatio
 - `DIAGNOSIS.md` / `HYPOTHESES.json`: root-cause diagnosis and inherited hypotheses.
 - `CONTRACT.md`: frozen math and data contract.
 
-## Stage2 result
+## Stage2 results
 
-- run_id `stage2_82f2172425bb4360aff57c47d723b570`; 1000 epochs, seed 42, single card, 98.1 s.
+Formal four-card (frozen recipe, the evidence used downstream):
+- run_id `stage2_bb6510c338e84c0188dbbda3d1a5124c`; 1000 epochs, seed 42, **world_size=4**, total batch 16,384, 35.1 s.
 - target digest `3b77e7b0…`, coverage 0.999093; graph term weight 0 → 0.02 from epoch 500 to 1000.
-- final SID sha256 `822d86f83b8422f12b910519ffd38dfbdc0f2121eeacb1b7b4e3139602ba2a55`; collision 0.065914.
-- occupancy L1/L2/L3 = 125/254/256; max bucket 494/113/68.
-- §63 record: `results/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/stage2_metrics/822d86f83b8422f12b910519ffd38dfbdc0f2121eeacb1b7b4e3139602ba2a55.json`.
-- export check: `export_manifest.json`, 78 trainer items rewritten; final tokens match the checkpoint.
-- Stage3 gate: collision 0.0662 < 0.40; quant error 0.0682; effective rank 5.43; no waiver.
+- final SID sha256 `a391f88c3e4827d085f0418faf632932315ef0046eb7536d89442bf43ab253c2`; collision 0.073272.
+- occupancy L1/L2/L3 = 110/253/256; max bucket 491/127/65.
+- §63 record: `results/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/stage2_metrics/a391f88c3e4827d085f0418faf632932315ef0046eb7536d89442bf43ab253c2.json`.
+- Stage3 gate: collision 0.0733 < 0.40; quant error 0.0728; effective rank 5.67; no waiver.
+
+Single-card layout diagnostic (not the formal evidence): run `stage2_82f2172425bb4360aff57c47d723b570`,
+collision 0.065914, occupancy 125/254/256. The first Stage3 launch used this layout and was stopped when the
+owner corrected the layout requirement; it produced no test result.
 

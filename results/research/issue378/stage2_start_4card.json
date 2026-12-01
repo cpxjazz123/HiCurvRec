@@ -1,0 +1,55 @@
+{
+  "started": false,
+  "status": "smoke_pending",
+  "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/train_rqvae.py",
+  "cwd": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq",
+  "tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq",
+  "arm": "TIGER_2018_graphcoord_rq",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_graphcoord_rq",
+  "dispatch_id": "stage2_bb6510c338e84c0188dbbda3d1a5124c",
+  "gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "visible_count": 4,
+    "required": 4,
+    "mode": "ddp"
+  },
+  "assigned_card": null,
+  "run_log": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/logs/train_run.log",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/logs/TIGER_2018_graphcoord_rq/train_migrated.log",
+  "metrics": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/logs/TIGER_2018_graphcoord_rq/training_metrics.jsonl",
+  "worker_pid": 776650,
+  "worker_log": "/fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/stage2_worker_stage2_bb6510c338e84c0188dbbda3d1a5124c.log",
+  "logs": {
+    "run_log": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/logs/train_run.log",
+    "native_log": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/logs/TIGER_2018_graphcoord_rq/train_migrated.log",
+    "metrics": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/logs/TIGER_2018_graphcoord_rq/training_metrics.jsonl"
+  },
+  "entrypoint": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/train_rqvae.py",
+  "entrypoint_verdicts": [
+    {
+      "candidate": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/train_rqvae.py",
+      "accepted": true,
+      "reason": "has __main__ + _launch_via_torchrun"
+    }
+  ],
+  "poll": {
+    "tool": "stage2_status",
+    "arguments": {
+      "source_dir": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphcoord_rq"
+    }
+  }
+}

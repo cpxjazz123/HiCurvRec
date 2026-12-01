@@ -50,8 +50,9 @@ being advanced. The candidate for this issue was copied from the only frozen sou
   (`scipy 1.13.1`, `numpy 2.0.2`, `torch 2.8.0+cu128`, `sklearn 1.6.1`).
 - Stage3 interpreter: `/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10`.
 - Host: 4 x NVIDIA L40S, 46 GB each; `nvidia-smi` shows no compute process at round start.
-- The issue freezes the single-card layout. Stage2/Stage3 are dispatched with
-  `CUDA_VISIBLE_DEVICES=0` and `GENREC_SINGLE_GPU=1`, keeping the baseline's global batch 4096.
+- The formal layout is four-card DDP (`world_size=4`, per-rank batch 4096, global 16,384). A
+  single-card run was first produced as a diagnostic and is not the formal evidence; the
+  Stage3 launched from that diagnostic was stopped before any result.
 - Existing warm daemon `tools/stage3/warm_daemon.py` was left untouched.
 
 ## 5. Faults
