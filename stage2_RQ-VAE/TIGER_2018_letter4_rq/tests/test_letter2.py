@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import torch
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_letter2_rq")
+TREE = Path("stage2_RQ-VAE/TIGER_2018_letter4_rq")
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TREE))
 import letter2 as l2  # noqa: E402
@@ -35,7 +35,7 @@ def test_diversity_uses_each_level_residual():
 def test_alignment_reads_quantised_output():
     model = RQVAE(_cfg(), in_dim=32)
     emb = torch.randn(2000, 32)
-    aux = l2.LetterAux(REPO, "TIGER_2018_letter2_rq", emb, torch.device("cpu"), 1, 0)
+    aux = l2.LetterAux(REPO, "TIGER_2018_letter4_rq", emb, torch.device("cpu"), 1, 0)
     calls = {"q": None}
     original = model.rq.forward
 
@@ -52,7 +52,7 @@ def test_alignment_reads_quantised_output():
 def test_zero_weight_and_gradients():
     model = RQVAE(_cfg(), in_dim=32)
     emb = torch.randn(2000, 32)
-    aux = l2.LetterAux(REPO, "TIGER_2018_letter2_rq", emb, torch.device("cpu"), 1, 0)
+    aux = l2.LetterAux(REPO, "TIGER_2018_letter4_rq", emb, torch.device("cpu"), 1, 0)
     stats = aux.step(model, weight=0.0)
     assert stats["collab"] == 0.0 and stats["div"] == 0.0
     assert all(p.grad is None for p in model.encoder.parameters())

@@ -1,10 +1,17 @@
-"""Issue #357 fix: the constrained-assignment diversity term must be differentiable."""
+"""Issue #357: LETTER Eq. (4) constrained-clustering contrastive diversity.
+
+The reference implementation is LETTER's ``vq.py::constrained_km`` + ``diversity_loss_main_entry``:
+capacity-constrained k-means over the codebook, same-cluster positive sampling (never the selected
+codeword), quantised-vector logits with the current codeword masked, cross-entropy against the
+sampled positive.
+"""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -21,34 +28,62 @@ def _cfg():
                            ema_decay=0.99, fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
 
 
-def _sinkhorn_usage(dist, eps):
-    kernel = torch.exp(-dist / eps)
-    u = torch.ones(kernel.shape[0], 1)
-    v = torch.ones(kernel.shape[1], 1)
-    for _ in range(5):
-        u = 1.0 / (kernel @ v + 1e-9)
-        v = 1.0 / (kernel.t() @ u + 1e-9)
-    soft = u * kernel * v.t()
-    soft = soft / soft.sum(-1, keepdim=True).clamp_min(1e-9)
-    return soft, soft.mean(0)
+def test_constrained_labels_deterministic_and_capacities():
+    torch.manual_seed(0)
+    codebook = torch.randn(64, 8)
+    a = l2.constrained_labels(codebook, n_clusters=4)
+    b = l2.constrained_labels(codebook, n_clusters=4)
+    assert np.array_equal(a, b)
+    counts = np.bincount(a, minlength=4)
+    size_min = min(64 // (4 * 2), 50)          # 8
+    assert counts.min() >= size_min
+    assert counts.max() <= size_min * 4
 
 
-def test_balanced_assignment_and_zero_kl():
-    logits = torch.randn(64, 16)
-    soft, usage = _sinkhorn_usage(logits, 1.0)
-    assert torch.allclose(soft.sum(-1), torch.ones(64), atol=1e-4)
-    assert torch.allclose(soft.sum(0), torch.full((16,), 64 / 16), atol=1e-2)
-    target = torch.full_like(usage, 1.0 / 16)
-    kl = F.kl_div((usage + 1e-12).log(), target, reduction="sum")
-    assert float(kl) < 0.05
+def test_eq4_masks_self_and_samples_same_cluster():
+    codebook = torch.tensor([[0.0, 0.0], [0.1, 0.0], [10.0, 0.0], [10.1, 0.0]])
+    labels = np.array([0, 0, 1, 1])
+    x_q = torch.tensor([[0.05, 0.0], [10.05, 0.0]])
+    indices = torch.tensor([0, 2])
+    rng = np.random.default_rng(42)
+    loss = l2.eq4_diversity(x_q, indices, codebook, labels, np.random.default_rng(42))
+    # Reference: recompute with the same seeded positives.
+    pos = []
+    for i in indices.tolist():
+        members = np.nonzero(labels == labels[i])[0]
+        others = [int(m) for m in members if int(m) != int(i)]
+        pos.append(others[int(rng.integers(len(others)))])
+    assert all(p != int(i) for p, i in zip(pos, indices.tolist()))
+    assert all(labels[p] == labels[i] for p, i in zip(pos, indices.tolist()))
+    logits = x_q @ codebook.t()
+    mask = torch.zeros_like(logits)
+    mask[torch.arange(2), indices] = 1e12
+    ref = F.cross_entropy(logits - mask, torch.tensor(pos))
+    assert torch.allclose(loss, ref, atol=1e-6)
+    # The selected codeword contributes no probability mass.
+    probs = (logits - mask).softmax(-1)
+    assert probs[0, 0] < 1e-6 and probs[1, 2] < 1e-6
 
 
-def test_diversity_has_encoder_gradient():
+def test_eq4_reaches_encoder_and_codebook_gradients():
     model = RQVAE(_cfg(), in_dim=32)
     emb = torch.randn(2000, 32)
     aux = l2.LetterAux(REPO, "TIGER_2018_letter4_rq", emb, torch.device("cpu"), 1, 0)
     model.encoder(emb[:64]).pow(2).mean().backward()   # native gradient drives the 10% budget
+    before = {id(p): p.grad.detach().clone() for p in model.parameters() if p.grad is not None}
     stats = aux.step(model, weight=0.5)
-    grads = [p.grad for p in model.encoder.parameters() if p.grad is not None]
-    assert grads and torch.cat([g.abs().flatten() for g in grads]).sum() > 0
-    assert stats["div"] >= 0.0
+    assert np.isfinite(stats["div"]) and stats["div"] > 0.0
+    assert stats["scale"] > 0.0
+
+    def delta(params):
+        total = 0.0
+        for p in params:
+            assert p.grad is not None
+            base = before.get(id(p))
+            step = p.grad.detach() - base if base is not None else p.grad.detach()
+            total += float(step.abs().sum())
+        return total
+
+    assert delta(list(model.encoder.parameters())) > 0.0
+    assert delta([p for layer in model.rq.vq_layers for p in layer.parameters()]) > 0.0
+    assert delta(list(aux.proj.parameters())) > 0.0
