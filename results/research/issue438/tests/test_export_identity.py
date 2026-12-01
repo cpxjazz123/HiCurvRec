@@ -154,3 +154,94 @@ def test_temp_write_failure_leaves_the_old_pair(tmp_path, monkeypatch):
         module._publish(formal, manifest, b'{"new": 5}', {"sid_sha256": "x"}, backup)
     assert formal.read_text() == '{"old": 1}'
     assert json.loads(manifest.read_text()) == {"old_manifest": 1}
+
+
+def _main_env(tmp_path, monkeypatch):
+    import numpy as np
+    module = _module()
+    root = tmp_path / "repo"
+    result = root / "results/stage2_RQ-VAE/_runs/run/ARM/result"
+    result.mkdir(parents=True)
+    (result.parent.parent / "src").mkdir(parents=True, exist_ok=True)
+    (root / "stage1_GeneEmbedding/output_2018").mkdir(parents=True)
+    embeddings = root / "stage1_GeneEmbedding/output_2018/sentence_t5.npy"
+    embeddings.write_bytes(b"emb")
+    buckets_path = root / "guided_sid_buckets.npz"
+    buckets = np.array([0, 1, 2, 0], dtype=np.int64)
+    np.savez(buckets_path, buckets=buckets)
+    (result / "rqvae_best.pth").write_bytes(b"ckpt")
+    monkeypatch.setattr(module, "REPO", root)
+    monkeypatch.setattr(module, "RESULT", result)
+    monkeypatch.setattr(module, "EMBEDDINGS", embeddings)
+    monkeypatch.setattr(module, "SPEC", buckets_path)
+    monkeypatch.setattr(module, "EXPECTED_BUCKETS_SHA256",
+                        hashlib.sha256(buckets_path.read_bytes()).hexdigest())
+    identity = {"epoch": 1000, "selection": "final_epoch", "run_id": module.RUN,
+                "state_dict": {}, "source_tree": "src"}
+    monkeypatch.setattr(module, "_checkpoint_identity", lambda: identity)
+    return module, root, result, buckets
+
+
+def test_main_runs_the_real_export_publish_path(tmp_path, monkeypatch):
+    import numpy as np
+    module, root, result, buckets = _main_env(tmp_path, monkeypatch)
+    calls = {"n": 0}
+
+    def export(identity, bucket_tensor):
+        calls["n"] += 1
+        base = np.asarray(bucket_tensor)
+        return np.stack([base, base + 1, base + 2], axis=1).astype("int64")
+
+    monkeypatch.setattr(module, "export", export)
+    formal = result / "item_sids.json"
+    formal.write_text('{"old": [9, 9, 9, 0]}')
+    manifest_path = result / "export_manifest.json"
+    manifest_path.write_text('{"old_manifest": 1}')
+    assert module.main() == 0
+    assert calls["n"] == 2
+    sid_bytes = formal.read_bytes()
+    manifest = json.loads(manifest_path.read_text())
+    assert manifest["sid_sha256"] == hashlib.sha256(sid_bytes).hexdigest()
+    assert manifest["checkpoint_epoch"] == 1000
+    assert manifest["checkpoint_selection"] == "final_epoch"
+    assert manifest["run_id"] == module.RUN
+    assert manifest["buckets_sha256"] == hashlib.sha256(module.SPEC.read_bytes()).hexdigest()
+    assert json.loads(formal.read_text()) != {"old": [9, 9, 9, 0]}
+    assert (result / "item_sids.binding_invalid.json").read_text() == '{"old": [9, 9, 9, 0]}'
+
+
+def test_main_rejects_a_second_export_mismatch(tmp_path, monkeypatch):
+    import numpy as np
+    module, root, result, buckets = _main_env(tmp_path, monkeypatch)
+    calls = {"n": 0}
+
+    def export(identity, bucket_tensor):
+        calls["n"] += 1
+        base = np.asarray(bucket_tensor)
+        delta = 0 if calls["n"] == 1 else 1
+        return np.stack([base, base + 1 + delta, base + 2], axis=1).astype("int64")
+
+    monkeypatch.setattr(module, "export", export)
+    formal = result / "item_sids.json"
+    formal.write_text('{"old": [9, 9, 9, 0]}')
+    (result / "export_manifest.json").write_text('{"old_manifest": 1}')
+    with pytest.raises(SystemExit):
+        module.main()
+    assert formal.read_text() == '{"old": [9, 9, 9, 0]}'
+    assert json.loads((result / "export_manifest.json").read_text()) == {"old_manifest": 1}
+
+
+def test_main_rejects_a_bad_l1_bucket(tmp_path, monkeypatch):
+    import numpy as np
+    module = _module()
+    _, root, result, buckets = _main_env(tmp_path, monkeypatch)
+    def export(identity, bucket_tensor):
+        base = np.asarray(bucket_tensor)
+        return np.stack([(base + 1) % 4, base + 1, base + 2], axis=1).astype("int64")
+    monkeypatch.setattr(module, "export", export)
+    formal = result / "item_sids.json"
+    formal.write_text('{"old": [9, 9, 9, 0]}')
+    (result / "export_manifest.json").write_text('{"old_manifest": 1}')
+    with pytest.raises(SystemExit):
+        module.main()
+    assert formal.read_text() == '{"old": [9, 9, 9, 0]}'
