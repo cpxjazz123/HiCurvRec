@@ -1,0 +1,188 @@
+{
+  "schema": "genrec.issue354.ten_group_progress/1",
+  "issue": 354,
+  "updated_at": "2026-12-01T14:24:00Z",
+  "last_reviewed_sha": "82c715406bab4c72df7a8317619f676a46173770",
+  "remote_main_sha": "82c715406bab4c72df7a8317619f676a46173770",
+  "open_ten_mechanism_issues": [413],
+  "unrelated_open_issues": [414],
+  "protocol": {
+    "dataset": "Amazon 2018 Instruments, frozen split and item mapping",
+    "stage2": {"epochs": 1000, "seed": 42, "candidates_per_mechanism": 1},
+    "stage3": {
+      "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+      "trainer_commit": "06223995cf812874905126f63330a48afaa2933d",
+      "world_size": 1,
+      "batch_size": 4096,
+      "infer_size": 512,
+      "epochs": 150,
+      "seed": 42,
+      "beam": 20,
+      "threshold_test_r10_strict_gt": 0.0845
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "name": "LETTER",
+      "paper": "https://doi.org/10.1145/3627673.3679569",
+      "candidate": "stage2_RQ-VAE/TIGER_2018_letter5_rq",
+      "baseline_commit": "06223995cf812874905126f63330a48afaa2933d",
+      "candidate_commit": "82c715406bab4c72df7a8317619f676a46173770",
+      "stage2": {
+        "status": "candidate_code_fixing",
+        "job_receipt": null,
+        "remote_status": "当前无法核实：本轮无 MCP，且禁止 SSH 读取远程状态/日志/产物",
+        "notes": "letter5 derives from the clean base_rq; no Stage2 receipt is present in GitHub or the local synced workspace."
+      },
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_letter4_rq", "test_r10": 0.0819, "r2": 165, "valid_for_success": false, "note": "paper Eq.4 implementation, below 0.0845"},
+        {"candidate": "TIGER_2018_letter4_rq", "test_r10": 0.0882, "r2": 160, "valid_for_success": false, "note": "usage-KL diagnostic variant"},
+        {"candidate": "TIGER_2018_letter4_rq", "test_r10": 0.0822, "r2": 161, "valid_for_success": false, "note": "paper Eq.4 variant, below threshold"},
+        {"candidate": "TIGER_2018_letter5_rq", "test_r10": 0.0946, "r2": 150, "valid_for_success": false, "note": "early usage-KL variant, not a faithful Eq.4 implementation"}
+      ],
+      "mechanism": {
+        "aligned": false,
+        "defects": [
+          "collaborative alignment uses cosine normalization plus temperature 0.07; paper Eq.3 is a raw inner product with no temperature",
+          "Eq.4 diversity passes an STE gradient into the encoder; the author implementation backpropagates only through the codebook",
+          "manually injected auxiliary gradients are not all-reduced across DDP ranks",
+          "candidate still inherits the old behavior-loss 500-epoch ramp and gradient cap, neither part of LETTER"
+        ],
+        "evidence": "Reviewed paper Eq.3/4/5, author RQ-VAE/models/vq.py + models/rqvae.py + trainer.py, and candidate letter2.py at 82c7154."
+      },
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "Fix the four defects, add regression tests + baseline manifest/diff, run local tests; submit Stage2 only through an available non-SSH job interface, otherwise record 当前无法核实."
+    },
+    {
+      "id": 2,
+      "name": "CoST-style",
+      "paper": "https://arxiv.org/abs/2404.14774",
+      "candidate": "TIGER_2018_cost2_rq",
+      "stage2": {"status": "historical", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_cost2_rq", "test_r10": 0.0781, "r2": 144, "valid_for_success": false},
+        {"candidate": "TIGER_2018_cost2_rq", "test_r10": null, "r2": null, "valid_for_success": false, "note": "original-formula rebuild SID collision 0.6715, admission rejected"}
+      ],
+      "mechanism": {"aligned": false, "evidence": "No current strict-protocol mechanism verification; faithful rebuild was rejected at the SID gate."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "Re-audit the candidate against the paper and current base_rq derivation rules; no duplicate training without new evidence."
+    },
+    {
+      "id": 3,
+      "name": "QuaSID",
+      "paper": "https://arxiv.org/abs/2603.00632",
+      "candidate": "TIGER_2018_quasid_rq",
+      "stage2": {"status": "historical", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_quasid_rq", "test_r10": 0.0780, "r2": 146, "valid_for_success": false}
+      ],
+      "mechanism": {"aligned": false, "evidence": "Prior run below threshold; current strict verification not recorded."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "Verify collision eligibility/Hamming margin implementation and training path before any rerun."
+    },
+    {
+      "id": 4,
+      "name": "HG-Rec-style",
+      "paper": "https://proceedings.mlr.press/v306/zhang26ht.html",
+      "candidate": "TIGER_2018_hgrec2_rq",
+      "stage2": {"status": "historical", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_hgrec2_rq", "test_r10": 0.0826, "r2": 181, "valid_for_success": false, "note": "strict baseline batch-4096 Stage3"},
+        {"candidate": "TIGER_2018_hgrec_rq", "test_r10": 0.0778, "r2": 147, "valid_for_success": false, "note": "older auxiliary path"}
+      ],
+      "mechanism": {"aligned": false, "evidence": "Mechanism aligned in prior audit but below the >0.0845 threshold; current strict re-verification pending."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "Keep as completed-negative until a new mechanism-aligned candidate is justified."
+    },
+    {
+      "id": 5,
+      "name": "Guided SID",
+      "paper": "https://arxiv.org/abs/2609.22227",
+      "candidate": "TIGER_2018_guided_rq",
+      "stage2": {"status": "historical", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_guided_rq", "test_r10": 0.0636, "r2": 172, "valid_for_success": false, "note": "97 category buckets; 2018 v2 metadata gap resolved"}
+      ],
+      "mechanism": {"aligned": false, "evidence": "Category metadata now available (9,405 items), but the reported Stage3 is below threshold."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "No rerun without a new, paper-aligned implementation requirement."
+    },
+    {
+      "id": 6,
+      "name": "DRQ",
+      "paper": "https://arxiv.org/abs/2606.01844",
+      "candidate": "TIGER_2018_drq2_rq",
+      "stage2": {"status": "historical", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_drq2_rq", "test_r10": 0.0799, "r2": 148, "valid_for_success": false},
+        {"candidate": "TIGER_2018_drq_rq", "test_r10": null, "r2": null, "valid_for_success": false, "note": "standard DRQ SID collision 0.9759, admission rejected"}
+      ],
+      "mechanism": {"aligned": false, "evidence": "No valid Stage3 for the faithful continuous/discrete separation path."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "Diagnose continuous-codebook collapse inside RQ-VAE; do not relax the admission gate."
+    },
+    {
+      "id": 7,
+      "name": "R3-VAE",
+      "paper": "https://arxiv.org/abs/2604.11440",
+      "candidate": "TIGER_2018_r3v_rq",
+      "stage2": {"status": "admission_rejected", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_r3v_rq", "test_r10": null, "r2": null, "valid_for_success": false, "note": "SID collision 0.5667/0.97+/0.9959, not admitted"}
+      ],
+      "mechanism": {"aligned": false, "evidence": "Reference-vector scoring path did not produce a valid SID."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "Find a mechanism-level fix for codebook collapse; no Stage3 bypass."
+    },
+    {
+      "id": 8,
+      "name": "GRIT-VQ",
+      "paper": "https://openreview.net/pdf?id=31ALqciQGE",
+      "candidate": "TIGER_2018_grit2_rq",
+      "stage2": {"status": "admission_rejected", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_grit2_rq", "test_r10": null, "r2": null, "valid_for_success": false, "note": "SID collision 0.9998, not admitted"},
+        {"candidate": "gritaux", "test_r10": 0.0912, "r2": 156, "valid_for_success": false, "note": "auxiliary diagnostic, not core GRIT"}
+      ],
+      "mechanism": {"aligned": false, "evidence": "Only an auxiliary diagnostic exceeds the threshold; the core quantizer collapses."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "No further same-mechanism retuning; diagnose the shared-transform/hard-forward collapse if new evidence appears."
+    },
+    {
+      "id": 9,
+      "name": "Rotation Trick",
+      "paper": "https://arxiv.org/abs/2410.06424",
+      "candidate": "TIGER_2018_rot4_rq",
+      "stage2": {"status": "admission_rejected", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_rot4_rq", "test_r10": null, "r2": null, "valid_for_success": false, "note": "SID collision 0.9995/0.9999, not admitted"},
+        {"candidate": "rotaux", "test_r10": 0.0938, "r2": 158, "valid_for_success": false, "note": "auxiliary diagnostic, not core Rotation Trick"}
+      ],
+      "mechanism": {"aligned": false, "evidence": "Only a frozen-quantizer auxiliary proxy exceeds the threshold; the core backward replacement collapses."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "No further same-mechanism retuning; keep diagnostic archival evidence."
+    },
+    {
+      "id": 10,
+      "name": "QINCo-style",
+      "paper": "https://arxiv.org/abs/2401.14732",
+      "candidate": "TIGER_2018_qinco_cond_rq",
+      "stage2": {"status": "admission_rejected", "job_receipt": null, "remote_status": "当前无法核实"},
+      "historical_diagnostics": [
+        {"candidate": "TIGER_2018_qinco_cond_rq", "test_r10": null, "r2": null, "valid_for_success": false, "note": "SID collision 0.9998/0.4404, not admitted"},
+        {"candidate": "qinco2", "test_r10": 0.0903, "r2": 157, "valid_for_success": false, "note": "auxiliary diagnostic, not core prefix-conditioned codebook"}
+      ],
+      "mechanism": {"aligned": false, "evidence": "Only an auxiliary diagnostic exceeds the threshold; the prefix-conditioned path is not verified under the strict protocol."},
+      "verdict": {"mechanism_aligned": false, "r10_gt_0.0845": false, "reproduction_success": false},
+      "next": "No further same-mechanism retuning; keep diagnostic archival evidence."
+    }
+  ],
+  "summary": {
+    "groups_total": 10,
+    "mechanism_aligned": 0,
+    "r10_gt_0.0845_valid": 0,
+    "reproduction_success": 0,
+    "current_focus": "group 1 LETTER (#413): fix paper-alignment defects before any Stage2 submission"
+  }
+}
