@@ -107,6 +107,72 @@ def release_serial(lock: Path, pid: int) -> None:
         lock.unlink()
 
 
+def _stage2_warm_run(entry: Path, env: dict, result_dir: Path, log_path: Path):
+    """Single-card warm path: fork the trainer from the resident Stage 2 daemon.
+
+    Returns the child's exit code, or None when the warm path is unavailable so the
+    caller falls back to torchrun. The daemon is ensured first (single instance).
+    """
+    import socket as _socket
+    import subprocess as _sp
+    import time as _time
+
+    path = "/dev/shm/genrec-stage2-warm.sock"
+    daemon = contract.resolve_root(entry) / "tools" / "research" / "stage2" / "warm_daemon.py"
+
+    def alive():
+        if not os.path.exists(path):
+            return False
+        try:
+            with _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM) as probe:
+                probe.settimeout(1.0)
+                probe.connect(path)
+            return True
+        except Exception:
+            return False
+
+    if not alive():
+        try:
+            if os.path.exists(path):
+                os.unlink(path)
+        except OSError:
+            pass
+        for pid_text in os.popen("pgrep -f 'research/stage2/warm_daemon.py'").read().split():
+            try:
+                os.kill(int(pid_text), 15)
+            except Exception:
+                pass
+        warm_log = str(Path(log_path).parent / "warm_daemon.log")
+        with open(warm_log, "ab") as handle:
+            _sp.Popen([sys.executable, str(daemon)], stdout=handle, stderr=_sp.STDOUT,
+                      start_new_session=True)
+        deadline = _time.time() + 180
+        while _time.time() < deadline and not alive():
+            _time.sleep(2.0)
+        if not alive():
+            return None
+    request_env = {k: v for k, v in env.items() if isinstance(v, str)}
+    request_env["GENREC_SINGLE_GPU"] = "1"
+    payload = json.dumps({"script": str(entry), "cwd": str(result_dir),
+                          "env": request_env, "log": str(log_path),
+                          "banner": "[warm fork] stage2 single-card"}).encode() + b"\n"
+    try:
+        with _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM) as sock:
+            sock.settimeout(7200.0)
+            sock.connect(path)
+            sock.sendall(payload)
+            buf = b""
+            while not buf.endswith(b"\n"):
+                chunk = sock.recv(65536)
+                if not chunk:
+                    return None
+                buf += chunk
+        reply = json.loads(buf.decode())
+        return int(reply["rc"]) if "rc" in reply else None
+    except Exception:
+        return None
+
+
 def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None,
            world_size: int | None = None, env_extra: dict | None = None,
            python: str | None = None, log_name: str = "train_migrated.log") -> int:
@@ -174,14 +240,19 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
             check_run_admission(repo, run)
         elif entry.name == "train_rqvae.py" and required(entry.parent):
             check_receipt(contract.resolve_root(entry), entry.parent)
-        with log_path.open("w", encoding="utf-8") as sink:
-            completed = subprocess.run(command, cwd=str(result_dir), env=env,
-                                       stdout=sink, stderr=subprocess.STDOUT)
-        if int(completed.returncode) == 0:
+        warm_rc = _stage2_warm_run(entry, env, result_dir, log_path) if int(world_size) == 1 else None
+        if warm_rc is None:
+            with log_path.open("w", encoding="utf-8") as sink:
+                completed = subprocess.run(command, cwd=str(result_dir), env=env,
+                                           stdout=sink, stderr=subprocess.STDOUT)
+            returncode = int(completed.returncode)
+        else:
+            returncode = int(warm_rc)
+        if returncode == 0:
             _bind_checkpoint_provenance(entry, result_dir)
     finally:
         release_serial(serial_lock_for(arm_of(entry)), os.getpid())
-    return int(completed.returncode)
+    return int(returncode)
 
 
 def _embeddings_of(entry: Path) -> Path | None:
