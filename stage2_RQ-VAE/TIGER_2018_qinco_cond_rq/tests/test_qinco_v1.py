@@ -1,0 +1,128 @@
+"""Issue #385: QINCo v1 conditional codebooks against the official reference.
+
+The reference below is a line-by-line port of ``facebookresearch/Qinco``
+``qinco_v1/model_qinco.py::QINCoStep`` (``decode``/``encode``) and
+``qinco_v1/utils.py::assign_batch_multiple``. Our layer must reproduce its candidate
+vectors for the same weights, change the candidates' relative geometry with the prefix,
+and let the prefix change the selected index.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import torch
+from torch import nn
+
+TREE = Path("stage2_RQ-VAE/TIGER_2018_qinco_cond_rq")
+sys.path.insert(0, str(TREE))
+from model.layers import QincoVQLayer  # noqa: E402
+from model import RQVAE  # noqa: E402
+
+
+class RefQINCoStep(nn.Module):
+    """Port of the reference QINCoStep with the same parameter names."""
+
+    def __init__(self, d, K, L, h):
+        super().__init__()
+        self.d, self.K, self.L, self.h = d, K, L, h
+        self.codebook = nn.Embedding(K, d)
+        self.MLPconcat = nn.Linear(2 * d, d)
+        for l in range(L):
+            block = nn.Sequential(nn.Linear(d, h, bias=False), nn.ReLU(), nn.Linear(h, d, bias=False))
+            self.add_module(f"residual_block{l}", block)
+
+    def decode(self, xhat, codes):
+        zqs = self.codebook(codes)
+        cc = torch.concatenate((zqs, xhat), 1)
+        zqs = zqs + self.MLPconcat(cc)
+        for l in range(self.L):
+            block = getattr(self, f"residual_block{l}")(zqs)
+            zqs = zqs + block
+        return zqs
+
+    def encode_candidates(self, xhat):
+        zqs = self.codebook.weight
+        K, d = zqs.shape
+        bs, _ = xhat.shape
+        zqs_r = zqs.repeat(bs, 1, 1).reshape(bs * K, d)
+        xhat_r = xhat.reshape(bs, 1, d).repeat(1, K, 1).reshape(bs * K, d)
+        cc = torch.concatenate((zqs_r, xhat_r), 1)
+        zqs_r = zqs_r + self.MLPconcat(cc)
+        for l in range(self.L):
+            block = getattr(self, f"residual_block{l}")(zqs_r)
+            zqs_r = zqs_r + block
+        return zqs_r.reshape(bs, K, d)
+
+
+def _load_ours_from_ref(ours: QincoVQLayer, ref: RefQINCoStep):
+    with torch.no_grad():
+        ours.embed.weight.copy_(ref.codebook.weight)
+        ours.mlp_concat.weight.copy_(ref.MLPconcat.weight)
+        ours.mlp_concat.bias.copy_(ref.MLPconcat.bias)
+        for l in range(len(ours.residual_blocks)):
+            block = getattr(ref, f"residual_block{l}")
+            ours.residual_blocks[l][0].weight.copy_(block[0].weight)
+            ours.residual_blocks[l][2].weight.copy_(block[2].weight)
+
+
+def _layer(K=16, d=32, L=2, h=32, sk=-1.0):
+    return QincoVQLayer(K, d, 0.25, sk, -1, l_blocks=L, hidden=h)
+
+
+def test_candidates_match_the_reference_for_fixed_weights():
+    torch.manual_seed(3)
+    ours = _layer()
+    ref = RefQINCoStep(32, 16, 2, 32)
+    _load_ours_from_ref(ours, ref)
+    xhat = torch.randn(5, 32)
+    with torch.no_grad():
+        mine = ours._candidates(xhat)
+        theirs = ref.encode_candidates(xhat)
+    assert torch.allclose(mine, theirs, atol=1e-6)
+
+
+def test_prefix_changes_relative_candidate_geometry():
+    torch.manual_seed(4)
+    layer = _layer()
+    p1, p2 = torch.zeros(1, 32), torch.ones(1, 32)
+    with torch.no_grad():
+        c1 = layer._candidates(p1)[0]
+        c2 = layer._candidates(p2)[0]
+        rel1 = (c1.unsqueeze(0) - c1.unsqueeze(1))
+        rel2 = (c2.unsqueeze(0) - c2.unsqueeze(1))
+    # The same prefix shift would leave the pairwise differences identical.
+    assert not torch.allclose(rel1, rel2, atol=1e-6)
+
+
+def test_prefix_changes_the_selected_index():
+    torch.manual_seed(5)
+    layer = _layer()
+    x = torch.randn(1, 32)
+    picks = set()
+    for p in (torch.zeros(1, 32), torch.ones(1, 32) * 3.0, torch.full((1, 32), -3.0)):
+        with torch.no_grad():
+            _, _, _, idx = layer(x - p, p, False)
+        picks.add(int(idx.item()))
+    assert len(picks) > 1
+
+
+def _cfg():
+    return SimpleNamespace(hidden_sizes=(16, 32), codebook_num=3, codebook_size=(16, 16, 16),
+                           codebook_dim=32, dropout=0.0, beta=0.25, vq_type="vq",
+                           ema_decay=0.99, fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
+
+
+def test_forward_round_trip_and_shapes():
+    model = RQVAE(_cfg(), in_dim=32)
+    x = torch.randn(7, 32)
+    q, quant_loss, unused, indices = model.rq(x)
+    assert q.shape == x.shape and indices.shape == (7, 3)
+    assert indices[:, 0].max().item() < 16 and indices[:, 1].max().item() < 16
+    assert torch.isfinite(quant_loss)
+    # Reload through a fresh module must yield the same indices for the same weights.
+    clone = RQVAE(_cfg(), in_dim=32)
+    clone.load_state_dict(model.state_dict())
+    q2, _, _, idx2 = clone.rq(x)
+    assert torch.equal(indices, idx2)
