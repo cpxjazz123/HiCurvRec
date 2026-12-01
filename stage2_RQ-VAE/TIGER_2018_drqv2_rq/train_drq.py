@@ -133,15 +133,8 @@ def main() -> int:
         levels.append(labels)
         residual = residual - centers[labels]
     np.savez(result / "centroids.npz", *centroids)
-    codes = np.stack(levels, axis=1)
-    groups = {}
-    for item_id, row in enumerate(codes.tolist()):
-        groups.setdefault(tuple(row), []).append(item_id)
-    extended = np.zeros((codes.shape[0], 4), dtype=np.int64)
-    extended[:, :3] = codes
-    for value, item_ids in groups.items():
-        for offset, item_id in enumerate(item_ids):
-            extended[item_id, 3] = offset
+    from quantize import quantize_mu
+    extended, _ = quantize_mu(mu, centroids)
     sids = {str(item_id): [int(v) for v in row] for item_id, row in enumerate(extended.tolist())}
     sid_path = result / "item_sids.json"
     sid_path.write_text(json.dumps(sids))
@@ -155,7 +148,8 @@ def main() -> int:
                 "epochs": EPOCHS, "seed": SEED, "levels": LEVELS, "codebook": CODEBOOK,
                 "kl_weight": KL_WEIGHT}
     (result / "export_manifest.json").write_text(json.dumps(manifest, indent=2))
-    collisions = 1 - len(groups) / codes.shape[0]
+    from quantize import collision as collision_of
+    collisions = collision_of(extended)
     print(json.dumps({"final_collision": collisions, "sid": str(sid_path)}))
     return 0
 

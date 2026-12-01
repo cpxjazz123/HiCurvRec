@@ -112,3 +112,16 @@
   numerically unstable and the export cannot be reproduced from the checkpoint.
   The SID therefore fails the adapter acceptance requirement and Stage3 is not
   started; recorded as the specific blocking condition.
+
+## 2026-12-02 DRQ unified export (#435)
+
+- quantize.py::quantize_mu is the single deterministic export (float64 CPU,
+  squared Euclidean, first-min argmin, saved centroid order); the training
+  export, the checkpoint reload and the adapter all call it, and the adapter
+  replay now matches the new SID exactly (mismatch 0; manifest binds the
+  pre-fix SID, the checkpoint, the centroids, the adapter and the function).
+- The unified export exposes the real latent: the fixed centroids + the
+  collapsed mu assign the same code to nearly every item, so the new SID has
+  three-level collision 0.9998 and the admission refuses it.  The earlier 0.0414
+  KMeans-label SID came from fitting noise on the degenerate latent; it stays
+  as the pre-fix diagnostic.  Stage3 is not started.

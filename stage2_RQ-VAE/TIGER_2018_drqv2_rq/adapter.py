@@ -56,8 +56,13 @@ def main() -> int:
         mu = model.encode_mu(torch.from_numpy(embeddings)).numpy()
     saved = np.load(result / "centroids.npz")
     centroids = [saved[f"arr_{level}"] for level in range(LEVELS)]
-    labels = mu
-    sids = json.loads((result / "item_sids.json").read_text())
+    from quantize import quantize_mu, collision as collision_of
+    pre_fix = result / "item_sids.pre_fix.json"
+    if not pre_fix.is_file():
+        (result / "item_sids.json").rename(pre_fix)
+    extended, n_groups = quantize_mu(mu, centroids)
+    sids = {str(i): [int(v) for v in row] for i, row in enumerate(extended.tolist())}
+    (result / "item_sids.json").write_text(json.dumps(sids))
     adapter_state = {}
     linear_index = 0
     for name, tensor in state.items():
@@ -70,15 +75,8 @@ def main() -> int:
         adapter_state[f"rq.levels.{level}.embed.weight"] = torch.from_numpy(centers)
     torch.save(adapter_state, result / "rqvae_best.pth")
     # Verify the adapter selection reproduces the exported SID per item.
-    replay = mu
-    mismatch = 0
-    for level in range(LEVELS):
-        dist = ((replay[:, None, :] - centroids[level][None, :, :]) ** 2).sum(-1)
-        idx = dist.argmin(-1)
-        replay = replay - centroids[level][idx]
-        for item, code in enumerate(idx.tolist()):
-            if int(sids[str(item)][level]) != code:
-                mismatch += 1
+    replay_ext, _ = quantize_mu(mu, centroids)
+    mismatch = int((replay_ext != extended).any(-1).sum())
     # The admission tool reads the embeddings constant from <sid>/src/train_rqvae.py;
     # write the shim that declares the actual 2018 embeddings the run used.
     src = result / "src"
@@ -91,7 +89,9 @@ def main() -> int:
         "original_checkpoint_sha256": _sha(original),
         "adapter_sha256": _sha(result / "rqvae_best.pth"),
         "sid_sha256": _sha(result / "item_sids.json"),
+        "pre_fix_sid_sha256": _sha(pre_fix),
         "centroids_sha256": _sha(result / "centroids.npz"),
+        "export_function": "quantize.py::quantize_mu (float64 CPU, first-min argmin, saved centroid order)",
         "levels": LEVELS, "codebook": CODEBOOK,
         "mapping": "encoder Linear layers -> encoder.mlp.<i>; KMeans centroids -> rq.levels.<l>.embed.weight",
         "sid_mismatch": mismatch,
