@@ -398,6 +398,13 @@ def main() -> None:
         with torch.no_grad():
             for level, layer in enumerate(model.rq.vq_layers):
                 layer.embed.weight.data.copy_(state[f"rq.vq_layers.{level}.embed.weight"].to(device))
+            for name, param in model.encoder.named_parameters():
+                param.data.copy_(state[f"encoder.{name}"].to(device))
+        # The quantizer is trained against the frozen pre-trained encoder outputs: the
+        # per-level reconstruction target is fixed data (the reference's quantizer-only
+        # objective), so the encoder cannot collapse to a single point.
+        for param in model.encoder.parameters():
+            param.requires_grad_(False)
         print("[RecBole RQ-VAE] QINCo codebooks initialised from the RQ-VAE centroids", flush=True)
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
@@ -514,7 +521,10 @@ def main() -> None:
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
         if epoch_weight > 0.0:
-            (epoch_weight * behavior_loss).backward()
+            # With the frozen pre-trained encoder the behaviour objective has no
+            # trainable path; keep it as a logged diagnostic only.
+            if behavior_loss.requires_grad:
+                (epoch_weight * behavior_loss).backward()
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
