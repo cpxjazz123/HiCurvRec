@@ -182,6 +182,14 @@ class QincoVQLayer(VQLayer):
             )
             for _ in range(int(l_blocks))
         )
+        # Zero-initialise the output paths: at step 0 the candidates are exactly the
+        # k-means codebook (the baseline's assignment), and training learns the
+        # prefix-conditioned offsets instead of starting from random geometry.
+        with torch.no_grad():
+            self.mlp_concat.weight.zero_()
+            self.mlp_concat.bias.zero_()
+            for block in self.residual_blocks:
+                block[2].weight.zero_()
 
     def _candidates(self, xhat: torch.Tensor) -> torch.Tensor:
         """Conditional residual-space candidates ``(batch, K, dim)``."""

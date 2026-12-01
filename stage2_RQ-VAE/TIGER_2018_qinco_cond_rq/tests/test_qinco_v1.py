@@ -83,9 +83,24 @@ def test_candidates_match_the_reference_for_fixed_weights():
     assert torch.allclose(mine, theirs, atol=1e-6)
 
 
+def _trained_like(layer, seed):
+    """Perturb the zero-initialised conditional paths so the prefix is in play."""
+    gen = torch.Generator().manual_seed(seed)
+
+    def noise(t):
+        return torch.randn(t.shape, generator=gen, dtype=t.dtype) * 0.1
+
+    with torch.no_grad():
+        layer.mlp_concat.weight.copy_(noise(layer.mlp_concat.weight))
+        layer.mlp_concat.bias.copy_(noise(layer.mlp_concat.bias))
+        for block in layer.residual_blocks:
+            block[2].weight.copy_(noise(block[2].weight))
+    return layer
+
+
 def test_prefix_changes_relative_candidate_geometry():
     torch.manual_seed(4)
-    layer = _layer()
+    layer = _trained_like(_layer(), 4)
     p1, p2 = torch.zeros(1, 32), torch.ones(1, 32)
     with torch.no_grad():
         c1 = layer._candidates(p1)[0]
@@ -98,7 +113,7 @@ def test_prefix_changes_relative_candidate_geometry():
 
 def test_prefix_changes_the_selected_index():
     torch.manual_seed(5)
-    layer = _layer()
+    layer = _trained_like(_layer(), 5)
     x = torch.randn(1, 32)
     picks = set()
     for p in (torch.zeros(1, 32), torch.ones(1, 32) * 3.0, torch.full((1, 32), -3.0)):

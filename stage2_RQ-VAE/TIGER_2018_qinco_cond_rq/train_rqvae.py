@@ -272,14 +272,22 @@ def _residuals_with_trace(
 ) -> torch.Tensor:
     """Per-level pre-quantization residuals, matching iter48's ResidualTraceRQLayer.
 
-    ``model/`` stays byte-identical to the baseline, so the trace is produced by
-    walking the unchanged quantizer stack rather than by patching it.
+    The trace walks the quantizer stack with the same prefix tracking as
+    ``RQLayer.forward``: conditional (QINCo) levels receive the accumulated
+    reconstruction as well as the residual.
     """
+    from model.layers import QincoVQLayer
+
     residual = raw_module.encoder(embeddings)
+    xhat = torch.zeros_like(residual)
     traces = [residual]
     for vq_layer in raw_module.rq.vq_layers:
-        quant, _, _, _ = vq_layer(residual)
+        if isinstance(vq_layer, QincoVQLayer):
+            quant, _, _, _ = vq_layer(residual, xhat)
+        else:
+            quant, _, _, _ = vq_layer(residual)
         residual = residual - quant
+        xhat = xhat + quant
         traces.append(residual)
     # iter48 records the residual *entering* each level; drop the final remainder.
     return torch.stack(traces[: raw_module.rq.codebook_num], dim=0)
