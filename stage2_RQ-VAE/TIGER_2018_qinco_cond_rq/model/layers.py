@@ -182,7 +182,13 @@ class QincoVQLayer(VQLayer):
             )
             for _ in range(int(l_blocks))
         )
-        # Reference initialisation: the linear layers keep PyTorch default init.
+        # Zero-initialise the output paths (trained weights learn the prefix offsets;
+        # at step 0 the candidates equal the k-means/RQ codebook).
+        with torch.no_grad():
+            self.mlp_concat.weight.zero_()
+            self.mlp_concat.bias.zero_()
+            for block in self.residual_blocks:
+                block[2].weight.zero_()
 
     def _candidates(self, xhat: torch.Tensor) -> torch.Tensor:
         """Conditional residual-space candidates ``(batch, K, dim)``."""

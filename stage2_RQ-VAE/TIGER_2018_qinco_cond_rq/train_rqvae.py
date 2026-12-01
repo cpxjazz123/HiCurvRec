@@ -387,6 +387,19 @@ def main() -> None:
     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
     if XAVIER_INIT:
         initialize_tiger_weights(model)
+    # QINCo v1 initialisation (reference train_qinco.py::initialize_model): copy the
+    # pre-trained RQ-VAE centroids into every codebook. The base level is frozen at
+    # those centroids (its joint training collapsed to 32-67 codes); the conditional
+    # levels start from zero-init offsets and learn the prefix-conditioned geometry.
+    init_ckpt = REPO_ROOT / "results/stage2_RQ-VAE/_runs/stage2_cc2f4cca905749279fea2dedf3dec8f5/TIGER_2018_letter4_rq/result/rqvae_best.pth"
+    init_from_rq = init_ckpt.is_file()
+    if init_from_rq:
+        state = torch.load(init_ckpt, map_location="cpu")["state_dict"]
+        with torch.no_grad():
+            for level, layer in enumerate(model.rq.vq_layers):
+                layer.embed.weight.data.copy_(state[f"rq.vq_layers.{level}.embed.weight"].to(device))
+        model.rq.vq_layers[0].embed.weight.requires_grad_(False)
+        print("[RecBole RQ-VAE] QINCo codebooks initialised from the RQ-VAE centroids", flush=True)
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
 
@@ -453,16 +466,6 @@ def main() -> None:
     if rank == 0:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     raw_module = model.module if isinstance(model, DDP) else model
-    # QINCo v1 initialisation: the reference copies the pre-trained RQ-VAE centroids
-    # into every codebook and leaves the conditional linears at default init.
-    init_ckpt = REPO_ROOT / "results/stage2_RQ-VAE/_runs/stage2_cc2f4cca905749279fea2dedf3dec8f5/TIGER_2018_letter4_rq/result/rqvae_best.pth"
-    init_from_rq = init_ckpt.is_file()
-    if init_from_rq:
-        state = torch.load(init_ckpt, map_location=device)["state_dict"]
-        with torch.no_grad():
-            for level, layer in enumerate(raw_module.rq.vq_layers):
-                layer.embed.weight.data.copy_(state[f"rq.vq_layers.{level}.embed.weight"].to(device))
-        print("[RecBole RQ-VAE] QINCo codebooks initialised from the RQ-VAE centroids", flush=True)
     if not init_from_rq:
         with torch.no_grad():
             raw_module.init_codebook(train_embeddings.to(device))
