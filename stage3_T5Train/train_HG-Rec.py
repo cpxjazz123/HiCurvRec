@@ -81,6 +81,7 @@ torch.set_float32_matmul_precision("high")
 # 不缩 batch)。所以 4 卡 DDP 下每步的全局 train batch = BATCH_SIZE * 4 = 16384,
 # test/valid 的 infer batch 是每 rank INFER_SIZE。
 BATCH_SIZE       = 4096   # 每 rank micro-batch (8192 OOM @ 46GB L40S, 4096 安全)
+RECORD_DECODE_TRACE = True   # record decode_trace.npz inside the test (owner request)
 INFER_SIZE       = 1024   # 每 rank beam 生成 batch (4 卡时在 46GB 卡上跑通过 test)
 NUM_EPOCHS       = 150      # 2026-09-22 恢复 post-R53 短训练设定
 
@@ -1574,6 +1575,24 @@ def main():
         with open(os.path.join(log_path, "test_final.json"), "w", encoding="utf-8") as handle:
             json.dump(test_result, handle, indent=2)
         print(f"[RecBole-aligned] test={test_result}", flush=True)
+        # Owner request: record the decode history inside the test instead of a separate replay.
+        if RECORD_DECODE_TRACE:
+            try:
+                import importlib.util as _ilu
+                _trace_path = Path(__file__).resolve().parents[1] / "results" / "research" / "issue139" / "decode_trace.py"
+                _spec = _ilu.spec_from_file_location("genrec_decode_trace", str(_trace_path))
+                _mod = _ilu.module_from_spec(_spec)
+                _spec.loader.exec_module(_mod)
+                _collator = make_sample_collator(test_dataset, include_eval_metadata=True)
+                _trace_device = device if isinstance(device, torch.device) else torch.device(device)
+                _arm_name = Path(log_path).resolve().parents[2].name
+                _mod.record_with_model(
+                    Path(log_path), arm=_arm_name,
+                    t5=raw_model.model if hasattr(raw_model, "model") else raw_model,
+                    dataset=test_dataset, collator=_collator, loader_cls=GenRecDataLoader,
+                    config=config, device=_trace_device, checkpoint=Path(best_checkpoint))
+            except Exception as _trace_exc:  # recording is read-only; never fail the test on it
+                logging.warning("decode trace recording failed: %s", _trace_exc)
         _record(
             "test",
             epoch=config["num_epochs"],
