@@ -1,0 +1,33 @@
+{
+  "arm": "TIGER_2018_rot2_rq",
+  "file_sha256": {
+    "model/layers.py": "a89b5c309e5e3f558d3e70723afd2d2c438be208e368932988874e7cd3f37fb7",
+    "model/rot.py": "58a4bd852907221f140c159be6ebe3ed1b4c3de2b118f182859a943fbbabaa6d",
+    "tests/test_rot.py": "ec193b1d176221c8990e2ae74dcd63a9aeffc2629cb0118f204c77a2d247869c",
+    "tests/test_rot_factory.py": "b1cd2693c3801b9ec1155943f1fbed2a27516aa549af1b086879883ff77f67b2",
+    "train_config.py": "fbfc492ca8694cf608156455417738fd4d9d514bb9db5301722a6337efa1050f",
+    "train_rqvae.py": "65ef7a27aa1b434588ee4cab7f72521cfc0633181a32cdc5c67499276dd98a4a"
+  },
+  "mechanism": "Rotation Trick: q~=q forward; encoder backward (||q||/||e||) R^T with the plane rotation aligning e to q",
+  "snapshot": "results/research/issue424/runs/TIGER_2018_rot2_rq/snapshot_manifest.json",
+  "tests": {
+    "command": "genrec_env_v2 python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_rot2_rq/tests -q",
+    "files": [
+      "stage2_RQ-VAE/TIGER_2018_rot2_rq/tests/test_rot.py",
+      "stage2_RQ-VAE/TIGER_2018_rot2_rq/tests/test_rot_factory.py"
+    ],
+    "fixtures": [
+      "hard forward equals the nearest code",
+      "backward matches the analytic rotated VJP",
+      "zero/collinear pairs stay finite",
+      "codebook still updates through the VQ loss",
+      "checkpoint reload reproduces the SID",
+      "real config builds RotVQLayer on every level",
+      "unknown vq_type still rejected"
+    ],
+    "passed": 7,
+    "total": 7
+  },
+  "trainer_diff": "results/research/issue429_rot_diff.json",
+  "verified": true
+}

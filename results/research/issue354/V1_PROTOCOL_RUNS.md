@@ -50,3 +50,14 @@
 - Frozen entry snapshot run `Dec-02-2026_05-20-35` (binding present):
   test_R@10 = 0.08614564831261101, n_eval 24772; archive r2:genrec/186.
   The earlier unbindable run (0.079323) stays a diagnostic.
+
+## 2026-12-02 Rotation Trick (#429) frozen Stage3
+
+- Candidate `TIGER_2018_rot2_rq` from the clean base_rq (model/rot.py: hard
+  forward q~=q; encoder backward (||q||/||e||) R^T with the plane rotation
+  aligning e to q; degenerate pairs identity).
+- Stage2 `stage2_6732d087…`: collision 0.3358 (allowed; quant error 0.008
+  warning), §63 record cdb82185.
+- Frozen entry snapshot run `Dec-02-2026_06-08-12`: test_R@10 =
+  0.08154367834652027, n_eval 24772; archive r2:genrec/187. Below the 0.0845
+  bar — recorded as measured, not success.
