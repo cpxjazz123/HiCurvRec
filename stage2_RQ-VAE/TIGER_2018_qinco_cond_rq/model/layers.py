@@ -139,6 +139,43 @@ class VQLayer(nn.Module):
     def embed_code(self, embed_id: torch.Tensor) -> torch.Tensor:
         return F.embedding(embed_id, self.get_code_embs())
 
+    def _forward_two_pass(self, x: torch.Tensor, infer_use_sk: bool):
+        """The author's QINCo.forward: no-grad selection, then a differentiable reconstruction.
+
+        Stage 1 picks every level's index from the prefix-conditioned candidates with
+        gradients disabled. Stage 2 rebuilds the vector level by level; each conditional
+        step receives the previous differentiable reconstruction, so a later level's error
+        reaches the earlier selected codewords through the conditional inputs.
+        """
+        batch = x.shape[0]
+        indices = torch.empty(batch, self.codebook_num, dtype=torch.long, device=x.device)
+        with torch.no_grad():
+            xhat = torch.zeros_like(x)
+            for level, layer in enumerate(self.vq_layers):
+                residual = x - xhat
+                if isinstance(layer, QincoVQLayer):
+                    idx = layer.select(residual, xhat)
+                    indices[:, level] = idx
+                    xhat = xhat + layer.conditional(idx, xhat)
+                else:
+                    cost = layer._distances(residual)
+                    idx = layer._indices(cost, infer_use_sk)
+                    indices[:, level] = idx
+                    xhat = xhat + F.embedding(idx, layer.get_code_embs()).view(x.shape)
+        xhat = torch.zeros_like(x)
+        level_reconstructions = []
+        sum_quant_loss = 0.0
+        num_unused = 0.0
+        for level, layer in enumerate(self.vq_layers):
+            if isinstance(layer, QincoVQLayer):
+                quant = layer.conditional(indices[:, level], xhat)
+            else:
+                quant = F.embedding(indices[:, level], layer.get_code_embs()).view(x.shape)
+            xhat = xhat + quant
+            level_reconstructions.append(xhat)
+        self.last_level_reconstructions = level_reconstructions
+        return xhat, torch.zeros((), device=x.device), 0.0, indices
+
     def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:
         kmeans = KMeans(n_clusters=self.n_embed, n_init="auto").fit(x.detach().cpu().numpy())
         centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
@@ -196,6 +233,23 @@ class QincoVQLayer(VQLayer):
         for block in self.residual_blocks:
             q = q + block(q)
         return q
+
+    def candidates(self, xhat: torch.Tensor) -> torch.Tensor:
+        return self._candidates(xhat)
+
+    def select(self, residual: torch.Tensor, xhat: torch.Tensor) -> torch.Tensor:
+        """Stage-1 selection: nearest conditional candidate index (no gradients)."""
+        with torch.no_grad():
+            cost = ((residual.view(-1, self.dim).unsqueeze(1)
+                     - self._candidates(xhat.view(-1, self.dim))) ** 2).sum(-1)
+            return self._indices(cost, False)
+
+    def conditional(self, index: torch.Tensor, xhat: torch.Tensor) -> torch.Tensor:
+        """Stage-2 decode: the selected conditional vector, differentiable in ``xhat``."""
+        candidates = self._candidates(xhat.view(-1, self.dim))
+        picked = torch.gather(
+            candidates, 1, index.view(-1, 1, 1).repeat(1, 1, self.dim)).squeeze(1)
+        return picked.view(xhat.shape)
 
     def forward(
         self,
@@ -359,6 +413,8 @@ class RQLayer(nn.Module):
         num_unused_codes = 0.0
         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
         self.last_input = x
+        if any(isinstance(layer, QincoVQLayer) for layer in self.vq_layers):
+            return self._forward_two_pass(x, infer_use_sk)
         residual = x
         xhat = torch.zeros_like(x)
         reconstructed = torch.zeros_like(x)
@@ -378,6 +434,43 @@ class RQLayer(nn.Module):
             output[:, level] = indices
         self.last_level_reconstructions = level_reconstructions
         return quantized_x, sum_quant_loss / self.codebook_num, num_unused_codes, output
+
+    def _forward_two_pass(self, x: torch.Tensor, infer_use_sk: bool):
+        """The author's QINCo.forward: no-grad selection, then a differentiable reconstruction.
+
+        Stage 1 picks every level's index from the prefix-conditioned candidates with
+        gradients disabled. Stage 2 rebuilds the vector level by level; each conditional
+        step receives the previous differentiable reconstruction, so a later level's error
+        reaches the earlier selected codewords through the conditional inputs.
+        """
+        batch = x.shape[0]
+        indices = torch.empty(batch, self.codebook_num, dtype=torch.long, device=x.device)
+        with torch.no_grad():
+            xhat = torch.zeros_like(x)
+            for level, layer in enumerate(self.vq_layers):
+                residual = x - xhat
+                if isinstance(layer, QincoVQLayer):
+                    idx = layer.select(residual, xhat)
+                    indices[:, level] = idx
+                    xhat = xhat + layer.conditional(idx, xhat)
+                else:
+                    cost = layer._distances(residual)
+                    idx = layer._indices(cost, infer_use_sk)
+                    indices[:, level] = idx
+                    xhat = xhat + F.embedding(idx, layer.get_code_embs()).view(x.shape)
+        xhat = torch.zeros_like(x)
+        level_reconstructions = []
+        sum_quant_loss = 0.0
+        num_unused = 0.0
+        for level, layer in enumerate(self.vq_layers):
+            if isinstance(layer, QincoVQLayer):
+                quant = layer.conditional(indices[:, level], xhat)
+            else:
+                quant = F.embedding(indices[:, level], layer.get_code_embs()).view(x.shape)
+            xhat = xhat + quant
+            level_reconstructions.append(xhat)
+        self.last_level_reconstructions = level_reconstructions
+        return xhat, torch.zeros((), device=x.device), 0.0, indices
 
     def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:
         residual = x

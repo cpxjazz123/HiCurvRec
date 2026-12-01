@@ -56,6 +56,18 @@ class RefQINCoStep(nn.Module):
         return zqs_r.reshape(bs, K, d)
 
 
+def _load_ref_from_ours(ours: QincoVQLayer, ref: RefQINCoStep):
+    """Copy our layer's weights into the reference port (read-only check direction)."""
+    with torch.no_grad():
+        ref.codebook.weight.copy_(ours.embed.weight)
+        ref.MLPconcat.weight.copy_(ours.mlp_concat.weight)
+        ref.MLPconcat.bias.copy_(ours.mlp_concat.bias)
+        for l in range(len(ours.residual_blocks)):
+            block = getattr(ref, f"residual_block{l}")
+            block[0].weight.copy_(ours.residual_blocks[l][0].weight)
+            block[2].weight.copy_(ours.residual_blocks[l][2].weight)
+
+
 def _load_ours_from_ref(ours: QincoVQLayer, ref: RefQINCoStep):
     with torch.no_grad():
         ours.embed.weight.copy_(ref.codebook.weight)
@@ -161,3 +173,40 @@ def test_per_level_reconstruction_loss_and_shared_selection():
     with torch.no_grad():
         _, _, _, idx3 = clone.rq(x)
     assert torch.equal(idx1, idx3)
+
+
+def test_two_pass_reconstruction_matches_the_reference_and_carries_gradients():
+    """Issue #390: stage-1 indices, stage-2 differentiable rebuild per the author's chain."""
+    torch.manual_seed(11)
+    model = RQVAE(_cfg(), in_dim=32)
+    x = torch.randn(6, 32)
+    _, _, _, indices = model.rq(x)
+    with torch.no_grad():
+        ours = model.rq.last_level_reconstructions
+    rq = model.rq
+    # Reference chain: xh_m = xh_{m-1} + step_m.decode(xh_{m-1}, idx_m), step 0 is the codebook.
+    ref_steps = []
+    for level, layer in enumerate(rq.vq_layers[1:], start=1):
+        ref = RefQINCoStep(32, 16, 2, 32)
+        _load_ref_from_ours(layer, ref)
+        ref_steps.append(ref)
+    xh = torch.zeros(6, 32)
+    level = 0
+    ours_levels = []
+    for layer in rq.vq_layers:
+        if level == 0:
+            xh = xh + layer.get_code_embs()[indices[:, 0]]
+        else:
+            xh = xh + ref_steps[level - 1].decode(xh, indices[:, level])
+        ours_levels.append(xh.clone())
+        level += 1
+    for mine, ref in zip(ours, ours_levels):
+        assert torch.allclose(mine, ref, atol=1e-5)
+    # Backprop the last level only: the earlier selected codewords get gradient through
+    # the later conditional input.
+    last = rq.last_level_reconstructions[-1]
+    loss = ((last - rq.last_input) ** 2).mean()
+    loss.backward()
+    g0 = rq.vq_layers[0].embed.weight.grad
+    selected = indices[:, 0].unique()
+    assert g0 is not None and g0[selected].abs().sum() > 0
