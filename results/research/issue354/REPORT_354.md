@@ -9,6 +9,7 @@
 | 1c LETTER-style (#357 适配) | 使用率 KL（硬分配均衡；非论文式4约束聚类同簇对比） | 0.0481 | ALLOW | **0.0946** | R2 150 |
 | 1d LETTER (#357 终版, 可微 KL) | Sinkhorn 软分配 + 使用率 KL, 编码器梯度已验证 | 0.0453 | ALLOW | **0.0882** | R2 160, 内建轨迹 0 失配 |
 | 1e LETTER (论文式 4) | 容量约束 k-means 码本聚类 + 同簇码字对比 | 0.0457 | ALLOW | **0.0822** | R2 161, 内建轨迹 0 失配 |
+| 1f LETTER (原版求解器) | KMeansConstrained 移植 + 逐 epoch 重聚类 | 0.0536 | ALLOW | **0.0819** | R2 165; 对账逐位一致; 未达 >8.45% 判据 |
 | 2 CoST | 量化保真对比（z↔q̂ 批内 InfoNCE） | 0.0450 | ALLOW | **0.0781** | R2 144 |
 | 3 QuaSID | 双塔协同 + CVPM + HaMR 冲突 margin | 0.0490 | ALLOW | **0.0780** | R2 146 |
 | 4 HG-Rec | Poincaré 球双曲量化 | 0.0471 | ALLOW | **0.0778** | R2 147 |
