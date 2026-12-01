@@ -233,15 +233,22 @@ def test_main_rejects_a_second_export_mismatch(tmp_path, monkeypatch):
 
 def test_main_rejects_a_bad_l1_bucket(tmp_path, monkeypatch):
     import numpy as np
-    module = _module()
-    _, root, result, buckets = _main_env(tmp_path, monkeypatch)
+    module, root, result, buckets = _main_env(tmp_path, monkeypatch)
+    calls = {"n": 0}
+
     def export(identity, bucket_tensor):
+        calls["n"] += 1
         base = np.asarray(bucket_tensor)
         return np.stack([(base + 1) % 4, base + 1, base + 2], axis=1).astype("int64")
+
     monkeypatch.setattr(module, "export", export)
     formal = result / "item_sids.json"
     formal.write_text('{"old": [9, 9, 9, 0]}')
     (result / "export_manifest.json").write_text('{"old_manifest": 1}')
-    with pytest.raises(SystemExit):
+    assert module.RESULT == result  # the same redirected instance runs main
+    with pytest.raises(SystemExit, match="export verification failed"):
         module.main()
+    assert calls["n"] == 2  # both exports ran before the L1 check rejected
     assert formal.read_text() == '{"old": [9, 9, 9, 0]}'
+    assert json.loads((result / "export_manifest.json").read_text()) == {"old_manifest": 1}
+
