@@ -458,13 +458,14 @@ def main() -> None:
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
             if epoch_weight > 0.0:
-                reconstructed, quant_loss, _, tokens, quantized = model(batch, return_quantized=True)
+                reconstructed, quant_loss, _, tokens, quantized, encoded = model(
+                    batch, return_quantized=True, return_encoded=True
+                )
             else:
                 reconstructed, quant_loss, _, _ = model(batch)
             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
             total = loss
             if epoch_weight > 0.0:
-                encoded = raw_module.encoder(batch)
                 h1, h2 = tokens[:, 0], tokens[:, 1]
                 q1 = raw_module.rq.vq_layers[0].embed_code(h1)
                 q2 = raw_module.rq.vq_layers[1].embed_code(h2)
@@ -597,10 +598,9 @@ def main() -> None:
             layer._skip_ddp_reduce = True
         try:
             with torch.no_grad():
-                _, _, _, audit_tokens, audit_quantized = raw_module(
-                    audit_batch, return_quantized=True
+                _, _, _, audit_tokens, audit_quantized, audit_encoded = raw_module(
+                    audit_batch, return_quantized=True, return_encoded=True
                 )
-                audit_encoded = raw_module.encoder(audit_batch)
                 aq1 = raw_module.rq.vq_layers[0].embed_code(audit_tokens[:, 0])
                 aq2 = raw_module.rq.vq_layers[1].embed_code(audit_tokens[:, 1])
                 audit_intermediate = audit_encoded + (aq1 + aq2 - audit_encoded).detach()

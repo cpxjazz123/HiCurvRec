@@ -82,3 +82,23 @@ def test_zero_weight_is_exactly_zero_for_both_heads():
     inter = G.graph_coordinate_loss(inter_head, intermediate, torch.randn(6, 2), valid, weight=0.0)
     assert float(final.detach()) == 0.0
     assert float(inter.detach()) == 0.0
+
+
+def test_forward_returns_the_same_forward_encoder_output():
+    torch.manual_seed(11)
+    cfg = _cfg()
+    cfg.dropout = 0.5
+    model = RQVAE(cfg, in_dim=8)
+    model.train()
+    x = torch.randn(6, 8)
+    first = model(x, return_quantized=True, return_encoded=True)
+    second = model(x, return_quantized=True, return_encoded=True)
+    _, _, _, tokens1, _, encoded1 = first
+    _, _, _, tokens2, _, encoded2 = second
+    assert not torch.allclose(encoded1, encoded2)  # dropout proves a second call differs
+    q1 = model.rq.vq_layers[0].embed_code(tokens1[:, 0])
+    q2 = model.rq.vq_layers[1].embed_code(tokens1[:, 1])
+    same_forward = encoded1 + (q1 + q2 - encoded1).detach()
+    assert torch.allclose(same_forward, q1 + q2)
+    assert len(model(x)) == 4
+    assert len(model(x, return_quantized=True)) == 5

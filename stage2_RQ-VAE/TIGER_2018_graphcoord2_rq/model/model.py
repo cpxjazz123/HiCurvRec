@@ -23,11 +23,16 @@ class RQVAE(nn.Module):
         self.rq = RQLayer(config)
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
 
-    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False):
+    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False,
+                return_encoded: bool = False):
         encoded = self.encoder(embeddings)
         quantized, quant_loss, unused_codes, tokens = self.rq(encoded)
         reconstructed = self.decoder(quantized)
         base = (reconstructed, quant_loss, int(unused_codes), tokens)
+        if return_encoded:
+            # Issue #383: the readout must use the encoder output from this same
+            # forward, not a second encoder call (which can resample dropout).
+            return (*base, quantized, encoded)
         if return_quantized:
             # Issue #378: the public cumulative hard-quantized tensor, including
             # the frozen STE.  The default four-tuple is unchanged for every
