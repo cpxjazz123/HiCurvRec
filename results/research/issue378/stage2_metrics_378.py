@@ -11,7 +11,7 @@ import pyarrow.parquet as pq
 
 REPO = Path(__file__).resolve().parents[3]
 ARM = "TIGER_2018_graphcoord_rq"
-RUN_ID = "stage2_82f2172425bb4360aff57c47d723b570"
+RUN_ID = "stage2_bb6510c338e84c0188dbbda3d1a5124c"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM / "result"
 SID = RUN / "item_sids.json"
 sys.path.insert(0, str(REPO))

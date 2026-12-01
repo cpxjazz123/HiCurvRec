@@ -119,14 +119,16 @@ the baseline divides its four-rank mean.
 
 ## 4. Fixed protocol
 
-- Single-card branch (`GENREC_SINGLE_GPU=1`), one process, seed 42, 1000 epochs, no early stop.
+- Formal four-rank DDP (`world_size=4`, one 4096-item batch per rank, global 16,384), seed 42,
+  1000 epochs, no early stop. A one-card host may use the declared single-card branch; it is
+  recorded as a layout diagnostic and is not the formal four-card evidence.
 - `BATCH_SIZE_PER_RANK = 4096`; the item batch is the same 9,922 deduplicated training items.
 - Three codebooks of 256 codes, dimension 32, `vq_type="vq"`, beta 0.25, Sinkhorn only on the last level
   (`sk_epsilon=0.003`, `sk_iters=50`); L1/L2 argmin; public hard assignment and SID export unchanged.
 - KMeans codebook initialization uses `random_state=42` explicitly (issue requirement).
 - The head is training-only; export uses `raw_module.get_indices(all_embeddings, infer_use_sk=False)` and the
   existing four-token collision extension. The head is not in the saved checkpoint and not read by Stage3.
-- Stage3 is the frozen 2018 protocol (150 epochs, seed 42, beam 20, single-card) and is not modified.
+- Stage3 is the frozen 2018 protocol (150 epochs, seed 42, beam 20) and is not modified.
 
 ## 5. Paper / reference comparison
 

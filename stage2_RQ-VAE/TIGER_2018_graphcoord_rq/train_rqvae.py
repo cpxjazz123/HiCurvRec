@@ -13,8 +13,9 @@ and the SID export.  The readout is training-only and is not saved in the
 checkpoint or read by the exporter.
 
 2026-12-01 (issue #378):
-- single-card layout is frozen by the issue; the trainer refuses a multi-card
-  launch instead of silently changing the global batch
+- the formal layout is the frozen four-rank recipe (global batch = 4 x 4096); a
+  one-card host falls back to the single-card branch only when the probe/launcher
+  selects it
 - the delayed ramp is the same fraction of the 1000-epoch budget (epoch 500 to
   1000), but the cap is 0.02
 - coverage, per-level codebook usage and maximum bucket are recorded at every
@@ -38,7 +39,9 @@ import pandas as pd
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, TensorDataset
+import torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 
 from model import RQVAE
 from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
@@ -224,18 +227,21 @@ def graph_weight(epoch: int) -> float:
 
 
 def resolve_single_gpu() -> bool:
-    """Refuse any layout other than the issue-frozen single card."""
+    """Use one card only when forced or when the host has exactly one visible card."""
     forced = os.environ.get(SINGLE_GPU_ENV)
     if forced is not None and forced.strip() not in ("", "0", "false", "False"):
         if torch.cuda.device_count() < 1:
             raise RuntimeError("single-card Stage2 requested but no CUDA device is visible")
         return True
     if int(os.environ.get("RANK", -1)) >= 0:
-        raise RuntimeError("issue #378 freezes single-card; a torchrun rank child is not allowed")
-    if int(torch.cuda.device_count()) == 1:
+        return False
+    visible = int(torch.cuda.device_count())
+    if visible == 1:
         return True
+    if visible >= 4:
+        return False
     raise RuntimeError(
-        "issue #378 freezes single-card; set GENREC_SINGLE_GPU=1 and CUDA_VISIBLE_DEVICES=0"
+        f"Stage2 needs one or four visible cards; found {visible}; pin CUDA_VISIBLE_DEVICES"
     )
 
 
@@ -274,14 +280,24 @@ def _tokenizer_config() -> SimpleNamespace:
 
 
 def main() -> None:
-    # === Issue #378: the single-card layout is frozen ===
+    # === LAYOUT: four ranks when the host offers four cards, one only when forced/one card ===
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
-    if not resolve_single_gpu():
-        raise RuntimeError("issue #378 freezes single-card")
-    rank, world_size, local_rank = 0, 1, 0
-    device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+    single = resolve_single_gpu()
+    if single:
+        rank, world_size, local_rank = 0, 1, 0
+        device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+        print("[single card] one process, the historical global batch", flush=True)
+    else:
+        if int(os.environ.get("RANK", -1)) < 0:
+            raise RuntimeError("Stage2 four-card layout must be launched by launcher.launch/torchrun")
+        dist.init_process_group(backend="nccl")
+        rank = dist.get_rank()
+        world_size = dist.get_world_size()
+        local_rank = int(os.environ.get("LOCAL_RANK", rank))
+        torch.cuda.set_device(local_rank)
+        device = torch.device(f"cuda:{local_rank}")
 
-    set_seed(SEED)
+    set_seed(SEED + rank)
     embeddings = maybe_apply_pca(load_embeddings(EMBEDDING_FILE), PCA_DIM, SEED)
     train_frame = pd.read_parquet(TRAIN_FILE)
     train_ids = np.unique(train_frame["target"].to_numpy(dtype=np.int64))
@@ -300,18 +316,33 @@ def main() -> None:
         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
     target_coords, target_valid = target.tensors(device)
     head = build_readout(CODEBOOK_DIM, GRAPH_COORD_DIM).to(device)
+    if world_size > 1:
+        # The head is outside the model DDP wrapper; make every rank start from
+        # rank 0's parameters, then average its gradients before each step.
+        for parameter in head.parameters():
+            dist.broadcast(parameter.data, 0)
 
     # The item ids travel with the embeddings so the readout can index the
     # frozen per-item target without assuming that train_ids is 0..N-1.
     train_dataset = TensorDataset(train_embeddings, torch.from_numpy(train_ids.astype(np.int64)))
+    train_sampler = (
+        DistributedSampler(train_dataset, num_replicas=world_size, rank=rank,
+                           shuffle=True, seed=SEED, drop_last=False)
+        if world_size > 1 else None
+    )
     loader = DataLoader(
         train_dataset,
         batch_size=BATCH_SIZE_PER_RANK,
-        shuffle=True,
+        shuffle=(train_sampler is None),
+        sampler=train_sampler,
         num_workers=NUM_WORKERS,
         pin_memory=device.type == "cuda",
         persistent_workers=False,  # 2026-09-24: 关闭避免每个 epoch 都 fork 一次
     )
+    if world_size > 1:
+        model = DDP(model, device_ids=[local_rank], output_device=local_rank,
+                    find_unused_parameters=False)
+    raw_module = model.module if isinstance(model, DDP) else model
 
     if OPTIMIZER.lower() == "adagrad":
         optimizer = torch.optim.Adagrad(
@@ -353,7 +384,7 @@ def main() -> None:
         gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED,
         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
         all_items=len(all_embeddings), train_items=len(train_embeddings),
-        embedding_shape=list(embeddings.shape), world_size=world_size, single_card=True,
+        embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
         mechanism="graph_diffusion_coordinate_readout",
         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
@@ -363,7 +394,9 @@ def main() -> None:
 
     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     with torch.no_grad():
-        model.init_codebook(train_embeddings.to(device))
+        raw_module.init_codebook(train_embeddings.to(device))
+    if world_size > 1:
+        dist.barrier()
 
     # Stage3 only consumes the final-epoch weights, so tracking the best
     # collision across epochs would be misleading; keep the last evaluation.
@@ -373,6 +406,8 @@ def main() -> None:
     codebook_sizes = list(config.codebook_size)
 
     for epoch in range(1, EPOCHS + 1):
+        if train_sampler is not None:
+            train_sampler.set_epoch(epoch - 1)
         model.train()
         head.train()
         losses: list[float] = []
@@ -390,7 +425,7 @@ def main() -> None:
                 reconstructed, quant_loss, _, _, quantized = model(batch, return_quantized=True)
             else:
                 reconstructed, quant_loss, _, _ = model(batch)
-            loss, recon_loss = model.compute_loss(batch, reconstructed, quant_loss)
+            loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
             total = loss
             if epoch_weight > 0.0:
                 aux = graph_coordinate_loss(
@@ -405,6 +440,11 @@ def main() -> None:
             (total / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
+        if world_size > 1:
+            for parameter in head.parameters():
+                if parameter.grad is not None:
+                    dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
+                    parameter.grad /= world_size
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(
                 list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
@@ -417,6 +457,12 @@ def main() -> None:
         avg_recon = float(np.mean(recons)) if recons else 0.0
         avg_graph = float(np.mean(graph_losses)) if graph_losses else 0.0
         avg_graph_valid = float(np.mean(graph_valid_rows)) if graph_valid_rows else 0.0
+        if world_size > 1:
+            stats = torch.tensor([avg_loss, avg_recon, avg_graph, avg_graph_valid],
+                                 dtype=torch.float64, device=device)
+            dist.all_reduce(stats, op=dist.ReduceOp.SUM)
+            stats /= world_size
+            avg_loss, avg_recon, avg_graph, avg_graph_valid = [float(value) for value in stats.tolist()]
         cur_lr = optimizer.param_groups[0]["lr"]
 
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
@@ -436,109 +482,131 @@ def main() -> None:
             continue
 
         model.eval()
-        with torch.no_grad():
-            raw_tokens = model.get_indices(
-                all_embeddings.to(device), infer_use_sk=False
-            ).cpu().numpy().astype(np.int64)
-        raw_unique = int(len(np.unique(raw_tokens, axis=0)))
-        collision_v = 1.0 - raw_unique / len(raw_tokens)
-        final_collision = collision_v
-        final_raw_unique = raw_unique
-        final_occupancy = level_occupancy(raw_tokens)
-        print(
-            f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
-            f"graph={avg_graph:.6f} w={epoch_weight:.4f} lr={cur_lr:.3e} "
-            f"raw_unique={raw_unique}/{len(raw_tokens)} collision={collision_v:.6f} "
-            f"coverage={target.coverage:.6f} occupancy={final_occupancy} time={epoch_time_s}s",
-            flush=True,
-        )
-        _record(
-            rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon,
-            graph_loss=avg_graph, graph_weight=epoch_weight,
-            graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
-            lr=cur_lr, epoch_time_s=epoch_time_s,
-            cumulative_time_s=round(time.time() - _T0, 3),
-            raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
-            **final_occupancy,
-        )
+        if rank == 0:
+            for layer in raw_module.rq.vq_layers:
+                layer._skip_ddp_reduce = True
+            try:
+                with torch.no_grad():
+                    raw_tokens = raw_module.get_indices(
+                        all_embeddings.to(device), infer_use_sk=False
+                    ).cpu().numpy().astype(np.int64)
+            finally:
+                for layer in raw_module.rq.vq_layers:
+                    layer._skip_ddp_reduce = False
+            raw_unique = int(len(np.unique(raw_tokens, axis=0)))
+            collision_v = 1.0 - raw_unique / len(raw_tokens)
+            final_collision = collision_v
+            final_raw_unique = raw_unique
+            final_occupancy = level_occupancy(raw_tokens)
+            print(
+                f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
+                f"graph={avg_graph:.6f} w={epoch_weight:.4f} lr={cur_lr:.3e} "
+                f"raw_unique={raw_unique}/{len(raw_tokens)} collision={collision_v:.6f} "
+                f"coverage={target.coverage:.6f} occupancy={final_occupancy} time={epoch_time_s}s",
+                flush=True,
+            )
+            _record(
+                rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon,
+                graph_loss=avg_graph, graph_weight=epoch_weight,
+                graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
+                lr=cur_lr, epoch_time_s=epoch_time_s,
+                cumulative_time_s=round(time.time() - _T0, 3),
+                raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+                **final_occupancy,
+            )
+        if world_size > 1:
+            dist.barrier()
 
     # === 训练结束: save the endpoint checkpoint and export the SID ===
     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
-    final_state = {
-        name: value.detach().cpu().clone()
-        for name, value in model.state_dict().items()
-    }
-    CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(
-        {
-            "state_dict": final_state,
-            "epoch": EPOCHS,
+    if rank == 0:
+        final_state = {
+            name: value.detach().cpu().clone()
+            for name, value in raw_module.state_dict().items()
+        }
+        CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            {
+                "state_dict": final_state,
+                "epoch": EPOCHS,
+                "collision": final_collision,
+                "selection": "final_epoch",
+            },
+            CHECKPOINT,
+        )
+        _record(
+            rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
+            reason="final_epoch", collision=final_collision,
+            raw_unique=final_raw_unique,
+        )
+        raw_module.eval()
+        for layer in raw_module.rq.vq_layers:
+            layer._skip_ddp_reduce = True
+        try:
+            with torch.no_grad():
+                raw_tokens = raw_module.get_indices(
+                    all_embeddings.to(device), infer_use_sk=False
+                ).cpu().numpy().astype(np.int64)
+        finally:
+            for layer in raw_module.rq.vq_layers:
+                layer._skip_ddp_reduce = False
+        sid = _extend_collisions(raw_tokens, codebook_sizes)
+        if len(np.unique(sid, axis=0)) != len(sid):
+            raise RuntimeError("RecBole SID extension failed to make item codes unique")
+        occupancy = level_occupancy(raw_tokens)
+        OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
+        np.save(OUTPUT_SID, sid)
+        payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
+        OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        summary = {
+            "issue": 378,
+            "arm": ARM_NAME,
+            "mechanism": "graph_diffusion_coordinate_readout",
+            "epochs": EPOCHS,
+            "world_size": world_size,
+            "single_card": single,
+            "target_path": str(target.path),
+            "target_digest": target.digest,
+            "target_coverage": target.coverage,
+            "raw_shape": list(raw_tokens.shape),
+            "sid_shape": list(sid.shape),
             "collision": final_collision,
-            "selection": "final_epoch",
-        },
-        CHECKPOINT,
-    )
-    _record(
-        rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
-        reason="final_epoch", collision=final_collision,
-        raw_unique=final_raw_unique,
-    )
-    model.eval()
-    with torch.no_grad():
-        raw_tokens = model.get_indices(
-            all_embeddings.to(device), infer_use_sk=False
-        ).cpu().numpy().astype(np.int64)
-    sid = _extend_collisions(raw_tokens, codebook_sizes)
-    if len(np.unique(sid, axis=0)) != len(sid):
-        raise RuntimeError("RecBole SID extension failed to make item codes unique")
-    occupancy = level_occupancy(raw_tokens)
-    OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
-    np.save(OUTPUT_SID, sid)
-    payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
-    OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    summary = {
-        "issue": 378,
-        "arm": ARM_NAME,
-        "mechanism": "graph_diffusion_coordinate_readout",
-        "epochs": EPOCHS,
-        "world_size": world_size,
-        "single_card": True,
-        "target_path": str(target.path),
-        "target_digest": target.digest,
-        "target_coverage": target.coverage,
-        "raw_shape": list(raw_tokens.shape),
-        "sid_shape": list(sid.shape),
-        "collision": final_collision,
-        "raw_unique": final_raw_unique,
-        "raw_total": int(len(raw_tokens)),
-        "occupancy": occupancy,
-        "unique_after_extend": int(len(np.unique(sid, axis=0))),
-    }
-    (RESULT_DIR / "graphcoord_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
-    )
-    print(
-        f"[RecBole RQ-VAE] exported raw_shape={raw_tokens.shape} sid_shape={sid.shape} "
-        f"unique={len(np.unique(sid, axis=0))} occupancy={occupancy} -> {OUTPUT_SID}",
-        flush=True,
-    )
-    _record(
-        rank, "train_end", total_wall_time_s=round(time.time() - _T0, 3),
-        final_collision=final_collision, checkpoint_selection="final_epoch",
-        sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID),
-        output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)),
-        target_digest=target.digest, target_coverage=target.coverage, **occupancy,
-    )
+            "raw_unique": final_raw_unique,
+            "raw_total": int(len(raw_tokens)),
+            "occupancy": occupancy,
+            "unique_after_extend": int(len(np.unique(sid, axis=0))),
+        }
+        (RESULT_DIR / "graphcoord_summary.json").write_text(
+            json.dumps(summary, indent=2), encoding="utf-8"
+        )
+        print(
+            f"[RecBole RQ-VAE] exported raw_shape={raw_tokens.shape} sid_shape={sid.shape} "
+            f"unique={len(np.unique(sid, axis=0))} occupancy={occupancy} -> {OUTPUT_SID}",
+            flush=True,
+        )
+        _record(
+            rank, "train_end", total_wall_time_s=round(time.time() - _T0, 3),
+            final_collision=final_collision, checkpoint_selection="final_epoch",
+            sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID),
+            output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)),
+            target_digest=target.digest, target_coverage=target.coverage, **occupancy,
+        )
+    if world_size > 1:
+        dist.barrier()
+        dist.destroy_process_group()
 
 
 def _launch_via_torchrun() -> None:
-    """Issue #378: never fork four ranks; enter the single-card branch."""
+    """Child ranks return; single-card hosts enter main; four-card hosts use launcher.launch."""
     if int(os.environ.get("RANK", -1)) >= 0:
-        raise RuntimeError("issue #378 freezes single-card; a torchrun child is not allowed")
-    os.environ[SINGLE_GPU_ENV] = "1"
-    if "CUDA_VISIBLE_DEVICES" not in os.environ:
-        os.environ["CUDA_VISIBLE_DEVICES"] = _LAUNCHER["single_visible_dev"]
-    main()
+        return
+    if resolve_single_gpu():
+        os.environ[SINGLE_GPU_ENV] = "1"
+        if "CUDA_VISIBLE_DEVICES" not in os.environ:
+            os.environ["CUDA_VISIBLE_DEVICES"] = _LAUNCHER["single_visible_dev"]
+        main()
+        return
+    raise RuntimeError("four-card Stage2 must be launched by tools/research/stage2/launcher.py")
 
 
 if __name__ == "__main__":
