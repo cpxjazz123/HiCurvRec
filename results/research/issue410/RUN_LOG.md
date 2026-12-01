@@ -15,3 +15,12 @@
 - Tests: per-bucket two-bucket mask; empty mask differentiable zero; q2 role gradients reach encoder
   and only the second codebook; four-rank smoke passes.
 - Historical R2 183 remains; no Stage3 analysis experiment is claimed.
+
+## Correction (Issue #411, appended; original text retained)
+
+The epoch 1/499/500/750/1000 statement above was not bound to a completion receipt at the time it
+was audited; `stage2_start.json` only records the asynchronous `smoke_pending` dispatch. The
+authoritative re-verification is run `stage2_96d311dfc9df41fab80ae8a6fa634b9e`:
+`completion_receipt.json` status `completed`, world_size 4, batch/rank 1024, global batch 4096,
+metrics rows 1004, last epoch 1000, source digest recorded. Its metrics contain the same weight
+schedule. The older run remains historical and is not used as completion evidence.

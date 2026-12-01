@@ -12,3 +12,10 @@
 
 Implementation-only repair; no Stage3 experiment. Four-rank Stage2 completed with role loss active
 from the first epoch.
+
+## Correction (Issue #411, appended)
+
+The earlier PASS rows were based on an asynchronous dispatch record plus a transient metrics read.
+Corrected evidence is the completion receipt of `stage2_96d311dfc9df41fab80ae8a6fa634b9e`
+(`completed`, 4 ranks, global batch 4096, 1004 metric rows, last epoch 1000). No conclusion is
+drawn from a missing log or a pre-completion state.
