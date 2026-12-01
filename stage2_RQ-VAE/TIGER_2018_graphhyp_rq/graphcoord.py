@@ -302,8 +302,9 @@ def poincare_scale(target: torch.Tensor, valid: torch.Tensor) -> float:
 def expmap0(values: torch.Tensor, scale: float, radius: float = BALL_RADIUS) -> torch.Tensor:
     """``exp_0(s v) = tanh(s ||v||) v / ||v||`` with zero and boundary limits."""
     norms = values.norm(dim=-1, keepdim=True)
-    factor = torch.where(norms > 1e-12, torch.tanh(float(scale) * norms) / norms,
-                         torch.full_like(norms, float(scale)))
+    safe = norms.clamp_min(1e-12)
+    ratio = torch.tanh(float(scale) * safe) / safe
+    factor = torch.where(norms > 1e-12, ratio, torch.full_like(norms, float(scale)))
     mapped = values * factor
     mapped_norms = mapped.norm(dim=-1, keepdim=True)
     shrink = torch.where(mapped_norms > radius, radius / mapped_norms.clamp_min(1e-12),
@@ -320,15 +321,24 @@ def radius_clamp_fraction(values: torch.Tensor, scale: float,
     return float((mapped > radius).to(torch.float64).mean())
 
 
-def poincare_distance(left: torch.Tensor, right: torch.Tensor,
-                      radius: float = BALL_RADIUS) -> torch.Tensor:
-    """Poincare ball distance for rows already inside ``radius``."""
+def poincare_distance_squared(left: torch.Tensor, right: torch.Tensor) -> torch.Tensor:
+    """Stable ``d_B^2`` limit; equals ``2 ||u-v||^2 / ((1-||u||^2)(1-||v||^2))`` near zero."""
     l2 = (left * left).sum(dim=-1)
     r2 = (right * right).sum(dim=-1)
     diff = ((left - right) ** 2).sum(dim=-1)
     denominator = (1.0 - l2).clamp_min(1e-12) * (1.0 - r2).clamp_min(1e-12)
-    argument = 1.0 + 2.0 * diff / denominator
-    return torch.acosh(argument.clamp_min(1.0 + 1e-12))
+    tangent = 2.0 * diff / denominator
+    argument = (1.0 + tangent).clamp_min(1.0 + 1e-6)
+    exact = torch.acosh(argument) ** 2
+    return torch.where(tangent > 1e-6, exact, 2.0 * tangent)
+
+
+def poincare_distance(left: torch.Tensor, right: torch.Tensor,
+                      radius: float = BALL_RADIUS) -> torch.Tensor:
+    """Poincare ball distance with a finite gradient at coincidence."""
+    squared = poincare_distance_squared(left, right)
+    root = torch.sqrt(squared.clamp_min(1e-12))
+    return torch.where(squared > 0.0, root, torch.zeros_like(root))
 
 
 def graph_coordinate_loss(head: nn.Module, quantized: torch.Tensor, target: torch.Tensor,
@@ -346,6 +356,10 @@ def graph_coordinate_loss(head: nn.Module, quantized: torch.Tensor, target: torc
         scale = poincare_scale(target, valid)
     left = expmap0(prediction[valid], scale)
     right = expmap0(target[valid], scale)
-    distance = poincare_distance(left, right) / (2.0 * float(scale) * float(target.shape[1]) ** 0.5)
-    huber = torch.where(distance <= delta, 0.5 * distance * distance, distance - 0.5 * delta)
+    squared = poincare_distance_squared(left, right)
+    limit = (2.0 * float(scale) * float(target.shape[1]) ** 0.5) ** 2
+    distance = torch.sqrt(squared.clamp_min(1e-12)) / (2.0 * float(scale) * float(target.shape[1]) ** 0.5)
+    quadratic = 0.5 * squared / limit
+    linear = distance - 0.5 * delta
+    huber = torch.where(squared <= limit * float(delta) ** 2, quadratic, linear)
     return float(weight) * huber.mean()

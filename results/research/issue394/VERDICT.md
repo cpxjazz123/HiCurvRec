@@ -2,7 +2,7 @@
 
 | 条目 | 要求 | 实际 | 证据 | 判定 |
 |---|---|---|---|---|
-| 独立候选 | 本地 GraphCoord 基线逐文件复制 | `TIGER_2018_graphhyp_rq`,trainer `cfc0b0b1...` | RUN_LOG.md | PASS |
+| 独立候选 | 本地 GraphCoord 基线逐文件复制 | `TIGER_2018_graphhyp_rq`,trainer `26704766b7...` | RUN_LOG.md | PASS |
 | 固定 -1 Poincare 读出 | 替换欧氏坐标损失 | `graphcoord.py` scale/expmap/distance/Huber | `graphcoord.py` | PASS |
 | 目标/权重/公开路径不变 | 目标、掩码、0.02 上限、Sinkhorn/SID | 未改 | RUN_LOG diff | PASS |
 | 数学已知值 | 映射、距离、零/重合/边界 | 8 tests | `tests/test_hyperbolic.py` | PASS |
