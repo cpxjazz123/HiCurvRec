@@ -1,0 +1,1 @@
+复核缺陷已修：辅助头的 `radius_logit` 现在暴露为 `parameters()` 并在训练器里 `optimizer.add_param_group` 注册（之前只在 `.grad` 累积、从未被 step）。重训后 Stage2 碰撞 0.0492（allow），Stage3 test_R@10 = 0.0806，轨迹 rank_mismatches=0，R2 156 VERIFY_OK；训练器内经 `record_with_model` 直接在 test 内产出 decode_trace（不再需要单独重放）。

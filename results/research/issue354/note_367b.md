@@ -1,0 +1,1 @@
+已迁移：仓库内 20 个 Stage2 指标脚本全部改为 arm+run 作用域输出（`STAGE2_METRICS_354_<arm>_<run12>.json`），共享 `STAGE2_METRICS_347.json` 的写入点清零。复核命令 `git grep -n "STAGE2_METRICS_347.json" HEAD -- results/research/issue354` 在新 HEAD（6aa504544 起）无命中；带作用域的写入点在 HEAD 中可见。§63 canonical 记录仍按 `<ARM>/stage2_metrics/<sid_sha256>.json` 隔离。
