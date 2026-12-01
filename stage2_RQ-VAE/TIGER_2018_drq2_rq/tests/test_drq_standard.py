@@ -30,7 +30,6 @@ def test_continuous_reconstruction_trains_encoder_and_decoder_only():
     dec = [p.grad for p in model.decoder.parameters() if p.grad is not None]
     assert enc and torch.cat([g.abs().flatten() for g in enc]).sum() > 0
     assert dec and torch.cat([g.abs().flatten() for g in dec]).sum() > 0
-    # The quantiser never entered the training graph.
     assert all(p.grad is None for layer in model.rq.vq_layers for p in layer.parameters())
 
 

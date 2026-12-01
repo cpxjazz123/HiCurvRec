@@ -233,6 +233,27 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
     return result
 
 
+def _tokenizer_config() -> SimpleNamespace:
+    sizes = list(CODEBOOK_SIZE)
+    if len(sizes) == 1:
+        sizes *= CODEBOOK_NUM
+    if len(sizes) != CODEBOOK_NUM:
+        raise ValueError("CODEBOOK_SIZE must contain one size or one size per codebook level")
+    return SimpleNamespace(
+        hidden_sizes=HIDDEN_SIZES,
+        codebook_num=CODEBOOK_NUM,
+        codebook_size=tuple(sizes),
+        codebook_dim=CODEBOOK_DIM,
+        dropout=0.0,
+        beta=BETA,
+        vq_type=VQ_TYPE,
+        ema_decay=EMA_DECAY,
+        fix_code_embs=False,
+        sk_epsilon=SK_EPSILON,
+        sk_iters=SK_ITERS,
+    )
+
+
 def main() -> None:
     # === DDP 初始化 ===
     if os.environ.get(SINGLE_GPU_ENV) == "1":
