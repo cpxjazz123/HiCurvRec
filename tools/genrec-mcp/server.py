@@ -293,7 +293,8 @@ def stage2_tracked_cards() -> dict[int, str]:
         # card (observed on TIGER_drq_D3 against TIGER_drq_D0).  Only a terminal
         # status, or a claim older than the frozen-run budget, frees the card.
         status = str(state.get("status") or "")
-        terminal = status in {"stopped", "refused", "finished", "exited_incomplete"}
+        terminal = status in {"stopped", "refused", "finished", "exited_incomplete",
+                           "completed", "failed"}
         # The pre-worker claim carries no launched_at; its file mtime is the
         # claim time, so a fresh state file blocks the card just the same.
         stamp = state.get("launched_at") or path.stat().st_mtime
@@ -2310,7 +2311,57 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             raise ValueError("four ranks did not write this run's metrics within %s s: %s" %
                              (STAGE2_LIVENESS_TIMEOUT_S,
                               _tail_text(Path(run["logs"]["native_log"]), 2000)))
-        return 0
+        deadline = time.time() + 2 * 3600
+        while time.time() < deadline:
+            if child.poll() is not None and _stage2_finished(result_dir, tree):
+                break
+            time.sleep(5)
+        returncode = child.poll()
+        if returncode is None:
+            try:
+                returncode = child.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(os.getpgid(child.pid), signal.SIGTERM)
+                except (OSError, ProcessLookupError):
+                    child.kill()
+                returncode = 1
+        complete = returncode == 0 and _stage2_finished(result_dir, tree)
+        metrics_path = Path(run["logs"]["metrics"])
+        rows = 0
+        last_epoch = None
+        if metrics_path.is_file():
+            for line in metrics_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                rows += 1
+                if row.get("event") == "train":
+                    last_epoch = row.get("epoch")
+        receipt = {
+            "schema": "genrec.stage2.completion/1",
+            "run_id": run["run_id"],
+            "arm": state["arm"],
+            "status": "completed" if complete else "failed",
+            "exit_code": int(returncode),
+            "source_digest": state.get("source_digest"),
+            "source_tree": str(run["source"]),
+            "entrypoint": str(run["entry"]),
+            "result_dir": str(result_dir),
+            "logs": run["logs"],
+            "metrics_rows": rows,
+            "last_epoch": last_epoch,
+            "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
+                                if (result_dir / name).is_file()),
+        }
+        receipt_path = result_dir / "completion_receipt.json"
+        receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        state.update(status=receipt["status"], exit_code=int(returncode),
+                     completion_receipt=str(receipt_path),
+                     completed_at=time.time())
+        save_state(state_key, state)
+        return 0 if complete else 1
     except Exception as exc:
         state.update(status="refused", refused=type(exc).__name__ + ": " + str(exc))
         save_state(state_key, state)
@@ -2472,6 +2523,20 @@ def tool_stage2_status(source_dir: str) -> dict:
         try:
             run = persisted_run(REPO, state)
         except (OSError, ValueError, KeyError) as exc:
+            worker_alive_pending = state_process_live(
+                state.get("worker_pid"), HARNESS_DIR / "stage2_worker.py")
+            if state.get("status") in {"smoke_pending", "starting"} and worker_alive_pending:
+                return {
+                    "status": state["status"],
+                    "run_id": state.get("run_id"),
+                    "dispatch_id": state.get("dispatch_id"),
+                    "worker_pid": state.get("worker_pid"),
+                    "worker_alive": True,
+                    "worker_log": state.get("worker_log"),
+                    "completion_receipt": None,
+                    "refused": str(exc),
+                    "state": state,
+                }
             return {"status": "refused", "refused": str(exc), "state": state}
         entry = Path(run["entry"])
     result_dir = Path(run["result"]) if run else tree_result_dir(tree)
@@ -2532,6 +2597,8 @@ def tool_stage2_status(source_dir: str) -> dict:
     return {
         "status": status,
         "completion_evidence": completion_evidence,
+        "completion_receipt": state.get("completion_receipt"),
+        "exit_code": state.get("exit_code"),
         "tree": str(tree),
         "arm": run["arm"] if run else tree_arm(tree),
         "result_dir": str(result_dir),
