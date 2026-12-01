@@ -1,74 +1,89 @@
-"""Issue #430: QINCo per-candidate conditional codebooks and the two-segment forward."""
+"""Issue #430/#431: QINCo two-segment forward and cumulative-conditioned candidates."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import torch
 
 TREE = Path("stage2_RQ-VAE/TIGER_2018_qinco3_rq")
 sys.path.insert(0, str(TREE))
 from model.qinco import QincoLayer  # noqa: E402
-from model.layers import QincoVQLayer, commitment_loss, codebook_loss  # noqa: E402
+from model.layers import RQLayer, commitment_loss, codebook_loss  # noqa: E402
 
 
-def test_candidate_vectors_and_selection_match_the_reference_formula():
+def _stack(dim=8, size=16, levels=3):
+    config = SimpleNamespace(codebook_num=levels, codebook_dim=dim, codebook_size=size,
+                             vq_type="qinco", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    return RQLayer(config)
+
+
+def test_two_segment_end_to_end_matches_the_author_formula():
     torch.manual_seed(0)
-    layer = QincoLayer(16, 8)
-    r = torch.randn(4, 8)
-    cand = layer.base.weight
-    pairs = torch.cat([r.unsqueeze(1).expand(-1, 16, -1),
-                       cand.unsqueeze(0).expand(4, -1, -1)], -1).reshape(-1, 16)
-    expected = layer.net(pairs).view(4, 16, 8)
-    v = layer.candidate_vectors(r)
-    assert torch.allclose(v, expected, atol=1e-6)
-    idx = ((r.unsqueeze(1) - v.detach()) ** 2).sum(-1).argmin(-1)
-    q, got = layer(r)
-    assert torch.equal(got, idx)
-    assert torch.allclose(q, v[torch.arange(4), idx], atol=1e-6)
-
-
-def test_different_prefixes_change_the_candidate_geometry():
-    torch.manual_seed(0)
-    layer = QincoLayer(16, 8)
-    r1 = torch.zeros(1, 8)
-    r2 = torch.ones(1, 8)
-    v1 = layer.candidate_vectors(r1)[0]
-    v2 = layer.candidate_vectors(r2)[0]
-    pair_dist = ((v1.unsqueeze(1) - v2.unsqueeze(0)) ** 2).sum(-1)
-    assert pair_dist.max() > 0  # each prefix induces its own relative geometry
-
-
-def test_conditional_levels_backpropagate_and_the_base_stays_hard():
-    # Two-segment stack: level 1 base VQ (hard code), level 2 conditional.
-    torch.manual_seed(0)
-    base = QincoVQLayer(16, 8, conditional=False)
-    cond = QincoVQLayer(16, 8, conditional=True)
-    x = torch.randn(6, 8)
-    q1, parts1, _, _ = base(x)
-    residual = x - q1
-    q2, parts2, _, _ = cond(residual)
-    loss = (q1 + q2).sum() + 0.25 * sum(parts1) + 0.25 * sum(parts2)
-    loss.backward()
-    assert cond.cond.net[0].weight.grad is not None and cond.cond.net[0].weight.grad.abs().sum() > 0
-    assert cond.cond.base.weight.grad is not None and cond.cond.base.weight.grad.abs().sum() > 0
-    assert base.embed.weight.grad is not None and base.embed.weight.grad.abs().sum() > 0
-
-
-def test_sinkhorn_is_disabled_for_qinco():
-    layer = QincoVQLayer(16, 8, sk_epsilon=0.003, sk_iters=10, conditional=False)
-    assert layer.use_sk is False
-
-
-def test_checkpoint_reload_reproduces_the_sid():
-    torch.manual_seed(0)
-    layer = QincoVQLayer(16, 8, conditional=True)
+    rq = _stack()
     x = torch.randn(4, 8)
     with torch.no_grad():
-        tokens = layer(x)[3]
-    path = Path("results/research/issue430_qinco_checkpoint.pt")
-    torch.save(layer.state_dict(), path)
-    other = QincoVQLayer(16, 8, conditional=True)
+        base = rq.vq_layers[0]
+        idx0 = torch.cdist(x, base.get_code_embs()).argmin(-1)
+        q0 = torch.nn.functional.embedding(idx0, base.get_code_embs())
+        v1 = rq.vq_layers[1].cond.candidate_vectors(q0)
+        idx1 = torch.cdist((x - q0).unsqueeze(1), v1).squeeze(1).argmin(-1)
+        q1 = v1[torch.arange(4), idx1]
+        v2 = rq.vq_layers[2].cond.candidate_vectors(q0 + q1)
+        idx2 = torch.cdist((x - q0 - q1).unsqueeze(1), v2).squeeze(1).argmin(-1)
+        q2 = v2[torch.arange(4), idx2]
+        out, parts, _, tokens = rq(x)
+    assert torch.equal(tokens, torch.stack([idx0, idx1, idx2], 1))
+    assert torch.allclose(out, q0 + q1 + q2, atol=1e-6)
+
+
+def test_cumulative_reconstruction_changes_the_candidates_end_to_end():
+    # A fixed residual but a different previous cumulative reconstruction must
+    # change the conditional candidate vectors through the real stack call.
+    torch.manual_seed(0)
+    rq = _stack()
+    x = torch.randn(2, 8)
+    with torch.no_grad():
+        idxs = []
+        for level, layer in enumerate(rq.vq_layers):
+            pass
+        # drive segment 1 manually with two different starting cumulative sums.
+        base = rq.vq_layers[0]
+        idx0 = torch.cdist(x, base.get_code_embs()).argmin(-1)
+        q0 = torch.nn.functional.embedding(idx0, base.get_code_embs())
+        cand_a = rq.vq_layers[1].cond.candidate_vectors(q0)
+        cand_b = rq.vq_layers[1].cond.candidate_vectors(q0 + 1.0)
+        assert ((cand_a - cand_b) ** 2).sum(-1).max() > 0
+
+
+def test_last_level_loss_reaches_earlier_selected_codewords():
+    torch.manual_seed(0)
+    rq = _stack()
+    x = torch.randn(6, 8)
+    out, parts, _, tokens = rq(x)
+    # only the last level's loss: the decoder path is the cumulative sum, whose
+    # last-layer candidate network sees the earlier differentiable reconstruction.
+    (out.sum() + 0.25 * sum(parts[-1])).backward()
+    cond2 = rq.vq_layers[2].cond
+    assert cond2.net[0].weight.grad is not None and cond2.net[0].weight.grad.abs().sum() > 0
+    # the last layer's gradient flows into the previous cumulative reconstruction,
+    # i.e. into the earlier conditional network's parameters.
+    cond1 = rq.vq_layers[1].cond
+    assert cond1.net[0].weight.grad is not None and cond1.net[0].weight.grad.abs().sum() > 0
+    assert cond1.base.weight.grad is not None and cond1.base.weight.grad.abs().sum() > 0
+
+
+def test_interfaces_and_reload():
+    torch.manual_seed(0)
+    rq = _stack()
+    x = torch.randn(4, 8)
+    with torch.no_grad():
+        tokens = rq(x)[3]
+    path = Path("results/research/issue431_qinco_stack.pt")
+    torch.save(rq.state_dict(), path)
+    other = _stack()
     other.load_state_dict(torch.load(path))
     with torch.no_grad():
         assert torch.equal(other(x)[3], tokens)

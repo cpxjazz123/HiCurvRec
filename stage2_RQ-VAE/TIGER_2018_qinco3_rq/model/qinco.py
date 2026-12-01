@@ -1,20 +1,22 @@
 """QINCo v1 (arXiv 2401.14732): per-candidate conditional codebooks.
 
-Level 1 is the base VQ codebook.  For levels 2..L the cumulative reconstruction
-r of the previous levels and every base codeword c_j are fed into a per-candidate
-nonlinear conditional network v_j = MLP([r; c_j]); the integer selection is the
-author's no-grad argmin over ||r - v_j||, and the differentiable reconstruction
-uses the selected v_{j*} so the last-level loss back-propagates into the lower
-levels' selected candidates.  A shared Linear shift / post-selection auxiliary
-loss is NOT this mechanism.
+Two-segment forward over the whole RQ stack (issue #431):
+  Segment 1 (no_grad): integer indices are produced layer by layer; the level-0
+  index minimises ||residual - base_codebook_j||; for levels > 0 the conditional
+  network receives the *previous cumulative reconstruction* and every candidate
+  base codeword, and the index minimises ||residual - v_j||.
+  Segment 2 (differentiable): the same indices are reused; starting from the
+  first level the cumulative reconstruction is accumulated differentiably, and
+  each later conditional network consumes the previous levels' differentiable
+  cumulative reconstruction.  The per-level commitment/codebook terms and the
+  decoder path keep the paper's gradient boundaries; the SID export reuses the
+  segment-1 indices.
 """
 
 from __future__ import annotations
 
 import torch
 import torch.nn as nn
-
-import torch.nn.functional as F
 
 
 class QincoLayer(nn.Module):
@@ -27,15 +29,9 @@ class QincoLayer(nn.Module):
         self.net = nn.Sequential(
             nn.Linear(2 * self.dim, hidden), nn.ReLU(), nn.Linear(hidden, self.dim))
 
-    def candidate_vectors(self, residual: torch.Tensor) -> torch.Tensor:
-        batch = residual.shape[0]
+    def candidate_vectors(self, previous_reconstruction: torch.Tensor) -> torch.Tensor:
+        batch = previous_reconstruction.shape[0]
         cand = self.base.weight.unsqueeze(0).expand(batch, -1, -1)
-        pairs = torch.cat([residual.unsqueeze(1).expand(batch, self.size, -1), cand], dim=-1)
+        pairs = torch.cat(
+            [previous_reconstruction.unsqueeze(1).expand(batch, self.size, -1), cand], dim=-1)
         return self.net(pairs)
-
-    def forward(self, residual: torch.Tensor, infer_use_sk: bool = False):
-        v = self.candidate_vectors(residual)
-        with torch.no_grad():
-            idx = ((residual.unsqueeze(1) - v.detach()) ** 2).sum(-1).argmin(-1)
-        q = v[torch.arange(residual.shape[0], device=residual.device), idx]
-        return q, idx

@@ -158,38 +158,16 @@ class VQLayer(nn.Module):
 
 
 class QincoVQLayer(VQLayer):
-    """QINCo: level 1 is the base VQ codebook; later levels use the conditional network."""
+    """Level-0/base quantiser for QINCo; the two-segment drive lives in RQLayer."""
 
     def __init__(self, codebook_size, codebook_dim, beta=0.25, sk_epsilon=-1.0,
                  sk_iters=-1, distance=None, *, conditional=False, hidden=64):
         super().__init__(codebook_size, codebook_dim, beta, -1.0, -1, distance=distance)
         self.conditional = bool(conditional)
-        self.cond = None
-        if self.conditional:
-            self.cond = QincoLayer(self.n_embed, self.dim, hidden)
+        self.cond = QincoLayer(self.n_embed, self.dim, hidden) if self.conditional else None
 
     def forward(self, x, infer_use_sk=False):
-        latent = x.view(-1, self.dim)
-        if not self.conditional:
-            embed_ind = self._indices(self._distances(latent), infer_use_sk)
-            q = torch.nn.functional.embedding(embed_ind, self.get_code_embs())
-        else:
-            q, embed_ind = self.cond(latent)
-        # STE for the decoder path; the quantisation terms keep the live q so the
-        # base codebook / conditional network receive their gradients.
-        x_q = (latent + (q - latent).detach()).view(x.shape)
-        onehot = torch.nn.functional.one_hot(embed_ind, self.n_embed)
-        used = onehot.sum(0)
-        if distributed.is_initialized() and infer_use_sk is False and not getattr(self, "_skip_ddp_reduce", False):
-            distributed.all_reduce(used, op=distributed.ReduceOp.SUM)
-        unused_codes = int((used == 0).sum().item())
-        quant_parts = (commitment_loss(latent, q), codebook_loss(latent, q))
-        return x_q, quant_parts, unused_codes, embed_ind.view(*x.shape[:-1])
-
-    def get_code_embs(self):
-        if self.conditional:
-            return self.cond.base.weight
-        return self.embed.weight
+        raise RuntimeError("QINCo quantisation is driven by RQLayer's two-segment forward")
 
 
 class EMAVQLayer(VQLayer):
@@ -336,6 +314,8 @@ class RQLayer(nn.Module):
         x: torch.Tensor,
         infer_use_sk: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor, float, torch.Tensor]:
+        if self.vq_type == "qinco":
+            return self._qinco_forward(x)
         quantized_x = torch.zeros(x.shape[0], self.codebook_dim, device=x.device)
         per_level_parts: list = []
         num_unused_codes = 0.0
@@ -356,3 +336,40 @@ class RQLayer(nn.Module):
         for vq_layer in self.vq_layers:
             residual = vq_layer.init_codebook(residual, device)
         return residual
+
+    def _qinco_forward(self, x: torch.Tensor):
+        latent = x.view(x.shape[0], self.codebook_dim)
+        base = self.vq_layers[0]
+        # Segment 1: no_grad integer indices (SID export reuses them).
+        with torch.no_grad():
+            idxs = []
+            residual = latent
+            cumulative = torch.zeros_like(latent)
+            for level, layer in enumerate(self.vq_layers):
+                if level == 0:
+                    idx = self.distance(residual, layer.get_code_embs()).argmin(-1)
+                else:
+                    v = layer.cond.candidate_vectors(cumulative)
+                    idx = torch.cdist(residual.unsqueeze(1), v).squeeze(1).argmin(-1)
+                idxs.append(idx)
+                if level == 0:
+                    q = torch.nn.functional.embedding(idx, layer.get_code_embs())
+                else:
+                    q = v[torch.arange(latent.shape[0], device=latent.device), idx]
+                residual = residual - q
+                cumulative = cumulative + q
+        # Segment 2: differentiable cumulative reconstruction with the same indices.
+        cumulative = torch.zeros_like(latent)
+        residual = latent
+        per_level_parts = []
+        for level, layer in enumerate(self.vq_layers):
+            if level == 0:
+                q = torch.nn.functional.embedding(idxs[0], base.get_code_embs())
+            else:
+                v = layer.cond.candidate_vectors(cumulative)
+                q = v[torch.arange(latent.shape[0], device=latent.device), idxs[level]]
+            per_level_parts.append((commitment_loss(residual, q), codebook_loss(residual, q)))
+            residual = residual - q.detach()
+            cumulative = cumulative + q
+        output = torch.stack(idxs, dim=1)
+        return cumulative.view(x.shape), per_level_parts, 0, output
