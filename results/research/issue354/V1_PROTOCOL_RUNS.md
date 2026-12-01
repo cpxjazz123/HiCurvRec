@@ -125,3 +125,13 @@
   three-level collision 0.9998 and the admission refuses it.  The earlier 0.0414
   KMeans-label SID came from fitting noise on the degenerate latent; it stays
   as the pre-fix diagnostic.  Stage3 is not started.
+
+## 2026-12-02 Guided SID (#437) reload check
+
+- The guided arm forces the L1 code to the frozen category buckets; the reload
+  reproduces the bucket assignment exactly (l1_bucket_mismatch 0/9922).
+- The full SID replay from the saved checkpoint mismatches 5501/9922: the
+  published SID was exported from the live trainer state while the saved best
+  checkpoint is a different epoch, so the SID is not reproducible from the
+  artifact. Recorded as the blocking condition; group 5 keeps the historical
+  0.06357984821572743 negative result and is not marked success.
