@@ -367,6 +367,9 @@ def main() -> None:
         raise ValueError("Training target item ids do not match the embedding rows")
 
     all_embeddings = torch.from_numpy(embeddings)
+    # Issue #347: the dual-graph GGNN fusion before the quantiser (the fixed T5 vectors as input)
+    from dugraph import DualGraphFusion
+    fusion = DualGraphFusion(all_embeddings, REPO_ROOT).to(device)
     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
     train_ids_t = torch.from_numpy(train_ids).to(device)
     # iter48's full transition stream, drawn by its own sampler so the item
@@ -419,9 +422,11 @@ def main() -> None:
     pair_cycle = cycle(pair_loader)
 
     if OPTIMIZER.lower() == "adagrad":
-        optimizer = torch.optim.Adagrad(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+        optimizer = torch.optim.Adagrad(list(model.parameters()) + list(fusion.parameters()),
+                                        lr=LR, weight_decay=WEIGHT_DECAY)
     else:
-        optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+        optimizer = torch.optim.AdamW(list(model.parameters()) + list(fusion.parameters()),
+                                      lr=LR, weight_decay=WEIGHT_DECAY)
     # Issue #290: the single-card transcription of the four-rank protocol — one optimizer step per
     # epoch over the accumulated per-rank batches (the gradient of the four-rank mean), and one pair
     # batch per epoch (the historical per-rank contrastive pool).
@@ -448,9 +453,8 @@ def main() -> None:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     raw_module = model.module if isinstance(model, DDP) else model
     with torch.no_grad():
-        # Issue #347: the codebook init runs on the fused representation (the table
-        # transform lives inside the model, so the checkpoint alone reproduces it)
-        raw_module.init_codebook(raw_module.fuse(all_embeddings)[train_ids_t])
+        # Issue #347: the codebook init runs on the fused representation
+        raw_module.init_codebook(fusion()[train_ids_t])
     if world_size > 1:
         dist.barrier()
 
@@ -475,7 +479,7 @@ def main() -> None:
         n_chunks = max(1, len(loader))
         behavior_loss = torch.zeros((), device=device)
         # Issue #347: the fused representation for this step (the two GGNN branches)
-        fused_all = raw_module.fuse(all_embeddings)
+        fused_all = fusion()
         fused_train = fused_all[train_ids_t]
         if epoch_weight > 0.0:
             # one pair batch per epoch: the historical per-rank contrastive pool
@@ -488,23 +492,25 @@ def main() -> None:
             behavior_loss = behavior_contrastive_loss(
                 residuals, source_ids, target_ids
             )
-        n_chunk_steps = len(loader)
-        for chunk_i, (local_idx,) in enumerate(loader):
+        for (local_idx,) in loader:
             batch = fused_train[local_idx.to(device, non_blocking=True)]
             reconstructed, quant_loss, _, _ = model(batch)
             # === DDP 包装下, 通过 .module 调 compute_loss (避免 DDP all_reduce 干扰) ===
             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
             if not torch.isfinite(loss):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            # the four-rank mean = the mean of the per-rank batch means.
-            # Issue #347: the fused table is one graph shared by every chunk and by the
-            # behaviour loss, so the graph is only released by the last backward.
-            keep_graph = (chunk_i < n_chunk_steps - 1) or (epoch_weight > 0.0)
-            (loss / n_chunks).backward(retain_graph=keep_graph)
+            # the four-rank mean = the mean of the per-rank batch means
+            (loss / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
         if epoch_weight > 0.0:
             (epoch_weight * behavior_loss).backward()
+        # Issue #347: the fusion sits outside the DDP wrapper; average its gradients manually
+        if world_size > 1:
+            for p_ in fusion.parameters():
+                if p_.grad is not None:
+                    dist.all_reduce(p_.grad, op=dist.ReduceOp.SUM)
+                    p_.grad.div_(world_size)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
@@ -544,7 +550,7 @@ def main() -> None:
             if rank == 0:
                 with torch.no_grad():
                     raw_tokens = raw_module.get_indices(
-                        all_embeddings, infer_use_sk=False
+                        fusion().detach(), infer_use_sk=False
                     ).cpu().numpy().astype(np.int64)
                 raw_unique = int(len(np.unique(raw_tokens, axis=0)))
                 collision_v = 1.0 - raw_unique / len(raw_tokens)
@@ -579,6 +585,9 @@ def main() -> None:
         torch.save(
             {
                 "state_dict": final_state,
+                # Issue #347: the fusion weights, needed for the read-only supernode-off intervention
+                "fusion": {name: value.detach().cpu().clone()
+                           for name, value in fusion.state_dict().items()},
                 "epoch": EPOCHS,
                 "collision": final_collision,
                 "selection": "final_epoch",
@@ -598,7 +607,7 @@ def main() -> None:
         try:
             with torch.no_grad():
                 raw_tokens = raw_module.get_indices(
-                    all_embeddings, infer_use_sk=False
+                    fusion().detach(), infer_use_sk=False
                 ).cpu().numpy().astype(np.int64)
         finally:
             for layer in raw_module.rq.vq_layers:
