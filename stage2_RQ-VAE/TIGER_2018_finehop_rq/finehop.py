@@ -206,12 +206,23 @@ class PrefixDiffusion:
             return self.embeddings.sum() * 0.0, zero_stats
         z_all = raw_module.encoder(self.embeddings)
         with torch.no_grad():
-            layer1 = raw_module.rq.vq_layers[0]
-            layer2 = raw_module.rq.vq_layers[1]
-            h1 = layer1._distances(z_all.detach()).argmin(dim=1)
+            # Issue #377: use the public hard-assignment path, not a private argmin.
+            # The frozen RQLayer enables Sinkhorn only on the last level; L1/L2 are
+            # argmin under ``infer_use_sk=False``. The forward is read-only and the
+            # DDP unused-code reduce is skipped, so no quantizer state is updated.
+            layers = list(raw_module.rq.vq_layers)
+            old_skip = [getattr(layer, "_skip_ddp_reduce", False) for layer in layers]
+            for layer in layers:
+                layer._skip_ddp_reduce = True
+            try:
+                _, _, _, tokens = raw_module.rq(z_all.detach(), infer_use_sk=False)
+            finally:
+                for layer, previous in zip(layers, old_skip):
+                    layer._skip_ddp_reduce = previous
+            h1 = tokens[:, 0]
+            h2 = tokens[:, 1]
+            layer1, layer2 = layers[0], layers[1]
             q1 = layer1.embed_code(h1)
-            r2_detached = z_all.detach() - q1
-            h2 = layer2._distances(r2_detached).argmin(dim=1)
             q2 = layer2.embed_code(h2)
         residual2 = z_all - q1.detach()
         residual3 = z_all - q1 - q2

@@ -67,3 +67,13 @@ the current hard parent prefix before truncation, and supervises L2/L3 instead o
 3. `tests/test_finehop_mutation.py`: >=5 injected defects (mask order, self inclusion, normalisation, KL direction,
    temperature, denominator guard) caught by named assertions.
 4. Real graph/support SHA and coverage counts; real-entry 1-epoch smoke and mechanism-active 2-epoch smoke.
+
+## 7. Public hard assignment for parent prefixes (issue #377)
+
+- `finehop.loss` now obtains `tokens = raw_module.rq(z.detach(), infer_use_sk=False)` under `no_grad`, with the
+  per-layer `_skip_ddp_reduce` guard; this is the public RQ hard-assignment path, no state update.
+- The frozen `RQLayer` enables Sinkhorn only on the **last** level (`use_sk = level == codebook_num-1`). L1/L2 have
+  `use_sk=False`, so parent prefixes are argmin under the public path; L3 Sinkhorn is not a parent prefix.
+- Real-checkpoint parity (`results/research/issue376/test_parent_parity.py`): 9,922 items, h1/h2 mismatches **0**;
+  `l1_use_sk=False`, `l2_use_sk=False`, `l3_use_sk=True`; crafted active-Sinkhorn vs argmin differs on 8,905 L3 items.
+  The previous Stage2 SID/result is therefore behavior-identical and is not retrained.
