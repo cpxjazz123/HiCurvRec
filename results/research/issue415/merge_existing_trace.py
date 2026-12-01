@@ -37,6 +37,33 @@ def main() -> int:
     names = [path.name for path in shards]
     if names != ["rank0.npz", "rank1.npz", "rank2.npz", "rank3.npz"]:
         return fail(generation, "decode-trace shards are not exactly rank0..rank3: " + repr(names))
+    manifest_path = generation / "decode_trace_manifest.json"
+    if not manifest_path.is_file():
+        return fail(generation, "missing decode_trace_manifest.json")
+    manifest = json.loads(manifest_path.read_text())
+    shard_hashes = {path.name: sha(path) for path in shards}
+    if manifest.get("shards") != shard_hashes:
+        return fail(generation, "manifest shard hashes disagree with files")
+    if manifest.get("run_id") != final.get("stage3_run_id"):
+        return fail(generation, "manifest run_id disagrees with test_final")
+    if Path(manifest.get("generation", "")).name != generation.name:
+        return fail(generation, "manifest generation disagrees")
+    if manifest.get("sid_sha256") != final.get("sid_sha256"):
+        return fail(generation, "manifest SID disagrees with test_final")
+    if (manifest.get("world_size") != 4 or manifest.get("batch_size_per_rank") != 1024
+            or manifest.get("gradient_accumulation") != 1
+            or manifest.get("global_batch_size") != 4096 or manifest.get("epochs") != 150
+            or manifest.get("seed") != 42 or manifest.get("beam_size") != 20):
+        return fail(generation, "manifest frozen-protocol fields disagree")
+    config = final.get("stage3_input_config", {})
+    if (config.get("batch_size") != 1024 or config.get("num_epochs") != 150
+            or config.get("seed") != 42 or config.get("beam_size") != 20
+            or final.get("stage3_world_size") != 4
+            or final.get("stage3_completed_epochs") != 150):
+        return fail(generation, "test_final frozen-protocol fields disagree")
+    log_path = generation / "HG_Rec.log"
+    if not log_path.is_file() or "Epoch 150/150" not in log_path.read_text(errors="replace"):
+        return fail(generation, "actual training log does not show completion")
     global_rows = []
     for path in shards:
         with np.load(path) as data:
@@ -49,15 +76,29 @@ def main() -> int:
     predictions = load_archived_predictions(generation)
     if len(predictions) != int(final["n_eval"]):
         return fail(generation, "predictions row count disagrees with test_final n_eval")
-    if sorted(int(row["global_row"]) for row in predictions) != sorted(global_rows):
+    pred_rows = sorted(int(row["global_row"]) for row in predictions)
+    if pred_rows != list(range(int(final["n_eval"]))):
+        return fail(generation, "predictions do not cover the complete unique test rows")
+    if pred_rows != sorted(global_rows):
         return fail(generation, "prediction rows and trace shards differ")
     sid = REPO / final["sid_path"] if not Path(final["sid_path"]).is_absolute() else Path(final["sid_path"])
     if not sid.is_file() or sha(sid) != final["sid_sha256"]:
         return fail(generation, "SID sha256 does not match test_final")
+    sid_payload = json.loads(sid.read_text())
+    for row in predictions:
+        item = int(row["target_item"])
+        expected = sid_payload.get(str(item))
+        if expected is None or [int(v) for v in row["target_sid"]] != [int(v) for v in expected[:4]]:
+            return fail(generation, "prediction target/target_sid disagrees with SID mapping")
+        rank = -1 if row["target_rank"] is None else int(row["target_rank"])
+        if bool(row.get("hit", rank >= 0 and rank < 10)) != (rank >= 0 and rank < 10):
+            return fail(generation, "prediction hit disagrees with target_rank")
     checkpoint = Path(final["best_checkpoint"])
     if not checkpoint.is_file():
         return fail(generation, "missing checkpoint")
     checkpoint_sha = sha(checkpoint)
+    if manifest.get("checkpoint_sha256") != checkpoint_sha:
+        return fail(generation, "manifest checkpoint disagrees with file")
     prediction_checkpoints = {row.get("checkpoint_sha256") for row in predictions}
     if prediction_checkpoints != {checkpoint_sha}:
         return fail(generation, "mixed or missing checkpoint identity in predictions")
@@ -91,4 +132,19 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except SystemExit:
+        raise
+    except Exception as exc:  # noqa: BLE001 - every parse/IO failure gets a receipt
+        import sys as _sys
+        args = _sys.argv
+        target = None
+        for i, value in enumerate(args):
+            if value == "--generation" and i + 1 < len(args):
+                target = Path(args[i + 1])
+        if target is not None:
+            generation = target if target.is_absolute() else (REPO / target).resolve()
+            if generation.is_dir():
+                fail(generation, type(exc).__name__ + ": " + str(exc))
+        raise

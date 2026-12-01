@@ -9,8 +9,11 @@ PYTHON = "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9"
 
 def make_generation(root: Path, *, mismatch=False, duplicate=False):
     gen = root / "gen"; (gen / "predictions").mkdir(parents=True); (gen / "decode_trace_shards").mkdir()
-    sid = gen / "item_sids.json"; sid.write_text("{}")
+    sid = gen / "item_sids.json"
+    sid.write_text(json.dumps({str(i): [i, 0, 0, 0] for i in range(4)}))
     ckpt = gen / "HG_Rec_best.pth"; ckpt.write_bytes(b"x")
+    ckpt_sha = __import__("hashlib").sha256(ckpt.read_bytes()).hexdigest()
+    (gen / "HG_Rec.log").write_text("Configuration: {}\nEpoch 150/150\n")
     for rank in range(4):
         rows = np.array([rank], dtype=np.int64)
         if duplicate and rank == 1:
@@ -25,16 +28,26 @@ def make_generation(root: Path, *, mismatch=False, duplicate=False):
                  L3_rank=np.zeros(len(rows), dtype=np.int64),
                  L1_survived=np.ones(len(rows), dtype=bool), L2_survived=np.ones(len(rows), dtype=bool),
                  L3_survived=np.ones(len(rows), dtype=bool))
-        ckpt_sha = __import__("hashlib").sha256(ckpt.read_bytes()).hexdigest()
         with (gen / "predictions" / f"rank{rank}.jsonl").open("w") as h:
             for row in rows:
-                h.write(json.dumps({"global_row": int(row), "target_rank": 0,
-                                    "checkpoint_sha256": ckpt_sha}) + "\n")
+                h.write(json.dumps({"global_row": int(row), "target_item": int(row),
+                                    "target_sid": [int(row), 0, 0, 0], "target_rank": 0,
+                                    "hit": True, "checkpoint_sha256": ckpt_sha}) + "\n")
     (gen / "test_final.json").write_text(json.dumps({
         "n_eval": 4, "test_recall@10": 1.0, "sid_path": str(sid),
         "sid_sha256": __import__("hashlib").sha256(sid.read_bytes()).hexdigest(),
-        "best_checkpoint": str(ckpt), "stage3_input_config": {"infer_size": 1},
-        "stage3_run_id": str(gen),
+        "best_checkpoint": str(ckpt),
+        "stage3_input_config": {"batch_size": 1024, "infer_size": 1, "num_epochs": 150,
+                                "seed": 42, "beam_size": 20},
+        "stage3_world_size": 4, "stage3_completed_epochs": 150, "stage3_run_id": str(gen),
+    }))
+    shards = {f"rank{i}.npz": __import__("hashlib").sha256(
+        (gen / "decode_trace_shards" / f"rank{i}.npz").read_bytes()).hexdigest() for i in range(4)}
+    (gen / "decode_trace_manifest.json").write_text(json.dumps({
+        "run_id": str(gen), "generation": str(gen), "sid_sha256": __import__("hashlib").sha256(sid.read_bytes()).hexdigest(),
+        "checkpoint_sha256": ckpt_sha, "world_size": 4, "batch_size_per_rank": 1024,
+        "gradient_accumulation": 1, "global_batch_size": 4096, "epochs": 150,
+        "seed": 42, "beam_size": 20, "shards": shards,
     }))
     return gen
 

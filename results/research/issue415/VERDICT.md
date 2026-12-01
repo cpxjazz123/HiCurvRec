@@ -13,3 +13,9 @@
 | #414 表述 | 不写完整协议 PASS | Correction appended | PASS |
 
 No training, seed, ablation or test rerun.
+
+## Correction (Issue #418, appended)
+
+The earlier graphclin merge demonstrated row/rank alignment only; the shards do not carry the
+now-required identity manifest, so that artifact is evidence-limited and is not a completed
+same-run archive by the #418 contract. No new result is inferred from it.
