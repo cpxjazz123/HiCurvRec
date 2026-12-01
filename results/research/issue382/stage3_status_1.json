@@ -1,0 +1,87 @@
+{
+  "status": "running",
+  "test_result_scope": "this launch",
+  "variant": "TIGER_2018_graphcoord2_rq",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6e43a121a25f4766bbd3024a924c4309/TIGER_2018_graphcoord2_rq/result/item_sids.json",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord2_rq",
+  "gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "visible_count": 4,
+    "required": 4,
+    "mode": "ddp",
+    "entrypoint_supports_single_gpu": true
+  },
+  "current_gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "visible_count": 4,
+    "required": 4,
+    "mode": "ddp"
+  },
+  "pid": 1368429,
+  "launched_at": 1796102567.0674262,
+  "live_processes": [
+    {
+      "pid": 1368429,
+      "role": "launcher",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_graphcoord2_rq.py"
+    },
+    {
+      "pid": 1383824,
+      "role": "torchrun",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 /home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/torchrun --standalone --nproc_per_node=4 --master_port=50201 /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_graphcoord2_rq.py"
+    }
+  ],
+  "gpu_processes": [],
+  "launch": {
+    "dispatch_mode": "ddp",
+    "reported_mode": null,
+    "world_size": null,
+    "train_batch_per_process": null,
+    "global_train_batch": null,
+    "infer_batch_per_process": null,
+    "cuda_visible_devices": null
+  },
+  "latest_train": null,
+  "progress": null,
+  "total_epochs": "150",
+  "protocol_ok": true,
+  "metrics": null,
+  "test_final": null,
+  "test_final_stale": null,
+  "test_result": null,
+  "ckpt_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord2_rq/ckpt",
+  "ckpt_files": [],
+  "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord2_rq/logs/_stage3_run.log",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphcoord2_rq/logs/_stage3_launcher.log",
+  "run_log_tail": "",
+  "native_log_tail": "[2026-12-01T16:22:50] parent start; mode=ddp4; staging retained dependencies\n[2026-12-01T16:22:51] warm daemon ready=True\n[2026-12-01T16:24:20] dependency staging ready: /dev/shm/genrec-stage3-deps/site-60e76b30b5235b17af4d37f7\n[2026-12-01T16:24:20] spawning 4-rank torchrun\n[RecBole HG-Rec] launching 4-GPU DDP run (lightweight parent)\n",
+  "error_markers": []
+}
