@@ -33,6 +33,6 @@ def test_lambda_is_the_paper_value():
 def test_transition_pairs_from_histories():
     import pandas as pd
 
-    frame = pd.DataFrame({"item_id_list": [[1, 2, 3], [4, 5]]})
+    frame = pd.DataFrame({"seen_history": [[1, 2], [4]], "target": [3, 5]})
     pairs = transition_pairs(frame)
     assert pairs.tolist() == [[2, 3], [4, 5]]

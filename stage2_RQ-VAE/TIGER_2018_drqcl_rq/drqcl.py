@@ -19,12 +19,15 @@ PAIR_BATCH = 2048
 def transition_pairs(train_frame) -> np.ndarray:
     """Adjacent (history[-1], target) pairs over the training interactions."""
     pairs: list[tuple[int, int]] = []
-    for _, row in train_frame.iterrows():
-        seq = list(row["item_id_list"])
-        if len(seq) < 2:
+    for history, target in zip(
+        train_frame["seen_history"].to_numpy(),
+        train_frame["target"].to_numpy(dtype=np.int64),
+    ):
+        if history is None or len(history) == 0:
             continue
-        history, target = seq[:-1][-1], seq[-1]
-        pairs.append((int(history), int(target)))
+        pairs.append((int(history[-1]), int(target)))
+    if not pairs:
+        raise ValueError("Training parquet contains no history-target pairs")
     return np.asarray(pairs, dtype=np.int64)
 
 
