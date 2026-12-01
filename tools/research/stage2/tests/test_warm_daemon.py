@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(REPO))
+from tools.research.stage2 import contract  # noqa: E402
 SOCK = "/dev/shm/genrec-stage2-warm.sock"
 RUNTIME = REPO / "results/research/_mcp_runtime"
 
@@ -33,7 +35,7 @@ def test_daemon_serves_a_request():
         RUNTIME.mkdir(parents=True, exist_ok=True)
         with open(RUNTIME / "warm_daemon_test.log", "ab") as handle:
             subprocess.Popen(
-                [sys.executable, str(REPO / "tools/research/stage2/warm_daemon.py")],
+                [contract.STAGE2_PYTHON, str(REPO / "tools/research/stage2/warm_daemon.py")],
                 stdout=handle, stderr=subprocess.STDOUT, start_new_session=True)
         deadline = time.time() + 240
         while time.time() < deadline and not _alive():
@@ -60,3 +62,10 @@ def test_daemon_serves_a_request():
     assert json.loads(buf.decode()) == {"rc": 0}
     text = log.read_text(encoding="utf-8", errors="ignore")
     assert "[warm fork] test" in text and str(REPO) in text
+
+
+def test_launcher_spawns_daemon_with_stage2_interpreter():
+    from tools.research.stage2 import launcher
+
+    command = launcher._warm_daemon_command(REPO / "tools/research/stage2/warm_daemon.py")
+    assert command[0] == contract.STAGE2_PYTHON

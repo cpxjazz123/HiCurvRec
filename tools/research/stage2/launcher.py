@@ -108,6 +108,15 @@ def release_serial(lock: Path, pid: int) -> None:
         lock.unlink()
 
 
+def _stage2_python() -> str:
+    """The frozen Stage2 interpreter, never the stdlib-only MCP worker's Python."""
+    return str(getattr(contract, "STAGE2_PYTHON", sys.executable))
+
+
+def _warm_daemon_command(daemon: Path) -> list[str]:
+    return [_stage2_python(), str(daemon)]
+
+
 def _stage2_warm_run(entry: Path, env: dict, result_dir: Path, log_path: Path):
     """Single-card warm path: fork the trainer from the resident Stage 2 daemon.
 
@@ -144,8 +153,11 @@ def _stage2_warm_run(entry: Path, env: dict, result_dir: Path, log_path: Path):
             except Exception:
                 pass
         warm_log = str(Path(log_path).parent / "warm_daemon.log")
+        command = _warm_daemon_command(daemon)
+        if not Path(command[0]).is_file():
+            return None
         with open(warm_log, "ab") as handle:
-            _sp.Popen([sys.executable, str(daemon)], stdout=handle, stderr=_sp.STDOUT,
+            _sp.Popen(command, stdout=handle, stderr=_sp.STDOUT,
                       start_new_session=True)
         deadline = _time.time() + 180
         while _time.time() < deadline and not alive():
@@ -226,7 +238,9 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
         (result_dir / "graph_batch_order.json").write_text(
             json.dumps({"path": str(order), "seed": graph_batches.DEFAULT_SEED}, indent=1),
             encoding="utf-8")
-    interpreter = python or sys.executable
+    interpreter = python or _stage2_python()
+    if not Path(interpreter).is_file():
+        raise contract.ContractError("Stage2 interpreter does not exist: " + str(interpreter))
     torchrun = Path(interpreter).with_name("torchrun")
     if not torchrun.is_file():
         raise contract.ContractError("torchrun is not next to " + interpreter)
