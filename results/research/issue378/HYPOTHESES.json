@@ -95,9 +95,8 @@
    "statement": "Supervision that rewards co-assignment (behaviour contrastive or diffusion KL) concentrates the codebook; the concentration is accompanied by, and may cause, the loss of fine-prefix recall",
    "status": "INCONCLUSIVE",
    "evidence": [
-    "results/stage2_RQ-VAE/_runs/stage2_dcb688995daf439fa1d4dbf6e7784253/TIGER_2018_beh_rq/result/item_sids.json",
-    "results/stage2_RQ-VAE/_runs/stage2_622dd46d44774a5999d5aa3a43f2a30e/TIGER_2018_hop2diff_rq/result/item_sids.json",
-    "results/stage2_RQ-VAE/_runs/stage2_b5142f27589242988f583ae2c6a1bffb/TIGER_2018_finehop_rq/result/item_sids.json"
+    "results/research/issue378/VERDICT.md",
+    "results/research/issue378/ANALYSIS_378.json"
    ],
    "origin_issue": 378,
    "opened_round": "r01",
@@ -107,8 +106,11 @@
   {
    "id": "H378-B",
    "statement": "Codebook concentration is mainly an optimization/schedule artefact (Sinkhorn plus auxiliary weight), so a fixed target at weight <= 0.02 preserves occupancy",
-   "status": "UNTESTED",
-   "evidence": [],
+   "status": "SUPPORTED",
+   "evidence": [
+    "results/research/issue378/VERDICT.md",
+    "results/stage2_RQ-VAE/TIGER_2018_graphcoord_rq/stage2_metrics/a391f88c3e4827d085f0418faf632932315ef0046eb7536d89442bf43ab253c2.json"
+   ],
    "origin_issue": 378,
    "opened_round": "r01",
    "last_update": "2026-12-01",
@@ -117,8 +119,11 @@
   {
    "id": "H378-C",
    "statement": "The fine-prefix beam/score path is the remaining bottleneck; preserving codebook occupancy without a better fine-prefix signal will not raise Stage3 R@10",
-   "status": "UNTESTED",
-   "evidence": [],
+   "status": "REFUTED",
+   "evidence": [
+    "results/research/issue378/ANALYSIS_378.json",
+    "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-26-19/test_final.json"
+   ],
    "origin_issue": 378,
    "opened_round": "r01",
    "last_update": "2026-12-01",
@@ -127,8 +132,10 @@
   {
    "id": "H378-D",
    "statement": "Null: the frozen Stage3 T5/beam capacity is the bottleneck and no Stage2 target change can improve full recall",
-   "status": "UNTESTED",
-   "evidence": [],
+   "status": "REFUTED",
+   "evidence": [
+    "results/research/issue378/ANALYSIS_378.json"
+   ],
    "origin_issue": 378,
    "opened_round": "r01",
    "last_update": "2026-12-01",
