@@ -1,0 +1,75 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 509,
+  "inherited_from": "results/research/issue507/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H45",
+      "statement": "Correcting the Jacobi calibration removes the artificial positive drift; the score recovers toward Euclidean.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue507/stage3_analysis.json"],
+      "origin_issue": 507,
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H46",
+      "statement": "The repaired first-generation curvature mechanism beats Euclidean graphm3 (0.099629).",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue507/stage3_analysis.json"],
+      "origin_issue": 507,
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H47",
+      "statement": "Even with the four fixes, absolute curvature in the VQ metric is net-negative versus Euclidean.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue507/stage3_analysis.json"],
+      "origin_issue": 507,
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H48",
+      "statement": "Absolute manifold distance driving the VQ code assignment is what degrades the codebooks (occupancy 239->218, l1_hard_er 13.44->10.65, collision 0.0713->0.0865).",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/stage2_RQ-VAE/TIGER_2018_graphm3_rq/stage2_metrics/30acf8636ab60810567b96b0b2efa9e66b582fc3ff0e5c69bfc9997c85a804f2.json",
+        "results/stage2_RQ-VAE/TIGER_2018_graphm3_curv2_rq/stage2_metrics/*.json"
+      ],
+      "origin_issue": 509,
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H49",
+      "statement": "Unbounded sinh on heavy-tailed standardized motif coordinates (max radius 53.7) blows up s_iso_graph and flattens the relational response.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue507/RUN_LOG.md",
+                   "results/research/issue507/VERDICT.md"],
+      "origin_issue": 509,
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H50",
+      "statement": "A readout-only product H x E x S manifold with bounded curvatures/radii and scale-invariant pairwise relational alignment recovers and beats Euclidean graphm3 on the same frozen triangle motif.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 509,
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H51",
+      "statement": "Null: the relational term adds nothing beyond pointwise coordinate regression; any difference versus graphm3 is not attributable to the geometry.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 509,
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    }
+  ],
+  "next_round_inputs": []
+}
