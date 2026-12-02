@@ -60,6 +60,17 @@ def _mobius_sub(x: torch.Tensor, y: torch.Tensor, c: float = CURVATURE) -> torch
     return _mobius_add(x, -y, c)
 
 
+def _squared_poincare(p: torch.Tensor, q: torch.Tensor, c: float = CURVATURE) -> torch.Tensor:
+    """The squared Poincare distance between two ball points (issue 491)."""
+    p2 = p.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
+    q2 = q.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
+    diff2 = (p - q).pow(2).sum(-1, keepdim=True)
+    denom = ((1 - c * p2) * (1 - c * q2)).clamp_min(1e-8)
+    arg = (1 + 2 * c * diff2 / denom).clamp_min(1.0 + 1e-7)
+    d = (2.0 / c) * torch.acosh(arg)
+    return d * d
+
+
 class HyperbolicVQLayer(VQLayer):
     """The ball codebook: entries live in the ball; selection uses the ball metric."""
 
@@ -135,11 +146,18 @@ class HyperbolicRQLayer(RQLayer):
             cost = (2.0 / CURVATURE) * torch.acosh(arg)
             embed_ind = layer._indices(cost, infer_use_sk)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
-            # The common quantisation terms use the raw selected code vector; the
-            # accumulation uses the straight-through value, so the reconstruction
-            # gradient reaches the encoder while the codebook trains on the quant
-            # terms (the author's model/utils.py lines 265-276, issue 487).
-            parts.append((commitment_loss(residual, picked), codebook_loss(residual, picked)))
+            # The common quantisation terms keep the baseline structure (two terms,
+            # beta weight, aggregation) but measure the squared Poincare distance
+            # between the ball images of the residual and the selected code word,
+            # with expmap0/projection/curvature identical to the selection (issue
+            # 491); the commitment term only feeds the residual side and the codebook
+            # term only the code-word side. The accumulation uses the straight-through
+            # value (issue 487).
+            ball_res = _ball(residual)
+            ball_picked = _ball(picked)
+            commit_term = _squared_poincare(ball_res, ball_picked.detach()).mean()
+            book_term = _squared_poincare(ball_res.detach(), ball_picked).mean()
+            parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
             idxs.append(embed_ind)
