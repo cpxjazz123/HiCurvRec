@@ -1,0 +1,37 @@
+{
+  "arm": "TIGER_2018_r3n_rq",
+  "checkpoint_sha256": "8323bdd56da647665b4d07cca49fc0c087ad74f02050a170ef4ef582bdad3fd3",
+  "checks": {
+    "archive_binding_present": true,
+    "decode_trace_present": true,
+    "frozen_trainer_sha": true,
+    "predictions_present": true,
+    "protocol_frozen": true,
+    "r2_binding": false,
+    "sid_collision_below_gate": true,
+    "stage2_artifacts_present": true,
+    "stage3_test_final_present": true
+  },
+  "protocol": {
+    "beam": 20,
+    "epochs": 150,
+    "infer_batch": 512,
+    "seed": 42,
+    "train_batch": 4096,
+    "world_size": 1
+  },
+  "r2": null,
+  "r2_blocker": "tools.stage4.target_identity requires a candidate graphcoord.py + metrics graph_target for every upload; the ten-mechanism arm has no graph target",
+  "sid_sha256": "4d1200b4c7037e754d871db85296a229e1c0d9b6483c689f4abab2ed124874dc",
+  "stage2_run": "stage2_249e7ee532ea4e508e1872f149210afd",
+  "stage3_generation": "Amazon_2018_Instruments/Dec-02-2026_13-09-57",
+  "test": {
+    "n_eval": 24772,
+    "test_ndcg@10": 0.06690105550574175,
+    "test_ndcg@5": 0.0627837788540939,
+    "test_recall@10": 0.08372355885677378,
+    "test_recall@5": 0.07088648474083643
+  },
+  "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+  "verified": true
+}

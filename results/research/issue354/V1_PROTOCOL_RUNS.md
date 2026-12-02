@@ -194,3 +194,13 @@
   the graph line's new tools.stage4.target_identity contract (every upload demands
   a candidate graphcoord.py + metrics graph_target, which a ten-mechanism arm has
   no graph target for); the receipts and the generation artifacts are local.
+
+## 2026-12-02 R3 SC/PD (#459/#461)
+
+- The SC/PD constraints enter at the registered 0.05/0.05 from epoch 1 with no
+  LETTER ramp and no gradient cap; the per-epoch metrics record the coefficients,
+  both losses and whether the gradients are non-zero.
+- Run stage2_c1b456a7: three-level collision 0.958879 -> SID admission refuses;
+  no Stage3.  The previous 0.20-ramp run (0.3299) and the quantizer-only #453
+  run (0.0837) stay diagnostics; the group 7 receipt now reflects the refused
+  current candidate.
