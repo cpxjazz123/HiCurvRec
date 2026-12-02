@@ -25,8 +25,8 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/BASELINE.json stage2_RQ-
 +}
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut2.py stage2_RQ-VAE/TIGER_2018_graphcut2_rq/graphcut2.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut2.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/graphcut2.py	2026-12-02 16:16:53.000000000 +1100
-@@ -0,0 +1,599 @@
++++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/graphcut2.py	2026-12-02 16:25:20.000000000 +1100
+@@ -0,0 +1,652 @@
 +"""Issue #476: normalized-cut split of overloaded heterogeneous L2 codes.
 +
 +Only the second-level codebook initialization is changed.  The frozen 2018
@@ -493,14 +493,43 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut2.py stage2_RQ-V
 +            continue
 +        subgraph = induced_subgraph(adjacency, node_positions[members])
 +        part = normalized_cut_partition(subgraph)
-+        if not part["feasible"]:
++        if not part["feasible"] and part.get("reason") == "no_edges" and count >= 2:
++            # The hetero trigger selected this code, but its induced graph has
++            # no internal edges.  Use the deterministic structureless fallback
++            # on the member residuals instead of silently dropping it.
++            fallback_labels = KMeans(
++                n_clusters=2, n_init=10, random_state=int(seed)
++            ).fit(encoded[members]).labels_
++            left = members[fallback_labels == 0]
++            right = members[fallback_labels == 1]
++            if len(left) == 0 or len(right) == 0:
++                unsplittable.append({"code": code, "size": count,
++                                     "hetero": float(hetero[code]),
++                                     "reason": "empty_structureless_side"})
++                entries.append({"center": original_center, "weight": count,
++                                "split_id": None, "source": code, "members": members})
++                continue
++            part = {
++                "feasible": True, "reason": "structureless_kmeans",
++                "nodes": count, "edges": 0,
++                "side_a": list(range(len(left))), "side_b": list(range(len(left), count)),
++                "side_a_size": int(len(left)), "side_b_size": int(len(right)),
++                "internal_a": 0, "internal_b": 0, "cross_edges": 0,
++                "vol_a": 0.0, "vol_b": 0.0, "ncut": 0.0,
++                "isolated_nodes": [int(node) for node in range(count)],
++                "zero_fiedler_nodes": [], "partition_mode": "structureless_kmeans",
++                "n_components": 0, "fiedler_min": 0.0, "fiedler_max": 0.0,
++                "projected_edge_density": 0.0,
++            }
++        elif not part["feasible"]:
 +            unsplittable.append({"code": code, "size": count, "hetero": float(hetero[code]),
 +                                 **part})
 +            entries.append({"center": original_center, "weight": count,
 +                            "split_id": None, "source": code, "members": members})
 +            continue
-+        left = members[np.asarray(part["side_a"], dtype=np.int64)]
-+        right = members[np.asarray(part["side_b"], dtype=np.int64)]
++        else:
++            left = members[np.asarray(part["side_a"], dtype=np.int64)]
++            right = members[np.asarray(part["side_b"], dtype=np.int64)]
 +        center_a = np.mean(encoded[left], axis=0).astype(np.float32)
 +        center_b = np.mean(encoded[right], axis=0).astype(np.float32)
 +        split_record = {
@@ -512,6 +541,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut2.py stage2_RQ-V
 +            "isolated_nodes": part["isolated_nodes"],
 +            "zero_fiedler_nodes": part["zero_fiedler_nodes"],
 +            "partition_mode": part["partition_mode"],
++            "projected_edge_density": part.get("projected_edge_density"),
 +            "n_components": part["n_components"],
 +            "fiedler_min": part["fiedler_min"], "fiedler_max": part["fiedler_max"],
 +        }
@@ -587,10 +617,20 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut2.py stage2_RQ-V
 +    mode = "normalized_cut" if split_details else "zero_structure"
 +    if not split_details:
 +        centers = baseline_centers.copy()
++    fiedler_splits = [item for item in split_details
++                      if item["partition_mode"] != "structureless_kmeans"]
++    structureless_splits = [item for item in split_details
++                            if item["partition_mode"] == "structureless_kmeans"]
++    eligible_members = int(sum(sizes[code] for code in hetero_triggered))
++    fiedler_members = int(sum(item["size"] for item in fiedler_splits))
++    structureless_members = int(sum(item["size"] for item in structureless_splits))
++    skipped_members = int(sum(item["size"] for item in unsplittable))
 +    receipt = {
-+        "schema": "genrec.issue476.graphcut2_init/1",
++        "schema": "genrec.issue478.graphcut2_init/2",
 +        "mode": mode,
++        "fix_issue": 478,
 +        "trigger_rule": "L3 residual hetero >= median(hetero) and L2 size >= min_split_size",
++        "fallback_rule": "structureless_kmeans: KMeans(n_clusters=2, n_init=10, random_state=42)",
 +        "seed": int(seed),
 +        "n_clusters": n_clusters,
 +        "threshold": threshold,
@@ -610,6 +650,19 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut2.py stage2_RQ-V
 +        "trigger_hetero_only": sorted(set(hetero_triggered) - set(size_triggered)),
 +        "overloaded": hetero_triggered,
 +        "eligible": hetero_triggered,
++        "eligible_members": eligible_members,
++        "partition_coverage": {
++            "eligible": len(hetero_triggered),
++            "fiedler": len(fiedler_splits),
++            "structureless_kmeans": len(structureless_splits),
++            "skipped": len(unsplittable),
++            "sum": len(fiedler_splits) + len(structureless_splits) + len(unsplittable),
++            "eligible_members": eligible_members,
++            "fiedler_members": fiedler_members,
++            "structureless_members": structureless_members,
++            "skipped_members": skipped_members,
++            "member_sum": fiedler_members + structureless_members + skipped_members,
++        },
 +        "splits": len(split_details),
 +        "split_details": split_details,
 +        "split_only": {"centers": split_only_centers, "splits": len(split_details)},
@@ -755,7 +808,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py sta
 +    main()
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/init_evidence.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/init_evidence.py	2026-12-02 16:16:06.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/init_evidence.py	2026-12-02 16:25:20.000000000 +1100
 @@ -0,0 +1,89 @@
 +"""Issue #476: reproduce L2 normalized-cut initialization (no training)."""
 +from __future__ import annotations
@@ -810,7 +863,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py
 +            residual1, second, train_tensor.device)
 +        model.rq.vq_layers[2].init_codebook(residual2, train_tensor.device)
 +    meta.update({
-+        "schema": "genrec.issue476.real_init_evidence/1",
++        "schema": "genrec.issue478.real_init_evidence/2",
 +        "candidate": T.ARM_NAME,
 +        "training_steps": 0,
 +        "train_rows": int(len(train_ids)),
@@ -828,7 +881,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py
 +                       residual1.detach().cpu().numpy()).labels_,
 +            minlength=T.GRAPH_CUT2_CENTERS).tolist(),
 +    })
-+    out = root / "results" / "research" / "issue476" / "init_evidence.json"
++    out = root / "results" / "research" / "issue478" / "init_evidence.json"
 +    out.parent.mkdir(parents=True, exist_ok=True)
 +    out.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 +    print(json.dumps({
@@ -848,7 +901,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py
 +    main()
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.py stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/loss_invariance.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/loss_invariance.py	2026-12-02 16:15:41.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/loss_invariance.py	2026-12-02 16:25:20.000000000 +1100
 @@ -0,0 +1,78 @@
 +"""Issue #476: loss and gradient receipt for equivalent L2 initialization."""
 +from __future__ import annotations
@@ -907,7 +960,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.
 +    aux_b = GC.graph_coordinate_loss(head_b, out_b[4], target, valid, weight=0.01)
 +    loss_a = out_a[0].square().mean() + out_a[1] + aux_a
 +    loss_b = out_b[0].square().mean() + out_b[1] + aux_b
-+    result = {"schema": "genrec.issue476.loss_invariance/1", "batch_rows": 32,
++    result = {"schema": "genrec.issue478.loss_invariance/2", "batch_rows": 32,
 +              "loss_baseline": float(loss_a.detach()), "loss_custom_init": float(loss_b.detach()),
 +              "loss_equal": bool(torch.equal(loss_a.detach(), loss_b.detach())),
 +              "quant_loss_equal": bool(torch.equal(out_a[1].detach(), out_b[1].detach())),
@@ -930,8 +983,8 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.
 +    main()
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcut2.py stage2_RQ-VAE/TIGER_2018_graphcut2_rq/tests/test_graphcut2.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcut2.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/tests/test_graphcut2.py	2026-12-02 16:16:53.000000000 +1100
-@@ -0,0 +1,163 @@
++++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/tests/test_graphcut2.py	2026-12-02 16:24:25.000000000 +1100
+@@ -0,0 +1,213 @@
 +"""Issue #476: normalized-cut split of overloaded L2 codes."""
 +from __future__ import annotations
 +
@@ -1095,6 +1148,56 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcut2.py 
 +    members = G.global_members(l2_labels, 0)
 +    assert members.tolist() == [0, 1, 2, 3]
 +    assert set(l1_parent[members].tolist()) == {0, 1}
++
++
++def test_structureless_fallback_for_eligible_code_with_no_internal_edges():
++    rng = np.random.default_rng(41)
++    features = np.concatenate([
++        rng.normal(-4.0, 0.1, size=(10, 8)),
++        rng.normal(0.0, 0.1, size=(5, 8)),
++        rng.normal(4.0, 0.1, size=(5, 8)),
++    ]).astype(np.float32)
++    ids = np.arange(20, dtype=np.int64)
++    # Code 0 members have no internal edges; other nodes only connect in their group.
++    adjacency = _csr([(10, 11), (11, 12), (12, 13), (13, 14),
++                      (15, 16), (16, 17), (17, 18), (18, 19)], 20)
++    first, meta = G.build_second_level_centers(
++        features, ids, adjacency, ids, n_clusters=3, hetero_threshold=0.0,
++        min_split_size=10)
++    second, meta2 = G.build_second_level_centers(
++        features, ids, adjacency, ids, n_clusters=3, hetero_threshold=0.0,
++        min_split_size=10)
++    assert np.array_equal(first, second)
++    assert meta["split_details"]
++    structureless = [item for item in meta["split_details"]
++                     if item["partition_mode"] == "structureless_kmeans"]
++    assert structureless
++    assert all(item["projected_edge_density"] == 0.0 for item in structureless)
++    coverage = meta["partition_coverage"]
++    assert coverage["fiedler"] + coverage["structureless_kmeans"] + coverage["skipped"] == coverage["eligible"]
++    assert coverage["member_sum"] == coverage["eligible_members"]
++    assert meta["actual_centers"] == 3
++    assert meta["duplicate_pairs"] == 0
++
++
++def test_same_size_code_with_internal_edges_stays_on_graph_branch():
++    rng = np.random.default_rng(42)
++    features = np.concatenate([
++        rng.normal(-4.0, 0.1, size=(10, 8)),
++        rng.normal(0.0, 0.1, size=(5, 8)),
++        rng.normal(4.0, 0.1, size=(5, 8)),
++    ]).astype(np.float32)
++    ids = np.arange(20, dtype=np.int64)
++    edges = [(i, j) for i in range(5) for j in range(i + 1, 5)]
++    edges += [(5 + i, 5 + j) for i in range(5) for j in range(i + 1, 5)]
++    edges.append((0, 5))
++    adjacency = _csr(edges, 20)
++    _, meta = G.build_second_level_centers(
++        features, ids, adjacency, ids, n_clusters=3, hetero_threshold=0.0,
++        min_split_size=10)
++    modes = {item["partition_mode"] for item in meta["split_details"]}
++    assert "structureless_kmeans" not in modes
++    assert "fiedler" in modes or "components" in modes or "fiedler_core" in modes
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_graphcut2_rq/train_rqvae.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py	2026-12-01 15:46:05.000000000 +1100
 +++ stage2_RQ-VAE/TIGER_2018_graphcut2_rq/train_rqvae.py	2026-12-02 16:14:48.000000000 +1100

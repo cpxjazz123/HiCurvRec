@@ -55,7 +55,7 @@ def main() -> None:
     aux_b = GC.graph_coordinate_loss(head_b, out_b[4], target, valid, weight=0.01)
     loss_a = out_a[0].square().mean() + out_a[1] + aux_a
     loss_b = out_b[0].square().mean() + out_b[1] + aux_b
-    result = {"schema": "genrec.issue476.loss_invariance/1", "batch_rows": 32,
+    result = {"schema": "genrec.issue478.loss_invariance/2", "batch_rows": 32,
               "loss_baseline": float(loss_a.detach()), "loss_custom_init": float(loss_b.detach()),
               "loss_equal": bool(torch.equal(loss_a.detach(), loss_b.detach())),
               "quant_loss_equal": bool(torch.equal(out_a[1].detach(), out_b[1].detach())),

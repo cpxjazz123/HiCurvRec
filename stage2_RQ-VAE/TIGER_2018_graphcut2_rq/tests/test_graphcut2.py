@@ -161,3 +161,53 @@ def test_global_l2_members_are_not_grouped_by_l1_parent():
     members = G.global_members(l2_labels, 0)
     assert members.tolist() == [0, 1, 2, 3]
     assert set(l1_parent[members].tolist()) == {0, 1}
+
+
+def test_structureless_fallback_for_eligible_code_with_no_internal_edges():
+    rng = np.random.default_rng(41)
+    features = np.concatenate([
+        rng.normal(-4.0, 0.1, size=(10, 8)),
+        rng.normal(0.0, 0.1, size=(5, 8)),
+        rng.normal(4.0, 0.1, size=(5, 8)),
+    ]).astype(np.float32)
+    ids = np.arange(20, dtype=np.int64)
+    # Code 0 members have no internal edges; other nodes only connect in their group.
+    adjacency = _csr([(10, 11), (11, 12), (12, 13), (13, 14),
+                      (15, 16), (16, 17), (17, 18), (18, 19)], 20)
+    first, meta = G.build_second_level_centers(
+        features, ids, adjacency, ids, n_clusters=3, hetero_threshold=0.0,
+        min_split_size=10)
+    second, meta2 = G.build_second_level_centers(
+        features, ids, adjacency, ids, n_clusters=3, hetero_threshold=0.0,
+        min_split_size=10)
+    assert np.array_equal(first, second)
+    assert meta["split_details"]
+    structureless = [item for item in meta["split_details"]
+                     if item["partition_mode"] == "structureless_kmeans"]
+    assert structureless
+    assert all(item["projected_edge_density"] == 0.0 for item in structureless)
+    coverage = meta["partition_coverage"]
+    assert coverage["fiedler"] + coverage["structureless_kmeans"] + coverage["skipped"] == coverage["eligible"]
+    assert coverage["member_sum"] == coverage["eligible_members"]
+    assert meta["actual_centers"] == 3
+    assert meta["duplicate_pairs"] == 0
+
+
+def test_same_size_code_with_internal_edges_stays_on_graph_branch():
+    rng = np.random.default_rng(42)
+    features = np.concatenate([
+        rng.normal(-4.0, 0.1, size=(10, 8)),
+        rng.normal(0.0, 0.1, size=(5, 8)),
+        rng.normal(4.0, 0.1, size=(5, 8)),
+    ]).astype(np.float32)
+    ids = np.arange(20, dtype=np.int64)
+    edges = [(i, j) for i in range(5) for j in range(i + 1, 5)]
+    edges += [(5 + i, 5 + j) for i in range(5) for j in range(i + 1, 5)]
+    edges.append((0, 5))
+    adjacency = _csr(edges, 20)
+    _, meta = G.build_second_level_centers(
+        features, ids, adjacency, ids, n_clusters=3, hetero_threshold=0.0,
+        min_split_size=10)
+    modes = {item["partition_mode"] for item in meta["split_details"]}
+    assert "structureless_kmeans" not in modes
+    assert "fiedler" in modes or "components" in modes or "fiedler_core" in modes

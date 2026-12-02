@@ -464,14 +464,43 @@ def build_second_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
             continue
         subgraph = induced_subgraph(adjacency, node_positions[members])
         part = normalized_cut_partition(subgraph)
-        if not part["feasible"]:
+        if not part["feasible"] and part.get("reason") == "no_edges" and count >= 2:
+            # The hetero trigger selected this code, but its induced graph has
+            # no internal edges.  Use the deterministic structureless fallback
+            # on the member residuals instead of silently dropping it.
+            fallback_labels = KMeans(
+                n_clusters=2, n_init=10, random_state=int(seed)
+            ).fit(encoded[members]).labels_
+            left = members[fallback_labels == 0]
+            right = members[fallback_labels == 1]
+            if len(left) == 0 or len(right) == 0:
+                unsplittable.append({"code": code, "size": count,
+                                     "hetero": float(hetero[code]),
+                                     "reason": "empty_structureless_side"})
+                entries.append({"center": original_center, "weight": count,
+                                "split_id": None, "source": code, "members": members})
+                continue
+            part = {
+                "feasible": True, "reason": "structureless_kmeans",
+                "nodes": count, "edges": 0,
+                "side_a": list(range(len(left))), "side_b": list(range(len(left), count)),
+                "side_a_size": int(len(left)), "side_b_size": int(len(right)),
+                "internal_a": 0, "internal_b": 0, "cross_edges": 0,
+                "vol_a": 0.0, "vol_b": 0.0, "ncut": 0.0,
+                "isolated_nodes": [int(node) for node in range(count)],
+                "zero_fiedler_nodes": [], "partition_mode": "structureless_kmeans",
+                "n_components": 0, "fiedler_min": 0.0, "fiedler_max": 0.0,
+                "projected_edge_density": 0.0,
+            }
+        elif not part["feasible"]:
             unsplittable.append({"code": code, "size": count, "hetero": float(hetero[code]),
                                  **part})
             entries.append({"center": original_center, "weight": count,
                             "split_id": None, "source": code, "members": members})
             continue
-        left = members[np.asarray(part["side_a"], dtype=np.int64)]
-        right = members[np.asarray(part["side_b"], dtype=np.int64)]
+        else:
+            left = members[np.asarray(part["side_a"], dtype=np.int64)]
+            right = members[np.asarray(part["side_b"], dtype=np.int64)]
         center_a = np.mean(encoded[left], axis=0).astype(np.float32)
         center_b = np.mean(encoded[right], axis=0).astype(np.float32)
         split_record = {
@@ -483,6 +512,7 @@ def build_second_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
             "isolated_nodes": part["isolated_nodes"],
             "zero_fiedler_nodes": part["zero_fiedler_nodes"],
             "partition_mode": part["partition_mode"],
+            "projected_edge_density": part.get("projected_edge_density"),
             "n_components": part["n_components"],
             "fiedler_min": part["fiedler_min"], "fiedler_max": part["fiedler_max"],
         }
@@ -558,10 +588,20 @@ def build_second_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
     mode = "normalized_cut" if split_details else "zero_structure"
     if not split_details:
         centers = baseline_centers.copy()
+    fiedler_splits = [item for item in split_details
+                      if item["partition_mode"] != "structureless_kmeans"]
+    structureless_splits = [item for item in split_details
+                            if item["partition_mode"] == "structureless_kmeans"]
+    eligible_members = int(sum(sizes[code] for code in hetero_triggered))
+    fiedler_members = int(sum(item["size"] for item in fiedler_splits))
+    structureless_members = int(sum(item["size"] for item in structureless_splits))
+    skipped_members = int(sum(item["size"] for item in unsplittable))
     receipt = {
-        "schema": "genrec.issue476.graphcut2_init/1",
+        "schema": "genrec.issue478.graphcut2_init/2",
         "mode": mode,
+        "fix_issue": 478,
         "trigger_rule": "L3 residual hetero >= median(hetero) and L2 size >= min_split_size",
+        "fallback_rule": "structureless_kmeans: KMeans(n_clusters=2, n_init=10, random_state=42)",
         "seed": int(seed),
         "n_clusters": n_clusters,
         "threshold": threshold,
@@ -581,6 +621,19 @@ def build_second_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
         "trigger_hetero_only": sorted(set(hetero_triggered) - set(size_triggered)),
         "overloaded": hetero_triggered,
         "eligible": hetero_triggered,
+        "eligible_members": eligible_members,
+        "partition_coverage": {
+            "eligible": len(hetero_triggered),
+            "fiedler": len(fiedler_splits),
+            "structureless_kmeans": len(structureless_splits),
+            "skipped": len(unsplittable),
+            "sum": len(fiedler_splits) + len(structureless_splits) + len(unsplittable),
+            "eligible_members": eligible_members,
+            "fiedler_members": fiedler_members,
+            "structureless_members": structureless_members,
+            "skipped_members": skipped_members,
+            "member_sum": fiedler_members + structureless_members + skipped_members,
+        },
         "splits": len(split_details),
         "split_details": split_details,
         "split_only": {"centers": split_only_centers, "splits": len(split_details)},

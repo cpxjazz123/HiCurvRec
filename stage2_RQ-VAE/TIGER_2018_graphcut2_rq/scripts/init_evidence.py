@@ -51,7 +51,7 @@ def main() -> None:
             residual1, second, train_tensor.device)
         model.rq.vq_layers[2].init_codebook(residual2, train_tensor.device)
     meta.update({
-        "schema": "genrec.issue476.real_init_evidence/1",
+        "schema": "genrec.issue478.real_init_evidence/2",
         "candidate": T.ARM_NAME,
         "training_steps": 0,
         "train_rows": int(len(train_ids)),
@@ -69,7 +69,7 @@ def main() -> None:
                        residual1.detach().cpu().numpy()).labels_,
             minlength=T.GRAPH_CUT2_CENTERS).tolist(),
     })
-    out = root / "results" / "research" / "issue476" / "init_evidence.json"
+    out = root / "results" / "research" / "issue478" / "init_evidence.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
