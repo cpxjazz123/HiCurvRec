@@ -51,3 +51,36 @@ PENDING.
   (shared tensor raises) and the working per-batch pattern.
 - The aborted run produced no `item_sids.json`; the corrected dispatch below is
   the single formal run. Suite after the fix: `52 passed`.
+
+## Stage2 formal run (corrected dispatch)
+
+- run `stage2_d3e14557bb6848da8385cc9bd501be12`, four ranks, 1024/rank,
+  global 4096, 1000 epochs, seed 42; smoke entry PASS, behavior graph
+  NOT_APPLICABLE.
+- SID sha256 `8987679ed43c2f36607d07c1ee1b3602538cebcbe8813a86bbc8b2e97d5ea1e9`;
+  occupancy `230/256/256`, collision `0.079419`, `l1_hard_er 16.550`;
+  gate `allow=true`, quant `0.059838`, rank `4.127`, warnings `[]`.
+- Curvature: cold `0` to epoch 500; `[-1.20e-4,-1.51e-4,-2.09e-4,-1.38e-4]` at
+  501, about `-6e-5` at 550, `-3e-5` at 750, `[-4.3e-6,-4.8e-6,-3.1e-6,-4.7e-6]`
+  at 1000. Tangent radii mean `0.163-0.185`, max `1.25-1.60`.
+- Audit `0.044990`, swap Δ `+6.42e-5`.
+- Layer record `8987679e….json` written before any Stage3 score
+  (`measure_stage2.py`, record sha `9f07bfba…`).
+
+## Stage3 and closure
+
+- generation `Dec-03-2026_02-39-16`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07577103181010819`, `R@10=0.09345228483772` (2,315 hits).
+- paired: vs `base_rq` +222, vs `graphm3` −153, vs #507 −3, vs #505 +78,
+  vs #509 +214, vs `graphwedge` −136, `graphm3w` −112, `graphm4` +9,
+  `graphm34` −11, `graphffl` +11, `graphrecip` +183, R2 163 −235, R2 123 −251.
+- first failures `12,504/7,790/1,315/848`; conditional `0.3650/0.7063/0.2681`;
+  zero-hit `0.5048/0.8192/0.8723/0.9065`; `l1_hard_er=16.550`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/218/`.
+- Outcome: H53/H54/H57 SUPPORTED, H55/H56 REFUTED; cross-motif stage not
+  started. See `VERDICT.md`.
+
+## Infra checkpoint 3 (close)
+
+Pending recomputation before the closure commit.

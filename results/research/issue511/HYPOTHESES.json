@@ -42,26 +42,35 @@
     {
       "id": "H53",
       "statement": "Curvature acting only inside the Mobius residual recurrence, with tangent-Euclidean selection/KMeans, preserves the healthy #509 codebook while changing the assembled latent.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue511/stage3_analysis.json"
+      ],
       "origin_issue": 511,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "codebook healthy (230/256/256, collision 0.0794, ER 16.55) but slightly worse than graphm3"
     },
     {
       "id": "H54",
       "statement": "At alpha=0 the mechanism is bitwise the Euclidean graphm3 stack in forward values and gradients.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphm3_mobiusprod_rq/tests/test_mobius.py",
+        "results/research/issue511/VERDICT.md"
+      ],
       "origin_issue": 511,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "unit tests equal at <1e-6; the float32 a(0)=7.3e-12 residue changes the KMeans trajectory"
     },
     {
       "id": "H55",
       "statement": "The learned mixed-sign product curvature yields a positive Recall@10 gain versus graphm3 (0.099629) on the same 24,772 rows.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue511/stage3_analysis.json"
+      ],
       "origin_issue": 511,
       "last_update": "2026-12-03",
       "reopen_reason": null
@@ -69,12 +78,32 @@
     {
       "id": "H56",
       "statement": "Null: curvature in the residual recurrence is neutral; the run reproduces graphm3 within noise.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue511/stage3_analysis.json"
+      ],
+      "origin_issue": 511,
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "note": "not a neutral reproduction: layout differs and loses 153 hits, but the geometry is numerically zero"
+    },
+    {
+      "id": "H57",
+      "statement": "Under the frozen cold-ramp + reconstruction/pointwise-Huber drive the four signed curvature parameters are effectively unidentifiable: they peak at 2e-4, decay to ~5e-6, and tangent-space output matching cannot distinguish c from -c.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue511/stage3_analysis.json",
+        "stage2_RQ-VAE/TIGER_2018_graphm3_mobiusprod_rq/tests/test_mobius.py",
+        "results/research/issue511/VERDICT.md"
+      ],
       "origin_issue": 511,
       "last_update": "2026-12-03",
       "reopen_reason": null
     }
   ],
-  "next_round_inputs": []
+  "next_round_inputs": [
+    "Do not reuse the frozen pointwise-only drive for curvature in the residual recurrence: it leaves |c| < 5e-6.",
+    "Curvature must act on intermediate Mobius residuals (identifiable sign) or be protected by a prior; tangent-space output matching is sign-blind.",
+    "The float32 a(0) residue (~7e-12) changes KMeans/VQ trajectories completely; any exact-reproduction claim needs a bitwise-identical compression at c=0."
+  ]
 }
