@@ -62,6 +62,27 @@ def test_wrong_arm_run_or_sid_is_a_conflict(tmp_path):
         assert expected in row["conflicts"], (expected, row["conflicts"])
 
 
+def test_directory_layout_requires_the_registered_artifact_dir(tmp_path):
+    root = _repo(tmp_path, {"arm": ARM, "run": RUN, "sid_sha256": None,
+                            "admission": {"allow": False, "reason": "collision"},
+                            "artifact_dir": "results/stage2_RQ-VAE/other_dir"})
+    row = _row(root)
+    assert row["status"] == "fail"
+    assert "refusal-unverifiable" in row["conflicts"]
+
+
+def test_directory_layout_with_matching_artifact_dir(tmp_path):
+    root = _repo(tmp_path, {"arm": ARM, "run": RUN, "sid_sha256": None,
+                            "admission": {"allow": False, "reason": "collision"}})
+    receipt = {"arm": ARM, "run": RUN,
+               "sid_sha256": hashlib.sha256(SID).hexdigest(),
+               "admission": {"allow": False, "reason": "collision"},
+               "artifact_dir": f"results/stage2_RQ-VAE/_runs/{RUN}/{ARM}/result"}
+    (root / "results/research/issue354/refusals" / f"{ARM}.json").write_text(json.dumps(receipt))
+    row = _row(root)
+    assert row["status"] == "refused"
+
+
 def test_allow_true_receipt_is_not_a_refusal(tmp_path):
     receipt = {"arm": ARM, "run": RUN,
                "sid_sha256": hashlib.sha256(SID).hexdigest(),

@@ -172,3 +172,13 @@
   0.999798, so admission refuses and no Stage3 starts.  Group 6 now names the
   actual drqv2 arm with the identity-bound refusal (arm-dir SID layout verified
   by the gate).
+
+## 2026-12-02 DRQ (#451) endpoint identity recovery
+
+- The drqv2 endpoint sidecar (endpoint_provenance.json) records the last logged
+  epoch 1000, the configured 1000/seed 42 and the checkpoint SHA from the real
+  training metrics; the reload validates it and reports the epoch/selection only
+  from that evidence.  The run identity and artifact_dir are separate fields; the
+  gate reads the registered artifact_dir for the directory layout (wrong dir →
+  unverifiable conflict) instead of a silent arm-root fallback.  Replay stays
+  zero-diff with collision 0.999798 and no Stage3.

@@ -19,6 +19,15 @@ from train_drq import ContinuousVAE  # noqa: E402
 from quantize import quantize_mu, collision as collision_of  # noqa: E402
 
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+provenance = json.loads((RESULT / "endpoint_provenance.json").read_text())
+if provenance.get("status") != "verified":
+    raise SystemExit("endpoint provenance is not verified: " + str(provenance.get("status")))
+if provenance.get("checkpoint_sha256") != sha(RESULT / "continuous_vae.pth"):
+    raise SystemExit("checkpoint hash differs from the provenance sidecar")
+if provenance.get("last_logged_epoch") != 1000 or provenance.get("epochs_configured") != 1000:
+    raise SystemExit("endpoint epoch evidence does not show 1000")
+if provenance.get("seed") != 42:
+    raise SystemExit("seed evidence is not 42")
 state = torch.load(RESULT / "continuous_vae.pth", map_location="cpu")
 model = ContinuousVAE()
 model.load_state_dict(state)
@@ -37,8 +46,10 @@ for item, row in enumerate(extended.tolist()):
 report = {
     "arm": ARM,
     "run": "results/stage2_RQ-VAE/TIGER_2018_drqv2_rq",
-    "checkpoint_epoch": 1000,
-    "checkpoint_selection": "final_epoch",
+    "checkpoint_epoch": provenance["last_logged_epoch"],
+    "checkpoint_selection": "final_epoch" if provenance["status"] == "verified" else "unknown",
+    "endpoint_provenance": str(RESULT / "endpoint_provenance.json"),
+    "endpoint_provenance_sha256": sha(RESULT / "endpoint_provenance.json"),
     "checkpoint_sha256": sha(RESULT / "continuous_vae.pth"),
     "centroids_sha256": sha(RESULT / "centroids.npz"),
     "function": "stage2_RQ-VAE/TIGER_2018_drqv2_rq/quantize.py::quantize_mu",
