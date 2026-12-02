@@ -78,7 +78,8 @@ class R3SCAux:
         sim_all = qn @ qn.t()
         sim_all.fill_diagonal_(-2.0)
         hardest = sim_all.max(-1, keepdim=True).values
-        pd = F.relu(sim_pos - hardest + MARGIN).mean()
+        # the positive must be closer than the hardest negative by MARGIN (issue 472)
+        pd = F.relu(hardest - sim_pos + MARGIN).mean()
         loss = COEFF_SC * sc + COEFF_PD * pd
         enc_params = [p_ for p_ in raw_module.encoder.parameters() if p_.requires_grad]
         rq_params = [p_ for p_ in raw_module.rq.parameters() if p_.requires_grad]
@@ -102,6 +103,8 @@ class R3SCAux:
         aux_grad_norm = torch.sqrt(sum((g.pow(2).sum() for g in grads if g is not None), zero)).item()
         stats = {"sc": float(sc.detach()), "pd": float(pd.detach()), "scale": 1.0,
                  "coeff_sc": COEFF_SC, "coeff_pd": COEFF_PD,
+                 "sim_pos_mean": float(sim_pos.detach().mean()),
+                 "sim_hardest_mean": float(hardest.detach().mean()),
                  "aux_grad_norm": float(aux_grad_norm),
                  "encoder_grad_norm": float(enc_norm),
                  "codebook_grad_norm": float(rq_norm)}

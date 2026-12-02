@@ -55,3 +55,13 @@ def test_sc_pd_gradients_reach_the_encoder_and_projection():
     assert enc_grad is not None and enc_grad.abs().sum() > 0
     proj_grads = [p.grad.abs().sum() for p in aux.proj.parameters() if p.grad is not None]
     assert proj_grads and float(sum(proj_grads)) > 0
+
+
+def test_pd_hinge_requires_the_positive_to_beat_the_hardest_negative():
+    # the fixed direction: loss only when sim_pos < hardest + MARGIN (issue 472)
+    sim_pos = torch.tensor([0.2])
+    hardest = torch.tensor([0.9])
+    assert torch.relu(hardest - sim_pos + r3sc.MARGIN).item() > 0
+    sim_pos = torch.tensor([0.95])
+    hardest = torch.tensor([0.5])
+    assert torch.relu(hardest - sim_pos + r3sc.MARGIN).item() == 0

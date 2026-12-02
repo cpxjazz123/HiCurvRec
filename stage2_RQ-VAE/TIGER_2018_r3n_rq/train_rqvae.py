@@ -395,7 +395,9 @@ def main() -> None:
                         sc_pd_grad_nonzero=bool(r3_stats["aux_grad_norm"] > 0.0),
                         sc_pd_encoder_grad_norm=r3_stats["encoder_grad_norm"],
                         sc_pd_codebook_grad_norm=r3_stats["codebook_grad_norm"],
-                        r3_codebook_grad_nonzero=bool(r3_stats["codebook_grad_norm"] > 0.0), cumulative_time_s=round(time.time() - _T0, 3))
+                        r3_codebook_grad_nonzero=bool(r3_stats["codebook_grad_norm"] > 0.0),
+                        r3_sim_pos_mean=r3_stats["sim_pos_mean"],
+                        r3_sim_hardest_mean=r3_stats["sim_hardest_mean"], cumulative_time_s=round(time.time() - _T0, 3))
             continue
 
         # === eval 间隔: only rank 0 跑 (避免 4 卡 N× 全集评估) ===
