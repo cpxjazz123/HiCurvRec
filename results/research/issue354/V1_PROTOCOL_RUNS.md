@@ -621,3 +621,16 @@
   occupancy and collision 0.6769.
 - The SID collision exceeds the 0.40 gate, so no Stage3 runs and the recall
   acceptance (R@10 > 0.0845) cannot be tested. Negative result on Amazon-2018.
+
+## 2026-12-03 CoST composite objective (#519)
+
+- CoST paper section 4.2 tables 2-4: the composite objective L_re + L_co =
+  L_mse + 2 L_rq + 0.1 L_cl, implemented as a coefficient of two on the same
+  quantisation forward; the quantisation gradients, the same-item contrast at
+  temperature 0.1, issue 516's per-item weights, issue 518's direct distance, the
+  96-dim space, the 64-entry table and the SID export are unchanged.
+- Stage2 run `stage2_fdc27ce11523401786900990f696486a`: 1000 epochs, final loss
+  0.808, raw collision 0.7052; the record in stage2_metrics holds the per-level
+  occupancy and collision.
+- The SID collision exceeds the 0.40 gate, so no Stage3 runs and the recall
+  acceptance (R@10 > 0.0845) cannot be tested. Negative result on Amazon-2018.
