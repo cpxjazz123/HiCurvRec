@@ -37,12 +37,13 @@ RCLONE = Path("/home/wlia0047/bin/rclone")
 BUCKET = "r2:genrec"
 CREDENTIALS = REPO / "r2_apikey"
 
-#: The five entries every numbered directory carries: the code folder carries the
+#: The six entries every numbered directory carries: the code folder carries the
 #: mechanism's own name, so it is built per archive rather than fixed here.
 SID = "item_sids.json"
 CHECKPOINT = "rqvae_best.pth"
 RECALL = "recall.json"
 TRACE = "decode_trace.npz"
+TRACE_TABLE = "decode_trace_table.csv"
 
 
 def credentials() -> dict:
@@ -242,8 +243,12 @@ class Ledger:
         return self.path
 
 
-def verify_upload(number: str, files: dict[str, str], *, runner=None) -> None:
-    """Require the exact five-piece object set and hash every remote object's bytes.
+def verify_upload(number: str, files: dict[str, str], *, runner=None,
+                  require_table: bool = False) -> None:
+    """Require the exact object set and hash every remote object's bytes.
+
+    New Stage3 archives pass ``require_table=True``; the default keeps the
+    historical five-piece verifier usable by old tools/tests.
 
     ``files`` is the staged path-to-SHA256 snapshot. Verification never repairs
     old numbers or reconciles extra objects into the ledger.
@@ -252,9 +257,12 @@ def verify_upload(number: str, files: dict[str, str], *, runner=None) -> None:
     expected = set(files)
     top = {name.split("/", 1)[0] for name in expected}
     required = {SID, CHECKPOINT, RECALL, TRACE}
-    if (len(top) != 5 or not required <= expected
+    if require_table:
+        required.add(TRACE_TABLE)
+    wanted = len(required) + 1  # the mechanism folder
+    if (len(top) != wanted or not required <= expected
             or any(name in expected for name in top - required)):
-        raise ValueError("staged archive must contain exactly five first-level entries")
+        raise ValueError("staged archive has an unexpected first-level entry set")
     target = "%s/%s/" % (BUCKET, number)
     listed = runner(["lsf", target, "-R", "--files-only", "--format", "p"])
     if listed.returncode != 0:

@@ -1,7 +1,8 @@
-"""Decode-history producer for the 5-piece archive (CLAUDE.md 6b).
+"""Decode-history producer for the 6-piece archive (CLAUDE.md 6b).
 
 Replays one finished Stage3 generation read-only (checkpoint never modified), records the
-per-sample decode history, and writes ``decode_trace.npz`` next to its ``test_final.json``. The
+per-sample decode history, and writes ``decode_trace.npz`` plus its compact
+``decode_trace_table.csv`` next to its ``test_final.json``. The
 replay must reproduce the archived per-sample target_rank exactly (0 mismatches) or the trace is
 refused: the archive may only carry a decode history that is the measured one.
 
@@ -11,6 +12,7 @@ refused: the archive may only carry a decode history that is the measured one.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import importlib.util
 import json
@@ -25,6 +27,41 @@ REPO = HERE.parents[2]
 STAGE3_DIR = REPO / "stage3_T5Train"
 sys.path.insert(0, str(STAGE3_DIR))
 BATCH = 512
+DERIVED_TABLE = "decode_trace_table.csv"
+DERIVED_COLUMNS = (
+    "global_row", "hit", "item_rank", "L1_rank", "L2_rank", "L3_rank",
+    "L1_survived", "L2_survived", "L3_survived",
+    "sid_in_final", "sid_final_rank",
+)
+
+
+def write_derived_table(output: Path, arrays: dict, identity: dict) -> Path:
+    """Write the compact per-row table next to the full decode_trace.npz."""
+    missing = [key for key in (*DERIVED_COLUMNS, "identity_json") if key not in arrays]
+    if missing:
+        raise ValueError("decode trace lacks derived-table arrays: " + ", ".join(missing))
+    rows = len(arrays["global_row"])
+    destination = Path(output).with_name(DERIVED_TABLE)
+    with destination.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow((*DERIVED_COLUMNS, "checkpoint_sha256", "sid_sha256"))
+        checkpoint_sha = str(identity.get("checkpoint_sha256", ""))
+        sid_sha = str(identity.get("sid_sha256", ""))
+        for index in range(rows):
+            writer.writerow((
+                *[int(np.asarray(arrays[column][index]).item()) for column in DERIVED_COLUMNS],
+                checkpoint_sha, sid_sha,
+            ))
+    return destination
+
+
+def ensure_derived_table(trace_path: Path) -> Path:
+    """Generate the derived CSV from an existing decode_trace.npz if necessary."""
+    trace_path = Path(trace_path)
+    with np.load(trace_path, allow_pickle=False) as data:
+        arrays = {key: data[key] for key in data.files}
+    identity = json.loads(str(arrays["identity_json"]))
+    return write_derived_table(trace_path, arrays, identity)
 
 
 def trace_batch_size(config):
@@ -371,6 +408,7 @@ def main() -> int:
     npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
     output = generation / "decode_trace.npz"
     np.savez_compressed(output, **npz)
+    write_derived_table(output, npz, identity)
     print(json.dumps({"output": str(output), "identity": identity, "summary": summary},
                      indent=1))
     return 0
@@ -459,6 +497,7 @@ def write_trace_from_shards(generation: Path, *, arm: str, checkpoint: Path,
     npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
     output = generation / "decode_trace.npz"
     np.savez_compressed(output, **npz)
+    write_derived_table(output, npz, identity)
     print(json.dumps({"output": str(output), "identity": identity, "summary": summary}, indent=1))
     return output
 
@@ -569,6 +608,7 @@ def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, load
     npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
     output = generation / "decode_trace.npz"
     np.savez_compressed(output, **npz)
+    write_derived_table(output, npz, identity)
     print(json.dumps({"output": str(output), "summary": summary}, indent=1))
     return output
 

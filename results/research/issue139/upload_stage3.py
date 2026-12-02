@@ -1,10 +1,10 @@
 """Archive one finished Stage 3 run into the numbered layout.
 
-The rule (CLAUDE.md 6b): every time a Stage 3 run finishes, the five pieces are
+The rule (CLAUDE.md 6b): every time a Stage 3 run finishes, the six pieces are
 archived together -- the Stage 2 code it used, the SID table, the checkpoint that
-exported that table, the complete recall block, and the decode-history trace of
-the replayed inference. The bucket's first level is a two-digit number and each
-number holds exactly those five entries:
+exported that table, the complete recall block, the decode-history trace, and its
+compact derived table. The bucket's first level is a two-digit number and each
+number holds exactly those six entries:
 
     r2:genrec/<NN>/<mechanism>/        complete bound source/config,
                                        stage2_source.tar.gz, archive_binding.json
@@ -12,6 +12,7 @@ number holds exactly those five entries:
     r2:genrec/<NN>/rqvae_best.pth
     r2:genrec/<NN>/recall.json         every key of test_final.json
     r2:genrec/<NN>/decode_trace.npz    per-sample decode history (issue139/decode_trace.py)
+    r2:genrec/<NN>/decode_trace_table.csv  compact per-row derived table
 
 What the number refers to, and the checksum of every uploaded file, goes into
 `r2_ledger.json` beside this script.
@@ -49,6 +50,7 @@ RESULTS = REPO / "results"
 TREES = REPO / "stage2_RQ-VAE"
 STAGE3_LOGS = RESULTS / "stage3_T5Train"
 TRACE = "decode_trace.npz"
+TRACE_TABLE = "decode_trace_table.csv"
 
 
 def require_terminal_metrics(records: list[dict]) -> None:
@@ -195,7 +197,7 @@ def _source_tar(path: Path, files: dict[str, Path]) -> None:
 
 def stage(arm: str, staging: Path, tree: Path | None = None,
           generation: str = "", allow_drift: bool = False) -> tuple[dict, str]:
-    """Stage exactly five entries after verifying the actual Stage3 input generation.
+    """Stage exactly six entries after verifying the actual Stage3 input generation.
 
     The final record names exact inputs; directory names, mtimes, nearby checkpoints
     and ``--tree`` never substitute for their source/checkpoint/SID identities.
@@ -275,9 +277,12 @@ def stage(arm: str, staging: Path, tree: Path | None = None,
         raise ValueError("decode trace recall differs from the final record")
     if int(identity.get("rank_mismatches", 1)) != 0:
         raise ValueError("decode trace does not reproduce the archived predictions")
+    table_path = ensure_derived_table(trace_path)
+    if not table_path.is_file() or table_path.stat().st_size == 0:
+        raise ValueError("missing derived decode-trace table: " + str(table_path))
     staging = Path(staging)
     if staging.exists() and any(staging.iterdir()):
-        raise ValueError("staging must be empty to preserve the five-entry layout")
+        raise ValueError("staging must be empty to preserve the six-entry layout")
     staging.mkdir(parents=True, exist_ok=True)
     code = staging / arm.replace("/", "__")
     code.mkdir()
@@ -306,6 +311,7 @@ def stage(arm: str, staging: Path, tree: Path | None = None,
     shutil.copy2(sid, staging / "item_sids.json")
     shutil.copy2(checkpoint, staging / "rqvae_best.pth")
     shutil.copy2(trace_path, staging / TRACE)
+    shutil.copy2(table_path, staging / TRACE_TABLE)
     if sha256(staging / "item_sids.json") != block["sid_sha256"]:
         raise ValueError("SID changed while staging")
     if sha256(staging / "rqvae_best.pth") != block["stage2_checkpoint_sha256"]:
@@ -346,7 +352,7 @@ def main() -> int:
         number = ledger.assign(key)
         target = upload_directory(staging, number, dry_run=args.dry_run)
         if not args.dry_run:
-            verify_upload(number, files)
+            verify_upload(number, files, require_table=True)
         extra = {"arm": args.arm,
                  "recall_keys": sorted(json.loads((staging / "recall.json").read_text()))}
         if drift:

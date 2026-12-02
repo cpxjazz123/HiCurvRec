@@ -133,7 +133,7 @@
     代码变更的依赖闭包执行受影响测试;只有影响范围无法可靠确定时才跑候选树全量,并记录理由。
     禁止先写实现再补测试,也禁止同义反复的测试。修复缺陷同样先补复现测试。
 
-## 6b. Stage3 完成后必须归档到 R2(2026-11-08 owner 指令;2026-11-30 改为五件套)
+## 6b. Stage3 完成后必须归档到 R2(2026-11-08 owner 指令;2026-12-02 改为六件套)
 
 每次 Stage3 跑完,必须把该次结果所需的一切上传到 Cloudflare R2,缺一不可:①该次 Stage3 所用的 Stage2 源码
 (`train_rqvae.py`、`model/`,打包为 `stage2_source.tar.gz`);②`item_sids.json`;③导出该 SID 的
@@ -142,12 +142,16 @@
 (每步真实前缀的 vocab 排名、按步的 beam 存活/掉出、真实 SID 是否在最终 beam 内及其名次、商品命中名次、
 强制真实 L1 的诊断命中),内嵌 `identity_json`(SID/checkpoint sha256、generation、beam、batch、行数、R@10)
 与 `summary_json`(分阶段统计)。轨迹必须逐样本复现归档 `target_rank`(0 不匹配)才允许入档。
+⑥**派生表** `decode_trace_table.csv`(或等价的小 CSV/npz):至少含
+`global_row, hit, item_rank, L1_rank, L2_rank, L3_rank, L1_survived, L2_survived,
+L3_survived, sid_in_final, sid_final_rank`,并附 `identity_json` 中的 checkpoint/SID SHA;
+必须与同一 `decode_trace.npz` 同源生成。
 
 实现:`results/research/issue139/decode_trace.py <ARM> --generation <run>` 生成轨迹,
 `results/research/issue139/upload_stage3.py <ARM>` 归档;凭证从仓库根 `r2_apikey` 读取(已 gitignore,禁止入库);
 rclone 通过环境变量配置。目标桶 `genrec`,第一层是 `01`、`02`……编号,每个编号目录下只有五项:
-`<机制名>/`(Stage2 源码)、`item_sids.json`、`rqvae_best.pth`、`recall.json`、`decode_trace.npz`。编号与每个文件的
-SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档五件齐全的**,缺任一件不上传并在缺口统计里注明
+`<机制名>/`(Stage2 源码)、`item_sids.json`、`rqvae_best.pth`、`recall.json`、`decode_trace.npz`、`decode_trace_table.csv`。编号与每个文件的
+SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐全的**,缺任一件不上传并在缺口统计里注明
 原因;`upload_stage3.py` 默认要求 `test_final.json` 与 `decode_trace.npz` 同时存在,缺件即拒绝上传;`--generation` 用于
 多代际臂指定确切 run,`--allow-binding-drift` 仅在基础设施源码在运行后漂移时重新认证并把逐文件漂移写入归档。
 `r2_apikey` 的内容不得出现在任何日志、manifest 或提交中。

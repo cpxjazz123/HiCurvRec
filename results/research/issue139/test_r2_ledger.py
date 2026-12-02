@@ -190,7 +190,7 @@ def test_the_archive_key_names_the_sid_it_holds() -> str:
 
 
 def test_the_staged_source_is_the_code_the_trainer_imports() -> str:
-    """The archive must hold the tree's own modules and all five pieces."""
+    """The archive must hold the tree's own modules and all six pieces."""
     import sys
     import tempfile
     sys.path.insert(0, str(HERE))
@@ -205,9 +205,9 @@ def test_the_staged_source_is_the_code_the_trainer_imports() -> str:
     staged = set(files)
     top = {name.split("/", 1)[0] for name in staged}
     required_top = {"TIGER_2018_brLH_rq", "item_sids.json", "rqvae_best.pth",
-                    "recall.json", "decode_trace.npz"}
+                    "recall.json", "decode_trace.npz", "decode_trace_table.csv"}
     if top != required_top:
-        raise AssertionError("the archive is not the five-piece set: %r" % (sorted(top),))
+        raise AssertionError("the archive is not the six-piece set: %r" % (sorted(top),))
     root = "TIGER_2018_brLH_rq/"
     result = REPO / "results/stage2_RQ-VAE/_runs" / "stage2_64407d56c4ee4e8c9c79146e3bc62115" \
         / "TIGER_2018_brLH_rq" / "result"
@@ -228,7 +228,7 @@ def test_the_staged_source_is_the_code_the_trainer_imports() -> str:
 
 
 def test_the_archive_refuses_a_generation_without_a_decode_trace() -> str:
-    """The five-piece rule must fail closed when the decode history is missing."""
+    """The six-piece rule must fail closed when the decode history is missing."""
     import sys
     import tempfile
     sys.path.insert(0, str(HERE))
