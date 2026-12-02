@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.issue500.module_checks/1",
+  "checks": [
+    {
+      "module": "graphrecip.reciprocal_adjacency path/cycle",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphrecip_rq/tests/test_graphrecip.py::test_a_single_directed_path_and_a_three_cycle_have_no_reciprocal_edges",
+      "status": "PASS"
+    },
+    {
+      "module": "graphrecip.reciprocal_adjacency mutual pair",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphrecip_rq/tests/test_graphrecip.py::test_a_bidirectional_pair_survives_alone",
+      "status": "PASS"
+    },
+    {
+      "module": "graphrecip.RecipTarget",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphrecip_rq/tests/test_graphrecip.py::test_the_real_target_is_hash_bound_and_masks_7870_nodes",
+      "status": "PASS"
+    },
+    {
+      "module": "graph_coordinate_loss zero weight",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphrecip_rq/tests/test_graphrecip.py::test_zero_weight_is_the_baseline_path",
+      "status": "PASS"
+    },
+    {
+      "module": "encoder gradient",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphrecip_rq/tests/test_graphrecip.py::test_the_coordinate_gradient_reaches_the_encoder",
+      "status": "PASS"
+    },
+    {
+      "module": "checkpoint reload audit",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphrecip_rq/tests/test_graphrecip.py::test_checkpoint_reload_reproduces_the_audit",
+      "status": "PASS"
+    },
+    {
+      "module": "four-rank DDP smoke",
+      "evidence": "results/research/issue500/ddp_smoke.log",
+      "status": "PASS"
+    }
+  ]
+}
