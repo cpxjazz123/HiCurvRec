@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 ARM = "TIGER_2018_graphffl_rq"
-GEN = "Dec-02-2026_21-22-27"
+GEN = "Dec-02-2026_21-47-21"
 CAND = ROOT / "results/stage3_T5Train" / ARM / "logs/Amazon_2018_Instruments" / GEN
 REFS = {
     "base_rq": ROOT / "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Nov-29-2026_17-30-44",
@@ -25,7 +25,7 @@ REFS = {
     "r2_123": ROOT / "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
 }
 SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_031189f305a349ff888ba68774175880/TIGER_2018_graphffl_rq/result/item_sids.json"
-METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphffl_rq/stage2_metrics/1fd84b63907a9991e4365d05f3230a779d2baa9677075716222d57c41aba475a.json"
+METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphffl_rq/stage2_metrics/3bb023558903aaf0a74c67d2e465a1fef7a1585d83ee95e051d68f3fb820e133.json"
 
 
 def _trace(path: Path) -> dict:

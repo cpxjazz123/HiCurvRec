@@ -34,3 +34,14 @@ analysis, R2.
   exported collision `0.070651`.
 - SID gate `allow=true` (collision `0.0707`, quant `0.0611`, rank `4.41`; no warnings).
 - Stage3 launched at `21:45:01`.
+
+## Stage3 and closure
+
+- generation `Dec-02-2026_21-47-21`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07347004682706282`, `R@10=0.09300823510414985` (2,304 hits).
+- paired: vs `base_rq` **+211 (+0.852 pp)**, vs `graphm3` **−164 (−0.662 pp)**,
+  vs R2 163 `-246 (-0.993 pp)`, vs R2 123 `-262 (-1.058 pp)`; first failures
+  `11923/8455/1206/884`; conditional `L2|L1=0.3420`, `L3|L2=0.7255`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/205/`.
+- Outcome: H31 REFUTED, H32 SUPPORTED; see `VERDICT.md`.
