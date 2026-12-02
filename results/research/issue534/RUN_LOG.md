@@ -28,3 +28,17 @@ per-part tau buffer.
 ## Dispatch
 `stage2_start` → run_id `stage2_84d5a5f6ceb24e1398a0fbad7109d3d7`, worker
 3170703, four cards, global batch 4096, contract 1000 epochs.
+
+## Stage3
+- Generation `Dec-03-2026_10-31-14`, four ranks, 150 epochs, seed 42, beam 20, same-run
+  trace: `test_R@10 = 0.09086872275149362`, hits 2,251; `test_R@5 = 0.0733893`.
+- Paired against the frozen references on the same 24,772 rows: graphm3 -217,
+  gyrocurv2 -129, r2_163 -299, r2_123 -315.
+
+## Stage4
+- `stage4_audit` PASS, `archive_ready = true`, `issues = []`
+  (`audit_20261202T234413Z.json`; the first audit failed only on a missing
+  `content_digest`/`rule_id` in the Stage2 target record, fixed and re-audited).
+
+## Archive
+- `upload_stage3.py` -> `r2:genrec/233/`, 50 files, exit 0; ledger now 248 entries.

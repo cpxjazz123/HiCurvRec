@@ -1,0 +1,27 @@
+{
+  "schema": "genrec.stage4.audit/1",
+  "generated_at": "2026-12-02T23:43:22Z",
+  "scanned": 1,
+  "counts": {
+    "PASS": 0,
+    "INCOMPLETE": 0,
+    "FAIL": 1
+  },
+  "archive_ready": 0,
+  "runs": [
+    {
+      "arm": "TIGER_2018_graphm3_gyroclean_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_graphm3_gyroclean_rq/logs/Amazon_2018_Instruments/Dec-03-2026_10-31-14",
+      "verdict": "FAIL",
+      "archive_ready": false,
+      "issues": [
+        {
+          "check": "stage2_target_identity",
+          "status": "FAIL",
+          "detail": "Stage2 metrics graph_target lacks content_digest (expected={'schema': 'genrec.curvature_gain.target_identity/1', 'path': 'results/research/issue488/motif_tri_coords.npz', 'sha256': '25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1', 'content_digest': '48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3', 'rule_id': 'curvature_gain.triangle_motif_spectral.v1'}, actual={'path': '/fs04/ar57/wenyu/GeneRec/results/research/issue488/motif_tri_coords.npz', 'sha256': '25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1', 'digest': '48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3', 'coverage': 0.7913727071155009})"
+        }
+      ]
+    }
+  ],
+  "report_path": "/fs04/ar57/wenyu/GeneRec/results/research/stage4/audits/audit_20261202T234322Z.json"
+}

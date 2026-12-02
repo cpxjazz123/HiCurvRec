@@ -1,0 +1,128 @@
+{
+  "schema": "genrec.issue252.layer_metrics/1",
+  "arm": "TIGER_2018_graphm3_gyroclean_rq",
+  "run_id": "stage2_84d5a5f6ceb24e1398a0fbad7109d3d7",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_84d5a5f6ceb24e1398a0fbad7109d3d7/TIGER_2018_graphm3_gyroclean_rq/result/item_sids.json",
+    "sha256": "20cec4b981151d20b16b15ff718c73f51429e7c53614aacf06db706a1d573adf"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 5600,
+    "distinct_l3_triples": 9205,
+    "l3_collision": 0.07226365652086275,
+    "l3_refinement_gain_bits": 1.07049667429974,
+    "prefix_entropy_bits": [
+      7.409004347324176,
+      12.02837535727144,
+      13.09887203157118
+    ],
+    "codebook_occupancy": [
+      228,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2483,
+      538,
+      338
+    ],
+    "expected_negative_mass_by_level": [
+      195.9088280253213,
+      7.173898045388885,
+      0.8717645855960403
+    ],
+    "positive_hit_rates_by_level": [
+      0.10023413531406426,
+      0.021718068787340547,
+      0.013644437267883093
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.007908478444426017,
+      0.00028959704688312954,
+      3.519153017907477e-05
+    ],
+    "l1_positive_hit_rate": 0.10023413531406426,
+    "l1_negative_hit_probability": 0.007908478444426017,
+    "l1_hard_er": 12.674262946839084,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.3701638135339334,
+    "conditional_prefix_survival_difference": 0.5067338342410108
+  },
+  "encoding_changes_vs_r2_163": {
+    "l1": 0.9812537794799435,
+    "l1_l2": 0.9997984277363435,
+    "l1_l2_l3": 1.0
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue488/motif_tri_coords.npz",
+    "sha256": "25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1",
+    "content_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+    "rule_id": "curvature_gain.triangle_motif_spectral.v1",
+    "coverage": 0.7913727071155009
+  },
+  "readout": {
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_84d5a5f6ceb24e1398a0fbad7109d3d7/TIGER_2018_graphm3_gyroclean_rq/result/graphcoord_head.pth",
+    "head_sha256": "006b2bdbed92670933de89dbca939dd1418f81f378175b730cc72678b936ac0f",
+    "curvatures": [
+      -0.36289262771606445,
+      -0.4113663136959076,
+      -0.4050758481025696,
+      -0.40877747535705566
+    ],
+    "tau": [
+      0.07753320783376694,
+      0.08051016181707382,
+      0.08700092136859894,
+      0.08523507416248322
+    ],
+    "audit_loss": 0.0434635654091835,
+    "audit_swap_delta": 6.438419222831726e-05,
+    "radius_mean": [
+      1.8662042617797852,
+      1.9000768661499023,
+      1.6915864944458008,
+      1.7224724292755127
+    ],
+    "radius_max": [
+      16.953060150146484,
+      17.10079002380371,
+      16.08930015563965,
+      16.249267578125
+    ],
+    "angle_mean": [
+      1.1242121458053589,
+      1.2186684608459473,
+      1.076620101928711,
+      1.1012749671936035
+    ],
+    "angle_max": [
+      10.212620735168457,
+      10.96807861328125,
+      10.240126609802246,
+      10.389084815979004
+    ]
+  }
+}

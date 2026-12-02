@@ -1,26 +1,35 @@
 {
   "H1": {
     "statement": "Clean decoder + GyroLinear full-code readout beats graphm3 (>2,468 hits).",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "> 2,468 hits with c leaving zero, collision near 0.071, 4th-code loss near 768.",
-    "refutation": "<= 2,468 hits with a verified implementation."
+    "refutation": "<= 2,468 hits with a verified implementation.",
+    "observation": "2,251 hits vs graphm3 2,468 (-217); the null survived."
   },
   "H2": {
     "statement": "The gyro readout keeps #517's prefix gains while the clean decoder removes its collision loss.",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "L1/L2/L3 at least #517 levels and 4th-code loss < 857.",
-    "refutation": "Prefix survival below graphm3 or the 4th-code loss >= 857."
+    "refutation": "Prefix survival below graphm3 or the 4th-code loss >= 857.",
+    "observation": "L1/L2/L3 all worse than graphm3; 4th-code loss 776 vs 768 (better by 8)."
   },
   "H3": {
     "statement": "The frozen tau makes the dimensionless radii land in the working range and does not drift.",
-    "status": "UNTESTED",
-    "prediction": "Per-part normalized RMS ~1 at calibration; tau bit-identical across ranks and epochs 501–1000.",
-    "refutation": "tau changes after calibration or the radius stays extreme."
+    "status": "SUPPORTED",
+    "prediction": "Per-part normalized RMS ~1 at calibration; tau bit-identical across ranks and epochs 501\u20131000.",
+    "refutation": "tau changes after calibration or the radius stays extreme.",
+    "observation": "tau 0.0775/0.0805/0.0870/0.0852 at epoch 500; identical across ranks and at 1000."
   },
   "H4": {
     "statement": "Cold start and c=0 are exact linear readouts.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "Cold forward bitwise equals F.linear; c=0 forward/grad within 1e-5.",
-    "refutation": "Any deviation."
+    "refutation": "Any deviation.",
+    "observation": "cold forward bitwise F.linear; c=0 within 1e-5; tests + implementation."
+  },
+  "H5": {
+    "statement": "A better readout fit (audit_loss 0.04346 < #517 0.04421) implies better ranking.",
+    "status": "REFUTED",
+    "observation": "Audit loss improved while every survival level dropped; the fit is not the transfer channel."
   }
 }
