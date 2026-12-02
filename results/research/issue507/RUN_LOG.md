@@ -47,3 +47,19 @@ curvature modules re-implemented; the frozen #488 triangle target is reused.
   `0.791373`.
 - SID gate `allow=true` (collision `0.0865`, quant `0.0519`, rank `5.06`, no
   warnings).
+
+## Stage3 and closure
+
+- generation `Dec-03-2026_01-02-12`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07532698207653803`, `R@10=0.09357338931051187` (2,318 hits).
+- paired: vs `base_rq` **+225 (+0.908 pp)**, vs `graphm3` **−150 (−0.606 pp)**,
+  vs #505 +81, vs `graphwedge` −133, vs `graphm3w` −109, vs `graphm4` +12,
+  vs `graphm34` −8, vs `graphffl` +14, vs `graphrecip` +186, vs R2 163 −232,
+  vs R2 123 −248; first failures `11991/8587/1102/774`; conditional
+  `L2|L1=0.3281`, `L3|L2=0.7372`; `l1_hard_er=10.653`.
+- Curvature: c_levels `[-0.2186,-0.2088,-0.1946]`, c_graph `-0.1486`;
+  s_iso_levels `[1.0156,1.0021,1.0013]`; readout s_iso metadata `1.15e13`
+  (heavy-tail domain caveat; median 1.028).
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/214/` (52 files).
+- Outcome: H45/H47 SUPPORTED, H46 REFUTED; see `VERDICT.md`.

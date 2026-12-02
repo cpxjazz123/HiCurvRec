@@ -5,24 +5,25 @@
   "hypotheses": [
     {
       "id": "H45",
-      "statement": "Correcting the Jacobi calibration removes the artificial positive curvature drift; the score recovers toward Euclidean graphm3.",
-      "status": "UNTESTED",
-      "evidence": "audit defect 3 (2x local/global contraction mismatch)."
+      "statement": "Correcting the Jacobi calibration removes the artificial positive drift; the score recovers toward Euclidean.",
+      "status": "SUPPORTED",
+      "evidence": "c_levels now [-0.2186,-0.2088,-0.1946]; +81 hits over the broken #505."
     },
     {
       "id": "H46",
       "statement": "The repaired curvature mechanism beats Euclidean graphm3 (0.099629).",
-      "status": "UNTESTED",
-      "evidence": "mechanism intent."
+      "status": "REFUTED",
+      "evidence": "2,318 vs 2,468 hits (-150, -0.61 pp)."
     },
     {
       "id": "H47",
       "statement": "Even with the four fixes, curvature is net-negative versus Euclidean.",
-      "status": "UNTESTED",
-      "evidence": "#505 SID layout degradation."
+      "status": "SUPPORTED",
+      "evidence": "below graphm3/wedge/m3w; tied with graphm4/graphffl."
     }
   ],
   "next_round_inputs": [
-    "The repaired run's curvature trajectory decides H45/H47; the score decides H46."
+    "The four defects were real (+81 hits and a sign reversal), but the corrected geometry still loses to Euclidean motifs.",
+    "Do not retry the same shared-curvature coupling; any future curvature work must bound the domain and change the coupling."
   ]
 }

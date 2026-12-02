@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 ARM = "TIGER_2018_graphm3_curv2_rq"
-GEN = "PENDING"
+GEN = "Dec-03-2026_01-02-12"
 CAND = ROOT / "results/stage3_T5Train" / ARM / "logs/Amazon_2018_Instruments" / GEN
 REFS = {
     "base_rq": ROOT / "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Nov-29-2026_17-30-44",
@@ -131,7 +131,7 @@ def main() -> None:
                         "epoch": record.get("epoch"),
                         "curv_c": record.get("curv_c"),
                         "curv_cg": record.get("curv_cg"),
-                        "rho": record.get("rho"),
+                        "s_iso": record.get("s_iso"),
                     })
     report["curvature"] = {
         "final": curvature,
