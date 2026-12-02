@@ -23,6 +23,11 @@ DESCRIPTION = "MSE(quantized, sg[latent]): the gradient reaches the CODEBOOK onl
 
 
 def codebook_loss(latent: torch.Tensor, quantized: torch.Tensor) -> torch.Tensor:
-    """||q - sg[x]||^2 -- `latent` is the target, so only the codebook moves."""
+    """||q - sg[x]||^2 -- `latent` is the target, so only the codebook moves.
+
+    Issue 510 (CoST paper Eq. 3): the per-sample squared Euclidean norm sums over the
+    latent coordinates before the mean over the batch; the previous full-element
+    mean divided every sample by the latent dimension.
+    """
     validate_pair(quantized, latent.detach(), term=NAME)
-    return F.mse_loss(quantized, latent.detach())
+    return (quantized - latent.detach()).pow(2).sum(-1).mean()

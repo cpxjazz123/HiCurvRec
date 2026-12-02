@@ -23,6 +23,11 @@ DESCRIPTION = "MSE(latent, sg[quantized]): the gradient reaches the ENCODER only
 
 
 def commitment_loss(latent: torch.Tensor, quantized: torch.Tensor) -> torch.Tensor:
-    """||x - sg[q]||^2 -- `quantized` is the target, so only the encoder moves."""
+    """||x - sg[q]||^2 -- `quantized` is the target, so only the encoder moves.
+
+    Issue 510 (CoST paper Eq. 3): the per-sample squared Euclidean norm sums over the
+    latent coordinates before the mean over the batch; the previous full-element
+    mean divided every sample by the latent dimension.
+    """
     validate_pair(latent, quantized, term=NAME)
-    return F.mse_loss(latent, quantized.detach())
+    return (latent - quantized.detach()).pow(2).sum(-1).mean()
