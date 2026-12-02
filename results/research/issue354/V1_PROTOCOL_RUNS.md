@@ -683,3 +683,17 @@
   ndcg@10 0.0719 over 24,772 users - the unified level-0-priority rule clears the
   issue's 0.0845 bar (R@10 > 0.0845) and stays above the base 0.087, confirming
   the unique-triple mechanism on a second, same-rule variant.
+
+## 2026-12-03 CoST per-window unique assignment (#530)
+
+- Every optimiser step now assigns the whole training window once under the
+  current parameters (the level-0-priority unique rule by stable item id) and
+  the chunks receive those hard codes and recompute their residuals,
+  reconstruction, quantisation and contrastive gradients; the assignment is
+  refreshed after each update.
+- Stage2 run `stage2_7e3dd649`: 1000 epochs, ~6.1 s/epoch, final loss 1.236,
+  raw collision 0.0000 (all 9922 triples unique); the export check rewrote the
+  table from the checkpoint (final sha in the stage3_metrics record).
+- Admission: collision 0.0000 (pass); quant error 0.276 and effective rank 7.42
+  (the rank now inside the 8.0 limit).
+- Stage3 (single card, frozen protocol) running from this SID.
