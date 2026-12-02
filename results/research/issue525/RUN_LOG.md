@@ -24,3 +24,21 @@
   measured `actual_energy_ratio_h=2.4221`, `actual_energy_ratio_y=1.0869`;
   audit_loss 0.043760, swap 5.666e-5; chart/head rank diffs 0.0.
 - layered record `results/stage2_RQ-VAE/TIGER_2018_graphm3_curvchart2_rq/stage2_metrics/67cb4a47....json`.
+
+## Stage3 started
+- variant `TIGER_2018_graphm3_curvchart2_rq`; SID gate collision 0.10129,
+  quant_error 0.05703, effective rank 6.007, `allow=true`; four ranks, pid 4092252.
+
+## Stage3 same-run trace (2026-12-03T06:40:43)
+- 24,772 rows: **2,281 hits, R@10 = 0.09207976747941224**.
+- first failures L1/L2/L3/full = 12,217 / 7,827 / 1,320 / 1,127; survivors
+  12,555 / 4,728 / 3,408; conditional L2|L1 0.37658, L3|L2 0.72081;
+  `er = 0.091878 / 0.008229 = 11.166`.
+- paired: graphm3 -187 (-0.755 pp), #524 +16 (+0.065 pp), #523 -35, #517 -99,
+  base_rq +188 (+0.759 pp), R2 163 -269, R2 123 -285.
+- curvature (500 per-epoch rows): c 0.0025 -> 0.4703 mean, gamma 1.0 -> 1.13.
+
+## Stage4 and archive
+- `stage4_audit`: `verdict=PASS`, `archive_ready=true`, `issues=[]`
+  (`results/research/issue525/stage4_audit.json`).
+- R2: `r2:genrec/226/` (52 files, 24 recall keys), log `r2_upload.log`.
