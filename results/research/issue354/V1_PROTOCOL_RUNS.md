@@ -322,3 +322,18 @@
   per-level occupancy 23/23/9 (the guard's <=2 threshold not reached) but L3
   triples 1475 of 9922, collision 0.8513 -> the stage3 admission gate refuses.
   No Stage3; the QINCo paper objective is a negative result on Amazon-2018.
+
+## 2026-12-02 HG-Rec aligned initialisation (#484)
+
+- Candidate TIGER_2018_hgrec3_rq: a clean copy of baseline/TIGER_2018_base_rq with
+  the issue-473 ball algebra (exp0/log0, Poincare selection, Moebius code-word
+  combination and residual updates). The initialisation keeps the residual in ball
+  coordinates, fits the KMeans on log_0 of the current ball residual, selects with
+  the same Poincare distance and passes the Moebius residual on (issue 484).
+- The real-entry smoke refuses: "the exported identifier is degenerate: level(s)
+  1, 2, 3 use fewer than 2 codewords across 9922 items". A direct probe shows the
+  same at initialisation: per-level unique codes [135, 9, 256] on 2,000 points, and
+  [135, 1, 256] after one optimiser step - the level-0 ball codes over-cover the
+  latent, so the Moebius residual handed to the next level is too small to
+  populate its fixed 256-code capacity; the mechanism is a negative result on
+  Amazon-2018 and no Stage2/Stage3 formal run is started.
