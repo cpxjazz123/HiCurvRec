@@ -468,3 +468,23 @@
   -0.338 bits, conditional G3 2.413 bits.
 - Stage3 (single card, frozen protocol): test recall@10 0.0702, recall@5 0.0598,
   ndcg@10 0.0548 - above the 0.065 bar, below the base 0.087.
+
+## 2026-12-02/03 CoST per-level quantisation sum (#504)
+
+- CoST paper Eq. (3) sums each level's codebook and beta-weighted commitment term;
+  the CoST training path now returns the sum instead of the frozen baseline's
+  averaging over levels, keeping the per-sample reductions, stop-gradients, beta,
+  the base reconstruction, the grouped contrast and its weight, the shared table,
+  the first-batch initialisation, the decoder straight-through and the SID export
+  (edited in place under reproduce/TIGER_2018_cost3_rq).
+- Stage2 run `stage2_bf48527be3d74e2c9d43bed59aa9007b`: 1000 epochs, final loss
+  0.342, raw collision 0.0957; SID sha256
+  `52ba7279b1d1f89478225829000bd51d3bd051523146b70b1ae8f3e85341b767`;
+  per-level occupancy 166/255/210/35, L3 triples 8973 of 9922, collision 0.0956.
+- Admission: collision 0.0956 < 0.40 (pass); quant error 0.849 (down from 1.359)
+  and effective rank 13.27 above the diagnostic bands (warnings). Tier record:
+  refinement gain -0.258 bits, conditional G3 2.405 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0655, recall@5 0.0548,
+  ndcg@10 0.0506 - above the 0.065 bar, below the base 0.087.
+- The run-workspace source guard had to admit stage2_RQ-VAE/reproduce/<ARM>
+  (commit 633829e06 with a regression test) before the formal run could start.
