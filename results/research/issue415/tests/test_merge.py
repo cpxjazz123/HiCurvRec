@@ -1,6 +1,7 @@
 import json, subprocess, sys
 from pathlib import Path
 import numpy as np
+import pytest
 
 REPO = Path(__file__).resolve().parents[4]
 SCRIPT = REPO / "results/research/issue415/merge_existing_trace.py"
@@ -123,3 +124,21 @@ def test_wrong_sid_hash_is_rejected():
     assert result.returncode == 1
     receipt = json.loads((gen / "merge_receipt.json").read_text())
     assert receipt["status"] == "failed"
+
+
+@pytest.mark.parametrize("bad_token", [
+    [0, 0, 0, 0],   # raw SID misused as token
+    [2, 1, 1, 1],   # double +1
+    [1, 1, 1, 2],   # one-position drift
+])
+def test_incorrect_token_namespaces_are_rejected(bad_token):
+    import uuid
+    gen = make_generation(REPO / "results/research/issue415" / ("_token_" + uuid.uuid4().hex))
+    path = gen / "predictions" / "rank0.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    rows[0]["target_sid"] = bad_token
+    path.write_text("\n".join(json.dumps(row) for row in rows) + "\n")
+    result = run(gen)
+    assert result.returncode == 1
+    receipt = json.loads((gen / "merge_receipt.json").read_text())
+    assert receipt["status"] == "failed" and "target_sid" in receipt["error"]

@@ -3,14 +3,22 @@
 Command: `stage4_audit` over every generation discoverable under
 `results/stage3_T5Train/`.
 
-Report after repairs: `audits/audit_20261202T015248Z.json`
+Report at the relaxed gate: `audits/audit_20261202T015248Z.json`
+
+> **Gate correction (#455).** Commit `1212f639e` widened `archive_ready` and the
+> uploader; `r2:genrec/189`, `190` and `191` were archived under that relaxed
+> gate. The gate is restored: a missing metrics terminal event blocks
+> `archive_ready`, a missing `decode_trace_manifest.json` is `FAIL`, and the
+> uploader no longer accepts a log string as completion. These three archives
+> remain historical diagnostics. They are **not** evidence for any curvature
+> intervention and are not candidate acceptance.
 
 | verdict | before repair | after repair |
 |---|---:|---:|
 | PASS | 0 | 3 |
 | INCOMPLETE | 7 | 7 |
 | FAIL | 341 | 338 |
-| archive_ready | 0 | 3 |
+| archive_ready (relaxed gate; now invalid) | 0 | 3 |
 | scanned | 348 | 348 |
 
 Most frequent remaining findings:
@@ -18,7 +26,7 @@ Most frequent remaining findings:
 | check | count |
 |---|---|
 | `test_final_key` (old generations missing the current Stage2/Stage3 identity keys) | 3161 |
-| `trace_manifest` missing (WARN, not blocking) | 337 |
+| `trace_manifest` missing (WARN at `1212f639`; now `FAIL`) | 337 |
 | `stage3_config_batch_size` != 1024 | 316 |
 | `decode_trace.npz` missing | 257 |
 | `stage3_config_num_epochs` / `stage3_completed_epochs` != 150 | 228 |
@@ -42,11 +50,11 @@ Most frequent remaining findings:
    - `graphlow2` r10=0.0989019861, sha256 `79056541...`
 3. **Metrics terminal event.**  `train_HG-Rec.py` now writes `test` and
    `train_end` before the trace merge, so a merge failure cannot erase the
-   completion record.  `upload_stage3.py` accepts `test_final.json` plus an
-   `Epoch 150/150` log as terminal evidence for existing runs that predate this
-   ordering.
-4. **Archive.**  The three repaired runs were uploaded to R2:
-   `r2:genrec/189/` (graphpos), `190/` (graphprune), `191/` (graphlow2).
+   completion record.  The uploader requires the metrics stream's own terminal
+   event; the removed log-text fallback is not completion evidence.
+4. **Archive.**  The three repaired runs were uploaded under the relaxed gate:
+   `r2:genrec/189/` (graphpos), `190/` (graphprune), `191/` (graphlow2).  Their
+   ledger entries now carry `gate_annotation`; do not treat them as accepted.
 
 ## Remaining failure classes
 

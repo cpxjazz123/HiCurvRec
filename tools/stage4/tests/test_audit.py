@@ -130,8 +130,27 @@ def test_valid_run_passes(tmp_path):
     result = A.audit(repo_root=tmp_path, include_passing=True)
     assert result["counts"] == {"PASS": 1, "INCOMPLETE": 0, "FAIL": 0}
     assert result["runs"][0]["verdict"] == "PASS"
-    assert result["runs"][0]["archive_ready"] is True  # warnings do not block; the test proved completion
+    # Missing train_end/test is WARN-level in the verdict but still blocks archive.
+    assert result["runs"][0]["archive_ready"] is False
+    assert any(issue["check"] == "metrics_final_event" and issue["status"] == "WARN"
+               for issue in result["runs"][0]["issues"])
     assert Path(result["report_path"]).is_file()
+
+
+def test_complete_metrics_stream_is_archive_ready(tmp_path):
+    gen, _ = make_run(tmp_path)
+    with (gen / "training_metrics.jsonl").open("a") as handle:
+        handle.write(json.dumps({"event": "train_end", "epoch": 150}) + "\n")
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["counts"] == {"PASS": 1, "INCOMPLETE": 0, "FAIL": 0}
+    assert result["runs"][0]["archive_ready"] is True
+
+
+def test_log_line_does_not_replace_terminal_event(tmp_path):
+    gen, _ = make_run(tmp_path)
+    assert "Epoch 150/150" in (gen / "HG_Rec.log").read_text()
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["runs"][0]["archive_ready"] is False
 
 
 def test_missing_merged_trace_is_incomplete(tmp_path):
@@ -172,3 +191,14 @@ def test_trace_recall_mismatch_fails(tmp_path):
     result = A.audit(repo_root=tmp_path, include_passing=True)
     assert result["counts"]["FAIL"] == 1
     assert any(issue["check"] == "trace_recall" for issue in result["runs"][0]["issues"])
+
+
+def test_missing_trace_manifest_is_blocking(tmp_path):
+    gen, _ = make_run(tmp_path)
+    (gen / "decode_trace_manifest.json").unlink()
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["counts"]["FAIL"] == 1
+    assert result["runs"][0]["verdict"] == "FAIL"
+    assert result["runs"][0]["archive_ready"] is False
+    assert any(issue["check"] == "trace_manifest" and issue["status"] == "FAIL"
+               for issue in result["runs"][0]["issues"])

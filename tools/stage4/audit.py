@@ -131,7 +131,7 @@ def _check_shards(issues: list[dict], final: dict, generation: Path,
                   rows: list[dict]) -> None:
     manifest_path = generation / "decode_trace_manifest.json"
     if not manifest_path.is_file():
-        _issue(issues, "trace_manifest", "WARN", "missing decode_trace_manifest.json")
+        _issue(issues, "trace_manifest", "FAIL", "missing decode_trace_manifest.json")
         return
     manifest = _json(manifest_path)
     world = int(manifest.get("world_size") or 0)
@@ -383,7 +383,7 @@ def audit_run(generation: Path, repo: Path | None = None) -> dict:
         "arm": arm,
         "generation": str(rel),
         "verdict": verdict,
-        "archive_ready": verdict == "PASS" and merged,
+        "archive_ready": verdict == "PASS" and not issues and merged,
         "issues": issues,
     }
 

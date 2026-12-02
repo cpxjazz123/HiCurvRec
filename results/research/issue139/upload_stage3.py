@@ -49,6 +49,12 @@ STAGE3_LOGS = RESULTS / "stage3_T5Train"
 TRACE = "decode_trace.npz"
 
 
+def require_terminal_metrics(records: list[dict]) -> None:
+    """Completion must come from the metrics stream, not from a log string."""
+    terminal = records[-1].get("event") if records else None
+    if terminal not in ("train_end", "test"):
+        raise ValueError("Stage3 metrics stream has no final train_end/test event")
+
 
 def _latest_test_final(arm: str) -> Path | None:
     """Resolve one exact completed run; never pick a generation by timestamp."""
@@ -225,16 +231,7 @@ def stage(arm: str, staging: Path, tree: Path | None = None,
         content = data.decode("utf-8")
         if name == "training_metrics.jsonl":
             records = [json.loads(line) for line in content.splitlines() if line.strip()]
-            terminal = records[-1].get("event") if records else None
-            if terminal not in ("train_end", "test"):
-                log_path = stage3.parent / "HG_Rec.log"
-                log_text = (log_path.read_text(encoding="utf-8", errors="replace")
-                            if log_path.is_file() else "")
-                if (block.get("stage3_completed_epochs") != 150
-                        or "Epoch 150/150" not in log_text):
-                    raise ValueError(
-                        "Stage3 metrics stream has no final train_end/test and "
-                        "test_final/log do not prove completion")
+            require_terminal_metrics(records)
         evidence[name] = {"content": content,
                           "sha256": hashlib.sha256(data).hexdigest()}
     block[evidence_key] = evidence

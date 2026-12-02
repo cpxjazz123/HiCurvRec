@@ -30,9 +30,11 @@ Verdicts:
 | `INCOMPLETE` | an expected artifact is absent (for example merged `decode_trace.npz`) |
 | `FAIL` | artifacts are present but disagree (SID hash, prediction target, trace recall, ...) |
 
-`archive_ready` means the core artifact/trace chain passed.  `WARN` items such as
-the Stage3 metrics writer's missing final `train_end`/`test` event are reported
-but do not block; future runs now record those events before the trace merge.
+`archive_ready` requires `verdict == PASS`, no issue of any status, and a merged
+trace.  A missing final `train_end`/`test` event is a blocking WARN: it does not
+change the verdict, but it prevents `archive_ready`.  A missing
+`decode_trace_manifest.json` is `FAIL`.  There is no log-text fallback for
+completion; the metrics stream and `test_final.json` must carry the identity.
 
 Run the tests with:
 
