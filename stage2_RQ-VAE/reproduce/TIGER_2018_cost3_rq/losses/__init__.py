@@ -63,6 +63,8 @@ LOSSES = {
 
 #: The pair the baseline trains with, in the order it adds them.
 COST_WEIGHT = 0.1
+#: CoST paper Sec. 4.2: the composite objective counts L_rq twice (L_re + L_co).
+OBJECTIVE_QUANTIZATION_COEFFICIENT = 2.0
 
 DEFAULT_TERMS = ("reconstruction", "quantization", "cost")
 
@@ -93,8 +95,13 @@ class TotalLoss:
             else:
                 raise LossError("unknown loss %r" % (name,))
         total = None
-        for value in components.values():
-            total = value if total is None else total + value
+        for name, value in components.items():
+            # Issue 519 (CoST paper Sec. 4.2 tables 2-4): the composite objective is
+            # L_re + L_co = L_mse + 2 L_rq + 0.1 L_cl; the second L_rq is this
+            # coefficient on the same quantisation forward.
+            coefficient = OBJECTIVE_QUANTIZATION_COEFFICIENT if name == "quantization" else 1.0
+            scaled = value * coefficient
+            total = scaled if total is None else total + scaled
         if total is None:
             raise LossError("no losses were enabled")
         return total, components
