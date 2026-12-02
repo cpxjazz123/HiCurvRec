@@ -39,7 +39,10 @@ def psi(c: torch.Tensor, rho: torch.Tensor) -> torch.Tensor:
     y_taylor = RHO_CAP * (1.0 + (c / 6.0) * (RHO_CAP * RHO_CAP - 1.0))
     taylor = torch.where(rho > RHO_CAP,
                          y_taylor + taylor_slope * (rho - RHO_CAP), taylor)
-    positive = torch.sinh(a * rho) / s
+    # The cap branch is linear, so evaluate sinh only on the bounded domain:
+    # an unclamped sinh at rho ~ 1e4 overflows and its 0-weighted backward is NaN.
+    rho_pos = rho.clamp(max=RHO_CAP)
+    positive = torch.sinh(a * rho_pos) / s
     positive = torch.where(rho > RHO_CAP,
                            sinh_cap + m_cap * (rho - RHO_CAP), positive)
     negative = torch.asinh(s * rho) / a

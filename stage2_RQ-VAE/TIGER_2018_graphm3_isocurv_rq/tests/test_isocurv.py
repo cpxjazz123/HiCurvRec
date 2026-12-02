@@ -132,6 +132,18 @@ def test_recalibration_restores_drifted_latent_energy():
     assert abs(after - 1.0) <= 0.02
 
 
+def test_extreme_radius_gradients_are_finite():
+    rho = torch.tensor([1e6], dtype=torch.float64, requires_grad=True)
+    c = torch.tensor(0.3, dtype=torch.float64, requires_grad=True)
+    value = CC.psi(c, rho).sum()
+    value.backward()
+    assert torch.isfinite(rho.grad).all() and torch.isfinite(c.grad).all()
+    rho2 = torch.tensor([1e6], dtype=torch.float64, requires_grad=True)
+    c2 = torch.tensor(-0.3, dtype=torch.float64, requires_grad=True)
+    CC.psi(c2, rho2).sum().backward()
+    assert torch.isfinite(rho2.grad).all() and torch.isfinite(c2.grad).all()
+
+
 def test_recalibration_is_periodic_and_stops_at_the_endpoint():
     source = (TREE / "train_rqvae.py").read_text()
     assert "CAL_INTERVAL            = 25" in source
