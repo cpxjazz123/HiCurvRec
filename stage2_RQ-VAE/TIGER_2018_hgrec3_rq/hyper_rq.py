@@ -135,11 +135,16 @@ class HyperbolicRQLayer(RQLayer):
             cost = (2.0 / CURVATURE) * torch.acosh(arg)
             embed_ind = layer._indices(cost, infer_use_sk)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
+            # The common quantisation terms use the raw selected code vector; the
+            # accumulation uses the straight-through value, so the reconstruction
+            # gradient reaches the encoder while the codebook trains on the quant
+            # terms (the author's model/utils.py lines 265-276, issue 487).
             parts.append((commitment_loss(residual, picked), codebook_loss(residual, picked)))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
             idxs.append(embed_ind)
-            cumulative = cumulative + picked                        # tangent accumulation
+            picked_st = residual + (picked - residual).detach()
+            cumulative = cumulative + picked_st                     # tangent accumulation
             residual = latent - cumulative                          # tangent residual
         self.last_stats = {
             "residual_norm": float(residual.norm(dim=-1).mean().detach()),
