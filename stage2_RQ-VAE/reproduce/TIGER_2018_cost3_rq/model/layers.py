@@ -365,8 +365,15 @@ class RQLayer(nn.Module):
             cost.masked_fill_(occupied, float("inf"))
             flat = int(cost.argmin())
             if not torch.isfinite(cost.reshape(-1)[flat]):
+                # Issue 521: the greedy level-0 base is saturated; widen the search
+                # to every available first code, the later residuals recomputed
+                # from the changed prefix.
                 cost = _triple_cost(row, True)
                 cost.masked_fill_(occupied, float("inf"))
+                if not torch.isfinite(cost).any():
+                    raise RuntimeError(
+                        "the shared table has no free three-code combination left "
+                        "for item row %d" % row)
                 flat = int(cost.argmin())
             i0, rem = divmod(flat, K * K)
             i1, i2 = divmod(rem, K)
