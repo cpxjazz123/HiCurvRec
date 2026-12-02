@@ -12,7 +12,7 @@
 
 | 项 | 现状 |
 |---|---|
-| 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py` → `tools/research/stage2/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
+| 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py`(十机制复现为 `stage2_RQ-VAE/reproduce/<ARM>/train_rqvae.py`)→ `tools/research/stage2/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
 | MCP 服务 | 四个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`stage4`(`tools/stage4/server.py` → `stage4_audit`,只读检查所有 Stage3 产物)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
 | `tools/research/` | 只保留启动与准入内核(§94),没有轮次、Agent、差分与科学分析模块 |
 | 数据 | **Amazon-2018 Instruments(当前输入)**:`results/stage0_build_parquet_2018/`(items 9,922;train 131,837;valid/test 24,772 用户)+ `stage1_GeneEmbedding/output_2018/sentence_t5.npy`(9,922×768)。2023 版资产保留在 `stage0_build_parquet/` 与 `output/` 供历史臂复现 |
@@ -288,11 +288,16 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     不得混图、使用评估资产或在候选树重建拓扑。`graph_contract.verify_named_graph` 执行校验;真实入口凭据
     同时绑定候选源码、检查策略与图代际,代际漂移拒绝复用。该具名契约是机器可复验的图协议,不是候选白名单;
     未声明具名协议的树仍按 §89b 检查。
-90. **`stage2_RQ-VAE/` 顶层只允许保留一个活跃 Stage2 目录**,外加两个容器目录:
+90. **`stage2_RQ-VAE/` 顶层只允许保留一个活跃 Stage2 目录**,外加三个容器目录:
     - `stage2_RQ-VAE/baseline/`:冻结基线。新臂唯一复制来源是 `baseline/TIGER_2018_beh_rq`
       (2026-11-29 owner 指令;2018 欧氏行为对比臂);`baseline/TIGER_2018_base_rq` 保留为纯基线参照。二者只读。
     - `stage2_RQ-VAE/_archive/`:历史树归档,不参与训练或准入。
-    活跃臂必须是 `stage2_RQ-VAE/<ARM>/` 的直接子目录(`stage2_start`/`stage2_status` 只接受这一层);
+    - `stage2_RQ-VAE/reproduce/`:**十机制复现(#354)的全部 Stage2 候选树放在这里**,如
+      `reproduce/TIGER_2018_cost3_rq/`、`reproduce/TIGER_2018_qinco3_rq/`、`reproduce/TIGER_2018_hgrec3_rq/`、
+      `reproduce/TIGER_2018_guided_rq/`(2026-12-02 owner 指令)。新建十机制候选直接建在 `reproduce/` 下,
+      不再放在顶层;`stage2_start`/`stage2_status` 接受 `stage2_RQ-VAE/reproduce/<ARM>/` 这一层
+      (解析实现在 `tools/genrec-mcp/server.py::stage2_trees/resolve_stage2_tree`)。
+    其余活跃臂必须是 `stage2_RQ-VAE/<ARM>/` 的直接子目录;
     归档用 `git mv`,移动后同步所有引用该树路径的常量、提示词与文档。
 ## 15. tools/research 的保留范围(2026-11-22 owner 指令)
 
