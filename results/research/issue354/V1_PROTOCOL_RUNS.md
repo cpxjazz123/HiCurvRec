@@ -661,3 +661,17 @@
   recall@10 **0.0949**, recall@5 0.0805, ndcg@10 0.0749 over 24,772 users - the
   unique three-code triples clear the issue's 0.0845 bar (R@10 > 0.0845) and are
   the best CoST variant so far, above the base 0.087.
+
+## 2026-12-03 CoST unified unique-triple rule (#526)
+
+- The training and the export now share one unique-triple rule: the greedy first
+  code is preferred and the search widens only when that code's 4096 level-1/2
+  combinations are exhausted, with the stable item order, residual recompute and
+  table-exhaustion error shared (the export no longer forces the full search).
+- Stage2 run `stage2_8afac8ae84c74275984a6052a74dd276`: 1000 epochs, final loss
+  1.389, raw collision 0.0000 (all 9922 triples unique); the export check rewrote
+  the table from the checkpoint (final sha in the stage3_metrics record).
+- Admission: collision 0.0000 (pass); quant error 0.286 and effective rank 16.38
+  above the diagnostic bands (warnings).
+- Stage3 (single card, frozen protocol) running from this SID; the recall is
+  recorded when it completes.
