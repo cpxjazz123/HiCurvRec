@@ -36,3 +36,22 @@ from `stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq` at commit
 `results/research/issue528/PROVENANCE.json`: only `model/layers.py`, `model/model.py`,
 `train_rqvae.py`, `scripts/ddp_smoke.py` changed vs the baseline; `geoalign.py`,
 `geoalign_reference.py`, `tests/test_geoalign.py` added.
+
+## Stage2 formal run (2026-12-03T08:05–08:06)
+- dispatch/run `stage2_fa1092b6aebe45e9a43b8447f9974ea5`, four ranks, 1000 epochs,
+  exit 0, wall 69.2 s; source digest `b6a80e37...`; smoke PASS.
+- SID sha256 `203ee99ba91b1a50937cf90b5379ec8602751a0fb9881020b6d0b1a68fa24be8`;
+  occupancy 241/256/256; trainer collision **0.058859** == exported raw tokens;
+  layered `l3_collision` 0.058658 (same SID-keyed record).
+- endpoint curvature `c = [-0.0110, -0.0073, -0.0036, -0.0039]`, diameter ratio
+  `[0.9967, 0.9981, 0.9944, 0.9947]`, `tau = [0.4137,0.2287,0.1582,0.1417]`;
+  audit loss full 0.082674 / prefix 0.083170, swap 6.581e-5;
+  `head_max_rank_diff = 0.0`, `curv_max_rank_diff = 0.0`.
+- the optimizer stays near the Euclidean point: the real alignment errors are small,
+  so the curvature is a mild negative (hyperbolic) correction rather than a large bend.
+- layered record `results/stage2_RQ-VAE/TIGER_2018_graphm3_geoalign_rq/stage2_metrics/203ee99b....json`.
+
+## Stage3 started
+- variant `TIGER_2018_graphm3_geoalign_rq`; SID gate collision **0.05866**, quant_error
+  **0.07199** (in band), effective rank **5.590**; `allow=true`, no warnings;
+  four ranks, pid 1170770.
