@@ -400,3 +400,21 @@
   -1.302 bits, conditional G3 3.126 bits.
 - Stage3 (single card, frozen protocol): test recall@10 0.0633, recall@5 0.0528,
   ndcg@10 0.0490 - below the 0.065 bar and the base 0.087.
+
+## 2026-12-02 CoST shared codebook (#494)
+
+- The three residual levels bind to one 256-entry trainable table (the same
+  Parameter, seen once by the optimiser and updated by every level's
+  quantisation loss); the shared table gets one KMeans initialisation and the
+  later levels only update the residual. Each level keeps its selection rule,
+  token namespace, 256 budget and the collision extension; the CoST grouped
+  contrast (weight 0.1, temperature 0.1, per-anchor normalisation) is unchanged.
+- Stage2 run `stage2_672be5a4b5064f39a315898d2a2f6f46`: 1000 epochs, final loss
+  0.392, raw collision 0.0813; SID sha256
+  `29c9d248e76399a77dbb6154c89924b4fbcd68fcbd39fca643607173154072b1`;
+  per-level occupancy 185/253/246/16, L3 triples 9115 of 9922, collision 0.0813.
+- Admission: collision 0.0813 < 0.40 (pass); quant error 1.603 and effective rank
+  12.15 above the diagnostic bands (warnings). Tier record: refinement gain
+  -0.290 bits, conditional G3 2.354 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0750, recall@5 0.0627,
+  ndcg@10 0.0577 - above the 0.065 bar, below the base 0.087.
