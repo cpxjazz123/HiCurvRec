@@ -358,18 +358,22 @@ def main() -> None:
         n_chunks = max(1, len(loader))
         # Issue 530: one unique-triple assignment for the whole optimiser step,
         # computed from the current parameters and handed to the chunks by stable
-        # item id; the hard codes carry no gradient.
-        if rank == 0 or world_size == 1:
-            with torch.no_grad():
-                window_codes = raw_module.get_indices(
-                    train_embeddings.to(device), infer_use_sk=False,
-                    item_ids=torch.arange(len(train_embeddings), device=device),
-                )
-        if world_size > 1:
-            window_codes = torch.empty(len(train_embeddings), CODEBOOK_NUM,
-                                       dtype=torch.long, device=device)
-            if rank == 0:
-                dist.broadcast(window_codes, 0)
+        # item id; the hard codes carry no gradient. Issue 531: the first
+        # window's assignment must follow the shared-table initialisation, so it
+        # is deferred until after the first chunk initialises the table.
+        window_codes = None
+        if not (epoch == 1 and not _initialised):
+            if rank == 0 or world_size == 1:
+                with torch.no_grad():
+                    window_codes = raw_module.get_indices(
+                        train_embeddings.to(device), infer_use_sk=False,
+                        item_ids=torch.arange(len(train_embeddings), device=device),
+                    )
+            if world_size > 1:
+                window_codes = torch.empty(len(train_embeddings), CODEBOOK_NUM,
+                                           dtype=torch.long, device=device)
+                if rank == 0:
+                    dist.broadcast(window_codes, 0)
         for batch, batch_ids in loader:
             batch = batch.to(device, non_blocking=True)
             batch_ids = batch_ids.to(device)
@@ -380,6 +384,19 @@ def main() -> None:
                 with torch.no_grad():
                     raw_module.init_codebook(batch)
                 _initialised = True
+            if window_codes is None:
+                # Issue 531: the first window's codes use the initialised table.
+                if rank == 0 or world_size == 1:
+                    with torch.no_grad():
+                        window_codes = raw_module.get_indices(
+                            train_embeddings.to(device), infer_use_sk=False,
+                            item_ids=torch.arange(len(train_embeddings), device=device),
+                        )
+                if world_size > 1:
+                    window_codes = torch.empty(len(train_embeddings), CODEBOOK_NUM,
+                                               dtype=torch.long, device=device)
+                    if rank == 0:
+                        dist.broadcast(window_codes, 0)
             reconstructed, quant_parts, _, _ = model(
                 batch, item_ids=batch_ids, forced_codes=window_codes[batch_ids])
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
