@@ -9,6 +9,7 @@ result directory that everything else reads from.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -266,8 +267,8 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
             returncode = int(completed.returncode)
         else:
             returncode = int(warm_rc)
-        if returncode == 0:
-            _bind_checkpoint_provenance(entry, result_dir)
+        if returncode == 0 and not _bind_checkpoint_provenance(entry, result_dir):
+            _record_unprovenanced(entry, result_dir)
     finally:
         release_serial(serial_lock_for(arm_of(entry)), os.getpid())
     return int(returncode)
@@ -287,7 +288,7 @@ def _embeddings_of(entry: Path) -> Path | None:
     return None
 
 
-def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> None:
+def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> bool:
     """Write the executed-run identity into the checkpoint the trainer just saved.
 
     Old candidate trees (the r48k2 line) save a bare state_dict, so the Stage3 export
@@ -295,13 +296,14 @@ def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> None:
     path and knows the immutable snapshot's workspace, so it records the true identity
     here (run_id, source tree, candidate and infrastructure source hashes) and lets
     export_check rewrite the manifest -- nothing is invented; a failure leaves the
-    checkpoint untouched for the gate to refuse.
+    checkpoint untouched for the gate to refuse. Returns whether the checkpoint now
+    carries a binding.
     """
     frozen = entry.parent.name == "src" and "_runs" in entry.parts
     workspace = entry.parent.parent / "workspace.json"
     checkpoint = Path(result_dir) / "rqvae_best.pth"
     if not frozen or not workspace.is_file() or not checkpoint.is_file():
-        return
+        return False
     try:
         import torch
         from tools.issue252.archive_audit import imported_repo_sources, source_hashes
@@ -311,7 +313,7 @@ def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> None:
         if not isinstance(payload, dict):
             payload = {"state_dict": payload}
         if payload.get("run_id") and payload.get("provenance"):
-            return
+            return True
         root = contract.resolve_root(entry)
         src = Path(identity["source"])
         payload["run_id"] = identity["run_id"]
@@ -332,8 +334,34 @@ def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> None:
                  "--embeddings", str(embeddings)],
                 cwd=str(root), env=env, stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL, timeout=1800, check=False)
+        return True
     except Exception:  # noqa: BLE001 - the gate refuses an untraceable checkpoint
+        return False
+
+
+def _record_unprovenanced(entry: Path, result_dir: Path) -> None:
+    """Leave a machine-readable reason beside an unbound direct-launch result.
+
+    The checkpoint is still evidence of the weights, but it cannot be certified for
+    R2.  Recording the exact recovery command is the difference between a silent
+    success and a known-unarchivable result.
+    """
+    checkpoint = Path(result_dir) / "rqvae_best.pth"
+    if not checkpoint.is_file():
         return
+    marker = Path(result_dir) / "PROVENANCE_MISSING.json"
+    arm = arm_of(entry)
+    record = {
+        "schema": "genrec.stage2.provenance_missing/1",
+        "arm": arm,
+        "entry": str(entry),
+        "result_dir": str(Path(result_dir)),
+        "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+        "reason": "launch did not start from an immutable _runs workspace",
+        "rebind": ("python -m tools.issue252.rebind_top_level_run %s "
+                   "--generation <stage3-generation>" % arm),
+    }
+    marker.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def in_single_card_mode(env_extra: dict | None = None) -> bool:

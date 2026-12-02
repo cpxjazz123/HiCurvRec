@@ -166,6 +166,35 @@ def run_from_sid(repo, sid):
     return run
 
 
+def require_formal_sid(repo, sid, *, archived=None):
+    """Return the immutable run behind a SID, or refuse a new unbound Stage3 input.
+
+    A SID under ``results/stage2_RQ-VAE/<arm>/`` came from a direct
+    ``launcher.launch`` and carries no executed-run provenance.  The archive gate
+    can only certify a SID in an ``_runs/<run_id>/<arm>/result`` workspace, so
+    letting such a SID enter Stage3 spends the whole Stage3 budget on a result
+    that necessarily fails R2 archival.  SIDs already in the R2 ledger are the
+    historical exception: their numbers exist and are allowed to remain
+    UNVERIFIED.
+    """
+    repo = Path(repo).resolve()
+    sid = Path(sid).resolve()
+    run = run_from_sid(repo, sid)
+    if run is not None:
+        return run
+    if archived is None:
+        from tools.research.stage2.export_policy import archived_sids
+        archived = archived_sids(repo)
+    if sha256(sid) in set(archived):
+        return None
+    raise ValueError(
+        "SID is not inside an immutable _runs workspace, so it has no executed-run "
+        "provenance and cannot be certified for R2. Re-run Stage2 through "
+        "stage2_start, or rebind the completed direct launch with "
+        "`python -m tools.issue252.rebind_top_level_run <arm> --generation <stage3-generation>` "
+        "before Stage3. SID: " + str(sid))
+
+
 def persisted_run(repo, state, *, verify_source=True):
     """Resolve state fields as one generation, never a latest/canonical fallback."""
     if not state.get('run_id'):

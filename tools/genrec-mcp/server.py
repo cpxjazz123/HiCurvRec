@@ -3002,12 +3002,22 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
             "collision_gate_waived": waived,
             "sid_quality": quality,
         }
+    from tools.issue252.run_workspace import require_formal_sid
+    try:
+        stage2_run = require_formal_sid(REPO, sid)
+    except (OSError, ValueError) as exc:
+        return {
+            "started": False,
+            "refused": "immutable generation gate: " + str(exc),
+            "collision": collision,
+            "collision_gate_waived": waived,
+            "sid_quality": quality,
+        }
     chosen_variant = derive_stage3_variant(sid_logical)
-    from tools.issue252.run_workspace import run_from_sid
-    stage2_run = run_from_sid(REPO, sid)
     context = {
         "sid": sid_info,
         "export_gate": export_gate,
+        "stage2_run_id": stage2_run["run_id"] if stage2_run else None,
         "variant": chosen_variant,
         "per_user_dump": STAGE3_PER_USER_DUMP,
         "layer_record": layer_record,

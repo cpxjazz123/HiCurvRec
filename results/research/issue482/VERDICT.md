@@ -59,3 +59,14 @@ Target-y quantile groups (low/mid/high): L1 survival `0.5172/0.5773/0.4230`, R@1
    fixes are recorded in `results/research/issue479/INFRA.md`.
 5. Unfinished work: none in this issue; the negative result is retained for the next
    scheduled mechanism decision.
+
+## Provenance and R2 closure
+
+The initial direct-launcher checkpoint had no embedded immutable-run provenance, so R2
+archival was refused. `tools/issue252/rebind_top_level_run.py` rebound the same weights into
+`_runs/stage2_rebind_b4560d5a2808/TIGER_2018_graphfrag_rq/` with an explicit
+`run_id`/`source_tree`/provenance payload, rebuilt the export manifest and archive binding,
+and Stage4 re-audited `PASS/archive_ready=true`. The five-piece archive was uploaded and
+verified at `r2:genrec/194/`; the ledger key is in
+`results/research/issue139/r2_ledger.json`. No retraining, re-export or weight change was
+performed.

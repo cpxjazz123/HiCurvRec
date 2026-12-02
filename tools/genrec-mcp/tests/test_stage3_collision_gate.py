@@ -129,7 +129,8 @@ def test_the_launch_state_carries_the_waiver_and_the_measured_collision():
     ``tool_stage3_start`` must copy it into the state it saves.
     """
     source = Path(server.__file__).read_text(encoding="utf-8")
-    start = source.index("    state = {")
+    function = source.index("def tool_stage3_start")
+    start = source.index("    state = {", function)
     end = source.index("\n    }", start)
     block = source[start:end]
     # The saved state must name both the waiver and the collision it waives; a bare

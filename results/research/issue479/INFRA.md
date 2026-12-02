@@ -21,6 +21,20 @@ that is `stage2_RQ-VAE`, producing `results/stage2_RQ-VAE/stage2_RQ-VAE/...`. It
 back to `sid.parent.name` when the parent is the result root. Immutable `_runs` paths are
 unchanged.
 
+## 3. Stage3 refuses a new unbound direct-launch SID
+
+The direct `launcher.launch` path writes into `results/stage2_RQ-VAE/<arm>/` without an
+`_runs/<run_id>/<arm>/result` workspace, so its checkpoint cannot carry executed-run
+provenance and the R2 archiver must refuse it. `tool_stage3_start` now calls
+`tools.issue252.run_workspace.require_formal_sid` after the SID quality gate: an
+unarchived top-level SID is refused **before dispatch** with the exact rebind command.
+SIDs already present in `results/research/issue139/r2_ledger.json` remain the historical
+UNVERIFIED exception. A direct launch that ends without a bound checkpoint also writes
+`PROVENANCE_MISSING.json` beside the result, so the gap is visible immediately.
+
+Regression tests: `tools/research/stage2/tests/test_archive_generation_gate.py` and
+`tools/genrec-mcp/tests/test_stage3_requires_immutable_generation.py`.
+
 ## Not changed
 
 - `assets/` and their hashes.

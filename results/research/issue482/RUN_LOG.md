@@ -53,3 +53,19 @@ Stage4 `PASS`, `archive_ready=true`, no issues; report `audit_20261202T071621Z.j
 `stage3_analysis.json` records paired differences, first-failure decomposition and y-quantile
 groups. Encoding changes versus R2 163 are L1 `0.9623`, L1+L2 `0.99970`, L1+L2+L3 `1.0`.
 The mechanism is a negative result; no retune or rerun is permitted.
+
+## Provenance repair and R2
+
+The original direct-launcher checkpoint lacked immutable run provenance, so the R2 archiver
+correctly refused it. The run was rebound **without retraining, re-export or weight changes**
+by `tools/issue252/rebind_top_level_run.py`:
+
+- run `stage2_rebind_b4560d5a2808`;
+- source snapshot `_runs/stage2_rebind_b4560d5a2808/TIGER_2018_graphfrag_rq/src`;
+- checkpoint copy SHA `2e703412257ff474fc835bc29329a5bb3adf5002b09a56db2e097129968199db`;
+- archive binding built by `create_binding`/`validate_binding`;
+- Stage4 re-audited `PASS`, `archive_ready=true`.
+
+R2 dry-run staged 45 files; the live upload used `--generation
+Amazon_2018_Instruments/Dec-02-2026_18-06-32` and completed:
+`r2:genrec/194/` (ledger key in `results/research/issue139/r2_ledger.json`).
