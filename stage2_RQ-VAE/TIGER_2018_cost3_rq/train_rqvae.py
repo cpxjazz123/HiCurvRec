@@ -329,7 +329,11 @@ def main() -> None:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     raw_module = model.module if isinstance(model, DDP) else model
     with torch.no_grad():
-        raw_module.init_codebook(train_embeddings.to(device))
+        # Issue 497: per the CoST paper Sec. 3.1 the shared table is fitted once
+        # on the first training batch's encoded vectors, before any parameter
+        # update; every residual level reuses that table.
+        first_batch = next(iter(loader))[0].to(device)
+        raw_module.init_codebook(first_batch)
     if world_size > 1:
         dist.barrier()
 
