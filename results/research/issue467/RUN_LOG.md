@@ -35,3 +35,5 @@
 
 No Stage2/Stage3 training, replay, SID export, Stage3 score read or baseline
 retraining.
+
+Commit: `eeca7b81b270ff81d0d77c03c5af63c3828ccb78`.
