@@ -29,3 +29,17 @@ Full suite `36 passed` (`tests.log`); four-rank gloo smoke
 ## Next
 
 Four-rank Stage2, layered record, SID gate, Stage3, Stage4, analysis, R2.
+
+## Engineering fault and fix (before the formal Stage2)
+
+First dispatch `stage2_d69f7f79e9ca4f22a398ee21c47a7c1f` failed on all four ranks
+with `FileNotFoundError: .../GeneRec/results/results/research/issue378/graph_coords.npz`.
+Cause: `graphcoord.repo_root()` uses the weak three-marker set
+(`stage2_RQ-VAE`, `results`, `stage1_GeneEmbedding`) and the snapshot under
+`results/stage2_RQ-VAE/_runs/...` sits below a stray `results/results` mirror, so
+that function returned `.../GeneRec/results`.  The trainer now resolves the
+coordinate target from its own strengthened `REPO_ROOT`
+(`stage2_RQ-VAE/baseline` + real `output_2018/sentence_t5.npy`) and passes an
+explicit absolute path to `GraphTarget`, with a sha256 check.  Regression test:
+`test_the_coordinate_target_is_resolved_from_the_strong_repo_marker`.
+Re-dispatched as `stage2_c631534e9ded4166ad6a4038d3ff023c`.

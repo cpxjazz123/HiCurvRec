@@ -46,6 +46,7 @@ from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 
 from model import RQVAE
 from graphcoord import GraphTarget, build_readout
+import graphcoord as GC
 import graphgate as GG
 
 
@@ -96,6 +97,7 @@ OUTPUT_JSON = RESULT_DIR / "item_sids.json"
 CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
 LOG_DIR = RESULT_DIR / "logs"
 GATE_PATH = REPO_ROOT.joinpath(*GG.GATE_REL)
+COORD_TARGET = REPO_ROOT.joinpath(*GC.TARGET_REL)
 METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 
 
@@ -339,7 +341,9 @@ def main() -> None:
         raise ValueError("gate weight sha256 mismatch for issue #490")
     gate = GG.GraphGate(GATE_PATH)
     gate_weights = gate.tensors(device)
-    target = GraphTarget()
+    if _sha256_file(COORD_TARGET) != GC.TARGET_SHA256:
+        raise ValueError("graph-coordinate target sha256 mismatch for issue #490")
+    target = GraphTarget(COORD_TARGET)
     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
     target_coords, target_valid = target.tensors(device)

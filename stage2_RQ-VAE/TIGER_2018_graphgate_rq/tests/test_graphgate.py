@@ -129,3 +129,11 @@ def test_checkpoint_reload_reproduces_the_gated_audit(tmp_path):
         actual = float(GG.weighted_coordinate_loss(
             head, clone(x, return_quantized=True)[4], target, valid, weights))
     assert abs(actual - expected) < 1e-6
+
+
+def test_the_coordinate_target_is_resolved_from_the_strong_repo_marker():
+    """Regression: a nested results/results mirror must not capture the root."""
+    import train_rqvae as T
+    assert (T.REPO_ROOT / "stage2_RQ-VAE" / "baseline").is_dir()
+    assert T.COORD_TARGET.is_file()
+    assert T._sha256_file(T.COORD_TARGET) == T.GC.TARGET_SHA256
