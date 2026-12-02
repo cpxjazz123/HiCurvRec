@@ -55,6 +55,10 @@ LOSSES = {
         "function": quantization_total,
         "spec": _quantization.SPEC,
     },
+    "cost": {
+        "description": "CoST Eq. 4 contrast over mutually exclusive <=256 groups (issue 492)",
+        "function": lambda target, reconstructed: cost_reconstruction_loss(target, reconstructed),
+    },
 }
 
 #: The pair the baseline trains with, in the order it adds them.
