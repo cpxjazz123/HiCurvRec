@@ -632,7 +632,7 @@ def main() -> None:
         curvature_stats = {
             "curvatures": [float(x) for x in geohead.curvatures().detach().cpu()],
             "diameter_ratio": [float(x) for x in geohead.diameter_ratio()[0].detach().cpu()],
-            "tau": [float(x) for x in geohead.tau.detach().cpu()],
+            "sigma": [float(x) for x in geohead.sigma.detach().cpu()],
             "alpha": [float(x) for x in geohead.alpha.detach().cpu()],
             "head_max_rank_diff": head_max_rank_diff,
             "curv_max_rank_diff": curv_max_rank_diff,

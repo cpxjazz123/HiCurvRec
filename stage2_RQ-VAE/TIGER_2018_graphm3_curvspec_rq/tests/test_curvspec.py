@@ -190,3 +190,10 @@ def test_return_parts_is_bit_identical_to_the_default_path():
     assert torch.equal(a[3], b[3])
     assert torch.equal(a[4], b[4])
     assert torch.equal(b[6], raw.encoder(x))
+
+
+def test_trainer_audit_uses_the_curvspec_head_attributes():
+    source = (TREE / "train_rqvae.py").read_text()
+    assert "geohead.tau" not in source
+    assert "geohead.sigma" in source
+    assert "geohead.edge_geodesic_sq()" in source

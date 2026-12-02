@@ -29,3 +29,9 @@
 
 ## Provenance
 `results/research/issue532/PROVENANCE.json`.
+
+## Engineering fault in dispatch stage2_71d6fb5ca16d4b8abb64edab23906024
+The one-epoch entry smoke failed: the head-meta builder still read `geohead.tau`
+from the #528 head, which CurvSpecHead does not have (it exposes `sigma`). Fixed to
+store `sigma` and added a wiring test that the trainer never references `tau`.
+The dispatch is superseded and is not a formal run.
