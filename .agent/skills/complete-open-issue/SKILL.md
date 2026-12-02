@@ -494,9 +494,11 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 所有已有的旧机制目录,完整移动到 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/_archive/`。
 
 **十机制复现(#354)例外(owner 2026-12-02 指令)**:十机制复现的 Stage2 代码一律放在
-`stage2_RQ-VAE/reproduce/<ARM>/`,不归档、不建在顶层,每个机制恰好一棵树。**后续十机制迭代直接在该树里
-原地改代码,不得重新复制新树或换名**;历史版本由每次运行在 `results/stage2_RQ-VAE/_runs/<run_id>/<arm>/src`
-的源码快照留证。`stage2_start`/`stage2_status` 接受 `reproduce/<ARM>` 这一层(CLAUDE.md §90)。
+`stage2_RQ-VAE/reproduce/<ARM>/`,不归档、不建在顶层,每个机制恰好一棵树。**仅在后续十机制迭代时**
+直接在该树里原地改代码,不得重新复制新树或换名;历史版本由每次运行在
+`results/stage2_RQ-VAE/_runs/<run_id>/<arm>/src` 的源码快照留证。**此原地规则只适用于十机制复现**;
+其他新机制仍按 §19b 从冻结基线复制独立候选树。`stage2_start`/`stage2_status` 接受 `reproduce/<ARM>`
+这一层(CLAUDE.md §90)。
 
 1. **保留 `baseline/` 与 `_archive/` 原位**:不移动、不改写冻结基线,不递归搬动已有归档。
 2. 先确认旧树没有被运行中的训练或验证依赖;若仍在使用,等待其结束后再归档,不得擅自中断作业或边训练边搬源码。
@@ -620,7 +622,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 
 | 阶段 | 入口 | 约束 |
 |---|---|---|
-| Stage2 | `stage2_start` → `stage2_status` 轮询 | 1000 epoch(contract)、四卡(单卡主机为单卡模式,全局 batch 仍 4096,CLAUDE.md §19d0b)、seed 42;单次运行;不早停;不调参;**永远不对同一机制跑多个 seed**(含对照与诊断,owner 2026-11-29);冒烟判决按源码摘要缓存 |
+| Stage2 | `stage2_start` → `stage2_status` 轮询 | 1000 epoch(contract)、四卡(单卡主机为单卡模式,全局 batch 仍 4096,CLAUDE.md §19d0b)、seed 42;单次运行;不早停;不调参;**永远不对同一机制跑多个 seed**(含对照与诊断,owner 2026-11-29);冒烟判决按源码摘要缓存;**十机制复现的 `source_dir` 用 `stage2_RQ-VAE/reproduce/<ARM>`(原地改代码,不复制新树)** |
 | Stage3 | `stage3_start` → `stage3_status` 轮询 | 150 epoch 冻结协议、端口 50201;碰撞率硬门槛见 CLAUDE.md §89。预测/推理栈全部由框架提供且研究迭代只调用不改:warm-fork daemon(`tools/stage3/warm_daemon.py`,冷启动 ~42 s)、`torch.compile`(~6.6 s/epoch)、向量化 SID beam(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致)、GPU 商品选择(`gpu_selection.py`)、`TEST_ONLY_CKPT`(测试专用路径,跳过训练直接评已有 checkpoint) |
 
 轮询单次等待 ≤ 60 秒,每次报告 epoch / 产物 / 进程;禁止 `sleep N; 检查` 丢后台。
@@ -886,6 +888,8 @@ gh issue view <N> --json state      # 必须 CLOSED
 - 把 `X_tested` 的枚举当成 `X_allowed` 的不可行性证明,并据此停止迭代或交还用户决策。
 - 用总结报告、负结果或"请你选择 A/B/C"代替下一轮实验作为一个阶段的结束。
 - 把可修复的实验失败写成 `ISSUE_BLOCKED`/`BLOCKED`,或用同一配置硬训重复。
+- 十机制复现迭代时重新复制一棵新树或换名(应直接在 `stage2_RQ-VAE/reproduce/<ARM>/` 原地改代码,
+  每个机制一棵);或反过来,把非十机制的新臂放进 `reproduce/` 或原地修改已有候选树。
 
 ## 8. 公共流水线接口(仓库内实际实现,Issue #257)
 

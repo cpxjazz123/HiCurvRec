@@ -297,9 +297,9 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
       `reproduce/TIGER_2018_cost3_rq`、`reproduce/TIGER_2018_quasid2_rq`、`reproduce/TIGER_2018_hgrec3_rq`、
       `reproduce/TIGER_2018_guided_rq`、`reproduce/TIGER_2018_drqk_rq`、`reproduce/TIGER_2018_r3_rq`、
       `reproduce/TIGER_2018_grit3_rq`、`reproduce/TIGER_2018_rot2_rq`、`reproduce/TIGER_2018_qinco3_rq`。
-      **后续十机制迭代直接在这棵树里改代码,不得重新复制新树**(与 §19b 的"每次新机制新建副本"不同,
-      十机制复现以原地迭代为准,历史版本由每次运行在 `results/stage2_RQ-VAE/_runs/<run_id>/<arm>/src`
-      的源码快照留证);`stage2_start`/`stage2_status` 接受 `stage2_RQ-VAE/reproduce/<ARM>/` 这一层
+      **仅在十机制复现(#354)的后续迭代中,直接在这棵树里改代码,不得重新复制新树**;历史版本由每次运行在
+      `results/stage2_RQ-VAE/_runs/<run_id>/<arm>/src` 的源码快照留证。**此原地规则只适用于十机制复现**:
+      其他任何新机制仍严格按 §19b 从冻结基线复制独立候选树、不得原地修改或复用已有候选树;`stage2_start`/`stage2_status` 接受 `stage2_RQ-VAE/reproduce/<ARM>/` 这一层
       (解析实现在 `tools/genrec-mcp/server.py::stage2_trees/resolve_stage2_tree`)。
     其余活跃臂必须是 `stage2_RQ-VAE/<ARM>/` 的直接子目录;
     归档用 `git mv`,移动后同步所有引用该树路径的常量、提示词与文档。
