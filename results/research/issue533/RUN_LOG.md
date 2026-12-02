@@ -23,3 +23,21 @@ the two audited fixes. The #532 tree and SID are not reused.
 ## #532 supersession
 #532's stage-2 SID `c0494084...` and its stage-3 run (pid 2559536) are based on the
 unwired-readout code; the stage-3 run was stopped and both are superseded by this issue.
+
+## Stage2 formal run (2026-12-03T10:02–10:04)
+- dispatch/run `stage2_225ac7602cd14f5ca4ba6e46ca47f095`, four ranks, 1000 epochs,
+  exit 0; SID sha256 `0ad42a61b3d282d096f46080ab2f1be01c05b2c6b4c68cc1ccea92554975e1c9`;
+  trainer collision **0.057952** == export; layered `l3_collision` 0.058053;
+  occupancy 241/255/256; `max_collision_bucket = 21`.
+- curvature `c = [-0.2849, -0.0363, ...]`; **edge audit now dual**:
+  `euc [1.01879, 0.11315, 0.12390, 0.09991]`,
+  `curv [1.01615, 0.11312, 0.12390, 0.09987]`,
+  ratio `[0.99741, 0.99982, 0.99995, 0.99953]` — the curvature effect is real and
+  concentrated in band 0.
+- `audit_loss 0.027908`, block0-prefix 0.020955 < high-full 0.030352 (q3 is freed),
+  swap 2.972e-4; rank diffs 0.0.
+- SID gate: allow=true, no warnings (collision 0.0581, quant_error 0.0660,
+  effective rank 5.39).
+
+## Stage3 started
+- variant `TIGER_2018_graphm3_curvspec2_rq`; four ranks, pid 2816278.
