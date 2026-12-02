@@ -604,6 +604,20 @@ def main() -> None:
                 layer._skip_ddp_reduce = False
         head_path = result_dir / "graphcoord_head.pth"
         head_meta_path = result_dir / "graphcoord_head.json"
+        curv_c_list = [float(v) for v in raw_module.rq.bank.c().detach().cpu().tolist()]
+        curv_cg_value = float(raw_module.rq.bank.c_graph().detach().cpu())
+        audit_valid = target_valid[audit_ids]
+        rho_graph = float(GM3.pair_scale_ratio(
+            target_coords[audit_ids][audit_valid], raw_module.rq.bank.c_graph()
+        ).detach())
+        curv_meta = {
+            "c_levels": curv_c_list,
+            "sectional_levels": [4.0 * value for value in curv_c_list],
+            "c_graph": curv_cg_value,
+            "sectional_graph": 4.0 * curv_cg_value,
+            "rho_levels": [None if v is None else float(v) for v in raw_module.rq.rho_values()],
+            "rho_graph": rho_graph,
+        }
         torch.save(
             {
                 "state_dict": {name: value.detach().cpu().clone()
@@ -622,20 +636,6 @@ def main() -> None:
             },
             head_path,
         )
-        curv_c_list = [float(v) for v in raw_module.rq.bank.c().detach().cpu().tolist()]
-        curv_cg_value = float(raw_module.rq.bank.c_graph().detach().cpu())
-        audit_valid = target_valid[audit_ids]
-        rho_graph = float(GM3.pair_scale_ratio(
-            target_coords[audit_ids][audit_valid], raw_module.rq.bank.c_graph()
-        ).detach())
-        curv_meta = {
-            "c_levels": curv_c_list,
-            "sectional_levels": [4.0 * value for value in curv_c_list],
-            "c_graph": curv_cg_value,
-            "sectional_graph": 4.0 * curv_cg_value,
-            "rho_levels": [None if v is None else float(v) for v in raw_module.rq.rho_values()],
-            "rho_graph": rho_graph,
-        }
         head_meta = {
             "schema": "genrec.issue488.motif_coordinate_head/1",
             "head": str(head_path),
