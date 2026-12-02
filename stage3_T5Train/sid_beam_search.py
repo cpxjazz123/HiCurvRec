@@ -27,6 +27,10 @@ class BeamHypotheses:
     exactly as HF compares and finally sorts beams.
     """
 
+    ``score`` is the sum of log-probabilities normalised by ``generated_len`` at insertion,
+    exactly as HF compares and finally sorts beams.
+    """
+
     def __init__(self, num_beams: int):
         self.num_beams = int(num_beams)
         self.beams: list[tuple[float, torch.Tensor]] = []

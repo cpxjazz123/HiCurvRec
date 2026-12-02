@@ -223,3 +223,12 @@
   Dec-02-2026_14-40-18: test_R@10 0.08384466332956564 (n_eval 24772) - below the
   0.0845 bar, a completed negative result.  The R2 upload stays blocked by the
   graph line's target-identity contract; the receipts record the blocker.
+
+## 2026-12-02 QINCo implicit codebook (#468)
+
+- The conditional codebook is v_j = c_j + f(x_prev, c_j) (the base codeword added
+  back; the earlier v_j = f collapsed) with the two-segment forward and
+  per-level objectives kept; the per-epoch candidate variance is logged and the
+  test asserts different candidates for the same x.
+- Run stage2_d884ccac: three-level collision 0.999899 -> SID admission refuses;
+  no Stage3.  The earlier QINCo runs stay diagnostics.
