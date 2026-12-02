@@ -22,7 +22,7 @@ ls -1 stage2_RQ-VAE/ && ls -1 results/stage2_RQ-VAE/ && git log --oneline --all 
 ## 1. 复制
 
 ```bash
-cd /home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce   # 十机制复现候选放这里(CLAUDE.md §90)
+cd /home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce   # 十机制复现:直接在已有树上原地改代码,不复制新树(CLAUDE.md §90, owner 2026-12-02)
 cp -a TIGER_BEHAVIOR_SAMPLE_RQ-VAE TIGER_<名>
 rm -rf TIGER_<名>/logs TIGER_<名>/__pycache__ TIGER_<名>/model/__pycache__ TIGER_<名>/scripts/__pycache__
 find TIGER_<名> -name '*.pyc' -delete

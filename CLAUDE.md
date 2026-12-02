@@ -292,10 +292,14 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     - `stage2_RQ-VAE/baseline/`:冻结基线。新臂唯一复制来源是 `baseline/TIGER_2018_beh_rq`
       (2026-11-29 owner 指令;2018 欧氏行为对比臂);`baseline/TIGER_2018_base_rq` 保留为纯基线参照。二者只读。
     - `stage2_RQ-VAE/_archive/`:历史树归档,不参与训练或准入。
-    - `stage2_RQ-VAE/reproduce/`:**十机制复现(#354)的全部 Stage2 候选树放在这里**,如
-      `reproduce/TIGER_2018_cost3_rq/`、`reproduce/TIGER_2018_qinco3_rq/`、`reproduce/TIGER_2018_hgrec3_rq/`、
-      `reproduce/TIGER_2018_guided_rq/`(2026-12-02 owner 指令)。新建十机制候选直接建在 `reproduce/` 下,
-      不再放在顶层;`stage2_start`/`stage2_status` 接受 `stage2_RQ-VAE/reproduce/<ARM>/` 这一层
+    - `stage2_RQ-VAE/reproduce/`:**十机制复现(#354)的 Stage2 代码放在这里,每个机制恰好一棵树**,
+      保持该机制「符合论文实现且结果最好」的版本(2026-12-02 owner 指令):`reproduce/TIGER_2018_letter5_rq`、
+      `reproduce/TIGER_2018_cost3_rq`、`reproduce/TIGER_2018_quasid2_rq`、`reproduce/TIGER_2018_hgrec3_rq`、
+      `reproduce/TIGER_2018_guided_rq`、`reproduce/TIGER_2018_drqk_rq`、`reproduce/TIGER_2018_r3_rq`、
+      `reproduce/TIGER_2018_grit3_rq`、`reproduce/TIGER_2018_rot2_rq`、`reproduce/TIGER_2018_qinco3_rq`。
+      **后续十机制迭代直接在这棵树里改代码,不得重新复制新树**(与 §19b 的"每次新机制新建副本"不同,
+      十机制复现以原地迭代为准,历史版本由每次运行在 `results/stage2_RQ-VAE/_runs/<run_id>/<arm>/src`
+      的源码快照留证);`stage2_start`/`stage2_status` 接受 `stage2_RQ-VAE/reproduce/<ARM>/` 这一层
       (解析实现在 `tools/genrec-mcp/server.py::stage2_trees/resolve_stage2_tree`)。
     其余活跃臂必须是 `stage2_RQ-VAE/<ARM>/` 的直接子目录;
     归档用 `git mv`,移动后同步所有引用该树路径的常量、提示词与文档。

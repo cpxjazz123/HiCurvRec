@@ -493,9 +493,10 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 参考实现、生产实现之前,先把 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/` 顶层
 所有已有的旧机制目录,完整移动到 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/_archive/`。
 
-**十机制复现(#354)例外(owner 2026-12-02 指令)**:十机制复现的 Stage2 候选树一律放在
-`stage2_RQ-VAE/reproduce/<ARM>/`,不归档、不建在顶层;新建十机制候选直接建在 `reproduce/` 下,
-`stage2_start`/`stage2_status` 接受 `reproduce/<ARM>` 这一层(CLAUDE.md §90)。
+**十机制复现(#354)例外(owner 2026-12-02 指令)**:十机制复现的 Stage2 代码一律放在
+`stage2_RQ-VAE/reproduce/<ARM>/`,不归档、不建在顶层,每个机制恰好一棵树。**后续十机制迭代直接在该树里
+原地改代码,不得重新复制新树或换名**;历史版本由每次运行在 `results/stage2_RQ-VAE/_runs/<run_id>/<arm>/src`
+的源码快照留证。`stage2_start`/`stage2_status` 接受 `reproduce/<ARM>` 这一层(CLAUDE.md §90)。
 
 1. **保留 `baseline/` 与 `_archive/` 原位**:不移动、不改写冻结基线,不递归搬动已有归档。
 2. 先确认旧树没有被运行中的训练或验证依赖;若仍在使用,等待其结束后再归档,不得擅自中断作业或边训练边搬源码。
@@ -520,7 +521,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 | 基线/对照 | 对照臂的 SID、recall、stage2_metrics 路径与 sha256 |
 | 解释器 | Stage0/1/3 用 `genrec_env/bin/python3.10`,Stage2 用 `genrec_env_v2/bin/python3.9`(CLAUDE.md §6–§8) |
 | 硬件 | `nvidia-smi` 可见卡数;四卡主机时端口 50202/50201 空闲,单卡主机由 launcher 自选端口(实测 50644 一类),无需手动占端口 |
-| 树 | 开始新机制前必须先按 §1.0a 归档全部旧机制,保留 `baseline/` 与 `_archive/`;十机制复现候选树放在 `stage2_RQ-VAE/reproduce/<ARM>/`(owner 2026-12-02);确认后才从只读的 `stage2_RQ-VAE/baseline/TIGER_2018_beh_rq` 复制候选树并只改 `ARM_NAME`(§19b/§90);`baseline/TIGER_2018_base_rq` 只作参照 |
+| 树 | 开始新机制前必须先按 §1.0a 归档全部旧机制,保留 `baseline/` 与 `_archive/`;十机制复现直接在 `stage2_RQ-VAE/reproduce/<ARM>/` 现有树上原地改代码,每个机制一棵、不重新复制(owner 2026-12-02);非十机制新臂才从只读的 `stage2_RQ-VAE/baseline/TIGER_2018_beh_rq` 复制候选树并只改 `ARM_NAME`(§19b/§90);`baseline/TIGER_2018_base_rq` 只作参照 |
 | 依赖 | `sympy`/`sympytorch` 等只在项目解释器里;装完复查 GPU |
 
 `INFRA.md` 每条写:`需求 → 命令 → 输出摘要 → sha256 → PASS / FAIL / INFRA_FAULT`。
