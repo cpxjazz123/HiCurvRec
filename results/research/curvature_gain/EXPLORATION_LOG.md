@@ -1,0 +1,24 @@
+
+## E11 positive-curvature suppression (2026-12-02) FAILED
+- rule: `w * exp(-relu(kappa_e))`
+- target coverage 0.999093, Stage2 SID 0625df11..., collision 0.03850, L1 margin mean 0.06722
+- Stage3 Dec-02-2026_11-35-11: R@5 0.0790005, R@10 0.0974487 -> below graphcoord 0.1029406 and baseline 0.1031406
+- R2 upload blocked: training_metrics.jsonl lacks final `train_end` (new Stage3 writer behavior); upload_stage3.py refuses. Not an SID binding issue.
+- reproducibility: results/stage2_RQ-VAE/_runs/stage2_37c645aaa6c744de9249d7a444dc337e/TIGER_2018_graphpos_rq/result; Stage3 tree above.
+
+## E12 curvature-quartile pruning (2026-12-02) FAILED
+- rule: keep edges with `kappa_e < q75`, weights 1 (removes the most positively curved quartile)
+- target coverage 0.995364, Stage2 SID 41f72c23..., collision 0.03830, L1 margin mean 0.06336
+- Stage3 Dec-02-2026_11-51-03: R@5 0.0799693, R@10 0.1009204 -> below graphcoord 0.1029406 and baseline 0.1031406
+- R2 upload not attempted yet; same Stage3 `train_end` writer gap as E11.
+- reproducibility: results/stage2_RQ-VAE/_runs/stage2_4b434678bd164c39bfbfa671cfd35b24/TIGER_2018_graphprune_rq/result
+
+## Two-direction summary
+| direction | graph operation | R@10 | delta vs graphcoord |
+|---|---|---|---|
+| E11 positive suppression | downweight kappa>0 edges | 0.0974487 | -0.0054919 |
+| E12 quartile pruning | remove kappa>=q75 edges | 0.1009204 | -0.0020202 |
+| E10 graphclin | w*(1+0.1*kappa) | 0.1029406 | (reference) |
+| base_rq | unweighted | 0.1031406 | +0.0002000 |
+
+Both topology-changing variants are negative. The gain from E10 is not explained by suppressing or removing positive curvature; it needs the smooth linear upweighting of the existing graph. Next untested curvature-supervision direction with a distinct mechanism: low-curvature 2-hop edge addition (anti-over-squashing), not another reweighting of existing edges.
