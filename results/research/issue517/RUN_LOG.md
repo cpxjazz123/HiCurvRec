@@ -35,3 +35,11 @@
 - Four-rank gloo: `DDP_OK world=4 loss=1.67535067 graph=0.00976304
   c=[0.004865,0.004895,0.004942,0.004962] alpha_grad=0.812293
   head_grad=0.119458` (`ddp_smoke.log`).
+
+## Engineering fault in the first dispatch
+
+- `stage2_64480e2d21cf45c794128d7b713f87b2` was refused at the smoke:
+  `train_rqvae.py` still recorded `GY.COMPRESS_SCALE`, which #517 removed from
+  `gyrocurv.py`; the single-epoch entry crashed before training.
+- Fix: record `GY.BETA / GY.SPLIT_U / GY.EPS0` instead, plus a contract test for
+  the frozen constants. No SID was produced; the next dispatch is the formal run.

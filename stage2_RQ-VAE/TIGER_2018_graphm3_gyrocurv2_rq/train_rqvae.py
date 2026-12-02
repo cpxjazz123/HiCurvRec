@@ -444,7 +444,7 @@ def main() -> None:
         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
         target_coverage=target.coverage, curv_lr_mult=CURV_LR_MULT,
         gyro_tau=GY.TAU_DEFAULT, gyro_cmax=GY.CMAX_DEFAULT,
-        gyro_compress_scale=GY.COMPRESS_SCALE,
+        gyro_beta=GY.BETA, gyro_split_u=GY.SPLIT_U, gyro_eps0=GY.EPS0,
     )
 
     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)

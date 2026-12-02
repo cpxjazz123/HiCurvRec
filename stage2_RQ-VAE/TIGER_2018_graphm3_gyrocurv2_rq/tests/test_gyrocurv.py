@@ -341,3 +341,10 @@ def test_rank0_diagnostics_skip_vq_collectives():
     assert model.seen == [True, True, True]
     assert all(layer._skip_ddp_reduce is False for layer in model.rq.vq_layers)
     assert set(stats) == {"radius_mean", "radius_max", "angle_mean", "angle_max"}
+
+
+def test_frozen_mechanism_constants_are_the_contract_values():
+    assert GY.BETA == 1.35
+    assert GY.EPS0 == 1e-5
+    assert GY.SPLIT_U == 15.0
+    assert GY.CMAX_DEFAULT == 0.5 and GY.TAU_DEFAULT == 0.2
