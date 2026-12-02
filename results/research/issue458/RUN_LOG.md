@@ -10,4 +10,5 @@
   identity, injected-value failures, write-order static check, zero-eta fields.
 - Full candidate tests: `47 passed in 23.99s` (`pytest.txt`).
 - Four-rank gloo smoke: exit 0, `DDP_OK world=4` (`ddp_smoke.txt`).
+- Commit `7ea257c9f` (fix, tests, evidence).
 - No training, Stage2/Stage3, replay, or baseline retraining.
