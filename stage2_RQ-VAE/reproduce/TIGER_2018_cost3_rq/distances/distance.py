@@ -11,11 +11,11 @@ DESCRIPTION = "squared Euclidean distance |x|^2 - 2 x.c + |c|^2, the expansion R
 def distances(latent: torch.Tensor, codebook: torch.Tensor) -> torch.Tensor:
     """`(B, D)` against `(K, D)` -> `(B, K)`, squared Euclidean.
 
-    Kept in the expanded form the baseline trained with: it is one matmul instead of
-    a broadcasted subtraction, and the numbers must not move.
+    Issue 518 (CoST paper Sec. 3.1): the direct coordinate difference is squared and
+    summed in at least FP32, instead of the expanded ``|x|^2 - 2 x.c + |c|^2`` form
+    whose large-term subtraction and matmul rounding can reorder the nearest
+    neighbours of close vectors. The same function serves the last-level selection
+    in training, validation and the SID export.
     """
-    return (
-        latent.pow(2).sum(1, keepdim=True)
-        - 2 * latent @ codebook.t()
-        + codebook.pow(2).sum(1, keepdim=True).t()
-    )
+    diff = latent.unsqueeze(1) - codebook.unsqueeze(0)
+    return diff.pow(2).sum(-1, dtype=torch.float32)
