@@ -1,0 +1,45 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 456,
+  "inherited_from": null,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The graphcoord L1 entry deficit is caused in part by the absence of a local topology signal in the first-level assignment cost.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue456/DIAGNOSIS.md",
+        "results/research/issue456/pytest.log"
+      ],
+      "origin_issue": 456,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The deficit is entirely explained by the GraphCoord target/geometry and cannot be changed by a first-level assignment bias.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue456/DIAGNOSIS.md"
+      ],
+      "origin_issue": 456,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Triangle closure is a degree proxy, so a tau bias has no independent signal beyond graph degree.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue456/tau_stats.json",
+        "stage2_RQ-VAE/TIGER_2018_graphtri_rq/tests/test_triangle.py"
+      ],
+      "origin_issue": 456,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}
