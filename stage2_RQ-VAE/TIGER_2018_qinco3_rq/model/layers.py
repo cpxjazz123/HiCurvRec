@@ -424,4 +424,9 @@ class RQLayer(nn.Module):
         self.qinco_prefixes = prefixes
         self.qinco_latent = latent
         output = torch.stack(idxs, dim=1)
-        return cumulative.view(x.shape), per_level_parts, 0, output
+        # The decoder consumes the accumulated reconstruction through the base's
+        # straight-through identity so the common reconstruction objective still
+        # trains the encoder; the codebooks and conditional networks take their
+        # gradient from the direct per-level prefixes above.
+        decoder_input = latent + (cumulative - latent).detach()
+        return decoder_input.view(x.shape), per_level_parts, 0, output
