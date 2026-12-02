@@ -7,4 +7,4 @@
   missing manifest; added merge namespace negatives; added uploader terminal test.
 - Annotated R2 189/190/191 as archived under the relaxed gate.
 - Tests: audit+merge 16 passed; uploader terminal 5 passed; codec 6 passed.
-- Commits recorded below.
+- Commit `7c0f506f0` (restored gates, tests, ledger annotation).
