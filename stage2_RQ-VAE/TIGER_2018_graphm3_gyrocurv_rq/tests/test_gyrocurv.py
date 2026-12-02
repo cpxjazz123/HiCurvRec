@@ -286,3 +286,30 @@ def test_two_consecutive_warm_batches_with_rebuilt_curvature():
         loss.backward()
         optimizer.step()
     assert bank.alpha.grad is not None and bool(torch.isfinite(bank.alpha.grad).all())
+
+
+def test_rank0_diagnostics_skip_vq_collectives():
+    import train_rqvae as trainer
+
+    class Layer:
+        def __init__(self):
+            self._skip_ddp_reduce = False
+
+    class FakeRQ:
+        def __init__(self):
+            self.vq_layers = [Layer(), Layer(), Layer()]
+
+    class FakeModel:
+        def __init__(self):
+            self.rq = FakeRQ()
+            self.seen = None
+
+        def __call__(self, embeddings, **kwargs):
+            self.seen = [layer._skip_ddp_reduce for layer in self.rq.vq_layers]
+            return None, None, None, None, embeddings
+
+    model = FakeModel()
+    stats = trainer.sample_geometry(model, torch.randn(8, 32), torch.zeros(4), True)
+    assert model.seen == [True, True, True]
+    assert all(layer._skip_ddp_reduce is False for layer in model.rq.vq_layers)
+    assert set(stats) == {"radius_mean", "radius_max", "angle_mean", "angle_max"}

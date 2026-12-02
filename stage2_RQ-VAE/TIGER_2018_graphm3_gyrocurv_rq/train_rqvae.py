@@ -275,6 +275,22 @@ def resolve_single_gpu() -> bool:
     )
 
 
+def sample_geometry(raw_module, embeddings, curvatures, cold_curvature: bool):
+    """Rank-0-only latent diagnostics; the VQ usage all-reduce is skipped."""
+    layers = raw_module.rq.vq_layers
+    for layer in layers:
+        layer._skip_ddp_reduce = True
+    try:
+        with torch.no_grad():
+            _, _, _, _, sample_z = raw_module(
+                embeddings, return_quantized=True,
+                curvatures=curvatures, cold_curvature=cold_curvature)
+            return GY.geometry_stats(sample_z, curvatures)
+    finally:
+        for layer in layers:
+            layer._skip_ddp_reduce = False
+
+
 def level_occupancy(tokens: np.ndarray) -> dict[str, int]:
     """Per-level unique codes and maximum bucket for the exported hard tokens."""
     tokens = np.asarray(tokens, dtype=np.int64)
@@ -512,11 +528,8 @@ def main() -> None:
         curv_c = [float(value) for value in curvatures.cpu().tolist()]
         radii = None
         if rank == 0:
-            with torch.no_grad():
-                _, _, _, _, sample_z = raw_module(
-                    train_embeddings[:RADIUS_SAMPLE].to(device), return_quantized=True,
-                    curvatures=curvatures, cold_curvature=cold_curvature)
-                radii = GY.geometry_stats(sample_z, curvatures)
+            radii = sample_geometry(raw_module, train_embeddings[:RADIUS_SAMPLE].to(device),
+                                    curvatures, cold_curvature)
 
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
             print(
