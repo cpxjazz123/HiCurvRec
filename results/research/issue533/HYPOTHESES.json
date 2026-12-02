@@ -1,0 +1,26 @@
+{
+  "H1": {
+    "statement": "With the readout actually wired, CurvSpecRQ beats graphm3 (>2,468 hits).",
+    "status": "UNTESTED",
+    "prediction": "> 2,468 hits with head gradients non-zero and |c_k| >= 0.1.",
+    "refutation": "<= 2,468 hits with a verified implementation."
+  },
+  "H2": {
+    "statement": "Even with the readout wired, the mechanism stays <= 2,468 and generation ten closes.",
+    "status": "UNTESTED",
+    "prediction": "<= 2,468 hits with all audit fields present and edge ratios != 1.",
+    "refutation": "A verified gain over graphm3."
+  },
+  "H3": {
+    "statement": "The shared readout receives real gradients and moves identically on all four ranks.",
+    "status": "UNTESTED",
+    "prediction": "head.weight/bias grads non-zero; weight changes after smoke; head_max_rank_diff = 0.",
+    "refutation": "Zero head gradient or a changed rank diff."
+  },
+  "H4": {
+    "statement": "The dual edge audit distinguishes the Euclidean and learned-curvature edge lengths.",
+    "status": "UNTESTED",
+    "prediction": "curv/euc != 1 wherever |c| > 0.1.",
+    "refutation": "curv equals euc exactly."
+  }
+}
