@@ -37,3 +37,17 @@ the Stage3 entry, `CLAUDE.md` and this skill; no missing seeds.
 ## Infra checkpoint 2 (pre-dispatch)
 
 PENDING.
+
+## Aborted first dispatch (engineering fault, no SID)
+
+- run `stage2_13b52c744c8d4027a8c698d951cf87f5`: cold ramp ran to epoch
+  500 with `c=(0,0,0,0)` and occupancy `219/254/256`; at epoch 501 the warm
+  curvature crashed all four ranks with
+  `RuntimeError: Trying to backward through the graph a second time`.
+- Cause: the trainer built `bank.curvatures()` once per epoch and reused the
+  same autograd graph across every batch of that epoch.
+- Fix: rebuild the curvature tensor inside the batch loop; regression test
+  `test_curvature_graph_must_be_rebuilt_for_every_batch` pins both the failure
+  (shared tensor raises) and the working per-batch pattern.
+- The aborted run produced no `item_sids.json`; the corrected dispatch below is
+  the single formal run. Suite after the fix: `52 passed`.

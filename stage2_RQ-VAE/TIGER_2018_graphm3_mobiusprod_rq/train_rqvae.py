@@ -453,12 +453,15 @@ def main() -> None:
         graph_losses: list[float] = []
         graph_valid_rows: list[int] = []
         epoch_weight = graph_weight(epoch)
-        curvatures = bank.zero() if epoch <= RAMP_START_EPOCH else bank.curvatures()
+        cold_curvature = epoch <= RAMP_START_EPOCH
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
         for batch, ids in loader:
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
+            # Rebuild the c graph per batch: one shared tensor cannot be
+            # backwarded twice (freed after the first batch).
+            curvatures = bank.zero() if cold_curvature else bank.curvatures()
             if epoch_weight > 0.0:
                 reconstructed, quant_loss, _, _, quantized = model(
                     batch, return_quantized=True, curvatures=curvatures)
@@ -505,7 +508,8 @@ def main() -> None:
             stats /= world_size
             avg_loss, avg_recon, avg_graph, avg_graph_valid = [float(value) for value in stats.tolist()]
         cur_lr = optimizer.param_groups[0]["lr"]
-        curv_c = [float(value) for value in curvatures.detach().cpu().tolist()]
+        curvatures = bank.zero() if cold_curvature else bank.curvatures().detach()
+        curv_c = [float(value) for value in curvatures.cpu().tolist()]
         radii = (raw_module.geometry_stats(train_embeddings[:RADIUS_SAMPLE].to(device), curvatures)
                  if rank == 0 else None)
 
@@ -566,7 +570,7 @@ def main() -> None:
             dist.barrier()
 
     # === 训练结束: save the endpoint checkpoint and export the SID ===
-    final_curvatures = bank.curvatures()
+    final_curvatures = bank.curvatures().detach()
     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
     if rank == 0:
         final_state = {

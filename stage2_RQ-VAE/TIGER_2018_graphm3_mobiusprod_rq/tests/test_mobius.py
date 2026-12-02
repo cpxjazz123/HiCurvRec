@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 import torch
 import torch.nn as nn
 
@@ -235,3 +236,25 @@ def test_train_and_eval_selection_agree_under_mixed_curvature():
             assert torch.allclose(z_train, z_eval, atol=1e-6, rtol=0.0)
             export = model.get_indices(x, infer_use_sk=False, curvatures=c)
             assert torch.equal(export, tokens_train)
+
+
+def test_curvature_graph_must_be_rebuilt_for_every_batch():
+    """Regression for the epoch-501 crash: one shared c tensor cannot be
+    backwarded twice; the trainer must rebuild it inside the batch loop."""
+    torch.manual_seed(9)
+    model = RQVAE(_cfg(sk=(-1.0, -1)), in_dim=8)
+    bank = MQ.CurvBank()
+    optimizer = torch.optim.AdamW(list(model.parameters()) + list(bank.parameters()), lr=1e-3)
+    x1, x2 = torch.randn(16, 8), torch.randn(16, 8)
+    shared = bank.curvatures()
+    with pytest.raises(RuntimeError):
+        for x in (x1, x2):
+            loss = model(x, curvatures=shared)[0].square().mean()
+            optimizer.zero_grad()
+            loss.backward()
+    for x in (x1, x2):
+        loss = model(x, curvatures=bank.curvatures())[0].square().mean()
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    assert bank.alpha.grad is not None and bool(torch.isfinite(bank.alpha.grad).all())
