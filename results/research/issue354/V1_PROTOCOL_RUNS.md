@@ -653,3 +653,11 @@
   16.05 above the diagnostic bands (warnings).
 - Stage3 (single card, frozen protocol) running from this SID; the recall is
   recorded when it completes.
+
+## 2026-12-03 CoST unique triples: Stage3 result (#520/#521)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_06-08-25, SID sha
+  `b39a8ae151ca0aa5a907ad8c52a8d80a2f1f6a22ca75c918bc011709003bc50b`): test
+  recall@10 **0.0949**, recall@5 0.0805, ndcg@10 0.0749 over 24,772 users - the
+  unique three-code triples clear the issue's 0.0845 bar (R@10 > 0.0845) and are
+  the best CoST variant so far, above the base 0.087.
