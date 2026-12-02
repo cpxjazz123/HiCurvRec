@@ -34,3 +34,24 @@ added `graphm3.py` and `tests/test_graphm3.py`.
 
 Run the dedicated tests and the four-rank smoke, then the frozen four-rank
 Stage2, the layer record, the SID gate, Stage3, Stage4, analysis and R2.
+
+## Stage2 formal run
+
+- run `stage2_f0f28598ff2844e39eb9852b063419a3`, four ranks, 1024/rank, global 4096,
+  1000 epochs, seed 42; wall `51.6 s`; final in-memory collision `0.071357`,
+  occupancy `239/256/256` (max buckets `210/286/110`).
+- SID sha256 `30acf8636ab60810567b96b0b2efa9e66b582fc3ff0e5c69bfc9997c85a804f2`;
+  exported collision `0.071256`; `l1_hard_er=13.4357`; `audit_loss=0.045208`,
+  `audit_swap_delta=6.3080e-05`; target coverage `0.791373`.
+- SID gate: `allow=true` (collision `0.0713`, quant `0.0590`, rank `4.04`).
+
+## Stage3 and closure
+
+- generation `Dec-02-2026_19-35-59`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07924269336347489`, `R@10=0.09962861295010496` (2,468 hits).
+- paired: vs `base_rq` **+375 (+1.514 pp)**, vs R2 163 `-82 (-0.331 pp)`,
+  vs R2 123 `-98 (-0.396 pp)`; first failures `12271/8104/1161/768`;
+  conditional `L2|L1=0.3517`, `L3|L2=0.7360`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS
+  (`replay.log`); R2 six-piece `r2:genrec/197/` (`r2_upload.log`).
+- Outcome: H10/H11 SUPPORTED, H19/H12 REFUTED; see `VERDICT.md`.

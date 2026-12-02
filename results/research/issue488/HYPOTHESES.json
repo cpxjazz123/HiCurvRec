@@ -75,7 +75,7 @@
       "origin_issue": 485,
       "opened_round": "r01",
       "last_update": "2026-12-02",
-      "reopen_reason": "Temporal coincidence with activation, but identical GraphCoord runs end with 110/125/250 L1 codes; §19g forbids the ablation."
+      "reopen_reason": "Temporal coincidence with activation, but identical GraphCoord runs end with 110/125/250 L1 codes; \u00a719g forbids the ablation."
     },
     {
       "id": "H9",
@@ -92,8 +92,11 @@
     {
       "id": "H10",
       "statement": "Triangle-motif spectral coordinates trained through the baseline cumulative STE readout beat the content baseline base_rq (0.08449055385112224) on Stage3 Recall@10.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue488/stage3_analysis.json",
+        "results/research/issue488/VERDICT.md"
+      ],
       "origin_issue": 488,
       "opened_round": "r01",
       "last_update": "2026-12-02",
@@ -102,9 +105,10 @@
     {
       "id": "H11",
       "statement": "Replacing only the distilled geometry (same readout, STE vector, ramp and codebooks) keeps the SID occupancy stable, unlike the #485 L2 hard-code route.",
-      "status": "UNTESTED",
+      "status": "SUPPORTED",
       "evidence": [
-        "results/research/issue488/graphm3_stats.json"
+        "results/research/issue488/stage3_analysis.json",
+        "results/research/issue488/VERDICT.md"
       ],
       "origin_issue": 488,
       "opened_round": "r01",
@@ -114,9 +118,22 @@
     {
       "id": "H12",
       "statement": "The triangle-motif filter leaves too few supervised nodes (7,852/9,922 valid, 2,070 masked) for a positive verdict to be distinguishable from a coverage effect.",
-      "status": "UNTESTED",
+      "status": "REFUTED",
       "evidence": [
+        "results/research/issue488/stage3_analysis.json",
         "results/research/issue488/graphm3_stats.json"
+      ],
+      "origin_issue": 488,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Coverage is 79.1% yet the target still beats base_rq by +375 hits; the null was not a coverage artefact."
+    },
+    {
+      "id": "H19",
+      "statement": "The triangle-motif spectral target alone beats the plain diffusion coordinate (R2 163) on Stage3 Recall@10.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue488/stage3_analysis.json"
       ],
       "origin_issue": 488,
       "opened_round": "r01",
