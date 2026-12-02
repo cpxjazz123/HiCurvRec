@@ -65,29 +65,38 @@
     {
       "id": "H60",
       "statement": "A signed Gyro-Linear head and decoder first layer sharing four signed curvatures yields a positive Recall@10 gain versus graphm3.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue513/stage3_analysis.json"
+      ],
       "origin_issue": 513,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "2,256 hits, -212 vs graphm3"
     },
     {
       "id": "H61",
       "statement": "Null: the Gyro-Linear mechanism is neutral and reproduces graphm3 within the frozen single-run comparison.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue513/stage3_analysis.json"
+      ],
       "origin_issue": 513,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "different layout, -212 hits, not a reproduction"
     },
     {
       "id": "H62",
       "statement": "Curvature stays inert or decays again, so the run is a layout variant without gain.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue513/stage3_analysis.json"
+      ],
       "origin_issue": 513,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "curvature peaks at 1.4e-3 then decays to ~3e-6 despite wd=0 and 5x LR"
     },
     {
       "id": "H63",
@@ -103,5 +112,9 @@
       "reopen_reason": null
     }
   ],
-  "next_round_inputs": []
+  "next_round_inputs": [
+    "Retire readout-side curvature: four generations (-150/-367/-153/-212) all lose to Euclidean graphm3; the pointwise drive prefers c=0.",
+    "The finite-amplitude sign test fails because a(c) is even and d(c) is U-shaped; any future signed mechanism needs a monotone signed response or a supervision that constrains sign.",
+    "The untouched Euclidean VQ stack is the reusable asset: best L1 occupancy 245 and L2|L1 0.3641 in the series."
+  ]
 }

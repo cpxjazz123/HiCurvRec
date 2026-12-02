@@ -26,7 +26,7 @@ from tools.issue252.archive_audit import sha256  # noqa: E402
 import graphcoord as GC  # noqa: E402
 
 ARM = "TIGER_2018_graphm3_gyrocurv_rq"
-RUN_ID = "PENDING_RUN_ID"
+RUN_ID = "stage2_c09ffdc7bd2f47eaaa2502d9670df725"
 
 
 def main() -> None:
