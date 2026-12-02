@@ -434,3 +434,20 @@
   -0.295 bits, conditional G3 2.368 bits.
 - Stage3 (single card, frozen protocol): test recall@10 0.0652, recall@5 0.0536,
   ndcg@10 0.0493 - at the 0.065 bar, below the base 0.087.
+
+## 2026-12-02 CoST in-loop initialisation (#499)
+
+- The shared table is now fitted inside the first epoch's first batch, before that
+  batch's model forward, so initialisation and the first optimisation step share
+  exactly one batch (the earlier pre-loop iterator could draw a different batch
+  under shuffle). The shared 256-code table, per-level SID namespaces, the
+  grouped contrast and the base reconstruction/quantisation terms are unchanged.
+- Stage2 run `stage2_0b81a16f7efa47e9badbcf24cf316ec2`: 1000 epochs, final loss
+  0.388, raw collision 0.0804; SID sha256
+  `5775313758501dc0389e977af45c221ba6debc01415681658d889b954371b6d3`;
+  per-level occupancy 185/254/244/34, L3 triples 9125 of 9922, collision 0.0803.
+- Admission: collision 0.0803 < 0.40 (pass); quant error 1.569 and effective rank
+  11.99 above the diagnostic bands (warnings). Tier record: refinement gain
+  -0.289 bits, conditional G3 2.360 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0647 (0.0003 below the
+  0.065 bar), recall@5 0.0528, ndcg@10 0.0487.
