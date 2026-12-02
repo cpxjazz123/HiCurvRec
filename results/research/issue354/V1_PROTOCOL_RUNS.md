@@ -530,3 +530,22 @@
   produced generation Dec-03-2026_00-44-21, a second run of the #506 SID. It is
   not valid evidence (no code change, same SID) and its upload briefly overwrote
   R2 213; the #506 generation Dec-03-2026_00-16-06 was re-uploaded to restore 213.
+
+## 2026-12-03 CoST per-sample latent norms (#510)
+
+- CoST paper Eq. 3: each sample's codebook and commitment terms are the squared
+  Euclidean norm over the latent coordinates (summed per sample, then averaged over
+  the batch), replacing the full-element mean that divided every sample by the
+  latent dimension; the per-level sum, beta, both stop-gradients, base
+  reconstruction, contrast, shared table, three-level hard selection and SID
+  export are unchanged (edited in place under reproduce/TIGER_2018_cost3_rq).
+- Stage2 run `stage2_5be85664ef604c94a71c47e676eca045`: 1000 epochs, final loss
+  0.356, raw collision 0.0994; SID sha256
+  `d716698f0ff2edcf55e84c480bd18d0e7e6a3a9ed59b17c4982fcc8cf6c2ce8d`;
+  per-level occupancy 174/173/151/35, L3 triples 8933 of 9922, collision 0.0997.
+- Admission: collision 0.0997 < 0.40 (pass); quant error 0.167 (down from 0.832)
+  and effective rank 11.45 (warning). Tier record: refinement gain +0.022 bits
+  (the code distribution turned balanced), conditional G3 2.348 bits.
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_02-07-36): test
+  recall@10 0.0618, recall@5 0.0501, ndcg@10 0.0460 - below the 0.065 bar and the
+  base 0.087, although the quantisation error improved substantially.
