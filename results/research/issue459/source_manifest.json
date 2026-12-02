@@ -8,6 +8,7 @@
       "SEED": 42,
       "TEMPERATURE": 0.1
     },
+    "gradient_targets": "encoder + RQ codebooks (q = quantize(encoder(x))) + projection; the paper/author require no encoder-only filtering (issue 462)",
     "pd": "r3sc.py::R3SCAux.step (hinge margin vs the hardest in-batch negative)",
     "sc": "r3sc.py::R3SCAux.step (CE of the projected q vs the PPMI-neighbour mean)",
     "weight_schedule": "no warmup/ramp and no gradient cap: COEFF_SC/COEFF_PD apply from epoch 1 (the paper specifies neither; the previous LETTER-copied 0.20 ramp run stays a diagnostic)"

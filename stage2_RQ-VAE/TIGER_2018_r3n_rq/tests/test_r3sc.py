@@ -23,9 +23,13 @@ def test_coefficients_and_collab_identity_are_registered():
 
 
 def test_sc_pd_gradients_reach_the_encoder_and_projection():
-    class MockRQ:
-        def __call__(self, z, infer_use_sk=False):
-            q = z * 0.9
+    class MockRQ(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.embed = torch.nn.Embedding(16, 32)
+
+        def forward(self, z, infer_use_sk=False):
+            q = self.embed.weight[0].unsqueeze(0).expand_as(z) * 0.9
             return q, [], 0, None
 
     class MockModule:
@@ -46,6 +50,7 @@ def test_sc_pd_gradients_reach_the_encoder_and_projection():
     out = aux.step(module, 1.0)
     assert out["coeff_sc"] == 0.05 and out["coeff_pd"] == 0.05
     assert out["scale"] == 1.0 and out["aux_grad_norm"] > 0
+    assert out["codebook_grad_norm"] > 0
     enc_grad = module.encoder.weight.grad
     assert enc_grad is not None and enc_grad.abs().sum() > 0
     proj_grads = [p.grad.abs().sum() for p in aux.proj.parameters() if p.grad is not None]

@@ -392,7 +392,10 @@ def main() -> None:
                 _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, epoch_time_s=epoch_time_s,
                         sc_loss=r3_stats["sc"], pd_loss=r3_stats["pd"],
                         coeff_sc=r3_stats["coeff_sc"], coeff_pd=r3_stats["coeff_pd"],
-                        sc_pd_grad_nonzero=bool(r3_stats["aux_grad_norm"] > 0.0), cumulative_time_s=round(time.time() - _T0, 3))
+                        sc_pd_grad_nonzero=bool(r3_stats["aux_grad_norm"] > 0.0),
+                        sc_pd_encoder_grad_norm=r3_stats["encoder_grad_norm"],
+                        sc_pd_codebook_grad_norm=r3_stats["codebook_grad_norm"],
+                        r3_codebook_grad_nonzero=bool(r3_stats["codebook_grad_norm"] > 0.0), cumulative_time_s=round(time.time() - _T0, 3))
             continue
 
         # === eval 间隔: only rank 0 跑 (避免 4 卡 N× 全集评估) ===

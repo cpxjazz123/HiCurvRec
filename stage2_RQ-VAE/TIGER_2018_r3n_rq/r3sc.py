@@ -81,26 +81,30 @@ class R3SCAux:
         pd = F.relu(sim_pos - hardest + MARGIN).mean()
         loss = COEFF_SC * sc + COEFF_PD * pd
         enc_params = [p_ for p_ in raw_module.encoder.parameters() if p_.requires_grad]
-        grads = torch.autograd.grad(loss, enc_params + list(self.proj.parameters()), allow_unused=True)
+        rq_params = [p_ for p_ in raw_module.rq.parameters() if p_.requires_grad]
+        proj_params = list(self.proj.parameters())
+        params = enc_params + rq_params + proj_params
+        grads = torch.autograd.grad(loss, params, allow_unused=True)
         n_enc = len(enc_params)
-        # The paper states no gradient cap or warmup: the SC/PD gradients enter the
-        # optimizer at the registered coefficients from the first epoch.
-        for p_, g in zip(enc_params, grads[:n_enc]):
+        n_rq = len(rq_params)
+        # The constraint acts on q = quantize(encoder(x)), so the codebooks receive
+        # their share of the SC/PD gradient too (no encoder-only filtering).  The
+        # paper states no warmup or gradient cap: everything applies from epoch 1.
+        for p_, g in zip(params, grads):
             if g is None:
                 continue
             if p_.grad is None:
                 p_.grad = torch.zeros_like(p_)
             p_.grad.add_(g, alpha=float(weight))
-        for p_, g in zip(self.proj.parameters(), grads[n_enc:]):
-            if g is None:
-                continue
-            if p_.grad is None:
-                p_.grad = torch.zeros_like(p_)
-            p_.grad.add_(g, alpha=float(weight))
-        aux_grad_norm = torch.sqrt(sum(g.pow(2).sum() for g in grads if g is not None)).item()
+        zero = torch.zeros((), device=self.device)
+        enc_norm = torch.sqrt(sum((g.pow(2).sum() for g in grads[:n_enc] if g is not None), zero)).item()
+        rq_norm = torch.sqrt(sum((g.pow(2).sum() for g in grads[n_enc:n_enc + n_rq] if g is not None), zero)).item()
+        aux_grad_norm = torch.sqrt(sum((g.pow(2).sum() for g in grads if g is not None), zero)).item()
         stats = {"sc": float(sc.detach()), "pd": float(pd.detach()), "scale": 1.0,
                  "coeff_sc": COEFF_SC, "coeff_pd": COEFF_PD,
-                 "aux_grad_norm": float(aux_grad_norm)}
+                 "aux_grad_norm": float(aux_grad_norm),
+                 "encoder_grad_norm": float(enc_norm),
+                 "codebook_grad_norm": float(rq_norm)}
         self.last = stats
         return stats
 
