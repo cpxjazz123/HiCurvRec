@@ -55,3 +55,20 @@ from `stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq` at commit
 - variant `TIGER_2018_graphm3_geoalign_rq`; SID gate collision **0.05866**, quant_error
   **0.07199** (in band), effective rank **5.590**; `allow=true`, no warnings;
   four ranks, pid 1170770.
+
+## Stage3 same-run trace (2026-12-03T08:10:25 run, 24,772 rows)
+- **2,218 hits, test_R@10 = 0.08953657355078314**, R@5 = 0.0712901663168093.
+- first failures L1/L2/L3/full = 10,815 / 8,366 / 1,876 / 1,497; survivors
+  **13,957 / 5,591 / 3,715**; conditional L2|L1 **0.40059**, L3|L2 0.66446,
+  4th-code survival 0.59704; `er = 17.666`.
+- **prefix record**: L1 +1,456 / L2 +1,194 / L3 +479 versus graphm3, with the
+  encoder/RQLayer/decoder unchanged — the clean-backbone hypothesis is confirmed.
+- paired: graphm3 −250 (−1.009 pp), #527 −6 (−0.024 pp), base_rq +125 (+0.529 pp),
+  R2 163 −332, R2 123 −348.
+- the whole deficit is the 4th code: 1,497 loss vs graphm3 768, exactly the
+  H5 bottleneck; Stage4 `verdict=PASS`, `archive_ready=true`, `issues=[]`.
+
+## Stage4 and archive
+- `stage4_audit`: `verdict=PASS`, `archive_ready=true`, `issues=[]`
+  (`results/research/issue528/stage4_audit.json`, audit 20261202T212045Z).
+- R2: `r2:genrec/228/` (50 files, 24 recall keys), log `r2_upload.log`.

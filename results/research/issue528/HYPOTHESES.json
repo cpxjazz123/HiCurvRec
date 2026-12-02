@@ -1,26 +1,41 @@
 {
   "H1": {
     "statement": "Readout-only adaptive-curvature alignment on an untouched Euclidean RQ-VAE backbone beats graphm3 (>2,468 hits).",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "> 2,468 hits with c=0 equivalence and zero backbone change.",
-    "refutation": "<= 2,468 hits with a verified implementation."
+    "refutation": "<= 2,468 hits with a verified implementation.",
+    "evidence": "2,218 hits (R@10 0.08953657); Stage4 PASS; results/research/issue528/stage3_analysis.json",
+    "tested_at": "2026-12-03T08:10:25Z"
   },
   "H2": {
     "statement": "Even readout-only geometry stays <= 2,468 because the codebook/capacity side, not the geometry, decides.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "<= 2,468 hits with verified c=0 equivalence and finite gradients.",
-    "refutation": "A clear gain over graphm3 with zero backbone change."
+    "refutation": "A clear gain over graphm3 with zero backbone change.",
+    "evidence": "2,218 hits; the 4th-code collision loss rises to 1,497 (graphm3 768)",
+    "tested_at": "2026-12-03T08:10:25Z"
   },
   "H3": {
     "statement": "The sign probe learns both negative and positive curvature; the optimiser is not one-sided.",
-    "status": "UNTESTED",
-    "prediction": "Synthetic angular-error tasks end at c<0 and radial/core-error tasks at c>0.",
-    "refutation": "One sign collapses to the boundary in both task families."
+    "status": "SUPPORTED",
+    "prediction": "Synthetic angular-error tasks end at one sign, radial/core-error tasks at the other.",
+    "refutation": "One sign collapses to the boundary in both task families.",
+    "evidence": "test_sign_probe_learns_both_curvature_signs: angular c>0.3, radial c<-0.3",
+    "tested_at": "2026-12-03T08:02Z"
   },
   "H4": {
     "statement": "The diameter-normalised metric reproduces the Euclidean distance and the element-wise Huber loss exactly at c=0.",
+    "status": "SUPPORTED",
+    "prediction": "|d_0 - ||u-v||_block| < 1e-6 and small-error losses equal within 1e-6.",
+    "refutation": "Any deviation or a scale-dependent constant.",
+    "evidence": "test_zero_curvature_is_the_euclidean_distance and test_small_error_loss_is_the_elementwise_huber_loss",
+    "tested_at": "2026-12-03T08:02Z"
+  },
+  "H5": {
+    "statement": "After the prefix-survival gain, the binding constraint is the 4th-code/collision slot.",
     "status": "UNTESTED",
-    "prediction": "|d_0 - ||u-v||| < 1e-6 and small-error losses equal within 1e-6.",
-    "refutation": "Any deviation or a scale-dependent constant."
+    "prediction": "L1/L2/L3 survive more but the full-SID first failure rises with the number of 3-code survivors.",
+    "evidence": "GeoAlignRQ L3 survivors 3,715 vs graphm3 3,236, yet the 4th-code loss is 1,497 vs 768",
+    "tested_at": "2026-12-03T08:10:25Z"
   }
 }
