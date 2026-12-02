@@ -29,7 +29,7 @@ def test_groups_are_disjoint_and_weighted():
         parts.append(F.cross_entropy(logits, labels, reduction="sum"))
         weights.append(float(c.shape[0]))
     weight = torch.tensor(weights)
-    expected = (torch.stack(parts) * weight).sum() / weight.sum()
+    expected = torch.stack(parts).sum() / weight.sum()
     assert torch.allclose(loss, expected, atol=1e-6)
 
 

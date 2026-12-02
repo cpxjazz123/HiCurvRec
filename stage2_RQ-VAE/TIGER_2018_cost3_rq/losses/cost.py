@@ -37,4 +37,7 @@ def cost_reconstruction_loss(x: torch.Tensor, x_hat: torch.Tensor,
         weights.append(float(part_c.shape[0]))
     weight = torch.tensor(weights, device=content.device, dtype=torch.float32)
     stacked = torch.stack(losses)
-    return (stacked * weight).sum() / weight.sum()
+    # Issue 493: the group sums already carry each anchor once; dividing by the
+    # total effective item count gives every anchor exactly one vote (weighting
+    # the sums by the group sizes again counted items twice).
+    return stacked.sum() / weight.sum()
