@@ -1,0 +1,26 @@
+{
+  "H1": {
+    "statement": "Prefix-only geometry plus leaf dispersion converts the #528 prefix record into >2,468 hits.",
+    "status": "UNTESTED",
+    "prediction": "> 2,468 hits with 4th-code loss near the Euclidean 768 and L1/L2/L3 near #528.",
+    "refutation": "<= 2,468 hits with a verified implementation."
+  },
+  "H2": {
+    "statement": "The 4th-code loss falls substantially below 1,497 because q3 is no longer pulled toward zero and same-prefix leaves repel.",
+    "status": "UNTESTED",
+    "prediction": "4th-code first failure < 1,200 with L1 >= 13,000.",
+    "refutation": "4th-code loss stays at the #528 level."
+  },
+  "H3": {
+    "statement": "The leaf repulsion is scale-free and tangential; it does not inflate quantisation error or damage L2|L1.",
+    "status": "UNTESTED",
+    "prediction": "quant_error stays in the gate band; L2|L1 >= 0.39; |r3| does not grow monotonically.",
+    "refutation": "quant_error leaves the band or L2|L1 collapses."
+  },
+  "H4": {
+    "statement": "Both loss components have isolated gradients: only the encoder sees leaf dispersion; q1/q2 codebooks see only quant/geo paths.",
+    "status": "UNTESTED",
+    "prediction": "leaf-only backward leaves vq_layers[0..1] and the readout grads None; encoder grads finite non-zero.",
+    "refutation": "Any non-encoder gradient from the leaf term or a zero encoder gradient."
+  }
+}
