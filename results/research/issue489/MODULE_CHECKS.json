@@ -1,0 +1,45 @@
+{
+  "schema": "genrec.issue489.module_checks/1",
+  "checks": [
+    {
+      "module": "graphhier.triangle_adjacency",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphhier_rq/tests/test_graphhier.py::test_k4_carries_two_triangles_per_edge_and_no_de_chorded_square",
+      "status": "PASS"
+    },
+    {
+      "module": "graphhier.square_motif_adjacency",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphhier_rq/tests/test_graphhier.py::test_a_pure_four_ring_has_a_square_motif_and_no_triangle",
+      "status": "PASS"
+    },
+    {
+      "module": "graphhier.build_arrays masks",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphhier_rq/tests/test_graphhier.py::test_the_real_target_is_hash_bound_and_recomputable",
+      "status": "PASS"
+    },
+    {
+      "module": "RQLayer.forward(return_levels=True)",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphhier_rq/tests/test_graphhier.py::test_the_level_vectors_agree_with_the_public_cumulative_vector",
+      "status": "PASS"
+    },
+    {
+      "module": "train_rqvae.hier_weight",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphhier_rq/tests/test_graphhier.py::test_the_ramp_is_zero_through_epoch_500_and_reaches_one_percent",
+      "status": "PASS"
+    },
+    {
+      "module": "encoder gradient from both heads",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphhier_rq/tests/test_graphhier.py::test_both_heads_backpropagate_into_the_encoder",
+      "status": "PASS"
+    },
+    {
+      "module": "checkpoint reload audit",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphhier_rq/tests/test_graphhier.py::test_checkpoint_reload_reproduces_both_audits",
+      "status": "PASS"
+    },
+    {
+      "module": "four-rank DDP smoke",
+      "evidence": "results/research/issue489/ddp_smoke.log",
+      "status": "PASS"
+    }
+  ]
+}

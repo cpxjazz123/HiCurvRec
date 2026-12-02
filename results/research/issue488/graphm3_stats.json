@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.issue488.motif_tri_coords/1",
+  "nodes": 9922,
+  "edges_undirected": 115364,
+  "motif_edges_undirected": 73447,
+  "triangles": 204756,
+  "isolated": 9,
+  "degree_one": 31,
+  "motif_masked": 2070,
+  "motif_valid": 7852,
+  "rank": 32,
+  "seed": 42,
+  "second_order": 0.5,
+  "valid_nodes": 7852,
+  "masked_nodes": 2070,
+  "coverage": 0.7913727071155009,
+  "target_path": "results/research/issue488/motif_tri_coords.npz",
+  "target_sha256": "25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1",
+  "content_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+  "inputs": {
+    "graph": {
+      "path": "assets/behavior_graph_2018/undirected.npz",
+      "sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b"
+    },
+    "item_ids": {
+      "path": "assets/behavior_graph_2018/item_ids.npy",
+      "sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
+    },
+    "metadata": {
+      "path": "assets/behavior_graph_2018/metadata.json",
+      "sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2"
+    },
+    "train": {
+      "path": "results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    }
+  },
+  "standardization": "column z-score over triangle-valid nodes; masked rows zero",
+  "row_recompute_tolerance": 1e-05
+}

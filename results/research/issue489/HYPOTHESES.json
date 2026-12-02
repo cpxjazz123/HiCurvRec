@@ -1,0 +1,130 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 489,
+  "inherited_from": "results/research/issue488/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "4-ring square clustering is a degree-corrected structural role rather than a popularity proxy.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue485/graphsq_stats.json",
+        "stage2_RQ-VAE/TIGER_2018_graphsq_rq/tests/test_graphsq.py"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The actionable regression class of the graph candidates is true L2 residual ordering, not L1 initialization.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue482/stage3_analysis.json",
+        "results/research/issue485/DIAGNOSIS.md"
+      ],
+      "origin_issue": 482,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "A training-time L2 dual fragmentation readout improves Stage3 Recall@10 over GraphCoord.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue482/stage3_analysis.json"
+      ],
+      "origin_issue": 482,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "Supervising the L2 residual hard code with square clustering improves L2 first-failure survival and Stage3 Recall@10 over GraphCoord.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue485/stage3_analysis.json"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H7",
+      "statement": "The L2 square-cluster readout reaches the hard L2 code: it raises the between-code share of the frozen C4 target variance far above the frozen GraphCoord SID.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue485/l2_target_alignment.json"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H8",
+      "statement": "The L1 Sinkhorn occupancy collapse of #485 is caused by the sq gradient through the shared encoder.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/research/issue485/VERDICT.md"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Temporal coincidence with activation, but identical GraphCoord runs end with 110/125/250 L1 codes; \u00a719g forbids the ablation."
+    },
+    {
+      "id": "H9",
+      "statement": "Structural alignment of the L2 code is sufficient to improve next-item retrieval through the SID beam.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue485/stage3_analysis.json"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H13",
+      "statement": "Separating coarse (triangle) and fine (de-chorded 4-ring) motif geometry into two STE-read heads beats the content baseline base_rq without moving codebook occupancy.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue489/graphhier_stats.json"
+      ],
+      "origin_issue": 489,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H14",
+      "statement": "New gradients routed into codebook identity (not the structural target itself) are the failure class behind #482/#485.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue485/VERDICT.md",
+        "results/research/issue482/VERDICT.md"
+      ],
+      "origin_issue": 489,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H15",
+      "statement": "The triangle half-target's 79.1% coverage leaves the L1 head under-trained, so a null result cannot be attributed to the geometry alone.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue489/graphhier_stats.json"
+      ],
+      "origin_issue": 489,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}

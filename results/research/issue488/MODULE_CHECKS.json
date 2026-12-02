@@ -1,0 +1,13 @@
+{
+  "schema": "genrec.issue488.module_checks/1",
+  "checks": [
+    {"module": "graphm3.triangle_adjacency", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_rq/tests/test_graphm3.py::test_the_sparse_motif_matrix_agrees_with_a_brute_force_reference", "status": "PASS"},
+    {"module": "graphm3.motif_matrix", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_rq/tests/test_graphm3.py::test_the_sparse_motif_matrix_agrees_with_a_brute_force_reference", "status": "PASS"},
+    {"module": "graphm3.build_arrays + mask", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_rq/tests/test_graphm3.py::test_one_triangle_plus_a_tail_masks_the_tail_rows", "status": "PASS"},
+    {"module": "graphcoord.GraphTarget(motif target)", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_rq/tests/test_graphm3.py::test_the_real_target_is_hash_bound_and_masks_motif_less_nodes", "status": "PASS"},
+    {"module": "graph_coordinate_loss zero weight", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_rq/tests/test_graphm3.py::test_the_zero_weight_readout_is_the_baseline_path", "status": "PASS"},
+    {"module": "encoder gradient through the cumulative STE vector", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_rq/tests/test_graphm3.py::test_the_coordinate_gradient_reaches_the_encoder_and_the_cumulative_vector", "status": "PASS"},
+    {"module": "checkpoint reload audit", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_rq/tests/test_graphm3.py::test_checkpoint_reload_reproduces_the_coordinate_audit", "status": "PASS"},
+    {"module": "four-rank DDP smoke", "evidence": "results/research/issue488/ddp_smoke.log", "status": "PASS"}
+  ]
+}

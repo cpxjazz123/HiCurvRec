@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.issue490.module_checks/1",
+  "checks": [
+    {
+      "module": "graphgate.gating_weights",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphgate_rq/tests/test_graphgate.py::test_the_gate_is_normalised_clipped_and_monotone",
+      "status": "PASS"
+    },
+    {
+      "module": "graphgate.gating_weights alpha=0",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphgate_rq/tests/test_graphgate.py::test_alpha_zero_gives_unit_weights_everywhere",
+      "status": "PASS"
+    },
+    {
+      "module": "graphgate.GraphGate",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphgate_rq/tests/test_graphgate.py::test_the_real_gate_is_hash_bound_and_normalised",
+      "status": "PASS"
+    },
+    {
+      "module": "graphgate.weighted_coordinate_loss",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphgate_rq/tests/test_graphgate.py::test_unit_weights_reduce_to_the_unweighted_huber",
+      "status": "PASS"
+    },
+    {
+      "module": "encoder gradient through the weighted loss",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphgate_rq/tests/test_graphgate.py::test_the_weighted_loss_gradient_reaches_the_encoder",
+      "status": "PASS"
+    },
+    {
+      "module": "checkpoint reload audit",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphgate_rq/tests/test_graphgate.py::test_checkpoint_reload_reproduces_the_gated_audit",
+      "status": "PASS"
+    },
+    {
+      "module": "four-rank DDP smoke",
+      "evidence": "results/research/issue490/ddp_smoke.log",
+      "status": "PASS"
+    }
+  ]
+}

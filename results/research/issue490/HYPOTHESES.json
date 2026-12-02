@@ -1,0 +1,78 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 490,
+  "inherited_from": "results/research/issue489/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Bridge/high-fragmentation items inject noise into the encoder; down-weighting them helps.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue490/graphgate_stats.json"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Any structural term costs recall because the plain diffusion target already saturates the encoder.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/research/issue485/VERDICT.md",
+        "results/research/issue482/VERDICT.md"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H14",
+      "statement": "New gradients routed into codebook identity (not the structural target itself) are the failure class behind #482/#485.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue485/VERDICT.md"
+      ],
+      "origin_issue": 489,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H16",
+      "statement": "The fragmentation gate is a popularity proxy.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue490/graphgate_stats.json"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H17",
+      "statement": "A pure sample reweighting of the frozen coordinate target (no new head, no new gradient destination) beats the content baseline base_rq on Stage3 Recall@10.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H18",
+      "statement": "The gate changes nothing because the weighted mean at mean-weight one is within the run-to-run band of the baseline.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue490/graphgate_stats.json"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}
