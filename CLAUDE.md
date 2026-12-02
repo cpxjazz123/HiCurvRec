@@ -13,7 +13,7 @@
 | 项 | 现状 |
 |---|---|
 | 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py` → `tools/research/stage2/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
-| MCP 服务 | 三个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
+| MCP 服务 | 四个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`stage4`(`tools/stage4/server.py` → `stage4_audit`,只读检查所有 Stage3 产物)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
 | `tools/research/` | 只保留启动与准入内核(§94),没有轮次、Agent、差分与科学分析模块 |
 | 数据 | **Amazon-2018 Instruments(当前输入)**:`results/stage0_build_parquet_2018/`(items 9,922;train 131,837;valid/test 24,772 用户)+ `stage1_GeneEmbedding/output_2018/sentence_t5.npy`(9,922×768)。2023 版资产保留在 `stage0_build_parquet/` 与 `output/` 供历史臂复现 |
 | 活跃臂 | `stage2_RQ-VAE/TIGER_2018_rq`(2018 SID 构建源:r48k2 转录 + 单卡四卡梯度累积 + 行为对比监督;EPOCHS=1000,RAMP_START_EPOCH=500;三码碰撞率 0.0432) |
@@ -169,7 +169,7 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档五件齐
 ## 8. MCP 运维(改了 `tools/` 源码后必须做)
 
 52. MCP Server 是 harness(`omp`)拉起的 stdio 子进程,只 import 一次代码;改了 `tools/` 下的源码后,
-    已在运行的进程仍是旧代码。当前有三个服务:`genrec`、`stage2`、`stage3`。
+    已在运行的进程仍是旧代码。当前有四个服务:`genrec`、`stage2`、`stage3`、`stage4`。
 53. 重载方式:只对目标 server 子进程发 SIGTERM,harness 会按原命令行重新拉起(实测 3 秒内),新进程载入磁盘代码。
 54. 定位与重载:
 
