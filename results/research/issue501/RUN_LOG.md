@@ -33,3 +33,13 @@ max 1,212; valid 9,913 / masked 9 (the isolated nodes); coverage 99.91%.
   (`ddp_smoke.txt`).
 - `PROVENANCE.json`: baseline `6b54528d`, changed `graphcoord.py` (declared
   identity) + `train_rqvae.py`; added `graphwedge.py`, smoke, tests.
+
+## Stage2 formal run
+
+- run `stage2_d61a8a442ed145eda6d054d2cab4c3c3`, four ranks, 1024/rank, global
+  4096, 1000 epochs, seed 42; occupancy `251/256/256`.
+- SID sha256 `38e0f2c482448fb5e4645fe4354623380efe9c851e7a9bbaff4c128a4b109610`;
+  exported collision `0.025801`.
+- SID gate `allow=true` (collision `0.0258`, quant `0.1071` — above the 0.100
+  diagnostic band with a warning, effective rank `7.81` below the 8.0 limit).
+  Hard gate is collision < 0.40; the warning is recorded, not suppressed.
