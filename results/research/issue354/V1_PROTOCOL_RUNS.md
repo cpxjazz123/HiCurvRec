@@ -609,3 +609,15 @@
   per-level occupancy 20/59/59/72 with L3 triples 3612 and collision 0.6360.
 - The SID collision exceeds the 0.40 gate, so no Stage3 runs and the recall
   acceptance (R@10 > 0.0845) cannot be tested. Negative result on Amazon-2018.
+
+## 2026-12-03 CoST direct squared-difference selection (#518)
+
+- The squared Euclidean distance computes the coordinate difference directly and
+  sums it in FP32, removing the expanded form's catastrophic cancellation and
+  matmul rounding; the one function serves the per-level selection after
+  initialisation, in training and in the SID export (edited in place).
+- Stage2 run `stage2_608f7b7c33174f5f9b5c669731ff2df7`: 1000 epochs, final loss
+  0.858, raw collision 0.6769; the record in stage2_metrics holds the per-level
+  occupancy and collision 0.6769.
+- The SID collision exceeds the 0.40 gate, so no Stage3 runs and the recall
+  acceptance (R@10 > 0.0845) cannot be tested. Negative result on Amazon-2018.
