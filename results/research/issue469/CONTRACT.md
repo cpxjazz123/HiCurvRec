@@ -7,7 +7,8 @@
   beam slots.
 - Score convention: all stored score fields are fixed-point x1000.
   `gap = cut - parent_score/step - token_lp/step`; parent/token are raw
-  log-score values and cut is the step-normalised录取线. The sidecar records
+  accumulated log-score values and cut is the retained-slot threshold
+  (`slot_scores[-1] / step`), not the EOS-hypothesis beam score. The sidecar records
   this convention.
 - Export: 11 baseline columns + 12 competition columns, plus checkpoint/SID
   hashes. `decode_trace_table.meta.json` is mandatory and self-describing.

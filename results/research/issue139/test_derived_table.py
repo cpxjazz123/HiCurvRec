@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import importlib.util
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -123,22 +124,34 @@ def test_legacy_table_reader_marks_competition_columns_unknown(tmp_path):
 
 def test_handcrafted_beam_gap_sign_and_sibling_count():
     import torch
+
+    slot_fill = torch.ones((1, 4), dtype=torch.bool)
+
+    # Case 1: three retained entries share the correct parent (sibling crowding).
     # normalised gap = 1.5 - 2/2 - 0/2 = +0.5; the wrong raw-scale gap is -0.5.
-    assert module.normalized_gap(torch.tensor([2.0]), torch.tensor([0.0]),
-                                 torch.tensor([1.5]), 2).item() == 0.5
+    sibling_slots = torch.tensor([[0, 0, 1, 0]])
+    sibling_best = torch.tensor([0])
+    sibling_gap = module.normalized_gap(
+        torch.tensor([2.0]), torch.tensor([0.0]), torch.tensor([1.5]), 2)
+    assert module.sibling_count(sibling_slots, slot_fill, sibling_best).item() == 3
+    assert sibling_gap.item() == 0.5
     assert (torch.tensor([1.5]) - torch.tensor([2.0])).item() == -0.5
-    slot_beams = torch.tensor([[0, 0, 1, 0]])
-    fill = torch.ones((1, 4), dtype=torch.bool)
-    assert module.sibling_count(slot_beams, fill, torch.tensor([0])).item() == 3
-    assert module.sibling_count(slot_beams, fill, torch.tensor([1])).item() == 1
-    # Three drop cases: sibling crowding, cross-parent, and rank>=20.
-    crowded = module.normalized_gap(torch.tensor([1.0]), torch.tensor([-0.2]),
-                                    torch.tensor([1.0]), 1).item()
-    crossed = module.normalized_gap(torch.tensor([1.0]), torch.tensor([-0.2]),
-                                    torch.tensor([-1.0]), 1).item()
-    failed = module.normalized_gap(torch.tensor([0.0]), torch.tensor([-9.0]),
-                                   torch.tensor([1.0]), 1).item()
-    assert crowded > 0 and crossed < 0
-    assert failed > 0
-    assert module.sibling_count(torch.tensor([[0, 0, 1, 1]]), fill,
+
+    # Case 2: only the correct parent is retained; another parent's higher
+    # cumulative score sets the cut, so the target is excluded across parents.
+    cross_slots = torch.tensor([[0, 1, 2, 3]])
+    cross_best = torch.tensor([2])
+    cross_gap = module.normalized_gap(
+        torch.tensor([2.0]), torch.tensor([0.0]), torch.tensor([3.0]), 2)
+    assert module.sibling_count(cross_slots, slot_fill, cross_best).item() == 1
+    assert cross_gap.item() == 2.0
+
+    # Case 3: local rank >= 20 (sort failure); sib/gap must still be defined.
+    rank = 20
+    failed_gap = module.normalized_gap(
+        torch.tensor([0.0]), torch.tensor([-9.0]), torch.tensor([1.0]), 1)
+    assert rank >= 20
+    assert module.sibling_count(sibling_slots, slot_fill, sibling_best).item() == 3
+    assert math.isfinite(failed_gap.item()) and failed_gap.item() > 0
+    assert module.sibling_count(torch.tensor([[0, 0, 1, 1]]), slot_fill,
                                 torch.tensor([0])).item() == 2

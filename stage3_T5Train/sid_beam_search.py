@@ -35,10 +35,6 @@ class BeamHypotheses:
     exactly as HF compares and finally sorts beams.
     """
 
-    ``score`` is the sum of log-probabilities normalised by ``generated_len`` at insertion,
-    exactly as HF compares and finally sorts beams.
-    """
-
     def __init__(self, num_beams: int):
         self.num_beams = int(num_beams)
         self.beams: list[tuple[float, torch.Tensor]] = []
@@ -298,6 +294,8 @@ def sid_beam_search(
         slot_scores[bidx[fill], slot[fill]] = top_scores[fill]
         slot_tokens[bidx[fill], slot[fill]] = top_tokens[fill]
         slot_beams[bidx[fill], slot[fill]] = top_beams[fill]
+        slot_fill = torch.zeros_like(slot_beams, dtype=torch.bool)
+        slot_fill[bidx[fill], slot[fill]] = True
 
         src = (example_rows + slot_beams).reshape(-1)
         generated = generated.index_select(0, src)
@@ -307,8 +305,8 @@ def sid_beam_search(
             tuple(t.index_select(0, src) for t in layer) for layer in past_key_values
         )
         if target_rows is not None and cur_len <= 3:
-            cut = best_scores[:, -1]
-            sib = sibling_count(slot_beams, fill, best)
+            cut = slot_scores[:, -1] / cur_len
+            sib = sibling_count(slot_beams, slot_fill, best)
             gap = normalized_gap(parent_score, chosen, cut, cur_len)
             trace[f"L{cur_len}_cut"] = torch.where(
                 has, torch.round(cut * 1000.0).long(),
