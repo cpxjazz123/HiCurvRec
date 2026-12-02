@@ -456,6 +456,10 @@ def main() -> None:
                 reconstructed, quant_loss, _, _ = model(batch)
             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
             total = loss
+            # Keep every curvature parameter in the autograd graph: the readout
+            # curvature is unused while the ramp weight is 0, and DDP requires
+            # all parameters to participate in every backward pass.
+            total = total + 0.0 * raw_module.rq.bank.c_graph()
             if epoch_weight > 0.0:
                 aux = GM3.graph_curv_loss(
                     head, quantized, target_coords[ids], target_valid[ids],

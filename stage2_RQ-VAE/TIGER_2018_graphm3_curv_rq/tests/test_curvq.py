@@ -158,3 +158,17 @@ def test_code_selection_uses_the_geodesic_metric_not_euclidean():
     euclid = (x.pow(2).sum(1, keepdim=True) - 2 * x @ layer.get_code_embs().t()
               + layer.get_code_embs().pow(2).sum(1, keepdim=True).t())
     assert not torch.allclose(geo, euclid, atol=1e-3)
+
+
+def test_every_parameter_participates_in_the_cold_ramp_backward():
+    # Regression for the DDP failure "Expected to have finished reduction":
+    # while the motif weight is 0 the readout curvature is otherwise unused,
+    # so the training step must keep it in the autograd graph.
+    torch.manual_seed(9)
+    cfg = _cfg()
+    model = RQVAE(cfg, in_dim=8)
+    x = torch.randn(16, 8)
+    reconstructed, quant, _, _ = model(x)
+    total = reconstructed.square().mean() + quant + 0.0 * model.rq.bank.c_graph()
+    total.backward()
+    assert all(p.grad is not None for p in model.parameters())
