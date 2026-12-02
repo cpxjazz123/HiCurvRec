@@ -156,3 +156,10 @@
   Stage3; the §63 record 0e3f2d9e and the machine-readable refusal
   (results/research/issue445/refusal.json) are registered. The old r3_rq
   placeholder is replaced by the actual arm in the ten-group registry.
+
+## 2026-12-02 CoST (#448) reload and refusal registration
+
+- The formal CoST candidate `TIGER_2018_cost2_rq` (run stage2_435ec3f5) reloads
+  its epoch-1000/final_epoch checkpoint with zero SID mismatches (0/9922); the
+  candidate is registered in group 2 with the identity-bound refusal receipt
+  (collision 0.691393, SID 9c8a8b1c); no Stage3.

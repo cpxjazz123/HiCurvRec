@@ -13,20 +13,25 @@
     },
     {
       "id": "2-cost",
-      "arm": "TIGER_2018_cost_rq",
+      "arm": "TIGER_2018_cost2_rq",
       "mechanism": "cost-eq4-5",
-      "status": "pending",
+      "status": "refused",
       "raw_r10": null,
       "verified": false,
       "missing": [
-        "stage2_run",
         "generation",
         "trainer_sha256",
+        "r2",
         "verified-receipt",
         "mechanism-receipt"
       ],
       "conflicts": [],
-      "reason": "missing: generation,mechanism-receipt,stage2_run,trainer_sha256,verified-receipt"
+      "reason": "stage2-refused: three-level collision 0.691393 is not below 0.40",
+      "refusal": {
+        "arm": "TIGER_2018_cost2_rq",
+        "run": "stage2_435ec3f52c0745a981687d4d64c64869",
+        "sid_sha256": "9c8a8b1ca71e894ae9696517e3d57c65e8d166278d6aa788ec3f67b2a508314d"
+      }
     },
     {
       "id": "3-quasid",
