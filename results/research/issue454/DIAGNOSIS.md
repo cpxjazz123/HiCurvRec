@@ -26,7 +26,7 @@ rejected every prediction (`SID_MISMATCH`).
 
 ## Evidence
 
-- `python3 -m pytest results/research/issue454/tests/test_sid_namespace.py -q` -> 4 passed
+- `python3 -m pytest results/research/issue454/tests/test_sid_namespace.py -q` -> 6 passed
 - `python3 -m pytest results/research/issue415/tests/test_merge.py -q` -> 5 passed
 - `python3 -m pytest tools/stage4/tests/test_audit.py -q` -> passed (see run log)
 - R2 archives `189`/`190`/`191` retain their original raw-zero predictions.
