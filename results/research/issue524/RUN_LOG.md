@@ -25,3 +25,22 @@
   `chart_max_rank_diff = 0.0`, `head_max_rank_diff = 0.0`.
 - layered record `results/stage2_RQ-VAE/TIGER_2018_graphm3_curvchart_rq/stage2_metrics/155bf14f....json`
   written before any Stage3 score was read.
+
+## Stage3 started
+- variant `TIGER_2018_graphm3_curvchart_rq`; SID gate collision 0.074179,
+  quant_error 0.05817, effective rank 4.635, `allow=true`; four ranks, pid 3648770.
+
+## Stage3 same-run trace (2026-12-03T06:10:45)
+- 24,772 rows: **2,265 hits, R@10 = 0.09143387695785564**.
+- first failures L1/L2/L3/full = 11,492 / 9,136 / 1,109 / 770; survivors
+  13,280 / 4,144 / 3,035; conditional L2|L1 0.31205, L3|L2 0.73238;
+  `er = 0.103383 / 0.007268 = 14.224`.
+- paired: graphm3 -203 (-0.820 pp), #523 -51 (-0.206 pp), #522 -32, #517 -115,
+  base_rq +172 (+0.694 pp), R2 163 -285 (-1.150 pp), R2 123 -301 (-1.215 pp).
+- curvature trajectory (epochs 501-1000, 500 rows): c -0.0026 -> -0.4703,
+  gamma 0.9997 -> [0.9830,0.9563,0.9689,0.9807]; chart/head rank diffs 0.0.
+
+## Stage4 and archive
+- `stage4_audit`: `verdict=PASS`, `archive_ready=true`, `issues=[]`
+  (`results/research/issue524/stage4_audit.json`).
+- R2: `r2:genrec/224/` (51 files, 24 recall keys), log `r2_upload.log`.
