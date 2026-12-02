@@ -92,9 +92,10 @@
     {
       "id": "H13",
       "statement": "Separating coarse (triangle) and fine (de-chorded 4-ring) motif geometry into two STE-read heads beats the content baseline base_rq without moving codebook occupancy.",
-      "status": "UNTESTED",
+      "status": "SUPPORTED",
       "evidence": [
-        "results/research/issue489/graphhier_stats.json"
+        "results/research/issue489/stage3_analysis.json",
+        "results/research/issue489/VERDICT.md"
       ],
       "origin_issue": 489,
       "opened_round": "r01",
@@ -117,9 +118,22 @@
     {
       "id": "H15",
       "statement": "The triangle half-target's 79.1% coverage leaves the L1 head under-trained, so a null result cannot be attributed to the geometry alone.",
-      "status": "UNTESTED",
+      "status": "INCONCLUSIVE",
       "evidence": [
+        "results/research/issue489/stage3_analysis.json",
         "results/research/issue489/graphhier_stats.json"
+      ],
+      "origin_issue": 489,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Square coverage is 98.3% and the L3 loss appears at the L2 stage, so coverage does not explain the gap."
+    },
+    {
+      "id": "H20",
+      "statement": "Separating triangle L1 and de-chorded-4-ring L2 beats the plain diffusion coordinate (R2 163).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue489/stage3_analysis.json"
       ],
       "origin_issue": 489,
       "opened_round": "r01",

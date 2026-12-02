@@ -40,3 +40,14 @@ Four-rank Stage2, layered record, SID gate, Stage3, Stage4, analysis, R2.
   square coverage `0.983169`.
 - SID gate: `allow=true` (collision `0.0344`, quant `0.0851`, rank `6.52`).
 - Stage3 launched at `19:48:57`.
+
+## Stage3 and closure
+
+- generation `Dec-02-2026_19-50-12`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07738575811399968`, `R@10=0.09623768771193282` (2,384 hits).
+- paired: vs `base_rq` **+291 (+1.175 pp)**, vs R2 163 `-166 (-0.670 pp)`,
+  vs R2 123 `-182 (-0.735 pp)`; first failures `11556/8520/1533/779`;
+  conditional `L2|L1=0.3553`, `L3|L2=0.6736`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/198/`.
+- Outcome: H13 SUPPORTED, H20 REFUTED; see `VERDICT.md`.
