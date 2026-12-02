@@ -41,3 +41,16 @@ undirected edge (share 1.0); valid 9,913 / masked 9; coverage 99.91%.
   exported collision `0.044044`.
 - SID gate `allow=true` (collision `0.0440`, quant `0.0793` in band, effective
   rank `7.27`; no warnings).
+
+## Stage3 and closure
+
+- generation `Dec-02-2026_23-09-30`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07912158889068303`, `R@10=0.09797351848861618` (2,427 hits).
+- paired: vs `base_rq` **+334 (+1.348 pp)**, vs `graphm3` **−41 (−0.166 pp)**,
+  vs `graphwedge` −24, vs `graphm34` +101, vs `graphm4` +121, vs `graphffl`
+  +123, vs `graphrecip` +295, vs R2 163 −123, vs R2 123 −139; first failures
+  `11726/8558/1241/820`; conditional `L2|L1=0.3440`, `L3|L2=0.7235`;
+  `l1_hard_er=21.273`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/210/` (46 files).
+- Outcome: H39/H40/H41 all REFUTED — fixed equal-weight mixing is sub-additive.

@@ -6,23 +6,24 @@
     {
       "id": "H39",
       "statement": "The equal-weight joint real-edge triangle+wedge operator beats both singles (m3 0.099629, wedge 0.098942).",
-      "status": "UNTESTED",
-      "evidence": "row swaps 486/503 between m3 and wedge; union covers 100% of real edges."
+      "status": "REFUTED",
+      "evidence": "test_R@10 0.097974 (2,427 hits): -41 vs graphm3, -24 vs graphwedge."
     },
     {
       "id": "H40",
       "statement": "Mixing only dilutes the better single motif: joint lands between wedge (0.098942) and m3 (0.099629).",
-      "status": "UNTESTED",
-      "evidence": "graphm34 mix degraded to 0.093896."
+      "status": "REFUTED",
+      "evidence": "0.097974 lies below both singles."
     },
     {
       "id": "H41",
       "statement": "Equal-weight mixing destroys the triangle signal; joint collapses toward graphm34 (0.093896).",
-      "status": "UNTESTED",
-      "evidence": "graphm34 reference."
+      "status": "REFUTED",
+      "evidence": "+101 hits above graphm34; still above m4/ffl."
     }
   ],
   "next_round_inputs": [
-    "The single frozen Stage3 run decides between H39/H40/H41; no retry or seed variation."
+    "Fixed equal-weight motif mixing is sub-additive; do not retry 0.5/0.5 averages.",
+    "Any further combination must be gated/learned or use separate readout channels."
   ]
 }
