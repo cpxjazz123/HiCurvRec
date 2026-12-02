@@ -212,3 +212,14 @@
   0.05/0.05 from epoch 1.
 - Run stage2_96109df0: three-level collision 0.971981 -> SID admission refuses;
   no Stage3.  Earlier ramp/encoder-only/quantizer-only runs stay diagnostics.
+
+## 2026-12-02 CoST (#464) reconstruction kept + cost added
+
+- The TotalLoss keeps the base reconstruction MSE and the codebook + beta*commitment
+  quantisation; the CoST Eq. 4 term is added at weight 0.1 (content x vs decoder
+  x_hat, tau=0.1, same-item positives); the paper-vs-354 substitution conflict is
+  recorded in the source manifest.
+- Run stage2_021efeab: collision 0.2677 (allowed); frozen Stage3
+  Dec-02-2026_14-40-18: test_R@10 0.08384466332956564 (n_eval 24772) - below the
+  0.0845 bar, a completed negative result.  The R2 upload stays blocked by the
+  graph line's target-identity contract; the receipts record the blocker.

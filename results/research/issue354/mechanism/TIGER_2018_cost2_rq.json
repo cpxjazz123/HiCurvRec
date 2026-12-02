@@ -1,22 +1,16 @@
 {
   "arm": "TIGER_2018_cost2_rq",
   "file_sha256": {
-    "losses/__init__.py": "2038a95a5140f5e2138a383efc8d25ec21a0ce9889f8894071bed7488f0572c1",
+    "losses/__init__.py": "7e12e2bbb40794d9fc67cf65bf9ec2222e3adc0824799430f670b635b2cf0dc1",
     "losses/cost.py": "ab2c662e70a196008cb377d3179eaad9add850e1f6ae04b589a3ccccf4f82675",
     "train_rqvae.py": "3ed8b2e4a7c9f11608ee58fd10294e783e5273719eafe1d1180d6cfd5331bc32"
   },
-  "mechanism": "CoST Eq. 4/5: normalized cosine in-batch CE (tau=0.1) replaces the reconstruction MSE; quantisation objective kept",
-  "reload": {
-    "checkpoint_epoch": 1000,
-    "checkpoint_selection": "final_epoch",
-    "mismatch": 0,
-    "report": "results/research/issue448/verify_report.json"
-  },
+  "manifest": "results/research/issue464/source_manifest.json",
+  "mechanism": "CoST Eq. 4 contrastive term ADDED to the base reconstruction + quantisation (weight 0.1)",
   "tests": {
     "file": "stage2_RQ-VAE/TIGER_2018_cost2_rq/tests/test_cost.py",
-    "passed": 3,
-    "total": 3
+    "passed": 4,
+    "total": 4
   },
-  "trainer_diff": "results/research/issue432_cost_diff.json",
   "verified": true
 }
