@@ -40,9 +40,11 @@ class RQVAE(nn.Module):
 
     @torch.no_grad()
     def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False,
-                    item_ids: torch.Tensor | None = None) -> torch.Tensor:
+                    item_ids: torch.Tensor | None = None,
+                    dedupe_full: bool = False) -> torch.Tensor:
         encoded = self.encoder(embeddings)
-        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk, item_ids=item_ids)
+        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk, item_ids=item_ids,
+                                  dedupe_full=dedupe_full)
         return tokens
 
     @torch.no_grad()

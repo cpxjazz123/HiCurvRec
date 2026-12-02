@@ -315,7 +315,7 @@ class RQLayer(nn.Module):
 
     @torch.no_grad()
     def _dedupe_triples(self, latent: torch.Tensor, codes: torch.Tensor,
-                        item_ids: torch.Tensor) -> torch.Tensor:
+                        item_ids: torch.Tensor, full_search: bool = False) -> torch.Tensor:
         """CoST paper Sec. 4.1 unique three-code assignment (issue 520).
 
         The greedy codes stay the first choice. Within this selection window the
@@ -329,8 +329,6 @@ class RQLayer(nn.Module):
         order = torch.argsort(item_ids)
         codes = codes.clone()
         seen = {}
-        # Vectorised first pass: the rows whose greedy triple already appeared
-        # earlier by stable id are the conflicts; the rest keep their triple.
         keys = codes[:, 0] * (K * K) + codes[:, 1] * K + codes[:, 2]
         ordered = order.tolist()
         conflict_rows = []
@@ -342,32 +340,38 @@ class RQLayer(nn.Module):
                 seen[key] = row
         if not conflict_rows:
             return codes
-        conflict = torch.tensor(conflict_rows, dtype=torch.long, device=latent.device)
-        base = codes[conflict, 0]
-        q0 = table[base]                                                  # (m, D)
-        residual1 = latent[conflict] - q0
-        d1 = self.distance(residual1, table)                              # (m, K)
-        residual2 = residual1.unsqueeze(1) - table.unsqueeze(0)           # (m, K, D)
-        d2 = self.distance(residual2.reshape(-1, residual2.shape[-1]), table).reshape(
-            len(conflict), K, K)                                          # (m, K, K)
-        cost_all = d1.unsqueeze(2) + d2                                   # (m, K, K)
-        # The per-base occupied masks follow the sequential id order.
-        occupied = {}
-        for key, row in seen.items():
-            b = key // (K * K)
-            occupied.setdefault(b, torch.zeros(K, K, dtype=torch.bool,
-                                               device=latent.device))[key % (K * K) // K,
-                                                                       key % K] = True
-        for position, row in enumerate(conflict_rows):
-            b = int(base[position])
-            mask = occupied.get(b)
-            if mask is None:
-                mask = occupied[b] = torch.zeros(K, K, dtype=torch.bool, device=latent.device)
-            row_cost = cost_all[position].clone()
-            row_cost.masked_fill_(mask, float("inf"))
-            flat = int(row_cost.argmin())
-            i1, i2 = divmod(flat, K)
-            mask[i1, i2] = True
+        # The full-triple cost of one item: every (q0, q1, q2) over the shared
+        # table, the later residuals recomputed from the changed prefix.
+        def _triple_cost(row_index: int, full: bool) -> torch.Tensor:
+            latent_row = latent[row_index]
+            d0 = self.distance(latent_row.unsqueeze(0), table).squeeze(0)      # (K,)
+            if not full:
+                # the fast path keeps the greedy level-0 code (bases are rarely
+                # saturated at 4096 combinations); the export uses the full search
+                d0 = torch.full_like(d0, float("inf"))
+                d0[codes[row_index, 0]] = 0.0
+            residual1 = latent_row.unsqueeze(0) - table                        # (K, D)
+            d1 = self.distance(residual1, table)                               # (K, K)
+            residual2 = residual1.unsqueeze(1) - table.unsqueeze(0)            # (K, K, D)
+            d2 = self.distance(residual2.reshape(-1, residual2.shape[-1]), table).reshape(
+                K, K, K)                                                       # (K, K, K)
+            return d0.unsqueeze(1).unsqueeze(2) + d1.unsqueeze(2) + d2         # (K, K, K)
+
+        occupied = torch.zeros(K, K, K, dtype=torch.bool, device=latent.device)
+        for key in seen:
+            occupied[key // (K * K), key % (K * K) // K, key % K] = True
+        for row in conflict_rows:
+            cost = _triple_cost(row, full_search)
+            cost.masked_fill_(occupied, float("inf"))
+            flat = int(cost.argmin())
+            if not torch.isfinite(cost.reshape(-1)[flat]):
+                cost = _triple_cost(row, True)
+                cost.masked_fill_(occupied, float("inf"))
+                flat = int(cost.argmin())
+            i0, rem = divmod(flat, K * K)
+            i1, i2 = divmod(rem, K)
+            occupied[i0, i1, i2] = True
+            codes[row, 0] = i0
             codes[row, 1] = i1
             codes[row, 2] = i2
         return codes
@@ -377,11 +381,12 @@ class RQLayer(nn.Module):
         x: torch.Tensor,
         infer_use_sk: bool = False,
         item_ids: torch.Tensor | None = None,
+        dedupe_full: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor, float, torch.Tensor]:
         latent = x.view(x.shape[0], self.codebook_dim)
         codes = self._greedy_codes(latent, infer_use_sk)
         if item_ids is not None:
-            codes = self._dedupe_triples(latent, codes, item_ids)
+            codes = self._dedupe_triples(latent, codes, item_ids, full_search=dedupe_full)
         # The objectives are scored on the final (possibly re-selected) codes: the
         # per-level residual, the commitment/codebook pair, and the accumulated
         # hard code whose single straight-through feeds the decoder (issues 502/520).
