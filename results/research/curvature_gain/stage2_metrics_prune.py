@@ -15,7 +15,9 @@ RUN_ID = "stage2_4b434678bd164c39bfbfa671cfd35b24"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM / "result"
 SID = RUN / "item_sids.json"
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "stage2_RQ-VAE" / "TIGER_2018_graphprune_rq"))
 from tools.issue252.layer_metrics import catalogue_metrics, validation_metrics  # noqa: E402
+from graphcoord import GraphTarget, validate_metrics_binding  # noqa: E402
 
 
 def sha256(path: Path) -> str:
@@ -38,7 +40,7 @@ def main() -> None:
         counts = np.bincount(rows[:, level], minlength=256)
         level_unique.append(int((counts > 0).sum()))
         level_max.append(int(counts.max()))
-    graph_meta = json.loads((RUN / "graphcoord_head.json").read_text())
+    target = GraphTarget()
 
     report = {
         "schema": "genrec.issue402.stage2_metrics/1",
@@ -62,13 +64,7 @@ def main() -> None:
             "conditional_g3": "MISSING (frozen layer-metrics contract; not invented)",
             "codebook_occupancy": catalogue["codebook_occupancy"],
         },
-        "graph_target": {
-            "path": graph_meta["target_path"],
-            "sha256": graph_meta["target_sha256"],
-            "content_digest": graph_meta["target_digest"],
-            "curvature_target_sha256": graph_meta["target_sha256"],
-            "curvature_target_sha256": graph_meta["target_sha256"],
-        },
+        "graph_target": target.identity(),
         "levels": {
             "unique": level_unique,
             "max_bucket": level_max,
@@ -78,6 +74,7 @@ def main() -> None:
         "read_stage3_scores": False,
         "evaluator": {"path": str(Path(__file__).resolve()), "sha256": sha256(Path(__file__).resolve())},
     }
+    validate_metrics_binding(report, target)
     text = json.dumps(report, indent=1, allow_nan=False) + "\n"
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists() and output.read_text() != text:

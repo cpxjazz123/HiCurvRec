@@ -21,7 +21,7 @@ def main():
     arrays=G.build_arrays(adj, np.arange(base.shape[0]), seed=G.SEED, rank=G.RANK)
     G.save_arrays(OUT, arrays)
     meta={'schema':'genrec.curvature_gain.target/1','graph_sha256':G.GRAPH_SHA256,
-          'curvature_sha256':sha(CURV),'edge_rule':'keep edges with kappa < q75; w=1',
+          'curvature_sha256':sha(CURV),'edge_rule':'keep edges with kappa < q75; weights=edge_w[keep]','weight_source':'edge_w',
           'target_sha256':sha(OUT),'coverage':float(arrays['valid'].mean()),
           'rank':int(G.RANK),'seed':int(G.SEED)}
     (OUT.with_suffix('.json')).write_text(json.dumps(meta,indent=2))

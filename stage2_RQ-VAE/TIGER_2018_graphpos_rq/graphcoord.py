@@ -28,7 +28,11 @@ METADATA_SHA256 = "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08
 GRAPH_REL = ("assets", "behavior_graph_2018", "undirected.npz")
 ITEMS_REL = ("assets", "behavior_graph_2018", "item_ids.npy")
 METADATA_REL = ("assets", "behavior_graph_2018", "metadata.json")
-TARGET_REL = ("results", "research", "issue378", "graph_coords.npz")
+TARGET_REL = ('results', 'research', 'curvature_gain', 'graph_coords_possupp.npz')
+TARGET_SHA256 = "d9e036549476da59db4d1a300f7d56c4c97f5b8cbe458da65f6abe2407e75f93"
+TARGET_DIGEST = "230f6048b6e68d61c64ed72ab247f397ef2a5d5debe2816f5a54b82f617004b7"
+TARGET_RULE_ID = "curvature_gain.positive_suppression.v1"
+TARGET_IDENTITY_SCHEMA = "genrec.curvature_gain.target_identity/1"
 
 
 def repo_root() -> Path:
@@ -219,10 +223,26 @@ class GraphTarget:
                 "graph_sha256", "train_sha256", "items_sha256", "metadata_sha256",
                 "seed", "rank", "second_order"}
 
-    def __init__(self, path: Path | str | None = None):
-        self.path = Path(path) if path is not None else repo_root().joinpath(*TARGET_REL)
+    def __init__(self, path: Path | str | None = None, identity: dict | None = None):
+        identity = dict(identity or {
+            "schema": TARGET_IDENTITY_SCHEMA, "path": "/".join(TARGET_REL),
+            "sha256": TARGET_SHA256, "content_digest": TARGET_DIGEST,
+            "rule_id": TARGET_RULE_ID,
+        })
+        for key in ("schema", "path", "sha256", "content_digest", "rule_id"):
+            if not identity.get(key):
+                raise ValueError("target identity lacks " + key)
+        self.identity_schema = str(identity["schema"])
+        self.rule_id = str(identity["rule_id"])
+        self.path = Path(path) if path is not None else repo_root() / str(identity["path"])
         if not self.path.is_file():
             raise FileNotFoundError("missing graph-coordinate target: " + str(self.path))
+        self.target_sha256 = _sha256(self.path)
+        declared_path = (repo_root() / "/".join(TARGET_REL)).resolve()
+        if self.path.resolve() == declared_path and self.rule_id != TARGET_RULE_ID:
+            raise ValueError("target rule_id disagrees with the declared candidate identity")
+        if self.target_sha256 != str(identity["sha256"]):
+            raise ValueError("target file sha256 disagrees with the declared identity")
         with np.load(self.path, allow_pickle=False) as data:
             missing = self.REQUIRED.difference(data.files)
             if missing:
@@ -234,6 +254,8 @@ class GraphTarget:
             self.valid = np.asarray(data["valid"], dtype=bool)
             self.item_ids = np.asarray(data["item_ids"], dtype=np.int64)
             self.digest = str(data["content_digest"].item())
+            if self.digest != str(identity["content_digest"]):
+                raise ValueError("target content digest disagrees with the declared identity")
             hashes = {key: str(data[key].item()) for key in
                       ("graph_sha256", "train_sha256", "items_sha256", "metadata_sha256")}
             self.seed = int(data["seed"].item())
@@ -269,6 +291,11 @@ class GraphTarget:
         if np.any(self.coords[~self.valid] != 0.0):
             raise ValueError("isolated rows must carry zero coordinates")
 
+    def identity(self) -> dict:
+        return {"schema": self.identity_schema, "path": str(self.path),
+                "sha256": self.target_sha256, "content_digest": self.digest,
+                "rule_id": self.rule_id}
+
     @property
     def coverage(self) -> float:
         return float(self.valid.mean())
@@ -276,6 +303,17 @@ class GraphTarget:
     def tensors(self, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
         return (torch.from_numpy(self.coords).to(device),
                 torch.from_numpy(self.valid).to(device))
+
+
+def validate_metrics_binding(payload: dict, target: "GraphTarget") -> None:
+    """Reject SID metrics that do not name the exact target object training read."""
+    actual = payload.get("graph_target") or {}
+    expected = target.identity()
+    if Path(str(actual.get("path", ""))).resolve() != Path(expected["path"]).resolve():
+        raise ValueError("metrics target path disagrees with the training target")
+    for key in ("sha256", "content_digest", "rule_id"):
+        if actual.get(key) != expected[key]:
+            raise ValueError("metrics target " + key + " disagrees with the training target")
 
 
 def build_readout(input_dim: int, output_dim: int = RANK) -> nn.Linear:

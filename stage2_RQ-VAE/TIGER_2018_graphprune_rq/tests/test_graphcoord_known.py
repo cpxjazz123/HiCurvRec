@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
+import hashlib
 import numpy as np
 import pytest
 from scipy import sparse
@@ -106,8 +107,15 @@ def test_saved_target_rows_verify_and_digest_stable(tmp_path):
     a = _path_adjacency([(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0)])
     payload = G.build_arrays(a, np.arange(4, dtype=np.int64), seed=42, rank=2)
     path = G.save_arrays(tmp_path / "tiny.npz", payload)
-    first = G.GraphTarget(path)
-    second = G.GraphTarget(path)
+    identity = {
+        "schema": "genrec.curvature_gain.target_identity/1",
+        "path": str(path),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "content_digest": str(payload["content_digest"]),
+        "rule_id": "test.tiny",
+    }
+    first = G.GraphTarget(path, identity=identity)
+    second = G.GraphTarget(path, identity=identity)
     assert first.digest == second.digest == payload["content_digest"]
     assert first.coords.shape == (4, 2)
     assert first.valid.tolist() == [True, True, True, True]
@@ -118,4 +126,4 @@ def test_saved_target_rows_verify_and_digest_stable(tmp_path):
     arrays["coords"][0, 0] += 1.0
     np.savez(tmp_path / "tampered.npz", **arrays)
     with pytest.raises(ValueError):
-        G.GraphTarget(tmp_path / "tampered.npz")
+        G.GraphTarget(tmp_path / "tampered.npz", identity=identity)
