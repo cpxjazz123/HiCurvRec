@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 482,
+  "inherited_from": "results/research/issue480/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "1-hop ego-network fragmentation is a degree-corrected local structural role rather than a popularity proxy.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue482/egofrag_stats.json",
+        "stage2_RQ-VAE/TIGER_2018_graphfrag_rq/tests/test_egofrag.py"
+      ],
+      "origin_issue": 482,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "True L1 ordering is the largest actionable first-failure class in the graph candidates.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue479/stage3_analysis.json"
+      ],
+      "origin_issue": 479,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "A training-time L1 dual fragmentation readout improves Stage3 Recall@10 over GraphCoord.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue482/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphfrag_rq/logs/Amazon_2018_Instruments/Dec-02-2026_18-06-32/test_final.json"
+      ],
+      "origin_issue": 482,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "Init-only graph changes are the main cause of the graph-candidate regressions.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/research/issue480/stage3_analysis.json"
+      ],
+      "origin_issue": 480,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The training-time candidate reduced L1 first failures by 87 yet lost 101 hits overall; causality is not established."
+    }
+  ]
+}
