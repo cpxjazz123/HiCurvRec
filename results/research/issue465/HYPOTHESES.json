@@ -1,0 +1,92 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 465,
+  "inherited_from": "results/research/issue463/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The referenced graphcoord L1 first-drop is a representation/ordering failure rather than beam width.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue463/trace_evidence.json"
+      ],
+      "origin_issue": 463,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "An L1 item×code asym bias changes L1 hard choices without L2/L3 mechanism paths.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphasym_rq/tests/test_graphasym.py",
+        "results/research/issue463/pytest.txt"
+      ],
+      "origin_issue": 463,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Neighbour-degree dispersion is only a degree/popularity proxy.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue465/disp_stats.json",
+        "stage2_RQ-VAE/TIGER_2018_graphdisp_rq/tests/test_graphdisp.py"
+      ],
+      "origin_issue": 465,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Using degree directly changes 6,326/9,882 four-layer assignments; within-degree buckets retain non-zero dispersion variance."
+    },
+    {
+      "id": "H4",
+      "statement": "Local neighbour-label permutation changes the dispersion role.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue465/disp_stats.json"
+      ],
+      "origin_issue": 465,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The per-row degree multiset is preserved; 0/9,882 rows change."
+    },
+    {
+      "id": "H5",
+      "statement": "A stratified L1 KMeans initialization changes no loss, quantization, coordinate or gradient path.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue465/loss_invariance.json",
+        "stage2_RQ-VAE/TIGER_2018_graphdisp_rq/tests/test_graphdisp.py"
+      ],
+      "origin_issue": 465,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "Constant dispersion degenerates to the baseline KMeans initialization bit for bit.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphdisp_rq/tests/test_graphdisp.py"
+      ],
+      "origin_issue": 465,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H7",
+      "statement": "Stratified L1 initialization improves future Recall or structure ER.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 465,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The Issue forbids training and evaluation; no Recall or ER claim is made."
+    }
+  ]
+}

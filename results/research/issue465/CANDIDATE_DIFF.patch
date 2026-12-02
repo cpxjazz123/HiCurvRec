@@ -1,0 +1,1052 @@
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphdisp.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/graphdisp.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphdisp.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/graphdisp.py	2026-12-02 14:46:05.000000000 +1100
+@@ -0,0 +1,387 @@
++"""Issue #465: neighbour-degree dispersion and stratified L1 codebook init.
++
++The signal is computed once from the frozen 2018 training undirected graph.
++Only the first-level codebook initialization uses it; the training loss,
++gradients, L2/L3 initialization and SID export remain baseline code paths.
++"""
++from __future__ import annotations
++
++import hashlib
++from pathlib import Path
++
++import numpy as np
++from scipy import sparse
++from scipy.stats import spearmanr
++from sklearn.cluster import KMeans
++
++SEED = 42
++
++TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
++ITEMS_SHA256 = "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
++GRAPH_SHA256 = "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b"
++
++GRAPH_DIR = ("assets", "behavior_graph_2018")
++TRAIN_REL = ("results", "stage0_build_parquet_2018", "train.parquet")
++
++
++def repo_root() -> Path:
++    here = Path(__file__).resolve()
++    for candidate in (here, *here.parents):
++        if all((candidate / marker).is_dir() for marker in
++               ("stage2_RQ-VAE", "results", "stage1_GeneEmbedding")):
++            return candidate
++    raise FileNotFoundError("repository root not found above " + str(here))
++
++
++def _sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as handle:
++        for block in iter(lambda: handle.read(1 << 20), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def verify_input(path: Path, expected: str, label: str) -> str:
++    actual = _sha256(path)
++    if actual != expected:
++        raise ValueError(f"{label} sha256 mismatch: {actual} != {expected}")
++    return actual
++
++
++def load_graph(root: Path | str | None = None):
++    """Load the hash-bound undirected CSR and identity item mapping."""
++    root = Path(root) if root is not None else repo_root()
++    graph_dir = root.joinpath(*GRAPH_DIR)
++    graph_path = graph_dir / "undirected.npz"
++    item_path = graph_dir / "item_ids.npy"
++    train_path = root.joinpath(*TRAIN_REL)
++    verify_input(graph_path, GRAPH_SHA256, "graph")
++    verify_input(item_path, ITEMS_SHA256, "item ids")
++    verify_input(train_path, TRAIN_SHA256, "train parquet")
++    with np.load(graph_path, allow_pickle=False) as data:
++        required = {"data", "indices", "indptr", "shape"}
++        missing = required.difference(data.files)
++        if missing:
++            raise ValueError("graph CSR lacks " + ", ".join(sorted(missing)))
++        values = np.asarray(data["data"], dtype=np.float64)
++        indices = np.asarray(data["indices"], dtype=np.int64)
++        indptr = np.asarray(data["indptr"], dtype=np.int64)
++        shape = tuple(int(value) for value in data["shape"])
++    if len(shape) != 2 or shape[0] != shape[1]:
++        raise ValueError("graph shape is not square")
++    n = shape[0]
++    if indptr.shape != (n + 1,) or int(indptr[-1]) != len(indices) or len(indices) != len(values):
++        raise ValueError("graph CSR arrays disagree")
++    if np.any(values != 1.0):
++        raise ValueError("undirected graph must carry unit edge counts")
++    rows = np.repeat(np.arange(n, dtype=np.int64), np.diff(indptr))
++    if np.any(indices < 0) or np.any(indices >= n):
++        raise ValueError("graph item index outside the node table")
++    adjacency = sparse.csr_matrix((values, (rows, indices)), shape=(n, n))
++    adjacency.sum_duplicates()
++    adjacency.sort_indices()
++    if (adjacency - adjacency.T).nnz != 0:
++        raise ValueError("undirected graph is not symmetric")
++    item_ids = np.asarray(np.load(item_path), dtype=np.int64)
++    if item_ids.shape != (n,):
++        raise ValueError("item id table length disagrees with graph nodes")
++    if not np.array_equal(item_ids, np.arange(n, dtype=np.int64)):
++        raise ValueError("item ids are not the frozen contiguous 0..N-1 mapping")
++    return adjacency, item_ids
++
++
++def degree(adjacency: sparse.csr_matrix) -> np.ndarray:
++    adjacency = adjacency.tocsr()
++    return np.diff(adjacency.indptr).astype(np.int64)
++
++
++def _disp_from_neighbor_degrees(adjacency: sparse.csr_matrix,
++                                neighbor_degrees: np.ndarray,
++                                degrees: np.ndarray,
++                                valid: np.ndarray) -> np.ndarray:
++    adjacency = adjacency.tocsr()
++    out = np.zeros(adjacency.shape[0], dtype=np.float64)
++    for node in range(adjacency.shape[0]):
++        if not bool(valid[node]):
++            continue
++        start, end = int(adjacency.indptr[node]), int(adjacency.indptr[node + 1])
++        neighbors = adjacency.indices[start:end]
++        values = np.asarray(neighbor_degrees[neighbors], dtype=np.float64)
++        if values.size == 0:
++            continue
++        mean = float(values.mean())
++        std = float(values.std(ddof=0))
++        out[node] = std / max(1.0, mean)
++    return out
++
++
++def dispersion(adjacency: sparse.csr_matrix):
++    """Return ``(disp, valid, degrees)`` for the undirected graph."""
++    adjacency = adjacency.tocsr()
++    degrees = degree(adjacency)
++    valid = degrees >= 2
++    disp = _disp_from_neighbor_degrees(adjacency, degrees, degrees, valid)
++    if np.any(disp < 0) or not np.isfinite(disp).all():
++        raise ValueError("invalid neighbour-degree dispersion")
++    return disp, valid, degrees
++
++
++def _quantiles(values: np.ndarray) -> dict[str, float]:
++    values = np.asarray(values, dtype=np.float64)
++    if values.size == 0:
++        return {}
++    points = np.quantile(values, [0.0, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99, 1.0])
++    names = ("min", "p01", "p05", "p25", "median", "p75", "p95", "p99", "max")
++    return {name: float(value) for name, value in zip(names, points)}
++
++
++def degree_buckets(degrees: np.ndarray, disp: np.ndarray, valid: np.ndarray) -> list[dict]:
++    edges = (2, 3, 4, 5, 6, 8, 11, 16, 24, 32, 48, 64, 128, 256, 512, 1024)
++    out: list[dict] = []
++    for index, low in enumerate(edges):
++        high = edges[index + 1] if index + 1 < len(edges) else None
++        selected = valid & (degrees >= low)
++        if high is not None:
++            selected &= degrees < high
++        values = disp[selected]
++        if values.size == 0:
++            continue
++        out.append({
++            "low": int(low),
++            "high": None if high is None else int(high),
++            "count": int(values.size),
++            "mean": float(values.mean()),
++            "std": float(values.std(ddof=0)),
++            "min": float(values.min()),
++            "max": float(values.max()),
++        })
++    return out
++
++
++def disp_stats(disp: np.ndarray, valid: np.ndarray, degrees: np.ndarray) -> dict:
++    disp = np.asarray(disp, dtype=np.float64)
++    valid = np.asarray(valid, dtype=bool)
++    degrees = np.asarray(degrees, dtype=np.int64)
++    if disp.shape != valid.shape or disp.shape != degrees.shape:
++        raise ValueError("disp/valid/degree shape mismatch")
++    values = disp[valid]
++    if values.size == 0:
++        raise ValueError("no valid item for dispersion statistics")
++    rho = spearmanr(values, degrees[valid]).statistic
++    return {
++        "nodes": int(disp.size),
++        "valid_nodes": int(valid.sum()),
++        "masked_nodes": int((~valid).sum()),
++        "isolated_nodes": int((degrees == 0).sum()),
++        "disp_quantiles": _quantiles(values),
++        "disp_histogram": {
++            "bins": [float(value) for value in np.linspace(0.0, float(values.max()) + 1e-12, 21)],
++            "counts": [int(value) for value in np.histogram(
++                values, bins=np.linspace(0.0, float(values.max()) + 1e-12, 21))[0]],
++        },
++        "degree_quantiles": _quantiles(degrees[valid]),
++        "disp_degree_spearman": None if not np.isfinite(rho) else float(rho),
++        "degree_buckets": degree_buckets(degrees, disp, valid),
++    }
++
++
++def neighbor_permutation_control(adjacency: sparse.csr_matrix, *,
++                                 seed: int = SEED) -> dict:
++    """Local multiset-invariant and global degree-label permutation controls."""
++    adjacency = adjacency.tocsr()
++    disp, valid, degrees = dispersion(adjacency)
++    rng = np.random.default_rng(int(seed))
++    local_disp = np.zeros(adjacency.shape[0], dtype=np.float64)
++    for node in range(adjacency.shape[0]):
++        if not bool(valid[node]):
++            continue
++        start, end = int(adjacency.indptr[node]), int(adjacency.indptr[node + 1])
++        values = np.asarray(degrees[adjacency.indices[start:end]], dtype=np.float64)
++        rng.shuffle(values)
++        mean = float(values.mean())
++        std = float(values.std(ddof=0))
++        local_disp[node] = std / max(1.0, mean)
++    local_delta = local_disp[valid] - disp[valid]
++    global_degrees = rng.permutation(degrees)
++    global_disp = _disp_from_neighbor_degrees(adjacency, global_degrees, global_degrees, valid)
++    global_delta = global_disp[valid] - disp[valid]
++    global_rho = spearmanr(disp[valid], global_disp[valid]).statistic
++    return {
++        "seed": int(seed),
++        "valid_nodes": int(valid.sum()),
++        "local_multiset": {
++            "changed_rows": int((np.abs(local_delta) > 1e-12).sum()),
++            "mean_abs_delta": float(np.abs(local_delta).mean()) if local_delta.size else 0.0,
++            "max_abs_delta": float(np.abs(local_delta).max()) if local_delta.size else 0.0,
++        },
++        "global_degree_labels": {
++            "changed_rows": int((np.abs(global_delta) > 1e-12).sum()),
++            "mean_abs_delta": float(np.abs(global_delta).mean()) if global_delta.size else 0.0,
++            "p95_abs_delta": float(np.quantile(np.abs(global_delta), 0.95)) if global_delta.size else 0.0,
++            "max_abs_delta": float(np.abs(global_delta).max()) if global_delta.size else 0.0,
++            "disp_spearman": None if not np.isfinite(global_rho) else float(global_rho),
++        },
++    }
++
++
++def layer_boundaries(disp: np.ndarray, valid: np.ndarray) -> list[float]:
++    disp = np.asarray(disp, dtype=np.float64)
++    valid = np.asarray(valid, dtype=bool)
++    if not bool(valid.any()):
++        raise ValueError("no valid item for dispersion strata")
++    return [float(value) for value in np.quantile(disp[valid], [0.25, 0.5, 0.75])]
++
++
++def layer_assignment(signal: np.ndarray, valid: np.ndarray,
++                     boundaries: list[float] | np.ndarray) -> np.ndarray:
++    signal = np.asarray(signal, dtype=np.float64)
++    valid = np.asarray(valid, dtype=bool)
++    boundaries = np.asarray(boundaries, dtype=np.float64)
++    if signal.shape != valid.shape or boundaries.shape != (3,):
++        raise ValueError("signal/valid/boundaries shape mismatch")
++    assignment = np.full(signal.shape, -1, dtype=np.int64)
++    if np.ptp(boundaries) <= 1e-15:
++        assignment[valid] = 0
++        return assignment
++    assignment[valid] = np.digitize(signal[valid], boundaries, right=False).astype(np.int64)
++    return assignment
++
++
++def layer_quotas(counts: np.ndarray, total: int = 256) -> list[int]:
++    counts = np.asarray(counts, dtype=np.int64)
++    if counts.ndim != 1 or np.any(counts < 0) or int(counts.sum()) <= 0:
++        raise ValueError("layer counts must be a non-empty non-negative vector")
++    total = int(total)
++    raw = counts.astype(np.float64) * total / float(counts.sum())
++    quota = np.floor(raw).astype(np.int64)
++    remainder = total - int(quota.sum())
++    if remainder > 0:
++        order = np.argsort(-(raw - quota), kind="stable")
++        quota[order[:remainder]] += 1
++    if int(quota.sum()) != total:
++        raise RuntimeError("largest-remainder quota failed")
++    return [int(value) for value in quota]
++
++
++def _kmeans_centers(samples: np.ndarray, n: int, seed: int) -> tuple[np.ndarray, int]:
++    samples = np.asarray(samples, dtype=np.float64)
++    if samples.ndim != 2 or len(samples) == 0:
++        raise ValueError("KMeans layer has no samples")
++    if n <= 0:
++        return np.empty((0, samples.shape[1]), dtype=np.float64), 0
++    fit = min(int(n), len(samples))
++    centers = KMeans(n_clusters=fit, n_init="auto", random_state=int(seed)).fit(samples).cluster_centers_
++    fallback = int(n) - fit
++    if fallback > 0:
++        rng = np.random.default_rng(int(seed))
++        extra = samples[rng.choice(len(samples), size=fallback, replace=True)]
++        centers = np.concatenate([centers, extra], axis=0)
++    if centers.shape != (int(n), samples.shape[1]):
++        raise RuntimeError("KMeans center count mismatch")
++    return centers, fallback
++
++
++def stratified_centers(features: np.ndarray, signal: np.ndarray, valid: np.ndarray, *,
++                       n_clusters: int = 256, seed: int = SEED) -> tuple[np.ndarray, dict]:
++    """Build first-level centers; constant signal falls back to baseline."""
++    features = np.asarray(features, dtype=np.float64)
++    signal = np.asarray(signal, dtype=np.float64)
++    valid = np.asarray(valid, dtype=bool)
++    if features.ndim != 2 or features.shape[0] != signal.shape[0] or signal.shape != valid.shape:
++        raise ValueError("features/signal/valid shape mismatch")
++    if not bool(valid.any()):
++        raise ValueError("no valid training item for stratified initialization")
++    unique = np.unique(signal[valid])
++    single = unique.size <= 1
++    if single:
++        boundaries = [float(unique[0]), float(unique[0]), float(unique[0])] if unique.size else [0.0, 0.0, 0.0]
++        layers = layer_assignment(signal, np.ones_like(valid), boundaries)
++        sample_mask = np.ones(len(features), dtype=bool)
++        counts = np.asarray([int(sample_mask.sum())], dtype=np.int64)
++        quotas = [int(n_clusters)]
++    else:
++        boundaries = layer_boundaries(signal, valid)
++        layers = layer_assignment(signal, valid, boundaries)
++        counts = np.bincount(layers[valid], minlength=4).astype(np.int64)
++        quotas = layer_quotas(counts, int(n_clusters))
++        sample_mask = valid
++    centers_parts: list[np.ndarray] = []
++    actual: list[int] = []
++    fallback: list[int] = []
++    if single:
++        centers, fb = _kmeans_centers(features[sample_mask], quotas[0], seed)
++        centers_parts.append(centers)
++        actual.append(int(len(centers)))
++        fallback.append(int(fb))
++    else:
++        for layer, quota in enumerate(quotas):
++            layer_mask = sample_mask & (layers == layer)
++            samples = features[layer_mask]
++            if int(quota) == 0:
++                centers = np.empty((0, features.shape[1]), dtype=np.float64)
++                actual.append(0)
++                fallback.append(0)
++            elif len(samples) == 0:
++                raise ValueError(f"layer {layer} has a positive quota but no samples")
++            else:
++                centers, fb = _kmeans_centers(samples, int(quota), int(seed))
++                actual.append(int(len(centers)))
++                fallback.append(int(fb))
++            centers_parts.append(centers)
++    centers = np.concatenate(centers_parts, axis=0).astype(np.float32)
++    if centers.shape != (int(n_clusters), features.shape[1]):
++        raise RuntimeError("stratified center shape mismatch")
++    digest = hashlib.sha256()
++    digest.update(centers.astype(np.float32).tobytes())
++    digest.update(np.asarray(boundaries, dtype=np.float64).tobytes())
++    meta = {
++        "schema": "genrec.issue465.stratified_init/1",
++        "mode": "single_layer" if single else "four_layer",
++        "rows": int(len(features)),
++        "valid_rows": int(valid.sum()),
++        "boundaries": [float(value) for value in boundaries],
++        "layer_counts": [int(value) for value in counts],
++        "quotas": [int(value) for value in quotas],
++        "actual_centers": actual,
++        "fallback_centers": fallback,
++        "single_layer_includes_invalid": bool(single),
++        "kmeans": {"n_init": "auto", "random_state": int(seed), "n_clusters": int(n_clusters)},
++        "centers_sha256": digest.hexdigest(),
++        "signal_sha256": disp_sha256(signal, valid),
++        "valid_sha256": hashlib.sha256(valid.astype(np.uint8).tobytes()).hexdigest(),
++    }
++    return centers, meta
++
++
++def degree_replacement_control(disp: np.ndarray, degrees: np.ndarray,
++                               valid: np.ndarray) -> dict:
++    """Use degree directly in place of disp and compare the four strata."""
++    disp = np.asarray(disp, dtype=np.float64)
++    degrees = np.asarray(degrees, dtype=np.float64)
++    valid = np.asarray(valid, dtype=bool)
++    disp_boundaries = layer_boundaries(disp, valid)
++    degree_boundaries = layer_boundaries(degrees, valid)
++    disp_layers = layer_assignment(disp, valid, disp_boundaries)
++    degree_layers = layer_assignment(degrees, valid, degree_boundaries)
++    disp_counts = np.bincount(disp_layers[valid], minlength=4).astype(np.int64)
++    degree_counts = np.bincount(degree_layers[valid], minlength=4).astype(np.int64)
++    return {
++        "disp_boundaries": disp_boundaries,
++        "degree_boundaries": degree_boundaries,
++        "disp_layer_counts": [int(value) for value in disp_counts],
++        "degree_layer_counts": [int(value) for value in degree_counts],
++        "disp_quotas": layer_quotas(disp_counts, 256),
++        "degree_quotas": layer_quotas(degree_counts, 256),
++        "changed_rows": int((disp_layers[valid] != degree_layers[valid]).sum()),
++        "valid_rows": int(valid.sum()),
++    }
++
++
++def disp_sha256(disp: np.ndarray, valid: np.ndarray) -> str:
++    disp = np.ascontiguousarray(np.asarray(disp, dtype=np.float64))
++    valid = np.ascontiguousarray(np.asarray(valid, dtype=np.uint8))
++    digest = hashlib.sha256()
++    digest.update(str(disp.shape).encode())
++    digest.update(disp.tobytes())
++    digest.update(valid.tobytes())
++    return digest.hexdigest()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/model/layers.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py	2026-12-01 15:02:26.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/model/layers.py	2026-12-02 14:38:06.000000000 +1100
+@@ -147,7 +147,20 @@
+         embed_ind = torch.argmin(self._distances(x), dim=-1).view(*x.shape[:-1])
+         return x - self.embed_code(embed_ind)
+ 
++    def init_codebook_from_centers(self, x: torch.Tensor, centers, device: torch.device) -> torch.Tensor:
++        """Set explicit first-level centers and derive the first residual."""
++        values = torch.as_tensor(centers, dtype=torch.float32, device=device).detach().clone()
++        if values.shape != (self.n_embed, self.dim):
++            raise ValueError("first-level centers must match the codebook shape")
++        if not torch.isfinite(values).all():
++            raise ValueError("first-level centers contain non-finite values")
++        if distributed.is_initialized():
++            distributed.broadcast(values, 0)
++        self._copy_init_embed(values)
++        embed_ind = torch.argmin(self._distances(x), dim=-1).view(*x.shape[:-1])
++        return x - self.embed_code(embed_ind)
+ 
++
+ class EMAVQLayer(VQLayer):
+     """EMA variant from RecBole3.0."""
+ 
+@@ -291,8 +304,12 @@
+             output[:, level] = indices
+         return quantized_x, sum_quant_loss / self.codebook_num, num_unused_codes, output
+ 
+-    def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:
++    def init_codebook(self, x: torch.Tensor, device: torch.device,
++                      first_centers=None) -> torch.Tensor:
+         residual = x
+-        for vq_layer in self.vq_layers:
+-            residual = vq_layer.init_codebook(residual, device)
++        for level, vq_layer in enumerate(self.vq_layers):
++            if level == 0 and first_centers is not None:
++                residual = vq_layer.init_codebook_from_centers(residual, first_centers, device)
++            else:
++                residual = vq_layer.init_codebook(residual, device)
+         return residual
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/model/model.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py	2026-12-01 15:02:23.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/model/model.py	2026-12-02 14:38:09.000000000 +1100
+@@ -42,9 +42,9 @@
+         return tokens
+ 
+     @torch.no_grad()
+-    def init_codebook(self, embeddings: torch.Tensor) -> None:
++    def init_codebook(self, embeddings: torch.Tensor, first_centers=None) -> None:
+         encoded = self.encoder(embeddings)
+-        self.rq.init_codebook(encoded, embeddings.device)
++        self.rq.init_codebook(encoded, embeddings.device, first_centers=first_centers)
+ 
+     def compute_loss(
+         self,
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/scripts/ddp_smoke.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/scripts/ddp_smoke.py	2026-12-02 14:40:27.000000000 +1100
+@@ -0,0 +1,50 @@
++"""Four-rank gloo smoke for stratified L1 codebook initialization."""
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import torch
++import torch.distributed as dist
++from torch.nn.parallel import DistributedDataParallel as DDP
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphdisp as G  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def main() -> None:
++    dist.init_process_group(backend="gloo")
++    rank, world = dist.get_rank(), dist.get_world_size()
++    torch.manual_seed(42)
++    cfg = SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                          codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                          ema_decay=0.99, fix_code_embs=False,
++                          sk_epsilon=0.003, sk_iters=50)
++    raw = RQVAE(cfg, in_dim=8)
++    x = torch.randn(32, 8, generator=torch.Generator().manual_seed(42))
++    with torch.no_grad():
++        features = raw.encoder(x).numpy().astype(np.float64)
++    signal = np.linspace(0.0, 1.0, len(features))
++    valid = np.ones(len(features), dtype=bool)
++    centers, meta = G.stratified_centers(features, signal, valid, n_clusters=8)
++    raw.init_codebook(x, first_centers=torch.from_numpy(centers))
++    model = DDP(raw)
++    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
++    reconstructed, quant_loss, _, _, _ = model(x, return_quantized=True)
++    loss = reconstructed.square().mean() + quant_loss
++    loss.backward()
++    optimizer.step()
++    if not bool(torch.isfinite(loss)):
++        raise RuntimeError("non-finite DDP smoke loss")
++    dist.barrier()
++    if rank == 0:
++        print("DDP_OK world=%d loss=%.8f mode=%s" % (world, float(loss.detach()), meta["mode"]))
++    dist.destroy_process_group()
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/disp_stats.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/scripts/disp_stats.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/disp_stats.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/scripts/disp_stats.py	2026-12-02 14:40:22.000000000 +1100
+@@ -0,0 +1,52 @@
++"""Issue #465: emit neighbour-degree dispersion and control statistics."""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++import numpy as np
++import sys
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphdisp as G  # noqa: E402
++
++
++def main() -> None:
++    root = G.repo_root()
++    adjacency, ids = G.load_graph(root)
++    disp, valid, degrees = G.dispersion(adjacency)
++    stats = G.disp_stats(disp, valid, degrees)
++    payload = {
++        "schema": "genrec.issue465.neighbor_degree_dispersion/1",
++        "graph_path": "assets/behavior_graph_2018/undirected.npz",
++        "graph_sha256": G.GRAPH_SHA256,
++        "item_ids_sha256": G.ITEMS_SHA256,
++        "train_sha256": G.TRAIN_SHA256,
++        "identity_is_contiguous": bool(
++            len(ids) == adjacency.shape[0]
++            and (ids == np.arange(len(ids))).all()
++        ),
++        "disp_sha256": G.disp_sha256(disp, valid),
++        "definition": "disp(u) = std(deg(v), v in N(u)) / max(1, mean(deg(v))); valid iff deg(u)>=2",
++        "stats": stats,
++        "neighbor_permutation_control": G.neighbor_permutation_control(adjacency),
++        "degree_replacement_control": G.degree_replacement_control(disp, degrees, valid),
++    }
++    out = root / "results" / "research" / "issue465" / "disp_stats.json"
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({
++        "output": str(out),
++        "valid_nodes": stats["valid_nodes"],
++        "masked_nodes": stats["masked_nodes"],
++        "disp_degree_spearman": stats["disp_degree_spearman"],
++        "local_changed": payload["neighbor_permutation_control"]["local_multiset"]["changed_rows"],
++        "global_changed": payload["neighbor_permutation_control"]["global_degree_labels"]["changed_rows"],
++        "degree_replacement_changed": payload["degree_replacement_control"]["changed_rows"],
++        "disp_sha256": payload["disp_sha256"],
++    }, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/scripts/init_evidence.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/scripts/init_evidence.py	2026-12-02 14:42:23.000000000 +1100
+@@ -0,0 +1,80 @@
++"""Issue #465: reproduce the real first-level stratified initialization (no training)."""
++from __future__ import annotations
++
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++import numpy as np
++import pandas as pd
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphdisp as G  # noqa: E402
++import train_rqvae as T  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def _state_sha(state: dict) -> str:
++    digest = hashlib.sha256()
++    for name in sorted(state):
++        value = state[name]
++        digest.update(name.encode())
++        digest.update(str(tuple(value.shape)).encode())
++        digest.update(str(value.dtype).encode())
++        digest.update(value.detach().cpu().numpy().tobytes())
++    return digest.hexdigest()
++
++
++def main() -> None:
++    root = G.repo_root()
++    graph, ids = G.load_graph(root)
++    disp, valid, degrees = G.dispersion(graph)
++    embeddings = T.load_embeddings(T.EMBEDDING_FILE)
++    frame = pd.read_parquet(T.TRAIN_FILE)
++    train_ids = np.unique(frame["target"].to_numpy(dtype=np.int64))
++    T.set_seed(T.SEED)
++    model = RQVAE(T._tokenizer_config(), in_dim=embeddings.shape[1]).eval()
++    T.initialize_tiger_weights(model)
++    train_tensor = torch.from_numpy(embeddings[train_ids]).float()
++    with torch.no_grad():
++        encoded = model.encoder(train_tensor).numpy()
++    centers, meta = G.stratified_centers(
++        encoded, disp[train_ids], valid[train_ids],
++        n_clusters=T.DISP_CENTERS, seed=T.DISP_SEED,
++    )
++    payload = {
++        "schema": "genrec.issue465.real_init_evidence/1",
++        "candidate": T.ARM_NAME,
++        "training_steps": 0,
++        "train_rows": int(len(train_ids)),
++        "train_valid_rows": int(valid[train_ids].sum()),
++        "train_ids_sha256": hashlib.sha256(
++            np.ascontiguousarray(train_ids).tobytes()
++        ).hexdigest(),
++        "encoder_state_sha256": _state_sha(model.state_dict()),
++        "graph_sha256": G.GRAPH_SHA256,
++        "item_ids_sha256": G.ITEMS_SHA256,
++        "train_sha256": G.TRAIN_SHA256,
++        "disp_sha256": G.disp_sha256(disp, valid),
++        "init": meta,
++    }
++    out = root / "results" / "research" / "issue465" / "init_evidence.json"
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({
++        "output": str(out),
++        "train_rows": payload["train_rows"],
++        "train_valid_rows": payload["train_valid_rows"],
++        "mode": meta["mode"],
++        "quotas": meta["quotas"],
++        "actual_centers": meta["actual_centers"],
++        "fallback_centers": meta["fallback_centers"],
++        "centers_sha256": meta["centers_sha256"],
++    }, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/scripts/loss_invariance.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/scripts/loss_invariance.py	2026-12-02 14:44:33.000000000 +1100
+@@ -0,0 +1,89 @@
++"""Issue #465: loss and gradient receipt for equivalent initialization paths."""
++from __future__ import annotations
++
++import hashlib
++import json
++from pathlib import Path
++import sys
++from types import SimpleNamespace
++
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphcoord as GC  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def _cfg():
++    return SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                           codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                           ema_decay=0.99, fix_code_embs=False,
++                           sk_epsilon=0.003, sk_iters=50)
++
++
++def _make(seed: int) -> RQVAE:
++    torch.manual_seed(seed)
++    return RQVAE(_cfg(), in_dim=8).eval()
++
++
++def _grads(model: torch.nn.Module) -> list[float]:
++    return [float(parameter.grad.detach().norm()) if parameter.grad is not None else 0.0
++            for parameter in model.parameters()]
++
++
++def main() -> None:
++    x = torch.randn(32, 8, generator=torch.Generator().manual_seed(4))
++    baseline = _make(13)
++    with torch.no_grad():
++        baseline.init_codebook(x)
++    centers = baseline.rq.vq_layers[0].embed.weight.detach().clone()
++    custom = _make(13)
++    with torch.no_grad():
++        custom.init_codebook(x, first_centers=centers)
++    for level in range(3):
++        if not torch.equal(baseline.rq.vq_layers[level].embed.weight,
++                           custom.rq.vq_layers[level].embed.weight):
++            raise RuntimeError("equivalent initialization diverged")
++    baseline.train()
++    custom.train()
++    torch.manual_seed(21)
++    head_a = GC.build_readout(8, 8)
++    torch.manual_seed(21)
++    head_b = GC.build_readout(8, 8)
++    target = torch.randn(32, 8, generator=torch.Generator().manual_seed(22))
++    valid = torch.ones(32, dtype=torch.bool)
++    valid[::5] = False
++    out_a = baseline(x, return_quantized=True)
++    out_b = custom(x, return_quantized=True)
++    aux_a = GC.graph_coordinate_loss(head_a, out_a[4], target, valid, weight=0.01)
++    aux_b = GC.graph_coordinate_loss(head_b, out_b[4], target, valid, weight=0.01)
++    loss_a = out_a[0].square().mean() + out_a[1] + aux_a
++    loss_b = out_b[0].square().mean() + out_b[1] + aux_b
++    result = {
++        "schema": "genrec.issue465.loss_invariance/1",
++        "batch_rows": 32,
++        "loss_baseline": float(loss_a.detach()),
++        "loss_custom_init": float(loss_b.detach()),
++        "loss_equal": bool(torch.equal(loss_a.detach(), loss_b.detach())),
++        "quant_loss_equal": bool(torch.equal(out_a[1].detach(), out_b[1].detach())),
++        "coordinate_loss_equal": bool(torch.equal(aux_a.detach(), aux_b.detach())),
++    }
++    if not (result["loss_equal"] and result["quant_loss_equal"] and result["coordinate_loss_equal"]):
++        raise RuntimeError("loss path diverged")
++    loss_a.backward()
++    loss_b.backward()
++    grads_a = _grads(baseline)
++    grads_b = _grads(custom)
++    result["grad_norms_equal"] = bool(grads_a == grads_b)
++    result["grad_norm_sum"] = float(sum(grads_a))
++    if not result["grad_norms_equal"]:
++        raise RuntimeError("gradient path diverged")
++    out = TREE.parents[1] / "results" / "research" / "issue465" / "loss_invariance.json"
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({"output": str(out), **result}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphdisp.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/tests/test_graphdisp.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphdisp.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/tests/test_graphdisp.py	2026-12-02 14:40:48.000000000 +1100
+@@ -0,0 +1,173 @@
++"""Issue #465: neighbour-degree dispersion and stratified L1 initialization."""
++from __future__ import annotations
++
++from pathlib import Path
++import sys
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++from scipy import sparse
++from sklearn.cluster import KMeans
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphdisp as G  # noqa: E402
++from model import RQVAE  # noqa: E402
++import train_rqvae as T  # noqa: E402
++
++
++def _csr(edges, n):
++    rows, cols = [], []
++    for left, right in edges:
++        rows.extend((left, right))
++        cols.extend((right, left))
++    return sparse.csr_matrix((np.ones(len(rows), dtype=np.float64),
++                              (rows, cols)), shape=(n, n))
++
++
++def _cfg():
++    return SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                           codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                           ema_decay=0.99, fix_code_embs=False,
++                           sk_epsilon=0.003, sk_iters=50)
++
++
++def _model(seed=7):
++    torch.manual_seed(seed)
++    return RQVAE(_cfg(), in_dim=8).eval()
++
++
++def test_known_dispersion_k13_mixed_and_mask():
++    k13 = _csr([(0, 1), (0, 2), (0, 3)], 4)
++    disp, valid, deg = G.dispersion(k13)
++    assert deg.tolist() == [3, 1, 1, 1]
++    assert valid.tolist() == [True, False, False, False]
++    assert disp[0] == pytest.approx(0.0)
++
++    mixed = _csr([(0, 1), (0, 2), (2, 3), (2, 4), (2, 5), (2, 6)], 7)
++    disp, valid, deg = G.dispersion(mixed)
++    assert deg.tolist() == [2, 1, 5, 1, 1, 1, 1]
++    assert valid[0] and valid[2]
++    assert disp[0] == pytest.approx(2.0 / 3.0)
++    assert disp[2] > 0.0
++
++    isolated = _csr([], 3)
++    disp, valid, deg = G.dispersion(isolated)
++    assert valid.tolist() == [False, False, False]
++    assert disp.tolist() == [0.0, 0.0, 0.0]
++    assert deg.tolist() == [0, 0, 0]
++
++
++def test_full_graph_stats_and_controls():
++    adjacency, ids = G.load_graph()
++    disp, valid, degrees = G.dispersion(adjacency)
++    stats = G.disp_stats(disp, valid, degrees)
++    assert np.array_equal(ids, np.arange(adjacency.shape[0]))
++    assert stats["nodes"] == 9922
++    assert stats["valid_nodes"] == 9882
++    assert stats["masked_nodes"] == 40
++    assert stats["isolated_nodes"] == 9
++    assert stats["disp_degree_spearman"] is not None
++    assert any(bucket["std"] > 0 for bucket in stats["degree_buckets"])
++    control = G.neighbor_permutation_control(adjacency)
++    assert control["local_multiset"]["changed_rows"] == 0
++    assert control["local_multiset"]["max_abs_delta"] < 1e-12
++    assert control["global_degree_labels"]["changed_rows"] > 0
++    assert control["global_degree_labels"]["mean_abs_delta"] > 0
++    degree_control = G.degree_replacement_control(disp, degrees, valid)
++    assert degree_control["changed_rows"] > 0
++    assert sum(degree_control["disp_quotas"]) == 256
++
++
++def test_quota_largest_remainder():
++    assert G.layer_quotas(np.asarray([1, 1, 1, 1]), 256) == [64, 64, 64, 64]
++    assert G.layer_quotas(np.asarray([1, 2, 3, 4]), 256) == [26, 51, 77, 102]
++    assert sum(G.layer_quotas(np.asarray([17, 0, 3, 9]), 64)) == 64
++
++
++def test_stratified_centers_deterministic_and_single_fallback():
++    rng = np.random.default_rng(11)
++    features = rng.normal(size=(64, 8))
++    signal = np.concatenate([np.full(16, 0.1), np.full(16, 0.5),
++                             np.full(16, 0.9), np.full(16, 1.5)])
++    valid = np.ones(64, dtype=bool)
++    first, meta = G.stratified_centers(features, signal, valid, n_clusters=8)
++    second, meta2 = G.stratified_centers(features, signal, valid, n_clusters=8)
++    assert first.shape == (8, 8)
++    assert np.array_equal(first, second)
++    assert meta["mode"] == "four_layer"
++    assert sum(meta["quotas"]) == 8
++    assert meta2["centers_sha256"] == meta["centers_sha256"]
++
++    single, single_meta = G.stratified_centers(
++        features, np.zeros(64), np.ones(64, dtype=bool), n_clusters=8
++    )
++    expected = KMeans(n_clusters=8, n_init="auto", random_state=42).fit(features).cluster_centers_
++    assert single_meta["mode"] == "single_layer"
++    assert np.array_equal(single, expected.astype(np.float32))
++
++
++def test_single_layer_includes_invalid_rows_like_baseline():
++    rng = np.random.default_rng(12)
++    features = rng.normal(size=(40, 8))
++    valid = np.zeros(40, dtype=bool)
++    valid[:24] = True
++    centers, meta = G.stratified_centers(features, np.zeros(40), valid, n_clusters=8)
++    expected = KMeans(n_clusters=8, n_init="auto", random_state=42).fit(features).cluster_centers_
++    assert meta["mode"] == "single_layer"
++    assert np.array_equal(centers, expected.astype(np.float32))
++
++
++def test_custom_first_centers_match_baseline_initialization():
++    x = torch.randn(32, 8, generator=torch.Generator().manual_seed(3))
++    baseline = _model(seed=9)
++    with torch.no_grad():
++        baseline.init_codebook(x)
++    centers = baseline.rq.vq_layers[0].embed.weight.detach().clone()
++    custom = _model(seed=9)
++    with torch.no_grad():
++        custom.init_codebook(x, first_centers=centers)
++    for level in range(3):
++        assert torch.equal(baseline.rq.vq_layers[level].embed.weight,
++                           custom.rq.vq_layers[level].embed.weight)
++    with torch.no_grad():
++        assert torch.equal(baseline.get_indices(x), custom.get_indices(x))
++
++
++def test_loss_and_gradient_equal_after_equivalent_initialization():
++    x = torch.randn(32, 8, generator=torch.Generator().manual_seed(4))
++    baseline = _model(seed=13)
++    with torch.no_grad():
++        baseline.init_codebook(x)
++    centers = baseline.rq.vq_layers[0].embed.weight.detach().clone()
++    custom = _model(seed=13)
++    with torch.no_grad():
++        custom.init_codebook(x, first_centers=centers)
++    baseline.train()
++    custom.train()
++    out_a = baseline(x, return_quantized=True)
++    out_b = custom(x, return_quantized=True)
++    loss_a = out_a[0].square().mean() + out_a[1]
++    loss_b = out_b[0].square().mean() + out_b[1]
++    assert torch.equal(loss_a, loss_b)
++    loss_a.backward()
++    loss_b.backward()
++    for left, right in zip(baseline.parameters(), custom.parameters()):
++        if left.grad is not None:
++            assert torch.equal(left.grad, right.grad)
++
++
++def test_trainer_wiring_and_fixed_constants():
++    source = (TREE / "train_rqvae.py").read_text()
++    assert T.ARM_NAME == "TIGER_2018_graphdisp_rq"
++    assert T.DISP_SEED == 42
++    assert T.DISP_CENTERS == 256
++    assert T.DISP_LAYERS == 4
++    assert "GD.stratified_centers" in source
++    assert "first_centers=first_centers" in source
++    assert "graphdisp_init.json" in source
++    assert "graphdisp_centers_sha256" in source
++    assert "disp_sha256" in source
++    assert "mechanism=\"graph_diffusion_coordinate_readout + graphdisp_stratified_l1_init\"" in source
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_graphdisp_rq/train_rqvae.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py	2026-12-01 15:46:05.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphdisp_rq/train_rqvae.py	2026-12-02 14:40:05.000000000 +1100
+@@ -46,14 +46,11 @@
+ 
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
++import graphdisp as GD
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphcoord_rq"
+-if ARM_NAME != "TIGER_2018_graphcoord_rq":
+-    raise RuntimeError(
+-        f"only the 'TIGER_2018_graphcoord_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+-    )
++ARM_NAME = "TIGER_2018_graphdisp_rq"
+ ARM_VARIANT = "R48C0A"
+ 
+ 
+@@ -123,6 +120,10 @@
+ GRAPH_COORD_DIM         = 32
+ GRAPH_SEED              = 42
+ RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the historical ramp
++# === Mechanism: stratified L1 codebook initialization (issue #465) ===
++DISP_SEED               = 42
++DISP_LAYERS             = 4
++DISP_CENTERS            = 256
+ # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
+ # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
+ # 保留最后一次快照仅作为导出用.
+@@ -326,6 +327,16 @@
+ 
+     all_embeddings = torch.from_numpy(embeddings)
+     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
++    graph, graph_item_ids = GD.load_graph(REPO_ROOT)
++    if not np.array_equal(graph_item_ids, np.arange(len(embeddings), dtype=np.int64)):
++        raise ValueError("2018 graph item ids do not match the embedding rows")
++    disp, disp_valid, disp_degrees = GD.dispersion(graph)
++    if not bool(disp_valid[train_ids].any()):
++        raise ValueError("no training item has a valid neighbour-degree dispersion role")
++    disp_stats = GD.disp_stats(disp, disp_valid, disp_degrees)
++    disp_permutation = GD.neighbor_permutation_control(graph)
++    disp_degree_control = GD.degree_replacement_control(disp, disp_degrees, disp_valid)
++    disp_digest = GD.disp_sha256(disp, disp_valid)
+     config = _tokenizer_config()
+     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
+     if XAVIER_INIT:
+@@ -407,16 +418,50 @@
+         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
+         all_items=len(all_embeddings), train_items=len(train_embeddings),
+         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
+-        mechanism="graph_diffusion_coordinate_readout",
++        mechanism="graph_diffusion_coordinate_readout + graphdisp_stratified_l1_init",
+         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
+         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+         target_coverage=target.coverage,
++        disp_eta=0.0, disp_seed=DISP_SEED, disp_layers=DISP_LAYERS,
++        disp_centers=DISP_CENTERS, disp_digest=disp_digest,
++        disp_valid_nodes=disp_stats["valid_nodes"],
++        disp_masked_nodes=disp_stats["masked_nodes"],
++        disp_permutation=disp_permutation,
++        disp_degree_replacement=disp_degree_control,
+     )
+ 
+     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
++    train_tensor = train_embeddings.to(device)
+     with torch.no_grad():
+-        raw_module.init_codebook(train_embeddings.to(device))
++        train_encoded = raw_module.encoder(train_tensor).detach().cpu().numpy()
++    first_centers, init_meta = GD.stratified_centers(
++        train_encoded, disp[train_ids], disp_valid[train_ids],
++        n_clusters=DISP_CENTERS, seed=DISP_SEED,
++    )
++    init_meta.update({
++        "graph_sha256": GD.GRAPH_SHA256,
++        "item_ids_sha256": GD.ITEMS_SHA256,
++        "train_sha256": GD.TRAIN_SHA256,
++        "disp_sha256": disp_digest,
++        "disp_stats": disp_stats,
++        "neighbor_permutation_control": disp_permutation,
++        "degree_replacement_control": disp_degree_control,
++    })
++    if rank == 0:
++        RESULT_DIR.mkdir(parents=True, exist_ok=True)
++        (RESULT_DIR / "graphdisp_init.json").write_text(
++            json.dumps(init_meta, indent=2), encoding="utf-8"
++        )
++    _record(
++        rank, "codebook_init", mode=init_meta["mode"],
++        rows=init_meta["rows"], valid_rows=init_meta["valid_rows"],
++        boundaries=init_meta["boundaries"], layer_counts=init_meta["layer_counts"],
++        quotas=init_meta["quotas"], actual_centers=init_meta["actual_centers"],
++        fallback_centers=init_meta["fallback_centers"],
++        centers_sha256=init_meta["centers_sha256"], disp_digest=disp_digest,
++    )
++    raw_module.init_codebook(train_tensor, first_centers=first_centers)
+     if world_size > 1:
+         dist.barrier()
+ 
+@@ -553,6 +598,12 @@
+                 "epoch": EPOCHS,
+                 "collision": final_collision,
+                 "selection": "final_epoch",
++                "graphdisp_mode": init_meta["mode"],
++                "graphdisp_boundaries": init_meta["boundaries"],
++                "graphdisp_quotas": init_meta["quotas"],
++                "graphdisp_layer_counts": init_meta["layer_counts"],
++                "graphdisp_centers_sha256": init_meta["centers_sha256"],
++                "disp_sha256": disp_digest,
+             },
+             CHECKPOINT,
+         )
+@@ -651,15 +702,25 @@
+         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
+         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+         summary = {
+-            "issue": 378,
++            "issue": 465,
+             "arm": ARM_NAME,
+-            "mechanism": "graph_diffusion_coordinate_readout",
++            "mechanism": "graph_diffusion_coordinate_readout + graphdisp_stratified_l1_init",
+             "epochs": EPOCHS,
+             "world_size": world_size,
+             "single_card": single,
+             "target_path": str(target.path),
+             "target_digest": target.digest,
+             "target_coverage": target.coverage,
++            "disp_sha256": disp_digest,
++            "graphdisp_mode": init_meta["mode"],
++            "graphdisp_boundaries": init_meta["boundaries"],
++            "graphdisp_quotas": init_meta["quotas"],
++            "graphdisp_layer_counts": init_meta["layer_counts"],
++            "graphdisp_actual_centers": init_meta["actual_centers"],
++            "graphdisp_fallback_centers": init_meta["fallback_centers"],
++            "graphdisp_centers_sha256": init_meta["centers_sha256"],
++            "graphdisp_init_path": str(RESULT_DIR / "graphdisp_init.json"),
++            "graphdisp_init_sha256": _sha256_file(RESULT_DIR / "graphdisp_init.json"),
+             "raw_shape": list(raw_tokens.shape),
+             "sid_shape": list(sid.shape),
+             "collision": final_collision,
