@@ -549,3 +549,23 @@
 - Stage3 (single card, frozen protocol, generation Dec-03-2026_02-07-36): test
   recall@10 0.0618, recall@5 0.0501, ndcg@10 0.0460 - below the 0.065 bar and the
   base 0.087, although the quantisation error improved substantially.
+
+## 2026-12-03 CoST 64-entry shared table (#512)
+
+- CoST paper section 4.1: the single shared codebook holds 64 entries, and all
+  three levels take per-item nearest-neighbour selections from that table in
+  training, validation and export; the export divides the level namespaces by the
+  actual codebook size and keeps the collision extension. The first-batch KMeans,
+  decoder straight-through, base reconstruction, per-level quantisation (per-sample
+  norms, summed over levels) and the anchor-weighted contrast are unchanged.
+- Stage2 run `stage2_a5a403b026204949a9b7e24b4babe5cf`: 1000 epochs, final loss
+  0.444, raw collision 0.3667; SID sha256
+  `472d0f28dc5aa77c8c4352131a8315427e8cf2f5cee703a14ecc0dfbc5e4d1a2`;
+  per-level occupancy 64/61/42/21, L3 triples 6282 of 9922, collision 0.3669
+  (a narrow pass under the 0.40 gate).
+- Admission: collision 0.3669 < 0.40 (pass); quant error 0.207 and effective rank
+  9.48 above the diagnostic bands (warnings). Tier record: refinement gain
+  +0.171 bits, conditional G3 2.871 bits.
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_02-42-58): test
+  recall@10 0.0681, recall@5 0.0583, ndcg@10 0.0543 - above the 0.065 bar, below
+  the base 0.087.
