@@ -595,3 +595,17 @@
   per-level occupancy 10/62/61/65.
 - The SID collision 0.6810 exceeds the 0.40 admission gate, so no Stage3 runs and
   the recall acceptance cannot be tested. Negative result on Amazon-2018.
+
+## 2026-12-03 CoST unified per-item gradient weights (#516)
+
+- Every term (Eq. 2 reconstruction, Eq. 3 quantisation, Eq. 4 contrast) is scaled
+  by the chunk's item count over the window's total items before the backward,
+  replacing the contrast-only weighting of #506; the per-sample norms, per-level
+  quantisation, contrast parameters, 96-dim space, 64-entry table, nearest-
+  neighbour selection and SID export are unchanged.
+- Stage2 run `stage2_212a6cb66d5c44509bf39f5053f2645c`: 1000 epochs, final loss
+  0.823, raw collision 0.6364; SID sha256
+  `23461a392fc8f26d980ad6ea9953ce8fd1a499205edcc5c44a981cbfeda41cd3`;
+  per-level occupancy 20/59/59/72 with L3 triples 3612 and collision 0.6360.
+- The SID collision exceeds the 0.40 gate, so no Stage3 runs and the recall
+  acceptance (R@10 > 0.0845) cannot be tested. Negative result on Amazon-2018.
