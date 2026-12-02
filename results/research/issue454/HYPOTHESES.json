@@ -1,0 +1,31 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 454,
+  "inherited_from": "issue415",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Raw zero-based SIDs and Stage3 token SIDs are two legal encodings; explicit +/-1 conversion at the boundary fixes merge without rewriting archives.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage3_T5Train/sid_namespace.py",
+        "results/research/issue454/tests/test_sid_namespace.py",
+        "results/research/issue415/tests/test_merge.py"
+      ],
+      "origin_issue": 454,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Merge failed because predictions used a different item or checkpoint.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue415/tests/test_merge.py"],
+      "origin_issue": 454,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}

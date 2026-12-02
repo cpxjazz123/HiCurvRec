@@ -99,3 +99,27 @@ def test_mixed_checkpoint_is_rejected():
     result = run(gen); assert result.returncode == 1
     receipt = json.loads((gen / "merge_receipt.json").read_text())
     assert receipt["status"] == "failed" and "checkpoint" in receipt["error"]
+
+
+def test_wrong_target_item_is_rejected():
+    import uuid
+    gen = make_generation(REPO / "results/research/issue415" / ("_item_" + uuid.uuid4().hex))
+    path = gen / "predictions" / "rank0.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    rows[0]["target_item"] = 999
+    path.write_text("\n".join(json.dumps(row) for row in rows) + "\n")
+    result = run(gen)
+    assert result.returncode == 1
+    receipt = json.loads((gen / "merge_receipt.json").read_text())
+    assert receipt["status"] == "failed" and "target_sid" in receipt["error"]
+
+
+def test_wrong_sid_hash_is_rejected():
+    import uuid
+    gen = make_generation(REPO / "results/research/issue415" / ("_sid_" + uuid.uuid4().hex))
+    sid = gen / "item_sids.json"
+    sid.write_bytes(sid.read_bytes() + b" ")
+    result = run(gen)
+    assert result.returncode == 1
+    receipt = json.loads((gen / "merge_receipt.json").read_text())
+    assert receipt["status"] == "failed"

@@ -127,3 +127,14 @@ def test_saved_target_rows_verify_and_digest_stable(tmp_path):
     np.savez(tmp_path / "tampered.npz", **arrays)
     with pytest.raises(ValueError):
         G.GraphTarget(tmp_path / "tampered.npz", identity=identity)
+
+
+def test_two_products_with_equal_one_hop_are_distinct():
+    # 0 and 1 share 2 with equal one-hop weight and have unique extra neighbors.
+    # Their target rows must remain different, so truncation did not merge them.
+    adj = _path_adjacency([(0, 2, 1.0), (1, 2, 1.0), (0, 3, 1.0), (1, 4, 1.0)], n=5)
+    _, g, _ = G.diffusion_matrix(adj)
+    g = g.toarray()
+    assert g[0, 2] == pytest.approx(g[1, 2], abs=1e-12)
+    assert not np.allclose(g[0], g[1], atol=1e-9)
+    assert g[0, 3] > 0.0 and g[1, 3] == 0.0
