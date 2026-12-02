@@ -1,0 +1,19 @@
+{
+  "adaptation": "per-level commitment/codebook MSEs apply to the tangent-space images (log0) of the residual and the picked codeword; this is the only architectural adaptation",
+  "arm": "TIGER_2018_hgrec2_rq",
+  "files": {
+    "stage2_RQ-VAE/TIGER_2018_hgrec2_rq/hyper_rq.py": "5b7dc80fd1e0bd17fe14c2b426c3690f0383c6c71940ff63f83910a1b6063410",
+    "stage2_RQ-VAE/TIGER_2018_hgrec2_rq/model/model.py": "b82bb07c0aef2232852d3799eeb0bb51efe9197de2456e3cda712d07f503f176",
+    "stage2_RQ-VAE/TIGER_2018_hgrec2_rq/train_rqvae.py": "51e2a13e0db636a05943c526a29865983a12ef5e054c618e240c4b0bf1df95dd"
+  },
+  "formula_code_map": {
+    "cumulative": "hyper_rq.py::HyperbolicRQLayer.forward cumulative = _mobius_add(cumulative, picked_ball)",
+    "decoder_input": "hyper_rq.py::HyperbolicRQLayer.forward quantized = _log0(cumulative)",
+    "exp0": "hyper_rq.py::_ball (tanh scaled)",
+    "log0": "hyper_rq.py::_log0 (atanh scaled)",
+    "mobius_add": "hyper_rq.py::_mobius_add",
+    "residual": "hyper_rq.py::HyperbolicRQLayer.forward residual = _mobius_sub(residual, picked_ball)"
+  },
+  "logs": "per-epoch residual norm and ball radius; eval-interval occupancy and SID collision",
+  "mechanism": "HG-Rec hyperbolic RQ: ball mapping, Poincare distance, Mobius codeword combination and residual updates"
+}
