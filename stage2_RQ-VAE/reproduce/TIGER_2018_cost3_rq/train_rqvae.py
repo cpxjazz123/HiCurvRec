@@ -473,7 +473,6 @@ def main() -> None:
                 raw_tokens = raw_module.get_indices(
                     all_embeddings.to(device), infer_use_sk=False,
                     item_ids=torch.arange(len(all_embeddings), device=device),
-                    dedupe_full=True,
                 ).cpu().numpy().astype(np.int64)
         finally:
             for layer in raw_module.rq.vq_layers:
