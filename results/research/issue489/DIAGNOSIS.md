@@ -24,7 +24,7 @@ with occupancy drift.
 | H2 | Coarse (L1) and fine (L2) depths want different geometry; a single 32-d diffusion target mixes them. | the issue's design premise; no direct measurement yet | UNTESTED |
 | H3 | Two 16-d STE-read targets can beat the content baseline without moving occupancy. | not trained yet | UNTESTED |
 | H4 | Each half-target has too few valid nodes to train (triangle 79.1% coverage, square 98.3%). | `graphhier_stats.json` | PARTIAL (triangle coverage is 7,852/9,922) |
-| H5 | The square motif (199,281 pairs, top-50 per row) reproduces the plain diffusion geometry and adds nothing. | not measured | UNTESTED |
+| H5 | The square motif (398,562 pairs, top-50 per row) reproduces the plain diffusion geometry and adds nothing. | not measured | UNTESTED |
 
 ## Root-cause evidence used
 

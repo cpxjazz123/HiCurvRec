@@ -1,0 +1,13 @@
+{
+  "schema": "genrec.issue495.module_checks/1",
+  "checks": [
+    {"module": "graphm4.square_motif_adjacency", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm4_rq/tests/test_graphm4.py::test_the_sparse_motif_agrees_with_the_brute_force_reference", "status": "PASS"},
+    {"module": "graphm4.motif_matrix", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm4_rq/tests/test_graphm4.py::test_the_sparse_motif_agrees_with_the_brute_force_reference", "status": "PASS"},
+    {"module": "graphm4.build_arrays masks", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm4_rq/tests/test_graphm4.py::test_the_real_target_is_hash_bound_and_masks_167_nodes", "status": "PASS"},
+    {"module": "graphcoord.GraphTarget(square motif target)", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm4_rq/tests/test_graphm4.py::test_the_real_target_is_hash_bound_and_masks_167_nodes", "status": "PASS"},
+    {"module": "graph_coordinate_loss zero weight", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm4_rq/tests/test_graphm4.py::test_zero_weight_is_the_baseline_path", "status": "PASS"},
+    {"module": "encoder gradient through q1+q2+q3", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm4_rq/tests/test_graphm4.py::test_the_coordinate_gradient_reaches_the_encoder", "status": "PASS"},
+    {"module": "checkpoint reload audit", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm4_rq/tests/test_graphm4.py::test_checkpoint_reload_reproduces_the_audit", "status": "PASS"},
+    {"module": "four-rank DDP smoke", "evidence": "results/research/issue495/ddp_smoke.log", "status": "PASS"}
+  ]
+}

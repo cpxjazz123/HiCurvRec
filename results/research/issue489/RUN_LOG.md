@@ -14,7 +14,7 @@
 sha256 `391ba9bf7773c16599f953d7a7a0ce309d060f2aa96ba188d6b51cf9d6ee7b1a`,
 content digest `473426342aea339ea66fae747facf751f404635bd41ebb57a4f4dc9942df2fb8`.
 Triangle: 7,852 valid / 2,070 masked. De-chorded square: 9,755 valid / 167 masked,
-199,281 undirected motif pairs.
+398,562 undirected motif pairs.
 
 ## Provenance and tests
 

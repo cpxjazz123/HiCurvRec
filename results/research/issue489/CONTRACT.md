@@ -34,7 +34,7 @@ sha256 `391ba9bf7773c16599f953d7a7a0ce309d060f2aa96ba188d6b51cf9d6ee7b1a`,
 content digest `473426342aea339ea66fae747facf751f404635bd41ebb57a4f4dc9942df2fb8`,
 rule id `curvature_gain.dual_motif_hierarchical.v1`.  Coverage: triangle 7,852/9,922
 valid (2,070 masked), de-chorded square 9,755/9,922 valid (167 masked); the square
-motif keeps 199,281 undirected pairs.
+motif keeps 398,562 undirected pairs.
 
 ## Root cause targeted
 

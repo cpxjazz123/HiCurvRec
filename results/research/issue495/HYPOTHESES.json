@@ -1,0 +1,106 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 495,
+  "inherited_from": "results/research/issue490/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Bridge/high-fragmentation items inject noise into the encoder; down-weighting them helps.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/research/issue490/stage3_analysis.json"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The gate improved L2 first failures by 331 rows but raised L1 first failures by 503; bridge down-weighting has both effects."
+    },
+    {
+      "id": "H2",
+      "statement": "Any structural term costs recall because the plain diffusion target already saturates the encoder.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/research/issue485/VERDICT.md",
+        "results/research/issue482/VERDICT.md"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H16",
+      "statement": "The fragmentation gate is a popularity proxy.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue490/graphgate_stats.json"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H17",
+      "statement": "A pure sample reweighting of the frozen coordinate target (no new head, no new gradient destination) beats the content baseline base_rq on Stage3 Recall@10.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue490/stage3_analysis.json",
+        "results/research/issue490/VERDICT.md"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H21",
+      "statement": "Pure fragmentation reweighting beats the frozen GraphCoord diffusion coordinate (R2 163).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue490/stage3_analysis.json"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H22",
+      "statement": "Coverage is the binding constraint: the de-chorded 4-ring motif (98.32% coverage) beats the triangle motif (79.14%) at equal readout, ramp and rank.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue495/graphm4_stats.json",
+        "results/research/issue488/stage3_analysis.json"
+      ],
+      "origin_issue": 495,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H23",
+      "statement": "The 4-ring signal is noisier than the triangle signal, so the extra coverage does not translate into recall.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue489/stage3_analysis.json"
+      ],
+      "origin_issue": 495,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H24",
+      "statement": "#488's remaining gap to R2 163 is a fine-level (L3 conditional survival) effect, not an L1/L2 first-failure effect.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue488/stage3_analysis.json"
+      ],
+      "origin_issue": 495,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}

@@ -17,7 +17,7 @@ All numbers recomputed from this run's own bytes on the same 24,772 test rows.
 | # | issue requirement | actual | evidence | verdict |
 |---|---|---|---|---|
 | 1 | baseline copy + provenance | changed `graphcoord.py` (declared identity), `model/layers.py`, `model/model.py`, `train_rqvae.py`; added `graphhier.py`, smoke + tests | `PROVENANCE.json` | PASS |
-| 1 | dual target + stats + masks | `hier_motif_coords.npz` `391ba9bf…`; triangle 7,852/9,922 valid, de-chorded square 9,755 valid / 167 masked, 199,281 motif pairs | `graphhier_stats.json` | PASS |
+| 1 | dual target + stats + masks | `hier_motif_coords.npz` `391ba9bf…`; triangle 7,852/9,922 valid, de-chorded square 9,755 valid / 167 masked, 398,562 motif pairs | `graphhier_stats.json` | PASS |
 | 1 | topology controls | forests → both motifs zero; `K4` → triangle weight 2, square zero; pure 4-ring → square motif nonzero, triangle zero; pure 5-ring → both zero | `tests/test_graphhier.py` | PASS |
 | 1 | gradient path (L1 from `q1`, L2 from `q1+q2`) | level vectors match a manual per-level recomputation; both heads reach the encoder | `test_the_level_vectors_agree_with_the_public_cumulative_vector`, `test_both_heads_backpropagate_into_the_encoder` | PASS |
 | 1 | zero-weight equivalence + reload audit + four-rank DDP | `40 passed`; `DDP_OK world=4 loss=1.62917697 l1=0.00143892 l2=0.00525994` | `tests.txt`, `ddp_smoke.txt` | PASS |
