@@ -204,3 +204,11 @@
   no Stage3.  The previous 0.20-ramp run (0.3299) and the quantizer-only #453
   run (0.0837) stay diagnostics; the group 7 receipt now reflects the refused
   current candidate.
+
+## 2026-12-02 R3 SC/PD codebook gradients (#462)
+
+- The SC/PD constraints now propagate into the RQ codebooks (q = quantize(encoder(x))),
+  with per-epoch encoder/codebook gradient norms logged; coefficients stay
+  0.05/0.05 from epoch 1.
+- Run stage2_96109df0: three-level collision 0.971981 -> SID admission refuses;
+  no Stage3.  Earlier ramp/encoder-only/quantizer-only runs stay diagnostics.
