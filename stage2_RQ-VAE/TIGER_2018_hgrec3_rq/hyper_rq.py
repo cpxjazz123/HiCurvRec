@@ -111,50 +111,68 @@ class HyperbolicRQLayer(RQLayer):
         ])
 
     def forward(self, x: torch.Tensor, infer_use_sk: bool = False):
+        """The author's tangent recurrence (zar123123/HG-Rec, issue 486).
+
+        Each level maps the current tangent residual and the codebook into the ball
+        with expmap0 to score the selection, takes the selected code word's tangent
+        vector, accumulates the code words in the tangent space and derives the next
+        tangent residual from that accumulation.
+        """
         latent = x.view(x.shape[0], self.codebook_dim)
-        ball_z = _ball(latent)
-        cumulative = torch.zeros_like(ball_z)
-        residual = ball_z
-        quantized = torch.zeros_like(latent)
+        residual = latent
+        cumulative = torch.zeros_like(latent)
         parts = []
         idxs = []
         unused = 0
         for layer in self.vq_layers:
-            tangent = _log0(residual)
-            q_ball = _ball(layer.get_code_embs())
-            embed_ind = layer._indices(layer._distances(tangent), infer_use_sk)
-            picked_ball = q_ball[embed_ind]
-            picked = _log0(picked_ball)
-            parts.append((commitment_loss(tangent, picked), codebook_loss(tangent, picked)))
+            ball_res = _ball(residual)
+            ball_codes = _ball(layer.get_code_embs()).t()
+            diff2 = (ball_res.pow(2).sum(1, keepdim=True) - 2 * ball_res @ ball_codes
+                     + ball_codes.pow(2).sum(0, keepdim=True))
+            denom = ((1 - CURVATURE * ball_res.pow(2).sum(1, keepdim=True).clamp(max=1 - 1e-6))
+                     * (1 - CURVATURE * ball_codes.pow(2).sum(0, keepdim=True).clamp(max=1 - 1e-6))).clamp_min(1e-8)
+            arg = (1 + 2 * CURVATURE * diff2 / denom).clamp_min(1.0 + 1e-7)
+            cost = (2.0 / CURVATURE) * torch.acosh(arg)
+            embed_ind = layer._indices(cost, infer_use_sk)
+            picked = layer.get_code_embs()[embed_ind]              # tangent code word
+            parts.append((commitment_loss(residual, picked), codebook_loss(residual, picked)))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
             idxs.append(embed_ind)
-            residual = _mobius_sub(residual, picked_ball)          # ball residual (Möbius)
-            cumulative = _mobius_add(cumulative, picked_ball)      # ball cumulative
-            quantized = _log0(cumulative)
+            cumulative = cumulative + picked                        # tangent accumulation
+            residual = latent - cumulative                          # tangent residual
         self.last_stats = {
             "residual_norm": float(residual.norm(dim=-1).mean().detach()),
-            "ball_radius": float(cumulative.norm(dim=-1).mean().detach()),
+            "ball_radius": float(_ball(cumulative).norm(dim=-1).mean().detach()),
         }
-        return quantized.view(x.shape), parts, unused, torch.stack(idxs, 1)
+        return cumulative.view(x.shape), parts, unused, torch.stack(idxs, 1)
 
     def init_codebook(self, x: torch.Tensor, device) -> torch.Tensor:
-        """Initialise per level on the same ball recursion as the forward (issue 484).
+        """Initialise per level with the author's tangent recursion (issue 486).
 
-        The residual is maintained in ball coordinates; each level fits the KMeans on
-        log_0 of the current ball residual, picks with the same Poincare distance, and
-        hands the next level the Moebius residual, so initialisation and training are
-        one geometry.
+        The KMeans fits the current tangent residual; the selection scores through
+        expmap0 in the ball; the selected code word accumulates in the tangent space
+        and the next residual is the tangent difference.
         """
         from sklearn.cluster import KMeans
-        residual_ball = _ball(x.view(x.shape[0], self.codebook_dim))
+        latent = x.view(x.shape[0], self.codebook_dim)
+        residual = latent
+        cumulative = torch.zeros_like(latent)
         for layer in self.vq_layers:
-            tangent = _log0(residual_ball)
             kmeans = KMeans(n_clusters=layer.n_embed, n_init="auto").fit(
-                tangent.detach().cpu().numpy())
+                residual.detach().cpu().numpy())
             centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
             layer.embed.weight.data.copy_(centers)
-            idx = layer._distances(tangent).argmin(-1)
-            picked_ball = _ball(layer.get_code_embs())[idx]
-            residual_ball = _mobius_sub(residual_ball, picked_ball)
-        return _log0(residual_ball)
+            ball_res = _ball(residual)
+            ball_codes = _ball(layer.get_code_embs()).t()
+            diff2 = (ball_res.pow(2).sum(1, keepdim=True) - 2 * ball_res @ ball_codes
+                     + ball_codes.pow(2).sum(0, keepdim=True))
+            denom = ((1 - CURVATURE * ball_res.pow(2).sum(1, keepdim=True).clamp(max=1 - 1e-6))
+                     * (1 - CURVATURE * ball_codes.pow(2).sum(0, keepdim=True).clamp(max=1 - 1e-6))).clamp_min(1e-8)
+            arg = (1 + 2 * CURVATURE * diff2 / denom).clamp_min(1.0 + 1e-7)
+            cost = (2.0 / CURVATURE) * torch.acosh(arg)
+            idx = cost.argmin(-1)
+            picked = layer.get_code_embs()[idx]
+            cumulative = cumulative + picked
+            residual = latent - cumulative
+        return residual
