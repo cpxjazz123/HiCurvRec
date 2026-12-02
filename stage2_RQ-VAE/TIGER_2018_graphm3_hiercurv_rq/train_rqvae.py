@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import contextmanager
 import os
 import random
 import sys
@@ -253,6 +254,18 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
             result[item_id, :-1] = np.asarray(row, dtype=np.int64)
             result[item_id, -1] = int(offsets[-1] + occurrence)
     return result
+
+
+@contextmanager
+def _rank0_rq_inference(module):
+    """Disable the per-layer DDP codebook reduction on a rank-0-only forward."""
+    for layer in module.rq.vq_layers:
+        layer._skip_ddp_reduce = True
+    try:
+        yield
+    finally:
+        for layer in module.rq.vq_layers:
+            layer._skip_ddp_reduce = False
 
 
 def graph_weight(epoch: int) -> float:
@@ -551,30 +564,24 @@ def main() -> None:
 
         model.eval()
         if rank == 0:
-            for layer in raw_module.rq.vq_layers:
-                layer._skip_ddp_reduce = True
-            try:
+            with _rank0_rq_inference(raw_module):
                 with torch.no_grad():
                     raw_tokens = raw_module.get_indices(
                         all_embeddings.to(device), infer_use_sk=False
                     ).cpu().numpy().astype(np.int64)
-            finally:
-                for layer in raw_module.rq.vq_layers:
-                    layer._skip_ddp_reduce = False
-            curvature_trace = {}
-            if epoch_weight > 0.0:
-                with torch.no_grad():
-                    sample = train_embeddings[:4096].to(device)
-                    _, _, _, _, sample_quantized = raw_module(sample, return_quantized=True)
-                    prefix = field.prefix_curvatures(sample_quantized).mean(dim=-1)
-                    curvature_trace = {
-                        "prefix_mean": float(prefix.mean()),
-                        "prefix_std": float(prefix.std(unbiased=False)),
-                        "prefix_q10": float(prefix.quantile(0.10)),
-                        "prefix_q90": float(prefix.quantile(0.90)),
-                        "prefix_pos_share": float((prefix > 0).float().mean()),
-                        "c3": [float(value) for value in field.level3_curvatures()],
-                    }
+                    curvature_trace = {}
+                    if epoch_weight > 0.0:
+                        sample = train_embeddings[:4096].to(device)
+                        _, _, _, _, sample_quantized = raw_module(sample, return_quantized=True)
+                        prefix = field.prefix_curvatures(sample_quantized).mean(dim=-1)
+                        curvature_trace = {
+                            "prefix_mean": float(prefix.mean()),
+                            "prefix_std": float(prefix.std(unbiased=False)),
+                            "prefix_q10": float(prefix.quantile(0.10)),
+                            "prefix_q90": float(prefix.quantile(0.90)),
+                            "prefix_pos_share": float((prefix > 0).float().mean()),
+                            "c3": [float(value) for value in field.level3_curvatures()],
+                        }
             raw_unique = int(len(np.unique(raw_tokens, axis=0)))
             collision_v = 1.0 - raw_unique / len(raw_tokens)
             final_collision = collision_v
@@ -625,9 +632,7 @@ def main() -> None:
         raw_module.eval()
         head.eval()
         audit_ids = torch.from_numpy(train_ids.astype(np.int64)).to(device)
-        for layer in raw_module.rq.vq_layers:
-            layer._skip_ddp_reduce = True
-        try:
+        with _rank0_rq_inference(raw_module):
             with torch.no_grad():
                 (_, _, _, _, audit_quantized, audit_z12, audit_q3,
                  audit_c12, audit_c3) = raw_module(
@@ -667,9 +672,6 @@ def main() -> None:
                     "ricci_pearson": pearson,
                     "ricci_spearman": spearman,
                 }
-        finally:
-            for layer in raw_module.rq.vq_layers:
-                layer._skip_ddp_reduce = False
         head_path = result_dir / "graphcoord_head.pth"
         head_meta_path = result_dir / "graphcoord_head.json"
         torch.save(
