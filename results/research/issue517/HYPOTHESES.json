@@ -32,77 +32,90 @@
       "statement": "A signed Gyro-Linear head and decoder first layer sharing four signed curvatures yields a positive Recall@10 gain versus graphm3.",
       "status": "REFUTED",
       "evidence": [
-        "results/research/issue513/stage3_analysis.json"
+        "results/research/issue517/stage3_analysis.json"
       ],
       "origin_issue": 513,
       "last_update": "2026-12-03",
       "reopen_reason": null,
-      "note": "2,256 hits, -212 vs graphm3"
+      "note": "2,380 hits, -88 vs graphm3"
     },
     {
       "id": "H61",
       "statement": "Null: the Gyro-Linear mechanism is neutral and reproduces graphm3 within the frozen single-run comparison.",
       "status": "REFUTED",
       "evidence": [
-        "results/research/issue513/stage3_analysis.json"
+        "results/research/issue517/stage3_analysis.json"
       ],
       "origin_issue": 513,
       "last_update": "2026-12-03",
       "reopen_reason": null,
-      "note": "different layout, -212 hits, not a reproduction"
+      "note": "not a neutral reproduction; different layout, -88"
     },
     {
       "id": "H62",
       "statement": "Curvature stays inert or decays again, so the run is a layout variant without gain.",
-      "status": "SUPPORTED",
+      "status": "REFUTED",
       "evidence": [
-        "results/research/issue513/stage3_analysis.json"
+        "results/research/issue517/stage3_analysis.json"
       ],
       "origin_issue": 513,
       "last_update": "2026-12-03",
       "reopen_reason": null,
-      "note": "curvature peaks at 1.4e-3 then decays to ~3e-6 despite wd=0 and 5x LR"
+      "note": "with the fixed monotone distance curvature reaches -0.44; the #513 collapse was the compression well"
     },
     {
       "id": "H63",
       "statement": "The issue's finite-curvature sign-identifiability claim (c*=+/-0.3 recovered from alpha=0) is false for the stated constants: the even compression makes d(c) U-shaped, and negative targets converge to positive c.",
-      "status": "SUPPORTED",
+      "status": "REFUTED",
       "evidence": [
-        "results/research/issue513/sign_probe.log",
-        "stage2_RQ-VAE/TIGER_2018_graphm3_gyrocurv_rq/tests/test_gyrocurv.py",
-        "results/research/issue513/RUN_LOG.md"
+        "results/research/issue517/sign_probe.log"
       ],
       "origin_issue": 513,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "with the corrected distance the sign probe is 20/20; the earlier failure was the defective compression"
     },
     {
       "id": "H64",
       "statement": "#513's U-shaped d(c) is caused by the even radial compression; removing it from the hyperbolic branch in favor of the exact asinh/sinh identity restores strict monotonicity and 20/20 sign recovery.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue517/sign_probe.log",
+        "results/research/issue517/stage3_analysis.json"
+      ],
       "origin_issue": 517,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "monotone, 20/20, curvature -0.44"
     },
     {
       "id": "H65",
       "statement": "#513's cold-start RNG stream diverged from graphm3 because GyroLinear used xavier in __init__ and was skipped by xavier_init; aligning both makes same-seed cold weights identical.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphm3_gyrocurv2_rq/tests/test_gyrocurv.py"
+      ],
       "origin_issue": 517,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "same-seed construction and init match graphm3 bitwise"
     },
     {
       "id": "H66",
       "statement": "Even after the monotonicity and RNG fixes the Gyro-Linear mechanism still loses to graphm3.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue517/stage3_analysis.json"
+      ],
       "origin_issue": 517,
       "last_update": "2026-12-03",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "note": "-88 hits vs graphm3; route closed per the issue rule"
     }
   ],
-  "next_round_inputs": []
+  "next_round_inputs": [
+    "Gyro-Linear readout/decoder line formally closed: correct, monotone, active curvature (-0.44) still loses 88 hits to Euclidean graphm3.",
+    "The two audited defects were real: the even compression U-shape and the RNG divergence; both fixes are independently verified.",
+    "Next curvature work must change the supervision or topology (not the readout distance), or move to a non-readout paradigm."
+  ]
 }
