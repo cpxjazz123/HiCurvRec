@@ -372,16 +372,27 @@ class RQLayer(nn.Module):
         latent = x.view(x.shape[0], self.codebook_dim)
         base = self.vq_layers[0]
         # Segment 1: no_grad integer indices (SID export reuses them).
+        # The assignment follows the baseline rule: the layer's own _indices
+        # (Sinkhorn at the last level where the config enables it, argmin
+        # elsewhere); only the candidate distances differ from the baseline.
         with torch.no_grad():
             idxs = []
             residual = latent
             cumulative = torch.zeros_like(latent)
             for level, layer in enumerate(self.vq_layers):
                 if level == 0:
-                    idx = self.distance(residual, layer.get_code_embs()).argmin(-1)
+                    distances = self.distance(residual, layer.get_code_embs())
+                    idx = layer._indices(distances, infer_use_sk=False)
                 else:
                     v = layer.cond.candidate_vectors(cumulative)
                     idx = self._qinco_select(residual, v, level)
+                    if layer.use_sk:
+                        centered = layer.center_distance(
+                            torch.cdist(residual.unsqueeze(1), v).squeeze(1)).double()
+                        q = layer.sinkhorn(centered, layer.sk_epsilon, layer.sk_iters)
+                        if torch.isnan(q).any() or torch.isinf(q).any():
+                            raise RuntimeError("Sinkhorn assignment returned NaN or infinity.")
+                        idx = torch.argmax(q, dim=-1)
                 idxs.append(idx)
                 if level == 0:
                     q = torch.nn.functional.embedding(idx, layer.get_code_embs())
@@ -390,6 +401,9 @@ class RQLayer(nn.Module):
                 residual = residual - q
                 cumulative = cumulative + q
         # Segment 2: differentiable cumulative reconstruction with the same indices.
+        # Straight-through estimator as in the baseline (issue 477): the encoder sees
+        # each level's value with an identity gradient, so the reconstruction loss
+        # trains it and the codebook does not drag the latent into a few codes.
         cumulative = torch.zeros_like(latent)
         residual = latent
         per_level_parts = []
@@ -400,7 +414,8 @@ class RQLayer(nn.Module):
                 v = layer.cond.candidate_vectors(cumulative)
                 q = v[torch.arange(latent.shape[0], device=latent.device), idxs[level]]
             per_level_parts.append((commitment_loss(residual, q), codebook_loss(residual, q)))
+            q_st = residual + (q - residual).detach()
+            cumulative = cumulative + q_st
             residual = residual - q.detach()
-            cumulative = cumulative + q
         output = torch.stack(idxs, dim=1)
         return cumulative.view(x.shape), per_level_parts, 0, output
