@@ -19,4 +19,4 @@
   globally in `results/research/issue139`; this candidate will inherit it when
   a Stage3 run is authorized.
 
-Commit to be recorded after push.
+Commit `53495c120` (candidate, role/export tests, DDP smoke, evidence).
