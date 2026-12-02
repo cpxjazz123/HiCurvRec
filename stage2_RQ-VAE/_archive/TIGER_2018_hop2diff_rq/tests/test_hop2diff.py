@@ -10,6 +10,7 @@ import pytest
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
+ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
 sys.path.insert(0, str(TREE))
 import hop2diff as H  # noqa: E402
 
@@ -123,7 +124,7 @@ def test_loader_rejects_wrong_digest_and_mapping():
 
 def test_weight_zero_is_a_noop():
     embeddings = torch.randn(9922, 768)
-    diffusion = H.TwoHopDiffusion(TREE.parents[1], embeddings, torch.device("cpu"))
+    diffusion = H.TwoHopDiffusion(ROOT, embeddings, torch.device("cpu"))
     anchors = torch.tensor([0, 1, 2])
     loss, stats = diffusion.loss(None, anchors, weight=0.0)
     assert float(loss) == 0.0

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 from scipy import sparse
-TREE=Path(__file__).resolve().parents[1]; REPO=TREE.parents[1]
+TREE=Path(__file__).resolve().parents[1]; REPO=ROOT
 sys.path.insert(0,str(TREE)); sys.path.insert(0,str(REPO/"results"/"research"/"issue386"))
 import graphcoord as G
 from model import RQVAE

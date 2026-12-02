@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
+ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
 sys.path.insert(0, str(TREE))
 import hop2diff as H  # noqa: E402
 from model import RQVAE  # noqa: E402
@@ -24,7 +25,7 @@ def _config():
 def _diffusion():
     torch.manual_seed(3)
     embeddings = torch.randn(9922, 8)
-    return H.TwoHopDiffusion(TREE.parents[1], embeddings, torch.device("cpu")), embeddings
+    return H.TwoHopDiffusion(ROOT, embeddings, torch.device("cpu")), embeddings
 
 
 def test_encoder_and_first_codebook_receive_gradients():

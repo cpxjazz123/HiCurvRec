@@ -12,6 +12,7 @@ import pandas as pd
 from curvature_pairs import CurvatureIndex, curvature_guided_pairs
 
 TREE = Path(__file__).resolve().parents[1]
+ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
 
 
 def _frame(rows):
@@ -22,7 +23,7 @@ def _frame(rows):
 
 
 def _real_index() -> CurvatureIndex:
-    return CurvatureIndex(TREE.parents[1])
+    return CurvatureIndex(ROOT)
 
 
 def test_ratio_zero_reproduces_the_original_stream_bit_for_bit():

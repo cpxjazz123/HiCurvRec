@@ -12,7 +12,8 @@ import scipy.sparse as sp
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
-REPO = TREE.parents[1]
+ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
+REPO = ROOT
 sys.path.insert(0, str(TREE))
 import rolehead as rh  # noqa: E402
 

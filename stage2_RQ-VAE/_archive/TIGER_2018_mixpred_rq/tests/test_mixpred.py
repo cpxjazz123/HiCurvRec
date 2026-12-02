@@ -11,7 +11,8 @@ import pyarrow.parquet as pq
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
-REPO = TREE.parents[1]
+ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
+REPO = ROOT
 sys.path.insert(0, str(TREE))
 sys.path.insert(0, str(REPO))
 import mixpred as mx  # noqa: E402

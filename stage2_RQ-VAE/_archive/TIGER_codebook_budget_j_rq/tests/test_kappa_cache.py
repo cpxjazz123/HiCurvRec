@@ -11,7 +11,8 @@ import pytest
 import sys
 
 TREE = Path(__file__).resolve().parents[1]
-REPO = TREE.parents[1]
+ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
+REPO = ROOT
 sys.path.insert(0, str(TREE))
 from model.kappa_cache import KappaTable, sha256
 

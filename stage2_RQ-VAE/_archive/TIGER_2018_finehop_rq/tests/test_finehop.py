@@ -9,6 +9,7 @@ import numpy as np
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
+ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
 sys.path.insert(0, str(TREE))
 import finehop as F  # noqa: E402
 from model import RQVAE  # noqa: E402
@@ -59,7 +60,7 @@ def test_prefix_mask_before_top32(tmp_path):
     rows = {0: [(1, 0.1), (2, 0.2), (3, 0.3), (4, 0.4), (5, 0.5)]}
     path = _write_support(tmp_path / "support.npz", rows, 6)
     model = RQVAE(_cfg(), in_dim=8)
-    diffusion = F.PrefixDiffusion(TREE.parents[1], torch.zeros(6, 8), torch.device("cpu"),
+    diffusion = F.PrefixDiffusion(ROOT, torch.zeros(6, 8), torch.device("cpu"),
                                   support_path=path, support_digest=None)
     h1 = np.array([0, 0, 1, 0, 1, 0])
     h2 = np.array([0, 0, 0, 0, 1, 1])
@@ -74,7 +75,7 @@ def test_prefix_mask_before_top32(tmp_path):
 def test_single_support_row_is_skipped(tmp_path):
     path = _write_support(tmp_path / "support.npz", {0: [(1, 1.0)]}, 2)
     model = RQVAE(_cfg(), in_dim=8)
-    diffusion = F.PrefixDiffusion(TREE.parents[1], torch.zeros(2, 8), torch.device("cpu"),
+    diffusion = F.PrefixDiffusion(ROOT, torch.zeros(2, 8), torch.device("cpu"),
                                   support_path=path, support_digest=None)
     ids, _, mask = diffusion._filtered_support(np.array([0]), np.array([0, 0]),
                                                np.array([0, 0]), 2)
@@ -97,7 +98,7 @@ def test_gradient_routing(tmp_path):
             1: [(0, 0.5), (2, 0.3), (3, 0.2)]}
     path = _write_support(tmp_path / "support.npz", rows, 4)
     model = RQVAE(_cfg(), in_dim=8)
-    diffusion = F.PrefixDiffusion(TREE.parents[1], torch.zeros(4, 8), torch.device("cpu"),
+    diffusion = F.PrefixDiffusion(ROOT, torch.zeros(4, 8), torch.device("cpu"),
                                   support_path=path, support_digest=None)
     loss, stats = diffusion.loss(model, torch.tensor([0, 1]), weight=1.0)
     assert torch.isfinite(loss) and stats["l2_valid"] > 0 and stats["l3_valid"] > 0
@@ -115,7 +116,7 @@ def test_gradient_routing(tmp_path):
 def test_zero_weight_is_a_noop(tmp_path):
     path = _write_support(tmp_path / "support.npz", {0: [(1, 1.0), (2, 1.0)]}, 3)
     model = RQVAE(_cfg(), in_dim=8)
-    diffusion = F.PrefixDiffusion(TREE.parents[1], torch.zeros(3, 8), torch.device("cpu"),
+    diffusion = F.PrefixDiffusion(ROOT, torch.zeros(3, 8), torch.device("cpu"),
                                   support_path=path, support_digest=None)
     loss, stats = diffusion.loss(model, torch.tensor([0]), weight=0.0)
     assert float(loss) == 0.0 and stats["l2_valid"] == 0 and stats["l3_valid"] == 0

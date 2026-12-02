@@ -10,6 +10,7 @@ import pytest
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
+ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
 sys.path.insert(0, str(TREE))
 
 from graphlet_roles import (N_ROLES, ORBIT_TO_GLOBAL, ROLE_MASK, TYPES, InstanceSampler,
@@ -18,7 +19,7 @@ from graphlet_roles import (N_ROLES, ORBIT_TO_GLOBAL, ROLE_MASK, TYPES, Instance
 
 
 def test_pools_have_both_splits_and_valid_orbits():
-    coverage = json.loads((TREE.parents[1] / "results" / "research" / "graphlet_roles" / "coverage.json").read_text())
+    coverage = json.loads((ROOT / "results" / "research" / "graphlet_roles" / "coverage.json").read_text())
     train, heldout = load_instances("train"), load_instances("heldout")
     for name in TYPES:
         assert coverage["types"][name]["train"] > 0, name

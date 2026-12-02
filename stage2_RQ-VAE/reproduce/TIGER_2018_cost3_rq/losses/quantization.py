@@ -63,4 +63,7 @@ def quantization_total(parts, beta: float):
         total = total + term
     if levels == 0:
         raise ValueError("the quantiser returned no levels to score")
-    return total / levels
+    # Issue 504: CoST paper Eq. (3) sums the per-level codebook and beta-weighted
+    # commitment terms; the baseline's frozen averaging over levels is not applied
+    # on the CoST training path.
+    return total
