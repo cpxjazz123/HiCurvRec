@@ -1,0 +1,28 @@
+{
+  "schema": "genrec.issue507.hypotheses/1",
+  "issue": 507,
+  "baseline_sha": "29350bbcf2b37b4884a1e99edc642a5665b3e199",
+  "hypotheses": [
+    {
+      "id": "H45",
+      "statement": "Correcting the Jacobi calibration removes the artificial positive curvature drift; the score recovers toward Euclidean graphm3.",
+      "status": "UNTESTED",
+      "evidence": "audit defect 3 (2x local/global contraction mismatch)."
+    },
+    {
+      "id": "H46",
+      "statement": "The repaired curvature mechanism beats Euclidean graphm3 (0.099629).",
+      "status": "UNTESTED",
+      "evidence": "mechanism intent."
+    },
+    {
+      "id": "H47",
+      "statement": "Even with the four fixes, curvature is net-negative versus Euclidean.",
+      "status": "UNTESTED",
+      "evidence": "#505 SID layout degradation."
+    }
+  ],
+  "next_round_inputs": [
+    "The repaired run's curvature trajectory decides H45/H47; the score decides H46."
+  ]
+}
