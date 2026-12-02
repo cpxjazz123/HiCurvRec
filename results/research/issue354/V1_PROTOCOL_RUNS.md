@@ -569,3 +569,16 @@
 - Stage3 (single card, frozen protocol, generation Dec-03-2026_02-42-58): test
   recall@10 0.0681, recall@5 0.0583, ndcg@10 0.0543 - above the 0.065 bar, below
   the base 0.087.
+
+## 2026-12-03 CoST 96-dim quantisation space (#514)
+
+- CoST paper section 4.1: the encoder-to-codebook and decoder-input quantisation
+  space grows from 32 to 96 dimensions, keeping the 64-entry shared table,
+  per-level nearest-neighbour selection, per-sample squared norms, base
+  reconstruction and the SID export path (edited in place).
+- Stage2 run `stage2_8a01a4f0f7e2454784ff3b0f0c9aeb90`: 1000 epochs, final loss
+  0.569, raw collision 0.5912; SID sha256
+  `fb5513140094cef8ce4abde3291e1d715ad99df82296012d029641cb2405a871`;
+  per-level occupancy 4/60/60/40 - the first level collapsed to four codes.
+- The SID collision 0.5911 exceeds the 0.40 admission gate, so no Stage3 runs and
+  the issue's recall acceptance cannot be tested. Negative result on Amazon-2018.
