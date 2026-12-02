@@ -1,28 +1,29 @@
 {
   "schema": "genrec.issue501.hypotheses/1",
   "issue": 501,
-  "baseline_sha": "a118dbb53d9b00cc2f4faba3a7c2d72a407cdcb7",
+  "baseline_sha": "6b54528df9f17f377298676a815f2cc60eb29442",
   "hypotheses": [
     {
       "id": "H36",
       "statement": "The induced open wedge (real edges, 99.9% coverage) beats graphm3 (0.099629).",
-      "status": "UNTESTED",
-      "evidence": "graphwedge_stats.json coverage 0.9991; graphm3 record 0.099629."
+      "status": "REFUTED",
+      "evidence": "test_R@10 0.098942 (2,451 hits), 17 hits below graphm3."
     },
     {
       "id": "H37",
       "statement": "The wedge lands between graphm4 (0.093089) and graphm3 (0.099629): coverage helps, closure still dominates.",
-      "status": "UNTESTED",
-      "evidence": "motif ordering #488/#495/#498/#500."
+      "status": "SUPPORTED",
+      "evidence": "0.098942 is between the two references; +145 over graphm4, -17 vs graphm3."
     },
     {
       "id": "H38",
       "statement": "An open (non-closed) structure carries no usable global signal; wedge at or below graphm4.",
-      "status": "UNTESTED",
-      "evidence": "reciprocal sparsity 20.68% vs 4-ring 98.32%."
+      "status": "REFUTED",
+      "evidence": "+145 hits over graphm4 and +358 over base_rq."
     }
   ],
   "next_round_inputs": [
-    "The single frozen Stage3 run decides between H36/H37/H38; no retry or seed variation."
+    "Real-edge coverage is worth ~+1.45 pp; closure adds only the last ~0.07 pp.",
+    "Next single-motif work must combine closed edges with the open wedge, not search another sparse motif."
   ]
 }

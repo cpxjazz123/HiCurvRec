@@ -43,3 +43,15 @@ max 1,212; valid 9,913 / masked 9 (the isolated nodes); coverage 99.91%.
 - SID gate `allow=true` (collision `0.0258`, quant `0.1071` — above the 0.100
   diagnostic band with a warning, effective rank `7.81` below the 8.0 limit).
   Hard gate is collision < 0.40; the warning is recorded, not suppressed.
+
+## Stage3 and closure
+
+- generation `Dec-02-2026_22-41-45`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07912158889068303`, `R@10=0.09894235427095108` (2,451 hits).
+- paired: vs `base_rq` **+358 (+1.445 pp)**, vs `graphm3` **−17 (−0.069 pp)**,
+  vs `graphm4` +145, vs `graphffl` +147, vs `graphrecip` +319, vs R2 163
+  −99, vs R2 123 −115; first failures `12807/7965/887/662`; conditional
+  `L2|L1=0.3343`, `L3|L2=0.7782`; `l1_hard_er=16.382`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/208/` (46 files).
+- Outcome: H36 REFUTED, H37 SUPPORTED, H38 REFUTED; see `VERDICT.md`.
