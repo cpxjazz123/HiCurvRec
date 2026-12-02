@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.issue498.module_checks/1",
+  "checks": [
+    {
+      "module": "graphffl.ffl_adjacency directed cycle",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_rq/tests/test_graphffl.py::test_a_directed_three_cycle_has_no_ffl_motif",
+      "status": "PASS"
+    },
+    {
+      "module": "graphffl.ffl_adjacency transitive triangle",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_rq/tests/test_graphffl.py::test_a_transitive_triangle_keeps_every_edge_at_weight_one",
+      "status": "PASS"
+    },
+    {
+      "module": "graphffl.FFLTarget",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_rq/tests/test_graphffl.py::test_the_real_target_is_hash_bound_and_masks_2490_nodes",
+      "status": "PASS"
+    },
+    {
+      "module": "graph_coordinate_loss zero weight",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_rq/tests/test_graphffl.py::test_zero_weight_is_the_baseline_path",
+      "status": "PASS"
+    },
+    {
+      "module": "encoder gradient",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_rq/tests/test_graphffl.py::test_the_coordinate_gradient_reaches_the_encoder",
+      "status": "PASS"
+    },
+    {
+      "module": "checkpoint reload audit",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_rq/tests/test_graphffl.py::test_checkpoint_reload_reproduces_the_audit",
+      "status": "PASS"
+    },
+    {
+      "module": "four-rank DDP smoke",
+      "evidence": "results/research/issue498/ddp_smoke.log",
+      "status": "PASS"
+    }
+  ]
+}
