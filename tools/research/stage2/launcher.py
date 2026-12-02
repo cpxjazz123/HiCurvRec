@@ -356,11 +356,7 @@ def is_child_rank() -> bool:
 def _universe(entry: Path) -> int:
     """The number of items the trainer will iterate: its own embedding row count."""
     import numpy as np
-    root = entry.parent
-    for parent in entry.parents:
-        if (parent / "stage1_GeneEmbedding").is_dir():
-            root = parent
-            break
+    root = contract.resolve_root(entry)
     array = np.load(Path(root).joinpath(*contract.DATA_FILES["embeddings"]), mmap_mode="r")
     return int(array.shape[0])
 
