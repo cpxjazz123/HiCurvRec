@@ -81,7 +81,7 @@ class R3NRQLayer(nn.Module):
         alpha = (x @ self.ref) / denom
         return x - alpha.unsqueeze(-1) * self.ref
 
-    def forward(self, x: torch.Tensor):
+    def forward(self, x: torch.Tensor, infer_use_sk: bool = False):
         residual = self._project(x.view(x.shape[0], self.dim))
         quantized = torch.zeros_like(residual)
         parts = []
