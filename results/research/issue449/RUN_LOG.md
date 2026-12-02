@@ -12,4 +12,4 @@
 - Tests: graphpos full 34 passed; graphprune full 29 passed.
 - `results/research/curvature_gain/IDENTITY_INVALID.json` marks old SIDs/metrics
   invalid; old Stage2 metrics are not modified.
-- Commits `9136b823` (fix) and the test commit below.
+- Commits `9136b823` (fix), `bf20cfd5` (tests/evidence), `60396086` (withdrawn attribution).

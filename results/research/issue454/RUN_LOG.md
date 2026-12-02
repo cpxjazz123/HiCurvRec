@@ -5,4 +5,4 @@
 - Patched export, trace, merge and audit to use the codec.
 - Tests: namespace 4 passed; merge 5 passed; audit passed.
 - Confirmed archived R2 189/190/191 predictions remain unchanged.
-- Commit `142baf4c6` (codec/merge/audit); follow-up test commit recorded below.
+- Commit `142baf4c6` (codec/merge/audit); extra rejection tests and evidence in `bf20cfd5`.
