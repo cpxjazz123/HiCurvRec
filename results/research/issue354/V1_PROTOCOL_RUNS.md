@@ -286,3 +286,22 @@
   `83618216de761a5d99f59fd7b2b7821758a94dc0519f4be41db31e0d6a7042cf`.
   Below the 0.065 bar and the baseline 0.087 -> the QINCo mechanism is a negative
   result on Amazon-2018.
+
+## 2026-12-02 Guided SID rerun (#481)
+
+- Mechanism fix: the forced first layer feeds F.embedding(forced) directly and
+  its quant is detached from the finer residual chain, so the reconstruction
+  gradient reaches the first-layer code vector (a recon-only test fails before,
+  passes after); per-epoch first-layer gradient norm, quant term, level occupancy
+  and SID collision are logged, and the reloaded checkpoint reproduces the SID
+  hash (reload_check match=True, sid sha e273735e...).
+- Stage2 run `stage2_fa981fe6d9f042e6814a303e33a0ebf8`: 1000 epochs, final
+  collision 0.1738; SID sha256
+  `f8519b3b368a3b393cdc2fc9ec4ae231ba293b3ae46574c00da21711eac9c10d`.
+- SID levels 165/246/256/20, L3 triples 8430 of 9922, collision 0.1504 < 0.40;
+  quant error 0.034 (below the 0.035 band) and effective rank 12.33 (warnings
+  only); tier record: L2 prefixes 3376, refinement gain -0.522 bits, conditional
+  G3 2.692 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0691, recall@5 0.0582,
+  ndcg@10 0.0542 over 24,772 users; trainer sha 83618216...; above the 0.065 bar
+  but below the earlier verified 0.08247 of the same mechanism.
