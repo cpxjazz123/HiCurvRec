@@ -1,0 +1,24 @@
+{
+  "schema": "genrec.issue485.l2_target_alignment/1",
+  "description": "Within-L2-code variance of the frozen C4 target y_sq, computed over the catalogue with the same target file for two SIDs.",
+  "target": {"path": "results/research/issue485/square_cluster_target.npz", "sha256": "17613ce2aec92d7c5f95ecf62b487e27a14bc8cf3b29091167740eb78ce20e9d"},
+  "method": "codes = item_sids[i][1]; mean of var(y_sq[valid & code==c]) over codes with >=2 valid items; total = var(y_sq[valid])",
+  "candidate": {
+    "arm": "TIGER_2018_graphsq_rq",
+    "sid": "results/stage2_RQ-VAE/_runs/stage2_issue485_r1/TIGER_2018_graphsq_rq/result/item_sids.json",
+    "sid_sha256": "5c22f22a4976bc981a22ca96aa61f53c27567861c5522f547378bbac82dba7dd",
+    "l2_codes": 249, "codes_ge2": 235,
+    "within_code_var_mean": 0.05102017543754204,
+    "total_var": 0.9387374520301819,
+    "between_code_var_share": 0.945650218463957
+  },
+  "reference_r2_163": {
+    "arm": "TIGER_2018_graphcoord_rq",
+    "sid": "results/stage2_RQ-VAE/_runs/stage2_397339a04d674235a5abc8bdffe3caaa/TIGER_2018_graphcoord_rq/result/item_sids.json",
+    "sid_sha256": "6b1509f4909c0d8e9a67453652309786f5566360d6cb7e855dec6e1c486c933d",
+    "l2_codes": 256, "codes_ge2": 256,
+    "within_code_var_mean": 0.6671030030965958,
+    "total_var": 0.9387374520301819,
+    "between_code_var_share": 0.2893614698615994
+  }
+}

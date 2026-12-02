@@ -1,0 +1,255 @@
+{
+  "schema": "genrec.issue485.stage3_analysis/1",
+  "candidate": "results/stage3_T5Train/TIGER_2018_graphsq_rq/logs/Amazon_2018_Instruments/Dec-02-2026_18-55-00",
+  "reference": {
+    "r2_163": "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24",
+    "r2_123": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18"
+  },
+  "candidate_summary": {
+    "n": 24772,
+    "hits": 2099,
+    "recall@10": 0.08473276279670595,
+    "first_failure_counts": {
+      "L1": 195,
+      "L2": 11341,
+      "L3": 9873,
+      "full_SID": 1264,
+      "item_hit": 22673
+    },
+    "first_failure_share": {
+      "L1": 0.007871790731471016,
+      "L2": 0.4578152753108348,
+      "L3": 0.3985548199580171,
+      "full_SID": 0.051025351202971095,
+      "item_hit": 0.9152672372032941
+    },
+    "zero_hit_share_by_level": {
+      "L1": 0.00787179073147104,
+      "L2": 0.4656870660423058,
+      "L3": 0.8642418860003229,
+      "full_SID": 0.9152672372032941,
+      "item": 0.9152672372032941
+    },
+    "conditional_survival": {
+      "L2_given_L1": 0.5385523050006104,
+      "L3_given_L2": 0.2540797824116047,
+      "full_given_L3": 0.375854891465953
+    },
+    "l1_margin": {
+      "mean_rank": 0.9906749555950266,
+      "median_rank": 0.0,
+      "rank_lt20_share": 0.992128209268529
+    }
+  },
+  "reference_summary": {
+    "r2_163": {
+      "n": 24772,
+      "hits": 2550,
+      "recall@10": 0.10293880187308252,
+      "first_failure_counts": {
+        "L1": 12318,
+        "L2": 8108,
+        "L3": 1038,
+        "full_SID": 758,
+        "item_hit": 22222
+      },
+      "first_failure_share": {
+        "L1": 0.4972549652833845,
+        "L2": 0.3273050217988051,
+        "L3": 0.04190214758598418,
+        "full_SID": 0.030599063458743744,
+        "item_hit": 0.8970611981269175
+      },
+      "zero_hit_share_by_level": {
+        "L1": 0.4972549652833844,
+        "L2": 0.8245599870821896,
+        "L3": 0.8664621346681738,
+        "full_SID": 0.8970611981269174,
+        "item": 0.8970611981269174
+      },
+      "conditional_survival": {
+        "L2_given_L1": 0.34896418821262243,
+        "L3_given_L2": 0.7611596870685688,
+        "full_given_L3": 0.22914147521160821
+      },
+      "l1_margin": {
+        "mean_rank": 40.563297271112546,
+        "median_rank": 19.0,
+        "rank_lt20_share": 0.5046423381236881
+      }
+    },
+    "r2_123": {
+      "n": 24772,
+      "hits": 2566,
+      "recall@10": 0.1035846923946391,
+      "first_failure_counts": {
+        "L1": 12117,
+        "L2": 8353,
+        "L3": 995,
+        "full_SID": 741,
+        "item_hit": 22206
+      },
+      "first_failure_share": {
+        "L1": 0.48914096560632975,
+        "L2": 0.3371952204101405,
+        "L3": 0.04016631680930082,
+        "full_SID": 0.02991280477958986,
+        "item_hit": 0.8964153076053609
+      },
+      "zero_hit_share_by_level": {
+        "L1": 0.4891409656063297,
+        "L2": 0.8263361860164702,
+        "L3": 0.866502502825771,
+        "full_SID": 0.8964153076053609,
+        "item": 0.8964153076053609
+      },
+      "conditional_survival": {
+        "L2_given_L1": 0.3399446858949032,
+        "L3_given_L2": 0.7687122268712226,
+        "full_given_L3": 0.22407015421832477
+      },
+      "l1_margin": {
+        "mean_rank": 36.54977393831746,
+        "median_rank": 18.0,
+        "rank_lt20_share": 0.5130389149039238
+      }
+    }
+  },
+  "paired_vs_r2_163": {
+    "hits_candidate": 2099,
+    "hits_reference": 2550,
+    "hit_difference": -451,
+    "pp_difference": -0.018206039076376565,
+    "candidate_only": 326,
+    "reference_only": 777,
+    "lost_rows": [
+      49,
+      77,
+      111,
+      127,
+      199,
+      286,
+      302,
+      324,
+      335,
+      396,
+      398,
+      426,
+      428,
+      444,
+      450,
+      454,
+      543,
+      559,
+      570,
+      595
+    ],
+    "gained_rows": [
+      29,
+      43,
+      72,
+      168,
+      172,
+      213,
+      495,
+      504,
+      567,
+      579,
+      689,
+      850,
+      1307,
+      1340,
+      1361,
+      1569,
+      1701,
+      1725,
+      1805,
+      1975
+    ]
+  },
+  "paired_vs_r2_123": {
+    "hits_candidate": 2099,
+    "hits_reference": 2566,
+    "hit_difference": -467,
+    "pp_difference": -0.01885192959793315,
+    "candidate_only": 501,
+    "reference_only": 968,
+    "lost_rows": [
+      49,
+      73,
+      74,
+      79,
+      96,
+      127,
+      171,
+      188,
+      199,
+      251,
+      253,
+      286,
+      365,
+      372,
+      396,
+      398,
+      422,
+      426,
+      428,
+      444
+    ],
+    "gained_rows": [
+      72,
+      110,
+      134,
+      168,
+      172,
+      186,
+      213,
+      303,
+      354,
+      495,
+      567,
+      579,
+      644,
+      689,
+      739,
+      761,
+      802,
+      845,
+      850,
+      1066
+    ]
+  },
+  "stage2_er": {
+    "l1_positive_hit_rate": 0.581785887292104,
+    "l1_negative_hit_probability": 0.43435135824327575,
+    "l1_hard_er": 1.3394360953425446
+  },
+  "square_target": {
+    "path": "results/research/issue485/square_cluster_target.npz",
+    "sha256": "17613ce2aec92d7c5f95ecf62b487e27a14bc8cf3b29091167740eb78ce20e9d",
+    "audit_loss": 0.03625219687819481,
+    "audit_swap_delta": 6.920099258422852e-05,
+    "quantile_groups": {
+      "low": {
+        "rows": 8210,
+        "L1_survival": 0.999878197320341,
+        "L2_survival": 0.366747868453106,
+        "recall@10": 0.07673568818514007
+      },
+      "mid": {
+        "rows": 8261,
+        "L1_survival": 0.9774845660331679,
+        "L2_survival": 0.41278295605858856,
+        "recall@10": 0.07202517854981237
+      },
+      "high": {
+        "rows": 8158,
+        "L1_survival": 0.9997548418730081,
+        "L2_survival": 0.8296151017406227,
+        "recall@10": 0.10713410149546458
+      }
+    },
+    "l2_within_code_y_var_mean": 0.051020177695062056,
+    "l2_codes_with_at_least_2_valid": 235
+  }
+}

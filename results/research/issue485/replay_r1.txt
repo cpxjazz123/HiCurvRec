@@ -1,0 +1,47 @@
+START: 2026-12-02T19:05:44+11:00
+{
+ "schema": "genrec.pipeline.replay/1",
+ "run": {
+  "arm": "TIGER_2018_graphsq_rq",
+  "stage2_run_id": "stage2_issue485_r1",
+  "stage3_run_id": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphsq_rq/logs/Amazon_2018_Instruments/Dec-02-2026_18-55-00"
+ },
+ "status": "PASS",
+ "failed": [],
+ "analysis": {
+  "schema": "genrec.pipeline.analysis/1",
+  "identity": {
+   "schema": "genrec.pipeline.identity/1",
+   "kind": "stage3_final",
+   "arm": "TIGER_2018_graphsq_rq",
+   "stage2_run_id": "stage2_issue485_r1",
+   "stage3_run_id": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphsq_rq/logs/Amazon_2018_Instruments/Dec-02-2026_18-55-00",
+   "test_final": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphsq_rq/logs/Amazon_2018_Instruments/Dec-02-2026_18-55-00/test_final.json",
+    "sha256": "6d3caec420e9006c2959a4fe2a1eb9670d6fabadc98b5c0dfea9db6abc525fc4"
+   },
+   "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_issue485_r1/TIGER_2018_graphsq_rq/result/item_sids.json",
+    "sha256": "5c22f22a4976bc981a22ca96aa61f53c27567861c5522f547378bbac82dba7dd",
+    "recorded_sha256": "5c22f22a4976bc981a22ca96aa61f53c27567861c5522f547378bbac82dba7dd"
+   },
+   "stage2_checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_issue485_r1/TIGER_2018_graphsq_rq/result/rqvae_best.pth",
+    "sha256": "bbc9139dd0bcfe4f2c03a5036be2b2d60fb4c8d34282546b978110cddfb578a3",
+    "recorded_s
+{'check': 'sid_chain:distinct_l3_triples', 'expected': 6674, 'actual': 6674, 'tolerance': 0, 'status': 'PASS'}
+{'check': 'sid_chain:distinct_l2_prefixes', 'expected': 650, 'actual': 650, 'tolerance': 0, 'status': 'PASS'}
+{'check': 'sid_chain:l3_collision', 'expected': 0.32735335617818984, 'actual': 0.32735335617818984, 'tolerance': 1e-10, 'status': 'PASS'}
+{'check': 'sid_chain:l3_refinement_gain_bits', 'expected': 4.874086048201238, 'actual': 4.874086048200158, 'tolerance': 1e-10, 'status': 'PASS'}
+{'check': 'independent_reduction:test_recall@5', 'expected': 0.06729371871467786, 'actual': 0.06729371871467786, 'tolerance': 1e-10, 'status': 'PASS'}
+{'check': 'independent_reduction:test_recall@10', 'expected': 0.08473276279670595, 'actual': 0.08473276279670595, 'tolerance': 1e-10, 'status': 'PASS'}
+{'check': 'independent_reduction:test_ndcg@5', 'expected': 0.05733176259734734, 'actual': 0.05733176259734748, 'tolerance': 1e-10, 'status': 'PASS'}
+{'check': 'independent_reduction:test_ndcg@10', 'expected': 0.06293643843522033, 'actual': 0.06293643843522059, 'tolerance': 1e-10, 'status': 'PASS'}
+{'check': 'artefact:test_final', 'path': '/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphsq_rq/logs/Amazon_2018_Instruments/Dec-02-2026_18-55-00/test_final.json', 'recorded': '6d3caec420e9006c2959a4fe2a1eb9670d6fabadc98b5c0dfea9db6abc525fc4', 'current': '6d3caec420e9006c2959a4fe2a1eb9670d6fabadc98b5c0dfea9db6abc525fc4', 'status': 'PASS'}
+{'check': 'artefact:sid', 'path': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_issue485_r1/TIGER_2018_graphsq_rq/result/item_sids.json', 'recorded': '5c22f22a4976bc981a22ca96aa61f53c27567861c5522f547378bbac82dba7dd', 'current': '5c22f22a4976bc981a22ca96aa61f53c27567861c5522f547378bbac82dba7dd', 'status': 'PASS'}
+{'check': 'artefact:stage2_checkpoint', 'path': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_issue485_r1/TIGER_2018_graphsq_rq/result/rqvae_best.pth', 'recorded': 'bbc9139dd0bcfe4f2c03a5036be2b2d60fb4c8d34282546b978110cddfb578a3', 'current': 'bbc9139dd0bcfe4f2c03a5036be2b2d60fb4c8d34282546b978110cddfb578a3', 'status': 'PASS'}
+{'check': 'artefact:stage2_export_manifest', 'path': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_issue485_r1/TIGER_2018_graphsq_rq/result/export_manifest.json', 'recorded': '1948587c94e42ff3eab115b32a5215a2c0155f53e660d607be88170ea592c6fe', 'current': '1948587c94e42ff3eab115b32a5215a2c0155f53e660d607be88170ea592c6fe', 'status': 'PASS'}
+{'check': 'artefact:archive_binding', 'path': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_issue485_r1/TIGER_2018_graphsq_rq/result/archive_binding.json', 'recorded': '65c122084ae31ccd3c347d77c08c53784417ced040f3e0884fc2d14ff7675fdb', 'current': '65c122084ae31ccd3c347d77c08c53784417ced040f3e0884fc2d14ff7675fdb', 'status': 'PASS'}
+VERDICT None
+EXIT: 0
+END: 2026-12-02T19:05:45+11:00

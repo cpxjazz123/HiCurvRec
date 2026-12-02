@@ -1,0 +1,25 @@
+{
+  "issue": 485,
+  "commit": "7b7b4ad6",
+  "state": "WORKING",
+  "infra_mode": "FROZEN",
+  "done": [
+    "C1 implementation + 37 tests + four-rank gloo smoke",
+    "C2 four-rank 1000-epoch Stage2 (run stage2_issue485_r1)",
+    "C3 SID gate allow=true (collision 0.3274 < 0.40)",
+    "C4 Stage3 150 epochs, same-run decode trace, R@10 0.08473276279670595",
+    "C5 Stage4 audit PASS / archive_ready=true / issues=[]",
+    "C6 analysis + replay + R2 archive r2:genrec/195"
+  ],
+  "reused": [],
+  "not_run": [],
+  "failed": [],
+  "infra_faults": [],
+  "running": [],
+  "next_commands": [
+    "python3 tools/commit_guard.py",
+    "commit and push, comment the verdict on issue 485, gh issue close 485"
+  ],
+  "blocked_by": null,
+  "updated_at": "2026-12-02T08:10:00Z"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "genrec.issue485.module_checks/1",
+  "checks": [
+    {"module": "graphsq.square_clustering", "evidence": "stage2_RQ-VAE/TIGER_2018_graphsq_rq/tests/test_graphsq.py::test_vectorised_and_reference_definitions_agree", "status": "PASS"},
+    {"module": "graphsq.build_target", "evidence": "results/research/issue485/graphsq_stats.json", "status": "PASS"},
+    {"module": "graphsq.SquareTarget", "evidence": "stage2_RQ-VAE/TIGER_2018_graphsq_rq/tests/test_graphsq.py::test_real_target_has_the_frozen_masks_and_non_popularity", "status": "PASS"},
+    {"module": "model.RQLayer.forward(return_l2=True)", "evidence": "stage2_RQ-VAE/TIGER_2018_graphsq_rq/tests/test_graphsq.py::test_l2_dual_forward_and_gradient_routes", "status": "PASS"},
+    {"module": "train_rqvae.sq_weight", "evidence": "stage2_RQ-VAE/TIGER_2018_graphsq_rq/tests/test_graphsq.py::test_zero_weight_ramp_is_off_through_epoch_500", "status": "PASS"},
+    {"module": "checkpoint reload audit", "evidence": "stage2_RQ-VAE/TIGER_2018_graphsq_rq/tests/test_graphsq.py::test_checkpoint_reload_reproduces_the_l2_audit", "status": "PASS"}
+  ]
+}

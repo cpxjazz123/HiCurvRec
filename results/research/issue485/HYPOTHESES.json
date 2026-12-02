@@ -1,0 +1,125 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 485,
+  "inherited_from": "results/research/issue482/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "4-ring square clustering is a degree-corrected structural role rather than a popularity proxy.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue485/graphsq_stats.json",
+        "stage2_RQ-VAE/TIGER_2018_graphsq_rq/tests/test_graphsq.py"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The actionable regression class of the graph candidates is true L2 residual ordering, not L1 initialization.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue482/stage3_analysis.json",
+        "results/research/issue485/DIAGNOSIS.md"
+      ],
+      "origin_issue": 482,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "A training-time L2 dual fragmentation readout improves Stage3 Recall@10 over GraphCoord.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue482/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphfrag_rq/logs/Amazon_2018_Instruments/Dec-02-2026_18-06-32/test_final.json"
+      ],
+      "origin_issue": 482,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "Init-only graph changes are the main cause of the graph-candidate regressions.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/research/issue480/stage3_analysis.json"
+      ],
+      "origin_issue": 480,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The training-time L1 candidate reduced L1 first failures by 87 yet lost 101 hits overall; causality is not established."
+    },
+    {
+      "id": "H5",
+      "statement": "A degree-corrected 4-ring square-cluster target is not a popularity proxy.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue485/graphsq_stats.json",
+        "stage2_RQ-VAE/TIGER_2018_graphsq_rq/tests/test_graphsq.py"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "Supervising the L2 residual hard code with square clustering improves L2 first-failure survival and Stage3 Recall@10 over GraphCoord.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue485/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphsq_rq/logs/Amazon_2018_Instruments/Dec-02-2026_18-55-00/test_final.json"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H7",
+      "statement": "The L2 square-cluster readout reaches the hard L2 code: it raises the between-code share of the frozen C4 target variance far above the frozen GraphCoord SID.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue485/l2_target_alignment.json",
+        "results/research/issue485/stage3_analysis.json"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H8",
+      "statement": "The L1 Sinkhorn occupancy collapse (223 unique codes at epoch 500 to 72 at epoch 1000) is caused by the sq gradient through the shared encoder.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/stage2_RQ-VAE/_runs/stage2_issue485_r1/TIGER_2018_graphsq_rq/result/logs/train_migrated.log",
+        "results/stage2_RQ-VAE/_runs/stage2_397339a04d674235a5abc8bdffe3caaa/TIGER_2018_graphcoord_rq/result/logs/train_migrated.log",
+        "results/stage2_RQ-VAE/_runs/stage2_82f2172425bb4360aff57c47d723b570/TIGER_2018_graphcoord_rq/result/logs/train_migrated.log",
+        "results/stage2_RQ-VAE/_runs/stage2_bb6510c338e84c0188dbbda3d1a5124c/TIGER_2018_graphcoord_rq/result/logs/train_migrated.log"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Collapse begins exactly at sq activation in this run, but identical frozen GraphCoord runs end with 110/125/250 L1 codes, so run-specific drift is a competing explanation; CLAUDE.md §19g forbids the ablation that would separate them."
+    },
+    {
+      "id": "H9",
+      "statement": "Structural alignment of the L2 code is sufficient to improve next-item retrieval through the SID beam.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue485/l2_target_alignment.json",
+        "results/research/issue485/stage3_analysis.json"
+      ],
+      "origin_issue": 485,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}

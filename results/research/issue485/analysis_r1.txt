@@ -1,0 +1,95 @@
+CMD: /home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 results/research/issue485/analyze_stage3.py
+START: 2026-12-02T19:04:17+11:00
+{
+  "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue485/stage3_analysis.json",
+  "candidate": {
+    "n": 24772,
+    "hits": 2099,
+    "recall@10": 0.08473276279670595,
+    "first_failure_counts": {
+      "L1": 195,
+      "L2": 11341,
+      "L3": 9873,
+      "full_SID": 1264,
+      "item_hit": 22673
+    },
+    "first_failure_share": {
+      "L1": 0.007871790731471016,
+      "L2": 0.4578152753108348,
+      "L3": 0.3985548199580171,
+      "full_SID": 0.051025351202971095,
+      "item_hit": 0.9152672372032941
+    },
+    "zero_hit_share_by_level": {
+      "L1": 0.00787179073147104,
+      "L2": 0.4656870660423058,
+      "L3": 0.8642418860003229,
+      "full_SID": 0.9152672372032941,
+      "item": 0.9152672372032941
+    },
+    "conditional_survival": {
+      "L2_given_L1": 0.5385523050006104,
+      "L3_given_L2": 0.2540797824116047,
+      "full_given_L3": 0.375854891465953
+    },
+    "l1_margin": {
+      "mean_rank": 0.9906749555950266,
+      "median_rank": 0.0,
+      "rank_lt20_share": 0.992128209268529
+    }
+  },
+  "vs163": {
+    "hits_candidate": 2099,
+    "hits_reference": 2550,
+    "hit_difference": -451,
+    "pp_difference": -0.018206039076376565,
+    "candidate_only": 326,
+    "reference_only": 777,
+    "lost_rows": [
+      49,
+      77,
+      111,
+      127,
+      199,
+      286,
+      302,
+      324,
+      335,
+      396,
+      398,
+      426,
+      428,
+      444,
+      450,
+      454,
+      543,
+      559,
+      570,
+      595
+    ],
+    "gained_rows": [
+      29,
+      43,
+      72,
+      168,
+      172,
+      213,
+      495,
+      504,
+      567,
+      579,
+      689,
+      850,
+      1307,
+      1340,
+      1361,
+      1569,
+      1701,
+      1725,
+      1805,
+      1975
+    ]
+  }
+}
+EXIT: 0
+END: 2026-12-02T19:04:18+11:00
