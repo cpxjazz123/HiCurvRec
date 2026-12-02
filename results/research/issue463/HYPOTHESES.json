@@ -1,0 +1,109 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 463,
+  "inherited_from": "results/research/issue460/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A k-core shell-role item×code term changes L2 hard choices and is a viable L2-only mechanism.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue460/pytest.txt",
+        "stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_graphcore.py"
+      ],
+      "origin_issue": 460,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "k-core role is only a degree proxy.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue460/role_stats.json",
+        "stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_graphcore.py"
+      ],
+      "origin_issue": 460,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "L2 bias necessarily changes L1/L3 assignment paths.",
+      "status": "REFUTED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_graphcore.py"
+      ],
+      "origin_issue": 460,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "The referenced graphcoord L1 first-drop is a representation/ordering failure rather than beam width.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue463/trace_evidence.json"
+      ],
+      "origin_issue": 463,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "Directed transition asymmetry is not a degree/popularity proxy.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue463/asym_stats.json",
+        "results/research/issue463/asymbar_control.json"
+      ],
+      "origin_issue": 463,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "An L1 item×code asym bias at eta=0.01 changes at least one L1 hard token with finite encoder/L1-codebook gradients.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphasym_rq/tests/test_graphasym.py",
+        "results/research/issue463/pytest.txt"
+      ],
+      "origin_issue": 463,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H7",
+      "statement": "A L1 hard-token change always leaves L2/L3 tokens unchanged.",
+      "status": "REFUTED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphasym_rq/tests/test_graphasym.py",
+        "results/research/issue463/DIAGNOSIS.md"
+      ],
+      "origin_issue": 463,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The residual to L2 changes in general; only the constructed batch-level boundary check is claimed."
+    },
+    {
+      "id": "H8",
+      "statement": "Clearing the prior before export makes checkpoint/summary/export statistics describe the cleared SID path while biased_* fields retain the mechanism-period values.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphasym_rq/tests/test_graphasym.py",
+        "stage2_RQ-VAE/TIGER_2018_graphasym_rq/train_rqvae.py"
+      ],
+      "origin_issue": 463,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}
