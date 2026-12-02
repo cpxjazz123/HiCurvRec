@@ -368,3 +368,17 @@
   -0.194 bits, conditional G3 2.328 bits.
 - Stage3 (single card, frozen protocol): test recall@10 0.0742, recall@5 0.0631,
   ndcg@10 0.0581 over 24,772 users - above the 0.065 bar, below the base 0.087.
+
+## 2026-12-02 HG-Rec ball-aligned quantisation (#491)
+
+- The commitment and codebook terms keep the baseline's structure but measure the
+  squared Poincare distance between the expmap0 images of the residual and the
+  selected code word; the commitment feeds the residual side and the codebook the
+  code-word side.
+- The real-entry smoke refuses both variants: the acosh form's derivative diverges
+  for near-coincident pairs (post-selection), and the stable asinh identity also
+  ends with levels 1/2/3 below two codewords. A direct probe with the fresh model
+  reaches a constant ball distance matrix at the last level ("Cannot center a
+  constant distance matrix"), so the ball measuration collapses the fixed 256
+  capacity at this curvature and latent scale. No formal Stage2/Stage3 run; the
+  mechanism is a negative result on Amazon-2018.
