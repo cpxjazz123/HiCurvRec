@@ -257,3 +257,16 @@
 - Run stage2_0bca1fa1: three-level collision 0.996170 -> SID admission refuses;
   no Stage3.  The earlier distance-only hgrec2 run (0.0826) stays a diagnostic;
   group 4 reflects the refused current candidate.
+
+## 2026-12-02 QINCo degeneration guards (#475)
+
+- The segment-1 selection is a single shared no_grad function with finite checks
+  (a non-finite level raises), and both evaluation and the final export refuse to
+  write a SID when any level has <=2 unique codes.
+- Tests: 8 passing (finite-candidate rejection, the implicit codebook, the
+  two-segment forward, initialisation, reload).
+- The formal rerun is blocked by launcher infrastructure flakes (a zombie-held
+  serial lock, a worker exiting before the smoke writes): dispatch records under
+  stage2_df5960ed / 32eab5b1 / 65b299f2 are exited_incomplete; the earlier
+  degenerate run 6abe5a1d stays the diagnostic (2 unique triples per level with a
+  collapsed encoder, loss 2e-4).
