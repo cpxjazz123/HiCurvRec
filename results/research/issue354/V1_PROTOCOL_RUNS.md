@@ -382,3 +382,21 @@
   constant distance matrix"), so the ball measuration collapses the fixed 256
   capacity at this curvature and latent scale. No formal Stage2/Stage3 run; the
   mechanism is a negative result on Amazon-2018.
+
+## 2026-12-02 CoST grouped contrast (#492/#493)
+
+- Candidate TIGER_2018_cost3_rq: a clean copy of baseline/TIGER_2018_base_rq with
+  the CoST term (weight 0.1, temperature 0.1) whose contrast runs over mutually
+  exclusive groups of at most 256 items; each input's positive is its own decoder
+  output, the negatives are the same group's other outputs (issue 492). Issue 493
+  fixed the aggregation: the group cross-entropies are summed and divided by the
+  total effective item count, so each anchor counts once.
+- Stage2 run `stage2_ffacdb61f6b74032824291f5f70da9ce`: 1000 epochs, final loss
+  0.568 with the contrast dominant, raw collision 0.2511; SID sha256
+  `2379049d453d16a45aabd08ff3191b5c941539c84de216d953cfa944ed95b139`;
+  per-level occupancy 27/50/256/37, L3 triples 7434 of 9922, collision 0.2508.
+- Admission: collision 0.2508 < 0.40 (pass); quant error 2.252 and effective rank
+  13.40 above the diagnostic bands (warnings). Tier record: refinement gain
+  -1.302 bits, conditional G3 3.126 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0633, recall@5 0.0528,
+  ndcg@10 0.0490 - below the 0.065 bar and the base 0.087.
