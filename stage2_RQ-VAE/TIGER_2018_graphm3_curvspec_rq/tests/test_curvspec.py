@@ -197,3 +197,12 @@ def test_trainer_audit_uses_the_curvspec_head_attributes():
     assert "geohead.tau" not in source
     assert "geohead.sigma" in source
     assert "geohead.edge_geodesic_sq()" in source
+
+
+def test_motif_edges_can_be_sampled_from_an_explicit_repo_root():
+    coords = np.zeros((9922, 32))
+    valid = np.ones(9922, dtype=bool)
+    edge_u, edge_v = CS.sample_motif_edges(coords, valid, samples=32, repo_root=ROOT)
+    assert edge_u.shape == edge_v.shape == (32,)
+    assert edge_u.min() >= 0 and edge_v.max() < 9922
+    assert np.all(edge_u != edge_v)

@@ -19,6 +19,8 @@ The geodesic distance and diameter normalisation are the verified #528 module.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -62,13 +64,20 @@ def phi(x: torch.Tensor, sigma: torch.Tensor) -> torch.Tensor:
 
 
 def sample_motif_edges(coords: np.ndarray, valid: np.ndarray,
-                       *, samples: int = EDGE_SAMPLES,
-                       seed: int = SEED) -> tuple[np.ndarray, np.ndarray]:
-    """Deterministically sample positive triangle-adjacency edges (weighted)."""
+                       *, samples: int = EDGE_SAMPLES, seed: int = SEED,
+                       repo_root: str | Path | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Deterministically sample positive triangle-adjacency edges (weighted).
+
+    ``repo_root`` is passed by the trainer because the staged source tree cannot
+    rely on ``graphcoord.repo_root`` from inside the immutable run snapshot.
+    """
     from graphcoord import load_adjacency
     from graphm3 import triangle_adjacency
 
-    tri = triangle_adjacency(load_adjacency()).tocoo()
+    path = None
+    if repo_root is not None:
+        path = Path(repo_root) / "assets" / "behavior_graph_2018" / "undirected.npz"
+    tri = triangle_adjacency(load_adjacency(path)).tocoo()
     valid = np.asarray(valid, dtype=bool)
     upper = tri.row < tri.col
     keep = upper & valid[tri.row] & valid[tri.col] & (tri.data > 0)
@@ -88,7 +97,8 @@ class CurvSpecHead(nn.Module):
 
     def __init__(self, coords: np.ndarray, valid: np.ndarray,
                  edges: tuple[np.ndarray, np.ndarray] | None = None, *,
-                 seed: int = SEED, pairs: int = EDGE_SAMPLES):
+                 seed: int = SEED, pairs: int = EDGE_SAMPLES,
+                 repo_root: str | Path | None = None):
         super().__init__()
         coords = np.asarray(coords, dtype=np.float64)
         valid = np.asarray(valid, dtype=bool)
@@ -121,7 +131,8 @@ class CurvSpecHead(nn.Module):
             raise ValueError("degenerate reference diameter")
         self.register_buffer("ref_d0", ref_d0.to(torch.float32))
         if edges is None:
-            edges = sample_motif_edges(coords, valid, samples=int(pairs), seed=seed)
+            edges = sample_motif_edges(coords, valid, samples=int(pairs), seed=seed,
+                                       repo_root=repo_root)
         edge_u, edge_v = edges
         self.register_buffer("edge_u", torch.from_numpy(np.asarray(edge_u, dtype=np.int64)))
         self.register_buffer("edge_v", torch.from_numpy(np.asarray(edge_v, dtype=np.int64)))

@@ -35,3 +35,9 @@ The one-epoch entry smoke failed: the head-meta builder still read `geohead.tau`
 from the #528 head, which CurvSpecHead does not have (it exposes `sigma`). Fixed to
 store `sigma` and added a wiring test that the trainer never references `tau`.
 The dispatch is superseded and is not a formal run.
+
+## Engineering fault in dispatch stage2_ce2e542ba65944e583461f4337203a0b
+The staged source tree resolved `graphcoord.repo_root` to `results/`, so the motif-edge
+sampler looked for `results/assets/...` and the ranks aborted at construction. Fixed by
+passing the trainer's `REPO_ROOT` explicitly into `sample_motif_edges` and adding a
+regression test. The dispatch is superseded and is not a formal run.

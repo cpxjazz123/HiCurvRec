@@ -330,7 +330,7 @@ def main() -> None:
     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
     target_coords, target_valid = target.tensors(device)
-    geohead = CurvSpecHead(target.coords, target.valid).to(device)
+    geohead = CurvSpecHead(target.coords, target.valid, repo_root=REPO_ROOT).to(device)
     if world_size > 1:
         # The readout (head + curvature alpha + fixed diameter bank) is outside
         # the model DDP wrapper; make every rank start from rank 0's parameters,
