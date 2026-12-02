@@ -248,3 +248,12 @@
   means.
 - Run stage2_1d4cb228: three-level collision 0.967950 -> SID admission refuses;
   no Stage3.  Earlier R3 runs stay diagnostics.
+
+## 2026-12-02 HG-Rec Mobius stack (#473)
+
+- The HG-Rec quantiser now combines codewords and updates residuals with the
+  Moebius operations on the Poincare ball (exp0/log0, decoder input log0 of the
+  cumulative point); the per-level MSEs use the tangent images.
+- Run stage2_0bca1fa1: three-level collision 0.996170 -> SID admission refuses;
+  no Stage3.  The earlier distance-only hgrec2 run (0.0826) stays a diagnostic;
+  group 4 reflects the refused current candidate.

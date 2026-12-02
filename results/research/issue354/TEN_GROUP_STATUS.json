@@ -42,14 +42,23 @@
       "id": "4-hgrec",
       "arm": "TIGER_2018_hgrec2_rq",
       "mechanism": "hgrec-hyperbolic",
-      "status": "fail",
-      "raw_r10": 0.08255288228645245,
+      "status": "refused",
+      "raw_r10": null,
       "verified": false,
-      "missing": [],
-      "conflicts": [
-        "recall-below-baseline"
+      "missing": [
+        "generation",
+        "trainer_sha256",
+        "r2",
+        "verified-receipt",
+        "mechanism-receipt"
       ],
-      "reason": "recall-below-baseline"
+      "conflicts": [],
+      "reason": "stage2-refused: three-level collision 0.996170 is not below 0.40",
+      "refusal": {
+        "arm": "TIGER_2018_hgrec2_rq",
+        "run": "stage2_0bca1fa13b33407ba8affc9f82398673",
+        "sid_sha256": "378130ea9c257df4fea62fb082717b3ee3d7499201795f316a1336647397d5b2"
+      }
     },
     {
       "id": "5-guided",
