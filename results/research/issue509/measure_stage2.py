@@ -26,7 +26,7 @@ from tools.issue252.archive_audit import sha256  # noqa: E402
 import graphcoord as GC  # noqa: E402
 
 ARM = "TIGER_2018_graphm3_prodcurv_rq"
-RUN_ID = "PENDING_RUN_ID"
+RUN_ID = "stage2_c83ab6cb53bd4c0c8c7f426f7e9f19da"
 
 
 def main() -> None:
@@ -71,6 +71,9 @@ def main() -> None:
             "target_coverage": head["target_coverage"],
             "audit_loss": head["audit_loss"],
             "audit_swap_delta": head["audit_swap_delta"],
+            "rel_audit_loss": head.get("rel_audit_loss"),
+            "rel_audit_swap_delta": head.get("rel_audit_swap_delta"),
+            "product": head.get("product"),
             "audit_rows": head["audit_rows"],
         },
         "read_stage3_scores": False,

@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 ARM = "TIGER_2018_graphm3_prodcurv_rq"
-GEN = "PENDING_GEN"
+GEN = "Dec-03-2026_01-39-26"
 CAND = ROOT / "results/stage3_T5Train" / ARM / "logs/Amazon_2018_Instruments" / GEN
 REFS = {
     "base_rq": ROOT / "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Nov-29-2026_17-30-44",
@@ -33,8 +33,8 @@ REFS = {
     "r2_163": ROOT / "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24",
     "r2_123": ROOT / "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
 }
-SID = ROOT / "results/stage2_RQ-VAE/_runs/PENDING_RUN_ID/TIGER_2018_graphm3_prodcurv_rq/result/item_sids.json"
-METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphm3_prodcurv_rq/stage2_metrics/PENDING_SID.json"
+SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_c83ab6cb53bd4c0c8c7f426f7e9f19da/TIGER_2018_graphm3_prodcurv_rq/result/item_sids.json"
+METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphm3_prodcurv_rq/stage2_metrics/3ab7266fae76f4f4244bc98167b232794be7737a43dc6962ddc573a235b8bc72.json"
 
 
 def _trace(path: Path) -> dict:

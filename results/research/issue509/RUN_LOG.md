@@ -44,3 +44,37 @@ non-literal imports of the iteration tooling (plan-time forced RUN).
 ## Infra checkpoint 2 (pre-dispatch)
 
 `infra_prelaunch.json`: 74 files, zero drift versus `infra_start.json`.
+
+## Stage2 formal run
+
+- run `stage2_c83ab6cb53bd4c0c8c7f426f7e9f19da`, four ranks, 1024/rank,
+  global 4096, 1000 epochs, seed 42; smoke entry PASS (254/245/248,
+  collision 0.090103), behavior graph NOT_APPLICABLE.
+- SID sha256 `3ab7266fae76f4f4244bc98167b232794be7737a43dc6962ddc573a235b8bc72`;
+  occupancy `250/255/256`, collision `0.042431`, `l1_hard_er 17.907`;
+  gate `allow=true`, quant `0.066524`, rank `5.673`, warnings `[]`.
+- Stage2 layer record `3ab7266f….json` written before any Stage3 score
+  (`measure_stage2.py`, record sha `50ba0cf7…` after the audit-field extension).
+- Geometry: gate `0.3250/0.3175/0.3575`, c `0.14641/0.10342`; relational loss
+  `0.2806 -> 0.0125 -> 0.00726` over epochs 501/751/1000; point audit
+  `0.064671` (swap +`1.686e-4`), relational audit `0.010106` (swap +`1.044e-4`).
+- Compressed radii: H max `1.370`, E max `2.123`, S max `0.949`.
+
+## Stage3 and closure
+
+- generation `Dec-03-2026_01-39-26`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07056353948005813`, `R@10=0.08481349911190053` (2,101 hits).
+- paired: vs `base_rq` +8, vs `graphm3` −367, vs #507 −217, vs #505 −136,
+  vs `graphwedge` −350, `graphm3w` −326, `graphm4` −205, `graphm34` −225,
+  `graphffl` −203, `graphrecip` −31, R2 163 −449, R2 123 −465.
+- first failures `11,862/9,468/663/678`; conditional `0.2666/0.8074/0.2440`;
+  zero-hit `0.4788/0.8611/0.8878/0.9152`; `l1_hard_er=17.907`.
+- Stage4 `PASS/archive_ready=true/issues=[]`
+  (`results/research/stage4/audits/audit_20261202T145006Z.json`); replay
+  13/13 PASS from the generation directory; R2 six-piece `r2:genrec/216/`.
+- Outcome: H48/H49/H52 SUPPORTED, H50/H51 REFUTED; cross-motif transfer not
+  started (issue stage-two condition unmet). See `VERDICT.md`.
+
+## Infra checkpoint 3 (close)
+
+Pending recomputation after the closure commit.

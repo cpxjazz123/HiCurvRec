@@ -7,7 +7,9 @@
       "id": "H45",
       "statement": "Correcting the Jacobi calibration removes the artificial positive drift; the score recovers toward Euclidean.",
       "status": "RESOLVED",
-      "evidence": ["results/research/issue507/stage3_analysis.json"],
+      "evidence": [
+        "results/research/issue507/stage3_analysis.json"
+      ],
       "origin_issue": 507,
       "last_update": "2026-12-03",
       "reopen_reason": null
@@ -16,7 +18,9 @@
       "id": "H46",
       "statement": "The repaired first-generation curvature mechanism beats Euclidean graphm3 (0.099629).",
       "status": "REFUTED",
-      "evidence": ["results/research/issue507/stage3_analysis.json"],
+      "evidence": [
+        "results/research/issue507/stage3_analysis.json"
+      ],
       "origin_issue": 507,
       "last_update": "2026-12-03",
       "reopen_reason": null
@@ -25,7 +29,9 @@
       "id": "H47",
       "statement": "Even with the four fixes, absolute curvature in the VQ metric is net-negative versus Euclidean.",
       "status": "SUPPORTED",
-      "evidence": ["results/research/issue507/stage3_analysis.json"],
+      "evidence": [
+        "results/research/issue507/stage3_analysis.json"
+      ],
       "origin_issue": 507,
       "last_update": "2026-12-03",
       "reopen_reason": null
@@ -46,8 +52,10 @@
       "id": "H49",
       "statement": "Unbounded sinh on heavy-tailed standardized motif coordinates (max radius 53.7) blows up s_iso_graph and flattens the relational response.",
       "status": "SUPPORTED",
-      "evidence": ["results/research/issue507/RUN_LOG.md",
-                   "results/research/issue507/VERDICT.md"],
+      "evidence": [
+        "results/research/issue507/RUN_LOG.md",
+        "results/research/issue507/VERDICT.md"
+      ],
       "origin_issue": 509,
       "last_update": "2026-12-03",
       "reopen_reason": null
@@ -55,8 +63,11 @@
     {
       "id": "H50",
       "statement": "A readout-only product H x E x S manifold with bounded curvatures/radii and scale-invariant pairwise relational alignment recovers and beats Euclidean graphm3 on the same frozen triangle motif.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue509/stage3_analysis.json",
+        "results/research/issue509/VERDICT.md"
+      ],
       "origin_issue": 509,
       "last_update": "2026-12-03",
       "reopen_reason": null
@@ -64,12 +75,31 @@
     {
       "id": "H51",
       "statement": "Null: the relational term adds nothing beyond pointwise coordinate regression; any difference versus graphm3 is not attributable to the geometry.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue509/stage3_analysis.json"
+      ],
+      "origin_issue": 509,
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "note": "the relational term changed the SID layout and the score (collision 0.0424 vs 0.0713, -367 hits); it is not a no-op, but the change is harmful"
+    },
+    {
+      "id": "H52",
+      "statement": "Pairwise relational alignment in the readout competes with the pointwise motif regression and reshapes the encoder STE signal, fragmenting L2 prefixes (6,237 vs 5,671) and losing hits despite lower L3 collision.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue509/stage3_analysis.json",
+        "results/research/issue509/VERDICT.md"
+      ],
       "origin_issue": 509,
       "last_update": "2026-12-03",
       "reopen_reason": null
     }
   ],
-  "next_round_inputs": []
+  "next_round_inputs": [
+    "Do not retry readout-only relational curvature alignment with lambda_rel=1; it fits the geometry but loses 1.5 pp versus Euclidean graphm3.",
+    "The codebook distortion of #505/#507 is separable: decoupling geometry from the VQ metric restores occupancy/ER/collision, so future geometry work can build on the graphm3 VQ stack.",
+    "Any future relational term must be ablated at a much smaller weight or applied post-hoc on the exported SID, because the full-weight term dominates the readout."
+  ]
 }
