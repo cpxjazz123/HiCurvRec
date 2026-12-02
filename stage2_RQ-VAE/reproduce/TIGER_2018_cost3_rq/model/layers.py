@@ -275,8 +275,12 @@ class RQLayer(nn.Module):
 
         layers: list[nn.Module] = []
         for level, size in enumerate(self.codebook_sizes):
-            epsilon = self.sk_epsilon if level == self.codebook_num - 1 else -1.0
-            iterations = self.sk_iters if level == self.codebook_num - 1 else -1
+            # Issue 508 (CoST paper Sec. 3.1): every residual level takes per-item
+            # nearest-neighbour hard selections from the shared table in training,
+            # validation and SID export alike, so the last level's batch-level
+            # Sinkhorn is not used on this path.
+            epsilon = -1.0
+            iterations = -1
             if self.vq_type == "vq":
                 layer = VQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations,
                                 distance=self.distance)
