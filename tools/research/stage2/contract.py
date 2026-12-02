@@ -74,9 +74,9 @@ def resolve_root(start: Path | str | None = None) -> Path:
     """
     here = Path(start or __file__).resolve()
     for parent in here.parents:
-        if ((parent / "stage2_RQ-VAE").is_dir()
+        if ((parent / "stage2_RQ-VAE" / "baseline").is_dir()
                 and (parent / "results").is_dir()
-                and (parent / "stage1_GeneEmbedding").is_dir()):
+                and (parent / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy").is_file()):
             return parent
     raise ContractError("cannot locate the repository root above " + str(here))
 
