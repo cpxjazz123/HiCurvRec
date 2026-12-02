@@ -418,3 +418,19 @@
   -0.290 bits, conditional G3 2.354 bits.
 - Stage3 (single card, frozen protocol): test recall@10 0.0750, recall@5 0.0627,
   ndcg@10 0.0577 - above the 0.065 bar, below the base 0.087.
+
+## 2026-12-02 CoST first-batch initialisation (#497)
+
+- Per the CoST paper section 3.1 the shared table is fitted once on the first
+  actual training batch's encoded vectors before any parameter update; every
+  residual level reuses it (the multi-rank path broadcasts the same global first
+  batch). The shared-codebook binding and the grouped contrast are unchanged.
+- Stage2 run `stage2_714671e0d9a740fa91a04acd9d8ca34e`: 1000 epochs, final loss
+  0.393, raw collision 0.0896; SID sha256
+  `558097f418de53d58a5b4d1780f467fdeb7ce1d503c2950148fa647f7da144dc`;
+  per-level occupancy 187/252/245/14, L3 triples 9035 of 9922, collision 0.0894.
+- Admission: collision 0.0894 < 0.40 (pass); quant error 1.590 and effective rank
+  12.26 above the diagnostic bands (warnings). Tier record: refinement gain
+  -0.295 bits, conditional G3 2.368 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0652, recall@5 0.0536,
+  ndcg@10 0.0493 - at the 0.065 bar, below the base 0.087.
