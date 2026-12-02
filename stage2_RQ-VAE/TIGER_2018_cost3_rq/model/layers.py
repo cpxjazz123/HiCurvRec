@@ -138,9 +138,9 @@ class VQLayer(nn.Module):
 
         x_q = F.embedding(embed_ind, self.get_code_embs()).view(x.shape)
         # The formula lives in losses/quantization.py; this layer only reports the
-        # two mean squared errors the term is made of.
+        # two mean squared errors the term is made of. The raw code (no local
+        # straight-through) leaves the residual chain's gradient intact (issue 502).
         quant_parts = (commitment_loss(latent, x_q), codebook_loss(latent, x_q))
-        x_q = x + (x_q - x).detach()
         return x_q, quant_parts, unused_codes, embed_ind.view(*x.shape[:-1])
 
     def embed_code(self, embed_id: torch.Tensor) -> torch.Tensor:
@@ -310,11 +310,16 @@ class RQLayer(nn.Module):
         residual = x
         for level, vq_layer in enumerate(self.vq_layers):
             quant, quant_parts, unused, indices = vq_layer(residual, infer_use_sk)
-            residual = residual - quant
+            # Issue 502 (paper Eq. 3): the next level's residual uses the
+            # stop-gradient hard code, so every level's commitment term keeps its
+            # gradient to the encoder; the straight-through identity is applied
+            # once, when the accumulated hard-quantised vector enters the decoder.
+            residual = residual - quant.detach()
             quantized_x = quantized_x + quant
             per_level_parts.append(quant_parts)
             num_unused_codes += unused
             output[:, level] = indices
+        quantized_x = x + (quantized_x - x).detach()
         # The levels are reported, not summed: the scalar belongs to the loss module.
         return quantized_x, per_level_parts, num_unused_codes, output
 
