@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.issue496.module_checks/1",
+  "checks": [
+    {
+      "module": "graphm34.triangle_adjacency / square_motif_adjacency",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphm34_rq/tests/test_graphm34.py::test_k4_keeps_only_the_triangle_term_at_weight_0_7",
+      "status": "PASS"
+    },
+    {
+      "module": "graphm34.motif_matrix fusion",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphm34_rq/tests/test_graphm34.py::test_a_pure_four_ring_keeps_only_the_square_term_at_weight_0_3",
+      "status": "PASS"
+    },
+    {
+      "module": "graphm34.build_arrays union mask",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphm34_rq/tests/test_graphm34.py::test_the_real_target_is_hash_bound_and_masks_the_union_complement",
+      "status": "PASS"
+    },
+    {
+      "module": "graph_coordinate_loss zero weight",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphm34_rq/tests/test_graphm34.py::test_zero_weight_is_the_baseline_path",
+      "status": "PASS"
+    },
+    {
+      "module": "encoder gradient",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphm34_rq/tests/test_graphm34.py::test_the_coordinate_gradient_reaches_the_encoder",
+      "status": "PASS"
+    },
+    {
+      "module": "checkpoint reload audit",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphm34_rq/tests/test_graphm34.py::test_checkpoint_reload_reproduces_the_audit",
+      "status": "PASS"
+    },
+    {
+      "module": "four-rank DDP smoke",
+      "evidence": "results/research/issue496/ddp_smoke.log",
+      "status": "PASS"
+    }
+  ]
+}
