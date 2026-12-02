@@ -22,7 +22,7 @@ class RQVAE(nn.Module):
         self.encoder_sizes = (int(in_dim), *hidden_sizes, int(config.codebook_dim))
         self.encoder = MLP(list(self.encoder_sizes), dropout=float(config.dropout))
         # The metric comes from the caller; the model does not choose one.
-        from r3n import R3NRQLayer
+        from .r3n import R3NRQLayer
         self.rq = R3NRQLayer(config, levels=int(config.codebook_num))
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
 
