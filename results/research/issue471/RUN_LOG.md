@@ -19,3 +19,5 @@
 - Loss/gradient receipt: `loss_invariance.json` (all equal).
 - Four-rank DDP: `ddp_smoke.txt` (`DDP_OK world=4 ...`).
 - No Stage2, Stage3, replay, SID export or score read was executed.
+
+- Commit `da0748a0f74c0ebf3ad646159069d2b0f9d07f25` contains the candidate and evidence; no training.
