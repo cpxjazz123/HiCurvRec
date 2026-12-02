@@ -1,0 +1,819 @@
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphtri.py stage2_RQ-VAE/TIGER_2018_graphtri_rq/graphtri.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphtri.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtri_rq/graphtri.py	2026-12-02 13:35:13.000000000 +1100
+@@ -0,0 +1,201 @@
++"""Issue #456: triangle-closure intensity for the first-level RQ assignment.
++
++The graph is the frozen 2018 training behavior graph.  ``tau(u)`` is the fraction
++of existing edges among u's neighbors; degree < 2 is explicitly masked.  The
++code-side bias is detached and enters only the first quantization level's
++assignment cost.
++"""
++from __future__ import annotations
++
++import hashlib
++from pathlib import Path
++
++import numpy as np
++from scipy import sparse
++
++
++GRAPH_REL = ("assets", "behavior_graph_2018", "undirected.npz")
++ITEM_IDS_REL = ("assets", "behavior_graph_2018", "item_ids.npy")
++GRAPH_SHA256 = "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b"
++ITEM_IDS_SHA256 = "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
++TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
++TRAIN_REL = ("results", "stage0_build_parquet_2018", "train.parquet")
++ETA = 0.01
++
++
++def _sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as handle:
++        for block in iter(lambda: handle.read(1 << 20), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def _repo_root() -> Path:
++    here = Path(__file__).resolve()
++    for candidate in (here, *here.parents):
++        if all((candidate / marker).is_dir() for marker in
++               ("stage2_RQ-VAE", "results", "stage1_GeneEmbedding")):
++            return candidate
++    raise FileNotFoundError("repository root not found above " + str(here))
++
++
++def load_graph(repo_root: Path | None = None) -> tuple[sparse.csr_matrix, np.ndarray]:
++    """Load and verify the frozen undirected training graph and item mapping."""
++    root = Path(repo_root) if repo_root is not None else _repo_root()
++    graph_path = root.joinpath(*GRAPH_REL)
++    ids_path = root.joinpath(*ITEM_IDS_REL)
++    train_path = root.joinpath(*TRAIN_REL)
++    if _sha256(graph_path) != GRAPH_SHA256:
++        raise ValueError("2018 undirected graph sha256 disagrees with the frozen asset")
++    if _sha256(ids_path) != ITEM_IDS_SHA256:
++        raise ValueError("2018 item-id mapping sha256 disagrees with the frozen asset")
++    if _sha256(train_path) != TRAIN_SHA256:
++        raise ValueError("2018 train.parquet sha256 disagrees with the frozen input")
++    with np.load(graph_path, allow_pickle=False) as data:
++        required = {"data", "indices", "indptr", "shape"}
++        if not required.issubset(data.files):
++            raise ValueError("undirected graph lacks " + ", ".join(sorted(required.difference(data.files))))
++        values = np.asarray(data["data"], dtype=np.float64)
++        indices = np.asarray(data["indices"], dtype=np.int64)
++        indptr = np.asarray(data["indptr"], dtype=np.int64)
++        shape = tuple(int(value) for value in data["shape"])
++    item_ids = np.load(ids_path, allow_pickle=False)
++    if item_ids.shape != (shape[0],) or not np.array_equal(item_ids, np.arange(shape[0])):
++        raise ValueError("item_ids must be the identity 0..N-1 mapping")
++    matrix = sparse.csr_matrix((values, indices, indptr), shape=shape)
++    if (matrix - matrix.T).nnz != 0:
++        raise ValueError("behavior graph is not symmetric")
++    return matrix, item_ids
++
++
++def triangle_closure(adjacency) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
++    """Return ``(tau, mask, degree)`` for an undirected adjacency matrix."""
++    matrix = adjacency if sparse.issparse(adjacency) else sparse.csr_matrix(np.asarray(adjacency))
++    matrix = matrix.tocsr().astype(np.float64)
++    if matrix.shape[0] != matrix.shape[1]:
++        raise ValueError("adjacency must be square")
++    if (matrix - matrix.T).nnz != 0:
++        raise ValueError("adjacency must be symmetric")
++    # The frozen graph stores unit counts; only topology matters here.
++    binary = matrix.copy()
++    binary.data = np.ones_like(binary.data)
++    binary.eliminate_zeros()
++    degree = np.asarray(binary.sum(axis=1)).ravel()
++    # (A^2 * A)_uu / 2 is the number of unordered triangles at u.
++    a2 = binary @ binary
++    triangle_count = 0.5 * np.asarray(a2.multiply(binary).sum(axis=1)).ravel()
++    denominator = degree * (degree - 1.0) / 2.0
++    mask = degree >= 2
++    tau = np.zeros(len(degree), dtype=np.float64)
++    np.divide(triangle_count, denominator, out=tau, where=mask)
++    return tau, mask, degree
++
++
++def tau_stats(tau: np.ndarray, mask: np.ndarray, degree: np.ndarray,
++              item_ids: np.ndarray | None = None) -> dict:
++    """Report the required distribution and degree-bucket diagnostics."""
++    tau = np.asarray(tau, dtype=np.float64)
++    mask = np.asarray(mask, dtype=bool)
++    degree = np.asarray(degree, dtype=np.int64)
++    if item_ids is not None:
++        ids = np.asarray(item_ids, dtype=np.int64)
++        tau, mask, degree = tau[ids], mask[ids], degree[ids]
++    valid = tau[mask]
++    quantiles = [0.0, 0.25, 0.5, 0.75, 0.9, 0.99, 1.0]
++    buckets = []
++    for label, low, high in (("2-5", 2, 5), ("6-10", 6, 10), ("11-20", 11, 20),
++                             ("21-50", 21, 50), ("51+", 51, None)):
++        selected = mask & (degree >= low)
++        if high is not None:
++            selected &= degree <= high
++        values = tau[selected]
++        buckets.append({
++            "degree": label,
++            "count": int(values.size),
++            "mean": float(values.mean()) if values.size else None,
++            "std": float(values.std(ddof=0)) if values.size else None,
++        })
++    return {
++        "valid_nodes": int(mask.sum()),
++        "masked_nodes": int((~mask).sum()),
++        "nonzero_rows": int((valid > 0).sum()),
++        "mean": float(valid.mean()) if valid.size else None,
++        "std": float(valid.std(ddof=0)) if valid.size else None,
++        "quantiles": {str(level): float(np.quantile(valid, level)) if valid.size else None
++                      for level in quantiles},
++        "degree_buckets": buckets,
++    }
++
++
++def tau_sha256(tau: np.ndarray, mask: np.ndarray) -> str:
++    digest = hashlib.sha256()
++    digest.update(np.ascontiguousarray(tau, dtype=np.float64).tobytes())
++    digest.update(np.ascontiguousarray(mask, dtype=np.uint8).tobytes())
++    return digest.hexdigest()
++
++
++def bias_sha256(bias, eta: float) -> str:
++    array = np.ascontiguousarray(np.asarray(bias.detach().cpu(), dtype=np.float32))
++    digest = hashlib.sha256()
++    digest.update(str(float(eta)).encode())
++    digest.update(str(array.shape).encode())
++    digest.update(array.tobytes())
++    return digest.hexdigest()
++
++
++def compute_code_bias(model, embeddings, item_ids, tau: np.ndarray,
++                      mask: np.ndarray, eta: float, tau_mean: float,
++                      sample_size: int | None = None):
++    """Compute the detached first-level code bias from the current soft assignment.
++
++    ``pi`` is the public Sinkhorn soft assignment of the first RQ level.  The
++    returned vector is zero when eta is zero or when a code has no masked mass.
++    """
++    import torch
++
++    if eta < 0:
++        raise ValueError("eta must be non-negative")
++    layer = model.rq.vq_layers[0]
++    if layer.bias_epsilon <= 0 or layer.bias_iters <= 0:
++        raise ValueError("first-level bias Sinkhorn parameters are not configured")
++    ids = torch.as_tensor(item_ids, dtype=torch.long, device=embeddings.device)
++    tau_t = torch.as_tensor(np.asarray(tau)[np.asarray(item_ids)], dtype=torch.float32,
++                            device=embeddings.device)
++    mask_t = torch.as_tensor(np.asarray(mask)[np.asarray(item_ids)], dtype=torch.bool,
++                             device=embeddings.device)
++    if sample_size is not None and 0 < int(sample_size) < len(ids):
++        pick = torch.linspace(0, len(ids) - 1, steps=int(sample_size)).round().long()
++        ids = ids[pick]
++        tau_t = tau_t[pick]
++        mask_t = mask_t[pick]
++        embeddings = embeddings[pick]
++    with torch.no_grad():
++        encoded = model.encoder(embeddings)
++        cost = layer._distances(encoded)
++        pi = layer.soft_assignment(cost)
++    return bias_from_soft(pi, tau_t, mask_t, eta, tau_mean)
++
++
++def bias_from_soft(pi, tau, mask, eta: float, tau_mean: float):
++    """Pure code-side bias from a soft assignment matrix; detached and finite."""
++    import torch
++
++    if float(eta) < 0:
++        raise ValueError("eta must be non-negative")
++    pi = torch.as_tensor(pi)
++    tau = torch.as_tensor(tau, dtype=torch.float32, device=pi.device)
++    mask = torch.as_tensor(mask, dtype=torch.bool, device=pi.device)
++    if pi.ndim != 2 or tau.shape != (pi.shape[0],) or mask.shape != (pi.shape[0],):
++        raise ValueError("pi/tau/mask shapes disagree")
++    weights = pi * mask.to(pi.dtype).unsqueeze(1)
++    mass = weights.sum(dim=0)
++    weighted = (weights * tau.unsqueeze(1)).sum(dim=0)
++    bias = torch.zeros(pi.shape[1], dtype=torch.float32, device=pi.device)
++    positive = mass > 0
++    if bool(positive.any()):
++        tau_k = weighted[positive] / mass[positive]
++        bias[positive] = (float(eta) * (tau_k - float(tau_mean))).to(bias.dtype)
++    if not bool(torch.isfinite(bias).all()):
++        raise RuntimeError("first-level triangle bias is not finite")
++    return bias.detach()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py stage2_RQ-VAE/TIGER_2018_graphtri_rq/model/layers.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py	2026-12-01 15:02:26.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphtri_rq/model/layers.py	2026-12-02 13:32:19.000000000 +1100
+@@ -60,6 +60,12 @@
+         self.use_sk = sk_epsilon > 0 and sk_iters > 0
+         self.sk_epsilon = float(sk_epsilon)
+         self.sk_iters = int(sk_iters)
++        # The first-level triangle mechanism uses the same public Sinkhorn
++        # helper for its soft assignment statistics, while leaving the
++        # historical hard assignment rule untouched.
++        self.bias_epsilon = -1.0
++        self.bias_iters = -1
++        self._assignment_bias: torch.Tensor | None = None
+         self.embed = nn.Embedding(self.n_embed, self.dim)
+ 
+     def get_code_embs(self) -> nn.Parameter:
+@@ -68,6 +74,32 @@
+     def _copy_init_embed(self, init_embed: torch.Tensor) -> None:
+         self.embed.weight.data.copy_(init_embed)
+ 
++    def configure_bias(self, epsilon: float, iterations: int) -> None:
++        self.bias_epsilon = float(epsilon)
++        self.bias_iters = int(iterations)
++
++    def soft_assignment(self, distances: torch.Tensor) -> torch.Tensor:
++        """Public Sinkhorn assignment used only to compute the tau statistics."""
++        if self.bias_epsilon <= 0 or self.bias_iters <= 0:
++            raise ValueError("soft assignment requires positive Sinkhorn settings")
++        centered = self.center_distance(distances).double()
++        q = self.sinkhorn(centered, self.bias_epsilon, self.bias_iters)
++        if torch.isnan(q).any() or torch.isinf(q).any():
++            raise RuntimeError("Sinkhorn soft assignment returned NaN or infinity.")
++        return q
++
++    def set_assignment_bias(self, bias: torch.Tensor | None) -> None:
++        if bias is None:
++            self.clear_assignment_bias()
++            return
++        value = torch.as_tensor(bias, dtype=torch.float32, device=self.embed.weight.device)
++        if value.shape != (self.n_embed,):
++            raise ValueError("assignment bias must have one value per code")
++        self._assignment_bias = value.detach().clone()
++
++    def clear_assignment_bias(self) -> None:
++        self._assignment_bias = None
++
+     @staticmethod
+     def center_distance(distances: torch.Tensor) -> torch.Tensor:
+         max_distance = distances.max()
+@@ -120,6 +152,9 @@
+     ) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
+         latent = x.view(-1, self.dim)
+         cost = self._distances(latent)
++        bias = self._assignment_bias
++        if bias is not None and bool(torch.any(bias != 0)):
++            cost = cost + bias.view(1, -1)
+         embed_ind = self._indices(cost, infer_use_sk)
+         onehot = F.one_hot(embed_ind, self.n_embed)
+         used = onehot.sum(0)
+@@ -269,6 +304,8 @@
+                 layer = SimVQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations, config.fix_code_embs)
+             else:
+                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
++            if level == 0:
++                layer.configure_bias(self.sk_epsilon, self.sk_iters)
+             layers.append(layer)
+         self.vq_layers = nn.ModuleList(layers)
+ 
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py stage2_RQ-VAE/TIGER_2018_graphtri_rq/model/model.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py	2026-12-01 15:02:23.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphtri_rq/model/model.py	2026-12-02 13:32:23.000000000 +1100
+@@ -46,6 +46,15 @@
+         encoded = self.encoder(embeddings)
+         self.rq.init_codebook(encoded, embeddings.device)
+ 
++    def set_assignment_bias(self, bias: torch.Tensor | None) -> None:
++        self.rq.vq_layers[0].set_assignment_bias(bias)
++
++    def clear_assignment_bias(self) -> None:
++        self.rq.vq_layers[0].clear_assignment_bias()
++
++    def first_level_assignment_bias(self):
++        return self.rq.vq_layers[0]._assignment_bias
++
+     def compute_loss(
+         self,
+         embeddings: torch.Tensor,
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py stage2_RQ-VAE/TIGER_2018_graphtri_rq/scripts/ddp_smoke.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtri_rq/scripts/ddp_smoke.py	2026-12-02 13:37:41.000000000 +1100
+@@ -0,0 +1,50 @@
++"""Four-rank gloo smoke for the first-level triangle bias (no GPU needed)."""
++from __future__ import annotations
++
++import os
++import sys
++from types import SimpleNamespace
++from pathlib import Path
++
++import numpy as np
++import torch
++import torch.distributed as dist
++from torch.nn.parallel import DistributedDataParallel as DDP
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphtri as G  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def main() -> None:
++    dist.init_process_group(backend="gloo")
++    rank, world = dist.get_rank(), dist.get_world_size()
++    torch.manual_seed(42)
++    cfg = SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                          codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                          ema_decay=0.99, fix_code_embs=False,
++                          sk_epsilon=0.003, sk_iters=50)
++    raw = RQVAE(cfg, in_dim=8)
++    model = DDP(raw)
++    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
++    x = torch.randn(16, 8, generator=torch.Generator().manual_seed(42))
++    tau = np.linspace(0.0, 1.0, 16)
++    mask = np.ones(16, dtype=bool)
++    bias = G.compute_code_bias(raw, x, np.arange(16), tau, mask, 0.01, 0.5)
++    raw.set_assignment_bias(bias)
++    reconstructed, quant_loss, _, _, _ = model(x, return_quantized=True)
++    loss = reconstructed.square().mean() + quant_loss
++    loss.backward()
++    optimizer.step()
++    if not bool(torch.isfinite(loss)):
++        raise RuntimeError("non-finite DDP smoke loss")
++    dist.barrier()
++    if rank == 0:
++        print("DDP_OK world=%d bias_l1=%.8f loss=%.8f" % (
++            world, float(bias.abs().sum()), float(loss.detach())))
++    dist.destroy_process_group()
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/tau_stats.py stage2_RQ-VAE/TIGER_2018_graphtri_rq/scripts/tau_stats.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/tau_stats.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtri_rq/scripts/tau_stats.py	2026-12-02 13:38:40.000000000 +1100
+@@ -0,0 +1,37 @@
++"""Write the issue #456 tau diagnostics from the frozen 2018 graph only."""
++from __future__ import annotations
++
++import json
++import sys
++from pathlib import Path
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphtri as G  # noqa: E402
++
++OUT = TREE.parents[1] / "results" / "research" / "issue456" / "tau_stats.json"
++
++
++def main() -> None:
++    graph, item_ids = G.load_graph()
++    tau, mask, degree = G.triangle_closure(graph)
++    stats = G.tau_stats(tau, mask, degree)
++    payload = {
++        "schema": "genrec.issue456.tau_stats/1",
++        "candidate_tree": "stage2_RQ-VAE/TIGER_2018_graphtri_rq",
++        "graph_sha256": G.GRAPH_SHA256,
++        "item_ids_sha256": G.ITEM_IDS_SHA256,
++        "train_sha256": G.TRAIN_SHA256,
++        "nodes": int(graph.shape[0]),
++        "undirected_edges": int(graph.nnz // 2),
++        "tau_sha256": G.tau_sha256(tau, mask),
++        "eta": G.ETA,
++        "stats": stats,
++    }
++    OUT.parent.mkdir(parents=True, exist_ok=True)
++    OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({key: payload[key] for key in ("nodes", "undirected_edges", "tau_sha256", "stats")}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_triangle.py stage2_RQ-VAE/TIGER_2018_graphtri_rq/tests/test_triangle.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_triangle.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtri_rq/tests/test_triangle.py	2026-12-02 13:37:10.000000000 +1100
+@@ -0,0 +1,207 @@
++"""Issue #456: triangle-closure target and first-level assignment bias."""
++from __future__ import annotations
++
++import json
++import subprocess
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++REPO = TREE.parents[1]
++sys.path.insert(0, str(TREE))
++import graphtri as G  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def _cfg(sk_epsilon=0.003, sk_iters=50):
++    return SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                           codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                           ema_decay=0.99, fix_code_embs=False,
++                           sk_epsilon=sk_epsilon, sk_iters=sk_iters)
++
++
++def _model(seed=7, **kwargs):
++    torch.manual_seed(seed)
++    return RQVAE(_cfg(**kwargs), in_dim=8)
++
++
++def test_k3_and_p3_known_answers():
++    k3 = np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=np.float64)
++    tau, mask, degree = G.triangle_closure(k3)
++    assert mask.tolist() == [True, True, True]
++    assert degree.tolist() == [2, 2, 2]
++    assert np.allclose(tau, 1.0)
++    p3 = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]], dtype=np.float64)
++    tau, mask, degree = G.triangle_closure(p3)
++    assert tau.tolist() == [0.0, 0.0, 0.0]
++    assert mask.tolist() == [False, True, False]
++
++
++def test_isolated_and_low_degree_are_masked():
++    graph = np.zeros((4, 4))
++    tau, mask, degree = G.triangle_closure(graph)
++    assert degree.tolist() == [0, 0, 0, 0]
++    assert not mask.any()
++    assert tau.tolist() == [0, 0, 0, 0]
++    one_edge = np.array([[0, 1, 0], [1, 0, 0], [0, 0, 0]], dtype=np.float64)
++    tau, mask, degree = G.triangle_closure(one_edge)
++    assert mask.tolist() == [False, False, False]
++    assert tau.tolist() == [0, 0, 0]
++
++
++def test_full_graph_degree_cross_check_and_stats():
++    graph, ids = G.load_graph()
++    tau, mask, degree = G.triangle_closure(graph)
++    independent_degree = np.diff(graph.indptr).astype(np.int64)
++    assert np.array_equal(ids, np.arange(graph.shape[0]))
++    assert np.array_equal(degree, independent_degree)
++    stats = G.tau_stats(tau, mask, degree)
++    assert stats["valid_nodes"] + stats["masked_nodes"] == graph.shape[0]
++    assert stats["masked_nodes"] == int((independent_degree < 2).sum())
++    assert stats["nonzero_rows"] > 0
++    assert any(bucket["std"] and bucket["std"] > 0 for bucket in stats["degree_buckets"])
++
++
++def test_tau_and_degree_give_different_biases():
++    tau = torch.tensor([0.1, 0.4, 0.9, 0.2])
++    degree = tau * 2.0
++    mask = torch.ones(4, dtype=torch.bool)
++    pi = torch.tensor([[0.6, 0.4], [0.2, 0.8], [0.7, 0.3], [0.1, 0.9]])
++    tau_bias = G.bias_from_soft(pi, tau, mask, 0.01, 0.4)
++    degree_bias = G.bias_from_soft(pi, degree, mask, 0.01, 0.4)
++    assert tau_bias.shape == (2,)
++    assert not torch.allclose(tau_bias, degree_bias)
++
++
++def test_masked_rows_and_zero_mass_codes_are_zero():
++    pi = torch.tensor([[1.0, 0.0], [1.0, 0.0]])
++    tau = torch.tensor([0.9, 0.2])
++    mask = torch.tensor([False, True])
++    bias = G.bias_from_soft(pi, tau, mask, 0.01, 0.2)
++    assert bias[1] == 0.0
++    assert torch.isfinite(bias).all()
++    # A code with no masked mass stays exactly zero even for a nonzero eta.
++    assert bias.tolist()[1] == 0.0
++
++
++def test_zero_eta_is_bitwise_baseline():
++    script = r'''
++import sys, numpy as np, torch
++from types import SimpleNamespace
++tree = sys.argv[1]
++sys.path.insert(0, tree)
++from model import RQVAE
++torch.manual_seed(42)
++cfg = SimpleNamespace(hidden_sizes=(8,16), codebook_num=3, codebook_size=(8,8,8),
++    codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq", ema_decay=0.99,
++    fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
++model = RQVAE(cfg, in_dim=8).eval()
++x = torch.randn(6,8)
++recon, qloss, unused, tokens, quantized = model(x, return_quantized=True)
++np.savez(sys.argv[2], recon=recon.detach().numpy(), qloss=qloss.detach().numpy(),
++         tokens=tokens.detach().numpy(), quantized=quantized.detach().numpy())
++'''
++    base = REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_graphcoord_rq"
++    outputs = {}
++    for name, tree in (("baseline", base), ("candidate", TREE)):
++        path = Path(__file__).resolve().parent / (name + "_zero.npz")
++        subprocess.run([sys.executable, "-c", script, str(tree), str(path)], check=True,
++                       cwd=str(REPO))
++        outputs[name] = path
++    try:
++        with np.load(outputs["baseline"]) as a, np.load(outputs["candidate"]) as b:
++            for key in a.files:
++                assert np.array_equal(a[key], b[key]), key
++    finally:
++        for path in outputs.values():
++            path.unlink(missing_ok=True)
++
++
++def test_zero_eta_kmeans_and_sid_export_match_baseline():
++    script = r'''
++import sys, numpy as np, torch
++from types import SimpleNamespace
++tree = sys.argv[1]
++sys.path.insert(0, tree)
++from model import RQVAE
++from train_rqvae import _extend_collisions
++torch.manual_seed(42)
++cfg = SimpleNamespace(hidden_sizes=(8,16), codebook_num=3, codebook_size=(8,8,8),
++    codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq", ema_decay=0.99,
++    fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
++model = RQVAE(cfg, in_dim=8).eval()
++x = torch.randn(32, 8)
++model.init_codebook(x)
++with torch.no_grad():
++    tokens = model.get_indices(x).cpu().numpy()
++sid = _extend_collisions(tokens, [8,8,8])
++np.savez(sys.argv[2], tokens=tokens, sid=sid)
++'''
++    base = REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_graphcoord_rq"
++    outputs = {}
++    for name, tree in (("baseline", base), ("candidate", TREE)):
++        path = Path(__file__).resolve().parent / (name + "_init.npz")
++        subprocess.run([sys.executable, "-c", script, str(tree), str(path)], check=True,
++                       cwd=str(REPO))
++        outputs[name] = path
++    try:
++        with np.load(outputs["baseline"]) as a, np.load(outputs["candidate"]) as b:
++            assert np.array_equal(a["tokens"], b["tokens"])
++            assert np.array_equal(a["sid"], b["sid"])
++    finally:
++        for path in outputs.values():
++            path.unlink(missing_ok=True)
++
++
++def test_nonzero_bias_changes_first_cost_and_keeps_gradients_finite():
++    model = _model(seed=9)
++    x = torch.randn(6, 8)
++    encoded = model.encoder(x)
++    layer = model.rq.vq_layers[0]
++    before = layer._distances(encoded).detach()
++    bias = torch.linspace(-2.0, 2.0, layer.n_embed)
++    model.set_assignment_bias(bias)
++    after = layer._distances(encoded) + bias
++    assert not torch.allclose(before, after)
++    reconstructed, quant_loss, _, tokens, _ = model(x, return_quantized=True)
++    assert torch.isfinite(reconstructed).all() and torch.isfinite(quant_loss)
++    (reconstructed.sum() + quant_loss).backward()
++    encoder = next(model.encoder.parameters())
++    assert encoder.grad is not None and torch.isfinite(encoder.grad).all()
++    assert float(encoder.grad.abs().sum()) > 0.0
++    codebook = layer.embed.weight
++    assert codebook.grad is not None and torch.isfinite(codebook.grad).all()
++    assert float(codebook.grad.abs().sum()) > 0.0
++    assert model.rq.vq_layers[1]._assignment_bias is None
++    assert model.rq.vq_layers[2]._assignment_bias is None
++
++
++def test_bias_does_not_touch_later_sinkhorn_settings():
++    model = _model(seed=11)
++    model.set_assignment_bias(torch.ones(model.rq.vq_layers[0].n_embed))
++    assert model.rq.vq_layers[1].use_sk is False
++    assert model.rq.vq_layers[2].use_sk is True
++    assert model.rq.vq_layers[2].sk_epsilon == 0.003
++    assert model.rq.vq_layers[2].sk_iters == 50
++    model.clear_assignment_bias()
++    assert model.rq.vq_layers[0]._assignment_bias is None
++
++
++def test_compute_code_bias_masks_everything_and_is_deterministic():
++    model = _model(seed=13)
++    x = torch.randn(5, 8)
++    tau = np.linspace(0.0, 1.0, 5)
++    mask = np.zeros(5, dtype=bool)
++    bias = G.compute_code_bias(model, x, np.arange(5), tau, mask, 0.01, 0.5)
++    assert torch.equal(bias, torch.zeros(model.rq.vq_layers[0].n_embed))
++    mask = np.array([True, False, True, False, True])
++    first = G.compute_code_bias(model, x, np.arange(5), tau, mask, 0.01, 0.5)
++    again = G.compute_code_bias(model, x, np.arange(5), tau, mask, 0.01, 0.5)
++    assert torch.allclose(first, again)
++    assert torch.isfinite(first).all()
++    assert float(first.abs().sum()) > 0.0
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_triangle_wiring.py stage2_RQ-VAE/TIGER_2018_graphtri_rq/tests/test_triangle_wiring.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_triangle_wiring.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtri_rq/tests/test_triangle_wiring.py	2026-12-02 13:36:53.000000000 +1100
+@@ -0,0 +1,37 @@
++"""Issue #456: the trainer must wire the bias and clear it before export."""
++from __future__ import annotations
++
++from pathlib import Path
++import sys
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import train_rqvae as T  # noqa: E402
++
++
++def test_fixed_mechanism_constants_and_arm_name():
++    assert T.ARM_NAME == "TIGER_2018_graphtri_rq"
++    assert T.TRIANGLE_ETA == 0.01
++    assert T.CODEBOOK_SIZE == (256, 256, 256)
++    assert T.SK_EPSILON == 0.003
++    assert T.SK_ITERS == 50
++
++
++def test_trainer_refreshes_and_clears_the_first_level_bias():
++    source = (TREE / "train_rqvae.py").read_text()
++    assert "refresh_triangle_bias" in source
++    assert "set_assignment_bias" in source
++    assert "clear_assignment_bias" in source
++    assert "triangle_tau_sha256" in source
++    assert "triangle_bias_sha256" in source
++    assert source.index("clear_assignment_bias") < source.index("raw_module.get_indices")
++
++
++def test_kmeans_keeps_the_frozen_seed_and_the_later_levels_are_unchanged():
++    source = (TREE / "model" / "layers.py").read_text()
++    assert "random_state=42" in source
++    model_cfg = T._tokenizer_config()
++    assert model_cfg.codebook_num == 3
++    assert model_cfg.codebook_size == (256, 256, 256)
++    assert model_cfg.sk_epsilon == 0.003
++    assert model_cfg.sk_iters == 50
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_graphtri_rq/train_rqvae.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py	2026-12-01 15:46:05.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphtri_rq/train_rqvae.py	2026-12-02 13:39:59.000000000 +1100
+@@ -46,14 +46,11 @@
+ 
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
++import graphtri as GT
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphcoord_rq"
+-if ARM_NAME != "TIGER_2018_graphcoord_rq":
+-    raise RuntimeError(
+-        f"only the 'TIGER_2018_graphcoord_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+-    )
++ARM_NAME = "TIGER_2018_graphtri_rq"
+ ARM_VARIANT = "R48C0A"
+ 
+ 
+@@ -123,6 +120,8 @@
+ GRAPH_COORD_DIM         = 32
+ GRAPH_SEED              = 42
+ RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the historical ramp
++# === Mechanism: first-level triangle-closure assignment bias (issue #456) ===
++TRIANGLE_ETA            = 0.01   # the only new scalar; fixed by the issue, never searched
+ # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
+ # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
+ # 保留最后一次快照仅作为导出用.
+@@ -326,6 +325,17 @@
+ 
+     all_embeddings = torch.from_numpy(embeddings)
+     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
++    graph, graph_item_ids = GT.load_graph(REPO_ROOT)
++    if not np.array_equal(graph_item_ids, np.arange(len(embeddings), dtype=np.int64)):
++        raise ValueError("2018 graph item ids do not match the embedding rows")
++    tau, tau_mask, tau_degree = GT.triangle_closure(graph)
++    tau_train = tau[train_ids]
++    tau_mask_train = tau_mask[train_ids]
++    if not bool(tau_mask_train.any()):
++        raise ValueError("no training item has triangle-closure intensity")
++    tau_mean = float(tau_train[tau_mask_train].mean())
++    tau_stats = GT.tau_stats(tau, tau_mask, tau_degree, item_ids=train_ids)
++    tau_digest = GT.tau_sha256(tau, tau_mask)
+     config = _tokenizer_config()
+     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
+     if XAVIER_INIT:
+@@ -411,7 +421,9 @@
+         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
+         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+-        target_coverage=target.coverage,
++        target_coverage=target.coverage, triangle_eta=TRIANGLE_ETA,
++        triangle_graph_sha256=GT.GRAPH_SHA256, triangle_tau_sha256=tau_digest,
++        triangle_tau_mean=tau_mean, triangle_tau_stats=tau_stats,
+     )
+ 
+     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
+@@ -426,12 +438,29 @@
+     final_raw_unique = 0
+     final_occupancy: dict[str, int] = {}
+     codebook_sizes = list(config.codebook_size)
++    bias_embeddings = train_embeddings.to(device)
++    last_bias = torch.zeros(codebook_sizes[0], dtype=torch.float32)
+ 
++    def refresh_triangle_bias() -> torch.Tensor:
++        nonlocal last_bias
++        if TRIANGLE_ETA == 0.0:
++            raw_module.clear_assignment_bias()
++            last_bias = torch.zeros(codebook_sizes[0], dtype=torch.float32)
++            return last_bias
++        bias = GT.compute_code_bias(
++            raw_module, bias_embeddings, train_ids, tau, tau_mask,
++            TRIANGLE_ETA, tau_mean,
++        )
++        raw_module.set_assignment_bias(bias)
++        last_bias = bias.detach().cpu()
++        return last_bias
++
+     for epoch in range(1, EPOCHS + 1):
+         if train_sampler is not None:
+             train_sampler.set_epoch(epoch - 1)
+         model.train()
+         head.train()
++        epoch_bias = refresh_triangle_bias()
+         losses: list[float] = []
+         recons: list[float] = []
+         graph_losses: list[float] = []
+@@ -491,13 +520,14 @@
+             print(
+                 f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
+                 f"graph={avg_graph:.6f} w={epoch_weight:.4f} valid={avg_graph_valid:.0f} "
+-                f"lr={cur_lr:.3e} time={epoch_time_s}s",
++                f"bias={float(epoch_bias.abs().sum()):.6g} lr={cur_lr:.3e} time={epoch_time_s}s",
+                 flush=True,
+             )
+             _record(
+                 rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon,
+                 graph_loss=avg_graph, graph_weight=epoch_weight,
+                 graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
++                triangle_bias_l1=float(epoch_bias.abs().sum()),
+                 lr=cur_lr, epoch_time_s=epoch_time_s,
+                 cumulative_time_s=round(time.time() - _T0, 3),
+             )
+@@ -522,8 +552,8 @@
+             final_occupancy = level_occupancy(raw_tokens)
+             print(
+                 f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
+-                f"graph={avg_graph:.6f} w={epoch_weight:.4f} lr={cur_lr:.3e} "
+-                f"raw_unique={raw_unique}/{len(raw_tokens)} collision={collision_v:.6f} "
++                f"graph={avg_graph:.6f} w={epoch_weight:.4f} bias={float(epoch_bias.abs().sum()):.6g} "
++                f"lr={cur_lr:.3e} raw_unique={raw_unique}/{len(raw_tokens)} collision={collision_v:.6f} "
+                 f"coverage={target.coverage:.6f} occupancy={final_occupancy} time={epoch_time_s}s",
+                 flush=True,
+             )
+@@ -531,6 +561,7 @@
+                 rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon,
+                 graph_loss=avg_graph, graph_weight=epoch_weight,
+                 graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
++                triangle_bias_l1=float(epoch_bias.abs().sum()),
+                 lr=cur_lr, epoch_time_s=epoch_time_s,
+                 cumulative_time_s=round(time.time() - _T0, 3),
+                 raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+@@ -541,6 +572,7 @@
+ 
+     # === 训练结束: save the endpoint checkpoint and export the SID ===
+     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
++    raw_module.clear_assignment_bias()
+     if rank == 0:
+         final_state = {
+             name: value.detach().cpu().clone()
+@@ -553,6 +585,15 @@
+                 "epoch": EPOCHS,
+                 "collision": final_collision,
+                 "selection": "final_epoch",
++                "triangle_closure": {
++                    "eta": TRIANGLE_ETA,
++                    "tau_sha256": tau_digest,
++                    "bias_sha256": GT.bias_sha256(last_bias, TRIANGLE_ETA),
++                    "tau_mean": tau_mean,
++                    "valid_items": int(tau_mask_train.sum()),
++                    "masked_items": int((~tau_mask_train).sum()),
++                    "code_bias": [float(value) for value in last_bias.tolist()],
++                },
+             },
+             CHECKPOINT,
+         )
+@@ -624,6 +665,14 @@
+             "audit_rows": int(audit_ids.numel()),
+             "audit_loss": float(audit_loss.detach()),
+             "audit_swap_delta": float((audit_swap - audit_loss).detach()),
++            "triangle_closure": {
++                "eta": TRIANGLE_ETA,
++                "tau_sha256": tau_digest,
++                "bias_sha256": GT.bias_sha256(last_bias, TRIANGLE_ETA),
++                "tau_mean": tau_mean,
++                "valid_items": int(tau_mask_train.sum()),
++                "masked_items": int((~tau_mask_train).sum()),
++            },
+         }
+         head_meta_path.write_text(json.dumps(head_meta, indent=2), encoding="utf-8")
+         _record(rank, "head_saved", epoch=EPOCHS, path=str(head_path),
+@@ -672,6 +721,7 @@
+             "head_meta": str(head_meta_path),
+             "audit_loss": head_meta["audit_loss"],
+             "audit_swap_delta": head_meta["audit_swap_delta"],
++            "triangle_closure": head_meta["triangle_closure"],
+         }
+         (RESULT_DIR / "graphcoord_summary.json").write_text(
+             json.dumps(summary, indent=2), encoding="utf-8"
+@@ -690,6 +740,9 @@
+             head_sha256=head_meta["head_sha256"],
+             rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+             audit_loss=head_meta["audit_loss"], audit_swap_delta=head_meta["audit_swap_delta"],
++            triangle_eta=TRIANGLE_ETA, triangle_tau_sha256=tau_digest,
++            triangle_bias_sha256=GT.bias_sha256(last_bias, TRIANGLE_ETA),
++            triangle_tau_mean=tau_mean,
+             **occupancy,
+         )
+     if world_size > 1:

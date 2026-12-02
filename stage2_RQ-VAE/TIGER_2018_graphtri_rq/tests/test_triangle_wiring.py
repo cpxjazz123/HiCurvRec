@@ -24,6 +24,8 @@ def test_trainer_refreshes_and_clears_the_first_level_bias():
     assert "clear_assignment_bias" in source
     assert "triangle_tau_sha256" in source
     assert "triangle_bias_sha256" in source
+    assert '"triangle_closure"' in source
+    assert '"code_bias"' in source
     assert source.index("clear_assignment_bias") < source.index("raw_module.get_indices")
 
 
