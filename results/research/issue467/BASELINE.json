@@ -1,0 +1,67 @@
+{
+  "issue": 467,
+  "baseline": {
+    "path": "stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq",
+    "commit": "4ca90ce3f4a5b6ac1dd2994f134ca0ce5e780d2f",
+    "files": {
+      "graphcoord.py": "d240637c8ba65096d93c50e8fbf4252cfce862937e6507f27764331b66fddd5e",
+      "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+      "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+      "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+      "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+      "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+      "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+      "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+      "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+      "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+      "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+      "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+      "train_rqvae.py": "99f3bece6d3c132905a4e297d7742c4669bddfdcd85bb900415a119122cb8009"
+    }
+  },
+  "candidate": {
+    "path": "stage2_RQ-VAE/TIGER_2018_graphprom_rq",
+    "files": {
+      "graphcoord.py": "d240637c8ba65096d93c50e8fbf4252cfce862937e6507f27764331b66fddd5e",
+      "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+      "graphprom.py": "52d77b473b95110b791251b5cd412d8378bd27463ad7174725fed0269c4e5440",
+      "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+      "model/layers.py": "1c6681c4879214da27a45ed0f53a3e7c7781e6db29bab1485ff5884c086d14b5",
+      "model/model.py": "189b089250b333d09be2f9b3e3123b21a9d5050808484477793b071f09140429",
+      "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+      "scripts/ddp_smoke.py": "81af6adc82cdca179f5c401942c93796a18a8923f6e4f54638f6c08aaa818ea1",
+      "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+      "scripts/prom_stats.py": "7b5d1c6065853e970da41888431088e76200a153cd93a60defcd0dd213968ca8",
+      "scripts/prombar_control.py": "8b667b11222998ef9448d4cbb374fc0cbb02bb1e63cd1aa92b404afb623c5634",
+      "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+      "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+      "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+      "tests/test_graphprom.py": "7754ac0fd4c52d26d7e7a48bfc7cf01205ad2a9748cbccba2b84d418a10dff03",
+      "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+      "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+      "train_rqvae.py": "7e22a723a0c29e320ac032ce423e6d9ad2680b0f71cdca9c038dc77eed87ab48"
+    }
+  },
+  "copied_from_baseline": {
+    "graphcoord.py": "d240637c8ba65096d93c50e8fbf4252cfce862937e6507f27764331b66fddd5e",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110"
+  },
+  "new_or_changed": {
+    "graphprom.py": "52d77b473b95110b791251b5cd412d8378bd27463ad7174725fed0269c4e5440",
+    "model/layers.py": "1c6681c4879214da27a45ed0f53a3e7c7781e6db29bab1485ff5884c086d14b5",
+    "model/model.py": "189b089250b333d09be2f9b3e3123b21a9d5050808484477793b071f09140429",
+    "scripts/ddp_smoke.py": "81af6adc82cdca179f5c401942c93796a18a8923f6e4f54638f6c08aaa818ea1",
+    "scripts/prom_stats.py": "7b5d1c6065853e970da41888431088e76200a153cd93a60defcd0dd213968ca8",
+    "scripts/prombar_control.py": "8b667b11222998ef9448d4cbb374fc0cbb02bb1e63cd1aa92b404afb623c5634",
+    "tests/test_graphprom.py": "7754ac0fd4c52d26d7e7a48bfc7cf01205ad2a9748cbccba2b84d418a10dff03",
+    "train_rqvae.py": "7e22a723a0c29e320ac032ce423e6d9ad2680b0f71cdca9c038dc77eed87ab48"
+  }
+}

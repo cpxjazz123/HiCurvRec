@@ -1,0 +1,67 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 467,
+  "inherited_from": "results/research/issue466/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "L3 first-drop is a near-neighbour assignment problem under a correct L1+L2 prefix.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue467/prom_stats.json"],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Prominence is only degree/popularity.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue467/prom_stats.json"],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Within-degree std is non-zero and degree replacement changes prombar."
+    },
+    {
+      "id": "H3",
+      "statement": "Prominence is the same quantity as tau or truss.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue467/prom_stats.json"],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Spearman 0.0657 vs tau and 0.2397 vs truss."
+    },
+    {
+      "id": "H4",
+      "statement": "An L3 item×code prominence bias at eta=0.01 changes L3 hard choices while L1/L2 stay baseline on a constructed batch.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphprom_rq/tests/test_graphprom.py", "results/research/issue467/pytest.txt"],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "Clearing the prior before export keeps checkpoint/summary statistics on the unbiased SID.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphprom_rq/tests/test_graphprom.py"],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "Prominence improves future Recall or structure ER.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The Issue forbids training/evaluation."
+    }
+  ]
+}
