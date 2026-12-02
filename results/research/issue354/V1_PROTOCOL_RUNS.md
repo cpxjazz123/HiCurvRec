@@ -337,3 +337,18 @@
   latent, so the Moebius residual handed to the next level is too small to
   populate its fixed 256-code capacity; the mechanism is a negative result on
   Amazon-2018 and no Stage2/Stage3 formal run is started.
+
+## 2026-12-02 HG-Rec author recurrence (#486)
+
+- The level recurrence now follows zar123123/HG-Rec: the current tangent residual
+  and the codebook are mapped with expmap0 into the Poincare ball to score the
+  selection, the selected code word's tangent vector accumulates in the tangent
+  space, and the next residual is the tangent difference; initialisation uses the
+  same recursion. A probe gives [136, 74, 256] at initialisation and no collapse
+  after one step (unlike the Moebius recursion's [135, 9, 256]).
+- Formal run `stage2_219d1f4dc2b64fcfb0c5866af4f71726`: 1000 epochs, final loss
+  1.6e-4, SID sha `1fbb42d802418b766973fec23f2afd769df959ba77e3ea2eec2b19cca3f4ac67`;
+  per-level occupancy 3/1/42 (level 1 down to one code) and L3 triples 42 of 9922,
+  collision 0.9958 -> the admission refuses and no Stage3 runs. The author
+  recurrence is a negative result on Amazon-2018: the fixed 256-code capacity per
+  level does not survive this ball-scored tangent recursion at this budget.
