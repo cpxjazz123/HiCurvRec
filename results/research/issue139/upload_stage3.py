@@ -42,6 +42,7 @@ sys.path.insert(0, str(REPO))
 from tools.issue252.archive_audit import validate_binding  # noqa: E402
 from tools.issue252.run_workspace import run_from_sid  # noqa: E402
 
+from decode_trace import ensure_derived_table  # noqa: E402
 from r2_layout import Ledger, sha256, upload_directory, verify_upload  # noqa: E402
 from tools.stage4.target_identity import (  # noqa: E402
     TargetIdentityError, check_metrics_file, declared_target)

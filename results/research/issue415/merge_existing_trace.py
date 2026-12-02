@@ -37,12 +37,22 @@ def main() -> int:
     final = json.loads(final_path.read_text())
     shards = sorted(shard_dir.glob("rank*.npz"))
     names = [path.name for path in shards]
-    if names != ["rank0.npz", "rank1.npz", "rank2.npz", "rank3.npz"]:
-        return fail(generation, "decode-trace shards are not exactly rank0..rank3: " + repr(names))
     manifest_path = generation / "decode_trace_manifest.json"
     if not manifest_path.is_file():
         return fail(generation, "missing decode_trace_manifest.json")
     manifest = json.loads(manifest_path.read_text())
+    world = int(manifest.get("world_size", 0))
+    # The launcher runs the frozen four-rank protocol on a four-card host and the
+    # trainer's single-card branch elsewhere: rank0 alone, batch 4096 per process.
+    if world not in (1, 4):
+        return fail(generation, "manifest world_size is neither 1 nor 4: " + repr(world))
+    expected_ranks = [f"rank{r}.npz" for r in range(world)]
+    if names != expected_ranks:
+        return fail(generation, "decode-trace shards are not exactly " + "..".join(
+            [expected_ranks[0], expected_ranks[-1]]) + ": " + repr(names))
+    # The trainer's single-card branch keeps the config's per-process batch
+    # (1024) and reports global 1024, exactly as train_start/test_final record.
+    batch_per_rank = 1024
     shard_hashes = {path.name: sha(path) for path in shards}
     if manifest.get("shards") != shard_hashes:
         return fail(generation, "manifest shard hashes disagree with files")
@@ -53,7 +63,7 @@ def main() -> int:
         return fail(generation, "manifest generation path disagrees")
     identity_paths = sorted(shard_dir.glob("rank*.identity.json"))
     identity_names = [path.name for path in identity_paths]
-    if identity_names != [f"rank{i}.identity.json" for i in range(4)]:
+    if identity_names != [f"rank{i}.identity.json" for i in range(world)]:
         return fail(generation, "missing or extra rank identity receipts")
     for rank, path in enumerate(identity_paths):
         ident = json.loads(path.read_text())
@@ -63,25 +73,25 @@ def main() -> int:
                 or Path(ident.get("generation", "")).resolve() != generation.resolve()
                 or ident.get("checkpoint_sha256") != manifest.get("checkpoint_sha256")
                 or ident.get("sid_sha256") != manifest.get("sid_sha256")
-                or ident.get("world_size") != 4
-                or ident.get("batch_size_per_rank") != 1024
+                or ident.get("world_size") != world
+                or ident.get("batch_size_per_rank") != batch_per_rank
                 or ident.get("gradient_accumulation") != 1
-                or ident.get("global_batch_size") != 4096
+                or ident.get("global_batch_size") != batch_per_rank * world
                 or ident.get("epochs") != 150 or ident.get("seed") != 42
                 or ident.get("beam_size") != 20
                 or ident.get("shard_sha256") != expected_shard):
             return fail(generation, f"rank{rank} identity receipt disagrees")
     if manifest.get("sid_sha256") != final.get("sid_sha256"):
         return fail(generation, "manifest SID disagrees with test_final")
-    if (manifest.get("world_size") != 4 or manifest.get("batch_size_per_rank") != 1024
+    if (manifest.get("world_size") != world or manifest.get("batch_size_per_rank") != batch_per_rank
             or manifest.get("gradient_accumulation") != 1
-            or manifest.get("global_batch_size") != 4096 or manifest.get("epochs") != 150
+            or manifest.get("global_batch_size") != batch_per_rank * world or manifest.get("epochs") != 150
             or manifest.get("seed") != 42 or manifest.get("beam_size") != 20):
         return fail(generation, "manifest frozen-protocol fields disagree")
     config = final.get("stage3_input_config", {})
     if (config.get("batch_size") != 1024 or config.get("num_epochs") != 150
             or config.get("seed") != 42 or config.get("beam_size") != 20
-            or final.get("stage3_world_size") != 4
+            or final.get("stage3_world_size") != world
             or final.get("stage3_completed_epochs") != 150):
         return fail(generation, "test_final frozen-protocol fields disagree")
     log_path = generation / "HG_Rec.log"

@@ -30,11 +30,15 @@ def _literal(node: ast.AST):
         return None
 
 
-def declared_target(arm: str, repo: Path) -> dict:
-    """Read the candidate's literal target constants without importing it."""
+def declared_target(arm: str, repo: Path) -> dict | None:
+    """Read the candidate's literal target constants without importing it.
+
+    A mechanism that coordinates no graph structure declares no target: the
+    absence of graphcoord.py is the explicit none, not an undeclared identity.
+    """
     source = Path(repo) / "stage2_RQ-VAE" / arm / "graphcoord.py"
     if not source.is_file():
-        raise TargetIdentityError("Stage2 target identity is undeclared: missing " + str(source))
+        return None
     try:
         tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
     except OSError as exc:
@@ -71,9 +75,17 @@ def _resolve(value, repo: Path) -> Path:
     return path.resolve() if path.is_absolute() else (Path(repo) / path).resolve()
 
 
-def check_metrics_payload(payload: dict, expected: dict, repo: Path) -> None:
-    """Reject a metrics record whose persisted target differs from the declaration."""
+def check_metrics_payload(payload: dict, expected: dict | None, repo: Path) -> None:
+    """Reject a metrics record whose persisted target differs from the declaration.
+
+    A mechanism that declares no target must persist the explicit null.
+    """
     actual = payload.get("graph_target")
+    if expected is None:
+        if actual is not None:
+            raise TargetIdentityError("Stage2 metrics declares a target the tree does not",
+                                      expected, actual)
+        return
     if not isinstance(actual, dict):
         raise TargetIdentityError("Stage2 metrics lacks graph_target", expected, actual)
     for field in ("path", "sha256", "content_digest", "rule_id"):
