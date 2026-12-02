@@ -25,7 +25,8 @@ class QincoLayer(nn.Module):
         self.size = int(size)
         self.dim = int(dim)
         self.base = nn.Embedding(self.size, self.dim)
-        nn.init.normal_(self.base.weight, std=0.02)
+        # The real codewords come from RQLayer.init_codebook (residual KMeans);
+        # the placeholder is zero so an uninitialised base never looks like data.
         self.net = nn.Sequential(
             nn.Linear(2 * self.dim, hidden), nn.ReLU(), nn.Linear(hidden, self.dim))
 

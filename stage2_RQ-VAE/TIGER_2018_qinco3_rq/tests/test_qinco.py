@@ -101,3 +101,22 @@ def test_implicit_codebook_is_base_plus_conditional_residual():
     v = layer.candidate_vectors(r)
     assert torch.allclose(v, expected, atol=1e-6)
     assert float(v.var(dim=1).mean()) > 0  # different j candidates differ for the same x
+
+
+def test_init_codebook_targets_the_real_tables():
+    from model.layers import RQLayer
+    torch.manual_seed(0)
+    config = __import__("types").SimpleNamespace(
+        codebook_num=3, codebook_dim=8, codebook_size=16, vq_type="qinco",
+        beta=0.25, sk_epsilon=-1.0, sk_iters=-1, fix_code_embs=False, ema_decay=0.99)
+    rq = RQLayer(config)
+    x = torch.randn(64, 8)
+    rq.init_codebook(x, torch.device("cpu"))
+    for level, layer in enumerate(rq.vq_layers):
+        table = layer.cond.base.weight if layer.conditional else layer.embed.weight
+        assert torch.count_nonzero(table) > 0
+        assert not torch.allclose(table, torch.zeros_like(table))
+        # the rows are distinct cluster centres, not the old near-identical std=0.02 draws
+        assert torch.unique(table, dim=0).shape[0] > 1
+    vectors = rq.vq_layers[1].cond.candidate_vectors(torch.randn(4, 8))
+    assert float(vectors.var(dim=1).mean()) > 0

@@ -169,6 +169,30 @@ class QincoVQLayer(VQLayer):
     def forward(self, x, infer_use_sk=False):
         raise RuntimeError("QINCo quantisation is driven by RQLayer's two-segment forward")
 
+    def init_codebook(self, residual, device):
+        """Initialise the codebook this layer actually assigns from (issue 470).
+
+        Level 0 uses the residual KMeans on ``self.embed``; conditional levels fit
+        the KMeans on their training residual into ``cond.base`` with the same
+        random_state and the rank-0 broadcast convention as the base quantiser.
+        """
+        from sklearn.cluster import KMeans
+        table = self.cond.base.weight if self.conditional else self.embed.weight
+        kmeans = KMeans(n_clusters=self.n_embed, n_init="auto", random_state=42)
+        centers = torch.tensor(kmeans.fit(residual.detach().cpu().numpy()).cluster_centers_,
+                               dtype=torch.float32, device=device)
+        if distributed.is_initialized():
+            distributed.broadcast(centers, 0)
+        table.data.copy_(centers)
+        if self.conditional:
+            vectors = self.cond.candidate_vectors(residual)
+            idx = torch.cdist(residual.unsqueeze(1), vectors).squeeze(1).argmin(-1)
+            q = vectors[torch.arange(residual.shape[0], device=residual.device), idx]
+        else:
+            idx = torch.cdist(residual, self.get_code_embs()).argmin(-1)
+            q = torch.nn.functional.embedding(idx, self.get_code_embs())
+        return residual - q
+
 
 class EMAVQLayer(VQLayer):
     """EMA variant from RecBole3.0."""
