@@ -20,7 +20,7 @@ def make_generation(root: Path, *, mismatch=False, duplicate=False):
             rows = np.array([0, 0], dtype=np.int64)
         np.savez(gen / "decode_trace_shards" / f"rank{rank}.npz",
                  global_row=rows, target_item=rows,
-                 target_sid=np.stack([rows, np.zeros_like(rows), np.zeros_like(rows), np.zeros_like(rows)], axis=1),
+                 target_sid=np.stack([rows + 1, np.ones_like(rows), np.ones_like(rows), np.ones_like(rows)], axis=1),
                  hit=np.ones(len(rows), dtype=np.int64),
                  item_rank=(np.zeros(len(rows), dtype=np.int64) if not mismatch else np.full(len(rows), 5)),
                  sid_in_final=np.ones(len(rows), dtype=bool),
@@ -33,7 +33,7 @@ def make_generation(root: Path, *, mismatch=False, duplicate=False):
         with (gen / "predictions" / f"rank{rank}.jsonl").open("w") as h:
             for row in rows:
                 h.write(json.dumps({"global_row": int(row), "target_item": int(row),
-                                    "target_sid": [int(row), 0, 0, 0], "target_rank": 0,
+                                    "target_sid": [int(row) + 1, 1, 1, 1], "target_rank": 0,
                                     "hit": True, "checkpoint_sha256": ckpt_sha}) + "\n")
     (gen / "test_final.json").write_text(json.dumps({
         "n_eval": 4, "test_recall@10": 1.0, "sid_path": str(sid),

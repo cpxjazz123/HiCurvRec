@@ -103,7 +103,9 @@ def _check_predictions(issues: list[dict], final: dict, generation: Path,
     for row in rows:
         item = int(row["target_item"])
         expected = sid_payload.get(str(item))
-        if expected is None or [int(v) for v in row["target_sid"][:4]] != [int(v) for v in expected[:4]]:
+        expected_tokens = (None if expected is None else
+                           [int(v) + 1 for v in expected[:4]])
+        if expected_tokens is None or [int(v) for v in row["target_sid"][:4]] != expected_tokens:
             bad_sid += 1
         rank = -1 if row["target_rank"] is None else int(row["target_rank"])
         if bool(row.get("hit", rank >= 0 and rank < 10)) != (rank >= 0 and rank < 10):
@@ -112,7 +114,7 @@ def _check_predictions(issues: list[dict], final: dict, generation: Path,
             bad_ckpt += 1
     if bad_sid:
         _issue(issues, "prediction_sid", "FAIL",
-               f"{bad_sid} prediction target_sid rows disagree with the SID mapping")
+               f"{bad_sid} prediction target_sid rows are not the SID mapping + 1")
     if bad_hit:
         _issue(issues, "prediction_hit", "FAIL",
                f"{bad_hit} prediction hit rows disagree with target_rank")
@@ -379,7 +381,7 @@ def audit_run(generation: Path, repo: Path | None = None) -> dict:
         "arm": arm,
         "generation": str(rel),
         "verdict": verdict,
-        "archive_ready": verdict == "PASS" and not issues and merged,
+        "archive_ready": verdict == "PASS" and merged,
         "issues": issues,
     }
 

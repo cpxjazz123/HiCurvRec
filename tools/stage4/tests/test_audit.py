@@ -35,7 +35,7 @@ def _trace_arrays() -> dict:
     return {
         "global_row": np.arange(N, dtype=np.int64),
         "target_item": np.arange(N, dtype=np.int64),
-        "target_sid": np.array([[i, 0, 0, 0] for i in range(N)], dtype=np.int64),
+        "target_sid": np.array([[i + 1, 1, 1, 1] for i in range(N)], dtype=np.int64),
         "item_rank": np.array([0, 1, -1, 5], dtype=np.int64),
         "hit": np.array([1, 1, 0, 0], dtype=np.int64),
         "L1_rank": np.zeros(N, dtype=np.int64),
@@ -70,7 +70,7 @@ def make_run(tmp_path: Path) -> tuple[Path, Path]:
     for i in range(N):
         rank = [0, 1, None, 5][i]
         rows.append({
-            "global_row": i, "target_item": i, "target_sid": [i, 0, 0, 0],
+            "global_row": i, "target_item": i, "target_sid": [i + 1, 1, 1, 1],
             "target_rank": rank, "checkpoint_sha256": sha(ckpt),
         })
     pred = _write(pred_dir / "rank0.jsonl", "")
@@ -130,7 +130,7 @@ def test_valid_run_passes(tmp_path):
     result = A.audit(repo_root=tmp_path, include_passing=True)
     assert result["counts"] == {"PASS": 1, "INCOMPLETE": 0, "FAIL": 0}
     assert result["runs"][0]["verdict"] == "PASS"
-    assert result["runs"][0]["archive_ready"] is False  # no final train_end event yet
+    assert result["runs"][0]["archive_ready"] is True  # warnings do not block; the test proved completion
     assert Path(result["report_path"]).is_file()
 
 

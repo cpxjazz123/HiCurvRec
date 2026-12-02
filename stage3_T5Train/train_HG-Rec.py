@@ -1669,6 +1669,19 @@ def main():
         # Owner request: record the decode history inside the test instead of a separate replay.
         # All ranks wrote their trace shards before the test_final block, so rank 0 can
         # merge them without a rank0-only barrier (that barrier deadlocked issue #369).
+        _record(
+            "test",
+            epoch=config["num_epochs"],
+            n_eval=test_result["n_eval"],
+            test_recall_at_5=test_result.get("test_recall@5"),
+            test_recall_at_10=test_result.get("test_recall@10"),
+            test_ndcg_at_5=test_result.get("test_ndcg@5"),
+            test_ndcg_at_10=test_result.get("test_ndcg@10"),
+            test_ndcg_at_20=test_result.get("test_ndcg@20"),
+            best_checkpoint=best_checkpoint,
+            test_shard_world_size=world_size,
+        )
+        _record("train_end", total_wall_time_s=round(time.time() - _T0, 3))
         if RECORD_DECODE_TRACE and rank == 0:
             import importlib.util as _ilu
             _trace_path = Path(__file__).resolve().parents[1] / "results" / "research" / "issue139" / "decode_trace.py"
@@ -1692,19 +1705,6 @@ def main():
                 capture_output=True, text=True, check=False)
             if _merge.returncode != 0:
                 raise RuntimeError("merge-only decode trace failed: " + (_merge.stderr or _merge.stdout))
-        _record(
-            "test",
-            epoch=config["num_epochs"],
-            n_eval=test_result["n_eval"],
-            test_recall_at_5=test_result.get("test_recall@5"),
-            test_recall_at_10=test_result.get("test_recall@10"),
-            test_ndcg_at_5=test_result.get("test_ndcg@5"),
-            test_ndcg_at_10=test_result.get("test_ndcg@10"),
-            test_ndcg_at_20=test_result.get("test_ndcg@20"),
-            best_checkpoint=best_checkpoint,
-            test_shard_world_size=world_size,
-        )
-        _record("train_end", total_wall_time_s=round(time.time() - _T0, 3))
         with open(_shutdown_file, "w", encoding="utf-8") as _fh:
             _fh.write("test_done\n")
     else:

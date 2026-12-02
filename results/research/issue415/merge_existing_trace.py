@@ -109,8 +109,13 @@ def main() -> int:
     for row in predictions:
         item = int(row["target_item"])
         expected = sid_payload.get(str(item))
-        if expected is None or [int(v) for v in row["target_sid"]] != [int(v) for v in expected[:4]]:
-            return fail(generation, "prediction target/target_sid disagrees with SID mapping")
+        # Predictions are written in the model token namespace: every raw SID
+        # component is shifted by +1 (dataset.item2code).  The archive SID
+        # mapping is zero-based, so compare against ``raw + 1``.
+        expected_tokens = (None if expected is None else
+                           [int(v) + 1 for v in expected[:4]])
+        if expected_tokens is None or [int(v) for v in row["target_sid"]] != expected_tokens:
+            return fail(generation, "prediction target_sid is not SID mapping + 1")
         rank = -1 if row["target_rank"] is None else int(row["target_rank"])
         if bool(row.get("hit", rank >= 0 and rank < 10)) != (rank >= 0 and rank < 10):
             return fail(generation, "prediction hit disagrees with target_rank")
