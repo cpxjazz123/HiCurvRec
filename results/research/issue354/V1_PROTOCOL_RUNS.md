@@ -697,3 +697,10 @@
 - Admission: collision 0.0000 (pass); quant error 0.276 and effective rank 7.42
   (the rank now inside the 8.0 limit).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 CoST per-window unique assignment: Stage3 result (#530)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_10-13-29): test
+  recall@10 **0.0937**, recall@5 0.0788, ndcg@10 0.0739 over 24,772 users - above
+  the issue's 0.0845 bar and the base 0.087; the third same-mechanism variant
+  confirms the unique-triple family (0.0949 / 0.0916 / 0.0937).
