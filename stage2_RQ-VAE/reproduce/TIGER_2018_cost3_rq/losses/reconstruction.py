@@ -15,6 +15,12 @@ DESCRIPTION = "mean squared error between the reconstruction and the item embedd
 
 
 def reconstruction_loss(reconstructed: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-    """MSE(reconstruction, embedding) -- the term that keeps the SID decodable."""
+    """||x_hat - x||^2 -- the term that keeps the SID decodable.
+
+    Issue 515 (CoST paper Eq. 2): the per-item squared Euclidean norm sums over the
+    embedding coordinates before the mean over items; the earlier full-element mean
+    divided every item by the embedding dimension and left the contrast term an
+    order of magnitude larger.
+    """
     validate_pair(reconstructed, target, term=NAME)
-    return F.mse_loss(reconstructed, target)
+    return (reconstructed - target).pow(2).sum(-1).mean()
