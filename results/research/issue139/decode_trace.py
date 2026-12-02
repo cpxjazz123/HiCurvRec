@@ -28,30 +28,94 @@ STAGE3_DIR = REPO / "stage3_T5Train"
 sys.path.insert(0, str(STAGE3_DIR))
 BATCH = 512
 DERIVED_TABLE = "decode_trace_table.csv"
+DERIVED_META = "decode_trace_table.meta.json"
+SCORE_SCALE = 1000
 DERIVED_COLUMNS = (
     "global_row", "hit", "item_rank", "L1_rank", "L2_rank", "L3_rank",
     "L1_survived", "L2_survived", "L3_survived",
     "sid_in_final", "sid_final_rank",
 )
+COMPETITION_COLUMNS = (
+    "L1_gap", "L2_gap", "L3_gap",
+    "L1_sib", "L2_sib", "L3_sib",
+    "target_L1_code", "target_L2_code", "target_L3_code",
+    "L1_beam", "L2_beam", "L3_beam",
+)
+SCORE_CONVENTION = "L*_gap = L*_cut - L*_parent_score/step - L*_token_lp/step; all score fields are fixed-point x1000"
 
 
-def write_derived_table(output: Path, arrays: dict, identity: dict) -> Path:
-    """Write the compact per-row table next to the full decode_trace.npz."""
+def normalized_gap(parent_score, token_lp, cut, step):
+    """Competition gap in the step-normalised score convention."""
+    return cut - parent_score / float(step) - token_lp / float(step)
+
+
+def sibling_count(slot_beams, fill, best):
+    """Retained entries whose parent prefix equals the correct parent."""
+    return ((slot_beams == best.unsqueeze(1)) & fill).sum(dim=1)
+
+
+def load_sid_mapping(path: Path | str | None) -> dict:
+    if path is None:
+        return {}
+    return json.loads(Path(path).read_text())
+
+
+def _target_codes(target_item: int, item_sids: dict) -> tuple[int, int, int]:
+    row = item_sids.get(str(int(target_item)))
+    if row is None or len(row) < 3:
+        return (-1, -1, -1)
+    return (int(row[0]), int(row[1]), int(row[2]))
+
+
+def write_derived_table(output: Path, arrays: dict, identity: dict,
+                        item_sids: dict | None = None) -> Path:
+    """Write the compact per-row table and its self-describing sidecar."""
     missing = [key for key in (*DERIVED_COLUMNS, "identity_json") if key not in arrays]
     if missing:
         raise ValueError("decode trace lacks derived-table arrays: " + ", ".join(missing))
+    if item_sids is None:
+        sid_path = identity.get("sid_path")
+        item_sids = load_sid_mapping(sid_path) if sid_path else {}
+    extended = all(key in arrays for key in COMPETITION_COLUMNS
+                   if not key.startswith("target_")) and bool(item_sids)
+    columns = (*DERIVED_COLUMNS, *(COMPETITION_COLUMNS if extended else ()))
     rows = len(arrays["global_row"])
     destination = Path(output).with_name(DERIVED_TABLE)
     with destination.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
-        writer.writerow((*DERIVED_COLUMNS, "checkpoint_sha256", "sid_sha256"))
+        writer.writerow((*columns, "checkpoint_sha256", "sid_sha256"))
         checkpoint_sha = str(identity.get("checkpoint_sha256", ""))
         sid_sha = str(identity.get("sid_sha256", ""))
         for index in range(rows):
-            writer.writerow((
-                *[int(np.asarray(arrays[column][index]).item()) for column in DERIVED_COLUMNS],
-                checkpoint_sha, sid_sha,
-            ))
+            values = [[int(np.asarray(arrays[column][index]).item()) for column in DERIVED_COLUMNS]]
+            if extended:
+                target = _target_codes(int(arrays["target_item"][index]), item_sids)
+                head = []
+                for step in (1, 2, 3):
+                    head.append(int(np.asarray(arrays[f"L{step}_gap"][index]).item()))
+                for step in (1, 2, 3):
+                    head.append(int(np.asarray(arrays[f"L{step}_sib"][index]).item()))
+                head.extend(target)
+                for step in (1, 2, 3):
+                    head.append(int(np.asarray(arrays[f"L{step}_beam"][index]).item()))
+                values.append(head)
+            row_values = values[0] + (values[1] if extended else [])
+            writer.writerow((*row_values, checkpoint_sha, sid_sha))
+    meta = {
+        "schema": "genrec.decode_trace_table/1",
+        "columns": [*columns, "checkpoint_sha256", "sid_sha256"],
+        "rows": int(rows),
+        "npz_sha256": sha(Path(output)),
+        "checkpoint_sha256": str(identity.get("checkpoint_sha256", "")),
+        "sid_sha256": str(identity.get("sid_sha256", "")),
+        "score_scale": SCORE_SCALE,
+        "score_convention": SCORE_CONVENTION,
+        "has_competition_fields": bool(extended),
+        "source_npz": str(Path(output)),
+    }
+    destination.with_name(DERIVED_META).write_text(
+        json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return destination
 
 
@@ -62,6 +126,31 @@ def ensure_derived_table(trace_path: Path) -> Path:
         arrays = {key: data[key] for key in data.files}
     identity = json.loads(str(arrays["identity_json"]))
     return write_derived_table(trace_path, arrays, identity)
+
+
+def read_derived_table(path: Path | str) -> tuple[list[dict], dict]:
+    """Read a derived table; absent legacy columns are None, never zero."""
+    path = Path(path)
+    numeric = set(DERIVED_COLUMNS) | set(COMPETITION_COLUMNS)
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        columns = list(reader.fieldnames or [])
+        rows = []
+        for row in reader:
+            rows.append({key: (int(value) if key in numeric and value not in ("", None) else
+                               None if key in numeric else value)
+                         for key, value in row.items()})
+    meta_path = path.with_name(DERIVED_META)
+    meta = json.loads(meta_path.read_text()) if meta_path.is_file() else {}
+    if meta:
+        if meta.get("columns") != columns:
+            raise ValueError("derived-table meta columns disagree with the CSV header")
+        if int(meta.get("rows", -1)) != len(rows):
+            raise ValueError("derived-table meta rows disagree with the CSV")
+    for row in rows:
+        for column in COMPETITION_COLUMNS:
+            row.setdefault(column, None)
+    return rows, meta
 
 
 def trace_batch_size(config):
@@ -128,7 +217,12 @@ def traced_search(t5, input_ids, attention_mask, target_tokens, *, beam_size, n_
 
     trace = {key: np.full(batch, -1, dtype=np.int64) for key in
              ("L1_rank", "L2_rank", "L3_rank", "L1_beam", "L2_beam", "L3_beam",
-              "L1_survived", "L2_survived", "L3_survived")}
+              "L1_survived", "L2_survived", "L3_survived",
+              "L1_parent_score", "L2_parent_score", "L3_parent_score",
+              "L1_token_lp", "L2_token_lp", "L3_token_lp",
+              "L1_cut", "L2_cut", "L3_cut",
+              "L1_sib", "L2_sib", "L3_sib",
+              "L1_gap", "L2_gap", "L3_gap")}
     hyp_scores = torch.full((batch, beam), neg, device=device)
     hyp_tokens = torch.full((batch, beam, max_len), pad_token_id, dtype=torch.long, device=device)
     hyp_len = torch.zeros((batch, beam), dtype=torch.long, device=device)
@@ -166,6 +260,13 @@ def traced_search(t5, input_ids, attention_mask, target_tokens, *, beam_size, n_
             rank = torch.where(has, rank, torch.full_like(rank, -1))
             trace[f"L{step}_rank"] = rank.cpu().numpy()
             trace[f"L{step}_beam"] = torch.where(has, best, torch.full_like(best, -1)).cpu().numpy()
+            parent_score = scores_view[torch.arange(batch, device=device), best]
+            trace[f"L{step}_parent_score"] = torch.where(
+                has, torch.round(parent_score * SCORE_SCALE).long(),
+                torch.full_like(parent_score, -1, dtype=torch.long)).cpu().numpy()
+            trace[f"L{step}_token_lp"] = torch.where(
+                has, torch.round(chosen * SCORE_SCALE).long(),
+                torch.full_like(chosen, -1, dtype=torch.long)).cpu().numpy()
 
         if force_first and cur_len == 1:
             token = target[:, 0]
@@ -217,6 +318,18 @@ def traced_search(t5, input_ids, attention_mask, target_tokens, *, beam_size, n_
         beam_scores = slot_scores.reshape(-1)
         past_key_values = tuple(tuple(t.index_select(0, src) for t in layer)
                                 for layer in past_key_values)
+        if cur_len <= 3:
+            cut = best_scores[:, -1]
+            sib = sibling_count(slot_beams, fill, best)
+            gap = normalized_gap(parent_score, chosen, cut, cur_len)
+            trace[f"L{cur_len}_cut"] = torch.where(
+                has, torch.round(cut * SCORE_SCALE).long(),
+                torch.full_like(cut, -1, dtype=torch.long)).cpu().numpy()
+            trace[f"L{cur_len}_sib"] = torch.where(
+                has, sib.long(), torch.full_like(sib, -1, dtype=torch.long)).cpu().numpy()
+            trace[f"L{cur_len}_gap"] = torch.where(
+                has, torch.round(gap * SCORE_SCALE).long(),
+                torch.full_like(gap, -1, dtype=torch.long)).cpu().numpy()
         cur_len += 1
 
         if cur_len <= 4:
@@ -307,7 +420,12 @@ def main() -> int:
     n_items = int(max(dataset.item_to_code.keys())) + 1
     fallback = torch.tensor(list(dataset.fallback_item_ids), dtype=torch.long, device=device)
     collected = {key: [] for key in ("L1_rank", "L2_rank", "L3_rank", "L1_beam", "L2_beam",
-                                     "L3_beam", "L1_survived", "L2_survived", "L3_survived")}
+                                     "L3_beam", "L1_survived", "L2_survived", "L3_survived",
+                                     "L1_parent_score", "L2_parent_score", "L3_parent_score",
+                                     "L1_token_lp", "L2_token_lp", "L3_token_lp",
+                                     "L1_cut", "L2_cut", "L3_cut",
+                                     "L1_sib", "L2_sib", "L3_sib",
+                                     "L1_gap", "L2_gap", "L3_gap")}
     arrays = {key: [] for key in ("global_row", "target_item", "hit", "item_rank",
                                   "sid_in_final", "sid_final_rank", "forced_hit")}
     for batch in loader:
@@ -403,12 +521,13 @@ def main() -> int:
         "rows": summary["rows"],
         "r10": summary["r10"],
         "rank_mismatches": rank_diff,
+        "sid_path": str(sid),
     }
     npz["identity_json"] = np.array(json.dumps(identity, sort_keys=True))
     npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
     output = generation / "decode_trace.npz"
     np.savez_compressed(output, **npz)
-    write_derived_table(output, npz, identity)
+    write_derived_table(output, npz, identity, load_sid_mapping(sid))
     print(json.dumps({"output": str(output), "identity": identity, "summary": summary},
                      indent=1))
     return 0
@@ -492,12 +611,13 @@ def write_trace_from_shards(generation: Path, *, arm: str, checkpoint: Path,
         "capture": "actual test beam search (issue #371)",
         "forced_hit_available": False,
         "sid_namespace": "token(raw+1)",
+        "sid_path": str(final["sid_path"]),
     }
     npz["identity_json"] = np.array(json.dumps(identity, sort_keys=True))
     npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
     output = generation / "decode_trace.npz"
     np.savez_compressed(output, **npz)
-    write_derived_table(output, npz, identity)
+    write_derived_table(output, npz, identity, load_sid_mapping(final["sid_path"]))
     print(json.dumps({"output": str(output), "identity": identity, "summary": summary}, indent=1))
     return output
 
@@ -524,7 +644,12 @@ def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, load
     n_items = int(max(dataset.item_to_code.keys())) + 1
     fallback = torch.tensor(list(dataset.fallback_item_ids), dtype=torch.long, device=device)
     collected = {key: [] for key in ("L1_rank", "L2_rank", "L3_rank", "L1_beam", "L2_beam",
-                                     "L3_beam", "L1_survived", "L2_survived", "L3_survived")}
+                                     "L3_beam", "L1_survived", "L2_survived", "L3_survived",
+                                     "L1_parent_score", "L2_parent_score", "L3_parent_score",
+                                     "L1_token_lp", "L2_token_lp", "L3_token_lp",
+                                     "L1_cut", "L2_cut", "L3_cut",
+                                     "L1_sib", "L2_sib", "L3_sib",
+                                     "L1_gap", "L2_gap", "L3_gap")}
     arrays = {key: [] for key in ("global_row", "target_item", "hit", "item_rank",
                                   "sid_in_final", "sid_final_rank", "forced_hit")}
     for batch in loader:
@@ -602,13 +727,13 @@ def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, load
         "sid_sha256": final["sid_sha256"], "checkpoint": str(checkpoint),
         "checkpoint_sha256": sha(checkpoint), "beam_size": 20, "infer_batch": BATCH,
         "rows": summary["rows"], "r10": summary["r10"], "rank_mismatches": rank_diff,
-        "recorded_in_test": True,
+        "recorded_in_test": True, "sid_path": str(final["sid_path"]),
     }
     npz["identity_json"] = np.array(json.dumps(identity, sort_keys=True))
     npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))
     output = generation / "decode_trace.npz"
     np.savez_compressed(output, **npz)
-    write_derived_table(output, npz, identity)
+    write_derived_table(output, npz, identity, load_sid_mapping(final["sid_path"]))
     print(json.dumps({"output": str(output), "summary": summary}, indent=1))
     return output
 
