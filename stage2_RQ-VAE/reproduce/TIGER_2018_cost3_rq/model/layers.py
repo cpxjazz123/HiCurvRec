@@ -389,11 +389,17 @@ class RQLayer(nn.Module):
         infer_use_sk: bool = False,
         item_ids: torch.Tensor | None = None,
         dedupe_full: bool = False,
+        forced_codes: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor, float, torch.Tensor]:
         latent = x.view(x.shape[0], self.codebook_dim)
-        codes = self._greedy_codes(latent, infer_use_sk)
-        if item_ids is not None:
-            codes = self._dedupe_triples(latent, codes, item_ids, full_search=dedupe_full)
+        if forced_codes is not None:
+            # Issue 530: the window's optimiser step assigns every training item
+            # once; the chunks receive those hard codes by id (stop-gradient).
+            codes = forced_codes.to(device=latent.device, dtype=torch.long)
+        else:
+            codes = self._greedy_codes(latent, infer_use_sk)
+            if item_ids is not None:
+                codes = self._dedupe_triples(latent, codes, item_ids, full_search=dedupe_full)
         # The objectives are scored on the final (possibly re-selected) codes: the
         # per-level residual, the commitment/codebook pair, and the accumulated
         # hard code whose single straight-through feeds the decoder (issues 502/520).

@@ -26,7 +26,8 @@ class RQVAE(nn.Module):
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
 
     def forward(self, embeddings: torch.Tensor,
-                item_ids: torch.Tensor | None = None) -> tuple[torch.Tensor, list, int, torch.Tensor]:
+                item_ids: torch.Tensor | None = None,
+                forced_codes: torch.Tensor | None = None) -> tuple[torch.Tensor, list, int, torch.Tensor]:
         """Return the reconstruction, the per-level loss parts, unused codes, tokens.
 
         The parts are `(commitment, codebook)` pairs, one per residual level; the
@@ -34,7 +35,8 @@ class RQVAE(nn.Module):
         ``item_ids`` enables the unique-triple selection of issue 520.
         """
         encoded = self.encoder(embeddings)
-        quantized, quant_parts, unused_codes, tokens = self.rq(encoded, item_ids=item_ids)
+        quantized, quant_parts, unused_codes, tokens = self.rq(
+            encoded, item_ids=item_ids, forced_codes=forced_codes)
         reconstructed = self.decoder(quantized)
         return reconstructed, quant_parts, int(unused_codes), tokens
 

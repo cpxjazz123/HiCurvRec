@@ -356,6 +356,20 @@ def main() -> None:
         # accumulate, and one optimizer step closes the epoch. No assignment floor.
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
+        # Issue 530: one unique-triple assignment for the whole optimiser step,
+        # computed from the current parameters and handed to the chunks by stable
+        # item id; the hard codes carry no gradient.
+        if rank == 0 or world_size == 1:
+            with torch.no_grad():
+                window_codes = raw_module.get_indices(
+                    train_embeddings.to(device), infer_use_sk=False,
+                    item_ids=torch.arange(len(train_embeddings), device=device),
+                )
+        if world_size > 1:
+            window_codes = torch.empty(len(train_embeddings), CODEBOOK_NUM,
+                                       dtype=torch.long, device=device)
+            if rank == 0:
+                dist.broadcast(window_codes, 0)
         for batch, batch_ids in loader:
             batch = batch.to(device, non_blocking=True)
             batch_ids = batch_ids.to(device)
@@ -366,7 +380,8 @@ def main() -> None:
                 with torch.no_grad():
                     raw_module.init_codebook(batch)
                 _initialised = True
-            reconstructed, quant_parts, _, _ = model(batch, item_ids=batch_ids)
+            reconstructed, quant_parts, _, _ = model(
+                batch, item_ids=batch_ids, forced_codes=window_codes[batch_ids])
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
             recon_loss = components["reconstruction"]
