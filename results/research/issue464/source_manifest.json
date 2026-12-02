@@ -1,0 +1,20 @@
+{
+  "arm": "TIGER_2018_cost2_rq",
+  "coefficient": {
+    "COST_WEIGHT": 0.1,
+    "source": "arXiv 2404.14774 Sec. 4 reports alpha=0.1 for the added term; the reconstruction/quantisation terms keep the base values"
+  },
+  "components": {
+    "cost": "COST_WEIGHT * cost_reconstruction_loss(target, reconstructed) - Eq. 4 cosine in-batch CE, tau=0.1, same-item diagonal positives",
+    "quantization": "quantization_total(quant_parts, beta) - the base codebook + beta*commitment kept",
+    "reconstruction": "losses/__init__.py TotalLoss: reconstruction_loss(reconstructed, target) - the base MSE kept verbatim"
+  },
+  "conflict_note": "the paper Eq. 5 replaces the reconstruction MSE with the contrastive term; #354 and issue 464 require keeping the base reconstruction and quantisation objectives, so the contrastive term is added (not substituted) and the discrepancy is recorded here",
+  "files": {
+    "stage2_RQ-VAE/TIGER_2018_cost2_rq/losses/__init__.py": "7e12e2bbb40794d9fc67cf65bf9ec2222e3adc0824799430f670b635b2cf0dc1",
+    "stage2_RQ-VAE/TIGER_2018_cost2_rq/losses/cost.py": "ab2c662e70a196008cb377d3179eaad9add850e1f6ae04b589a3ccccf4f82675",
+    "stage2_RQ-VAE/TIGER_2018_cost2_rq/train_rqvae.py": "3ed8b2e4a7c9f11608ee58fd10294e783e5273719eafe1d1180d6cfd5331bc32"
+  },
+  "mechanism": "CoST arXiv 2404.14774 Sec. 3.1 Eq. 4 as an ADDED training signal",
+  "tensors": "content input x vs decoder output x_hat (Eq. 4); no latent z/q auxiliary and no beh_rq product pairs"
+}

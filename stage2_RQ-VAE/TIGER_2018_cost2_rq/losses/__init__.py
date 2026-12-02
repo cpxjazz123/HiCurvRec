@@ -27,6 +27,10 @@ from .quantization import quantization_loss, quantization_total
 from .reconstruction import reconstruction_loss
 from .cost import cost_reconstruction_loss
 
+#: CoST Eq. 4 weight (0.1: paper Sec. 4 alpha); the reconstruction and
+#: quantisation terms stay at the base values.
+COST_WEIGHT = 0.1
+
 __all__ = [
     "LOSSES", "LossError", "TotalLoss", "build_loss",
     "reconstruction_loss", "commitment_loss", "codebook_loss",
@@ -35,6 +39,10 @@ __all__ = [
 
 #: name -> what the term is, and the callable that computes it.
 LOSSES = {
+    "cost": {
+        "description": "CoST Eq. 4 contrastive signal, added on top of the reconstruction MSE",
+        "function": lambda target, reconstructed: cost_reconstruction_loss(target, reconstructed),
+    },
     "reconstruction": {
         "description": "MSE(reconstruction, embedding): keeps the SID decodable",
         "function": reconstruction_loss,
@@ -58,7 +66,7 @@ LOSSES = {
 }
 
 #: The pair the baseline trains with, in the order it adds them.
-DEFAULT_TERMS = ("reconstruction", "quantization")
+DEFAULT_TERMS = ("reconstruction", "quantization", "cost")
 
 
 class LossError(RuntimeError):
@@ -76,7 +84,9 @@ class TotalLoss:
         components = {}
         for name in self.terms:
             if name == "reconstruction":
-                components[name] = cost_reconstruction_loss(target, reconstructed)
+                components[name] = reconstruction_loss(reconstructed, target)
+            elif name == "cost":
+                components[name] = COST_WEIGHT * cost_reconstruction_loss(target, reconstructed)
             elif name == "quantization":
                 components[name] = quantization_total(quant_parts, self.beta)
             elif name == "commitment" or name == "codebook":

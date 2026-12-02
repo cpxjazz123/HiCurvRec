@@ -66,3 +66,19 @@ def test_checkpoint_reload_reproduces_the_sid():
     with torch.no_grad():
         assert torch.equal(other.get_indices(x), tokens)
     path.unlink()
+
+
+def test_default_criterion_keeps_recon_and_adds_the_cost_term():
+    from types import SimpleNamespace
+    criterion = build_loss(SimpleNamespace(beta=0.25))
+    assert criterion.terms == ("reconstruction", "quantization", "cost")
+    x = torch.randn(6, 8)
+    x_hat = torch.randn(6, 8, requires_grad=True)
+    parts = [(torch.tensor(0.5), torch.tensor(0.25))]
+    total, components = criterion(x_hat, x, parts)
+    from losses import reconstruction_loss
+    assert torch.allclose(components["reconstruction"], reconstruction_loss(x_hat, x), atol=1e-6)
+    assert torch.allclose(components["cost"],
+                          0.1 * cost_reconstruction_loss(x, x_hat), atol=1e-6)
+    assert set(components) == {"reconstruction", "quantization", "cost"}
+    assert torch.allclose(total, sum(components.values()), atol=1e-6)
