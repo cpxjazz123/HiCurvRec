@@ -14,3 +14,5 @@
 - Real init evidence: `init_evidence.json`; loss: `loss_invariance.json`;
   DDP: `ddp_smoke.txt`.
 - No Stage2, Stage3, replay, SID export or score read executed.
+
+- Candidate/evidence commit `cb32c2d`; no training.
