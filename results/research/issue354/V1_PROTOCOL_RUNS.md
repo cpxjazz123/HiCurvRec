@@ -305,3 +305,20 @@
 - Stage3 (single card, frozen protocol): test recall@10 0.0691, recall@5 0.0582,
   ndcg@10 0.0542 over 24,772 users; trainer sha 83618216...; above the 0.065 bar
   but below the earlier verified 0.08247 of the same mechanism.
+
+## 2026-12-02 QINCo paper objective rerun (#483)
+
+- Implementation: the segment-2 code vectors are rebuilt without a straight-through
+  truncation and accumulated into the per-level prefixes; the next conditional
+  network reads the accumulated reconstruction, every prefix's squared error is
+  summed against the original latent, and the quantisation terms stay. The decoder
+  keeps the base's straight-through identity so the encoder still receives the
+  common reconstruction gradient.
+- Degeneration path: the pure paper objective collapsed every level to two codes in
+  the smoke (guard [2,2,2]) because the encoder had only the commitment pull; the
+  decoder identity fixed that.
+- Formal run `stage2_3171a5e2855640b7806fb2b5b3571d76`: 1000 epochs, final loss
+  1.5e-4, SID sha `9bc7ec8b1e53a3fa0e042362705e3804774a56bc6d10c92f14b717b8e1543d5f`;
+  per-level occupancy 23/23/9 (the guard's <=2 threshold not reached) but L3
+  triples 1475 of 9922, collision 0.8513 -> the stage3 admission gate refuses.
+  No Stage3; the QINCo paper objective is a negative result on Amazon-2018.
