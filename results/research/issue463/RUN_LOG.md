@@ -43,4 +43,4 @@ No Stage2 training, no Stage3 training, no replay, no Stage3 score read, and no
 baseline retraining. The Issue explicitly does not assign a training or
 analysis task.
 
-Commit: `TO_BE_RECORDED_AFTER_PUSH`.
+Commit: `9a5948276` (candidate, mechanism, tests, docs) + `0ac87adb3` (copied baseline files and evidence).
