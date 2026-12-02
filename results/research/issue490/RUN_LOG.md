@@ -43,3 +43,24 @@ coordinate target from its own strengthened `REPO_ROOT`
 explicit absolute path to `GraphTarget`, with a sha256 check.  Regression test:
 `test_the_coordinate_target_is_resolved_from_the_strong_repo_marker`.
 Re-dispatched as `stage2_c631534e9ded4166ad6a4038d3ff023c`.
+
+## Stage2 formal run (after the fix)
+
+- run `stage2_c631534e9ded4166ad6a4038d3ff023c`, four ranks, 1024/rank,
+  global 4096, 1000 epochs, seed 42.
+- SID sha256 `087aaa2ed1a5f47fc90f9458e983d818cadd17f52baed029dcb8151ee1f3cc56`;
+  exported collision `0.037089`; occupancy `252/254/256`.
+- SID gate `allow=true` with two diagnostics: quant `0.1047` (band max 0.100) and
+  effective rank `8.93` (limit 8.0); per §89 these are warnings, not gates.
+- Stage3 launched at `20:04:14`.
+
+## Stage3 and closure
+
+- generation `Dec-02-2026_20-05-25`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07754723074438882`, `R@10=0.09765057322783788` (2,419 hits).
+- paired: vs `base_rq` **+326 (+1.316 pp)**, vs R2 163 `-131 (-0.529 pp)`,
+  vs R2 123 `-147 (-0.593 pp)`; first failures `12821/7777/1025/730`;
+  conditional `L2|L1=0.3493`, `L3|L2=0.7544`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/199/`.
+- Outcome: H17 SUPPORTED, H21/H18/H16 REFUTED, H1 INCONCLUSIVE; see `VERDICT.md`.

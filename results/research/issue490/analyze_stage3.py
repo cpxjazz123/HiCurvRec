@@ -16,15 +16,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 ARM = "TIGER_2018_graphgate_rq"
-GEN = "PENDING"
+GEN = "Dec-02-2026_20-05-25"
 CAND = ROOT / "results/stage3_T5Train" / ARM / "logs/Amazon_2018_Instruments" / GEN
 REFS = {
     "base_rq": ROOT / "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Nov-29-2026_17-30-44",
     "r2_163": ROOT / "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24",
     "r2_123": ROOT / "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
 }
-SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_f0f28598ff2844e39eb9852b063419a3/TIGER_2018_graphgate_rq/result/item_sids.json"
-METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphgate_rq/stage2_metrics/PENDING.json"
+SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_c631534e9ded4166ad6a4038d3ff023c/TIGER_2018_graphgate_rq/result/item_sids.json"
+METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphgate_rq/stage2_metrics/087aaa2ed1a5f47fc90f9458e983d818cadd17f52baed029dcb8151ee1f3cc56.json"
 
 
 def _trace(path: Path) -> dict:

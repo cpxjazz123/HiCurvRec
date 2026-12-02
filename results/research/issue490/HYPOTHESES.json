@@ -6,14 +6,14 @@
     {
       "id": "H1",
       "statement": "Bridge/high-fragmentation items inject noise into the encoder; down-weighting them helps.",
-      "status": "UNTESTED",
+      "status": "INCONCLUSIVE",
       "evidence": [
-        "results/research/issue490/graphgate_stats.json"
+        "results/research/issue490/stage3_analysis.json"
       ],
       "origin_issue": 490,
       "opened_round": "r01",
       "last_update": "2026-12-02",
-      "reopen_reason": null
+      "reopen_reason": "The gate improved L2 first failures by 331 rows but raised L1 first failures by 503; bridge down-weighting has both effects."
     },
     {
       "id": "H2",
@@ -55,8 +55,11 @@
     {
       "id": "H17",
       "statement": "A pure sample reweighting of the frozen coordinate target (no new head, no new gradient destination) beats the content baseline base_rq on Stage3 Recall@10.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue490/stage3_analysis.json",
+        "results/research/issue490/VERDICT.md"
+      ],
       "origin_issue": 490,
       "opened_round": "r01",
       "last_update": "2026-12-02",
@@ -65,9 +68,21 @@
     {
       "id": "H18",
       "statement": "The gate changes nothing because the weighted mean at mean-weight one is within the run-to-run band of the baseline.",
-      "status": "UNTESTED",
+      "status": "REFUTED",
       "evidence": [
-        "results/research/issue490/graphgate_stats.json"
+        "results/research/issue490/stage3_analysis.json"
+      ],
+      "origin_issue": 490,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H21",
+      "statement": "Pure fragmentation reweighting beats the frozen GraphCoord diffusion coordinate (R2 163).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue490/stage3_analysis.json"
       ],
       "origin_issue": 490,
       "opened_round": "r01",
