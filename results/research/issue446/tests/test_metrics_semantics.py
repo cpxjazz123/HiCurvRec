@@ -20,11 +20,19 @@ def test_hard_er_is_a_ratio_not_the_participation():
     assert module.hard_er(0.4, 0.8) == (0.5, None)
 
 
-def test_zero_denominators_are_not_computable():
+def test_zero_numerator_is_a_legal_zero_ratio():
     module = _module()
-    er, note = module.hard_er(0.0, 0.5)
-    assert er is None and "not computable" in note
+    assert module.hard_er(0.0, 0.5) == (0.0, None)
+
+
+def test_zero_denominator_and_non_finite_are_not_computable():
+    module = _module()
     er, note = module.hard_er(0.5, 0.0)
+    assert er is None and "not computable" in note
+    import math
+    er, note = module.hard_er(0.5, math.nan)
+    assert er is None and "not computable" in note
+    er, note = module.hard_er(0.5, 1.5)
     assert er is None and "not computable" in note
 
 

@@ -121,14 +121,29 @@ def evaluate(repo: Path | str) -> dict:
             row["conflicts"].append("mechanism-adaptation")
         refusal_path = repo / "results" / "research" / "issue354" / "refusals" / f"{arm}.json"
         refusal = _load(refusal_path)
-        if not row["conflicts"] and refusal and refusal.get("admission", {}).get("allow") is False:
+        refused = False
+        if refusal and refusal.get("admission", {}).get("allow") is False:
+            sid_path = repo / "results" / "stage2_RQ-VAE" / "_runs" / str(run or "") / arm / "result" / "item_sids.json"
+            actual_sid = sha256(sid_path) if sid_path.is_file() else None
+            if refusal.get("arm") != arm:
+                row["conflicts"].append("refusal-arm-mismatch")
+            elif refusal.get("run") != run:
+                row["conflicts"].append("refusal-run-mismatch")
+            elif actual_sid is None or refusal.get("sid_sha256") is None:
+                row["conflicts"].append("refusal-unverifiable")
+            elif refusal.get("sid_sha256") != actual_sid:
+                row["conflicts"].append("refusal-sid-mismatch")
+            else:
+                refused = True
+                row["refusal"] = {"arm": arm, "run": refusal.get("run"),
+                                  "sid_sha256": refusal.get("sid_sha256")}
+        if row["conflicts"]:
+            row["status"] = "fail"
+            row["reason"] = ",".join(sorted(set(row["conflicts"])))
+        elif refused:
             row["status"] = "refused"
             row["verified"] = False
             row["reason"] = "stage2-refused: " + str(refusal["admission"].get("reason"))[:120]
-            row["refusal"] = {"arm": arm, "run": refusal.get("run"), "sid_sha256": refusal.get("sid_sha256")}
-        elif row["conflicts"]:
-            row["status"] = "fail"
-            row["reason"] = ",".join(sorted(set(row["conflicts"])))
         elif row["missing"]:
             row["status"] = "pending"
             row["reason"] = "missing: " + ",".join(sorted(set(row["missing"])))

@@ -37,9 +37,17 @@ def sha(p: Path) -> str:
 
 
 def hard_er(pos_hit: float, neg_hit: float):
-    """The train-pair ER = pos_share/neg_share; None when not computable."""
-    if pos_hit <= 0 or neg_hit <= 0:
-        return None, "not computable: zero denominator or no legal negatives"
+    """The train-pair ER = pos_share/neg_share (the only shared implementation).
+
+    A zero positive share is a legal 0.0 ratio; only a missing/zero/out-of-range
+    negative denominator (or a non-finite input) is not computable.
+    """
+    if not np.isfinite(pos_hit) or not np.isfinite(neg_hit):
+        return None, "not computable: non-finite hit share"
+    if pos_hit < 0 or pos_hit > 1 or neg_hit < 0 or neg_hit > 1:
+        return None, "not computable: hit share out of range"
+    if neg_hit == 0:
+        return None, "not computable: zero negative denominator"
     return float(pos_hit / neg_hit), None
 
 
@@ -90,14 +98,7 @@ def main() -> int:
         negs = np.asarray(legal, dtype=np.int64)
         neg_hit = float((al == l1[negs]).mean())
         effective = float((c1.sum() ** 2) / (c1 ** 2).sum())
-        pos_denom = float(len(pairs))
-        neg_denom = float(len(negs))
-        if pos_denom > 0 and neg_denom > 0 and neg_hit > 0:
-            hard_er = float(pos_hit / neg_hit)
-            er_note = None
-        else:
-            hard_er = None
-            er_note = "not computable: zero denominator or no legal negatives"
+        hard_er_value, er_note = hard_er(pos_hit, neg_hit)
         rec = {"schema": "genrec.sid_layers/1",
                "arm": arm, "run_id": run,
                "sid": {"path": str(sid_path), "sha256": sha(sid_path)},
@@ -107,7 +108,7 @@ def main() -> int:
                "train_input_sha256": sha(REPO / "results/stage0_build_parquet_2018/train.parquet"),
                "items": N, "pairs": int(len(pairs)),
                "l1_effective_codes": effective,
-               "l1_train_hard_er": hard_er,
+               "l1_train_hard_er": hard_er_value,
                "l1_train_hard_er_note": er_note,
                "supersedes": "pre-fix record where l1_hard_er held the participation ratio (semantic-invalid)",
                "l1_distinct": int(len(c1.nonzero()[0])),
