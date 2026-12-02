@@ -1,0 +1,28 @@
+{
+  "schema": "genrec.issue505.hypotheses/1",
+  "issue": 505,
+  "baseline_sha": "18fcbbe8d48e9ac701ef3dc60aa4ae3cdb02286b",
+  "hypotheses": [
+    {
+      "id": "H42",
+      "statement": "Curvature-adaptive quantization beats the Euclidean graphm3 (0.099629).",
+      "status": "UNTESTED",
+      "evidence": "curvature manifold anchored at c=0; no prior run."
+    },
+    {
+      "id": "H43",
+      "statement": "The task is Euclidean-optimal: learned curvature stays near 0 and the score is unchanged.",
+      "status": "UNTESTED",
+      "evidence": "flat motif plateau 0.0979-0.0996 across topology variants."
+    },
+    {
+      "id": "H44",
+      "statement": "Curvature drifts strongly but mis-adaptation lowers the score.",
+      "status": "UNTESTED",
+      "evidence": "fresh optimization path with learnable geometry."
+    }
+  ],
+  "next_round_inputs": [
+    "The frozen Stage3 run decides H42/H43/H44; the curvature trajectory is reported with the score."
+  ]
+}
