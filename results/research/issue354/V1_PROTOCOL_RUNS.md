@@ -582,3 +582,16 @@
   per-level occupancy 4/60/60/40 - the first level collapsed to four codes.
 - The SID collision 0.5911 exceeds the 0.40 admission gate, so no Stage3 runs and
   the issue's recall acceptance cannot be tested. Negative result on Amazon-2018.
+
+## 2026-12-03 CoST squared-norm reconstruction (#515)
+
+- CoST paper Eq. 2: the reconstruction term sums the squared difference over the
+  embedding coordinates per item and averages over items; the quantisation (Eq. 3)
+  and contrast (Eq. 4, alpha 0.1, tau 0.1) terms, the 96-dim space, the 64-entry
+  table, per-level selection and the SID export are unchanged.
+- Stage2 run `stage2_1d007905207743f68804087313e5d4b1`: 1000 epochs, final loss
+  0.844, raw collision 0.6815; SID sha256
+  `56878cee8ae85722967d438d310a09e4ceb0a6c4525eab1fe60564721184bc26`;
+  per-level occupancy 10/62/61/65.
+- The SID collision 0.6810 exceeds the 0.40 admission gate, so no Stage3 runs and
+  the recall acceptance cannot be tested. Negative result on Amazon-2018.
