@@ -277,6 +277,42 @@ def level_occupancy(tokens: np.ndarray) -> dict[str, int]:
     return out
 
 
+def export_statistics(tokens: np.ndarray) -> dict:
+    """Statistics of the exact hard tokens that will be exported."""
+    tokens = np.asarray(tokens, dtype=np.int64)
+    raw_unique = int(len(np.unique(tokens, axis=0)))
+    return {
+        "raw_unique": raw_unique,
+        "raw_total": int(len(tokens)),
+        "collision": 1.0 - raw_unique / len(tokens),
+        "occupancy": level_occupancy(tokens),
+    }
+
+
+def assert_export_consistency(tokens: np.ndarray, raw_unique: int, collision: float) -> None:
+    """Fail closed when the recorded SID statistics do not describe the export."""
+    actual = export_statistics(tokens)
+    if int(raw_unique) != actual["raw_unique"]:
+        raise RuntimeError(
+            "export raw_unique disagrees with the exported tokens: "
+            f"{raw_unique} != {actual['raw_unique']}")
+    if abs(float(collision) - actual["collision"]) > 1e-12:
+        raise RuntimeError(
+            "export collision disagrees with the exported tokens: "
+            f"{collision!r} != {actual['collision']!r}")
+
+
+def biased_diagnostics(eta: float, collision: float, raw_unique: int,
+                       occupancy: dict[str, int]) -> dict:
+    """Keep epoch-end biased values in a separate namespace."""
+    if float(eta) == 0.0:
+        return {"biased_collision": 0.0, "biased_raw_unique": 0,
+                "biased_occupancy": {}}
+    return {"biased_collision": float(collision),
+            "biased_raw_unique": int(raw_unique),
+            "biased_occupancy": dict(occupancy)}
+
+
 def _tokenizer_config() -> SimpleNamespace:
     sizes = list(CODEBOOK_SIZE)
     if len(sizes) == 1:
@@ -437,6 +473,9 @@ def main() -> None:
     final_collision = float("inf")
     final_raw_unique = 0
     final_occupancy: dict[str, int] = {}
+    biased_collision = 0.0
+    biased_raw_unique = 0
+    biased_occupancy: dict[str, int] = {}
     codebook_sizes = list(config.codebook_size)
     bias_embeddings = train_embeddings.to(device)
     last_bias = torch.zeros(codebook_sizes[0], dtype=torch.float32)
@@ -547,14 +586,16 @@ def main() -> None:
                     layer._skip_ddp_reduce = False
             raw_unique = int(len(np.unique(raw_tokens, axis=0)))
             collision_v = 1.0 - raw_unique / len(raw_tokens)
-            final_collision = collision_v
-            final_raw_unique = raw_unique
-            final_occupancy = level_occupancy(raw_tokens)
+            occupancy_v = level_occupancy(raw_tokens)
+            diagnostics = biased_diagnostics(TRIANGLE_ETA, collision_v, raw_unique, occupancy_v)
+            biased_collision = diagnostics["biased_collision"]
+            biased_raw_unique = diagnostics["biased_raw_unique"]
+            biased_occupancy = diagnostics["biased_occupancy"]
             print(
                 f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
                 f"graph={avg_graph:.6f} w={epoch_weight:.4f} bias={float(epoch_bias.abs().sum()):.6g} "
                 f"lr={cur_lr:.3e} raw_unique={raw_unique}/{len(raw_tokens)} collision={collision_v:.6f} "
-                f"coverage={target.coverage:.6f} occupancy={final_occupancy} time={epoch_time_s}s",
+                f"coverage={target.coverage:.6f} occupancy={occupancy_v} time={epoch_time_s}s",
                 flush=True,
             )
             _record(
@@ -564,8 +605,9 @@ def main() -> None:
                 triangle_bias_l1=float(epoch_bias.abs().sum()),
                 lr=cur_lr, epoch_time_s=epoch_time_s,
                 cumulative_time_s=round(time.time() - _T0, 3),
-                raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
-                **final_occupancy,
+                biased_raw_unique=raw_unique, biased_raw_total=len(raw_tokens),
+                biased_collision=collision_v,
+                **{f"biased_{key}": value for key, value in occupancy_v.items()},
             )
         if world_size > 1:
             dist.barrier()
@@ -574,6 +616,22 @@ def main() -> None:
     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
     raw_module.clear_assignment_bias()
     if rank == 0:
+        raw_module.eval()
+        for layer in raw_module.rq.vq_layers:
+            layer._skip_ddp_reduce = True
+        try:
+            with torch.no_grad():
+                raw_tokens = raw_module.get_indices(
+                    all_embeddings.to(device), infer_use_sk=False
+                ).cpu().numpy().astype(np.int64)
+        finally:
+            for layer in raw_module.rq.vq_layers:
+                layer._skip_ddp_reduce = False
+        export = export_statistics(raw_tokens)
+        assert_export_consistency(raw_tokens, export["raw_unique"], export["collision"])
+        final_raw_unique = export["raw_unique"]
+        final_collision = export["collision"]
+        final_occupancy = export["occupancy"]
         final_state = {
             name: value.detach().cpu().clone()
             for name, value in raw_module.state_dict().items()
@@ -584,6 +642,12 @@ def main() -> None:
                 "state_dict": final_state,
                 "epoch": EPOCHS,
                 "collision": final_collision,
+                "raw_unique": final_raw_unique,
+                "raw_total": int(len(raw_tokens)),
+                "occupancy": final_occupancy,
+                "biased_collision": biased_collision,
+                "biased_raw_unique": biased_raw_unique,
+                "biased_occupancy": biased_occupancy,
                 "selection": "final_epoch",
                 "triangle_closure": {
                     "eta": TRIANGLE_ETA,
@@ -600,7 +664,11 @@ def main() -> None:
         _record(
             rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
             reason="final_epoch", collision=final_collision,
-            raw_unique=final_raw_unique,
+            raw_unique=final_raw_unique, raw_total=int(len(raw_tokens)),
+            biased_collision=biased_collision,
+            biased_raw_unique=biased_raw_unique,
+            **{f"biased_{key}": value for key, value in biased_occupancy.items()},
+            **final_occupancy,
         )
         result_dir = Path(RESULT_DIR)
         raw_module.eval()
@@ -680,21 +748,10 @@ def main() -> None:
                 rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
                 target_digest=target.digest, audit_loss=head_meta["audit_loss"],
                 audit_swap_delta=head_meta["audit_swap_delta"])
-        raw_module.eval()
-        for layer in raw_module.rq.vq_layers:
-            layer._skip_ddp_reduce = True
-        try:
-            with torch.no_grad():
-                raw_tokens = raw_module.get_indices(
-                    all_embeddings.to(device), infer_use_sk=False
-                ).cpu().numpy().astype(np.int64)
-        finally:
-            for layer in raw_module.rq.vq_layers:
-                layer._skip_ddp_reduce = False
         sid = _extend_collisions(raw_tokens, codebook_sizes)
         if len(np.unique(sid, axis=0)) != len(sid):
             raise RuntimeError("RecBole SID extension failed to make item codes unique")
-        occupancy = level_occupancy(raw_tokens)
+        occupancy = final_occupancy
         OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
         np.save(OUTPUT_SID, sid)
         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
@@ -714,7 +771,10 @@ def main() -> None:
             "collision": final_collision,
             "raw_unique": final_raw_unique,
             "raw_total": int(len(raw_tokens)),
-            "occupancy": occupancy,
+            "occupancy": final_occupancy,
+            "biased_collision": biased_collision,
+            "biased_raw_unique": biased_raw_unique,
+            "biased_occupancy": biased_occupancy,
             "unique_after_extend": int(len(np.unique(sid, axis=0))),
             "head_checkpoint": str(head_path),
             "head_sha256": head_meta["head_sha256"],
@@ -733,7 +793,9 @@ def main() -> None:
         )
         _record(
             rank, "train_end", total_wall_time_s=round(time.time() - _T0, 3),
-            final_collision=final_collision, checkpoint_selection="final_epoch",
+            collision=final_collision, raw_unique=final_raw_unique,
+            raw_total=int(len(raw_tokens)), checkpoint_selection="final_epoch",
+            biased_collision=biased_collision, biased_raw_unique=biased_raw_unique,
             sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID),
             output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)),
             target_digest=target.digest, target_coverage=target.coverage,
@@ -743,7 +805,8 @@ def main() -> None:
             triangle_eta=TRIANGLE_ETA, triangle_tau_sha256=tau_digest,
             triangle_bias_sha256=GT.bias_sha256(last_bias, TRIANGLE_ETA),
             triangle_tau_mean=tau_mean,
-            **occupancy,
+            **{f"biased_{key}": value for key, value in biased_occupancy.items()},
+            **final_occupancy,
         )
     if world_size > 1:
         dist.barrier()

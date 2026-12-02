@@ -1,0 +1,43 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 458,
+  "inherited_from": "results/research/issue456/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The biased epoch-end collision/unique values were reused in export/checkpoint/summary/train_end.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphtri_rq/train_rqvae.py",
+        "stage2_RQ-VAE/TIGER_2018_graphtri_rq/tests/test_export_stats.py"
+      ],
+      "origin_issue": 458,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The mismatch is only cosmetic and cannot affect SID-quality admission.",
+      "status": "REFUTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphtri_rq/train_rqvae.py"],
+      "origin_issue": 458,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "A separate biased_* namespace plus an export-state assertion removes the ambiguity and prevents writes on inconsistency.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphtri_rq/tests/test_export_stats.py",
+        "results/research/issue458/pytest.txt"
+      ],
+      "origin_issue": 458,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}
