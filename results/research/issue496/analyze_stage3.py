@@ -25,7 +25,7 @@ REFS = {
     "r2_163": ROOT / "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24",
     "r2_123": ROOT / "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
 }
-SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_d949cf8561db459182a65a16aeeae25c/TIGER_2018_graphm34_rq/result/item_sids.json"
+SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_9561295be543408c9e6070b63a612a34/TIGER_2018_graphm34_rq/result/item_sids.json"
 METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphm34_rq/stage2_metrics/ebdab66cd0bff53a888083e353f37f92e63690c1573be5259feb3c10cf14b42d.json"
 
 

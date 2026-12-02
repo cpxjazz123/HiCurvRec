@@ -25,3 +25,12 @@ analysis, R2.
   (`ddp_smoke.log`).
 - `PROVENANCE.json`: baseline `e2576a05`, changed `graphcoord.py` (declared
   identity) + `train_rqvae.py`; added `graphm34.py`, smoke, tests.
+
+## Stage2 formal run
+
+- run `stage2_9561295be543408c9e6070b63a612a34`, four ranks, 1024/rank, global
+  4096, 1000 epochs, seed 42; occupancy `242/256/256` (max buckets `170/270/95`).
+- SID sha256 `1fd84b63907a9991e4365d05f3230a779d2baa9677075716222d57c41aba475a`;
+  exported collision `0.062084`.
+- SID gate `allow=true` (collision `0.0621`, quant `0.0680`, rank `6.50`; no warnings).
+- Stage3 launched at `21:19:36`.
