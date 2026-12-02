@@ -1,0 +1,67 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 466,
+  "inherited_from": "results/research/issue465/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "L2 first-drop is the largest absolute loss after L1 and is a real assignment/target issue.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue463/trace_evidence.json"],
+      "origin_issue": 466,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Strongest-edge truss is only a degree/popularity proxy.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue466/truss_stats.json"],
+      "origin_issue": 466,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Within-degree variance is non-zero and the trussbar/degreebar sequences differ."
+    },
+    {
+      "id": "H3",
+      "statement": "Truss is the same quantity as tau.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue466/truss_stats.json"],
+      "origin_issue": 466,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Spearman is 0.9312, below 1; truss uses max edge support while tau averages neighbor closure."
+    },
+    {
+      "id": "H4",
+      "statement": "An L2 item×code truss bias at eta=0.01 changes L2 hard choices while L1/L3 tokens stay equal on a constructed batch.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphtruss_rq/tests/test_graphtruss.py", "results/research/issue466/pytest.txt"],
+      "origin_issue": 466,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "Clearing the prior before export keeps checkpoint/summary statistics on the unbiased SID.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphtruss_rq/tests/test_graphtruss.py"],
+      "origin_issue": 466,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "Strongest-edge truss improves future Recall or structure ER.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 466,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The Issue forbids training and evaluation."
+    }
+  ]
+}

@@ -1,0 +1,1214 @@
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphtruss.py stage2_RQ-VAE/TIGER_2018_graphtruss_rq/graphtruss.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphtruss.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtruss_rq/graphtruss.py	2026-12-02 14:53:53.000000000 +1100
+@@ -0,0 +1,296 @@
++"""Issue #466: strongest-incident-edge triangle support and L2 bias."""
++from __future__ import annotations
++
++import hashlib
++from pathlib import Path
++
++import numpy as np
++from scipy import sparse
++from scipy.stats import spearmanr
++import torch
++
++SEED = 42
++
++TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
++ITEMS_SHA256 = "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
++GRAPH_SHA256 = "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b"
++
++GRAPH_DIR = ("assets", "behavior_graph_2018")
++TRAIN_REL = ("results", "stage0_build_parquet_2018", "train.parquet")
++
++
++def repo_root() -> Path:
++    here = Path(__file__).resolve()
++    for candidate in (here, *here.parents):
++        if all((candidate / marker).is_dir() for marker in
++               ("stage2_RQ-VAE", "results", "stage1_GeneEmbedding")):
++            return candidate
++    raise FileNotFoundError("repository root not found above " + str(here))
++
++
++def _sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as handle:
++        for block in iter(lambda: handle.read(1 << 20), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def verify_input(path: Path, expected: str, label: str) -> str:
++    actual = _sha256(path)
++    if actual != expected:
++        raise ValueError(f"{label} sha256 mismatch: {actual} != {expected}")
++    return actual
++
++
++def load_graph(root: Path | str | None = None):
++    root = Path(root) if root is not None else repo_root()
++    graph_dir = root.joinpath(*GRAPH_DIR)
++    graph_path = graph_dir / "undirected.npz"
++    item_path = graph_dir / "item_ids.npy"
++    train_path = root.joinpath(*TRAIN_REL)
++    verify_input(graph_path, GRAPH_SHA256, "graph")
++    verify_input(item_path, ITEMS_SHA256, "item ids")
++    verify_input(train_path, TRAIN_SHA256, "train parquet")
++    with np.load(graph_path, allow_pickle=False) as data:
++        required = {"data", "indices", "indptr", "shape"}
++        missing = required.difference(data.files)
++        if missing:
++            raise ValueError("graph CSR lacks " + ", ".join(sorted(missing)))
++        values = np.asarray(data["data"], dtype=np.float64)
++        indices = np.asarray(data["indices"], dtype=np.int64)
++        indptr = np.asarray(data["indptr"], dtype=np.int64)
++        shape = tuple(int(value) for value in data["shape"])
++    if len(shape) != 2 or shape[0] != shape[1]:
++        raise ValueError("graph shape is not square")
++    n = shape[0]
++    if indptr.shape != (n + 1,) or int(indptr[-1]) != len(indices) or len(indices) != len(values):
++        raise ValueError("graph CSR arrays disagree")
++    if np.any(values != 1.0):
++        raise ValueError("undirected graph must carry unit edge counts")
++    rows = np.repeat(np.arange(n, dtype=np.int64), np.diff(indptr))
++    if np.any(indices < 0) or np.any(indices >= n):
++        raise ValueError("graph item index outside the node table")
++    adjacency = sparse.csr_matrix((values, (rows, indices)), shape=(n, n))
++    adjacency.sum_duplicates()
++    adjacency.sort_indices()
++    if (adjacency - adjacency.T).nnz != 0:
++        raise ValueError("undirected graph is not symmetric")
++    item_ids = np.asarray(np.load(item_path), dtype=np.int64)
++    if item_ids.shape != (n,):
++        raise ValueError("item id table length disagrees with graph nodes")
++    if not np.array_equal(item_ids, np.arange(n, dtype=np.int64)):
++        raise ValueError("item ids are not the frozen contiguous 0..N-1 mapping")
++    return adjacency, item_ids
++
++
++def degree(adjacency: sparse.csr_matrix) -> np.ndarray:
++    return np.diff(adjacency.tocsr().indptr).astype(np.int64)
++
++
++def edge_support(adjacency: sparse.csr_matrix) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
++    """Return ``(support, maxsup, truss, valid, degree)``."""
++    adjacency = adjacency.tocsr()
++    degree = np.diff(adjacency.indptr).astype(np.int64)
++    common = (adjacency @ adjacency).tocsr()
++    rows = np.repeat(np.arange(adjacency.shape[0], dtype=np.int64), np.diff(adjacency.indptr))
++    support = np.asarray(common[rows, adjacency.indices]).ravel().astype(np.float64)
++    if support.shape != (len(adjacency.indices),):
++        raise RuntimeError("edge support shape mismatch")
++    maxsup = np.zeros(adjacency.shape[0], dtype=np.float64)
++    np.maximum.at(maxsup, rows, support)
++    valid = degree >= 2
++    truss = np.zeros(adjacency.shape[0], dtype=np.float64)
++    truss[valid] = maxsup[valid] / np.maximum(1.0, degree[valid] - 1.0)
++    return support, maxsup, truss, valid, degree
++
++
++def triangle_closure(adjacency: sparse.csr_matrix) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
++    adjacency = adjacency.tocsr()
++    degree = np.diff(adjacency.indptr).astype(np.int64)
++    binary = (adjacency > 0).astype(np.float64)
++    a2 = adjacency @ adjacency
++    triangle_count = 0.5 * np.asarray(a2.multiply(binary).sum(axis=1)).ravel()
++    denominator = degree * (degree - 1) / 2.0
++    valid = degree >= 2
++    tau = np.zeros(adjacency.shape[0], dtype=np.float64)
++    np.divide(triangle_count, denominator, out=tau, where=valid & (denominator > 0))
++    return tau, valid, degree
++
++
++def _quantiles(values: np.ndarray) -> dict[str, float]:
++    values = np.asarray(values, dtype=np.float64)
++    if values.size == 0:
++        return {}
++    points = np.quantile(values, [0.0, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99, 1.0])
++    names = ("min", "p01", "p05", "p25", "median", "p75", "p95", "p99", "max")
++    return {name: float(value) for name, value in zip(names, points)}
++
++
++def _buckets(degrees: np.ndarray, values: np.ndarray, valid: np.ndarray) -> list[dict]:
++    edges = (2, 3, 4, 5, 6, 8, 11, 16, 24, 32, 48, 64, 128, 256, 512, 1024)
++    out: list[dict] = []
++    for index, low in enumerate(edges):
++        high = edges[index + 1] if index + 1 < len(edges) else None
++        selected = valid & (degrees >= low)
++        if high is not None:
++            selected &= degrees < high
++        vals = values[selected]
++        if vals.size == 0:
++            continue
++        out.append({"low": int(low), "high": None if high is None else int(high),
++                    "count": int(vals.size), "mean": float(vals.mean()),
++                    "std": float(vals.std(ddof=0)), "min": float(vals.min()),
++                    "max": float(vals.max())})
++    return out
++
++
++def truss_stats(truss: np.ndarray, valid: np.ndarray, degrees: np.ndarray,
++                support: np.ndarray, adjacency: sparse.csr_matrix) -> dict:
++    truss = np.asarray(truss, dtype=np.float64)
++    valid = np.asarray(valid, dtype=bool)
++    degrees = np.asarray(degrees, dtype=np.int64)
++    if truss.shape != valid.shape or truss.shape != degrees.shape:
++        raise ValueError("truss/valid/degree shape mismatch")
++    values = truss[valid]
++    if values.size == 0:
++        raise ValueError("no valid item for truss statistics")
++    tau, tau_valid, _ = triangle_closure(adjacency)
++    common = valid & tau_valid
++    truss_deg_rho = spearmanr(values, degrees[valid]).statistic
++    truss_tau_rho = spearmanr(truss[common], tau[common]).statistic
++    return {
++        "nodes": int(truss.size),
++        "valid_nodes": int(valid.sum()),
++        "masked_nodes": int((~valid).sum()),
++        "isolated_nodes": int((degrees == 0).sum()),
++        "truss_quantiles": _quantiles(values),
++        "truss_histogram": {
++            "bins": [float(value) for value in np.linspace(0.0, float(values.max()) + 1e-12, 21)],
++            "counts": [int(value) for value in np.histogram(
++                values, bins=np.linspace(0.0, float(values.max()) + 1e-12, 21))[0]],
++        },
++        "edge_support_quantiles": _quantiles(support),
++        "degree_quantiles": _quantiles(degrees[valid]),
++        "truss_degree_spearman": None if not np.isfinite(truss_deg_rho) else float(truss_deg_rho),
++        "truss_tau_spearman": None if not np.isfinite(truss_tau_rho) else float(truss_tau_rho),
++        "degree_buckets": _buckets(degrees, truss, valid),
++    }
++
++
++def _maxsup_from_edge_values(adjacency: sparse.csr_matrix,
++                             edge_values: dict[tuple[int, int], float]) -> np.ndarray:
++    adjacency = adjacency.tocsr()
++    maxsup = np.zeros(adjacency.shape[0], dtype=np.float64)
++    for row in range(adjacency.shape[0]):
++        start, end = int(adjacency.indptr[row]), int(adjacency.indptr[row + 1])
++        for col in adjacency.indices[start:end]:
++            key = (row, int(col)) if row < int(col) else (int(col), row)
++            maxsup[row] = max(maxsup[row], float(edge_values[key]))
++    return maxsup
++
++
++def edge_permutation_control(adjacency: sparse.csr_matrix, *,
++                             seed: int = SEED) -> dict:
++    """Shuffle the multiset of edge support values and recompute truss."""
++    adjacency = adjacency.tocsr()
++    support, maxsup, truss, valid, degrees = edge_support(adjacency)
++    coo = sparse.triu(adjacency, k=1).tocoo()
++    edges = list(zip(coo.row.astype(int), coo.col.astype(int)))
++    if len(edges) != len(set(edges)):
++        raise ValueError("duplicate undirected edge")
++    values = []
++    for row, col in edges:
++        start, end = int(adjacency.indptr[row]), int(adjacency.indptr[row + 1])
++        local = int(np.searchsorted(adjacency.indices[start:end], col)) + start
++        if local >= end or int(adjacency.indices[local]) != col:
++            raise ValueError("edge missing from CSR")
++        values.append(float(support[local]))
++    rng = np.random.default_rng(int(seed))
++    shuffled = rng.permutation(np.asarray(values, dtype=np.float64))
++    edge_values = {edge: float(value) for edge, value in zip(edges, shuffled)}
++    perm_maxsup = _maxsup_from_edge_values(adjacency, edge_values)
++    perm_truss = np.zeros(adjacency.shape[0], dtype=np.float64)
++    perm_truss[valid] = perm_maxsup[valid] / np.maximum(1.0, degrees[valid] - 1.0)
++    delta = perm_truss[valid] - truss[valid]
++    rho = spearmanr(truss[valid], perm_truss[valid]).statistic
++    return {
++        "seed": int(seed),
++        "valid_nodes": int(valid.sum()),
++        "edges": int(len(edges)),
++        "changed_rows": int((np.abs(delta) > 1e-12).sum()),
++        "mean_abs_delta": float(np.abs(delta).mean()) if delta.size else 0.0,
++        "p95_abs_delta": float(np.quantile(np.abs(delta), 0.95)) if delta.size else 0.0,
++        "max_abs_delta": float(np.abs(delta).max()) if delta.size else 0.0,
++        "truss_spearman": None if not np.isfinite(rho) else float(rho),
++    }
++
++
++def truss_sha256(truss: np.ndarray, valid: np.ndarray) -> str:
++    truss = np.ascontiguousarray(np.asarray(truss, dtype=np.float64))
++    valid = np.ascontiguousarray(np.asarray(valid, dtype=np.uint8))
++    digest = hashlib.sha256()
++    digest.update(str(truss.shape).encode())
++    digest.update(truss.tobytes())
++    digest.update(valid.tobytes())
++    return digest.hexdigest()
++
++
++@torch.no_grad()
++def truss_bias(pi: torch.Tensor, truss, valid, eta: float) -> torch.Tensor:
++    eta = float(eta)
++    if eta < 0:
++        raise ValueError("eta must be non-negative")
++    pi = torch.as_tensor(pi, dtype=torch.float32)
++    if pi.ndim != 2:
++        raise ValueError("soft assignment must be a matrix")
++    truss = torch.as_tensor(truss, dtype=pi.dtype, device=pi.device).view(-1)
++    valid = torch.as_tensor(valid, dtype=torch.bool, device=pi.device).view(-1)
++    if truss.shape != valid.shape or truss.numel() != pi.shape[0]:
++        raise ValueError("truss/valid must have one entry per assignment row")
++    if eta == 0.0:
++        return torch.zeros_like(pi)
++    weight = valid.to(pi.dtype)
++    mass = (pi * weight[:, None]).sum(dim=0)
++    weighted = (pi * (truss * weight)[:, None]).sum(dim=0)
++    denominator = torch.where(mass > 0, mass, torch.ones_like(mass))
++    trussbar = torch.where(mass > 0, weighted / denominator, torch.zeros_like(mass))
++    return eta * (truss[:, None] - trussbar[None, :]).pow(2) * weight[:, None]
++
++
++@torch.no_grad()
++def rolebar(pi: torch.Tensor, values, valid) -> torch.Tensor:
++    pi = torch.as_tensor(pi, dtype=torch.float32)
++    if pi.ndim != 2:
++        raise ValueError("soft assignment must be a matrix")
++    values = torch.as_tensor(values, dtype=pi.dtype, device=pi.device).view(-1)
++    valid = torch.as_tensor(valid, dtype=torch.bool, device=pi.device).view(-1)
++    if values.shape != valid.shape or values.numel() != pi.shape[0]:
++        raise ValueError("values/valid must have one entry per assignment row")
++    weight = valid.to(pi.dtype)
++    mass = (pi * weight[:, None]).sum(dim=0)
++    weighted = (pi * (values * weight)[:, None]).sum(dim=0)
++    denominator = torch.where(mass > 0, mass, torch.ones_like(mass))
++    return torch.where(mass > 0, weighted / denominator, torch.zeros_like(mass))
++
++
++@torch.no_grad()
++def degree_replacement_control(pi: torch.Tensor, truss, degrees, valid) -> dict:
++    trussbar = rolebar(pi, truss, valid)
++    degreebar = rolebar(pi, degrees, valid)
++    delta = trussbar - degreebar
++    if trussbar.numel() > 1:
++        centered_t = trussbar - trussbar.mean()
++        centered_d = degreebar - degreebar.mean()
++        denom = float((centered_t.square().sum() * centered_d.square().sum()).sqrt())
++        pearson = float((centered_t * centered_d).sum() / denom) if denom > 0 else None
++    else:
++        pearson = None
++    return {
++        "codes": int(trussbar.numel()),
++        "trussbar": [float(value) for value in trussbar.tolist()],
++        "degreebar": [float(value) for value in degreebar.tolist()],
++        "max_abs_difference": float(delta.abs().max()),
++        "mean_abs_difference": float(delta.abs().mean()),
++        "pearson": pearson,
++    }
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py stage2_RQ-VAE/TIGER_2018_graphtruss_rq/model/layers.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py	2026-12-01 15:02:26.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphtruss_rq/model/layers.py	2026-12-02 14:54:19.000000000 +1100
+@@ -16,7 +16,9 @@
+ import torch.nn.functional as F
+ from sklearn.cluster import KMeans
+ 
++import graphtruss as GT
+ 
++
+ class MLP(nn.Module):
+     """RecBole3.0's dropout/linear/ReLU MLP helper."""
+ 
+@@ -60,6 +62,8 @@
+         self.use_sk = sk_epsilon > 0 and sk_iters > 0
+         self.sk_epsilon = float(sk_epsilon)
+         self.sk_iters = int(sk_iters)
++        self.truss_epsilon = -1.0
++        self.truss_iters = -1
+         self.embed = nn.Embedding(self.n_embed, self.dim)
+ 
+     def get_code_embs(self) -> nn.Parameter:
+@@ -68,6 +72,20 @@
+     def _copy_init_embed(self, init_embed: torch.Tensor) -> None:
+         self.embed.weight.data.copy_(init_embed)
+ 
++    def configure_truss_stats(self, epsilon: float, iterations: int) -> None:
++        self.truss_epsilon = float(epsilon)
++        self.truss_iters = int(iterations)
++
++    def truss_assignment(self, distances: torch.Tensor) -> torch.Tensor:
++        """Public Sinkhorn statistics; the hard assignment rule is unchanged."""
++        if self.truss_epsilon <= 0 or self.truss_iters <= 0:
++            raise ValueError("soft assignment requires positive Sinkhorn settings")
++        centered = self.center_distance(distances).double()
++        q = self.sinkhorn(centered, self.truss_epsilon, self.truss_iters)
++        if torch.isnan(q).any() or torch.isinf(q).any():
++            raise RuntimeError("Sinkhorn soft assignment returned NaN or infinity.")
++        return q
++
+     @staticmethod
+     def center_distance(distances: torch.Tensor) -> torch.Tensor:
+         max_distance = distances.max()
+@@ -117,9 +135,15 @@
+         self,
+         x: torch.Tensor,
+         infer_use_sk: bool = False,
++        assignment_bias: torch.Tensor | None = None,
+     ) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
+         latent = x.view(-1, self.dim)
+         cost = self._distances(latent)
++        if assignment_bias is not None and bool(torch.any(assignment_bias != 0)):
++            bias = torch.as_tensor(assignment_bias, dtype=cost.dtype, device=cost.device)
++            if bias.shape != cost.shape:
++                raise ValueError("assignment bias must match the cost matrix")
++            cost = cost + bias
+         embed_ind = self._indices(cost, infer_use_sk)
+         onehot = F.one_hot(embed_ind, self.n_embed)
+         used = onehot.sum(0)
+@@ -256,6 +280,9 @@
+         self.vq_beta = float(config.beta)
+         self.sk_epsilon = float(config.sk_epsilon)
+         self.sk_iters = int(config.sk_iters)
++        self._truss = None
++        self._truss_valid = None
++        self._truss_eta = 0.0
+ 
+         layers: list[nn.Module] = []
+         for level, size in enumerate(self.codebook_sizes):
+@@ -269,13 +296,44 @@
+                 layer = SimVQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations, config.fix_code_embs)
+             else:
+                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
++            if level == 1:
++                layer.configure_truss_stats(self.sk_epsilon, self.sk_iters)
+             layers.append(layer)
+         self.vq_layers = nn.ModuleList(layers)
+ 
++    def set_truss_prior(self, truss, valid, eta: float) -> None:
++        truss = torch.as_tensor(truss, dtype=torch.float32).detach()
++        valid = torch.as_tensor(valid, dtype=torch.bool).detach()
++        if truss.ndim != 1 or valid.shape != truss.shape:
++            raise ValueError("truss/valid must be one-dimensional and equal length")
++        if float(eta) < 0:
++            raise ValueError("eta must be non-negative")
++        self._truss = truss
++        self._truss_valid = valid
++        self._truss_eta = float(eta)
++
++    def clear_truss_prior(self) -> None:
++        self._truss = None
++        self._truss_valid = None
++        self._truss_eta = 0.0
++
++    def _l2_bias(self, residual: torch.Tensor, item_ids):
++        if float(self._truss_eta) == 0.0 or self._truss is None or item_ids is None:
++            return None
++        ids = torch.as_tensor(item_ids, dtype=torch.long, device=residual.device)
++        if ids.numel() != residual.shape[0]:
++            raise ValueError("item ids must match the L2 batch")
++        layer = self.vq_layers[1]
++        pi = layer.truss_assignment(layer._distances(residual))
++        truss = self._truss.to(ids.device)[ids]
++        valid = self._truss_valid.to(ids.device)[ids]
++        return GT.truss_bias(pi, truss, valid, self._truss_eta)
++
+     def forward(
+         self,
+         x: torch.Tensor,
+         infer_use_sk: bool = False,
++        item_ids=None,
+     ) -> tuple[torch.Tensor, torch.Tensor, float, torch.Tensor]:
+         quantized_x = torch.zeros(x.shape[0], self.codebook_dim, device=x.device)
+         sum_quant_loss: torch.Tensor | float = 0.0
+@@ -283,7 +341,10 @@
+         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
+         residual = x
+         for level, vq_layer in enumerate(self.vq_layers):
+-            quant, quant_loss, unused, indices = vq_layer(residual, infer_use_sk)
++            bias = self._l2_bias(residual, item_ids) if level == 1 else None
++            quant, quant_loss, unused, indices = vq_layer(
++                residual, infer_use_sk, assignment_bias=bias
++            )
+             residual = residual - quant
+             quantized_x = quantized_x + quant
+             sum_quant_loss = sum_quant_loss + quant_loss
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py stage2_RQ-VAE/TIGER_2018_graphtruss_rq/model/model.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py	2026-12-01 15:02:23.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphtruss_rq/model/model.py	2026-12-02 14:54:19.000000000 +1100
+@@ -23,9 +23,10 @@
+         self.rq = RQLayer(config)
+         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
+ 
+-    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False):
++    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False,
++                item_ids=None):
+         encoded = self.encoder(embeddings)
+-        quantized, quant_loss, unused_codes, tokens = self.rq(encoded)
++        quantized, quant_loss, unused_codes, tokens = self.rq(encoded, item_ids=item_ids)
+         reconstructed = self.decoder(quantized)
+         base = (reconstructed, quant_loss, int(unused_codes), tokens)
+         if return_quantized:
+@@ -36,9 +37,10 @@
+         return base
+ 
+     @torch.no_grad()
+-    def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False) -> torch.Tensor:
++    def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False,
++                    item_ids=None) -> torch.Tensor:
+         encoded = self.encoder(embeddings)
+-        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk)
++        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk, item_ids=item_ids)
+         return tokens
+ 
+     @torch.no_grad()
+@@ -46,6 +48,12 @@
+         encoded = self.encoder(embeddings)
+         self.rq.init_codebook(encoded, embeddings.device)
+ 
++    def set_truss_prior(self, truss, valid, eta: float) -> None:
++        self.rq.set_truss_prior(truss, valid, eta)
++
++    def clear_truss_prior(self) -> None:
++        self.rq.clear_truss_prior()
++
+     def compute_loss(
+         self,
+         embeddings: torch.Tensor,
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py stage2_RQ-VAE/TIGER_2018_graphtruss_rq/scripts/ddp_smoke.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtruss_rq/scripts/ddp_smoke.py	2026-12-02 14:55:50.000000000 +1100
+@@ -0,0 +1,48 @@
++"""Four-rank gloo smoke for the L2 item-by-code truss bias."""
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import torch
++import torch.distributed as dist
++from torch.nn.parallel import DistributedDataParallel as DDP
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++from model import RQVAE  # noqa: E402
++
++
++def main() -> None:
++    dist.init_process_group(backend="gloo")
++    rank, world = dist.get_rank(), dist.get_world_size()
++    torch.manual_seed(42)
++    cfg = SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                          codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                          ema_decay=0.99, fix_code_embs=False,
++                          sk_epsilon=0.003, sk_iters=50)
++    raw = RQVAE(cfg, in_dim=8)
++    x = torch.randn(16, 8, generator=torch.Generator().manual_seed(42))
++    ids = torch.arange(16)
++    truss = torch.linspace(0.0, 1.0, 16)
++    mask = torch.ones(16, dtype=torch.bool)
++    raw.set_truss_prior(truss, mask, 0.01)
++    with torch.no_grad():
++        raw.init_codebook(x)
++    model = DDP(raw)
++    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
++    reconstructed, quant_loss, _, _, _ = model(x, item_ids=ids, return_quantized=True)
++    loss = reconstructed.square().mean() + quant_loss
++    loss.backward()
++    optimizer.step()
++    if not bool(torch.isfinite(loss)):
++        raise RuntimeError("non-finite DDP smoke loss")
++    dist.barrier()
++    if rank == 0:
++        print("DDP_OK world=%d loss=%.8f" % (world, float(loss.detach())))
++    dist.destroy_process_group()
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/truss_stats.py stage2_RQ-VAE/TIGER_2018_graphtruss_rq/scripts/truss_stats.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/truss_stats.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtruss_rq/scripts/truss_stats.py	2026-12-02 14:55:39.000000000 +1100
+@@ -0,0 +1,46 @@
++"""Issue #466: strongest-edge truss statistics and edge permutation control."""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import sys
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphtruss as G  # noqa: E402
++
++
++def main() -> None:
++    root = G.repo_root()
++    adjacency, ids = G.load_graph(root)
++    support, maxsup, truss, valid, degrees = G.edge_support(adjacency)
++    stats = G.truss_stats(truss, valid, degrees, support, adjacency)
++    payload = {
++        "schema": "genrec.issue466.strongest_edge_truss/1",
++        "graph_path": "assets/behavior_graph_2018/undirected.npz",
++        "graph_sha256": G.GRAPH_SHA256,
++        "item_ids_sha256": G.ITEMS_SHA256,
++        "train_sha256": G.TRAIN_SHA256,
++        "truss_sha256": G.truss_sha256(truss, valid),
++        "definition": "support(u,v)=|N(u)∩N(v)|; truss(u)=max_v support(u,v)/max(1,deg(u)-1)",
++        "stats": stats,
++        "edge_permutation_control": G.edge_permutation_control(adjacency),
++    }
++    out = root / "results" / "research" / "issue466" / "truss_stats.json"
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({
++        "output": str(out),
++        "valid_nodes": stats["valid_nodes"],
++        "masked_nodes": stats["masked_nodes"],
++        "isolated_nodes": stats["isolated_nodes"],
++        "truss_degree_spearman": stats["truss_degree_spearman"],
++        "truss_tau_spearman": stats["truss_tau_spearman"],
++        "permutation_changed": payload["edge_permutation_control"]["changed_rows"],
++        "permutation_mean_abs_delta": payload["edge_permutation_control"]["mean_abs_delta"],
++        "truss_sha256": payload["truss_sha256"],
++    }, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/trussbar_control.py stage2_RQ-VAE/TIGER_2018_graphtruss_rq/scripts/trussbar_control.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/trussbar_control.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtruss_rq/scripts/trussbar_control.py	2026-12-02 14:55:45.000000000 +1100
+@@ -0,0 +1,66 @@
++"""Issue #466: compare L2 trussbar with a direct degree replacement (no training)."""
++from __future__ import annotations
++
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++import numpy as np
++import pandas as pd
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphtruss as G  # noqa: E402
++import train_rqvae as T  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def main() -> None:
++    root = G.repo_root()
++    adjacency, ids = G.load_graph(root)
++    support, maxsup, truss, valid, degrees = G.edge_support(adjacency)
++    embeddings = T.load_embeddings(T.EMBEDDING_FILE)
++    frame = pd.read_parquet(T.TRAIN_FILE)
++    train_ids = np.unique(frame["target"].to_numpy(dtype=np.int64))
++    T.set_seed(T.SEED)
++    model = RQVAE(T._tokenizer_config(), in_dim=embeddings.shape[1]).eval()
++    T.initialize_tiger_weights(model)
++    train_tensor = torch.from_numpy(embeddings[train_ids]).float()
++    with torch.no_grad():
++        model.init_codebook(train_tensor)
++        encoded = model.encoder(train_tensor)
++        layer0 = model.rq.vq_layers[0]
++        residual = encoded - layer0.embed_code(torch.argmin(layer0._distances(encoded), dim=-1))
++        layer1 = model.rq.vq_layers[1]
++        pi = layer1.truss_assignment(layer1._distances(residual))
++    control = G.degree_replacement_control(
++        pi, truss[train_ids], degrees[train_ids], valid[train_ids]
++    )
++    payload = {
++        "schema": "genrec.issue466.trussbar_control/1",
++        "candidate": T.ARM_NAME,
++        "training_steps": 0,
++        "rows": int(len(train_ids)),
++        "train_ids_sha256": hashlib.sha256(
++            np.ascontiguousarray(train_ids).tobytes()
++        ).hexdigest(),
++        "truss_sha256": G.truss_sha256(truss, valid),
++        "control": control,
++    }
++    out = root / "results" / "research" / "issue466" / "trussbar_control.json"
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({
++        "output": str(out),
++        "rows": payload["rows"],
++        "codes": control["codes"],
++        "max_abs_difference": control["max_abs_difference"],
++        "mean_abs_difference": control["mean_abs_difference"],
++        "pearson": control["pearson"],
++    }, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphtruss.py stage2_RQ-VAE/TIGER_2018_graphtruss_rq/tests/test_graphtruss.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphtruss.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphtruss_rq/tests/test_graphtruss.py	2026-12-02 14:56:35.000000000 +1100
+@@ -0,0 +1,209 @@
++"""Issue #466: strongest-edge truss target and L2 item×code bias."""
++from __future__ import annotations
++
++import subprocess
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++from scipy import sparse
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++REPO = TREE.parents[1]
++sys.path.insert(0, str(TREE))
++import graphtruss as G  # noqa: E402
++from model import RQVAE  # noqa: E402
++import train_rqvae as T  # noqa: E402
++
++
++def _csr(edges, n):
++    rows, cols = [], []
++    for left, right in edges:
++        rows.extend((left, right))
++        cols.extend((right, left))
++    return sparse.csr_matrix((np.ones(len(rows), dtype=np.float64),
++                              (rows, cols)), shape=(n, n))
++
++
++def _cfg():
++    return SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                           codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                           ema_decay=0.99, fix_code_embs=False,
++                           sk_epsilon=0.003, sk_iters=50)
++
++
++def _model(seed=7):
++    torch.manual_seed(seed)
++    return RQVAE(_cfg(), in_dim=8).eval()
++
++
++def test_known_truss_k4_k13_and_triangle_leaf():
++    k4 = _csr([(i, j) for i in range(4) for j in range(i + 1, 4)], 4)
++    support, maxsup, truss, valid, degree = G.edge_support(k4)
++    assert degree.tolist() == [3, 3, 3, 3]
++    assert np.all(support == 2.0)
++    assert maxsup.tolist() == [2.0, 2.0, 2.0, 2.0]
++    assert truss.tolist() == [1.0, 1.0, 1.0, 1.0]
++
++    k13 = _csr([(0, 1), (0, 2), (0, 3)], 4)
++    _, maxsup, truss, valid, _ = G.edge_support(k13)
++    assert maxsup[0] == 0.0 and truss[0] == 0.0
++    assert valid.tolist() == [True, False, False, False]
++
++    triangle_leaf = _csr([(0, 1), (1, 2), (2, 0), (0, 3)], 4)
++    _, _, truss, valid, degree = G.edge_support(triangle_leaf)
++    assert truss[0] == pytest.approx(0.5)
++    assert 0.0 < truss[0] < 1.0
++    assert valid[3] is np.bool_(False) or not bool(valid[3])
++
++
++def test_full_graph_stats_and_edge_permutation():
++    adjacency, ids = G.load_graph()
++    support, maxsup, truss, valid, degrees = G.edge_support(adjacency)
++    stats = G.truss_stats(truss, valid, degrees, support, adjacency)
++    assert np.array_equal(ids, np.arange(adjacency.shape[0]))
++    assert stats["nodes"] == 9922
++    assert stats["valid_nodes"] == 9882
++    assert stats["masked_nodes"] == 40
++    assert stats["isolated_nodes"] == 9
++    assert stats["truss_degree_spearman"] is not None
++    assert stats["truss_tau_spearman"] is not None
++    assert abs(stats["truss_tau_spearman"]) < 0.999
++    assert any(bucket["std"] > 0 for bucket in stats["degree_buckets"])
++    control = G.edge_permutation_control(adjacency)
++    assert control["edges"] == 115364
++    assert control["changed_rows"] > 0
++    assert control["mean_abs_delta"] > 0
++
++
++def test_truss_bias_formula_and_zero_mass():
++    pi = torch.tensor([[0.5, 0.5], [0.5, 0.5]])
++    truss = torch.tensor([0.2, 0.8])
++    valid = torch.tensor([True, True])
++    bias = G.truss_bias(pi, truss, valid, 0.1)
++    expected = 0.1 * (truss - 0.5).pow(2)
++    assert torch.allclose(bias, expected[:, None].expand(2, 2))
++    assert torch.equal(G.truss_bias(pi, truss, valid, 0.0), torch.zeros_like(pi))
++    masked = G.truss_bias(pi, truss, torch.zeros(2, dtype=torch.bool), 0.1)
++    assert torch.equal(masked, torch.zeros_like(pi))
++    zero_mass = G.truss_bias(torch.tensor([[1.0, 0.0], [0.0, 0.0]]),
++                             torch.tensor([0.1, 0.2]),
++                             torch.tensor([True, False]), 0.1)
++    assert torch.isfinite(zero_mass).all()
++    assert zero_mass[1].tolist() == [0.0, 0.0]
++
++
++def test_zero_eta_matches_baseline_tokens_and_sid():
++    script = r'''
++import sys, numpy as np, torch
++from types import SimpleNamespace
++tree = sys.argv[1]
++sys.path.insert(0, tree)
++from model import RQVAE
++from train_rqvae import _extend_collisions
++torch.manual_seed(42)
++cfg = SimpleNamespace(hidden_sizes=(8,16), codebook_num=3, codebook_size=(8,8,8),
++    codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq", ema_decay=0.99,
++    fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
++model = RQVAE(cfg, in_dim=8).eval()
++x = torch.randn(32, 8)
++model.init_codebook(x)
++if hasattr(model, "set_truss_prior"):
++    model.set_truss_prior(np.linspace(0.0, 1.0, 32), np.ones(32, dtype=bool), 0.0)
++ids = torch.arange(32)
++with torch.no_grad():
++    if hasattr(model, "set_truss_prior"):
++        tokens = model.get_indices(x, item_ids=ids).cpu().numpy()
++    else:
++        tokens = model.get_indices(x).cpu().numpy()
++sid = _extend_collisions(tokens, [8,8,8])
++np.savez(sys.argv[2], tokens=tokens, sid=sid)
++'''
++    base = REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_graphcoord_rq"
++    outputs = {}
++    for name, tree in (("baseline", base), ("candidate", TREE)):
++        path = Path(__file__).resolve().parent / (name + "_truss_zero.npz")
++        subprocess.run([sys.executable, "-c", script, str(tree), str(path)], check=True,
++                       cwd=str(REPO))
++        outputs[name] = path
++    try:
++        with np.load(outputs["baseline"]) as a, np.load(outputs["candidate"]) as b:
++            assert np.array_equal(a["tokens"], b["tokens"])
++            assert np.array_equal(a["sid"], b["sid"])
++    finally:
++        for path in outputs.values():
++            path.unlink(missing_ok=True)
++
++
++def test_nonzero_bias_changes_l2_and_keeps_l1_l3():
++    model = _model(seed=5)
++    x = torch.randn(32, 8)
++    with torch.no_grad():
++        model.init_codebook(x)
++    ids = torch.arange(32)
++    with torch.no_grad():
++        before = model.get_indices(x)
++    truss = torch.linspace(0.0, 1.0, 32)
++    mask = torch.ones(32, dtype=torch.bool)
++    model.set_truss_prior(truss, mask, 0.01)
++    assert model.rq.vq_layers[1].truss_epsilon > 0
++    assert model.rq.vq_layers[0].truss_epsilon <= 0
++    assert model.rq.vq_layers[2].truss_epsilon <= 0
++    with torch.no_grad():
++        after = model.get_indices(x, item_ids=ids)
++    assert torch.equal(before[:, 0], after[:, 0])
++    assert int((before[:, 1] != after[:, 1]).sum()) > 0
++    assert torch.equal(before[:, 2], after[:, 2])
++    model.train()
++    reconstructed, quant_loss, _, _, _ = model(x, item_ids=ids, return_quantized=True)
++    (reconstructed.square().mean() + quant_loss).backward()
++    encoder = next(model.encoder.parameters())
++    l2_codebook = model.rq.vq_layers[1].embed.weight
++    for tensor in (encoder.grad, l2_codebook.grad):
++        assert tensor is not None and torch.isfinite(tensor).all()
++        assert float(tensor.abs().sum()) > 0.0
++
++
++def test_mask_and_zero_mass_do_not_create_nan():
++    model = _model(seed=17)
++    x = torch.randn(12, 8)
++    ids = torch.arange(12)
++    model.set_truss_prior(torch.linspace(0.0, 1.0, 12),
++                          torch.zeros(12, dtype=torch.bool), 0.01)
++    tokens = model.get_indices(x, item_ids=ids)
++    assert tokens.shape == (12, 3)
++    assert torch.isfinite(model.encoder(x)).all()
++    assert model.rq._truss_eta == pytest.approx(0.01)
++
++
++def test_export_statistics_and_biased_namespace():
++    export_tokens = np.asarray([[0, 1, 2], [0, 1, 2], [1, 2, 3], [2, 3, 4]], dtype=np.int64)
++    biased_tokens = np.asarray([[0, 1, 2], [0, 2, 2], [1, 2, 3], [2, 3, 4]], dtype=np.int64)
++    export = T.export_statistics(export_tokens)
++    biased = T.export_statistics(biased_tokens)
++    diagnostics = T.biased_diagnostics(0.01, biased)
++    assert export["raw_unique"] == 3
++    assert biased["raw_unique"] == 4
++    assert diagnostics["biased_raw_unique"] == biased["raw_unique"]
++    assert diagnostics["biased_collision"] == biased["collision"]
++    T.assert_export_consistency(export_tokens, export["raw_unique"], export["collision"],
++                                export["occupancy"])
++    with pytest.raises(RuntimeError, match="raw_unique"):
++        T.assert_export_consistency(export_tokens, export["raw_unique"] + 1,
++                                    export["collision"])
++
++
++def test_trainer_wiring_and_constants():
++    source = (TREE / "train_rqvae.py").read_text()
++    assert T.ARM_NAME == "TIGER_2018_graphtruss_rq"
++    assert T.TRUSS_ETA == 0.01
++    assert "set_truss_prior(truss, truss_valid, TRUSS_ETA)" in source
++    assert "clear_truss_prior()" in source
++    assert "truss_digest" in source
++    assert '"biased_collision": biased_collision' in source
++    assert '"mechanism_cleared_before_export": True' in source
++    clear_at = source.index("clear_truss_prior()")
++    assert clear_at < source.index("export_statistics(raw_tokens)", clear_at)
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_graphtruss_rq/train_rqvae.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py	2026-12-01 15:46:05.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphtruss_rq/train_rqvae.py	2026-12-02 14:55:16.000000000 +1100
+@@ -46,14 +46,11 @@
+ 
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
++import graphtruss as GT
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphcoord_rq"
+-if ARM_NAME != "TIGER_2018_graphcoord_rq":
+-    raise RuntimeError(
+-        f"only the 'TIGER_2018_graphcoord_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+-    )
++ARM_NAME = "TIGER_2018_graphtruss_rq"
+ ARM_VARIANT = "R48C0A"
+ 
+ 
+@@ -123,6 +120,8 @@
+ GRAPH_COORD_DIM         = 32
+ GRAPH_SEED              = 42
+ RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the historical ramp
++# === Mechanism: L2 strongest-edge truss bias (issue #466) ===
++TRUSS_ETA               = 0.01   # the only new scalar; fixed by the issue, never searched
+ # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
+ # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
+ # 保留最后一次快照仅作为导出用.
+@@ -278,6 +277,45 @@
+     return out
+ 
+ 
++def export_statistics(tokens: np.ndarray) -> dict:
++    """Statistics of the exact hard tokens that will be exported."""
++    tokens = np.asarray(tokens, dtype=np.int64)
++    raw_unique = int(len(np.unique(tokens, axis=0)))
++    return {
++        "raw_unique": raw_unique,
++        "raw_total": int(len(tokens)),
++        "collision": 1.0 - raw_unique / len(tokens),
++        "occupancy": level_occupancy(tokens),
++    }
++
++
++def assert_export_consistency(tokens: np.ndarray, raw_unique: int, collision: float,
++                              occupancy: dict[str, int] | None = None) -> None:
++    actual = export_statistics(tokens)
++    if int(raw_unique) != actual["raw_unique"]:
++        raise RuntimeError(
++            "export raw_unique disagrees with the exported tokens: "
++            f"{raw_unique} != {actual['raw_unique']}")
++    if abs(float(collision) - actual["collision"]) > 1e-12:
++        raise RuntimeError(
++            "export collision disagrees with the exported tokens: "
++            f"{collision!r} != {actual['collision']!r}")
++    if occupancy is not None and dict(occupancy) != actual["occupancy"]:
++        raise RuntimeError("export occupancy disagrees with the exported tokens")
++
++
++def biased_diagnostics(eta: float, stats: dict) -> dict:
++    if float(eta) == 0.0:
++        return {"biased_collision": 0.0, "biased_raw_unique": 0,
++                "biased_raw_total": 0, "biased_occupancy": {}}
++    return {
++        "biased_collision": float(stats["collision"]),
++        "biased_raw_unique": int(stats["raw_unique"]),
++        "biased_raw_total": int(stats["raw_total"]),
++        "biased_occupancy": dict(stats["occupancy"]),
++    }
++
++
+ def _tokenizer_config() -> SimpleNamespace:
+     sizes = list(CODEBOOK_SIZE)
+     if len(sizes) == 1:
+@@ -326,6 +364,15 @@
+ 
+     all_embeddings = torch.from_numpy(embeddings)
+     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
++    graph, graph_item_ids = GT.load_graph(REPO_ROOT)
++    if not np.array_equal(graph_item_ids, np.arange(len(embeddings), dtype=np.int64)):
++        raise ValueError("2018 graph item ids do not match the embedding rows")
++    support, maxsup, truss, truss_valid, truss_degrees = GT.edge_support(graph)
++    if not bool(truss_valid[train_ids].any()):
++        raise ValueError("no training item has a valid strongest-edge truss role")
++    truss_stats = GT.truss_stats(truss, truss_valid, truss_degrees, support, graph)
++    truss_permutation = GT.edge_permutation_control(graph)
++    truss_digest = GT.truss_sha256(truss, truss_valid)
+     config = _tokenizer_config()
+     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
+     if XAVIER_INIT:
+@@ -407,11 +454,14 @@
+         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
+         all_items=len(all_embeddings), train_items=len(train_embeddings),
+         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
+-        mechanism="graph_diffusion_coordinate_readout",
++        mechanism="graph_diffusion_coordinate_readout + l2_strongest_edge_truss_bias",
+         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
+         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+         target_coverage=target.coverage,
++        truss_eta=TRUSS_ETA, truss_digest=truss_digest,
++        truss_stats=truss_stats, truss_edge_permutation=truss_permutation,
++        truss_graph_sha256=GT.GRAPH_SHA256,
+     )
+ 
+     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
+@@ -419,12 +469,18 @@
+         raw_module.init_codebook(train_embeddings.to(device))
+     if world_size > 1:
+         dist.barrier()
++    raw_module.set_truss_prior(truss, truss_valid, TRUSS_ETA)
++    all_item_ids = torch.arange(len(all_embeddings), dtype=torch.long, device=device)
+ 
+     # Stage3 only consumes the final-epoch weights, so tracking the best
+     # collision across epochs would be misleading; keep the last evaluation.
+     final_collision = float("inf")
+     final_raw_unique = 0
+     final_occupancy: dict[str, int] = {}
++    biased_collision = 0.0
++    biased_raw_unique = 0
++    biased_raw_total = 0
++    biased_occupancy: dict[str, int] = {}
+     codebook_sizes = list(config.codebook_size)
+ 
+     for epoch in range(1, EPOCHS + 1):
+@@ -443,9 +499,11 @@
+             batch = batch.to(device, non_blocking=True)
+             ids = ids.to(device, non_blocking=True)
+             if epoch_weight > 0.0:
+-                reconstructed, quant_loss, _, _, quantized = model(batch, return_quantized=True)
++                reconstructed, quant_loss, _, _, quantized = model(
++                    batch, item_ids=ids, return_quantized=True
++                )
+             else:
+-                reconstructed, quant_loss, _, _ = model(batch)
++                reconstructed, quant_loss, _, _ = model(batch, item_ids=ids)
+             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
+             total = loss
+             if epoch_weight > 0.0:
+@@ -510,21 +568,24 @@
+             try:
+                 with torch.no_grad():
+                     raw_tokens = raw_module.get_indices(
+-                        all_embeddings.to(device), infer_use_sk=False
++                        all_embeddings.to(device), infer_use_sk=False,
++                        item_ids=all_item_ids,
+                     ).cpu().numpy().astype(np.int64)
+             finally:
+                 for layer in raw_module.rq.vq_layers:
+                     layer._skip_ddp_reduce = False
+-            raw_unique = int(len(np.unique(raw_tokens, axis=0)))
+-            collision_v = 1.0 - raw_unique / len(raw_tokens)
+-            final_collision = collision_v
+-            final_raw_unique = raw_unique
+-            final_occupancy = level_occupancy(raw_tokens)
++            biased_stats = export_statistics(raw_tokens)
++            biased_diag = biased_diagnostics(TRUSS_ETA, biased_stats)
++            biased_collision = biased_diag["biased_collision"]
++            biased_raw_unique = biased_diag["biased_raw_unique"]
++            biased_raw_total = biased_diag["biased_raw_total"]
++            biased_occupancy = biased_diag["biased_occupancy"]
+             print(
+                 f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
+                 f"graph={avg_graph:.6f} w={epoch_weight:.4f} lr={cur_lr:.3e} "
+-                f"raw_unique={raw_unique}/{len(raw_tokens)} collision={collision_v:.6f} "
+-                f"coverage={target.coverage:.6f} occupancy={final_occupancy} time={epoch_time_s}s",
++                f"biased_unique={biased_raw_unique}/{biased_raw_total} "
++                f"biased_collision={biased_collision:.6f} "
++                f"coverage={target.coverage:.6f} occupancy={biased_occupancy} time={epoch_time_s}s",
+                 flush=True,
+             )
+             _record(
+@@ -533,34 +594,16 @@
+                 graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
+                 lr=cur_lr, epoch_time_s=epoch_time_s,
+                 cumulative_time_s=round(time.time() - _T0, 3),
+-                raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+-                **final_occupancy,
++                biased_raw_unique=biased_raw_unique, biased_raw_total=biased_raw_total,
++                biased_collision=biased_collision,
++                **{f"biased_{key}": value for key, value in biased_occupancy.items()},
+             )
+         if world_size > 1:
+             dist.barrier()
+ 
+-    # === 训练结束: save the endpoint checkpoint and export the SID ===
++    # === 训练结束: clear the L2 mechanism, save the endpoint checkpoint and export ===
+     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
+     if rank == 0:
+-        final_state = {
+-            name: value.detach().cpu().clone()
+-            for name, value in raw_module.state_dict().items()
+-        }
+-        CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
+-        torch.save(
+-            {
+-                "state_dict": final_state,
+-                "epoch": EPOCHS,
+-                "collision": final_collision,
+-                "selection": "final_epoch",
+-            },
+-            CHECKPOINT,
+-        )
+-        _record(
+-            rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
+-            reason="final_epoch", collision=final_collision,
+-            raw_unique=final_raw_unique,
+-        )
+         result_dir = Path(RESULT_DIR)
+         raw_module.eval()
+         head.eval()
+@@ -570,7 +613,8 @@
+         try:
+             with torch.no_grad():
+                 _, _, _, _, audit_quantized = raw_module(
+-                    all_embeddings[audit_ids.cpu()].to(device), return_quantized=True
++                    all_embeddings[audit_ids.cpu()].to(device), item_ids=audit_ids,
++                    return_quantized=True,
+                 )
+                 audit_loss = graph_coordinate_loss(
+                     head, audit_quantized, target_coords[audit_ids], target_valid[audit_ids],
+@@ -587,6 +631,57 @@
+         finally:
+             for layer in raw_module.rq.vq_layers:
+                 layer._skip_ddp_reduce = False
++
++        raw_module.clear_truss_prior()
++        for layer in raw_module.rq.vq_layers:
++            layer._skip_ddp_reduce = True
++        try:
++            with torch.no_grad():
++                raw_tokens = raw_module.get_indices(
++                    all_embeddings.to(device), infer_use_sk=False
++                ).cpu().numpy().astype(np.int64)
++        finally:
++            for layer in raw_module.rq.vq_layers:
++                layer._skip_ddp_reduce = False
++        export = export_statistics(raw_tokens)
++        assert_export_consistency(
++            raw_tokens, export["raw_unique"], export["collision"], export["occupancy"]
++        )
++        final_collision = float(export["collision"])
++        final_raw_unique = int(export["raw_unique"])
++        final_occupancy = dict(export["occupancy"])
++
++        final_state = {
++            name: value.detach().cpu().clone()
++            for name, value in raw_module.state_dict().items()
++        }
++        CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
++        torch.save(
++            {
++                "state_dict": final_state,
++                "epoch": EPOCHS,
++                "collision": final_collision,
++                "raw_unique": final_raw_unique,
++                "raw_total": int(export["raw_total"]),
++                "occupancy": final_occupancy,
++                "biased_collision": biased_collision,
++                "biased_raw_unique": biased_raw_unique,
++                "biased_raw_total": biased_raw_total,
++                "biased_occupancy": biased_occupancy,
++                "truss_eta": TRUSS_ETA,
++                "truss_digest": truss_digest,
++                "selection": "final_epoch",
++            },
++            CHECKPOINT,
++        )
++        _record(
++            rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
++            reason="final_epoch", collision=final_collision,
++            raw_unique=final_raw_unique, biased_collision=biased_collision,
++            biased_raw_unique=biased_raw_unique, truss_digest=truss_digest,
++            truss_eta=TRUSS_ETA,
++        )
++
+         head_path = result_dir / "graphcoord_head.pth"
+         head_meta_path = result_dir / "graphcoord_head.json"
+         torch.save(
+@@ -631,41 +726,39 @@
+                 rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+                 target_digest=target.digest, audit_loss=head_meta["audit_loss"],
+                 audit_swap_delta=head_meta["audit_swap_delta"])
+-        raw_module.eval()
+-        for layer in raw_module.rq.vq_layers:
+-            layer._skip_ddp_reduce = True
+-        try:
+-            with torch.no_grad():
+-                raw_tokens = raw_module.get_indices(
+-                    all_embeddings.to(device), infer_use_sk=False
+-                ).cpu().numpy().astype(np.int64)
+-        finally:
+-            for layer in raw_module.rq.vq_layers:
+-                layer._skip_ddp_reduce = False
++
+         sid = _extend_collisions(raw_tokens, codebook_sizes)
+         if len(np.unique(sid, axis=0)) != len(sid):
+             raise RuntimeError("RecBole SID extension failed to make item codes unique")
+-        occupancy = level_occupancy(raw_tokens)
+         OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
+         np.save(OUTPUT_SID, sid)
+         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
+         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+         summary = {
+-            "issue": 378,
++            "issue": 466,
+             "arm": ARM_NAME,
+-            "mechanism": "graph_diffusion_coordinate_readout",
++            "mechanism": "graph_diffusion_coordinate_readout + l2_strongest_edge_truss_bias",
+             "epochs": EPOCHS,
+             "world_size": world_size,
+             "single_card": single,
+             "target_path": str(target.path),
+             "target_digest": target.digest,
+             "target_coverage": target.coverage,
++            "truss_eta": TRUSS_ETA,
++            "truss_digest": truss_digest,
++            "truss_valid_nodes": truss_stats["valid_nodes"],
++            "truss_masked_nodes": truss_stats["masked_nodes"],
+             "raw_shape": list(raw_tokens.shape),
+             "sid_shape": list(sid.shape),
+             "collision": final_collision,
+             "raw_unique": final_raw_unique,
+-            "raw_total": int(len(raw_tokens)),
+-            "occupancy": occupancy,
++            "raw_total": int(export["raw_total"]),
++            "occupancy": final_occupancy,
++            "biased_collision": biased_collision,
++            "biased_raw_unique": biased_raw_unique,
++            "biased_raw_total": biased_raw_total,
++            "biased_occupancy": biased_occupancy,
++            "mechanism_cleared_before_export": True,
+             "unique_after_extend": int(len(np.unique(sid, axis=0))),
+             "head_checkpoint": str(head_path),
+             "head_sha256": head_meta["head_sha256"],
+@@ -678,7 +771,7 @@
+         )
+         print(
+             f"[RecBole RQ-VAE] exported raw_shape={raw_tokens.shape} sid_shape={sid.shape} "
+-            f"unique={len(np.unique(sid, axis=0))} occupancy={occupancy} -> {OUTPUT_SID}",
++            f"unique={len(np.unique(sid, axis=0))} occupancy={final_occupancy} -> {OUTPUT_SID}",
+             flush=True,
+         )
+         _record(
+@@ -687,10 +780,14 @@
+             sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID),
+             output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)),
+             target_digest=target.digest, target_coverage=target.coverage,
++            truss_eta=TRUSS_ETA, truss_digest=truss_digest,
++            biased_collision=biased_collision, biased_raw_unique=biased_raw_unique,
++            biased_raw_total=biased_raw_total,
++            mechanism_cleared_before_export=True,
+             head_sha256=head_meta["head_sha256"],
+             rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+             audit_loss=head_meta["audit_loss"], audit_swap_delta=head_meta["audit_swap_delta"],
+-            **occupancy,
++            **final_occupancy,
+         )
+     if world_size > 1:
+         dist.barrier()
