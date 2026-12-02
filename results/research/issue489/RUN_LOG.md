@@ -27,3 +27,16 @@ Full suite `40 passed` (`tests.log`); four-rank gloo smoke
 ## Next
 
 Four-rank Stage2, layered record, SID gate, Stage3, Stage4, analysis, R2.
+
+## Stage2 formal run
+
+- run `stage2_e761ca0070414f8bab7f0418b5a53137`, four ranks, 1024/rank, global 4096,
+  1000 epochs, seed 42; wall `51.0 s`; in-memory collision `0.034570`,
+  occupancy `253/256/256` (max buckets `141/218/102`).
+- SID sha256 `08c37610972714dd524efba6344a669de7488aa93737094ce630212181169edc`;
+  exported collision `0.034368`; ramp: hier weight `0.01` at epoch 1000,
+  `hier_loss=0.001056`; audits `l1=0.039565` (`swap 6.574e-05`),
+  `l2=0.066904` (`swap 5.130e-05`); triangle coverage `0.791373`,
+  square coverage `0.983169`.
+- SID gate: `allow=true` (collision `0.0344`, quant `0.0851`, rank `6.52`).
+- Stage3 launched at `19:48:57`.
