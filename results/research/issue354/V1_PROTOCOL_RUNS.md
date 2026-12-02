@@ -507,3 +507,26 @@
   ndcg@10 0.0579 - the best CoST variant so far, above the 0.065 bar and below the
   base 0.087. The first launch's child died silently before creating a run
   directory and was relaunched once; the retry completed normally.
+
+## 2026-12-03 CoST unified nearest-neighbour selection (#508)
+
+- CoST paper section 3.1: every residual level takes per-item nearest-neighbour
+  hard selections from the shared table in training, validation and SID export
+  alike; the last level's batch-level Sinkhorn is removed by passing -1 at the
+  layer construction (the config's SK_EPSILON range rejects negative values).
+  The shared table, numbering and collision extension, base reconstruction,
+  per-level quantisation and the anchor-weighted contrast are unchanged.
+- Stage2 run `stage2_99d533017f314b41bb05592fad818600`: 1000 epochs, final loss
+  0.316, raw collision 0.0824; SID sha256
+  `f5fb704a30caef5913e394b78d0a6d08b42faf15e799d6b952d48e81367896d4`;
+  per-level occupancy 200/230/170/32, L3 triples 9103 of 9922, collision 0.0825.
+- Admission: collision 0.0825 < 0.40 (pass); quant error 0.832 and effective rank
+  12.36 above the diagnostic bands (warnings). Tier record: refinement gain
+  -0.007 bits (nearly balanced), conditional G3 2.323 bits.
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_01-08-39): test
+  recall@10 0.0709, recall@5 0.0579, ndcg@10 0.0533 - above the 0.065 bar, below
+  the base 0.087.
+- Incident: a stale Stage3 launcher from the previous round relaunched itself and
+  produced generation Dec-03-2026_00-44-21, a second run of the #506 SID. It is
+  not valid evidence (no code change, same SID) and its upload briefly overwrote
+  R2 213; the #506 generation Dec-03-2026_00-16-06 was re-uploaded to restore 213.
