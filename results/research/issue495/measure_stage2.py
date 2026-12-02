@@ -24,10 +24,10 @@ from tools.issue252.layer_metrics import catalogue_metrics, validation_metrics  
 from tools.issue252.run_workspace import load_run  # noqa: E402
 from tools.issue252.archive_audit import sha256  # noqa: E402
 import graphcoord as GC  # noqa: E402
-import graphm3 as GM3  # noqa: E402
+import graphm4 as GM4  # noqa: E402
 
 ARM = "TIGER_2018_graphm4_rq"
-RUN_ID = "stage2_f0f28598ff2844e39eb9852b063419a3"
+RUN_ID = "stage2_d949cf8561db459182a65a16aeeae25c"
 
 
 def main() -> None:

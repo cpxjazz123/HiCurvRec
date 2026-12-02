@@ -30,3 +30,14 @@ frozen four-rank Stage2, layer record, SID gate, Stage3, Stage4, analysis, R2.
 - `PROVENANCE.json`: baseline commit `3811e054`, changed `graphcoord.py` (declared
   identity) and `train_rqvae.py`; added `graphm4.py`, `graphm4_reference.py`,
   `tests/test_graphm4.py`, `scripts/ddp_smoke.py`.
+
+## Stage2 formal run
+
+- run `stage2_d949cf8561db459182a65a16aeeae25c`, four ranks, 1024/rank, global
+  4096, 1000 epochs, seed 42; wall 49.5 s; in-memory collision `0.036283`,
+  occupancy `249/256/256` (max buckets `144/206/112`).
+- SID sha256 `ebdab66cd0bff53a888083e353f37f92e63690c1573be5259feb3c10cf14b42d`;
+  exported collision `0.035981`; `audit_loss=0.081601`,
+  `audit_swap_delta=4.872e-05`; coverage `0.983169`.
+- SID gate `allow=true` with one diagnostic: effective rank `8.06` (limit 8.0).
+- Stage3 launched at `20:52:00`.
