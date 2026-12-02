@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 480,
+  "inherited_from": "results/research/issue479/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Replacing the L2 KMeans centers with parent-group normalized-cut centers improves Stage3 Recall@10 over the GraphCoord reference.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue479/stage3_analysis.json"
+      ],
+      "origin_issue": 479,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The graph-structure L2 split changes the centers in the intended direction without changing the frozen protocol.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue479/init_evidence.json",
+        "results/research/issue479/stage4_audit.json"
+      ],
+      "origin_issue": 479,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "True L1 target ranking failure is the largest actionable error class and can be changed by L1 codebook initialization rather than by retuning the loss.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/research/issue480/stage3_analysis.json"
+      ],
+      "origin_issue": 480,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "L1 first-failure share rose to 0.5073; the negative recall does not isolate the training/loss path."
+    },
+    {
+      "id": "H4",
+      "statement": "A connected-backbone and anchor L1 initialization improves Stage3 Recall@10 over GraphCoord and R2 163.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue480/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphbone_rq/logs/Amazon_2018_Instruments/Dec-02-2026_17-21-12/test_final.json"
+      ],
+      "origin_issue": 480,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}
