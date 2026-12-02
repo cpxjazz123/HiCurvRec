@@ -9,3 +9,5 @@
   948 = 668 + 280 + 0; 281 → 231 → 256 centers; duplicates 0.
 - Tests: 39 passed; loss/grad equal; four-rank DDP passed.
 - No training, replay, SID export or score read executed.
+
+- Candidate/evidence commits `c6d3e3a` and `4c0f5e4`; no training.
