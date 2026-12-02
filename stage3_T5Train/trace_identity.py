@@ -22,6 +22,7 @@ def trace_identity(config, rank, world_size, cur_time, checkpoint_sha256, sid_sh
         "seed": int(config["seed"]),
         "beam_size": int(config["beam_size"]),
         "shard_sha256": shard_sha256,
+        "sid_namespace": "token(raw+1)",
     }
 
 
@@ -48,4 +49,5 @@ def trace_manifest(config, world_size, generation, sid_sha256, checkpoint_sha256
         "seed": int(config["seed"]),
         "beam_size": int(config["beam_size"]),
         "shards": dict(shards),
+        "sid_namespace": "token(raw+1)",
     }

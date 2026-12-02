@@ -479,6 +479,7 @@ def sid_prediction_line(global_row, target_item, target_sid, target_rank, select
         "global_row": int(global_row),
         "target_item": int(target_item),
         "target_sid": as_list(target_sid),
+        "sid_namespace": "token(raw+1)",
         "target_rank": None if target_rank is None else int(target_rank),
         "checkpoint_sha256": checkpoint_sha256,
         "topk": [

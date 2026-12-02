@@ -11,7 +11,9 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "results/research/issue139"))
+sys.path.insert(0, str(REPO / "stage3_T5Train"))
 from decode_trace import load_archived_predictions, sha, write_trace_from_shards  # noqa: E402
+from sid_namespace import raw_to_token, receipt as namespace_receipt  # noqa: E402
 
 
 def fail(generation: Path, message: str) -> int:
@@ -112,10 +114,9 @@ def main() -> int:
         # Predictions are written in the model token namespace: every raw SID
         # component is shifted by +1 (dataset.item2code).  The archive SID
         # mapping is zero-based, so compare against ``raw + 1``.
-        expected_tokens = (None if expected is None else
-                           [int(v) + 1 for v in expected[:4]])
-        if expected_tokens is None or [int(v) for v in row["target_sid"]] != expected_tokens:
-            return fail(generation, "prediction target_sid is not SID mapping + 1")
+        expected_tokens = (None if expected is None else raw_to_token(expected[:4]))
+        if expected_tokens is None or tuple(int(v) for v in row["target_sid"]) != expected_tokens:
+            return fail(generation, "prediction target_sid is not the token(raw+1) image of SID mapping")
         rank = -1 if row["target_rank"] is None else int(row["target_rank"])
         if bool(row.get("hit", rank >= 0 and rank < 10)) != (rank >= 0 and rank < 10):
             return fail(generation, "prediction hit disagrees with target_rank")
@@ -151,6 +152,7 @@ def main() -> int:
         "output": str(output), "output_sha256": sha(output),
         "rows": summary["rows"], "r10": summary["r10"],
         "rank_mismatches": summary["rank_mismatches"],
+        "sid_namespace": namespace_receipt(),
     }
     (generation / "merge_receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     print(json.dumps(receipt, indent=2))

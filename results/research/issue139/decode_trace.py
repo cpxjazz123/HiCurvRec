@@ -453,6 +453,7 @@ def write_trace_from_shards(generation: Path, *, arm: str, checkpoint: Path,
         "rank_mismatches": rank_diff,
         "capture": "actual test beam search (issue #371)",
         "forced_hit_available": False,
+        "sid_namespace": "token(raw+1)",
     }
     npz["identity_json"] = np.array(json.dumps(identity, sort_keys=True))
     npz["summary_json"] = np.array(json.dumps(summary, sort_keys=True))

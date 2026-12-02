@@ -16,6 +16,9 @@ import numpy as np
 
 SCHEMA = "genrec.stage4.audit/1"
 REPO = Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(REPO / "stage3_T5Train"))
+from sid_namespace import raw_to_token  # noqa: E402
 STAGE3_ROOT = REPO / "results/stage3_T5Train"
 STAGE2_ROOT = REPO / "results/stage2_RQ-VAE"
 REPORT_ROOT = REPO / "results/research/stage4/audits"
@@ -103,9 +106,8 @@ def _check_predictions(issues: list[dict], final: dict, generation: Path,
     for row in rows:
         item = int(row["target_item"])
         expected = sid_payload.get(str(item))
-        expected_tokens = (None if expected is None else
-                           [int(v) + 1 for v in expected[:4]])
-        if expected_tokens is None or [int(v) for v in row["target_sid"][:4]] != expected_tokens:
+        expected_tokens = (None if expected is None else raw_to_token(expected[:4]))
+        if expected_tokens is None or tuple(int(v) for v in row["target_sid"][:4]) != expected_tokens:
             bad_sid += 1
         rank = -1 if row["target_rank"] is None else int(row["target_rank"])
         if bool(row.get("hit", rank >= 0 and rank < 10)) != (rank >= 0 and rank < 10):
@@ -114,7 +116,7 @@ def _check_predictions(issues: list[dict], final: dict, generation: Path,
             bad_ckpt += 1
     if bad_sid:
         _issue(issues, "prediction_sid", "FAIL",
-               f"{bad_sid} prediction target_sid rows are not the SID mapping + 1")
+               f"{bad_sid} prediction target_sid rows are not the token(raw+1) image of SID mapping")
     if bad_hit:
         _issue(issues, "prediction_hit", "FAIL",
                f"{bad_hit} prediction hit rows disagree with target_rank")
