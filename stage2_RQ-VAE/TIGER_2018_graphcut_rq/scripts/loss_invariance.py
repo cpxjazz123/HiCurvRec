@@ -60,7 +60,7 @@ def main() -> None:
     loss_a = out_a[0].square().mean() + out_a[1] + aux_a
     loss_b = out_b[0].square().mean() + out_b[1] + aux_b
     result = {
-        "schema": "genrec.issue471.loss_invariance/1",
+        "schema": "genrec.issue474.loss_invariance/1",
         "batch_rows": 32,
         "loss_baseline": float(loss_a.detach()),
         "loss_custom_init": float(loss_b.detach()),
@@ -78,7 +78,7 @@ def main() -> None:
     result["grad_norm_sum"] = float(sum(grads_a))
     if not result["grad_norms_equal"]:
         raise RuntimeError("gradient path diverged")
-    out = TREE.parents[1] / "results" / "research" / "issue471" / "loss_invariance.json"
+    out = TREE.parents[1] / "results" / "research" / "issue474" / "loss_invariance.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(out), **result}, indent=2))

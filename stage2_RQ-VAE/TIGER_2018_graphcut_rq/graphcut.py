@@ -20,6 +20,7 @@ from sklearn.cluster import KMeans
 SEED = 42
 CENTERS = 256
 THRESHOLD_MULTIPLIER = 4
+MIN_SPLIT_SIZE = 30
 
 TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
 ITEMS_SHA256 = "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
@@ -204,8 +205,6 @@ def normalized_cut_partition(subgraph: sparse.csr_matrix) -> dict:
     edges = int(subgraph.nnz // 2)
     if edges == 0:
         return {"feasible": False, "reason": "no_edges", "nodes": n, "edges": 0}
-    if edges * 4 < n:
-        return {"feasible": False, "reason": "low_edges", "nodes": n, "edges": edges}
     n_components, component_labels = connected_components(subgraph, directed=False)
     groups = [np.flatnonzero(component_labels == label) for label in range(n_components)]
     nontrivial = [group for group in groups
@@ -296,10 +295,98 @@ def _centers_sha256(centers: np.ndarray) -> str:
     return digest.hexdigest()
 
 
+def hetero_by_code(labels: np.ndarray, l2_labels: np.ndarray,
+                    n_clusters: int) -> tuple[np.ndarray, np.ndarray]:
+    """Distinct L2 subcodes per L1 member divided by the L1 code size."""
+    labels = np.asarray(labels, dtype=np.int64)
+    l2_labels = np.asarray(l2_labels, dtype=np.int64)
+    if labels.shape != l2_labels.shape or labels.ndim != 1:
+        raise ValueError("L1 and L2 label vectors must be one-dimensional and aligned")
+    sizes = np.bincount(labels, minlength=n_clusters)
+    hetero = np.zeros(n_clusters, dtype=np.float64)
+    for code in range(n_clusters):
+        members = l2_labels[labels == code]
+        if len(members):
+            hetero[code] = float(len(np.unique(members))) / float(len(members))
+    return hetero, sizes.astype(np.int64)
+
+
+def triggered_codes(hetero, sizes, *, hetero_threshold: float,
+                    min_split_size: int) -> list[int]:
+    """Heterogeneity trigger; size is only a minimum feasibility filter."""
+    hetero = np.asarray(hetero, dtype=np.float64)
+    sizes = np.asarray(sizes, dtype=np.int64)
+    return [int(code) for code in range(len(hetero))
+            if int(sizes[code]) >= int(min_split_size)
+            and float(hetero[code]) >= float(hetero_threshold)]
+
+
+def structural_pair_scores(labels: np.ndarray, members_by_code: dict[int, np.ndarray],
+                           adjacency: sparse.csr_matrix, node_positions: np.ndarray,
+                           codes: list[int]) -> dict[tuple[int, int], float]:
+    """Cross-edge density x(p,q) for every pair of un-split original codes."""
+    labels = np.asarray(labels, dtype=np.int64)
+    adjacency = adjacency.tocsr()
+    node_code = np.full(adjacency.shape[0], -1, dtype=np.int64)
+    for code in codes:
+        node_code[np.asarray(node_positions[np.asarray(members_by_code[int(code)])],
+                             dtype=np.int64)] = int(code)
+    coo = adjacency.tocoo()
+    selected = coo.row < coo.col
+    counts: dict[tuple[int, int], int] = {}
+    for left, right in zip(coo.row[selected].tolist(), coo.col[selected].tolist()):
+        a, b = int(node_code[left]), int(node_code[right])
+        if a < 0 or b < 0 or a == b:
+            continue
+        key = (a, b) if a < b else (b, a)
+        counts[key] = counts.get(key, 0) + 1
+    scores: dict[tuple[int, int], float] = {}
+    ordered = sorted(int(code) for code in codes)
+    for index, left in enumerate(ordered):
+        for right in ordered[index + 1:]:
+            denominator = max(1, int(len(members_by_code[left]))
+                              * int(len(members_by_code[right])))
+            scores[(left, right)] = float(counts.get((left, right), 0)) / float(denominator)
+    del labels
+    return scores
+
+
+def select_structural_pairs(pair_scores: dict[tuple[int, int], float],
+                             needed: int) -> list[tuple[int, int, float]]:
+    """Greedily choose disjoint maximum-cross-density un-split pairs."""
+    ordered = sorted(((float(score), int(pair[0]), int(pair[1]))
+                      for pair, score in pair_scores.items()),
+                     key=lambda item: (-item[0], item[1], item[2]))
+    chosen = []
+    used: set[int] = set()
+    for score, left, right in ordered:
+        if len(chosen) >= int(needed):
+            break
+        if left in used or right in used:
+            continue
+        chosen.append((left, right, score))
+        used.update((left, right))
+    return chosen
+
+
+def partition_ncut(subgraph: sparse.csr_matrix, side_a, side_b) -> tuple[int, float]:
+    """Cross edges and normalized-cut value for an already chosen partition."""
+    subgraph = subgraph.tocsr()
+    a = np.asarray(side_a, dtype=np.int64)
+    b = np.asarray(side_b, dtype=np.int64)
+    cross = int(subgraph[a][:, b].nnz)
+    vol_a = float(subgraph[a].sum())
+    vol_b = float(subgraph[b].sum())
+    value = float(cross / vol_a + cross / vol_b) if vol_a > 0 and vol_b > 0 else float("inf")
+    return cross, value
+
+
 def build_first_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
                               adjacency: sparse.csr_matrix, graph_item_ids: np.ndarray,
                               *, n_clusters: int = CENTERS, threshold: int | None = None,
                               threshold_multiplier: int = THRESHOLD_MULTIPLIER,
+                              hetero_threshold: float | None = None,
+                              min_split_size: int = MIN_SPLIT_SIZE,
                               seed: int = SEED):
     """Return exactly ``n_clusters`` first-level centers plus a JSON receipt."""
     encoded = np.asarray(encoded)
@@ -327,35 +414,59 @@ def build_first_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
     threshold = int(threshold)
     if threshold <= 0:
         raise ValueError("threshold must be positive")
+    min_split_size = int(min_split_size)
+    if min_split_size <= 0:
+        raise ValueError("min_split_size must be positive")
 
     kmeans = KMeans(n_clusters=n_clusters, n_init="auto", random_state=int(seed)).fit(encoded)
     labels = np.asarray(kmeans.labels_, dtype=np.int64)
-    original = np.asarray(kmeans.cluster_centers_, dtype=np.float32)
+    baseline_centers = np.asarray(kmeans.cluster_centers_, dtype=np.float32)
+    # KMeans may reduce centroids with different thread partitions.  Recompute
+    # the same mathematical means deterministically for the split path; the
+    # zero-structure path returns the untouched baseline centers below.
+    original = np.stack([
+        np.asarray(encoded[labels == code], dtype=np.float64).mean(axis=0)
+        if np.any(labels == code) else baseline_centers[code]
+        for code in range(n_clusters)
+    ]).astype(np.float32)
+    residual = encoded - original[labels]
+    l2 = KMeans(n_clusters=n_clusters, n_init="auto", random_state=int(seed)).fit(residual)
+    hetero, sizes = hetero_by_code(labels, np.asarray(l2.labels_, dtype=np.int64), n_clusters)
+    if hetero_threshold is None:
+        hetero_threshold = float(np.median(hetero))
+    hetero_threshold = float(hetero_threshold)
+    size_triggered = [int(code) for code in range(n_clusters) if int(sizes[code]) >= threshold]
+    hetero_triggered = triggered_codes(
+        hetero, sizes, hetero_threshold=hetero_threshold, min_split_size=min_split_size)
+    eligible = set(hetero_triggered)
+    members_by_code = {int(code): np.flatnonzero(labels == code) for code in range(n_clusters)}
     entries: list[dict] = []
     split_details: list[dict] = []
     unsplittable: list[dict] = []
     fallback: list[dict] = []
     for code in range(n_clusters):
-        members = np.flatnonzero(labels == code)
+        members = members_by_code[code]
         count = int(len(members))
         original_center = original[code].copy()
-        if count < threshold:
+        if code not in eligible:
             entries.append({"center": original_center, "weight": count,
-                            "split_id": None, "source": code})
+                            "split_id": None, "source": code, "members": members})
             continue
         subgraph = induced_subgraph(adjacency, node_positions[members])
         part = normalized_cut_partition(subgraph)
         if not part["feasible"]:
-            unsplittable.append({"code": code, "size": count, **part})
+            unsplittable.append({"code": code, "size": count, "hetero": float(hetero[code]),
+                                 **part})
             entries.append({"center": original_center, "weight": count,
-                            "split_id": None, "source": code})
+                            "split_id": None, "source": code, "members": members})
             continue
         left = members[np.asarray(part["side_a"], dtype=np.int64)]
         right = members[np.asarray(part["side_b"], dtype=np.int64)]
         center_a = np.mean(encoded[left], axis=0).astype(np.float32)
         center_b = np.mean(encoded[right], axis=0).astype(np.float32)
         split_record = {
-            "code": code, "size": count, "edges": part["edges"],
+            "code": code, "size": count, "hetero": float(hetero[code]),
+            "edges": part["edges"],
             "side_a_size": part["side_a_size"], "side_b_size": part["side_b_size"],
             "internal_a": part["internal_a"], "internal_b": part["internal_b"],
             "cross_edges": part["cross_edges"], "ncut": part["ncut"],
@@ -366,44 +477,54 @@ def build_first_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
             "fiedler_min": part["fiedler_min"], "fiedler_max": part["fiedler_max"],
         }
         if float(np.linalg.norm((center_a - center_b).astype(np.float64))) <= 1e-12:
-            fallback.append({"code": code, "reason": "coincident_split_centers"})
+            fallback.append({"code": code, "size": count, "hetero": float(hetero[code]),
+                             "reason": "coincident_split_centers"})
             entries.append({"center": original_center, "weight": count,
-                            "split_id": None, "source": code})
+                            "split_id": None, "source": code, "members": members})
             continue
         split_details.append(split_record)
         entries.append({"center": center_a, "weight": int(len(left)),
-                        "split_id": code, "source": code})
+                        "split_id": code, "source": code, "members": left})
         entries.append({"center": center_b, "weight": int(len(right)),
-                        "split_id": code, "source": code})
+                        "split_id": code, "source": code, "members": right})
 
+    split_only_centers = int(len(entries))
+    split_codes = {int(item["code"]) for item in split_details}
+    unsplit_codes = [code for code in range(n_clusters) if code not in split_codes]
+    pair_scores = structural_pair_scores(
+        labels, members_by_code, adjacency, node_positions, unsplit_codes)
+    merge_needed = max(0, len(entries) - n_clusters)
+    selected_merges = select_structural_pairs(pair_scores, merge_needed)
+    if len(selected_merges) < merge_needed:
+        raise RuntimeError("not enough structural un-split pairs to conserve 256 centers")
+    merge_only_centers = n_clusters - len(selected_merges)
     merged: list[dict] = []
-    if len(entries) > n_clusters:
-        while len(entries) > n_clusters:
-            best = None
-            for i in range(len(entries)):
-                for j in range(i + 1, len(entries)):
-                    if entries[i]["split_id"] is not None and entries[i]["split_id"] == entries[j]["split_id"]:
-                        continue
-                    distance = float(np.linalg.norm(
-                        (entries[i]["center"] - entries[j]["center"]).astype(np.float64)))
-                    both_unsplit = (entries[i]["split_id"] is None
-                                    and entries[j]["split_id"] is None)
-                    key = (0 if both_unsplit else 1, distance, i, j)
-                    if best is None or key < best[0]:
-                        best = (key, i, j)
-            if best is None:
-                raise RuntimeError("cannot reduce split centers without undoing a split")
-            (_, distance, i, j), _, _ = best
-            left, right = entries[i], entries[j]
-            weight = int(left["weight"] + right["weight"])
-            center = ((left["center"].astype(np.float64) * left["weight"]
-                       + right["center"].astype(np.float64) * right["weight"])
-                      / max(1, weight)).astype(np.float32)
-            merged.append({"left": int(i), "right": int(j), "distance": distance,
-                           "weight": weight, "sources": [left["source"], right["source"]]})
-            entries[i] = {"center": center, "weight": weight, "split_id": None,
-                          "source": left["source"]}
-            entries.pop(j)
+    for left_code, right_code, score in selected_merges:
+        left_index = next(i for i, entry in enumerate(entries)
+                          if entry["source"] == left_code and entry["split_id"] is None)
+        right_index = next(i for i, entry in enumerate(entries)
+                           if entry["source"] == right_code and entry["split_id"] is None)
+        left, right = entries[left_index], entries[right_index]
+        weight = int(left["weight"] + right["weight"])
+        center = ((left["center"].astype(np.float64) * left["weight"]
+                   + right["center"].astype(np.float64) * right["weight"])
+                  / max(1, weight)).astype(np.float32)
+        union_members = np.concatenate([left["members"], right["members"]])
+        subgraph = induced_subgraph(adjacency, node_positions[union_members])
+        side_a = np.arange(len(left["members"]), dtype=np.int64)
+        side_b = np.arange(len(left["members"]), len(union_members), dtype=np.int64)
+        ncut_before = float(partition_ncut(subgraph, side_a, side_b)[1])
+        merged.append({
+            "left": int(left_index), "right": int(right_index),
+            "sources": [int(left_code), int(right_code)],
+            "x": score, "sizes": [int(left["weight"]), int(right["weight"])],
+            "ncut_before": ncut_before, "ncut_after": 0.0,
+            "ncut_delta": -ncut_before, "weight": weight,
+            "center": [float(value) for value in center],
+        })
+        entries[left_index] = {"center": center, "weight": weight, "split_id": None,
+                               "source": left["source"], "members": union_members}
+        entries.pop(right_index)
     if len(entries) != n_clusters:
         raise RuntimeError(f"first-level center count is {len(entries)}, expected {n_clusters}")
     centers = np.stack([entry["center"] for entry in entries]).astype(np.float32)
@@ -425,21 +546,36 @@ def build_first_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
     min_center_distance = min(pair_distances) if pair_distances else float("inf")
     duplicate_pairs = int(sum(distance <= 1e-9 for distance in pair_distances))
     mode = "normalized_cut" if split_details else "zero_structure"
+    if not split_details:
+        centers = baseline_centers.copy()
     receipt = {
-        "schema": "genrec.issue471.graphcut_init/1",
+        "schema": "genrec.issue474.graphcut_init/2",
         "mode": mode,
+        "trigger_rule": "hetero >= median(hetero) and size >= min_split_size",
         "seed": int(seed),
         "n_clusters": n_clusters,
         "threshold": threshold,
         "threshold_multiplier": int(threshold_multiplier),
+        "hetero_threshold": hetero_threshold,
+        "min_split_size": min_split_size,
         "rows": int(len(encoded)),
         "graph_sha256": GRAPH_SHA256,
         "item_ids_sha256": ITEMS_SHA256,
         "train_sha256": TRAIN_SHA256,
-        "overloaded": [int(code) for code in range(n_clusters)
-                       if int(np.sum(labels == code)) >= threshold],
+        "hetero": [float(value) for value in hetero],
+        "sizes": [int(value) for value in sizes],
+        "size_triggered": size_triggered,
+        "hetero_triggered": hetero_triggered,
+        "trigger_intersection": sorted(set(size_triggered) & set(hetero_triggered)),
+        "trigger_size_only": sorted(set(size_triggered) - set(hetero_triggered)),
+        "trigger_hetero_only": sorted(set(hetero_triggered) - set(size_triggered)),
+        "overloaded": hetero_triggered,
         "splits": len(split_details),
         "split_details": split_details,
+        "split_only": {"centers": split_only_centers, "splits": len(split_details)},
+        "merge_only": {"centers": merge_only_centers, "merges": len(selected_merges)},
+        "both": {"centers": int(len(centers)), "splits": len(split_details),
+                 "merges": len(selected_merges)},
         "unsplittable": unsplittable,
         "fallback": fallback,
         "merged": merged,

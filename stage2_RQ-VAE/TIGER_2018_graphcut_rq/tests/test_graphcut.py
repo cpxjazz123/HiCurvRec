@@ -108,12 +108,16 @@ def test_one_overloaded_cluster_splits_and_total_stays_fixed():
     edges.append((0, 5))
     adjacency = _csr(edges, 20)
     centers, meta = G.build_first_level_centers(
-        features, ids, adjacency, ids, n_clusters=2, threshold=6)
-    assert centers.shape == (2, 8)
+        features, ids, adjacency, ids, n_clusters=3, threshold=6,
+        hetero_threshold=0.0, min_split_size=10)
+    assert centers.shape == (3, 8)
     assert meta["splits"] >= 1
-    assert meta["actual_centers"] == 2
+    assert meta["actual_centers"] == 3
     assert meta["merged"]
     assert meta["duplicate_pairs"] == 0 and meta["min_center_distance"] > 0
+    assert meta["split_only"]["centers"] > meta["both"]["centers"]
+    assert meta["merge_only"]["centers"] < meta["both"]["centers"]
+    assert meta["merged"][0]["x"] >= 0.0 and "ncut_before" in meta["merged"][0]
 
 
 def test_custom_first_centers_match_baseline_initialization():
@@ -160,8 +164,36 @@ def test_trainer_wiring_and_fixed_constants():
     assert T.ARM_NAME == "TIGER_2018_graphcut_rq"
     assert T.GRAPH_CUT_CENTERS == 256
     assert T.GRAPH_CUT_THRESHOLD_MULTIPLIER == 4
+    assert T.GRAPH_CUT_MIN_SPLIT_SIZE == 30
     assert "GC.build_first_level_centers" in source
     assert "first_centers=first_centers" in source
     assert "graphcut_init.json" in source
     assert "graphcut_centers_sha256" in source
     assert "mechanism=\"graph_diffusion_coordinate_readout + graphcut_l1_init\"" in source
+
+
+def test_structural_selector_ignores_close_centers_without_edges():
+    centers = {0: np.asarray([0.0, 0.0]), 1: np.asarray([0.01, 0.0]),
+               2: np.asarray([10.0, 10.0]), 3: np.asarray([10.0, 10.02])}
+    assert np.linalg.norm(centers[0] - centers[1]) < np.linalg.norm(centers[2] - centers[3])
+    scores = {(0, 1): 0.0, (2, 3): 0.25, (0, 2): 0.01, (1, 3): 0.01}
+    selected = G.select_structural_pairs(scores, 1)
+    assert selected == [(2, 3, 0.25)]
+
+
+def test_hetero_trigger_prefers_the_heterogeneous_medium_code():
+    labels = np.asarray([0] * 40 + [1] * 30 + [2] * 30, dtype=np.int64)
+    l2_labels = np.concatenate([
+        np.zeros(40, dtype=np.int64),
+        np.arange(30, dtype=np.int64),
+        np.zeros(30, dtype=np.int64),
+    ])
+    hetero, sizes = G.hetero_by_code(labels, l2_labels, 3)
+    assert sizes.tolist() == [40, 30, 30]
+    assert hetero[0] == pytest.approx(1.0 / 40.0)
+    assert hetero[1] == pytest.approx(1.0)
+    assert hetero[2] == pytest.approx(1.0 / 30.0)
+    old_size = [code for code in range(3) if sizes[code] >= 35]
+    new = G.triggered_codes(hetero, sizes, hetero_threshold=0.5, min_split_size=30)
+    assert old_size == [0]
+    assert new == [1]

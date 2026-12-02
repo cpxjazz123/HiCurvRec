@@ -50,7 +50,7 @@ def main() -> None:
     labels = KMeans(n_clusters=T.GRAPH_CUT_CENTERS, n_init="auto",
                     random_state=42).fit(encoded).labels_
     meta.update({
-        "schema": "genrec.issue471.real_init_evidence/1",
+        "schema": "genrec.issue474.real_init_evidence/1",
         "candidate": T.ARM_NAME,
         "training_steps": 0,
         "train_rows": int(len(train_ids)),
@@ -60,7 +60,7 @@ def main() -> None:
         "centers_shape": list(centers.shape),
         "cluster_sizes": np.bincount(labels, minlength=T.GRAPH_CUT_CENTERS).tolist(),
     })
-    out = root / "results" / "research" / "issue471" / "init_evidence.json"
+    out = root / "results" / "research" / "issue474" / "init_evidence.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({

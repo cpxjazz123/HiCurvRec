@@ -1,0 +1,235 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 474,
+  "inherited_from": "results/research/issue471/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "L3 first-drop is a near-neighbour assignment problem under a correct L1+L2 prefix.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue467/prom_stats.json"
+      ],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Prominence is only degree/popularity.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue467/prom_stats.json"
+      ],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Within-degree std is non-zero and degree replacement changes prombar."
+    },
+    {
+      "id": "H3",
+      "statement": "Prominence is the same quantity as tau or truss.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue467/prom_stats.json"
+      ],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "Spearman 0.0657 vs tau and 0.2397 vs truss."
+    },
+    {
+      "id": "H4",
+      "statement": "An L3 item\u00d7code prominence bias at eta=0.01 changes L3 hard choices while L1/L2 stay baseline on a constructed batch.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphprom_rq/tests/test_graphprom.py",
+        "results/research/issue467/pytest.txt"
+      ],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "Clearing the prior before export keeps checkpoint/summary statistics on the unbiased SID.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphprom_rq/tests/test_graphprom.py"
+      ],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "Prominence improves future Recall or structure ER.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 467,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The Issue forbids training/evaluation."
+    },
+    {
+      "id": "H471-1",
+      "statement": "The exact first-level KMeans has three memberships above the 4x-mean threshold, so a split has a concrete target.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue471/init_evidence.json"
+      ],
+      "origin_issue": 471,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H471-2",
+      "statement": "The normalized-cut split of a K5+K5 one-bridge graph separates the cliques rather than cutting by degree.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_known_answers.py",
+        "results/research/issue471/pytest.txt"
+      ],
+      "origin_issue": 471,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H471-3",
+      "statement": "The zero-overload threshold path is bitwise the baseline KMeans initialization.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_graphcut.py",
+        "results/research/issue471/pytest.txt"
+      ],
+      "origin_issue": 471,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H471-4",
+      "statement": "The initializer leaves the loss, quantization, coordinate and gradient paths unchanged.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue471/loss_invariance.json"
+      ],
+      "origin_issue": 471,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H471-5",
+      "statement": "Three splits can remain exactly 256 unique centers through deterministic unsplit-pair merges.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue471/init_evidence.json"
+      ],
+      "origin_issue": 471,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H471-6",
+      "statement": "The mechanism improves future Recall/ER/margin after Stage2 and Stage3.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 471,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H474-1",
+      "statement": "The old 4x-mean size trigger selected the high-hit side and only 3/256 codes.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue474/init_evidence.json"
+      ],
+      "origin_issue": 474,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H474-2",
+      "statement": "L2 residual heterogeneity selects a trigger set disjoint from the old size set.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue474/init_evidence.json",
+        "stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_graphcut.py"
+      ],
+      "origin_issue": 474,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H474-3",
+      "statement": "Graph cross-edge density selects merge pairs differently from encoding distance.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_graphcut.py",
+        "results/research/issue474/pytest.txt"
+      ],
+      "origin_issue": 474,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H474-4",
+      "statement": "The structural merge conserves exactly 256 unique centers after 14 splits.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue474/init_evidence.json"
+      ],
+      "origin_issue": 474,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H474-5",
+      "statement": "The split initialization is deterministic across repeated runs.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue474/init_evidence.json",
+        "results/research/issue474/pytest.txt"
+      ],
+      "origin_issue": 474,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H474-6",
+      "statement": "The initializer leaves loss, quantization, coordinate and gradient paths unchanged.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue474/loss_invariance.json"
+      ],
+      "origin_issue": 474,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H474-7",
+      "statement": "The new trigger/merge improves future Recall/ER/margin.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 474,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}

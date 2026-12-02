@@ -126,6 +126,7 @@ GRAPH_SEED              = 42
 GRAPH_CUT_CENTERS       = 256
 GRAPH_CUT_THRESHOLD_MULTIPLIER = 4
 GRAPH_CUT_SEED          = 42
+GRAPH_CUT_MIN_SPLIT_SIZE = 30
 RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the historical ramp
 # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
 # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
@@ -429,6 +430,7 @@ def main() -> None:
         train_encoded, train_ids, graph, graph_item_ids,
         n_clusters=GRAPH_CUT_CENTERS,
         threshold_multiplier=GRAPH_CUT_THRESHOLD_MULTIPLIER,
+        min_split_size=GRAPH_CUT_MIN_SPLIT_SIZE,
         seed=GRAPH_CUT_SEED,
     )
     if rank == 0:

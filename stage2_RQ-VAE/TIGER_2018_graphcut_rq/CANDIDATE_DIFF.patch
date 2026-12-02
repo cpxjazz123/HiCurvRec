@@ -25,8 +25,8 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/BASELINE.json stage2_RQ-
 +}
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut.py stage2_RQ-VAE/TIGER_2018_graphcut_rq/graphcut.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/graphcut.py	2026-12-02 15:44:56.000000000 +1100
-@@ -0,0 +1,452 @@
++++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/graphcut.py	2026-12-02 16:05:15.000000000 +1100
+@@ -0,0 +1,588 @@
 +"""Issue #471: normalized-cut split of overloaded first-level L1 codes.
 +
 +Only the first-level codebook initialization is changed.  The frozen 2018
@@ -49,6 +49,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut.py stage2_RQ-VA
 +SEED = 42
 +CENTERS = 256
 +THRESHOLD_MULTIPLIER = 4
++MIN_SPLIT_SIZE = 30
 +
 +TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
 +ITEMS_SHA256 = "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
@@ -233,8 +234,6 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut.py stage2_RQ-VA
 +    edges = int(subgraph.nnz // 2)
 +    if edges == 0:
 +        return {"feasible": False, "reason": "no_edges", "nodes": n, "edges": 0}
-+    if edges * 4 < n:
-+        return {"feasible": False, "reason": "low_edges", "nodes": n, "edges": edges}
 +    n_components, component_labels = connected_components(subgraph, directed=False)
 +    groups = [np.flatnonzero(component_labels == label) for label in range(n_components)]
 +    nontrivial = [group for group in groups
@@ -325,10 +324,98 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut.py stage2_RQ-VA
 +    return digest.hexdigest()
 +
 +
++def hetero_by_code(labels: np.ndarray, l2_labels: np.ndarray,
++                    n_clusters: int) -> tuple[np.ndarray, np.ndarray]:
++    """Distinct L2 subcodes per L1 member divided by the L1 code size."""
++    labels = np.asarray(labels, dtype=np.int64)
++    l2_labels = np.asarray(l2_labels, dtype=np.int64)
++    if labels.shape != l2_labels.shape or labels.ndim != 1:
++        raise ValueError("L1 and L2 label vectors must be one-dimensional and aligned")
++    sizes = np.bincount(labels, minlength=n_clusters)
++    hetero = np.zeros(n_clusters, dtype=np.float64)
++    for code in range(n_clusters):
++        members = l2_labels[labels == code]
++        if len(members):
++            hetero[code] = float(len(np.unique(members))) / float(len(members))
++    return hetero, sizes.astype(np.int64)
++
++
++def triggered_codes(hetero, sizes, *, hetero_threshold: float,
++                    min_split_size: int) -> list[int]:
++    """Heterogeneity trigger; size is only a minimum feasibility filter."""
++    hetero = np.asarray(hetero, dtype=np.float64)
++    sizes = np.asarray(sizes, dtype=np.int64)
++    return [int(code) for code in range(len(hetero))
++            if int(sizes[code]) >= int(min_split_size)
++            and float(hetero[code]) >= float(hetero_threshold)]
++
++
++def structural_pair_scores(labels: np.ndarray, members_by_code: dict[int, np.ndarray],
++                           adjacency: sparse.csr_matrix, node_positions: np.ndarray,
++                           codes: list[int]) -> dict[tuple[int, int], float]:
++    """Cross-edge density x(p,q) for every pair of un-split original codes."""
++    labels = np.asarray(labels, dtype=np.int64)
++    adjacency = adjacency.tocsr()
++    node_code = np.full(adjacency.shape[0], -1, dtype=np.int64)
++    for code in codes:
++        node_code[np.asarray(node_positions[np.asarray(members_by_code[int(code)])],
++                             dtype=np.int64)] = int(code)
++    coo = adjacency.tocoo()
++    selected = coo.row < coo.col
++    counts: dict[tuple[int, int], int] = {}
++    for left, right in zip(coo.row[selected].tolist(), coo.col[selected].tolist()):
++        a, b = int(node_code[left]), int(node_code[right])
++        if a < 0 or b < 0 or a == b:
++            continue
++        key = (a, b) if a < b else (b, a)
++        counts[key] = counts.get(key, 0) + 1
++    scores: dict[tuple[int, int], float] = {}
++    ordered = sorted(int(code) for code in codes)
++    for index, left in enumerate(ordered):
++        for right in ordered[index + 1:]:
++            denominator = max(1, int(len(members_by_code[left]))
++                              * int(len(members_by_code[right])))
++            scores[(left, right)] = float(counts.get((left, right), 0)) / float(denominator)
++    del labels
++    return scores
++
++
++def select_structural_pairs(pair_scores: dict[tuple[int, int], float],
++                             needed: int) -> list[tuple[int, int, float]]:
++    """Greedily choose disjoint maximum-cross-density un-split pairs."""
++    ordered = sorted(((float(score), int(pair[0]), int(pair[1]))
++                      for pair, score in pair_scores.items()),
++                     key=lambda item: (-item[0], item[1], item[2]))
++    chosen = []
++    used: set[int] = set()
++    for score, left, right in ordered:
++        if len(chosen) >= int(needed):
++            break
++        if left in used or right in used:
++            continue
++        chosen.append((left, right, score))
++        used.update((left, right))
++    return chosen
++
++
++def partition_ncut(subgraph: sparse.csr_matrix, side_a, side_b) -> tuple[int, float]:
++    """Cross edges and normalized-cut value for an already chosen partition."""
++    subgraph = subgraph.tocsr()
++    a = np.asarray(side_a, dtype=np.int64)
++    b = np.asarray(side_b, dtype=np.int64)
++    cross = int(subgraph[a][:, b].nnz)
++    vol_a = float(subgraph[a].sum())
++    vol_b = float(subgraph[b].sum())
++    value = float(cross / vol_a + cross / vol_b) if vol_a > 0 and vol_b > 0 else float("inf")
++    return cross, value
++
++
 +def build_first_level_centers(encoded: np.ndarray, train_item_ids: np.ndarray,
 +                              adjacency: sparse.csr_matrix, graph_item_ids: np.ndarray,
 +                              *, n_clusters: int = CENTERS, threshold: int | None = None,
 +                              threshold_multiplier: int = THRESHOLD_MULTIPLIER,
++                              hetero_threshold: float | None = None,
++                              min_split_size: int = MIN_SPLIT_SIZE,
 +                              seed: int = SEED):
 +    """Return exactly ``n_clusters`` first-level centers plus a JSON receipt."""
 +    encoded = np.asarray(encoded)
@@ -356,35 +443,59 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut.py stage2_RQ-VA
 +    threshold = int(threshold)
 +    if threshold <= 0:
 +        raise ValueError("threshold must be positive")
++    min_split_size = int(min_split_size)
++    if min_split_size <= 0:
++        raise ValueError("min_split_size must be positive")
 +
 +    kmeans = KMeans(n_clusters=n_clusters, n_init="auto", random_state=int(seed)).fit(encoded)
 +    labels = np.asarray(kmeans.labels_, dtype=np.int64)
-+    original = np.asarray(kmeans.cluster_centers_, dtype=np.float32)
++    baseline_centers = np.asarray(kmeans.cluster_centers_, dtype=np.float32)
++    # KMeans may reduce centroids with different thread partitions.  Recompute
++    # the same mathematical means deterministically for the split path; the
++    # zero-structure path returns the untouched baseline centers below.
++    original = np.stack([
++        np.asarray(encoded[labels == code], dtype=np.float64).mean(axis=0)
++        if np.any(labels == code) else baseline_centers[code]
++        for code in range(n_clusters)
++    ]).astype(np.float32)
++    residual = encoded - original[labels]
++    l2 = KMeans(n_clusters=n_clusters, n_init="auto", random_state=int(seed)).fit(residual)
++    hetero, sizes = hetero_by_code(labels, np.asarray(l2.labels_, dtype=np.int64), n_clusters)
++    if hetero_threshold is None:
++        hetero_threshold = float(np.median(hetero))
++    hetero_threshold = float(hetero_threshold)
++    size_triggered = [int(code) for code in range(n_clusters) if int(sizes[code]) >= threshold]
++    hetero_triggered = triggered_codes(
++        hetero, sizes, hetero_threshold=hetero_threshold, min_split_size=min_split_size)
++    eligible = set(hetero_triggered)
++    members_by_code = {int(code): np.flatnonzero(labels == code) for code in range(n_clusters)}
 +    entries: list[dict] = []
 +    split_details: list[dict] = []
 +    unsplittable: list[dict] = []
 +    fallback: list[dict] = []
 +    for code in range(n_clusters):
-+        members = np.flatnonzero(labels == code)
++        members = members_by_code[code]
 +        count = int(len(members))
 +        original_center = original[code].copy()
-+        if count < threshold:
++        if code not in eligible:
 +            entries.append({"center": original_center, "weight": count,
-+                            "split_id": None, "source": code})
++                            "split_id": None, "source": code, "members": members})
 +            continue
 +        subgraph = induced_subgraph(adjacency, node_positions[members])
 +        part = normalized_cut_partition(subgraph)
 +        if not part["feasible"]:
-+            unsplittable.append({"code": code, "size": count, **part})
++            unsplittable.append({"code": code, "size": count, "hetero": float(hetero[code]),
++                                 **part})
 +            entries.append({"center": original_center, "weight": count,
-+                            "split_id": None, "source": code})
++                            "split_id": None, "source": code, "members": members})
 +            continue
 +        left = members[np.asarray(part["side_a"], dtype=np.int64)]
 +        right = members[np.asarray(part["side_b"], dtype=np.int64)]
 +        center_a = np.mean(encoded[left], axis=0).astype(np.float32)
 +        center_b = np.mean(encoded[right], axis=0).astype(np.float32)
 +        split_record = {
-+            "code": code, "size": count, "edges": part["edges"],
++            "code": code, "size": count, "hetero": float(hetero[code]),
++            "edges": part["edges"],
 +            "side_a_size": part["side_a_size"], "side_b_size": part["side_b_size"],
 +            "internal_a": part["internal_a"], "internal_b": part["internal_b"],
 +            "cross_edges": part["cross_edges"], "ncut": part["ncut"],
@@ -395,44 +506,54 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut.py stage2_RQ-VA
 +            "fiedler_min": part["fiedler_min"], "fiedler_max": part["fiedler_max"],
 +        }
 +        if float(np.linalg.norm((center_a - center_b).astype(np.float64))) <= 1e-12:
-+            fallback.append({"code": code, "reason": "coincident_split_centers"})
++            fallback.append({"code": code, "size": count, "hetero": float(hetero[code]),
++                             "reason": "coincident_split_centers"})
 +            entries.append({"center": original_center, "weight": count,
-+                            "split_id": None, "source": code})
++                            "split_id": None, "source": code, "members": members})
 +            continue
 +        split_details.append(split_record)
 +        entries.append({"center": center_a, "weight": int(len(left)),
-+                        "split_id": code, "source": code})
++                        "split_id": code, "source": code, "members": left})
 +        entries.append({"center": center_b, "weight": int(len(right)),
-+                        "split_id": code, "source": code})
++                        "split_id": code, "source": code, "members": right})
 +
++    split_only_centers = int(len(entries))
++    split_codes = {int(item["code"]) for item in split_details}
++    unsplit_codes = [code for code in range(n_clusters) if code not in split_codes]
++    pair_scores = structural_pair_scores(
++        labels, members_by_code, adjacency, node_positions, unsplit_codes)
++    merge_needed = max(0, len(entries) - n_clusters)
++    selected_merges = select_structural_pairs(pair_scores, merge_needed)
++    if len(selected_merges) < merge_needed:
++        raise RuntimeError("not enough structural un-split pairs to conserve 256 centers")
++    merge_only_centers = n_clusters - len(selected_merges)
 +    merged: list[dict] = []
-+    if len(entries) > n_clusters:
-+        while len(entries) > n_clusters:
-+            best = None
-+            for i in range(len(entries)):
-+                for j in range(i + 1, len(entries)):
-+                    if entries[i]["split_id"] is not None and entries[i]["split_id"] == entries[j]["split_id"]:
-+                        continue
-+                    distance = float(np.linalg.norm(
-+                        (entries[i]["center"] - entries[j]["center"]).astype(np.float64)))
-+                    both_unsplit = (entries[i]["split_id"] is None
-+                                    and entries[j]["split_id"] is None)
-+                    key = (0 if both_unsplit else 1, distance, i, j)
-+                    if best is None or key < best[0]:
-+                        best = (key, i, j)
-+            if best is None:
-+                raise RuntimeError("cannot reduce split centers without undoing a split")
-+            (_, distance, i, j), _, _ = best
-+            left, right = entries[i], entries[j]
-+            weight = int(left["weight"] + right["weight"])
-+            center = ((left["center"].astype(np.float64) * left["weight"]
-+                       + right["center"].astype(np.float64) * right["weight"])
-+                      / max(1, weight)).astype(np.float32)
-+            merged.append({"left": int(i), "right": int(j), "distance": distance,
-+                           "weight": weight, "sources": [left["source"], right["source"]]})
-+            entries[i] = {"center": center, "weight": weight, "split_id": None,
-+                          "source": left["source"]}
-+            entries.pop(j)
++    for left_code, right_code, score in selected_merges:
++        left_index = next(i for i, entry in enumerate(entries)
++                          if entry["source"] == left_code and entry["split_id"] is None)
++        right_index = next(i for i, entry in enumerate(entries)
++                           if entry["source"] == right_code and entry["split_id"] is None)
++        left, right = entries[left_index], entries[right_index]
++        weight = int(left["weight"] + right["weight"])
++        center = ((left["center"].astype(np.float64) * left["weight"]
++                   + right["center"].astype(np.float64) * right["weight"])
++                  / max(1, weight)).astype(np.float32)
++        union_members = np.concatenate([left["members"], right["members"]])
++        subgraph = induced_subgraph(adjacency, node_positions[union_members])
++        side_a = np.arange(len(left["members"]), dtype=np.int64)
++        side_b = np.arange(len(left["members"]), len(union_members), dtype=np.int64)
++        ncut_before = float(partition_ncut(subgraph, side_a, side_b)[1])
++        merged.append({
++            "left": int(left_index), "right": int(right_index),
++            "sources": [int(left_code), int(right_code)],
++            "x": score, "sizes": [int(left["weight"]), int(right["weight"])],
++            "ncut_before": ncut_before, "ncut_after": 0.0,
++            "ncut_delta": -ncut_before, "weight": weight,
++            "center": [float(value) for value in center],
++        })
++        entries[left_index] = {"center": center, "weight": weight, "split_id": None,
++                               "source": left["source"], "members": union_members}
++        entries.pop(right_index)
 +    if len(entries) != n_clusters:
 +        raise RuntimeError(f"first-level center count is {len(entries)}, expected {n_clusters}")
 +    centers = np.stack([entry["center"] for entry in entries]).astype(np.float32)
@@ -454,21 +575,36 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcut.py stage2_RQ-VA
 +    min_center_distance = min(pair_distances) if pair_distances else float("inf")
 +    duplicate_pairs = int(sum(distance <= 1e-9 for distance in pair_distances))
 +    mode = "normalized_cut" if split_details else "zero_structure"
++    if not split_details:
++        centers = baseline_centers.copy()
 +    receipt = {
-+        "schema": "genrec.issue471.graphcut_init/1",
++        "schema": "genrec.issue474.graphcut_init/2",
 +        "mode": mode,
++        "trigger_rule": "hetero >= median(hetero) and size >= min_split_size",
 +        "seed": int(seed),
 +        "n_clusters": n_clusters,
 +        "threshold": threshold,
 +        "threshold_multiplier": int(threshold_multiplier),
++        "hetero_threshold": hetero_threshold,
++        "min_split_size": min_split_size,
 +        "rows": int(len(encoded)),
 +        "graph_sha256": GRAPH_SHA256,
 +        "item_ids_sha256": ITEMS_SHA256,
 +        "train_sha256": TRAIN_SHA256,
-+        "overloaded": [int(code) for code in range(n_clusters)
-+                       if int(np.sum(labels == code)) >= threshold],
++        "hetero": [float(value) for value in hetero],
++        "sizes": [int(value) for value in sizes],
++        "size_triggered": size_triggered,
++        "hetero_triggered": hetero_triggered,
++        "trigger_intersection": sorted(set(size_triggered) & set(hetero_triggered)),
++        "trigger_size_only": sorted(set(size_triggered) - set(hetero_triggered)),
++        "trigger_hetero_only": sorted(set(hetero_triggered) - set(size_triggered)),
++        "overloaded": hetero_triggered,
 +        "splits": len(split_details),
 +        "split_details": split_details,
++        "split_only": {"centers": split_only_centers, "splits": len(split_details)},
++        "merge_only": {"centers": merge_only_centers, "merges": len(selected_merges)},
++        "both": {"centers": int(len(centers)), "splits": len(split_details),
++                 "merges": len(selected_merges)},
 +        "unsplittable": unsplittable,
 +        "fallback": fallback,
 +        "merged": merged,
@@ -580,7 +716,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py stage2_RQ
          self,
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/ddp_smoke.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/ddp_smoke.py	2026-12-02 15:45:44.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/ddp_smoke.py	2026-12-02 16:07:20.000000000 +1100
 @@ -0,0 +1,60 @@
 +"""Four-rank gloo smoke for normalized-cut L1 codebook initialization."""
 +from __future__ import annotations
@@ -644,7 +780,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py sta
 +    main()
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/init_evidence.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/init_evidence.py	2026-12-02 15:45:44.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/init_evidence.py	2026-12-02 16:05:51.000000000 +1100
 @@ -0,0 +1,80 @@
 +"""Issue #471: reproduce the real normalized-cut first-level initialization (no training)."""
 +from __future__ import annotations
@@ -698,7 +834,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py
 +    labels = KMeans(n_clusters=T.GRAPH_CUT_CENTERS, n_init="auto",
 +                    random_state=42).fit(encoded).labels_
 +    meta.update({
-+        "schema": "genrec.issue471.real_init_evidence/1",
++        "schema": "genrec.issue474.real_init_evidence/1",
 +        "candidate": T.ARM_NAME,
 +        "training_steps": 0,
 +        "train_rows": int(len(train_ids)),
@@ -708,7 +844,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py
 +        "centers_shape": list(centers.shape),
 +        "cluster_sizes": np.bincount(labels, minlength=T.GRAPH_CUT_CENTERS).tolist(),
 +    })
-+    out = root / "results" / "research" / "issue471" / "init_evidence.json"
++    out = root / "results" / "research" / "issue474" / "init_evidence.json"
 +    out.parent.mkdir(parents=True, exist_ok=True)
 +    out.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 +    print(json.dumps({
@@ -728,7 +864,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/init_evidence.py
 +    main()
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.py stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/loss_invariance.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/loss_invariance.py	2026-12-02 15:45:44.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/loss_invariance.py	2026-12-02 16:05:51.000000000 +1100
 @@ -0,0 +1,88 @@
 +"""Issue #471: loss and gradient receipt for equivalent initialization paths."""
 +from __future__ import annotations
@@ -792,7 +928,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.
 +    loss_a = out_a[0].square().mean() + out_a[1] + aux_a
 +    loss_b = out_b[0].square().mean() + out_b[1] + aux_b
 +    result = {
-+        "schema": "genrec.issue471.loss_invariance/1",
++        "schema": "genrec.issue474.loss_invariance/1",
 +        "batch_rows": 32,
 +        "loss_baseline": float(loss_a.detach()),
 +        "loss_custom_init": float(loss_b.detach()),
@@ -810,7 +946,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.
 +    result["grad_norm_sum"] = float(sum(grads_a))
 +    if not result["grad_norms_equal"]:
 +        raise RuntimeError("gradient path diverged")
-+    out = TREE.parents[1] / "results" / "research" / "issue471" / "loss_invariance.json"
++    out = TREE.parents[1] / "results" / "research" / "issue474" / "loss_invariance.json"
 +    out.parent.mkdir(parents=True, exist_ok=True)
 +    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 +    print(json.dumps({"output": str(out), **result}, indent=2))
@@ -820,8 +956,8 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/loss_invariance.
 +    main()
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcut.py stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_graphcut.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcut.py	1970-01-01 10:00:00.000000000 +1000
-+++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_graphcut.py	2026-12-02 15:46:36.000000000 +1100
-@@ -0,0 +1,167 @@
++++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_graphcut.py	2026-12-02 16:05:15.000000000 +1100
+@@ -0,0 +1,199 @@
 +"""Issue #471: normalized-cut split of overloaded first-level codes."""
 +from __future__ import annotations
 +
@@ -932,12 +1068,16 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcut.py s
 +    edges.append((0, 5))
 +    adjacency = _csr(edges, 20)
 +    centers, meta = G.build_first_level_centers(
-+        features, ids, adjacency, ids, n_clusters=2, threshold=6)
-+    assert centers.shape == (2, 8)
++        features, ids, adjacency, ids, n_clusters=3, threshold=6,
++        hetero_threshold=0.0, min_split_size=10)
++    assert centers.shape == (3, 8)
 +    assert meta["splits"] >= 1
-+    assert meta["actual_centers"] == 2
++    assert meta["actual_centers"] == 3
 +    assert meta["merged"]
 +    assert meta["duplicate_pairs"] == 0 and meta["min_center_distance"] > 0
++    assert meta["split_only"]["centers"] > meta["both"]["centers"]
++    assert meta["merge_only"]["centers"] < meta["both"]["centers"]
++    assert meta["merged"][0]["x"] >= 0.0 and "ncut_before" in meta["merged"][0]
 +
 +
 +def test_custom_first_centers_match_baseline_initialization():
@@ -984,11 +1124,39 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcut.py s
 +    assert T.ARM_NAME == "TIGER_2018_graphcut_rq"
 +    assert T.GRAPH_CUT_CENTERS == 256
 +    assert T.GRAPH_CUT_THRESHOLD_MULTIPLIER == 4
++    assert T.GRAPH_CUT_MIN_SPLIT_SIZE == 30
 +    assert "GC.build_first_level_centers" in source
 +    assert "first_centers=first_centers" in source
 +    assert "graphcut_init.json" in source
 +    assert "graphcut_centers_sha256" in source
 +    assert "mechanism=\"graph_diffusion_coordinate_readout + graphcut_l1_init\"" in source
++
++
++def test_structural_selector_ignores_close_centers_without_edges():
++    centers = {0: np.asarray([0.0, 0.0]), 1: np.asarray([0.01, 0.0]),
++               2: np.asarray([10.0, 10.0]), 3: np.asarray([10.0, 10.02])}
++    assert np.linalg.norm(centers[0] - centers[1]) < np.linalg.norm(centers[2] - centers[3])
++    scores = {(0, 1): 0.0, (2, 3): 0.25, (0, 2): 0.01, (1, 3): 0.01}
++    selected = G.select_structural_pairs(scores, 1)
++    assert selected == [(2, 3, 0.25)]
++
++
++def test_hetero_trigger_prefers_the_heterogeneous_medium_code():
++    labels = np.asarray([0] * 40 + [1] * 30 + [2] * 30, dtype=np.int64)
++    l2_labels = np.concatenate([
++        np.zeros(40, dtype=np.int64),
++        np.arange(30, dtype=np.int64),
++        np.zeros(30, dtype=np.int64),
++    ])
++    hetero, sizes = G.hetero_by_code(labels, l2_labels, 3)
++    assert sizes.tolist() == [40, 30, 30]
++    assert hetero[0] == pytest.approx(1.0 / 40.0)
++    assert hetero[1] == pytest.approx(1.0)
++    assert hetero[2] == pytest.approx(1.0 / 30.0)
++    old_size = [code for code in range(3) if sizes[code] >= 35]
++    new = G.triggered_codes(hetero, sizes, hetero_threshold=0.5, min_split_size=30)
++    assert old_size == [0]
++    assert new == [1]
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_known_answers.py stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_known_answers.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_known_answers.py	1970-01-01 10:00:00.000000000 +1000
 +++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests/test_known_answers.py	2026-12-02 15:46:59.000000000 +1100
@@ -1222,7 +1390,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_reference.py 
 +    assert np.allclose(sparse_vector, dense_vector, atol=1e-10)
 diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_graphcut_rq/train_rqvae.py
 --- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py	2026-12-01 15:46:05.000000000 +1100
-+++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/train_rqvae.py	2026-12-02 15:41:41.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcut_rq/train_rqvae.py	2026-12-02 16:05:15.000000000 +1100
 @@ -1,4 +1,4 @@
 -"""TIGER + issue #378 frozen graph-diffusion coordinates (arm F).
 +"""TIGER + issue #471 normalized-cut split of overloaded L1 codes.
@@ -1247,17 +1415,18 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ
      )
  ARM_VARIANT = "R48C0A"
  
-@@ -122,6 +123,9 @@
+@@ -122,6 +123,10 @@
  GRAPH_HUBER_DELTA       = 1.0
  GRAPH_COORD_DIM         = 32
  GRAPH_SEED              = 42
 +GRAPH_CUT_CENTERS       = 256
 +GRAPH_CUT_THRESHOLD_MULTIPLIER = 4
 +GRAPH_CUT_SEED          = 42
++GRAPH_CUT_MIN_SPLIT_SIZE = 30
  RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the historical ramp
  # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
  # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
-@@ -326,6 +330,9 @@
+@@ -326,6 +331,9 @@
  
      all_embeddings = torch.from_numpy(embeddings)
      train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
@@ -1267,7 +1436,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ
      config = _tokenizer_config()
      model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
      if XAVIER_INIT:
-@@ -407,16 +414,36 @@
+@@ -407,16 +415,37 @@
          num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
          all_items=len(all_embeddings), train_items=len(train_embeddings),
          embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
@@ -1289,6 +1458,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ
 +        train_encoded, train_ids, graph, graph_item_ids,
 +        n_clusters=GRAPH_CUT_CENTERS,
 +        threshold_multiplier=GRAPH_CUT_THRESHOLD_MULTIPLIER,
++        min_split_size=GRAPH_CUT_MIN_SPLIT_SIZE,
 +        seed=GRAPH_CUT_SEED,
 +    )
 +    if rank == 0:
@@ -1307,7 +1477,7 @@ diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ
      if world_size > 1:
          dist.barrier()
  
-@@ -653,7 +680,13 @@
+@@ -653,7 +682,13 @@
          summary = {
              "issue": 378,
              "arm": ARM_NAME,
