@@ -12,3 +12,5 @@
 - Loss/gradient `loss_invariance.json` equal; four-rank DDP `ddp_smoke.txt`
   passed.
 - No training, Stage2, Stage3, replay, SID export or score read executed.
+
+- Candidate/evidence commit `a54ee65`; no training.
