@@ -41,3 +41,15 @@ frozen four-rank Stage2, layer record, SID gate, Stage3, Stage4, analysis, R2.
   `audit_swap_delta=4.872e-05`; coverage `0.983169`.
 - SID gate `allow=true` with one diagnostic: effective rank `8.06` (limit 8.0).
 - Stage3 launched at `20:52:00`.
+
+## Stage3 and closure
+
+- generation `Dec-02-2026_20-55-21`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.07439851445180042`, `R@10=0.09308897141934443` (2,306 hits).
+- paired: vs `base_rq` **+213 (+0.860 pp)**, vs `graphm3` **−162 (−0.654 pp)**,
+  vs R2 163 `-244 (-0.985 pp)`, vs R2 123 `-260 (-1.050 pp)`; first failures
+  `11932/8461/1288/785`; conditional `L2|L1=0.3410`, `L3|L2=0.7059`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/201/`.
+- Outcome: H22/H26 REFUTED (coverage is not the binding constraint), H23/H24
+  SUPPORTED, H25 INCONCLUSIVE; see `VERDICT.md`.
