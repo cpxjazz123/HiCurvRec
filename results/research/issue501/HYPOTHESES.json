@@ -1,0 +1,28 @@
+{
+  "schema": "genrec.issue501.hypotheses/1",
+  "issue": 501,
+  "baseline_sha": "a118dbb53d9b00cc2f4faba3a7c2d72a407cdcb7",
+  "hypotheses": [
+    {
+      "id": "H36",
+      "statement": "The induced open wedge (real edges, 99.9% coverage) beats graphm3 (0.099629).",
+      "status": "UNTESTED",
+      "evidence": "graphwedge_stats.json coverage 0.9991; graphm3 record 0.099629."
+    },
+    {
+      "id": "H37",
+      "statement": "The wedge lands between graphm4 (0.093089) and graphm3 (0.099629): coverage helps, closure still dominates.",
+      "status": "UNTESTED",
+      "evidence": "motif ordering #488/#495/#498/#500."
+    },
+    {
+      "id": "H38",
+      "statement": "An open (non-closed) structure carries no usable global signal; wedge at or below graphm4.",
+      "status": "UNTESTED",
+      "evidence": "reciprocal sparsity 20.68% vs 4-ring 98.32%."
+    }
+  ],
+  "next_round_inputs": [
+    "The single frozen Stage3 run decides between H36/H37/H38; no retry or seed variation."
+  ]
+}
