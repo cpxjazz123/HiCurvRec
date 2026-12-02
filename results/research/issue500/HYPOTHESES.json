@@ -1,92 +1,29 @@
 {
-  "schema": "genrec.hypotheses/1",
+  "schema": "genrec.issue500.hypotheses/1",
   "issue": 500,
-  "inherited_from": "results/research/issue498/HYPOTHESES.json",
+  "baseline_sha": "a5d667cedcb669038dbfd06895ce57c2208048e6",
   "hypotheses": [
     {
-      "id": "H22",
-      "statement": "Coverage is the binding constraint: the de-chorded 4-ring motif (98.32% coverage) beats the triangle motif (79.14%) at equal readout, ramp and rank.",
-      "status": "REFUTED",
-      "evidence": [
-        "results/research/issue495/stage3_analysis.json"
-      ],
-      "origin_issue": 495,
-      "opened_round": "r01",
-      "last_update": "2026-12-02",
-      "reopen_reason": null
-    },
-    {
-      "id": "H23",
-      "statement": "The 4-ring signal is noisier than the triangle signal, so the extra coverage does not translate into recall.",
-      "status": "SUPPORTED",
-      "evidence": [
-        "results/research/issue495/stage3_analysis.json"
-      ],
-      "origin_issue": 495,
-      "opened_round": "r01",
-      "last_update": "2026-12-02",
-      "reopen_reason": null
-    },
-    {
-      "id": "H30",
-      "statement": "Fusing the motifs recovers the 4-ring L1 coverage advantage but loses the triangle L2 precision, so the two advantages are not additive.",
-      "status": "SUPPORTED",
-      "evidence": [
-        "results/research/issue496/stage3_analysis.json"
-      ],
-      "origin_issue": 496,
-      "opened_round": "r01",
-      "last_update": "2026-12-02",
-      "reopen_reason": null
-    },
-    {
-      "id": "H31",
-      "statement": "Directed FFL closure is a better inductive bias than undirected triangle closure on the same baseline path.",
-      "status": "REFUTED",
-      "evidence": [
-        "results/research/issue498/stage3_analysis.json"
-      ],
-      "origin_issue": 498,
-      "opened_round": "r01",
-      "last_update": "2026-12-02",
-      "reopen_reason": null
-    },
-    {
-      "id": "H32",
-      "statement": "The FFL filter is too sparse (7,432/9,922 valid) to beat the undirected triangle motif.",
-      "status": "SUPPORTED",
-      "evidence": [
-        "results/research/issue498/stage3_analysis.json",
-        "results/research/issue498/graphffl_stats.json"
-      ],
-      "origin_issue": 498,
-      "opened_round": "r01",
-      "last_update": "2026-12-02",
-      "reopen_reason": null
-    },
-    {
       "id": "H33",
-      "statement": "Reciprocal (reversible) item pairs carry a strong behaviour signal and beat the content baseline base_rq.",
-      "status": "UNTESTED",
-      "evidence": [
-        "results/research/issue500/graphrecip_stats.json"
-      ],
-      "origin_issue": 500,
-      "opened_round": "r01",
-      "last_update": "2026-12-02",
-      "reopen_reason": null
+      "statement": "Reciprocal (reversible) pairs carry a strong behaviour signal and beat base_rq clearly.",
+      "status": "REFUTED",
+      "evidence": "test_R@10 0.0860649 (2,132 hits), +39 hits / +0.157 pp vs base_rq 0.0844906."
     },
     {
       "id": "H34",
-      "statement": "The reciprocal motif is too sparse (2,052/9,922 valid) to affect the global SID.",
-      "status": "UNTESTED",
-      "evidence": [
-        "results/research/issue500/graphrecip_stats.json"
-      ],
-      "origin_issue": 500,
-      "opened_round": "r01",
-      "last_update": "2026-12-02",
-      "reopen_reason": null
+      "statement": "The reciprocal motif is too sparse (20.7% coverage) to affect the global SID.",
+      "status": "SUPPORTED",
+      "evidence": "2,052 valid / 7,870 masked (coverage 0.2068); R@10 below graphm3 by 336 hits."
+    },
+    {
+      "id": "H35",
+      "statement": "Strong closed/directed motifs (triangle, FFL) dominate reciprocal pairs.",
+      "status": "SUPPORTED",
+      "evidence": "candidate vs graphm3 -336 (-1.356 pp), vs graphffl -172 (-0.694 pp)."
     }
+  ],
+  "next_round_inputs": [
+    "H33 closed: do not retry mutual-pair targets on the 2018 graph.",
+    "Coverage/sparsity is the binding constraint; a sparse-target round must state its predicted SID-level effect."
   ]
 }

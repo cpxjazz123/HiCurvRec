@@ -32,3 +32,15 @@ analysis, R2.
 - SID sha256 `01ec58a1f77eb7f205ee1994add79abf6ccf0fa1dd98c1ae90c124e94469a6cb`;
   exported collision `0.044245`.
 - SID gate `allow=true` (collision `0.0442`, quant `0.0702`, rank `5.63`; no warnings).
+
+## Stage3 and closure
+
+- generation `Dec-02-2026_22-11-59`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.06882770870337478`, `R@10=0.08606491199741644` (2,132 hits).
+- paired: vs `base_rq` **+39 (+0.157 pp)**, vs `graphm3` **−336 (−1.356 pp)**,
+  vs `graphffl` −172 (−0.694 pp), vs R2 163 −418 (−1.687 pp), vs R2 123
+  −434 (−1.752 pp); first failures `13612/7040/1197/791`; conditional
+  `L2|L1=0.3692`, `L3|L2=0.7095`; `l1_hard_er=19.157`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/206/` (46 files).
+- Outcome: H33 REFUTED, H34/H35 SUPPORTED; see `VERDICT.md`.
