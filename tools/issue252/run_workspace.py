@@ -83,8 +83,11 @@ def freeze_run(repo, tree, run_id, arm, *, source_digest=None,
     """
     repo, tree = Path(repo).resolve(), Path(tree).resolve()
     run = _paths(repo, run_id, arm)
-    if tree.parent != repo / 'stage2_RQ-VAE':
-        raise ValueError('formal source must be a direct Stage2 candidate tree')
+    # The ten-mechanism reproduction candidates live under stage2_RQ-VAE/reproduce
+    # (CLAUDE.md section 90, owner 2026-12-02); every other formal source must be a
+    # direct candidate tree.
+    if tree.parent not in {repo / 'stage2_RQ-VAE', repo / 'stage2_RQ-VAE' / 'reproduce'}:
+        raise ValueError('formal source must be a Stage2 candidate tree under stage2_RQ-VAE/ or stage2_RQ-VAE/reproduce/')
     from tools.issue252.training_admission import check_receipt, required
     credential = check_receipt(repo, tree) if required(tree) else None
     admitted = source_hashes(tree)
