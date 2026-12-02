@@ -30,3 +30,28 @@ not a formal run and is superseded below.
   Ricci Pearson `0.3741`, Spearman `0.3392`.
 - layered record `results/stage2_RQ-VAE/TIGER_2018_graphm3_hiercurv_rq/stage2_metrics/af9e84c2....json`
   (script `measure_stage2.py`, log `measure_stage2.log`), produced before reading any Stage3 score.
+
+## Stage3 same-run trace (2026-12-03T04:51:35, four ranks)
+- variant `TIGER_2018_graphm3_hiercurv_rq`, 150 epochs, seed 42, beam 20; artifacts
+  `test_final.json`, `predictions/`, `decode_trace.npz`, `decode_trace_manifest.json`,
+  `decode_trace_table.csv`, `decode_trace_table.meta.json`.
+- 24,772 test rows: **2,297 hits, R@10 = 0.09272565800096884**.
+- L1/L2/L3/full first-failure 11,818 / 8,627 / 1,174 / 856; conditional L2|L1 0.3340,
+  L3|L2 0.7287; `er = 13.464`.
+- paired: graphm3 -171 (-0.690 pp), #517 -83 (-0.335 pp), base_rq +204 (+0.824 pp),
+  R2 163 -253 (-1.021 pp), R2 123 -269 (-1.086 pp).
+- contract curvature audit: prefix mean 0.02647 (all-train), 66.0% positive,
+  `c3 = [0.0280, 0.0262, 0.0397, 0.0351]`, Ricci Pearson 0.374 / Spearman 0.339;
+  per-eval 4,096-item snapshots grow `c3` 0.0036 -> 0.0397 with `ricci_loss`
+  1.76e-5 -> 1.59e-4.
+
+## Stage4 and archive
+- `stage4_audit` scan of the generation: `verdict=PASS`, `archive_ready=true`, `issues=[]`
+  (`results/research/issue522/stage4_audit.json`).
+- R2 upload: `r2:genrec/222/` (55 files, recall keys 24), log `r2_upload.log`.
+
+## Mechanism deviations recorded
+- curvature snapshots are per-eval (every 50 epochs) plus endpoint all-train audit, not
+  per-epoch; per-epoch rows still carry `ricci_loss`/`graph_loss`/`recon_loss`.
+- the field state is saved as `hiercurv_field.pth` and SHA-bound in `graphcoord_head.json`
+  instead of being embedded inside `graphcoord_head.pth`.
