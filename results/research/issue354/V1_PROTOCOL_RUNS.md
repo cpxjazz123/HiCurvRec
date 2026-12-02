@@ -182,3 +182,15 @@
   gate reads the registered artifact_dir for the directory layout (wrong dir →
   unverifiable conflict) instead of a silent arm-root fallback.  Replay stays
   zero-diff with collision 0.999798 and no Stage3.
+
+## 2026-12-02 R3-VAE paper candidate (#453) frozen Stage3
+
+- The paper candidate `TIGER_2018_r3n_rq` (run stage2_249e7ee5) implements the
+  reference vector + normalized-dot scores + full softmax + Top-K raw weights
+  without STE; its SID passed admission (collision 0.3946; §63 4d1200b4) and the
+  frozen Stage3 `Dec-02-2026_13-09-57` measured test_R@10 0.08372355885677378
+  (n_eval 24772).
+- Below the 0.0845 bar -> completed negative result.  The R2 upload is blocked by
+  the graph line's new tools.stage4.target_identity contract (every upload demands
+  a candidate graphcoord.py + metrics graph_target, which a ten-mechanism arm has
+  no graph target for); the receipts and the generation artifacts are local.
