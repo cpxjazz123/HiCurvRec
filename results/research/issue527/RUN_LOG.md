@@ -36,3 +36,16 @@ The dispatch is superseded and is not a formal run.
 ## Stage3 started
 - variant `TIGER_2018_graphm3_isocurv_rq`; SID gate collision 0.09555, quant_error 0.1021,
   effective rank 5.935, `allow=true` (quant_error warning only); four ranks, pid 478525.
+
+## Stage3 same-run trace (2026-12-03T07:22:30 run, 24,772 rows)
+- **2,224 hits, test_R@10 = 0.08977878249636687**, R@5 = 0.07375262393024383.
+- first failures L1/L2/L3/full = 13,103 / 7,304 / 1,343 / 798; survivors
+  11,669 / 4,365 / 3,022; conditional L2|L1 0.37407, L3|L2 0.69233;
+  `er = 0.087518 / 0.007246 = 12.077`.
+- paired: graphm3 -244 (-0.985 pp), #525 curvchart2 -57 (-0.230 pp),
+  base_rq +131 (+0.529 pp), R2 163 -326 (-1.316 pp), R2 123 -342 (-1.381 pp).
+- the collision slot loss falls to 798 (graphm3 768, #525 1,127): the L3 pullback fix
+  works, but L1 survival drops by 832 vs graphm3 and 886 vs #525, which more than
+  eats the collision gain.
+- no replay: `decode_trace.npz` was written by the same training run; Stage4 PASS,
+  `archive_ready=true`, `issues=[]` (`results/research/issue527/stage4_audit.json`).
