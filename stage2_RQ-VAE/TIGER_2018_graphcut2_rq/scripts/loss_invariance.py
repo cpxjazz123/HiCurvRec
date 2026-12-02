@@ -68,7 +68,7 @@ def main() -> None:
     result["grad_norm_sum"] = float(sum(grads_a))
     if not result["grad_norms_equal"]:
         raise RuntimeError("gradient path diverged")
-    out = TREE.parents[1] / "results" / "research" / "issue476" / "loss_invariance.json"
+    out = TREE.parents[1] / "results" / "research" / "issue478" / "loss_invariance.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(out), **result}, indent=2))

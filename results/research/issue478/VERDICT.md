@@ -29,7 +29,7 @@ Tests: `39 passed` in `pytest.txt`.
 | `.../train_rqvae.py` | `f634ca542bb33b5ccb174d97404858bb75d14c390302629d28faba6e3c738f67` |
 | `.../tests/test_graphcut2.py` | `2b690be240e91b3ed251ae75483e7368c8e0fc883a7bc5979439c945ce31eb66` |
 | `.../scripts/init_evidence.py` | `7c5995bbed94fe54fdb4d596aa1b5bf0bd32dd856263ced78d773284d9b3094e` |
-| `.../scripts/loss_invariance.py` | `03bcb040543c90fb270cfbee40e469c0ed0e2250df8408970bd1d11fd6fab4eb` |
+| `.../scripts/loss_invariance.py` | `89b589b11b7ab12ef7384ceb5b033e62e9b2152f15544281f42ca623571e12d0` |
 | `.../scripts/ddp_smoke.py` | `b7c5ec5f2a77d400d6395ee6cf132316b7eeece8c9779a2decab9ab3b05a3190` |
 
 `MODULE_CHECKS.json` repeats commands, exit codes and logs.
