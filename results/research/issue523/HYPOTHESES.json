@@ -1,15 +1,17 @@
 {
   "H1": {
     "statement": "With the readout curvature active and the field gradients synchronised, hierarchical curvature beats graphm3.",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "> 2,468 hits and L3 survivors > 3,236.",
-    "refutation": "<= 2,468 hits with field_max_rank_diff == 0.0 and active readout curvature."
+    "refutation": "<= 2,468 hits with field_max_rank_diff == 0.0 and active readout curvature.",
+    "evidence": "2,316 hits (-152 vs graphm3, +19 vs #522)."
   },
   "H2": {
     "statement": "The corrected implementation still does not beat graphm3; the #522 negative is not an artifact of the two bugs.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "<= 2,468 hits with field_max_rank_diff == 0.0 and non-Euclidean audit loss.",
-    "refutation": "Clear positive gain over graphm3."
+    "refutation": "Clear positive gain over graphm3.",
+    "evidence": "field_max_rank_diff 0.0, non-Euclidean audit_loss 0.045119, still -152 vs graphm3."
   },
   "H3": {
     "statement": "Only the field sync mattered; the readout cold flag is irrelevant.",
