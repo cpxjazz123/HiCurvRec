@@ -163,3 +163,12 @@
   its epoch-1000/final_epoch checkpoint with zero SID mismatches (0/9922); the
   candidate is registered in group 2 with the identity-bound refusal receipt
   (collision 0.691393, SID 9c8a8b1c); no Stage3.
+
+## 2026-12-02 DRQ (#450) unified export registration
+
+- The drqv2 continuous VAE (epoch 1000/final_epoch) + the saved fixed
+  centroids replay the full four-column SID with zero mismatches through
+  quantize.py::quantize_mu (no refitting); the SID is 577e6c5a with collision
+  0.999798, so admission refuses and no Stage3 starts.  Group 6 now names the
+  actual drqv2 arm with the identity-bound refusal (arm-dir SID layout verified
+  by the gate).

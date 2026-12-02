@@ -22,8 +22,7 @@
         "generation",
         "trainer_sha256",
         "r2",
-        "verified-receipt",
-        "mechanism-receipt"
+        "verified-receipt"
       ],
       "conflicts": [],
       "reason": "stage2-refused: three-level collision 0.691393 is not below 0.40",
@@ -72,20 +71,26 @@
     },
     {
       "id": "6-drq",
-      "arm": "TIGER_2018_drqk_rq",
+      "arm": "TIGER_2018_drqv2_rq",
       "mechanism": "drq-continuous-kmeans",
-      "status": "pending",
+      "status": "refused",
       "raw_r10": null,
       "verified": false,
       "missing": [
-        "stage2_run",
         "generation",
         "trainer_sha256",
+        "r2",
+        "stage2-artifacts",
         "verified-receipt",
         "mechanism-receipt"
       ],
       "conflicts": [],
-      "reason": "missing: generation,mechanism-receipt,stage2_run,trainer_sha256,verified-receipt"
+      "reason": "stage2-refused: three-level collision 0.999798 is not below 0.40",
+      "refusal": {
+        "arm": "TIGER_2018_drqv2_rq",
+        "run": "results/stage2_RQ-VAE/TIGER_2018_drqv2_rq",
+        "sid_sha256": "577e6c5ab8a0b085076babde303928fb3c604ce13e969d5601410ca8cc755133"
+      }
     },
     {
       "id": "7-r3",

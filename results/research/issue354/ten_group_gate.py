@@ -123,8 +123,12 @@ def evaluate(repo: Path | str) -> dict:
         refusal = _load(refusal_path)
         refused = False
         if refusal and refusal.get("admission", {}).get("allow") is False:
-            sid_path = repo / "results" / "stage2_RQ-VAE" / "_runs" / str(run or "") / arm / "result" / "item_sids.json"
-            actual_sid = sha256(sid_path) if sid_path.is_file() else None
+            sid_candidates = [
+                repo / "results" / "stage2_RQ-VAE" / "_runs" / str(run or "") / arm / "result" / "item_sids.json",
+                repo / "results" / "stage2_RQ-VAE" / arm / "item_sids.json",
+            ]
+            sid_path = next((p for p in sid_candidates if p.is_file()), None)
+            actual_sid = sha256(sid_path) if sid_path is not None else None
             if refusal.get("arm") != arm:
                 row["conflicts"].append("refusal-arm-mismatch")
             elif refusal.get("run") != run:
