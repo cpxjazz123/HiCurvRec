@@ -31,8 +31,8 @@ REFS = {
     "r2_163": ROOT / "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24",
     "r2_123": ROOT / "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
 }
-SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_PENDING/TIGER_2018_graphm3_curv_rq/result/item_sids.json"
-METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphm3_curv_rq/stage2_metrics/PENDING.json"
+SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_9393759b3ab94f109c3048bbdd0296e2/TIGER_2018_graphm3_curv_rq/result/item_sids.json"
+METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphm3_curv_rq/stage2_metrics/901bd5b9df23172525d24920b1c672176b82384d0c92dde159b1db1de9f9e043.json"
 
 
 def _trace(path: Path) -> dict:
@@ -109,6 +109,33 @@ def main() -> None:
         "catalogue": metrics.get("catalogue"),
         "graph_audit": metrics.get("graph_audit"),
         "encoding_changes_vs_r2_163": metrics.get("encoding_changes_vs_r2_163"),
+    }
+    run_id = SID.parents[2].name
+    run_root = ROOT / "results/stage2_RQ-VAE" / "_runs" / run_id / METRICS.parent.parent.name / "result"
+    head_path = run_root / "graphcoord_head.json"
+    curvature = None
+    trajectory = []
+    if head_path.is_file():
+        head = json.loads(head_path.read_text(encoding="utf-8"))
+        curvature = head.get("curvature")
+        metrics_file = run_root / "logs" / "training_metrics.jsonl"
+        if metrics_file.is_file():
+            for line in metrics_file.read_text(encoding="utf-8").splitlines():
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if "curv_c" in record:
+                    trajectory.append({
+                        "epoch": record.get("epoch"),
+                        "curv_c": record.get("curv_c"),
+                        "curv_cg": record.get("curv_cg"),
+                        "rho": record.get("rho"),
+                    })
+    report["curvature"] = {
+        "final": curvature,
+        "trajectory": trajectory[::50] + (trajectory[-1:] if trajectory else []),
+        "epochs_recorded": len(trajectory),
     }
     out = ROOT / "results/research/issue505/stage3_analysis.json"
     out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")

@@ -36,3 +36,17 @@ top-level path `stage2_RQ-VAE/TIGER_2018_graphm3_curv_rq`.
   (`MUTATIONS.md`).
 - Four-rank gloo smoke `DDP_OK world=4 loss=1.63077188 coord=0.00829349
   c=[0.00025,-0.00025,-0.00025] cg=0.000000` (`ddp_smoke.txt`).
+
+## Stage2 formal run
+
+- run `stage2_9393759b3ab94f109c3048bbdd0296e2`, four ranks, 1024/rank, global
+  4096, 1000 epochs, seed 42; occupancy `222/256/256`.
+- SID sha256 `901bd5b9df23172525d24920b1c672176b82384d0c92dde159b1db1de9f9e043`;
+  exported collision `0.086676`.
+- Curvature converged: c_levels `[0.2343, 0.2104, 0.1713]` (sectional
+  `[0.9372, 0.8418, 0.6851]`), c_graph `-1.29e-05` (sectional `-5.2e-05`);
+  rho_levels `[0.9911, 0.9993, 0.9997]`, rho_graph `1.0001`.
+- Audit: `audit_loss=0.045532`, `audit_swap_delta=6.41e-05`, target coverage
+  `0.791373`.
+- SID gate `allow=true` (collision `0.0867`, quant `0.0616`, rank `4.09`, no
+  warnings).
