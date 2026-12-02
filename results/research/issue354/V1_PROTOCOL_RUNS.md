@@ -270,3 +270,19 @@
   stage2_df5960ed / 32eab5b1 / 65b299f2 are exited_incomplete; the earlier
   degenerate run 6abe5a1d stays the diagnostic (2 unique triples per level with a
   collapsed encoder, loss 2e-4).
+
+## 2026-12-02 QINCo formal run (#477)
+
+- Stage2 run `stage2_76131af7a2b7419cbd688bfe726a5a79`: 1000 epochs, final loss
+  3.0e-4, recon 9.9e-5, raw collision 0.2041; SID sha256
+  `9a50dbc8e29bf9436bcc771a7cad09984d8f297aaa5ebd56332769b3df440dab`.
+- Guard diagnosis had stopped every earlier attempt with [2,2,2]; the repaired
+  forward (baseline last-level Sinkhorn assignment + straight-through estimator)
+  produced levels 30/253/254/31 and L3 triples 7895 of 9922.
+- Admission: collision 0.2043 < 0.40 (pass); quant error 7.887 and effective rank
+  8.70 above the diagnostic bands (warnings only).
+- Stage3 (single card, frozen protocol 150/42/beam20/batch4096): test recall@10
+  0.0610, recall@5 0.0508, ndcg@10 0.0471 over 24,772 users; trainer sha
+  `83618216de761a5d99f59fd7b2b7821758a94dc0519f4be41db31e0d6a7042cf`.
+  Below the 0.065 bar and the baseline 0.087 -> the QINCo mechanism is a negative
+  result on Amazon-2018.
