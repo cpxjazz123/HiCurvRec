@@ -18,3 +18,15 @@ ranks 1-3 waited at `dist.barrier`: deadlock after epoch 549, no SID exported. F
 `_rank0_rq_inference` context manager guards every rank-0 RQ forward (eval trace and
 export audit); regression test `tests/test_rank0_inference.py`. The stopped dispatch is
 not a formal run and is superseded below.
+
+## Stage2 formal run (2026-12-03T04:43–04:45)
+- dispatch/run `stage2_2ed6537c297f442b83a801e9d63c4061`, four ranks, 1000 epochs, 81.3 s.
+- completion receipt `status=completed`, exit 0, source digest `97125cfd...7152e9`.
+- SID: `item_sids.json` sha256 `af9e84c2...3755666`; occupancy 238/256/256;
+  collision 0.075388 (trainer) / 0.075186 (extended SID); unique after extend 9,922.
+- audit: `graphcoord_head.json` audit_loss `0.0444347`, swap delta `6.37e-5`.
+- curvature at endpoint: prefix mean `0.02647`, std `0.07198`, q10/q90 quoted in metrics,
+  positive share `0.6600`, `c3 = [0.0280, 0.0262, 0.0397, 0.0351]`,
+  Ricci Pearson `0.3741`, Spearman `0.3392`.
+- layered record `results/stage2_RQ-VAE/TIGER_2018_graphm3_hiercurv_rq/stage2_metrics/af9e84c2....json`
+  (script `measure_stage2.py`, log `measure_stage2.log`), produced before reading any Stage3 score.

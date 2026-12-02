@@ -26,7 +26,7 @@ from tools.issue252.archive_audit import sha256  # noqa: E402
 import graphcoord as GC  # noqa: E402
 
 ARM = "TIGER_2018_graphm3_hiercurv_rq"
-RUN_ID = "stage2_8b291751541e4685a847cc199ab87645"
+RUN_ID = "stage2_2ed6537c297f442b83a801e9d63c4061"
 
 
 def main() -> None:
@@ -71,13 +71,13 @@ def main() -> None:
             "target_coverage": head["target_coverage"],
             "audit_loss": head["audit_loss"],
             "audit_swap_delta": head["audit_swap_delta"],
-            "curvature": head.get("curvature"),
+            "curvature": head.get("curvature_stats"),
             "audit_rows": head["audit_rows"],
         },
         "read_stage3_scores": False,
         "evaluator": {"path": str(Path(__file__).resolve()), "sha256": sha256(__file__)},
-        "contract": {"path": "results/research/issue517/CONTRACT.md",
-                     "sha256": sha256(ROOT / "results/research/issue517/CONTRACT.md")},
+        "contract": {"path": "results/research/issue522/CONTRACT.md",
+                     "sha256": sha256(ROOT / "results/research/issue522/CONTRACT.md")},
         "notes": "2018 valid split; catalogue_metrics and validation_metrics are the frozen public definitions",
     }
     output = ROOT / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (digest + ".json")
