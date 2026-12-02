@@ -24,7 +24,7 @@ declares target path/SHA/content digest/rule ID and rejects the old target.
 - R2 upload not attempted yet; same Stage3 `train_end` writer gap as E11.
 - reproducibility: results/stage2_RQ-VAE/_runs/stage2_4b434678bd164c39bfbfa671cfd35b24/TIGER_2018_graphprune_rq/result
 
-## Two-direction summary
+## Source-limited scores (mechanism activation invalid)
 | direction | graph operation | R@10 | delta vs graphcoord |
 |---|---|---|---|
 | E11 positive suppression | downweight kappa>0 edges | 0.0974487 | -0.0054919 |
@@ -32,7 +32,7 @@ declares target path/SHA/content digest/rule ID and rejects the old target.
 | E10 graphclin | w*(1+0.1*kappa) | 0.1029406 | (reference) |
 | base_rq | unweighted | 0.1031406 | +0.0002000 |
 
-Both topology-changing variants are negative. The gain from E10 is not explained by suppressing or removing positive curvature; it needs the smooth linear upweighting of the existing graph. Next untested curvature-supervision direction with a distinct mechanism: low-curvature 2-hop edge addition (anti-over-squashing), not another reweighting of existing edges.
+Because E11/E12 consumed the old `issue378` target, neither their scores nor any delta against E10 is attributable to the named curvature interventions. The table is retained only as source-limited diagnostics. The earlier sentence attributing the E10 difference to smooth linear upweighting is withdrawn; it was not established by these runs. No next direction is selected from these invalid scores.
 
 ## E13 curvature-selective 2-hop diffusion (2026-12-02) FAILED
 - rule: first order unchanged; second order only through edges with `kappa < median(kappa) = -0.1875` (38.2% of listed edges)
