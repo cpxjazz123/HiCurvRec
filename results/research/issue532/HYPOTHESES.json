@@ -1,0 +1,26 @@
+{
+  "H1": {
+    "statement": "Robust RMS/phi calibration plus edge curvature and band decoupling beats graphm3 (>2,468 hits).",
+    "status": "UNTESTED",
+    "prediction": "> 2,468 hits with |c| in [0.1,0.45] and 4th-code loss near 768.",
+    "refutation": "<= 2,468 hits with a verified implementation."
+  },
+  "H2": {
+    "statement": "The curvature leaves zero and is sign-identifiable from motif edges.",
+    "status": "UNTESTED",
+    "prediction": "|c_k| >= 0.10 at epoch 1000; synthetic sphere/tree/grid probes give +, −, 0.",
+    "refutation": "Curvature stays within 0.05 of zero."
+  },
+  "H3": {
+    "statement": "Block-0-only prefix supervision frees q3, reflected in audit_loss_block0_prefix < audit_loss_high_full and higher L3|L2.",
+    "status": "UNTESTED",
+    "prediction": "Prefix block-0 loss below the high-band full loss; L3|L2 > 0.736.",
+    "refutation": "Prefix block-0 loss >= high-band full loss or L3|L2 <= 0.736."
+  },
+  "H4": {
+    "statement": "The curvature loss is isolated (no encoder/codebook/head gradient).",
+    "status": "UNTESTED",
+    "prediction": "alpha grad finite non-zero; head/codebook/encoder grads None from L_curv alone.",
+    "refutation": "Any gradient outside alpha."
+  }
+}
