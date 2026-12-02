@@ -488,3 +488,22 @@
   ndcg@10 0.0506 - above the 0.065 bar, below the base 0.087.
 - The run-workspace source guard had to admit stage2_RQ-VAE/reproduce/<ARM>
   (commit 633829e06 with a regression test) before the formal run could start.
+
+## 2026-12-03 CoST anchor-weighted cross-chunk reduction (#506)
+
+- The contrastive term's cross-chunk accumulation now weights each chunk by its
+  effective anchor count and normalises by the window's total anchors; the other
+  terms keep the baseline's equal-chunk accumulation, and the intra-chunk groups,
+  temperature, coefficient, shared table and SID export are unchanged (edited in
+  place under reproduce/TIGER_2018_cost3_rq).
+- Stage2 run `stage2_64f055f7a96e4729a2c6bc835b4208d0`: 1000 epochs, final loss
+  0.339, raw collision 0.0919; SID sha256
+  `495dce646c0920536e98a6545ea1591cd16406cfb61478bf3583cc127f54f7b6`;
+  per-level occupancy 175/254/203/29, L3 triples 9011 of 9922, collision 0.0918.
+- Admission: collision 0.0918 < 0.40 (pass); quant error 0.847 and effective rank
+  13.16 above the diagnostic bands (warnings). Tier record: refinement gain
+  -0.255 bits, conditional G3 2.400 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0762, recall@5 0.0635,
+  ndcg@10 0.0579 - the best CoST variant so far, above the 0.065 bar and below the
+  base 0.087. The first launch's child died silently before creating a run
+  directory and was relaunched once; the retry completed normally.
