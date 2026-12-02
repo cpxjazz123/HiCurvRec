@@ -1,0 +1,48 @@
+{
+  "schema": "genrec.issue476.module_checks/1",
+  "source": {
+    "graphcut2": "10bb04c1c2824bd73293ef247c5508ca660cbdd1d6f8036f30ca1c903da97937",
+    "graphcoord": "d240637c8ba65096d93c50e8fbf4252cfce862937e6507f27764331b66fddd5e",
+    "model/layers": "1510ef521cdb8cf527ba15083547bf3eeb131d5aec598e6103c417140f303c5a",
+    "model/model": "f2407e9a7ed7df0f6f20b6485b08b1efafecd85d82a40d16789273709128747d",
+    "train_rqvae": "f634ca542bb33b5ccb174d97404858bb75d14c390302629d28faba6e3c738f67",
+    "tests/test_graphcut2": "efdfd5e4a32ca18720b655745281019a875109fab45f54b986daa1c6dccddfde",
+    "scripts/init_evidence": "8084107f37ed9ca85046138c83925bcf64936dcd96fe900d69e1ff8901ba44d6",
+    "scripts/loss_invariance": "42532c38087424b38c35e221ff72e08bfadeb1c29eb2958158d5e82701db83f9",
+    "scripts/ddp_smoke": "b7c5ec5f2a77d400d6395ee6cf132316b7eeece8c9779a2decab9ab3b05a3190",
+    "BASELINE": "73e90af0a19d9035629aae5eb37f9db85ca31e27eb5a0bc70e57e0d4e14e5e95",
+    "CANDIDATE_DIFF": "6ab664be11c593e35a42639fce2a8746f8e1dd3228eadfa4a222fb348b57b69a"
+  },
+  "checks": [
+    {
+      "name": "candidate-tests",
+      "command": "genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphcut2_rq/tests -q",
+      "exit_code": 0,
+      "result": "37 passed in 8.26s",
+      "log": "results/research/issue476/pytest.txt"
+    },
+    {
+      "name": "init-evidence",
+      "command": "genrec_env_v2/bin/python3.9 stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/init_evidence.py",
+      "exit_code": 0,
+      "result": "25 eligible; 17 splits; 8 no-edge; 273/239/256; duplicates 0",
+      "log": "results/research/issue476/init_evidence.txt",
+      "output": "results/research/issue476/init_evidence.json"
+    },
+    {
+      "name": "loss-invariance",
+      "command": "genrec_env_v2/bin/python3.9 stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/loss_invariance.py",
+      "exit_code": 0,
+      "result": "loss/quant/coordinate/gradient equal",
+      "log": "results/research/issue476/loss_invariance.txt",
+      "output": "results/research/issue476/loss_invariance.json"
+    },
+    {
+      "name": "four-rank-ddp",
+      "command": "genrec_env_v2/bin/torchrun --nproc_per_node=4 stage2_RQ-VAE/TIGER_2018_graphcut2_rq/scripts/ddp_smoke.py",
+      "exit_code": 0,
+      "result": "DDP_OK world=4 loss=0.03797792",
+      "log": "results/research/issue476/ddp_smoke.txt"
+    }
+  ]
+}
