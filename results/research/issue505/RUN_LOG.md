@@ -50,3 +50,24 @@ top-level path `stage2_RQ-VAE/TIGER_2018_graphm3_curv_rq`.
   `0.791373`.
 - SID gate `allow=true` (collision `0.0867`, quant `0.0616`, rank `4.09`, no
   warnings).
+
+## Reference-trace restoration
+
+The earlier R2-copy cleanup removed the local decode traces of the archived
+reference arms. `restore_traces.py` copies the ten needed `decode_trace.npz`
+objects back from R2 (numbers 119/123/163/197/201/203/205/206/208/210) and
+verifies each sha256 against `r2_ledger.json` before analysis.
+
+## Stage3 and closure
+
+- generation `Dec-03-2026_00-23-36`, 150/150 epochs, four ranks, beam 20;
+  `R@5=0.0731874697238818`, `R@10=0.0903035685451316` (2,237 hits).
+- paired: vs `base_rq` **+144 (+0.581 pp)**, vs `graphm3` **−231 (−0.933 pp)**,
+  vs `graphwedge` −214, vs `graphm3w` −190, vs `graphm4` −69, vs `graphm34`
+  −89, vs `graphffl` −67, vs `graphrecip` +105, vs R2 163 −313, vs R2 123 −329;
+  first failures `12036/8286/1342/871`; `l1_hard_er=12.101`.
+- Curvature: c_levels `[0.2343,0.2104,0.1713]`, c_graph `-1.29e-05`,
+  rho_levels `[0.9911,0.9993,0.9997]`, rho_graph `1.00013`.
+- Stage4 `PASS/archive_ready=true/issues=[]`; replay 13/13 PASS; R2 six-piece
+  `r2:genrec/212/` (52 files).
+- Outcome: H42/H43 REFUTED, H44 SUPPORTED; see `VERDICT.md`.

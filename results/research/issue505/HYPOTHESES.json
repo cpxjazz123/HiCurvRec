@@ -6,23 +6,24 @@
     {
       "id": "H42",
       "statement": "Curvature-adaptive quantization beats the Euclidean graphm3 (0.099629).",
-      "status": "UNTESTED",
-      "evidence": "curvature manifold anchored at c=0; no prior run."
+      "status": "REFUTED",
+      "evidence": "test_R@10 0.090304 (2,237 hits): -231 hits vs graphm3."
     },
     {
       "id": "H43",
       "statement": "The task is Euclidean-optimal: learned curvature stays near 0 and the score is unchanged.",
-      "status": "UNTESTED",
-      "evidence": "flat motif plateau 0.0979-0.0996 across topology variants."
+      "status": "REFUTED",
+      "evidence": "quantization curvatures moved to c=[0.2343,0.2104,0.1713]."
     },
     {
       "id": "H44",
       "statement": "Curvature drifts strongly but mis-adaptation lowers the score.",
-      "status": "UNTESTED",
-      "evidence": "fresh optimization path with learnable geometry."
+      "status": "SUPPORTED",
+      "evidence": "positive curvature drift; below every Euclidean motif except graphrecip."
     }
   ],
   "next_round_inputs": [
-    "The frozen Stage3 run decides H42/H43/H44; the curvature trajectory is reported with the score."
+    "VQ-side curvature adapts to strong positive values but degrades SID quality; the readout curvature stays 0.",
+    "Any further curvature work must constrain the range or decouple the VQ objective from SID quality."
   ]
 }
