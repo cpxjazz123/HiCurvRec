@@ -30,8 +30,15 @@ class QincoLayer(nn.Module):
             nn.Linear(2 * self.dim, hidden), nn.ReLU(), nn.Linear(hidden, self.dim))
 
     def candidate_vectors(self, previous_reconstruction: torch.Tensor) -> torch.Tensor:
+        """The implicit neural codebook (paper Sec. 3): v_j = c_j + f(x_prev, c_j).
+
+        The base codebook c_j and the conditional residual network f are both
+        trained; the residual is added back to the base codeword (issue 468).
+        """
         batch = previous_reconstruction.shape[0]
         cand = self.base.weight.unsqueeze(0).expand(batch, -1, -1)
         pairs = torch.cat(
             [previous_reconstruction.unsqueeze(1).expand(batch, self.size, -1), cand], dim=-1)
-        return self.net(pairs)
+        vectors = cand + self.net(pairs)
+        self.last_variance = float(vectors.var(dim=1).mean().detach()) if vectors.shape[0] else 0.0
+        return vectors

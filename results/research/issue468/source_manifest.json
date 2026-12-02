@@ -1,0 +1,16 @@
+{
+  "arm": "TIGER_2018_qinco3_rq",
+  "files": {
+    "stage2_RQ-VAE/TIGER_2018_qinco3_rq/model/layers.py": "0739e40e671f546c61a0e57a3cc5e1324b81efb020544490bcf2a5284025bb3a",
+    "stage2_RQ-VAE/TIGER_2018_qinco3_rq/model/qinco.py": "737ad96420c187b9e7291c4f24b6dec3bd6306e18383583208b8e4474785f212",
+    "stage2_RQ-VAE/TIGER_2018_qinco3_rq/train_rqvae.py": "d3f273327e96170a43904b076b6f3fa48691e14d01649c63ac3c2eb21bcdb1c1"
+  },
+  "formula_code_map": {
+    "candidate_vectors": "model/qinco.py::QincoLayer.candidate_vectors (base codeword + conditional residual)",
+    "losses": "per-level commitment/codebook terms kept",
+    "reconstruction": "model/layers.py::RQLayer._qinco_forward segment 2 (same indices, differentiable cumulative reconstruction)",
+    "selection": "model/layers.py::RQLayer._qinco_forward segment 1 (no_grad argmin on ||residual - v_j||)"
+  },
+  "logs": "per-epoch qinco_candidate_variance per level; eval-interval occupancy and SID collision",
+  "mechanism": "QINCo v1 (arXiv 2401.14732) implicit neural codebook v_j = c_j + f(x_prev, c_j)"
+}
