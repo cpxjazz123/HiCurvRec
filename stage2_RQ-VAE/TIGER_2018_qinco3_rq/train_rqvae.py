@@ -357,6 +357,17 @@ def main() -> None:
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
             recon_loss = components["reconstruction"]
+            # Issue 483: the paper sums the per-level prefix reconstruction errors,
+            # so the later prefixes' gradients pass through the accumulated
+            # reconstruction into the earlier codebooks and conditional networks.
+            prefixes = getattr(raw_module.rq, "qinco_prefixes", None)
+            if prefixes:
+                latent = raw_module.rq.qinco_latent
+                prefix_loss = sum(
+                    torch.nn.functional.mse_loss(item, latent)
+                    for item in prefixes)
+                loss = loss + prefix_loss
+                components["prefix_reconstruction"] = prefix_loss.detach()
             if not torch.isfinite(loss):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
             (loss / n_chunks).backward()

@@ -400,13 +400,17 @@ class RQLayer(nn.Module):
                     q = v[torch.arange(latent.shape[0], device=latent.device), idx]
                 residual = residual - q
                 cumulative = cumulative + q
-        # Segment 2: differentiable cumulative reconstruction with the same indices.
-        # Straight-through estimator as in the baseline (issue 477): the encoder sees
-        # each level's value with an identity gradient, so the reconstruction loss
-        # trains it and the codebook does not drag the latent into a few codes.
+        # Segment 2: differentiable cumulative reconstruction with the same
+        # indices, following the QINCo paper (Eq 2-3, Appendix A.3, issue 483).
+        # The code vectors are rebuilt without a straight-through truncation and
+        # summed into the cumulative reconstruction; the next level's conditional
+        # network reads that accumulated reconstruction, so every prefix error
+        # trains the earlier codebooks and conditional networks. The base's common
+        # quantisation terms stay on the residual to the original latent.
         cumulative = torch.zeros_like(latent)
         residual = latent
         per_level_parts = []
+        prefixes = []
         for level, layer in enumerate(self.vq_layers):
             if level == 0:
                 q = torch.nn.functional.embedding(idxs[0], base.get_code_embs())
@@ -414,8 +418,10 @@ class RQLayer(nn.Module):
                 v = layer.cond.candidate_vectors(cumulative)
                 q = v[torch.arange(latent.shape[0], device=latent.device), idxs[level]]
             per_level_parts.append((commitment_loss(residual, q), codebook_loss(residual, q)))
-            q_st = residual + (q - residual).detach()
-            cumulative = cumulative + q_st
-            residual = residual - q.detach()
+            cumulative = cumulative + q
+            prefixes.append(cumulative)
+            residual = latent - cumulative.detach()
+        self.qinco_prefixes = prefixes
+        self.qinco_latent = latent
         output = torch.stack(idxs, dim=1)
         return cumulative.view(x.shape), per_level_parts, 0, output
