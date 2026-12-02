@@ -1,0 +1,1037 @@
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcore.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/graphcore.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphcore.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/graphcore.py	2026-12-02 13:59:37.000000000 +1100
+@@ -0,0 +1,199 @@
++"""Issue #460: k-core shell roles for the second-level RQ assignment.
++
++Only the frozen 2018 training graph is read.  The role is a per-item scalar used
++to build an item-by-code L2 bias; no validation/test interaction is consumed.
++"""
++from __future__ import annotations
++
++import hashlib
++from pathlib import Path
++
++import numpy as np
++from scipy import sparse
++from scipy.stats import spearmanr
++
++GRAPH_REL = ("assets", "behavior_graph_2018", "undirected.npz")
++ITEM_IDS_REL = ("assets", "behavior_graph_2018", "item_ids.npy")
++TRAIN_REL = ("results", "stage0_build_parquet_2018", "train.parquet")
++GRAPH_SHA256 = "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b"
++ITEM_IDS_SHA256 = "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
++TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
++ETA = 0.01
++
++
++def _sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as handle:
++        for block in iter(lambda: handle.read(1 << 20), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def _repo_root() -> Path:
++    here = Path(__file__).resolve()
++    for candidate in (here, *here.parents):
++        if all((candidate / marker).is_dir() for marker in
++               ("stage2_RQ-VAE", "results", "stage1_GeneEmbedding")):
++            return candidate
++    raise FileNotFoundError("repository root not found above " + str(here))
++
++
++def load_graph(repo_root: Path | None = None) -> tuple[sparse.csr_matrix, np.ndarray]:
++    root = Path(repo_root) if repo_root is not None else _repo_root()
++    graph_path = root.joinpath(*GRAPH_REL)
++    ids_path = root.joinpath(*ITEM_IDS_REL)
++    train_path = root.joinpath(*TRAIN_REL)
++    if _sha256(graph_path) != GRAPH_SHA256:
++        raise ValueError("2018 undirected graph sha256 disagrees with the frozen asset")
++    if _sha256(ids_path) != ITEM_IDS_SHA256:
++        raise ValueError("2018 item-id mapping sha256 disagrees with the frozen asset")
++    if _sha256(train_path) != TRAIN_SHA256:
++        raise ValueError("2018 train.parquet sha256 disagrees with the frozen input")
++    with np.load(graph_path, allow_pickle=False) as data:
++        required = {"data", "indices", "indptr", "shape"}
++        missing = required.difference(data.files)
++        if missing:
++            raise ValueError("undirected graph lacks " + ", ".join(sorted(missing)))
++        values = np.asarray(data["data"], dtype=np.float64)
++        indices = np.asarray(data["indices"], dtype=np.int64)
++        indptr = np.asarray(data["indptr"], dtype=np.int64)
++        shape = tuple(int(value) for value in data["shape"])
++    ids = np.load(ids_path, allow_pickle=False)
++    if ids.shape != (shape[0],) or not np.array_equal(ids, np.arange(shape[0])):
++        raise ValueError("item_ids must be the identity 0..N-1 mapping")
++    matrix = sparse.csr_matrix((values, indices, indptr), shape=shape)
++    if (matrix - matrix.T).nnz != 0:
++        raise ValueError("behavior graph is not symmetric")
++    return matrix, ids
++
++
++def core_numbers(adjacency) -> np.ndarray:
++    """Exact k-core numbers; degree-0 nodes have core number 0."""
++    matrix = adjacency if sparse.issparse(adjacency) else sparse.csr_matrix(np.asarray(adjacency))
++    matrix = matrix.tocsr()
++    if matrix.shape[0] != matrix.shape[1]:
++        raise ValueError("adjacency must be square")
++    if (matrix - matrix.T).nnz != 0:
++        raise ValueError("adjacency must be symmetric")
++    binary = matrix.copy()
++    binary.data = np.ones_like(binary.data)
++    binary.eliminate_zeros()
++    n = binary.shape[0]
++    degree = np.asarray(binary.sum(axis=1)).ravel().astype(np.int64)
++    core = np.zeros(n, dtype=np.int64)
++    for k in range(1, int(degree.max(initial=0)) + 1):
++        alive = np.ones(n, dtype=bool)
++        deg = degree.copy()
++        while True:
++            remove = alive & (deg < k)
++            if not bool(remove.any()):
++                break
++            alive[remove] = False
++            for node in np.flatnonzero(remove):
++                neighbours = binary.indices[binary.indptr[node]:binary.indptr[node + 1]]
++                neighbours = neighbours[alive[neighbours]]
++                if neighbours.size:
++                    deg[neighbours] -= 1
++        if not bool(alive.any()):
++            break
++        core[alive] = k
++    return core
++
++
++def shell_role(core: np.ndarray, degree: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
++    """Degree-normalized shell position and the degree>=2 mask."""
++    core = np.asarray(core, dtype=np.float64)
++    degree = np.asarray(degree, dtype=np.int64)
++    mask = degree >= 2
++    denominator = np.maximum(1.0, np.floor(np.sqrt(degree.astype(np.float64))))
++    role = np.zeros_like(core, dtype=np.float64)
++    role[mask] = core[mask] / denominator[mask]
++    return role, mask
++
++
++def role_stats(core: np.ndarray, role: np.ndarray, mask: np.ndarray,
++               degree: np.ndarray, item_ids: np.ndarray | None = None) -> dict:
++    core = np.asarray(core, dtype=np.int64)
++    role = np.asarray(role, dtype=np.float64)
++    mask = np.asarray(mask, dtype=bool)
++    degree = np.asarray(degree, dtype=np.int64)
++    if item_ids is not None:
++        ids = np.asarray(item_ids, dtype=np.int64)
++        core, role, mask, degree = core[ids], role[ids], mask[ids], degree[ids]
++    valid = role[mask]
++    unique, counts = np.unique(core[mask], return_counts=True)
++    corr = spearmanr(core[mask], degree[mask]).statistic if valid.size > 1 else None
++    buckets = []
++    for label, low, high in (("2-5", 2, 5), ("6-10", 6, 10), ("11-20", 11, 20),
++                             ("21-50", 21, 50), ("51+", 51, None)):
++        selected = mask & (degree >= low)
++        if high is not None:
++            selected &= degree <= high
++        values = role[selected]
++        buckets.append({"degree": label, "count": int(values.size),
++                        "mean": float(values.mean()) if values.size else None,
++                        "std": float(values.std(ddof=0)) if values.size else None})
++    return {
++        "valid_nodes": int(mask.sum()),
++        "masked_nodes": int((~mask).sum()),
++        "isolated_nodes": int((degree == 0).sum()),
++        "core_values": {str(int(k)): int(v) for k, v in zip(unique, counts)},
++        "role_quantiles": {str(q): float(np.quantile(valid, q)) if valid.size else None
++                           for q in (0.0, 0.25, 0.5, 0.75, 0.9, 0.99, 1.0)},
++        "role_mean": float(valid.mean()) if valid.size else None,
++        "role_std": float(valid.std(ddof=0)) if valid.size else None,
++        "core_degree_spearman": None if corr is None else float(corr),
++        "degree_buckets": buckets,
++    }
++
++
++def role_sha256(role: np.ndarray, mask: np.ndarray) -> str:
++    digest = hashlib.sha256()
++    digest.update(np.ascontiguousarray(role, dtype=np.float64).tobytes())
++    digest.update(np.ascontiguousarray(mask, dtype=np.uint8).tobytes())
++    return digest.hexdigest()
++
++
++def rolebar_probe(role: np.ndarray, degree: np.ndarray, mask: np.ndarray,
++                  n_codes: int = 256) -> dict:
++    """Deterministic no-training comparison of role vs degree code statistics."""
++    n = len(role)
++    codes = np.arange(n, dtype=np.int64) % int(n_codes)
++    pi = np.zeros((n, n_codes), dtype=np.float64)
++    pi[np.arange(n), codes] = 1.0
++    weights = pi * np.asarray(mask, dtype=np.float64)[:, None]
++
++    def bars(values):
++        mass = weights.sum(axis=0)
++        total = (weights * np.asarray(values, dtype=np.float64)[:, None]).sum(axis=0)
++        return np.divide(total, mass, out=np.zeros_like(total), where=mass > 0)
++
++    role_bars = bars(role)
++    degree_bars = bars(degree)
++    return {"rolebar": role_bars.tolist(), "degree_rolebar": degree_bars.tolist(),
++            "max_abs_difference": float(np.max(np.abs(role_bars - degree_bars)))}
++
++
++def role_bias(pi, role, mask, eta: float):
++    """Item-by-code bias; zero eta, masked rows and zero-mass codes stay zero."""
++    import torch
++
++    if float(eta) < 0:
++        raise ValueError("eta must be non-negative")
++    pi = torch.as_tensor(pi)
++    role = torch.as_tensor(role, dtype=torch.float32, device=pi.device)
++    mask = torch.as_tensor(mask, dtype=torch.bool, device=pi.device)
++    if pi.ndim != 2 or role.shape != (pi.shape[0],) or mask.shape != (pi.shape[0],):
++        raise ValueError("pi/role/mask shapes disagree")
++    weights = pi * mask.to(pi.dtype).unsqueeze(1)
++    mass = weights.sum(dim=0)
++    total = (weights * role.unsqueeze(1)).sum(dim=0)
++    rolebar = torch.zeros(pi.shape[1], dtype=pi.dtype, device=pi.device)
++    positive = mass > 0
++    if bool(positive.any()):
++        rolebar[positive] = total[positive] / mass[positive]
++    bias = float(eta) * (role.unsqueeze(1) - rolebar.unsqueeze(0)).square()
++    bias = bias * mask.to(bias.dtype).unsqueeze(1)
++    if not bool(torch.isfinite(bias).all()):
++        raise RuntimeError("L2 core-shell bias is not finite")
++    return bias.detach()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/model/layers.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py	2026-12-01 15:02:26.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/model/layers.py	2026-12-02 14:01:22.000000000 +1100
+@@ -16,7 +16,9 @@
+ import torch.nn.functional as F
+ from sklearn.cluster import KMeans
+ 
++from graphcore import role_bias as _role_bias
+ 
++
+ class MLP(nn.Module):
+     """RecBole3.0's dropout/linear/ReLU MLP helper."""
+ 
+@@ -60,6 +62,8 @@
+         self.use_sk = sk_epsilon > 0 and sk_iters > 0
+         self.sk_epsilon = float(sk_epsilon)
+         self.sk_iters = int(sk_iters)
++        self.bias_epsilon = -1.0
++        self.bias_iters = -1
+         self.embed = nn.Embedding(self.n_embed, self.dim)
+ 
+     def get_code_embs(self) -> nn.Parameter:
+@@ -68,6 +72,20 @@
+     def _copy_init_embed(self, init_embed: torch.Tensor) -> None:
+         self.embed.weight.data.copy_(init_embed)
+ 
++    def configure_bias(self, epsilon: float, iterations: int) -> None:
++        self.bias_epsilon = float(epsilon)
++        self.bias_iters = int(iterations)
++
++    def soft_assignment(self, distances: torch.Tensor) -> torch.Tensor:
++        """Public Sinkhorn statistics; this does not change the hard rule."""
++        if self.bias_epsilon <= 0 or self.bias_iters <= 0:
++            raise ValueError("soft assignment requires positive Sinkhorn settings")
++        centered = self.center_distance(distances).double()
++        q = self.sinkhorn(centered, self.bias_epsilon, self.bias_iters)
++        if torch.isnan(q).any() or torch.isinf(q).any():
++            raise RuntimeError("Sinkhorn soft assignment returned NaN or infinity.")
++        return q
++
+     @staticmethod
+     def center_distance(distances: torch.Tensor) -> torch.Tensor:
+         max_distance = distances.max()
+@@ -117,9 +135,17 @@
+         self,
+         x: torch.Tensor,
+         infer_use_sk: bool = False,
++        assignment_bias: torch.Tensor | None = None,
+     ) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
+         latent = x.view(-1, self.dim)
+         cost = self._distances(latent)
++        if assignment_bias is not None:
++            bias = torch.as_tensor(assignment_bias, dtype=cost.dtype, device=cost.device)
++            if bias.ndim == 1:
++                bias = bias.view(1, -1)
++            if bias.shape != cost.shape:
++                raise ValueError("assignment bias must match the cost matrix")
++            cost = cost + bias
+         embed_ind = self._indices(cost, infer_use_sk)
+         onehot = F.one_hot(embed_ind, self.n_embed)
+         used = onehot.sum(0)
+@@ -256,6 +282,9 @@
+         self.vq_beta = float(config.beta)
+         self.sk_epsilon = float(config.sk_epsilon)
+         self.sk_iters = int(config.sk_iters)
++        self._role = None
++        self._role_mask = None
++        self._role_eta = 0.0
+ 
+         layers: list[nn.Module] = []
+         for level, size in enumerate(self.codebook_sizes):
+@@ -269,13 +298,46 @@
+                 layer = SimVQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations, config.fix_code_embs)
+             else:
+                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
++            if level == 1:
++                layer.configure_bias(self.sk_epsilon, self.sk_iters)
+             layers.append(layer)
+         self.vq_layers = nn.ModuleList(layers)
+ 
++    def set_role_prior(self, role, mask, eta: float) -> None:
++        import torch
++
++        role = torch.as_tensor(role, dtype=torch.float32).detach()
++        mask = torch.as_tensor(mask, dtype=torch.bool).detach()
++        if role.ndim != 1 or mask.shape != role.shape:
++            raise ValueError("role/mask must be one-dimensional and equal length")
++        if float(eta) < 0:
++            raise ValueError("eta must be non-negative")
++        self._role = role
++        self._role_mask = mask
++        self._role_eta = float(eta)
++
++    def clear_role_prior(self) -> None:
++        self._role = None
++        self._role_mask = None
++        self._role_eta = 0.0
++
++    def _l2_bias(self, residual: torch.Tensor, item_ids):
++        if float(self._role_eta) == 0.0 or self._role is None or item_ids is None:
++            return None
++        ids = torch.as_tensor(item_ids, dtype=torch.long, device=residual.device)
++        if ids.numel() != residual.shape[0]:
++            raise ValueError("item ids must match the L2 batch")
++        layer = self.vq_layers[1]
++        pi = layer.soft_assignment(layer._distances(residual))
++        role = self._role.to(ids.device)[ids]
++        mask = self._role_mask.to(ids.device)[ids]
++        return _role_bias(pi, role, mask, self._role_eta)
++
+     def forward(
+         self,
+         x: torch.Tensor,
+         infer_use_sk: bool = False,
++        item_ids=None,
+     ) -> tuple[torch.Tensor, torch.Tensor, float, torch.Tensor]:
+         quantized_x = torch.zeros(x.shape[0], self.codebook_dim, device=x.device)
+         sum_quant_loss: torch.Tensor | float = 0.0
+@@ -283,7 +345,9 @@
+         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
+         residual = x
+         for level, vq_layer in enumerate(self.vq_layers):
+-            quant, quant_loss, unused, indices = vq_layer(residual, infer_use_sk)
++            bias = self._l2_bias(residual, item_ids) if level == 1 else None
++            quant, quant_loss, unused, indices = vq_layer(residual, infer_use_sk,
++                                                          assignment_bias=bias)
+             residual = residual - quant
+             quantized_x = quantized_x + quant
+             sum_quant_loss = sum_quant_loss + quant_loss
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/model/model.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py	2026-12-01 15:02:23.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/model/model.py	2026-12-02 14:00:11.000000000 +1100
+@@ -23,9 +23,10 @@
+         self.rq = RQLayer(config)
+         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
+ 
+-    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False):
++    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False,
++                item_ids=None):
+         encoded = self.encoder(embeddings)
+-        quantized, quant_loss, unused_codes, tokens = self.rq(encoded)
++        quantized, quant_loss, unused_codes, tokens = self.rq(encoded, item_ids=item_ids)
+         reconstructed = self.decoder(quantized)
+         base = (reconstructed, quant_loss, int(unused_codes), tokens)
+         if return_quantized:
+@@ -36,9 +37,10 @@
+         return base
+ 
+     @torch.no_grad()
+-    def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False) -> torch.Tensor:
++    def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False,
++                    item_ids=None) -> torch.Tensor:
+         encoded = self.encoder(embeddings)
+-        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk)
++        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk, item_ids=item_ids)
+         return tokens
+ 
+     @torch.no_grad()
+@@ -46,6 +48,12 @@
+         encoded = self.encoder(embeddings)
+         self.rq.init_codebook(encoded, embeddings.device)
+ 
++    def set_role_prior(self, role, mask, eta: float) -> None:
++        self.rq.set_role_prior(role, mask, eta)
++
++    def clear_role_prior(self) -> None:
++        self.rq.clear_role_prior()
++
+     def compute_loss(
+         self,
+         embeddings: torch.Tensor,
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/scripts/ddp_smoke.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/scripts/ddp_smoke.py	2026-12-02 14:02:59.000000000 +1100
+@@ -0,0 +1,47 @@
++"""Four-rank gloo smoke for the L2 item-by-code role bias (CPU)."""
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import torch
++import torch.distributed as dist
++from torch.nn.parallel import DistributedDataParallel as DDP
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++from model import RQVAE  # noqa: E402
++
++
++def main() -> None:
++    dist.init_process_group(backend="gloo")
++    rank, world = dist.get_rank(), dist.get_world_size()
++    torch.manual_seed(42)
++    cfg = SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                          codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                          ema_decay=0.99, fix_code_embs=False,
++                          sk_epsilon=0.003, sk_iters=50)
++    raw = RQVAE(cfg, in_dim=8)
++    model = DDP(raw)
++    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
++    x = torch.randn(16, 8, generator=torch.Generator().manual_seed(42))
++    ids = torch.arange(16)
++    role = torch.linspace(0.0, 1.0, 16)
++    mask = torch.ones(16, dtype=torch.bool)
++    raw.set_role_prior(role, mask, 0.01)
++    reconstructed, quant_loss, _, _, _ = model(x, item_ids=ids, return_quantized=True)
++    loss = reconstructed.square().mean() + quant_loss
++    loss.backward()
++    optimizer.step()
++    if not bool(torch.isfinite(loss)):
++        raise RuntimeError("non-finite DDP smoke loss")
++    dist.barrier()
++    if rank == 0:
++        print("DDP_OK world=%d loss=%.8f" % (world, float(loss.detach())))
++    dist.destroy_process_group()
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/role_stats.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/scripts/role_stats.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/role_stats.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/scripts/role_stats.py	2026-12-02 14:01:53.000000000 +1100
+@@ -0,0 +1,39 @@
++"""Write issue #460 k-core/role diagnostics from the frozen 2018 graph only."""
++from __future__ import annotations
++
++import json
++import sys
++from pathlib import Path
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphcore as GC  # noqa: E402
++
++OUT = TREE.parents[1] / "results" / "research" / "issue460" / "role_stats.json"
++
++
++def main() -> None:
++    graph, ids = GC.load_graph()
++    core = GC.core_numbers(graph)
++    degree = graph.sum(axis=1).A1.astype(int)
++    role, mask = GC.shell_role(core, degree)
++    payload = {
++        "schema": "genrec.issue460.role_stats/1",
++        "candidate_tree": "stage2_RQ-VAE/TIGER_2018_graphcore_rq",
++        "graph_sha256": GC.GRAPH_SHA256,
++        "item_ids_sha256": GC.ITEM_IDS_SHA256,
++        "train_sha256": GC.TRAIN_SHA256,
++        "nodes": int(graph.shape[0]),
++        "undirected_edges": int(graph.nnz // 2),
++        "core_sha256": GC.role_sha256(role.astype(float), mask),
++        "eta": GC.ETA,
++        "stats": GC.role_stats(core, role, mask, degree),
++        "rolebar_control": GC.rolebar_probe(role, degree.astype(float), mask),
++    }
++    OUT.parent.mkdir(parents=True, exist_ok=True)
++    OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({key: payload[key] for key in ("nodes", "undirected_edges", "core_sha256", "stats")}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_export_stats.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_export_stats.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_export_stats.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_export_stats.py	2026-12-02 14:02:36.000000000 +1100
+@@ -0,0 +1,52 @@
++"""Issue #460: export SID statistics must be computed after clearing the role bias."""
++from __future__ import annotations
++
++from pathlib import Path
++import sys
++
++import numpy as np
++import pytest
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import train_rqvae as T  # noqa: E402
++
++
++def test_export_statistics_match_exported_tokens():
++    tokens = np.asarray([[0, 1, 2], [0, 1, 2], [1, 2, 3], [2, 3, 4]], dtype=np.int64)
++    stats = T.export_statistics(tokens)
++    assert stats["raw_total"] == 4
++    assert stats["raw_unique"] == 3
++    assert stats["collision"] == pytest.approx(1.0 - 3 / 4)
++    assert stats["occupancy"]["l1_unique"] == 3
++
++
++def test_consistency_rejects_injected_unique_or_collision():
++    tokens = np.asarray([[0, 1, 2], [0, 1, 2], [1, 2, 3], [2, 3, 4]], dtype=np.int64)
++    stats = T.export_statistics(tokens)
++    T.assert_export_consistency(tokens, stats["raw_unique"], stats["collision"])
++    with pytest.raises(RuntimeError, match="raw_unique"):
++        T.assert_export_consistency(tokens, stats["raw_unique"] + 1, stats["collision"])
++    with pytest.raises(RuntimeError, match="collision"):
++        T.assert_export_consistency(tokens, stats["raw_unique"], stats["collision"] + 0.01)
++
++
++def test_zero_eta_biased_fields_are_zero_and_nonzero_keeps_diagnostics():
++    zero = T.biased_diagnostics(0.0, 0.25, 10, {"l1_unique": 4})
++    assert zero == {"biased_collision": 0.0, "biased_raw_unique": 0, "biased_occupancy": {}}
++    nonzero = T.biased_diagnostics(0.01, 0.25, 10, {"l1_unique": 4})
++    assert nonzero["biased_collision"] == 0.25
++    assert nonzero["biased_raw_unique"] == 10
++    assert nonzero["biased_occupancy"] == {"l1_unique": 4}
++
++
++def test_clear_occurs_before_export_and_assertions_precede_writes():
++    source = (TREE / "train_rqvae.py").read_text()
++    assert source.index("clear_role_prior()") < source.index("export_statistics(raw_tokens)")
++    check = source.index("assert_export_consistency(raw_tokens")
++    assert check < source.index("torch.save(", check)
++    assert check < source.index("np.save(OUTPUT_SID", check)
++    assert check < source.index("rank, \"train_end\"", check)
++    assert '"biased_collision": biased_collision' in source
++    assert '"biased_raw_unique": biased_raw_unique' in source
++    assert '"core_shell"' in source
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcore.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_graphcore.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphcore.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_graphcore.py	2026-12-02 14:02:08.000000000 +1100
+@@ -0,0 +1,153 @@
++"""Issue #460: k-core shell role target and L2 item×code bias."""
++from __future__ import annotations
++
++import subprocess
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++REPO = TREE.parents[1]
++sys.path.insert(0, str(TREE))
++import graphcore as G  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def _cfg():
++    return SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                           codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                           ema_decay=0.99, fix_code_embs=False,
++                           sk_epsilon=0.003, sk_iters=50)
++
++
++def _model(seed=7):
++    torch.manual_seed(seed)
++    return RQVAE(_cfg(), in_dim=8).eval()
++
++
++def test_core_known_answers():
++    p4 = np.array([[0, 1, 0, 0], [1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 1, 0]], dtype=float)
++    core = G.core_numbers(p4)
++    assert core.tolist() == [1, 1, 1, 1]
++    k4 = np.ones((4, 4), dtype=float) - np.eye(4)
++    assert G.core_numbers(k4).tolist() == [3, 3, 3, 3]
++    k13 = np.array([[0, 1, 1, 1], [1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0]], dtype=float)
++    assert G.core_numbers(k13).tolist() == [1, 1, 1, 1]
++    assert G.core_numbers(np.zeros((3, 3))).tolist() == [0, 0, 0]
++
++
++def test_role_definition_and_mask():
++    core = np.array([3, 1, 1, 0, 0], dtype=np.int64)
++    degree = np.array([9, 4, 1, 2, 0], dtype=np.int64)
++    role, mask = G.shell_role(core, degree)
++    assert mask.tolist() == [True, True, False, True, False]
++    assert role[0] == pytest.approx(1.0)
++    assert role[1] == pytest.approx(0.5)
++    assert role[2] == 0.0 and role[4] == 0.0
++
++
++def test_full_graph_stats_and_degree_control():
++    graph, ids = G.load_graph()
++    core = G.core_numbers(graph)
++    degree = graph.sum(axis=1).A1.astype(np.int64)
++    role, mask = G.shell_role(core, degree)
++    stats = G.role_stats(core, role, mask, degree)
++    assert np.array_equal(ids, np.arange(graph.shape[0]))
++    assert stats["valid_nodes"] + stats["masked_nodes"] == graph.shape[0]
++    assert stats["isolated_nodes"] == int((degree == 0).sum())
++    assert stats["core_degree_spearman"] is not None
++    assert any(bucket["std"] and bucket["std"] > 0 for bucket in stats["degree_buckets"])
++    control = G.rolebar_probe(role, degree.astype(float), mask)
++    assert control["max_abs_difference"] > 1e-6
++
++
++def test_role_bias_is_item_by_code_and_masked_zero():
++    pi = torch.tensor([[0.7, 0.3], [0.0, 0.0], [0.4, 0.6]])
++    role = torch.tensor([0.2, 0.9, 0.8])
++    mask = torch.tensor([True, False, True])
++    bias = G.role_bias(pi, role, mask, 0.1)
++    assert bias.shape == (3, 2)
++    assert torch.isfinite(bias).all()
++    assert torch.equal(bias[1], torch.zeros(2))
++    zero = G.role_bias(pi, role, mask, 0.0)
++    assert torch.equal(zero, torch.zeros(3, 2))
++    # mask all false -> all rows zero, and a zero-mass code stays finite.
++    empty = G.role_bias(pi, role, torch.zeros(3, dtype=torch.bool), 0.1)
++    assert torch.equal(empty, torch.zeros(3, 2))
++
++
++def test_zero_eta_is_bitwise_baseline_forward_and_export():
++    script = r'''
++import sys, numpy as np, torch
++from types import SimpleNamespace
++tree = sys.argv[1]
++sys.path.insert(0, tree)
++from model import RQVAE
++torch.manual_seed(42)
++cfg = SimpleNamespace(hidden_sizes=(8,16), codebook_num=3, codebook_size=(8,8,8),
++    codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq", ema_decay=0.99,
++    fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
++model = RQVAE(cfg, in_dim=8).eval()
++x = torch.randn(32,8)
++model.init_codebook(x)
++with torch.no_grad():
++    tokens = model.get_indices(x).cpu().numpy()
++np.savez(sys.argv[2], tokens=tokens)
++'''
++    base = REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_graphcoord_rq"
++    outs = {}
++    for name, tree in (("baseline", base), ("candidate", TREE)):
++        path = Path(__file__).resolve().parent / (name + "_core_zero.npz")
++        subprocess.run([sys.executable, "-c", script, str(tree), str(path)], check=True,
++                       cwd=str(REPO))
++        outs[name] = path
++    try:
++        with np.load(outs["baseline"]) as a, np.load(outs["candidate"]) as b:
++            assert np.array_equal(a["tokens"], b["tokens"])
++    finally:
++        for path in outs.values():
++            path.unlink(missing_ok=True)
++
++
++def test_nonzero_bias_changes_l2_and_keeps_l1_l3_on_batch():
++    model = _model(seed=5)
++    x = torch.randn(32, 8)
++    ids = torch.arange(32)
++    with torch.no_grad():
++        before = model.get_indices(x)
++    role = torch.linspace(0.0, 2.0, 32)
++    mask = torch.ones(32, dtype=torch.bool)
++    model.set_role_prior(role, mask, 0.85)
++    with torch.no_grad():
++        after = model.get_indices(x, item_ids=ids)
++    assert torch.equal(before[:, 0], after[:, 0])
++    assert int((before[:, 1] != after[:, 1]).sum()) > 0
++    assert torch.equal(before[:, 2], after[:, 2])
++    # Finite encoder and L2 codebook gradients on the biased training path.
++    model.train()
++    model.set_role_prior(role, mask, 0.85)
++    reconstructed, quant_loss, _, _, _ = model(x, item_ids=ids, return_quantized=True)
++    (reconstructed.square().mean() + quant_loss).backward()
++    encoder = next(model.encoder.parameters())
++    l2_codebook = model.rq.vq_layers[1].embed.weight
++    for tensor in (encoder.grad, l2_codebook.grad):
++        assert tensor is not None and torch.isfinite(tensor).all()
++        assert float(tensor.abs().sum()) > 0.0
++    assert model.rq.vq_layers[0].bias_epsilon <= 0
++    assert model.rq.vq_layers[2].bias_epsilon <= 0
++
++
++def test_mask_and_zero_mass_do_not_create_nan():
++    model = _model(seed=17)
++    x = torch.randn(12, 8)
++    ids = torch.arange(12)
++    role = torch.linspace(0.0, 1.0, 12)
++    mask = torch.zeros(12, dtype=torch.bool)
++    model.set_role_prior(role, mask, 0.01)
++    tokens = model.get_indices(x, item_ids=ids)
++    assert tokens.shape == (12, 3)
++    assert torch.isfinite(model.encoder(x)).all()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_trainer_wiring.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_trainer_wiring.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_trainer_wiring.py	2026-12-01 15:10:35.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/tests/test_trainer_wiring.py	2026-12-02 14:02:48.000000000 +1100
+@@ -1,38 +1,37 @@
+-"""Trainer wiring for issue #378: ramp, occupancy helper and export constants."""
++"""Issue #460: trainer wiring for the L2 role bias and export cleanup."""
+ from __future__ import annotations
+ 
+ from pathlib import Path
+ import sys
+ 
+-import numpy as np
+-
+ TREE = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(TREE))
+ import train_rqvae as T  # noqa: E402
+ 
+ 
+-def test_ramp_matches_the_frozen_contract():
+-    assert T.GRAPH_WEIGHT_MAX == 0.02
+-    assert T.RAMP_START_EPOCH == 500
+-    assert T.graph_weight(1) == 0.0
+-    assert T.graph_weight(500) == 0.0
+-    assert T.graph_weight(750) == 0.01
+-    assert T.graph_weight(1000) == 0.02
+-    assert T.graph_weight(1001) == 0.02
++def test_fixed_constants_and_arm():
++    assert T.ARM_NAME == "TIGER_2018_graphcore_rq"
++    assert T.CORE_ETA == 0.01
++    assert T.CODEBOOK_SIZE == (256, 256, 256)
++    assert T.SK_EPSILON == 0.003
++    assert T.SK_ITERS == 50
+ 
+ 
+-def test_occupancy_reports_unique_and_max_bucket():
+-    tokens = np.asarray([[0, 0, 0], [0, 0, 0], [1, 0, 2], [1, 1, 2]], dtype=np.int64)
+-    result = T.level_occupancy(tokens)
+-    assert result["l1_unique"] == 2
+-    assert result["l1_max_bucket"] == 2
+-    assert result["l2_unique"] == 2
+-    assert result["l2_max_bucket"] == 3
+-    assert result["l3_unique"] == 2
+-    assert result["l3_max_bucket"] == 2
++def test_role_prior_and_export_cleanup_are_wired():
++    source = (TREE / "train_rqvae.py").read_text()
++    assert "set_role_prior(role, role_mask, CORE_ETA)" in source
++    assert "item_ids=ids" in source
++    assert "clear_role_prior()" in source
++    assert "core_role_sha256" in source
++    assert "core_role_stats" in source
++    assert "core_rolebar_control" in source
+ 
+ 
+-def test_kmeans_seed_and_single_card_contract_are_declared():
++def test_kmeans_seed_and_frozen_later_paths_are_declared():
+     source = (TREE / "model" / "layers.py").read_text()
+-    assert 'random_state=42' in source
+-    assert T.SINGLE_GPU_ENV == "GENREC_SINGLE_GPU"
++    assert "random_state=42" in source
++    cfg = T._tokenizer_config()
++    assert cfg.codebook_num == 3
++    assert cfg.codebook_size == (256, 256, 256)
++    assert cfg.sk_epsilon == 0.003
++    assert cfg.sk_iters == 50
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_graphcore_rq/train_rqvae.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py	2026-12-01 15:46:05.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphcore_rq/train_rqvae.py	2026-12-02 14:00:58.000000000 +1100
+@@ -46,14 +46,11 @@
+ 
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
++import graphcore as GC
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphcoord_rq"
+-if ARM_NAME != "TIGER_2018_graphcoord_rq":
+-    raise RuntimeError(
+-        f"only the 'TIGER_2018_graphcoord_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+-    )
++ARM_NAME = "TIGER_2018_graphcore_rq"
+ ARM_VARIANT = "R48C0A"
+ 
+ 
+@@ -123,6 +120,8 @@
+ GRAPH_COORD_DIM         = 32
+ GRAPH_SEED              = 42
+ RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the historical ramp
++# === Mechanism: L2 k-core shell-role assignment bias (issue #460) ===
++CORE_ETA                = 0.01   # the only new scalar; fixed by the issue, never searched
+ # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
+ # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
+ # 保留最后一次快照仅作为导出用.
+@@ -278,6 +277,42 @@
+     return out
+ 
+ 
++def export_statistics(tokens: np.ndarray) -> dict:
++    """Statistics of the exact hard tokens that will be exported."""
++    tokens = np.asarray(tokens, dtype=np.int64)
++    raw_unique = int(len(np.unique(tokens, axis=0)))
++    return {
++        "raw_unique": raw_unique,
++        "raw_total": int(len(tokens)),
++        "collision": 1.0 - raw_unique / len(tokens),
++        "occupancy": level_occupancy(tokens),
++    }
++
++
++def assert_export_consistency(tokens: np.ndarray, raw_unique: int, collision: float) -> None:
++    """Fail closed when the recorded SID statistics do not describe the export."""
++    actual = export_statistics(tokens)
++    if int(raw_unique) != actual["raw_unique"]:
++        raise RuntimeError(
++            "export raw_unique disagrees with the exported tokens: "
++            f"{raw_unique} != {actual['raw_unique']}")
++    if abs(float(collision) - actual["collision"]) > 1e-12:
++        raise RuntimeError(
++            "export collision disagrees with the exported tokens: "
++            f"{collision!r} != {actual['collision']!r}")
++
++
++def biased_diagnostics(eta: float, collision: float, raw_unique: int,
++                       occupancy: dict[str, int]) -> dict:
++    """Keep epoch-end mechanism-period values in a separate namespace."""
++    if float(eta) == 0.0:
++        return {"biased_collision": 0.0, "biased_raw_unique": 0,
++                "biased_occupancy": {}}
++    return {"biased_collision": float(collision),
++            "biased_raw_unique": int(raw_unique),
++            "biased_occupancy": dict(occupancy)}
++
++
+ def _tokenizer_config() -> SimpleNamespace:
+     sizes = list(CODEBOOK_SIZE)
+     if len(sizes) == 1:
+@@ -326,6 +361,17 @@
+ 
+     all_embeddings = torch.from_numpy(embeddings)
+     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
++    graph, graph_item_ids = GC.load_graph(REPO_ROOT)
++    if not np.array_equal(graph_item_ids, np.arange(len(embeddings), dtype=np.int64)):
++        raise ValueError("2018 graph item ids do not match the embedding rows")
++    core = GC.core_numbers(graph)
++    degree = np.asarray(graph.sum(axis=1)).ravel().astype(np.int64)
++    role, role_mask = GC.shell_role(core, degree)
++    if not bool(role_mask[train_ids].any()):
++        raise ValueError("no training item has a valid k-core role")
++    role_stats = GC.role_stats(core, role, role_mask, degree, item_ids=train_ids)
++    role_digest = GC.role_sha256(role, role_mask)
++    rolebar_control = GC.rolebar_probe(role, degree.astype(np.float64), role_mask)
+     config = _tokenizer_config()
+     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
+     if XAVIER_INIT:
+@@ -411,7 +457,9 @@
+         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
+         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+-        target_coverage=target.coverage,
++        target_coverage=target.coverage, core_eta=CORE_ETA,
++        core_role_sha256=role_digest, core_role_stats=role_stats,
++        core_rolebar_control=rolebar_control,
+     )
+ 
+     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
+@@ -419,12 +467,16 @@
+         raw_module.init_codebook(train_embeddings.to(device))
+     if world_size > 1:
+         dist.barrier()
++    raw_module.set_role_prior(role, role_mask, CORE_ETA)
+ 
+     # Stage3 only consumes the final-epoch weights, so tracking the best
+     # collision across epochs would be misleading; keep the last evaluation.
+     final_collision = float("inf")
+     final_raw_unique = 0
+     final_occupancy: dict[str, int] = {}
++    biased_collision = 0.0
++    biased_raw_unique = 0
++    biased_occupancy: dict[str, int] = {}
+     codebook_sizes = list(config.codebook_size)
+ 
+     for epoch in range(1, EPOCHS + 1):
+@@ -443,9 +495,10 @@
+             batch = batch.to(device, non_blocking=True)
+             ids = ids.to(device, non_blocking=True)
+             if epoch_weight > 0.0:
+-                reconstructed, quant_loss, _, _, quantized = model(batch, return_quantized=True)
++                reconstructed, quant_loss, _, _, quantized = model(
++                    batch, return_quantized=True, item_ids=ids)
+             else:
+-                reconstructed, quant_loss, _, _ = model(batch)
++                reconstructed, quant_loss, _, _ = model(batch, item_ids=ids)
+             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
+             total = loss
+             if epoch_weight > 0.0:
+@@ -510,16 +563,19 @@
+             try:
+                 with torch.no_grad():
+                     raw_tokens = raw_module.get_indices(
+-                        all_embeddings.to(device), infer_use_sk=False
++                        all_embeddings.to(device), infer_use_sk=False,
++                        item_ids=torch.arange(len(all_embeddings), device=device),
+                     ).cpu().numpy().astype(np.int64)
+             finally:
+                 for layer in raw_module.rq.vq_layers:
+                     layer._skip_ddp_reduce = False
+             raw_unique = int(len(np.unique(raw_tokens, axis=0)))
+             collision_v = 1.0 - raw_unique / len(raw_tokens)
+-            final_collision = collision_v
+-            final_raw_unique = raw_unique
+-            final_occupancy = level_occupancy(raw_tokens)
++            occupancy_v = level_occupancy(raw_tokens)
++            diagnostics = biased_diagnostics(CORE_ETA, collision_v, raw_unique, occupancy_v)
++            biased_collision = diagnostics["biased_collision"]
++            biased_raw_unique = diagnostics["biased_raw_unique"]
++            biased_occupancy = diagnostics["biased_occupancy"]
+             print(
+                 f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
+                 f"graph={avg_graph:.6f} w={epoch_weight:.4f} lr={cur_lr:.3e} "
+@@ -533,15 +589,33 @@
+                 graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
+                 lr=cur_lr, epoch_time_s=epoch_time_s,
+                 cumulative_time_s=round(time.time() - _T0, 3),
+-                raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+-                **final_occupancy,
++                biased_raw_unique=raw_unique, biased_raw_total=len(raw_tokens),
++                biased_collision=collision_v,
++                **{f"biased_{key}": value for key, value in occupancy_v.items()},
+             )
+         if world_size > 1:
+             dist.barrier()
+ 
+     # === 训练结束: save the endpoint checkpoint and export the SID ===
+     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
++    raw_module.clear_role_prior()
+     if rank == 0:
++        raw_module.eval()
++        for layer in raw_module.rq.vq_layers:
++            layer._skip_ddp_reduce = True
++        try:
++            with torch.no_grad():
++                raw_tokens = raw_module.get_indices(
++                    all_embeddings.to(device), infer_use_sk=False
++                ).cpu().numpy().astype(np.int64)
++        finally:
++            for layer in raw_module.rq.vq_layers:
++                layer._skip_ddp_reduce = False
++        export = export_statistics(raw_tokens)
++        assert_export_consistency(raw_tokens, export["raw_unique"], export["collision"])
++        final_raw_unique = export["raw_unique"]
++        final_collision = export["collision"]
++        final_occupancy = export["occupancy"]
+         final_state = {
+             name: value.detach().cpu().clone()
+             for name, value in raw_module.state_dict().items()
+@@ -552,14 +626,30 @@
+                 "state_dict": final_state,
+                 "epoch": EPOCHS,
+                 "collision": final_collision,
++                "raw_unique": final_raw_unique,
++                "raw_total": int(len(raw_tokens)),
++                "occupancy": final_occupancy,
++                "biased_collision": biased_collision,
++                "biased_raw_unique": biased_raw_unique,
++                "biased_occupancy": biased_occupancy,
+                 "selection": "final_epoch",
++                "core_shell": {
++                    "eta": CORE_ETA,
++                    "role_sha256": role_digest,
++                    "role_stats": role_stats,
++                    "rolebar_control": rolebar_control,
++                },
+             },
+             CHECKPOINT,
+         )
+         _record(
+             rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
+             reason="final_epoch", collision=final_collision,
+-            raw_unique=final_raw_unique,
++            raw_unique=final_raw_unique, raw_total=int(len(raw_tokens)),
++            biased_collision=biased_collision,
++            biased_raw_unique=biased_raw_unique,
++            **{f"biased_{key}": value for key, value in biased_occupancy.items()},
++            **final_occupancy,
+         )
+         result_dir = Path(RESULT_DIR)
+         raw_module.eval()
+@@ -624,6 +714,12 @@
+             "audit_rows": int(audit_ids.numel()),
+             "audit_loss": float(audit_loss.detach()),
+             "audit_swap_delta": float((audit_swap - audit_loss).detach()),
++            "core_shell": {
++                "eta": CORE_ETA,
++                "role_sha256": role_digest,
++                "role_stats": role_stats,
++                "rolebar_control": rolebar_control,
++            },
+         }
+         head_meta_path.write_text(json.dumps(head_meta, indent=2), encoding="utf-8")
+         _record(rank, "head_saved", epoch=EPOCHS, path=str(head_path),
+@@ -631,21 +727,10 @@
+                 rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+                 target_digest=target.digest, audit_loss=head_meta["audit_loss"],
+                 audit_swap_delta=head_meta["audit_swap_delta"])
+-        raw_module.eval()
+-        for layer in raw_module.rq.vq_layers:
+-            layer._skip_ddp_reduce = True
+-        try:
+-            with torch.no_grad():
+-                raw_tokens = raw_module.get_indices(
+-                    all_embeddings.to(device), infer_use_sk=False
+-                ).cpu().numpy().astype(np.int64)
+-        finally:
+-            for layer in raw_module.rq.vq_layers:
+-                layer._skip_ddp_reduce = False
+         sid = _extend_collisions(raw_tokens, codebook_sizes)
+         if len(np.unique(sid, axis=0)) != len(sid):
+             raise RuntimeError("RecBole SID extension failed to make item codes unique")
+-        occupancy = level_occupancy(raw_tokens)
++        occupancy = final_occupancy
+         OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
+         np.save(OUTPUT_SID, sid)
+         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
+@@ -665,7 +750,11 @@
+             "collision": final_collision,
+             "raw_unique": final_raw_unique,
+             "raw_total": int(len(raw_tokens)),
+-            "occupancy": occupancy,
++            "occupancy": final_occupancy,
++            "biased_collision": biased_collision,
++            "biased_raw_unique": biased_raw_unique,
++            "biased_occupancy": biased_occupancy,
++            "core_shell": head_meta["core_shell"],
+             "unique_after_extend": int(len(np.unique(sid, axis=0))),
+             "head_checkpoint": str(head_path),
+             "head_sha256": head_meta["head_sha256"],
+@@ -683,13 +772,18 @@
+         )
+         _record(
+             rank, "train_end", total_wall_time_s=round(time.time() - _T0, 3),
+-            final_collision=final_collision, checkpoint_selection="final_epoch",
++            collision=final_collision, raw_unique=final_raw_unique,
++            raw_total=int(len(raw_tokens)), checkpoint_selection="final_epoch",
++            biased_collision=biased_collision, biased_raw_unique=biased_raw_unique,
+             sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID),
+             output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)),
+             target_digest=target.digest, target_coverage=target.coverage,
+             head_sha256=head_meta["head_sha256"],
+             rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+             audit_loss=head_meta["audit_loss"], audit_swap_delta=head_meta["audit_swap_delta"],
++            core_eta=CORE_ETA, core_role_sha256=role_digest,
++            core_role_stats=role_stats, core_rolebar_control=rolebar_control,
++            **{f"biased_{key}": value for key, value in biased_occupancy.items()},
+             **occupancy,
+         )
+     if world_size > 1:
