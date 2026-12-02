@@ -120,3 +120,14 @@ def test_init_codebook_targets_the_real_tables():
         assert torch.unique(table, dim=0).shape[0] > 1
     vectors = rq.vq_layers[1].cond.candidate_vectors(torch.randn(4, 8))
     assert float(vectors.var(dim=1).mean()) > 0
+
+
+def test_selection_rejects_non_finite_candidates():
+    from model.layers import RQLayer
+    import pytest
+    residual = torch.zeros(2, 8)
+    bad = torch.full((2, 4, 8), float("nan"))
+    with pytest.raises(RuntimeError, match="level 1"):
+        RQLayer._qinco_select(residual, bad, 1)
+    good = torch.randn(2, 4, 8)
+    assert RQLayer._qinco_select(residual, good, 1).shape == (2,)

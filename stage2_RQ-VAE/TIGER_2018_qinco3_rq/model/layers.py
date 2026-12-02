@@ -361,6 +361,13 @@ class RQLayer(nn.Module):
             residual = vq_layer.init_codebook(residual, device)
         return residual
 
+    @staticmethod
+    def _qinco_select(residual: torch.Tensor, v: torch.Tensor, level: int) -> torch.Tensor:
+        """The shared no_grad integer selection with finite checks (issue 475)."""
+        if not torch.isfinite(residual).all() or not torch.isfinite(v).all():
+            raise RuntimeError(f"QINCo level {level}: non-finite residual/candidates")
+        return torch.cdist(residual.unsqueeze(1), v).squeeze(1).argmin(-1)
+
     def _qinco_forward(self, x: torch.Tensor):
         latent = x.view(x.shape[0], self.codebook_dim)
         base = self.vq_layers[0]
@@ -374,7 +381,7 @@ class RQLayer(nn.Module):
                     idx = self.distance(residual, layer.get_code_embs()).argmin(-1)
                 else:
                     v = layer.cond.candidate_vectors(cumulative)
-                    idx = torch.cdist(residual.unsqueeze(1), v).squeeze(1).argmin(-1)
+                    idx = self._qinco_select(residual, v, level)
                 idxs.append(idx)
                 if level == 0:
                     q = torch.nn.functional.embedding(idx, layer.get_code_embs())

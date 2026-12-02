@@ -398,6 +398,12 @@ def main() -> None:
         try:
             if rank == 0:
                 with torch.no_grad():
+                    _probe = raw_module.get_indices(all_embeddings.to(device))
+                    _unique = [int(len(torch.unique(_probe[:, level])))
+                               for level in range(_probe.shape[1])]
+                    if min(_unique) <= 2:
+                        raise RuntimeError(
+                            "QINCo SID degenerated: per-level unique codes " + str(_unique))
                     raw_tokens = raw_module.get_indices(
                         all_embeddings.to(device), infer_use_sk=False
                     ).cpu().numpy().astype(np.int64)
@@ -452,6 +458,12 @@ def main() -> None:
             layer._skip_ddp_reduce = True
         try:
             with torch.no_grad():
+                _probe = raw_module.get_indices(all_embeddings.to(device))
+                _unique = [int(len(torch.unique(_probe[:, level])))
+                           for level in range(_probe.shape[1])]
+                if min(_unique) <= 2:
+                    raise RuntimeError(
+                        "QINCo SID degenerated: per-level unique codes " + str(_unique))
                 raw_tokens = raw_module.get_indices(
                     all_embeddings.to(device), infer_use_sk=False
                 ).cpu().numpy().astype(np.int64)
