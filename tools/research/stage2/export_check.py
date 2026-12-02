@@ -27,7 +27,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-EMBEDDINGS = REPO / "stage1_GeneEmbedding" / "output" / "sentence_t5.npy"
+#: The current dataset is the 2018 build (CLAUDE.md 3a/12); the 2023 output/ tree
+#: remains only for the historical arms.
+EMBEDDINGS = REPO / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
 
 
 def sha256_of(path: Path) -> str:
