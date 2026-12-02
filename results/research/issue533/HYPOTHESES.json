@@ -1,26 +1,34 @@
 {
   "H1": {
     "statement": "With the readout actually wired, CurvSpecRQ beats graphm3 (>2,468 hits).",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "> 2,468 hits with head gradients non-zero and |c_k| >= 0.1.",
-    "refutation": "<= 2,468 hits with a verified implementation."
+    "refutation": "<= 2,468 hits with a verified implementation.",
+    "evidence": "2,166 hits (R@10 0.08743743); Stage4 PASS",
+    "tested_at": "2026-12-03T10:02:38Z"
   },
   "H2": {
     "statement": "Even with the readout wired, the mechanism stays <= 2,468 and generation ten closes.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "<= 2,468 hits with all audit fields present and edge ratios != 1.",
-    "refutation": "A verified gain over graphm3."
+    "refutation": "A verified gain over graphm3.",
+    "evidence": "2,166 hits; L3|L2 0.6214; 4th-code loss 924",
+    "tested_at": "2026-12-03T10:02:38Z"
   },
   "H3": {
     "statement": "The shared readout receives real gradients and moves identically on all four ranks.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "head.weight/bias grads non-zero; weight changes after smoke; head_max_rank_diff = 0.",
-    "refutation": "Zero head gradient or a changed rank diff."
+    "refutation": "Zero head gradient or a changed rank diff.",
+    "evidence": "test_alignment_loss_updates_the_shared_head; smoke HEAD_MOVED=True head_diff=0",
+    "tested_at": "2026-12-03T09:57Z"
   },
   "H4": {
     "statement": "The dual edge audit distinguishes the Euclidean and learned-curvature edge lengths.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "curv/euc != 1 wherever |c| > 0.1.",
-    "refutation": "curv equals euc exactly."
+    "refutation": "curv equals euc exactly.",
+    "evidence": "edge ratio [0.99741,0.99982,0.99995,0.99953] with c0 -0.2849",
+    "tested_at": "2026-12-03T10:02:38Z"
   }
 }

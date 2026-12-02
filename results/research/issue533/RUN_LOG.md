@@ -41,3 +41,13 @@ unwired-readout code; the stage-3 run was stopped and both are superseded by thi
 
 ## Stage3 started
 - variant `TIGER_2018_graphm3_curvspec2_rq`; four ranks, pid 2816278.
+
+## Stage3 same-run trace (2026-12-03T10:02:38 run, 24,772 rows)
+- **2,166 hits, test_R@10 = 0.08743742935572421**, R@5 = 0.06935249475213952.
+- first failures L1/L2/L3/full = 11,025 / 8,774 / 1,883 / 924; survivors
+  13,747 / 4,973 / 3,090; L2|L1 0.3618, L3|L2 0.6214; `er = 17.293`.
+- paired: graphm3 −302 (−1.219 pp), #528 −52 (−0.210 pp), #529 +157,
+  base_rq +73, R2 163 −384, R2 123 −400.
+- the 4th-code loss falls to 924 (vs #528 1,497) but L3|L2 collapses; net below
+  graphm3; Stage4 `verdict=PASS`, `archive_ready=true`, `issues=[]`.
+- R2: `r2:genrec/231/` (52 files, 24 recall keys).
