@@ -283,6 +283,10 @@ def _check_metrics(issues: list[dict], final: dict, generation: Path) -> bool:
 def _check_sid_metrics(issues: list[dict], final: dict, sid: Path, sid_sha: str,
                        repo: Path) -> None:
     arm = sid.parents[1].name
+    if arm == "stage2_RQ-VAE":
+        # Top-level Stage2 results place the arm directly below the result root;
+        # immutable runs have .../_runs/<run>/<arm>/result and keep parents[1].
+        arm = sid.parent.name
     record = repo / "results/stage2_RQ-VAE" / arm / "stage2_metrics" / f"{sid_sha}.json"
     if not record.is_file():
         _issue(issues, "stage2_metrics", "MISSING", f"missing {record}")

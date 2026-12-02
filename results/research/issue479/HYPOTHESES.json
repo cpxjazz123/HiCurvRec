@@ -1,0 +1,47 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 479,
+  "inherited_from": null,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Replacing the L2 KMeans centers with parent-group normalized-cut centers improves Stage3 Recall@10 over the GraphCoord reference.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/stage3_T5Train/TIGER_2018_graphhub_rq/logs/Amazon_2018_Instruments/Dec-02-2026_16-44-55/test_final.json",
+        "results/research/issue479/stage3_analysis.json"
+      ],
+      "origin_issue": 479,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The Stage2 parent-group split changes the L2 center geometry in the intended direction (28 eligible codes, 256 centers, no duplicates) without changing L1/L3 paths.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/stage2_RQ-VAE/TIGER_2018_graphhub_rq/graphhub_init.json",
+        "results/research/issue479/init_evidence.json",
+        "stage2_RQ-VAE/TIGER_2018_graphhub_rq/tests/test_graphhub.py"
+      ],
+      "origin_issue": 479,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Any remaining Recall gap is caused by the L2 initialization rather than by a broken four-rank/Stage3 protocol.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "results/research/issue479/stage4_audit.json",
+        "results/stage3_T5Train/TIGER_2018_graphhub_rq/logs/Amazon_2018_Instruments/Dec-02-2026_16-44-55/HG_Rec.log"
+      ],
+      "origin_issue": 479,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": "The protocol itself is verified PASS; the negative recall result is retained, but no causal decomposition of the small gap is claimed."
+    }
+  ]
+}

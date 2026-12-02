@@ -1,0 +1,127 @@
+{
+  "schema": "genrec.issue479.stage3_analysis/1",
+  "candidate": "results/stage3_T5Train/TIGER_2018_graphhub_rq/logs/Amazon_2018_Instruments/Dec-02-2026_16-44-55",
+  "reference": "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24",
+  "candidate_summary": {
+    "n": 24772,
+    "hits": 2510,
+    "recall@10": 0.10132407556919103,
+    "first_failure_counts": {
+      "L1": 12347,
+      "L2": 8189,
+      "L3": 1028,
+      "full_SID": 164,
+      "item_hit": 22262
+    },
+    "first_failure_share": {
+      "L1": 0.4984256418537058,
+      "L2": 0.33057484256418534,
+      "L3": 0.0414984660100113,
+      "full_SID": 0.006620377845955111,
+      "item_hit": 0.898675924430809
+    },
+    "zero_hit_share_by_level": {
+      "L1": 0.4984256418537058,
+      "L2": 0.8290004844178912,
+      "L3": 0.8704989504279025,
+      "full_SID": 0.8771193282738576,
+      "item": 0.898675924430809
+    },
+    "conditional_survival": {
+      "L2_given_L1": 0.3409255533199195,
+      "L3_given_L2": 0.7573182247403211,
+      "full_given_L3": 0.9488778054862843
+    }
+  },
+  "reference_summary": {
+    "n": 24772,
+    "hits": 2550,
+    "recall@10": 0.10293880187308252,
+    "first_failure_counts": {
+      "L1": 12318,
+      "L2": 8108,
+      "L3": 1038,
+      "full_SID": 198,
+      "item_hit": 22222
+    },
+    "first_failure_share": {
+      "L1": 0.4972549652833845,
+      "L2": 0.3273050217988051,
+      "L3": 0.04190214758598418,
+      "full_SID": 0.007992895204262877,
+      "item_hit": 0.8970611981269175
+    },
+    "zero_hit_share_by_level": {
+      "L1": 0.4972549652833845,
+      "L2": 0.8245599870821896,
+      "L3": 0.8664621346681738,
+      "full_SID": 0.8744550298724366,
+      "item": 0.8970611981269175
+    },
+    "conditional_survival": {
+      "L2_given_L1": 0.34896418821262243,
+      "L3_given_L2": 0.7611596870685688,
+      "full_given_L3": 0.9401451027811366
+    }
+  },
+  "paired": {
+    "candidate_hits": 2510,
+    "reference_hits": 2550,
+    "hit_difference": -40,
+    "hit_difference_pct_points": -0.16147263038914905,
+    "recall_difference": -0.0016147263038914922,
+    "candidate_only": 429,
+    "reference_only": 469,
+    "both_hit": 2081,
+    "neither": 21793
+  },
+  "threshold": 0.1035846923946391,
+  "r2_163": 0.10293880187308252,
+  "candidate_minus_threshold": -0.002260616825448078,
+  "candidate_minus_r2_163": -0.0016147263038914922,
+  "layer_metrics": {
+    "catalogue": {
+      "items": 9922,
+      "distinct_l2_prefixes": 6441,
+      "distinct_l3_triples": 9571,
+      "l3_collision": 0.035375932271719424,
+      "l3_refinement_gain_bits": 0.8571691976813902,
+      "prefix_entropy_bits": [
+        7.566169385951042,
+        12.339135510505217,
+        13.196304708186608
+      ],
+      "codebook_occupancy": [
+        251,
+        256,
+        256
+      ]
+    },
+    "positive_hit_rates": [
+      0.10556273211690619,
+      0.03185047634425965,
+      0.007347004682706281
+    ],
+    "negative_hit_probabilities": [
+      0.006335707880896964,
+      0.00018384429071518495,
+      1.580516408039581e-05
+    ],
+    "conditional": {
+      "positive_L2_given_L1": 0.3017208413001912,
+      "positive_L3_given_L2": 0.23067173637515842,
+      "negative_L2_given_L1": 0.02901716653785458,
+      "negative_L3_given_L2": 0.08597038297415213,
+      "pos_share": 0.10556273211690619,
+      "neg_share": 0.006335707880896964,
+      "er": 16.661552915845824
+    },
+    "l1_hard_er": 16.661552915845824,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 1.4239296068369056
+  },
+  "note": "Paired comparison uses the same 24,772 test rows and each run's own decode trace; hit means rank<10. No score was read before the Stage2 metrics were written."
+}

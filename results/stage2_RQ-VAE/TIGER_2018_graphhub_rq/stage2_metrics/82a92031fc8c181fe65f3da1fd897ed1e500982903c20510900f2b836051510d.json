@@ -1,0 +1,88 @@
+{
+  "schema": "genrec.issue479.stage2_metrics/1",
+  "arm": "TIGER_2018_graphhub_rq",
+  "candidate": "TIGER_2018_graphhub_rq",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_graphhub_rq/item_sids.json",
+    "sha256": "82a92031fc8c181fe65f3da1fd897ed1e500982903c20510900f2b836051510d"
+  },
+  "sid_json_sha256": "82a92031fc8c181fe65f3da1fd897ed1e500982903c20510900f2b836051510d",
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 6441,
+    "distinct_l3_triples": 9571,
+    "l3_collision": 0.035375932271719424,
+    "l3_refinement_gain_bits": 0.8571691976813902,
+    "prefix_entropy_bits": [
+      7.566169385951042,
+      12.339135510505217,
+      13.196304708186608
+    ],
+    "codebook_occupancy": [
+      251,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2615,
+      789,
+      182
+    ],
+    "expected_negative_mass_by_level": [
+      156.9481556255796,
+      4.554190769596562,
+      0.391525524599565
+    ],
+    "positive_hit_rates_by_level": [
+      0.10556273211690619,
+      0.03185047634425965,
+      0.007347004682706281
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.006335707880896964,
+      0.00018384429071518495,
+      1.580516408039581e-05
+    ],
+    "l1_positive_hit_rate": 0.10556273211690619,
+    "l1_negative_hit_probability": 0.006335707880896964,
+    "l1_hard_er": 16.661552915845824,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 1.4239296068369056,
+    "conditional_prefix_survival_difference": 0.1447013534010063
+  },
+  "read_stage3_scores": false,
+  "evaluator": {
+    "path": "/fs04/ar57/wenyu/GeneRec/tools/issue252/layer_metrics.py",
+    "sha256": "b739ed1e8b7a3c745dec8d5de06c369464f6b8fb3c65a0eb52a221d33b688816"
+  },
+  "note": "P/N/C computed with the frozen #252 layer-metrics definitions on the 2018 valid split; no Stage3 score was read. SID is the checkpoint-reproduced table (84 items differed from the in-memory export).",
+  "sid_sha256": "82a92031fc8c181fe65f3da1fd897ed1e500982903c20510900f2b836051510d",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_graphhub_rq/item_sids.json",
+  "graph_target": {
+    "path": "results/research/issue378/graph_coords.npz",
+    "sha256": "a386926afbe315bf0e41703652218f11011409134f87e124dd69b4e5db9971ef",
+    "content_digest": "3b77e7b0f69713ef3e20e1c765e85bd29029f043b8b3ed70aa447e03afae219c",
+    "rule_id": "curvature_gain.graph_diffusion.v1"
+  }
+}
