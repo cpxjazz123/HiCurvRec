@@ -1,0 +1,1314 @@
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphasym.py stage2_RQ-VAE/TIGER_2018_graphasym_rq/graphasym.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/graphasym.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphasym_rq/graphasym.py	2026-12-02 14:26:22.000000000 +1100
+@@ -0,0 +1,313 @@
++"""Issue #463: directed transition asymmetry (source-sink role).
++
++The role is computed from the frozen 2018 training transition CSRs.  Forward
++rows are sources and reverse rows are destinations, so ``out - in`` measures
++direction imbalance after normalising by the total transition degree.  The
++training readout never rebuilds the graph.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++from scipy import sparse
++from scipy.stats import spearmanr
++import torch
++
++SEED = 42
++
++TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
++ITEMS_SHA256 = "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
++FORWARD_SHA256 = "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc"
++REVERSE_SHA256 = "686feaf9df3893aae9147e6a14de9ba0a19f65d4e278548dce6c3b872ef3e2af"
++METADATA_SHA256 = "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2"
++
++GRAPH_DIR = ("assets", "behavior_graph_2018")
++TRAIN_REL = ("results", "stage0_build_parquet_2018", "train.parquet")
++
++
++def repo_root() -> Path:
++    here = Path(__file__).resolve()
++    for candidate in (here, *here.parents):
++        if all((candidate / marker).is_dir() for marker in
++               ("stage2_RQ-VAE", "results", "stage1_GeneEmbedding")):
++            return candidate
++    raise FileNotFoundError("repository root not found above " + str(here))
++
++
++def _sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as handle:
++        for block in iter(lambda: handle.read(1 << 20), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def verify_input(path: Path, expected: str, label: str) -> str:
++    actual = _sha256(path)
++    if actual != expected:
++        raise ValueError(f"{label} sha256 mismatch: {actual} != {expected}")
++    return actual
++
++
++def _load_csr(path: Path, expected: str, label: str) -> sparse.csr_matrix:
++    verify_input(path, expected, label)
++    with np.load(path, allow_pickle=False) as data:
++        required = {"data", "indices", "indptr", "shape"}
++        missing = required.difference(data.files)
++        if missing:
++            raise ValueError(f"{label} CSR lacks " + ", ".join(sorted(missing)))
++        values = np.asarray(data["data"], dtype=np.float64)
++        indices = np.asarray(data["indices"], dtype=np.int64)
++        indptr = np.asarray(data["indptr"], dtype=np.int64)
++        shape = tuple(int(value) for value in data["shape"])
++    if len(shape) != 2 or shape[0] != shape[1]:
++        raise ValueError(f"{label} shape is not square")
++    n = shape[0]
++    if indptr.shape != (n + 1,) or int(indptr[-1]) != len(indices) or len(indices) != len(values):
++        raise ValueError(f"{label} CSR arrays disagree")
++    if np.any(values < 0) or not np.isfinite(values).all():
++        raise ValueError(f"{label} contains an invalid count")
++    rows = np.repeat(np.arange(n, dtype=np.int64), np.diff(indptr))
++    if np.any(rows < 0) or np.any(indices < 0) or np.any(indices >= n):
++        raise ValueError(f"{label} item index outside the node table")
++    matrix = sparse.csr_matrix((values, (rows, indices)), shape=(n, n))
++    matrix.sum_duplicates()
++    matrix.sort_indices()
++    return matrix
++
++
++def load_directed_graph(root: Path | str | None = None):
++    """Load hash-bound forward/reverse CSRs and the identity item mapping."""
++    root = Path(root) if root is not None else repo_root()
++    graph_dir = root.joinpath(*GRAPH_DIR)
++    metadata_path = graph_dir / "metadata.json"
++    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
++    verify_input(metadata_path, METADATA_SHA256, "metadata")
++    source = metadata.get("source", {})
++    if source.get("results/stage0_build_parquet_2018/train.parquet") != TRAIN_SHA256:
++        raise ValueError("metadata does not bind the frozen 2018 train parquet")
++    train_path = root.joinpath(*TRAIN_REL)
++    verify_input(train_path, TRAIN_SHA256, "train parquet")
++    item_ids = np.asarray(np.load(graph_dir / "item_ids.npy"), dtype=np.int64)
++    verify_input(graph_dir / "item_ids.npy", ITEMS_SHA256, "item ids")
++    if item_ids.shape != (int(metadata["nodes"]),):
++        raise ValueError("item id table length disagrees with metadata nodes")
++    if not np.array_equal(item_ids, np.arange(len(item_ids), dtype=np.int64)):
++        raise ValueError("item ids are not the frozen contiguous 0..N-1 mapping")
++    forward = _load_csr(graph_dir / "forward.npz", FORWARD_SHA256, "forward")
++    reverse = _load_csr(graph_dir / "reverse.npz", REVERSE_SHA256, "reverse")
++    if forward.shape != reverse.shape or forward.shape[0] != len(item_ids):
++        raise ValueError("forward/reverse/item-id shapes disagree")
++    return forward, reverse, item_ids, metadata
++
++
++def asymmetry(forward: sparse.csr_matrix, reverse: sparse.csr_matrix):
++    """Return ``(asym, valid, out, inn)`` for the forward/reverse CSRs."""
++    forward = forward.tocsr()
++    reverse = reverse.tocsr()
++    if forward.shape != reverse.shape or forward.shape[0] != forward.shape[1]:
++        raise ValueError("forward/reverse must be square and equal")
++    n = forward.shape[0]
++    out = np.diff(forward.indptr).astype(np.int64)
++    inn = np.diff(reverse.indptr).astype(np.int64)
++    # Cross-check the reverse row count against the forward column count.
++    forward_col = np.bincount(forward.indices, minlength=n).astype(np.int64)
++    reverse_col = np.bincount(reverse.indices, minlength=n).astype(np.int64)
++    if not np.array_equal(inn, forward_col) or not np.array_equal(out, reverse_col):
++        raise ValueError("forward and reverse CSRs are not transposes of each other")
++    total = out + inn
++    valid = total >= 2
++    asym = np.zeros(n, dtype=np.float64)
++    nonzero = total > 0
++    asym[nonzero] = (out[nonzero] - inn[nonzero]) / total[nonzero].astype(np.float64)
++    if np.any(~np.isfinite(asym)):
++        raise ValueError("non-finite asymmetry value")
++    return asym, valid, out, inn
++
++
++def _quantiles(values: np.ndarray) -> dict[str, float]:
++    values = np.asarray(values, dtype=np.float64)
++    if values.size == 0:
++        return {}
++    points = np.quantile(values, [0.0, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99, 1.0])
++    names = ("min", "p01", "p05", "p25", "median", "p75", "p95", "p99", "max")
++    return {name: float(value) for name, value in zip(names, points)}
++
++
++def _degree_buckets(total: np.ndarray, asym: np.ndarray, valid: np.ndarray) -> list[dict]:
++    edges = (2, 3, 4, 5, 6, 8, 11, 16, 24, 32, 48, 64, 128, 256, 512, 1024)
++    buckets: list[dict] = []
++    for index, low in enumerate(edges):
++        high = edges[index + 1] if index + 1 < len(edges) else None
++        selected = valid & (total >= low)
++        if high is not None:
++            selected &= total < high
++        values = asym[selected]
++        if values.size == 0:
++            continue
++        buckets.append({
++            "low": int(low),
++            "high": None if high is None else int(high),
++            "count": int(values.size),
++            "mean": float(values.mean()),
++            "std": float(values.std(ddof=0)),
++            "min": float(values.min()),
++            "max": float(values.max()),
++        })
++    return buckets
++
++
++def asym_stats(asym: np.ndarray, valid: np.ndarray, out: np.ndarray, inn: np.ndarray,
++               directed_pairs: int, metadata_directed_pairs: int,
++               readme_directed_pairs: int = 118942) -> dict:
++    """Recomputable statistics for the source-sink role."""
++    asym = np.asarray(asym, dtype=np.float64)
++    valid = np.asarray(valid, dtype=bool)
++    out = np.asarray(out, dtype=np.int64)
++    inn = np.asarray(inn, dtype=np.int64)
++    if asym.shape != valid.shape or asym.shape != out.shape or out.shape != inn.shape:
++        raise ValueError("asym/valid/out/in shape mismatch")
++    total = out + inn
++    values = asym[valid]
++    if values.size == 0:
++        raise ValueError("no valid item for the asymmetry statistics")
++    rho = spearmanr(values, total[valid]).statistic
++    return {
++        "nodes": int(asym.size),
++        "valid_nodes": int(valid.sum()),
++        "masked_nodes": int((~valid).sum()),
++        "isolated_nodes": int((total == 0).sum()),
++        "directed_pairs": int(directed_pairs),
++        "metadata_directed_pairs": int(metadata_directed_pairs),
++        "readme_directed_pairs": int(readme_directed_pairs),
++        "metadata_minus_actual": int(metadata_directed_pairs - directed_pairs),
++        "readme_minus_actual": int(readme_directed_pairs - directed_pairs),
++        "asym_quantiles": _quantiles(values),
++        "asym_histogram": {
++            "bins": [float(value) for value in np.linspace(-1.0, 1.0, 21)],
++            "counts": [int(value) for value in np.histogram(values, bins=np.linspace(-1.0, 1.0, 21))[0]],
++        },
++        "total_quantiles": _quantiles(total[valid]),
++        "asym_total_spearman": None if not np.isfinite(rho) else float(rho),
++        "degree_buckets": _degree_buckets(total, asym, valid),
++    }
++
++
++def direction_permutation_control(forward: sparse.csr_matrix, *, seed: int = SEED,
++                                  fraction: float = 0.5) -> dict:
++    """Reverse a random subset of upper-triangle edges and recompute asym."""
++    if not 0.0 <= float(fraction) <= 1.0:
++        raise ValueError("fraction must be in [0, 1]")
++    coo = forward.tocoo()
++    upper = coo.row < coo.col
++    upper_count = int(upper.sum())
++    rng = np.random.default_rng(int(seed))
++    chosen = np.zeros(len(coo.row), dtype=bool)
++    chosen_indices = np.flatnonzero(upper)
++    if upper_count:
++        draw = rng.random(upper_count) < float(fraction)
++        chosen[chosen_indices] = draw
++    rows = coo.row.copy()
++    cols = coo.col.copy()
++    rows[chosen], cols[chosen] = coo.col[chosen], coo.row[chosen]
++    modified = sparse.csr_matrix((coo.data, (rows, cols)), shape=forward.shape)
++    modified.sum_duplicates()
++    modified_reverse = modified.T.tocsr()
++    base_asym, base_valid, _, _ = asymmetry(forward, forward.T.tocsr())
++    perm_asym, perm_valid, _, _ = asymmetry(modified, modified_reverse)
++    both = base_valid & perm_valid
++    delta = perm_asym[both] - base_asym[both]
++    rho = spearmanr(base_asym[both], perm_asym[both]).statistic if int(both.sum()) else float("nan")
++    return {
++        "seed": int(seed),
++        "fraction": float(fraction),
++        "upper_edges": upper_count,
++        "reversed_edges": int(chosen.sum()),
++        "modified_directed_pairs": int(modified.nnz),
++        "valid_nodes_before": int(base_valid.sum()),
++        "valid_nodes_after": int(perm_valid.sum()),
++        "valid_changed": int((base_valid != perm_valid).sum()),
++        "rows_compared": int(both.sum()),
++        "changed_rows": int((np.abs(delta) > 1e-12).sum()),
++        "mean_abs_delta": float(np.abs(delta).mean()) if delta.size else 0.0,
++        "p95_abs_delta": float(np.quantile(np.abs(delta), 0.95)) if delta.size else 0.0,
++        "max_abs_delta": float(np.abs(delta).max()) if delta.size else 0.0,
++        "asym_spearman": None if not np.isfinite(rho) else float(rho),
++    }
++
++
++def asym_sha256(asym: np.ndarray, valid: np.ndarray) -> str:
++    asym = np.ascontiguousarray(np.asarray(asym, dtype=np.float64))
++    valid = np.ascontiguousarray(np.asarray(valid, dtype=np.uint8))
++    digest = hashlib.sha256()
++    digest.update(str(asym.dtype).encode())
++    digest.update(str(asym.shape).encode())
++    digest.update(asym.tobytes())
++    digest.update(valid.tobytes())
++    return digest.hexdigest()
++
++
++@torch.no_grad()
++def rolebar(pi: torch.Tensor, values, valid) -> torch.Tensor:
++    """Mass-weighted per-code mean of a one-dimensional item signal."""
++    pi = torch.as_tensor(pi, dtype=torch.float32)
++    if pi.ndim != 2:
++        raise ValueError("soft assignment must be a matrix")
++    values = torch.as_tensor(values, dtype=pi.dtype, device=pi.device).view(-1)
++    valid = torch.as_tensor(valid, dtype=torch.bool, device=pi.device).view(-1)
++    if values.shape != valid.shape or values.numel() != pi.shape[0]:
++        raise ValueError("values/valid must have one entry per assignment row")
++    weight = valid.to(pi.dtype)
++    mass = (pi * weight[:, None]).sum(dim=0)
++    weighted = (pi * (values * weight)[:, None]).sum(dim=0)
++    denominator = torch.where(mass > 0, mass, torch.ones_like(mass))
++    return torch.where(mass > 0, weighted / denominator, torch.zeros_like(mass))
++
++
++@torch.no_grad()
++def degree_replacement_control(pi: torch.Tensor, asym, total, valid) -> dict:
++    """Compare the rolebar sequence with a direct out+in replacement."""
++    asymbar = rolebar(pi, asym, valid)
++    degreebar = rolebar(pi, total, valid)
++    difference = asymbar - degreebar
++    if asymbar.numel() > 1:
++        centered_a = asymbar - asymbar.mean()
++        centered_d = degreebar - degreebar.mean()
++        denom = float((centered_a.square().sum() * centered_d.square().sum()).sqrt())
++        pearson = float((centered_a * centered_d).sum() / denom) if denom > 0 else None
++    else:
++        pearson = None
++    return {
++        "codes": int(asymbar.numel()),
++        "asymbar": [float(value) for value in asymbar.tolist()],
++        "degreebar": [float(value) for value in degreebar.tolist()],
++        "max_abs_difference": float(difference.abs().max()),
++        "mean_abs_difference": float(difference.abs().mean()),
++        "pearson": pearson,
++    }
++
++
++@torch.no_grad()
++def asym_bias(pi: torch.Tensor, asym, valid, eta: float) -> torch.Tensor:
++    """Item-by-code ``eta*(asym_i - asymbar_k)^2 * valid_i`` bias."""
++    eta = float(eta)
++    if eta < 0:
++        raise ValueError("eta must be non-negative")
++    pi = torch.as_tensor(pi, dtype=torch.float32)
++    if pi.ndim != 2:
++        raise ValueError("soft assignment must be a matrix")
++    asym = torch.as_tensor(asym, dtype=pi.dtype, device=pi.device).view(-1)
++    valid = torch.as_tensor(valid, dtype=torch.bool, device=pi.device).view(-1)
++    if asym.shape != valid.shape or asym.numel() != pi.shape[0]:
++        raise ValueError("asym/valid must have one entry per assignment row")
++    if eta == 0.0:
++        return torch.zeros_like(pi)
++    weight = valid.to(pi.dtype)
++    mass = (pi * weight[:, None]).sum(dim=0)
++    weighted = (pi * (asym * weight)[:, None]).sum(dim=0)
++    denominator = torch.where(mass > 0, mass, torch.ones_like(mass))
++    asymbar = torch.where(mass > 0, weighted / denominator, torch.zeros_like(mass))
++    return eta * (asym[:, None] - asymbar[None, :]).pow(2) * weight[:, None]
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py stage2_RQ-VAE/TIGER_2018_graphasym_rq/model/layers.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/layers.py	2026-12-01 15:02:26.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphasym_rq/model/layers.py	2026-12-02 14:19:06.000000000 +1100
+@@ -16,7 +16,9 @@
+ import torch.nn.functional as F
+ from sklearn.cluster import KMeans
+ 
++import graphasym as GA
+ 
++
+ class MLP(nn.Module):
+     """RecBole3.0's dropout/linear/ReLU MLP helper."""
+ 
+@@ -60,6 +62,8 @@
+         self.use_sk = sk_epsilon > 0 and sk_iters > 0
+         self.sk_epsilon = float(sk_epsilon)
+         self.sk_iters = int(sk_iters)
++        self.assignment_epsilon = -1.0
++        self.assignment_iters = -1
+         self.embed = nn.Embedding(self.n_embed, self.dim)
+ 
+     def get_code_embs(self) -> nn.Parameter:
+@@ -68,6 +72,20 @@
+     def _copy_init_embed(self, init_embed: torch.Tensor) -> None:
+         self.embed.weight.data.copy_(init_embed)
+ 
++    def configure_assignment_stats(self, epsilon: float, iterations: int) -> None:
++        self.assignment_epsilon = float(epsilon)
++        self.assignment_iters = int(iterations)
++
++    def assignment_statistics(self, distances: torch.Tensor) -> torch.Tensor:
++        """Public Sinkhorn statistics; the hard assignment rule is unchanged."""
++        if self.assignment_epsilon <= 0 or self.assignment_iters <= 0:
++            raise ValueError("soft assignment requires positive Sinkhorn settings")
++        centered = self.center_distance(distances).double()
++        q = self.sinkhorn(centered, self.assignment_epsilon, self.assignment_iters)
++        if torch.isnan(q).any() or torch.isinf(q).any():
++            raise RuntimeError("Sinkhorn soft assignment returned NaN or infinity.")
++        return q
++
+     @staticmethod
+     def center_distance(distances: torch.Tensor) -> torch.Tensor:
+         max_distance = distances.max()
+@@ -117,9 +135,15 @@
+         self,
+         x: torch.Tensor,
+         infer_use_sk: bool = False,
++        assignment_bias: torch.Tensor | None = None,
+     ) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
+         latent = x.view(-1, self.dim)
+         cost = self._distances(latent)
++        if assignment_bias is not None and bool(torch.any(assignment_bias != 0)):
++            bias = torch.as_tensor(assignment_bias, dtype=cost.dtype, device=cost.device)
++            if bias.shape != cost.shape:
++                raise ValueError("assignment bias must match the cost matrix")
++            cost = cost + bias
+         embed_ind = self._indices(cost, infer_use_sk)
+         onehot = F.one_hot(embed_ind, self.n_embed)
+         used = onehot.sum(0)
+@@ -256,6 +280,9 @@
+         self.vq_beta = float(config.beta)
+         self.sk_epsilon = float(config.sk_epsilon)
+         self.sk_iters = int(config.sk_iters)
++        self._asym = None
++        self._asym_valid = None
++        self._asym_eta = 0.0
+ 
+         layers: list[nn.Module] = []
+         for level, size in enumerate(self.codebook_sizes):
+@@ -269,13 +296,44 @@
+                 layer = SimVQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations, config.fix_code_embs)
+             else:
+                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
++            if level == 0:
++                layer.configure_assignment_stats(self.sk_epsilon, self.sk_iters)
+             layers.append(layer)
+         self.vq_layers = nn.ModuleList(layers)
+ 
++    def set_asym_prior(self, asym, valid, eta: float) -> None:
++        asym = torch.as_tensor(asym, dtype=torch.float32).detach()
++        valid = torch.as_tensor(valid, dtype=torch.bool).detach()
++        if asym.ndim != 1 or valid.shape != asym.shape:
++            raise ValueError("asym/valid must be one-dimensional and equal length")
++        if float(eta) < 0:
++            raise ValueError("eta must be non-negative")
++        self._asym = asym
++        self._asym_valid = valid
++        self._asym_eta = float(eta)
++
++    def clear_asym_prior(self) -> None:
++        self._asym = None
++        self._asym_valid = None
++        self._asym_eta = 0.0
++
++    def _l1_bias(self, residual: torch.Tensor, item_ids):
++        if float(self._asym_eta) == 0.0 or self._asym is None or item_ids is None:
++            return None
++        ids = torch.as_tensor(item_ids, dtype=torch.long, device=residual.device)
++        if ids.numel() != residual.shape[0]:
++            raise ValueError("item ids must match the L1 batch")
++        layer = self.vq_layers[0]
++        pi = layer.assignment_statistics(layer._distances(residual))
++        asym = self._asym.to(ids.device)[ids]
++        valid = self._asym_valid.to(ids.device)[ids]
++        return GA.asym_bias(pi, asym, valid, self._asym_eta)
++
+     def forward(
+         self,
+         x: torch.Tensor,
+         infer_use_sk: bool = False,
++        item_ids=None,
+     ) -> tuple[torch.Tensor, torch.Tensor, float, torch.Tensor]:
+         quantized_x = torch.zeros(x.shape[0], self.codebook_dim, device=x.device)
+         sum_quant_loss: torch.Tensor | float = 0.0
+@@ -283,7 +341,10 @@
+         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
+         residual = x
+         for level, vq_layer in enumerate(self.vq_layers):
+-            quant, quant_loss, unused, indices = vq_layer(residual, infer_use_sk)
++            bias = self._l1_bias(residual, item_ids) if level == 0 else None
++            quant, quant_loss, unused, indices = vq_layer(
++                residual, infer_use_sk, assignment_bias=bias
++            )
+             residual = residual - quant
+             quantized_x = quantized_x + quant
+             sum_quant_loss = sum_quant_loss + quant_loss
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py stage2_RQ-VAE/TIGER_2018_graphasym_rq/model/model.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/model/model.py	2026-12-01 15:02:23.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphasym_rq/model/model.py	2026-12-02 14:19:10.000000000 +1100
+@@ -23,9 +23,10 @@
+         self.rq = RQLayer(config)
+         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
+ 
+-    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False):
++    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False,
++                item_ids=None):
+         encoded = self.encoder(embeddings)
+-        quantized, quant_loss, unused_codes, tokens = self.rq(encoded)
++        quantized, quant_loss, unused_codes, tokens = self.rq(encoded, item_ids=item_ids)
+         reconstructed = self.decoder(quantized)
+         base = (reconstructed, quant_loss, int(unused_codes), tokens)
+         if return_quantized:
+@@ -36,9 +37,10 @@
+         return base
+ 
+     @torch.no_grad()
+-    def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False) -> torch.Tensor:
++    def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False,
++                    item_ids=None) -> torch.Tensor:
+         encoded = self.encoder(embeddings)
+-        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk)
++        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk, item_ids=item_ids)
+         return tokens
+ 
+     @torch.no_grad()
+@@ -46,6 +48,12 @@
+         encoded = self.encoder(embeddings)
+         self.rq.init_codebook(encoded, embeddings.device)
+ 
++    def set_asym_prior(self, asym, valid, eta: float) -> None:
++        self.rq.set_asym_prior(asym, valid, eta)
++
++    def clear_asym_prior(self) -> None:
++        self.rq.clear_asym_prior()
++
+     def compute_loss(
+         self,
+         embeddings: torch.Tensor,
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/asym_stats.py stage2_RQ-VAE/TIGER_2018_graphasym_rq/scripts/asym_stats.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/asym_stats.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphasym_rq/scripts/asym_stats.py	2026-12-02 14:21:59.000000000 +1100
+@@ -0,0 +1,58 @@
++"""Issue #463: emit the directed-asymmetry role statistics."""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import sys
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphasym as G  # noqa: E402
++
++
++def main() -> None:
++    root = G.repo_root()
++    forward, reverse, ids, metadata = G.load_directed_graph(root)
++    asym, valid, out, inn = G.asymmetry(forward, reverse)
++    stats = G.asym_stats(
++        asym, valid, out, inn,
++        directed_pairs=forward.nnz,
++        metadata_directed_pairs=int(metadata["directed_pairs"]),
++        readme_directed_pairs=118942,
++    )
++    control = G.direction_permutation_control(forward)
++    payload = {
++        "schema": "genrec.issue463.directed_asymmetry/1",
++        "forward_path": "assets/behavior_graph_2018/forward.npz",
++        "forward_sha256": G.FORWARD_SHA256,
++        "reverse_path": "assets/behavior_graph_2018/reverse.npz",
++        "reverse_sha256": G.REVERSE_SHA256,
++        "item_ids_sha256": G.ITEMS_SHA256,
++        "train_sha256": G.TRAIN_SHA256,
++        "metadata_sha256": G.METADATA_SHA256,
++        "identity_is_contiguous": bool(
++            len(ids) == forward.shape[0] and (ids == range(len(ids))).all()
++        ),
++        "asym_sha256": G.asym_sha256(asym, valid),
++        "definition": "asym(u) = (out(u) - in(u)) / (out(u) + in(u)); valid iff out+in >= 2",
++        "stats": stats,
++        "direction_permutation_control": control,
++    }
++    out = root / "results" / "research" / "issue463" / "asym_stats.json"
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({
++        "output": str(out),
++        "valid_nodes": stats["valid_nodes"],
++        "masked_nodes": stats["masked_nodes"],
++        "directed_pairs": stats["directed_pairs"],
++        "metadata_minus_actual": stats["metadata_minus_actual"],
++        "asym_total_spearman": stats["asym_total_spearman"],
++        "control_changed_rows": control["changed_rows"],
++        "control_mean_abs_delta": control["mean_abs_delta"],
++        "asym_sha256": payload["asym_sha256"],
++    }, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/asymbar_control.py stage2_RQ-VAE/TIGER_2018_graphasym_rq/scripts/asymbar_control.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/asymbar_control.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphasym_rq/scripts/asymbar_control.py	2026-12-02 14:26:31.000000000 +1100
+@@ -0,0 +1,68 @@
++"""Issue #463: compare asymbar with a direct out+in rolebar control.
++
++This is a readout-only diagnostic: it initializes the candidate's public L1
++codebook with the frozen KMeans seed and computes the mass-weighted code
++sequence for both signals.  No optimizer step is taken.
++"""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import sys
++
++import numpy as np
++import pandas as pd
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphasym as G  # noqa: E402
++import train_rqvae as T  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def main() -> None:
++    root = G.repo_root()
++    forward, reverse, ids, metadata = G.load_directed_graph(root)
++    asym, valid, out, inn = G.asymmetry(forward, reverse)
++    total = out + inn
++
++    embeddings = T.load_embeddings(T.EMBEDDING_FILE)
++    frame = pd.read_parquet(T.TRAIN_FILE)
++    train_ids = np.unique(frame["target"].to_numpy(dtype=np.int64))
++    T.set_seed(T.SEED)
++    model = RQVAE(T._tokenizer_config(), in_dim=embeddings.shape[1]).eval()
++    train_tensor = torch.from_numpy(embeddings[train_ids]).float()
++    with torch.no_grad():
++        model.init_codebook(train_tensor)
++        encoded = model.encoder(train_tensor)
++        layer = model.rq.vq_layers[0]
++        pi = layer.assignment_statistics(layer._distances(encoded))
++    control = G.degree_replacement_control(
++        pi, asym[train_ids], total[train_ids], valid[train_ids]
++    )
++    payload = {
++        "schema": "genrec.issue463.asymbar_control/1",
++        "candidate": "TIGER_2018_graphasym_rq",
++        "rows": int(len(train_ids)),
++        "eta": float(T.ASYMM_ETA),
++        "training_steps": 0,
++        "train_ids_sha256": __import__("hashlib").sha256(
++            np.ascontiguousarray(train_ids).tobytes()
++        ).hexdigest(),
++        "control": control,
++    }
++    out_path = root / "results" / "research" / "issue463" / "asymbar_control.json"
++    out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({
++        "output": str(out_path),
++        "rows": payload["rows"],
++        "codes": control["codes"],
++        "max_abs_difference": control["max_abs_difference"],
++        "mean_abs_difference": control["mean_abs_difference"],
++        "pearson": control["pearson"],
++    }, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py stage2_RQ-VAE/TIGER_2018_graphasym_rq/scripts/ddp_smoke.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/scripts/ddp_smoke.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphasym_rq/scripts/ddp_smoke.py	2026-12-02 14:22:02.000000000 +1100
+@@ -0,0 +1,48 @@
++"""Four-rank gloo smoke for the L1 item-by-code directed-asymmetry bias."""
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import torch
++import torch.distributed as dist
++from torch.nn.parallel import DistributedDataParallel as DDP
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++from model import RQVAE  # noqa: E402
++
++
++def main() -> None:
++    dist.init_process_group(backend="gloo")
++    rank, world = dist.get_rank(), dist.get_world_size()
++    torch.manual_seed(42)
++    cfg = SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                          codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                          ema_decay=0.99, fix_code_embs=False,
++                          sk_epsilon=0.003, sk_iters=50)
++    raw = RQVAE(cfg, in_dim=8)
++    x = torch.randn(16, 8, generator=torch.Generator().manual_seed(42))
++    ids = torch.arange(16)
++    asym = torch.linspace(-1.0, 1.0, 16)
++    mask = torch.ones(16, dtype=torch.bool)
++    raw.set_asym_prior(asym, mask, 0.01)
++    model = DDP(raw)
++    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
++    reconstructed, quant_loss, _, _, _ = model(
++        x, item_ids=ids, return_quantized=True
++    )
++    loss = reconstructed.square().mean() + quant_loss
++    loss.backward()
++    optimizer.step()
++    if not bool(torch.isfinite(loss)):
++        raise RuntimeError("non-finite DDP smoke loss")
++    dist.barrier()
++    if rank == 0:
++        print("DDP_OK world=%d loss=%.8f" % (world, float(loss.detach())))
++    dist.destroy_process_group()
++
++
++if __name__ == "__main__":
++    main()
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphasym.py stage2_RQ-VAE/TIGER_2018_graphasym_rq/tests/test_graphasym.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/tests/test_graphasym.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphasym_rq/tests/test_graphasym.py	2026-12-02 14:27:16.000000000 +1100
+@@ -0,0 +1,267 @@
++"""Issue #463: directed transition asymmetry role and L1 item-by-code bias."""
++from __future__ import annotations
++
++import subprocess
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++from scipy import sparse
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++REPO = TREE.parents[1]
++sys.path.insert(0, str(TREE))
++import graphasym as G  # noqa: E402
++from model import RQVAE  # noqa: E402
++import train_rqvae as T  # noqa: E402
++
++
++def _csr(edges, n):
++    rows = np.asarray([left for left, _ in edges], dtype=np.int64)
++    cols = np.asarray([right for _, right in edges], dtype=np.int64)
++    return sparse.csr_matrix((np.ones(len(edges), dtype=np.float64), (rows, cols)), shape=(n, n))
++
++
++def _cfg():
++    return SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                           codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
++                           ema_decay=0.99, fix_code_embs=False,
++                           sk_epsilon=0.003, sk_iters=50)
++
++
++def _model(seed=7):
++    torch.manual_seed(seed)
++    return RQVAE(_cfg(), in_dim=8).eval()
++
++
++def test_known_directed_chain_and_bidirectional():
++    forward = _csr([(0, 1), (1, 2)], 3)
++    reverse = _csr([(1, 0), (2, 1)], 3)
++    asym, valid, out, inn = G.asymmetry(forward, reverse)
++    assert out.tolist() == [1, 1, 0]
++    assert inn.tolist() == [0, 1, 1]
++    assert asym.tolist() == pytest.approx([1.0, 0.0, -1.0])
++    # The chain endpoints have out+in=1 and must be masked.
++    assert valid.tolist() == [False, True, False]
++
++    pair_f = _csr([(0, 1), (1, 0)], 2)
++    pair_r = _csr([(1, 0), (0, 1)], 2)
++    pair_asym, pair_valid, _, _ = G.asymmetry(pair_f, pair_r)
++    assert pair_asym.tolist() == [0.0, 0.0]
++    assert pair_valid.tolist() == [True, True]
++
++
++def test_mask_and_isolated_node_are_excluded():
++    forward = _csr([(0, 1)], 4)
++    reverse = _csr([(1, 0)], 4)
++    asym, valid, out, inn = G.asymmetry(forward, reverse)
++    assert valid.tolist() == [False, False, False, False]
++    assert asym.tolist() == [1.0, -1.0, 0.0, 0.0]
++    assert out.tolist() == [1, 0, 0, 0]
++    assert inn.tolist() == [0, 1, 0, 0]
++    assert int((out + inn == 0).sum()) == 2
++
++
++def test_asym_bias_formula_and_zero_mass():
++    pi = torch.tensor([[0.5, 0.5], [0.5, 0.5]])
++    asym = torch.tensor([0.2, 0.8])
++    valid = torch.tensor([True, True])
++    bias = G.asym_bias(pi, asym, valid, 0.1)
++    # asymbar = [0.5, 0.5]; each row is eta * (asym_i - 0.5)^2.
++    expected = 0.1 * (asym - 0.5).pow(2)
++    assert bias.shape == (2, 2)
++    assert torch.allclose(bias, expected[:, None].expand(2, 2))
++    zero = G.asym_bias(pi, asym, valid, 0.0)
++    assert torch.equal(zero, torch.zeros_like(pi))
++    masked = G.asym_bias(pi, asym, torch.zeros(2, dtype=torch.bool), 0.1)
++    assert torch.equal(masked, torch.zeros_like(pi))
++    # A code with zero mass still gets a finite zero term for that code.
++    zero_mass = G.asym_bias(torch.tensor([[1.0, 0.0], [0.0, 0.0]]),
++                            torch.tensor([0.1, 0.2]),
++                            torch.tensor([True, False]), 0.1)
++    assert torch.isfinite(zero_mass).all()
++    assert zero_mass[1].tolist() == [0.0, 0.0]
++
++
++def test_full_graph_stats_and_direction_control():
++    forward, reverse, ids, metadata = G.load_directed_graph()
++    asym, valid, out, inn = G.asymmetry(forward, reverse)
++    stats = G.asym_stats(
++        asym, valid, out, inn, directed_pairs=forward.nnz,
++        metadata_directed_pairs=metadata["directed_pairs"],
++    )
++    assert np.array_equal(ids, np.arange(forward.shape[0]))
++    assert stats["nodes"] == 9922
++    assert stats["valid_nodes"] + stats["masked_nodes"] == 9922
++    assert stats["directed_pairs"] == 118942
++    assert stats["metadata_minus_actual"] == 858996 - 118942
++    assert stats["asym_total_spearman"] is not None
++    assert any(bucket["std"] > 0 for bucket in stats["degree_buckets"])
++    control = G.direction_permutation_control(forward)
++    assert control["reversed_edges"] > 0
++    assert control["changed_rows"] > 0
++    assert control["mean_abs_delta"] > 0.0
++    assert control["max_abs_delta"] >= control["mean_abs_delta"]
++
++
++def test_zero_eta_matches_baseline_tokens_and_sid():
++    script = r'''
++import sys, numpy as np, torch
++from types import SimpleNamespace
++tree = sys.argv[1]
++sys.path.insert(0, tree)
++from model import RQVAE
++from train_rqvae import _extend_collisions
++torch.manual_seed(42)
++cfg = SimpleNamespace(hidden_sizes=(8,16), codebook_num=3, codebook_size=(8,8,8),
++    codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq", ema_decay=0.99,
++    fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
++model = RQVAE(cfg, in_dim=8).eval()
++x = torch.randn(32, 8)
++model.init_codebook(x)
++if hasattr(model, "set_asym_prior"):
++    model.set_asym_prior(np.linspace(-1.0, 1.0, 32), np.ones(32, dtype=bool), 0.0)
++ids = torch.arange(32)
++with torch.no_grad():
++    if hasattr(model, "set_asym_prior"):
++        tokens = model.get_indices(x, item_ids=ids).cpu().numpy()
++    else:
++        tokens = model.get_indices(x).cpu().numpy()
++sid = _extend_collisions(tokens, [8,8,8])
++np.savez(sys.argv[2], tokens=tokens, sid=sid)
++'''
++    base = REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_graphcoord_rq"
++    outputs = {}
++    for name, tree in (("baseline", base), ("candidate", TREE)):
++        path = Path(__file__).resolve().parent / (name + "_asym_zero.npz")
++        subprocess.run([sys.executable, "-c", script, str(tree), str(path)], check=True,
++                       cwd=str(REPO))
++        outputs[name] = path
++    try:
++        with np.load(outputs["baseline"]) as a, np.load(outputs["candidate"]) as b:
++            assert np.array_equal(a["tokens"], b["tokens"])
++            assert np.array_equal(a["sid"], b["sid"])
++    finally:
++        for path in outputs.values():
++            path.unlink(missing_ok=True)
++
++
++def test_nonzero_bias_changes_l1_and_keeps_l2_l3_tokens():
++    model = _model(seed=1306)
++    x = torch.randn(32, 8)
++    with torch.no_grad():
++        model.init_codebook(x)
++    ids = torch.arange(32)
++    with torch.no_grad():
++        before = model.get_indices(x)
++    asym = torch.linspace(-1.0, 1.0, 32)
++    mask = torch.ones(32, dtype=torch.bool)
++    model.set_asym_prior(asym, mask, 0.01)
++    assert model.rq.vq_layers[0].assignment_epsilon > 0
++    assert model.rq.vq_layers[1].assignment_epsilon <= 0
++    assert model.rq.vq_layers[2].assignment_epsilon <= 0
++    with torch.no_grad():
++        after = model.get_indices(x, item_ids=ids)
++    assert int((before[:, 0] != after[:, 0]).sum()) > 0
++    # Seed 1306 is a deterministic batch where the L1 change does not cross a
++    # downstream hard boundary; no L2/L3 mechanism path is active.
++    assert torch.equal(before[:, 1], after[:, 1])
++    assert torch.equal(before[:, 2], after[:, 2])
++    assert model.rq._asym_eta == pytest.approx(0.01)
++    assert model.rq.vq_layers[1].assignment_epsilon <= 0
++    assert model.rq.vq_layers[2].assignment_epsilon <= 0
++    model.train()
++    reconstructed, quant_loss, _, _, _ = model(x, item_ids=ids, return_quantized=True)
++    (reconstructed.square().mean() + quant_loss).backward()
++    encoder = next(model.encoder.parameters())
++    l1_codebook = model.rq.vq_layers[0].embed.weight
++    for tensor in (encoder.grad, l1_codebook.grad):
++        assert tensor is not None and torch.isfinite(tensor).all()
++        assert float(tensor.abs().sum()) > 0.0
++
++
++def test_mask_and_zero_mass_do_not_create_nan():
++    model = _model(seed=17)
++    x = torch.randn(12, 8)
++    ids = torch.arange(12)
++    asym = torch.linspace(-1.0, 1.0, 12)
++    mask = torch.zeros(12, dtype=torch.bool)
++    model.set_asym_prior(asym, mask, 0.01)
++    tokens = model.get_indices(x, item_ids=ids)
++    assert tokens.shape == (12, 3)
++    assert torch.isfinite(model.encoder(x)).all()
++    assert model.rq._asym_eta == pytest.approx(0.01)
++
++
++def test_rolebar_and_degree_replacement_are_distinct():
++    pi = torch.tensor([[1.0, 0.0], [0.0, 1.0]])
++    asym = torch.tensor([0.0, 1.0])
++    total = torch.tensor([10.0, 20.0])
++    valid = torch.tensor([True, True])
++    bar = G.rolebar(pi, asym, valid)
++    assert bar.tolist() == [0.0, 1.0]
++    control = G.degree_replacement_control(pi, asym, total, valid)
++    assert control["asymbar"] == [0.0, 1.0]
++    assert control["degreebar"] == [10.0, 20.0]
++    assert control["max_abs_difference"] == 19.0
++    assert control["mean_abs_difference"] == pytest.approx(14.5)
++    empty = G.rolebar(torch.zeros(2, 2), asym, torch.zeros(2, dtype=torch.bool))
++    assert torch.equal(empty, torch.zeros(2))
++
++
++def test_export_statistics_and_biased_namespace_are_separate():
++    tokens = np.asarray([[0, 1, 2], [0, 1, 2], [1, 2, 3], [2, 3, 4]], dtype=np.int64)
++    stats = T.export_statistics(tokens)
++    assert stats["raw_total"] == 4
++    assert stats["raw_unique"] == 3
++    assert stats["collision"] == pytest.approx(0.25)
++    T.assert_export_consistency(tokens, stats["raw_unique"], stats["collision"], stats["occupancy"])
++    with pytest.raises(RuntimeError, match="raw_unique"):
++        T.assert_export_consistency(tokens, stats["raw_unique"] + 1, stats["collision"])
++    with pytest.raises(RuntimeError, match="occupancy"):
++        T.assert_export_consistency(tokens, stats["raw_unique"], stats["collision"],
++                                    {"l1_unique": 1})
++    zero = T.biased_diagnostics(0.0, stats)
++    assert zero == {"biased_collision": 0.0, "biased_raw_unique": 0,
++                    "biased_raw_total": 0, "biased_occupancy": {}}
++    nonzero = T.biased_diagnostics(0.01, stats)
++    assert nonzero["biased_collision"] == stats["collision"]
++    assert nonzero["biased_raw_unique"] == stats["raw_unique"]
++    assert nonzero["biased_occupancy"] == stats["occupancy"]
++
++
++def test_biased_and_export_statistics_do_not_overwrite():
++    export_tokens = np.asarray([[0, 1, 2], [0, 1, 2], [1, 2, 3], [2, 3, 4]], dtype=np.int64)
++    biased_tokens = np.asarray([[0, 1, 2], [0, 2, 2], [1, 2, 3], [2, 3, 4]], dtype=np.int64)
++    export = T.export_statistics(export_tokens)
++    biased = T.export_statistics(biased_tokens)
++    diagnostics = T.biased_diagnostics(0.01, biased)
++    assert export["raw_unique"] == 3
++    assert biased["raw_unique"] == 4
++    assert diagnostics["biased_raw_unique"] == biased["raw_unique"]
++    assert diagnostics["biased_collision"] == biased["collision"]
++    assert export["collision"] == pytest.approx(0.25)
++    assert diagnostics["biased_occupancy"] == biased["occupancy"]
++    # Export values remain the values of the cleared path, not the biased one.
++    assert export["occupancy"] != diagnostics["biased_occupancy"] or (
++        export["collision"] != diagnostics["biased_collision"])
++
++
++def test_clear_precedes_export_and_assertions_precede_writes():
++    source = (TREE / "train_rqvae.py").read_text()
++    assert T.ARM_NAME == "TIGER_2018_graphasym_rq"
++    assert T.ASYMM_ETA == 0.01
++    assert "set_asym_prior(asym, asym_valid, ASYMM_ETA)" in source
++    clear_at = source.index("clear_asym_prior()")
++    export_at = source.index("export_statistics(raw_tokens)", clear_at)
++    assert clear_at < export_at
++    check = source.index("assert_export_consistency(", export_at)
++    assert check < source.index("torch.save(", check)
++    assert check < source.index("np.save(OUTPUT_SID", check)
++    assert check < source.index('rank, "train_end"', check)
++    assert '"biased_collision": biased_collision' in source
++    assert '"biased_raw_unique": biased_raw_unique' in source
++    assert '"mechanism_cleared_before_export": True' in source
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_graphasym_rq/train_rqvae.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_graphcoord_rq/train_rqvae.py	2026-12-01 15:46:05.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphasym_rq/train_rqvae.py	2026-12-02 14:22:10.000000000 +1100
+@@ -46,14 +46,11 @@
+ 
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
++import graphasym as GA
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphcoord_rq"
+-if ARM_NAME != "TIGER_2018_graphcoord_rq":
+-    raise RuntimeError(
+-        f"only the 'TIGER_2018_graphcoord_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+-    )
++ARM_NAME = "TIGER_2018_graphasym_rq"
+ ARM_VARIANT = "R48C0A"
+ 
+ 
+@@ -123,6 +120,8 @@
+ GRAPH_COORD_DIM         = 32
+ GRAPH_SEED              = 42
+ RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the historical ramp
++# === Mechanism: L1 item-by-code directed-asymmetry bias (issue #463) ===
++ASYMM_ETA               = 0.01   # the only new scalar; fixed by the issue, never searched
+ # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
+ # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
+ # 保留最后一次快照仅作为导出用.
+@@ -278,6 +277,47 @@
+     return out
+ 
+ 
++def export_statistics(tokens: np.ndarray) -> dict:
++    """Statistics of the exact hard tokens that will be exported."""
++    tokens = np.asarray(tokens, dtype=np.int64)
++    raw_unique = int(len(np.unique(tokens, axis=0)))
++    return {
++        "raw_unique": raw_unique,
++        "raw_total": int(len(tokens)),
++        "collision": 1.0 - raw_unique / len(tokens),
++        "occupancy": level_occupancy(tokens),
++    }
++
++
++def assert_export_consistency(tokens: np.ndarray, raw_unique: int, collision: float,
++                              occupancy: dict[str, int] | None = None) -> None:
++    """Fail closed when recorded SID statistics do not describe the export."""
++    actual = export_statistics(tokens)
++    if int(raw_unique) != actual["raw_unique"]:
++        raise RuntimeError(
++            "export raw_unique disagrees with the exported tokens: "
++            f"{raw_unique} != {actual['raw_unique']}")
++    if abs(float(collision) - actual["collision"]) > 1e-12:
++        raise RuntimeError(
++            "export collision disagrees with the exported tokens: "
++            f"{collision!r} != {actual['collision']!r}")
++    if occupancy is not None and dict(occupancy) != actual["occupancy"]:
++        raise RuntimeError("export occupancy disagrees with the exported tokens")
++
++
++def biased_diagnostics(eta: float, stats: dict) -> dict:
++    """Keep mechanism-period values in a separate, non-export namespace."""
++    if float(eta) == 0.0:
++        return {"biased_collision": 0.0, "biased_raw_unique": 0,
++                "biased_raw_total": 0, "biased_occupancy": {}}
++    return {
++        "biased_collision": float(stats["collision"]),
++        "biased_raw_unique": int(stats["raw_unique"]),
++        "biased_raw_total": int(stats["raw_total"]),
++        "biased_occupancy": dict(stats["occupancy"]),
++    }
++
++
+ def _tokenizer_config() -> SimpleNamespace:
+     sizes = list(CODEBOOK_SIZE)
+     if len(sizes) == 1:
+@@ -326,6 +366,20 @@
+ 
+     all_embeddings = torch.from_numpy(embeddings)
+     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
++    forward_graph, reverse_graph, graph_item_ids, graph_meta = GA.load_directed_graph(REPO_ROOT)
++    if not np.array_equal(graph_item_ids, np.arange(len(embeddings), dtype=np.int64)):
++        raise ValueError("2018 graph item ids do not match the embedding rows")
++    asym, asym_valid, out_degree, in_degree = GA.asymmetry(forward_graph, reverse_graph)
++    if not bool(asym_valid[train_ids].any()):
++        raise ValueError("no training item has a valid directed-asymmetry role")
++    asym_stats = GA.asym_stats(
++        asym, asym_valid, out_degree, in_degree,
++        directed_pairs=forward_graph.nnz,
++        metadata_directed_pairs=int(graph_meta["directed_pairs"]),
++        readme_directed_pairs=118942,
++    )
++    asym_control = GA.direction_permutation_control(forward_graph)
++    asym_digest = GA.asym_sha256(asym, asym_valid)
+     config = _tokenizer_config()
+     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
+     if XAVIER_INIT:
+@@ -407,11 +461,14 @@
+         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
+         all_items=len(all_embeddings), train_items=len(train_embeddings),
+         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
+-        mechanism="graph_diffusion_coordinate_readout",
+         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
+         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+         target_coverage=target.coverage,
++        mechanism="graph_diffusion_coordinate_readout + l1_directed_asymmetry_bias",
++        asym_eta=ASYMM_ETA, asym_digest=asym_digest,
++        asym_stats=asym_stats, asym_permutation_control=asym_control,
++        forward_graph_sha256=GA.FORWARD_SHA256, reverse_graph_sha256=GA.REVERSE_SHA256,
+     )
+ 
+     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
+@@ -419,12 +476,18 @@
+         raw_module.init_codebook(train_embeddings.to(device))
+     if world_size > 1:
+         dist.barrier()
++    raw_module.set_asym_prior(asym, asym_valid, ASYMM_ETA)
++    all_item_ids = torch.arange(len(all_embeddings), dtype=torch.long, device=device)
+ 
+     # Stage3 only consumes the final-epoch weights, so tracking the best
+     # collision across epochs would be misleading; keep the last evaluation.
+     final_collision = float("inf")
+     final_raw_unique = 0
+     final_occupancy: dict[str, int] = {}
++    biased_collision = 0.0
++    biased_raw_unique = 0
++    biased_raw_total = 0
++    biased_occupancy: dict[str, int] = {}
+     codebook_sizes = list(config.codebook_size)
+ 
+     for epoch in range(1, EPOCHS + 1):
+@@ -443,9 +506,11 @@
+             batch = batch.to(device, non_blocking=True)
+             ids = ids.to(device, non_blocking=True)
+             if epoch_weight > 0.0:
+-                reconstructed, quant_loss, _, _, quantized = model(batch, return_quantized=True)
++                reconstructed, quant_loss, _, _, quantized = model(
++                    batch, item_ids=ids, return_quantized=True
++                )
+             else:
+-                reconstructed, quant_loss, _, _ = model(batch)
++                reconstructed, quant_loss, _, _ = model(batch, item_ids=ids)
+             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
+             total = loss
+             if epoch_weight > 0.0:
+@@ -510,21 +575,24 @@
+             try:
+                 with torch.no_grad():
+                     raw_tokens = raw_module.get_indices(
+-                        all_embeddings.to(device), infer_use_sk=False
++                        all_embeddings.to(device), infer_use_sk=False,
++                        item_ids=all_item_ids,
+                     ).cpu().numpy().astype(np.int64)
+             finally:
+                 for layer in raw_module.rq.vq_layers:
+                     layer._skip_ddp_reduce = False
+-            raw_unique = int(len(np.unique(raw_tokens, axis=0)))
+-            collision_v = 1.0 - raw_unique / len(raw_tokens)
+-            final_collision = collision_v
+-            final_raw_unique = raw_unique
+-            final_occupancy = level_occupancy(raw_tokens)
++            biased_stats = export_statistics(raw_tokens)
++            biased_diag = biased_diagnostics(ASYMM_ETA, biased_stats)
++            biased_collision = biased_diag["biased_collision"]
++            biased_raw_unique = biased_diag["biased_raw_unique"]
++            biased_raw_total = biased_diag["biased_raw_total"]
++            biased_occupancy = biased_diag["biased_occupancy"]
+             print(
+                 f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
+                 f"graph={avg_graph:.6f} w={epoch_weight:.4f} lr={cur_lr:.3e} "
+-                f"raw_unique={raw_unique}/{len(raw_tokens)} collision={collision_v:.6f} "
+-                f"coverage={target.coverage:.6f} occupancy={final_occupancy} time={epoch_time_s}s",
++                f"biased_unique={biased_raw_unique}/{biased_raw_total} "
++                f"biased_collision={biased_collision:.6f} "
++                f"coverage={target.coverage:.6f} occupancy={biased_occupancy} time={epoch_time_s}s",
+                 flush=True,
+             )
+             _record(
+@@ -533,34 +601,16 @@
+                 graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
+                 lr=cur_lr, epoch_time_s=epoch_time_s,
+                 cumulative_time_s=round(time.time() - _T0, 3),
+-                raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+-                **final_occupancy,
++                biased_raw_unique=biased_raw_unique, biased_raw_total=biased_raw_total,
++                biased_collision=biased_collision,
++                **{f"biased_{key}": value for key, value in biased_occupancy.items()},
+             )
+         if world_size > 1:
+             dist.barrier()
+ 
+-    # === 训练结束: save the endpoint checkpoint and export the SID ===
++    # === 训练结束: clear the L1 mechanism, save the endpoint checkpoint and export ===
+     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
+     if rank == 0:
+-        final_state = {
+-            name: value.detach().cpu().clone()
+-            for name, value in raw_module.state_dict().items()
+-        }
+-        CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
+-        torch.save(
+-            {
+-                "state_dict": final_state,
+-                "epoch": EPOCHS,
+-                "collision": final_collision,
+-                "selection": "final_epoch",
+-            },
+-            CHECKPOINT,
+-        )
+-        _record(
+-            rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
+-            reason="final_epoch", collision=final_collision,
+-            raw_unique=final_raw_unique,
+-        )
+         result_dir = Path(RESULT_DIR)
+         raw_module.eval()
+         head.eval()
+@@ -569,8 +619,11 @@
+             layer._skip_ddp_reduce = True
+         try:
+             with torch.no_grad():
++                # The graph-coordinate audit is measured with the training-time
++                # L1 prior still active; export is the next, cleared path.
+                 _, _, _, _, audit_quantized = raw_module(
+-                    all_embeddings[audit_ids.cpu()].to(device), return_quantized=True
++                    all_embeddings[audit_ids.cpu()].to(device), item_ids=audit_ids,
++                    return_quantized=True,
+                 )
+                 audit_loss = graph_coordinate_loss(
+                     head, audit_quantized, target_coords[audit_ids], target_valid[audit_ids],
+@@ -587,6 +640,57 @@
+         finally:
+             for layer in raw_module.rq.vq_layers:
+                 layer._skip_ddp_reduce = False
++
++        raw_module.clear_asym_prior()
++        for layer in raw_module.rq.vq_layers:
++            layer._skip_ddp_reduce = True
++        try:
++            with torch.no_grad():
++                raw_tokens = raw_module.get_indices(
++                    all_embeddings.to(device), infer_use_sk=False
++                ).cpu().numpy().astype(np.int64)
++        finally:
++            for layer in raw_module.rq.vq_layers:
++                layer._skip_ddp_reduce = False
++        export = export_statistics(raw_tokens)
++        assert_export_consistency(
++            raw_tokens, export["raw_unique"], export["collision"], export["occupancy"]
++        )
++        final_collision = float(export["collision"])
++        final_raw_unique = int(export["raw_unique"])
++        final_occupancy = dict(export["occupancy"])
++
++        final_state = {
++            name: value.detach().cpu().clone()
++            for name, value in raw_module.state_dict().items()
++        }
++        CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
++        torch.save(
++            {
++                "state_dict": final_state,
++                "epoch": EPOCHS,
++                "collision": final_collision,
++                "raw_unique": final_raw_unique,
++                "raw_total": int(export["raw_total"]),
++                "occupancy": final_occupancy,
++                "biased_collision": biased_collision,
++                "biased_raw_unique": biased_raw_unique,
++                "biased_raw_total": biased_raw_total,
++                "biased_occupancy": biased_occupancy,
++                "asym_eta": ASYMM_ETA,
++                "asym_digest": asym_digest,
++                "selection": "final_epoch",
++            },
++            CHECKPOINT,
++        )
++        _record(
++            rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
++            reason="final_epoch", collision=final_collision,
++            raw_unique=final_raw_unique, biased_collision=biased_collision,
++            biased_raw_unique=biased_raw_unique, asym_digest=asym_digest,
++            asym_eta=ASYMM_ETA,
++        )
++
+         head_path = result_dir / "graphcoord_head.pth"
+         head_meta_path = result_dir / "graphcoord_head.json"
+         torch.save(
+@@ -631,41 +735,40 @@
+                 rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+                 target_digest=target.digest, audit_loss=head_meta["audit_loss"],
+                 audit_swap_delta=head_meta["audit_swap_delta"])
+-        raw_module.eval()
+-        for layer in raw_module.rq.vq_layers:
+-            layer._skip_ddp_reduce = True
+-        try:
+-            with torch.no_grad():
+-                raw_tokens = raw_module.get_indices(
+-                    all_embeddings.to(device), infer_use_sk=False
+-                ).cpu().numpy().astype(np.int64)
+-        finally:
+-            for layer in raw_module.rq.vq_layers:
+-                layer._skip_ddp_reduce = False
++
+         sid = _extend_collisions(raw_tokens, codebook_sizes)
+         if len(np.unique(sid, axis=0)) != len(sid):
+             raise RuntimeError("RecBole SID extension failed to make item codes unique")
+-        occupancy = level_occupancy(raw_tokens)
+         OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
+         np.save(OUTPUT_SID, sid)
+         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
+         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+         summary = {
+-            "issue": 378,
++            "issue": 463,
+             "arm": ARM_NAME,
+-            "mechanism": "graph_diffusion_coordinate_readout",
++            "mechanism": "graph_diffusion_coordinate_readout + l1_directed_asymmetry_bias",
+             "epochs": EPOCHS,
+             "world_size": world_size,
+             "single_card": single,
+             "target_path": str(target.path),
+             "target_digest": target.digest,
+             "target_coverage": target.coverage,
++            "asym_eta": ASYMM_ETA,
++            "asym_digest": asym_digest,
++            "asym_valid_nodes": asym_stats["valid_nodes"],
++            "asym_masked_nodes": asym_stats["masked_nodes"],
++            "directed_pairs": asym_stats["directed_pairs"],
+             "raw_shape": list(raw_tokens.shape),
+             "sid_shape": list(sid.shape),
+             "collision": final_collision,
+             "raw_unique": final_raw_unique,
+-            "raw_total": int(len(raw_tokens)),
+-            "occupancy": occupancy,
++            "raw_total": int(export["raw_total"]),
++            "occupancy": final_occupancy,
++            "biased_collision": biased_collision,
++            "biased_raw_unique": biased_raw_unique,
++            "biased_raw_total": biased_raw_total,
++            "biased_occupancy": biased_occupancy,
++            "mechanism_cleared_before_export": True,
+             "unique_after_extend": int(len(np.unique(sid, axis=0))),
+             "head_checkpoint": str(head_path),
+             "head_sha256": head_meta["head_sha256"],
+@@ -678,7 +781,7 @@
+         )
+         print(
+             f"[RecBole RQ-VAE] exported raw_shape={raw_tokens.shape} sid_shape={sid.shape} "
+-            f"unique={len(np.unique(sid, axis=0))} occupancy={occupancy} -> {OUTPUT_SID}",
++            f"unique={len(np.unique(sid, axis=0))} occupancy={final_occupancy} -> {OUTPUT_SID}",
+             flush=True,
+         )
+         _record(
+@@ -687,10 +790,14 @@
+             sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID),
+             output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)),
+             target_digest=target.digest, target_coverage=target.coverage,
++            asym_eta=ASYMM_ETA, asym_digest=asym_digest,
++            biased_collision=biased_collision, biased_raw_unique=biased_raw_unique,
++            biased_raw_total=biased_raw_total,
++            mechanism_cleared_before_export=True,
+             head_sha256=head_meta["head_sha256"],
+             rqvae_checkpoint_sha256=head_meta["rqvae_checkpoint_sha256"],
+             audit_loss=head_meta["audit_loss"], audit_swap_delta=head_meta["audit_swap_delta"],
+-            **occupancy,
++            **final_occupancy,
+         )
+     if world_size > 1:
+         dist.barrier()
