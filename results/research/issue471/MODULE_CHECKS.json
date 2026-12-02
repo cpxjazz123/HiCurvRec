@@ -1,0 +1,51 @@
+{
+  "schema": "genrec.issue471.module_checks/1",
+  "source": {
+    "graphcut": "ab7de60196beb1d9f6c004106f1892db926b756eb241373010375a36e66ad46e",
+    "graphcut_reference": "72bbd81446344a292820951e138fffe2cd4e925f1f83591d1817276ea0d98774",
+    "model/layers": "b074fee007e246e7ac6418a3d94dd73ac2d75528e8414fcc682258d8086800e3",
+    "model/model": "8f571c86b4ea718ffb506bfca746f84fc2592ffec8c77c7c95d9f01a2113d133",
+    "train_rqvae": "3053d906e1f9638668a226feecb4ed7be3e739054b8e218b50ae8dfb260a8cd6",
+    "tests/test_graphcut": "d6fed4a2f78cc9a53a3121bdf325a540504ae42fc5a2b1f5e6aac18da05340a6",
+    "tests/test_known_answers": "8024add17035e52d7337373859caa55f2b6f6a5d42a114a1b42676e62cb6a82c",
+    "tests/test_reference": "f302b11b4c556e7b955b0f34c524ec7eef78b16b760d7300cfd6189d8992d308",
+    "tests/test_mutation": "3c6284db779475a6724fe98f6886000f69c34a53923a90ef5b941502cb0ef8fd",
+    "scripts/ddp_smoke": "7ec597b733dea295692233a71785093b5fc9dd8b78472a6f3add9340cd477ee7",
+    "scripts/loss_invariance": "b0ffd5899c7205fd3a08337313b25b435cd7ea633b1b6c2f6915e754c521fb8e",
+    "scripts/init_evidence": "2411cfc950a01791b35aae6359e9d456e139a7717b2dc2f57edea13eb6ed5207",
+    "BASELINE": "6a8fd5c1dca51e0c0922a0280ae2ac5728e8b2e6d9847513d39c52aa4e1b7f1d",
+    "CANDIDATE_DIFF": "63e01326dcad507a4015ed2fdb8aaef9bae426723eead57cd6ac76019d1da3fe"
+  },
+  "checks": [
+    {
+      "name": "candidate-tests",
+      "command": "genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphcut_rq/tests -q",
+      "exit_code": 0,
+      "result": "41 passed in 7.01s",
+      "log": "results/research/issue471/pytest.txt"
+    },
+    {
+      "name": "init-evidence",
+      "command": "genrec_env_v2/bin/python3.9 stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/init_evidence.py",
+      "exit_code": 0,
+      "result": "normalized_cut; 3 splits; 256 centers; 0 duplicates",
+      "log": "results/research/issue471/init_evidence.txt",
+      "output": "results/research/issue471/init_evidence.json"
+    },
+    {
+      "name": "loss-invariance",
+      "command": "genrec_env_v2/bin/python3.9 stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/loss_invariance.py",
+      "exit_code": 0,
+      "result": "loss/quant/coordinate/gradient equal",
+      "log": "results/research/issue471/loss_invariance.txt",
+      "output": "results/research/issue471/loss_invariance.json"
+    },
+    {
+      "name": "four-rank-ddp",
+      "command": "genrec_env_v2/bin/torchrun --nproc_per_node=4 stage2_RQ-VAE/TIGER_2018_graphcut_rq/scripts/ddp_smoke.py",
+      "exit_code": 0,
+      "result": "DDP_OK world=4 loss=0.03847298 mode=normalized_cut splits=3 centers=8",
+      "log": "results/research/issue471/ddp_smoke.txt"
+    }
+  ]
+}
