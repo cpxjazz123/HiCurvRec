@@ -61,13 +61,18 @@ def _mobius_sub(x: torch.Tensor, y: torch.Tensor, c: float = CURVATURE) -> torch
 
 
 def _squared_poincare(p: torch.Tensor, q: torch.Tensor, c: float = CURVATURE) -> torch.Tensor:
-    """The squared Poincare distance between two ball points (issue 491)."""
+    """The squared Poincare distance between two ball points (issue 491).
+
+    The asinh form has bounded gradients (issue #179's finding): the acosh form's
+    derivative diverges for near-coincident pairs, which is exactly the post-
+    selection case and collapsed the codebooks in the smoke.
+    """
     p2 = p.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
     q2 = q.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
-    diff2 = (p - q).pow(2).sum(-1, keepdim=True)
-    denom = ((1 - c * p2) * (1 - c * q2)).clamp_min(1e-8)
-    arg = (1 + 2 * c * diff2 / denom).clamp_min(1.0 + 1e-7)
-    d = (2.0 / c) * torch.acosh(arg)
+    diff = ((p - q).pow(2).sum(-1, keepdim=True)).clamp_min(0.0).sqrt()
+    denom = ((1 - c * p2) * (1 - c * q2)).clamp_min(1e-8).sqrt()
+    root = (c ** 0.5) * diff / denom
+    d = (2.0 / (c ** 0.5)) * torch.asinh(root)
     return d * d
 
 
