@@ -232,3 +232,11 @@
   test asserts different candidates for the same x.
 - Run stage2_d884ccac: three-level collision 0.999899 -> SID admission refuses;
   no Stage3.  The earlier QINCo runs stay diagnostics.
+
+## 2026-12-02 QINCo real codebook initialisation (#470)
+
+- init_codebook fits each level's actual table (self.embed at level 0, cond.base
+  for conditional levels) with the residual KMeans (random_state 42, rank-0
+  broadcast); the std=0.02 placeholder is removed.
+- Run stage2_6abe5a1d: three-level collision 0.999798 -> SID admission refuses;
+  no Stage3.  All earlier QINCo runs stay diagnostics; the item_sids is 5a82182.
