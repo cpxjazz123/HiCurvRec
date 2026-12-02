@@ -17,8 +17,11 @@ import numpy as np
 SCHEMA = "genrec.stage4.audit/1"
 REPO = Path(__file__).resolve().parents[2]
 import sys
+sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "stage3_T5Train"))
 from sid_namespace import raw_to_token  # noqa: E402
+from tools.stage4.target_identity import (  # noqa: E402
+    TargetIdentityError, check_metrics_payload, declared_target)
 STAGE3_ROOT = REPO / "results/stage3_T5Train"
 STAGE2_ROOT = REPO / "results/stage2_RQ-VAE"
 REPORT_ROOT = REPO / "results/research/stage4/audits"
@@ -293,6 +296,10 @@ def _check_sid_metrics(issues: list[dict], final: dict, sid: Path, sid_sha: str,
         _issue(issues, "stage2_metrics_sid", "FAIL", "stage2 metrics sid_sha256 disagrees")
     if payload.get("sid_path") and _canonical(payload["sid_path"], REPO).resolve() != sid.resolve():
         _issue(issues, "stage2_metrics_sid_path", "FAIL", "stage2 metrics sid_path disagrees")
+    try:
+        check_metrics_payload(payload, declared_target(arm, repo), repo)
+    except TargetIdentityError as exc:
+        _issue(issues, "stage2_target_identity", "FAIL", str(exc))
 
 
 def audit_run(generation: Path, repo: Path | None = None) -> dict:

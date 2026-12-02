@@ -1,0 +1,34 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 457,
+  "inherited_from": "issue449",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Persisted Stage2 metrics must be checked against the candidate's literal target declaration; self-comparison is not evidence.",
+      "status": "RESOLVED",
+      "evidence": [
+        "tools/stage4/target_identity.py",
+        "results/research/curvature_gain/stage2_metrics_pos.py",
+        "results/research/issue457/tests/test_metrics_production.py"
+      ],
+      "origin_issue": 457,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "R2 189/190/191 are valid target-bound evidence.",
+      "status": "REFUTED",
+      "evidence": [
+        "real audit_run stage2_target_identity=FAIL",
+        "results/research/issue139/r2_ledger.json gate_annotation"
+      ],
+      "origin_issue": 457,
+      "opened_round": "r01",
+      "last_update": "2026-12-02",
+      "reopen_reason": null
+    }
+  ]
+}

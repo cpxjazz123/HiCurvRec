@@ -20,6 +20,8 @@ Tool:
     coverage and the merged `decode_trace.npz` identity, recall and rank
     reproduction
   - checks the metrics stream and the actual `Epoch 150/150` log line
+  - checks the Stage2 metrics `graph_target` against the candidate source's
+    declared target identity (missing declaration is `FAIL`)
   - writes `results/research/stage4/audits/audit_<UTC>.json` and `latest.json`
 
 Verdicts:

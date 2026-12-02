@@ -42,6 +42,8 @@ from tools.issue252.archive_audit import validate_binding  # noqa: E402
 from tools.issue252.run_workspace import run_from_sid  # noqa: E402
 
 from r2_layout import Ledger, sha256, upload_directory, verify_upload  # noqa: E402
+from tools.stage4.target_identity import (  # noqa: E402
+    TargetIdentityError, check_metrics_file, declared_target)
 
 RESULTS = REPO / "results"
 TREES = REPO / "stage2_RQ-VAE"
@@ -142,6 +144,29 @@ def archive_key(arm: str, sid_path: Path) -> str:
     return "%s/%s" % (arm.replace("/", "__"), sha256(Path(sid_path))[:12])
 
 
+def check_stage2_target(arm: str, sid: Path, repo: Path = REPO) -> dict:
+    """Fail closed unless the Stage2 metrics name the candidate's declared target."""
+    try:
+        expected = declared_target(arm, repo)
+        record = (Path(repo) / "results/stage2_RQ-VAE" / arm / "stage2_metrics"
+                  / (sha256(sid) + ".json"))
+        if not record.is_file():
+            raise TargetIdentityError("missing Stage2 metrics record " + str(record),
+                                      expected, None)
+        check_metrics_file(record, expected, repo)
+        return expected
+    except TargetIdentityError as exc:
+        receipt = (Path(repo) / "results/research/issue139/target_identity_failures"
+                   / (arm.replace("/", "__") + "_" + sha256(sid)[:12] + ".json"))
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(json.dumps({
+            "schema": "genrec.issue139.target_identity_failure/1",
+            "arm": arm, "sid_sha256": sha256(sid),
+            "expected": exc.expected, "actual": exc.actual, "error": str(exc),
+        }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        raise
+
+
 def _required(path: Path, label: str) -> Path:
     if not path.is_file():
         raise ValueError("missing necessary %s: %s" % (label, path))
@@ -190,6 +215,7 @@ def stage(arm: str, staging: Path, tree: Path | None = None,
         raise ValueError("Stage3 SID sha256 mismatch")
     if block.get("stage2_checkpoint_sha256") != sha256(checkpoint):
         raise ValueError("Stage3 checkpoint sha256 mismatch")
+    check_stage2_target(arm, sid)
     binding = _required(_input_path(block, "archive_binding"), "archive binding")
     if block.get("archive_binding_sha256") != sha256(binding):
         raise ValueError("Stage3 archive binding sha256 mismatch")

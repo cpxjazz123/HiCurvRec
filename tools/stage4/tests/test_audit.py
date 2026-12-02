@@ -58,8 +58,19 @@ def make_run(tmp_path: Path) -> tuple[Path, Path]:
     export = sid.parent / "export_manifest.json"
     binding = sid.parent / "archive_binding.json"
     _write(sid, {str(i): [i, 0, 0, 0, 0] for i in range(N)})
+    target_rel = "results/research/curvature_gain/test_target.npz"
+    target_sha = "a" * 64
+    target_digest = "b" * 64
+    target_rule = "test.target.v1"
+    (tmp_path / "stage2_RQ-VAE" / ARM).mkdir(parents=True, exist_ok=True)
+    (tmp_path / "stage2_RQ-VAE" / ARM / "graphcoord.py").write_text(
+        "TARGET_REL = ('results', 'research', 'curvature_gain', 'test_target.npz')\n"
+        "TARGET_SHA256 = %r\nTARGET_DIGEST = %r\nTARGET_RULE_ID = %r\n"
+        % (target_sha, target_digest, target_rule), encoding="utf-8")
     _write(tmp_path / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / f"{sha(sid)}.json",
-           {"sid_sha256": sha(sid), "sid_path": str(sid)})
+           {"sid_sha256": sha(sid), "sid_path": str(sid),
+            "graph_target": {"path": target_rel, "sha256": target_sha,
+                             "content_digest": target_digest, "rule_id": target_rule}})
     _write(s2ckpt, b"stage2-checkpoint")
     _write(export, {"schema": "test/export"})
     _write(binding, {"schema": "test/binding"})
@@ -191,6 +202,32 @@ def test_trace_recall_mismatch_fails(tmp_path):
     result = A.audit(repo_root=tmp_path, include_passing=True)
     assert result["counts"]["FAIL"] == 1
     assert any(issue["check"] == "trace_recall" for issue in result["runs"][0]["issues"])
+
+
+def test_stage2_target_identity_mismatch_fails(tmp_path):
+    gen, _ = make_run(tmp_path)
+    sid = Path(json.loads((gen / "test_final.json").read_text())["sid_path"])
+    metrics = tmp_path / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / f"{sha(sid)}.json"
+    payload = json.loads(metrics.read_text())
+    payload["graph_target"]["sha256"] = "f" * 64
+    payload["graph_target"]["rule_id"] = "issue378"
+    metrics.write_text(json.dumps(payload), encoding="utf-8")
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["counts"]["FAIL"] == 1
+    assert result["runs"][0]["archive_ready"] is False
+    assert any(issue["check"] == "stage2_target_identity" for issue in result["runs"][0]["issues"])
+
+
+def test_missing_stage2_target_identity_fails(tmp_path):
+    gen, _ = make_run(tmp_path)
+    sid = Path(json.loads((gen / "test_final.json").read_text())["sid_path"])
+    metrics = tmp_path / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / f"{sha(sid)}.json"
+    payload = json.loads(metrics.read_text())
+    payload.pop("graph_target")
+    metrics.write_text(json.dumps(payload), encoding="utf-8")
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["counts"]["FAIL"] == 1
+    assert any(issue["check"] == "stage2_target_identity" for issue in result["runs"][0]["issues"])
 
 
 def test_missing_trace_manifest_is_blocking(tmp_path):

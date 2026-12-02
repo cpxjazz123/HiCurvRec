@@ -17,11 +17,19 @@ SID = RUN / "item_sids.json"
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "stage2_RQ-VAE" / "TIGER_2018_graphpos_rq"))
 from tools.issue252.layer_metrics import catalogue_metrics, validation_metrics  # noqa: E402
-from graphcoord import GraphTarget, validate_metrics_binding  # noqa: E402
+from graphcoord import GraphTarget  # noqa: E402
+from tools.stage4.target_identity import check_metrics_payload  # noqa: E402
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_existing_record(output: Path, target: GraphTarget) -> None:
+    """Validate a historical record against the declared target before any write."""
+    if output.exists():
+        payload = json.loads(output.read_text(encoding="utf-8"))
+        check_metrics_payload(payload, target.identity(), REPO)
 
 
 def main() -> None:
@@ -41,6 +49,7 @@ def main() -> None:
         level_unique.append(int((counts > 0).sum()))
         level_max.append(int(counts.max()))
     target = GraphTarget()
+    check_existing_record(output, target)
 
     report = {
         "schema": "genrec.issue402.stage2_metrics/1",
@@ -74,7 +83,6 @@ def main() -> None:
         "read_stage3_scores": False,
         "evaluator": {"path": str(Path(__file__).resolve()), "sha256": sha256(Path(__file__).resolve())},
     }
-    validate_metrics_binding(report, target)
     text = json.dumps(report, indent=1, allow_nan=False) + "\n"
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists() and output.read_text() != text:
