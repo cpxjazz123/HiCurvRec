@@ -352,3 +352,19 @@
   collision 0.9958 -> the admission refuses and no Stage3 runs. The author
   recurrence is a negative result on Amazon-2018: the fixed 256-code capacity per
   level does not survive this ball-scored tangent recursion at this budget.
+
+## 2026-12-02 HG-Rec per-level straight-through (#487)
+
+- The quantisation terms keep the raw selected code vector and the tangent
+  accumulation uses residual + (picked - residual).detach(), so the common
+  reconstruction trains the encoder while the codebooks train on the quant terms
+  (the author's model/utils.py lines 265-276).
+- Stage2 run `stage2_077ce640619f42c885cbe396f340128d`: 1000 epochs, final loss
+  2.3e-4, raw collision 0.0836; SID sha256
+  `c04f54f0d1ab1845bc19f8b339fa24a394396e399941c4dcd3012291189a3a01`;
+  per-level occupancy 205/254/256/28, L3 triples 9096 of 9922, collision 0.0832.
+- Admission: collision 0.0832 < 0.40 (pass); quant error 0.043 (in band);
+  effective rank 12.19 (warning). Tier record: L2 prefixes 3655, refinement gain
+  -0.194 bits, conditional G3 2.328 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0742, recall@5 0.0631,
+  ndcg@10 0.0581 over 24,772 users - above the 0.065 bar, below the base 0.087.
