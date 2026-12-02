@@ -32,3 +32,12 @@ undirected edge (share 1.0); valid 9,913 / masked 9; coverage 99.91%.
 - Four-rank gloo smoke `DDP_OK world=4 loss=1.63077152 coord=0.00829349`.
 - `PROVENANCE.json`: changed `graphcoord.py` (declared identity) +
   `train_rqvae.py`; added `graphm3w.py`, smoke, tests.
+
+## Stage2 formal run
+
+- run `stage2_a36a19f8785b422bb2af670335b756c2`, four ranks, 1024/rank, global
+  4096, 1000 epochs, seed 42; occupancy `248/256/256`.
+- SID sha256 `29d7952f572ac945929c20e399cdb2373b7ec354f371665eb794743fb73dcfa5`;
+  exported collision `0.044044`.
+- SID gate `allow=true` (collision `0.0440`, quant `0.0793` in band, effective
+  rank `7.27`; no warnings).
