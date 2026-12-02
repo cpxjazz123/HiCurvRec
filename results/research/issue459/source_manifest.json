@@ -1,0 +1,35 @@
+{
+  "constraints": {
+    "coefficients": {
+      "BATCH_PER_RANK": 256,
+      "COEFF_PD": 0.05,
+      "COEFF_SC": 0.05,
+      "GRAD_CAP": 0.1,
+      "MARGIN": 0.1,
+      "SEED": 42,
+      "TEMPERATURE": 0.1
+    },
+    "pd": "r3sc.py::R3SCAux.step (hinge margin vs the hardest in-batch negative)",
+    "sc": "r3sc.py::R3SCAux.step (CE of the projected q vs the PPMI-neighbour mean)",
+    "weight_schedule": "train_rqvae.py BEHAVIOR_WEIGHT_MAX=0.20 from epoch 500 (the registered ramp)"
+  },
+  "files": {
+    "stage2_RQ-VAE/TIGER_2018_r3n_rq/model/r3n.py": "776c47107e7e75d44352954a7a2edbf1d6416ee1ec45f4dbb0aa33133cd4e65d",
+    "stage2_RQ-VAE/TIGER_2018_r3n_rq/r3sc.py": "c50e2365a1ec6c8a35a086360e9a2e30b34093b1e3a700c23961a4b901862a3a",
+    "stage2_RQ-VAE/TIGER_2018_r3n_rq/train_rqvae.py": "324077e5e978bfa9f8417192e2f4d6f982f642f5c54edf1292997104287544ba"
+  },
+  "mechanism": "src/2026 R3-VAE arXiv 2604.11440 Eqs. 1-7 + SC/PD constraints",
+  "quantizer": {
+    "reference_vector": "model/r3n.py::R3NRQLayer._project (alpha=(x.r)/(||r||^2+eps))",
+    "scores": "model/r3n.py::R3NVQLayer.scores (normalized dot)",
+    "sid": "model/r3n.py::R3NVQLayer.forward (argmax of the same scores)",
+    "softmax_topk": "model/r3n.py::R3NVQLayer.forward (full softmax, Top-K raw)"
+  },
+  "sources": {
+    "collab": {
+      "note": "PPMI collaborative vectors from the frozen training split (the #354 registered artifact)",
+      "path": "results/research/issue354/collab_354.npz",
+      "sha256": "e1931b75566fa260ce5ce486bd18738906ee6100ebb05686290a3684f9ecf9d4"
+    }
+  }
+}

@@ -35,6 +35,12 @@ from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 from tqdm import tqdm
 
 from distances import build_distance
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+BEHAVIOR_WEIGHT_MAX = 0.20
+RAMP_START_EPOCH = 500
+
 from losses import build_loss
 from model import RQVAE
 from train_config import load_train_config
@@ -285,6 +291,8 @@ def main() -> None:
     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
     config = _tokenizer_config()
     model = RQVAE(config, in_dim=embeddings.shape[1], distance=DISTANCE).to(device)
+    from r3sc import R3SCAux
+    r3_aux = R3SCAux(REPO_ROOT, ARM_NAME, all_embeddings, device, world_size, rank)
     if XAVIER_INIT:
         initialize_tiger_weights(model)
     if world_size > 1:
@@ -361,6 +369,9 @@ def main() -> None:
             (loss / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
+        span = max(EPOCHS - RAMP_START_EPOCH, 1)
+        alpha = min(max((epoch - RAMP_START_EPOCH) / span, 0.0), 1.0)
+        r3_aux.step(raw_module, BEHAVIOR_WEIGHT_MAX * alpha)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
