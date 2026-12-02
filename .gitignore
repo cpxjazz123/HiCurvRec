@@ -1005,3 +1005,14 @@ results/research/issue283/JOIN_TABLE.json
 results/research/issue283/VALIDATION_CONTEXT.json
 results/research/issue283/VALIDATION_COMPOSITION.json
 results/research/torch_compile_cache/
+
+# Stage3 decode-trace derived table is evidence and must be tracked even though it is
+# written into the generation's logs/ directory. Unignore traversal, re-ignore every
+# other log artifact, and unignore only decode_trace_table.csv.
+!results/stage3_T5Train/
+!results/stage3_T5Train/*/
+!results/stage3_T5Train/*/logs/
+!results/stage3_T5Train/*/logs/**/
+results/stage3_T5Train/*/logs/**/*
+!results/stage3_T5Train/*/logs/**/
+!results/stage3_T5Train/*/logs/**/decode_trace_table.csv
