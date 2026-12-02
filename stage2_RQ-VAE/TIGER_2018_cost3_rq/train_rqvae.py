@@ -328,12 +328,10 @@ def main() -> None:
     if rank == 0:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     raw_module = model.module if isinstance(model, DDP) else model
-    with torch.no_grad():
-        # Issue 497: per the CoST paper Sec. 3.1 the shared table is fitted once
-        # on the first training batch's encoded vectors, before any parameter
-        # update; every residual level reuses that table.
-        first_batch = next(iter(loader))[0].to(device)
-        raw_module.init_codebook(first_batch)
+    # Issue 499: the shared-table initialisation moves into the first actual
+    # training batch's step, so the batch that fits the table is exactly the
+    # batch of the first optimisation step (a separate iterator could draw a
+    # different batch under shuffle).
     if world_size > 1:
         dist.barrier()
 
@@ -343,6 +341,7 @@ def main() -> None:
     final_raw_unique = 0
     codebook_sizes = list(config.codebook_size)
 
+    _initialised = False
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
@@ -357,6 +356,13 @@ def main() -> None:
         n_chunks = max(1, len(loader))
         for (batch,) in loader:
             batch = batch.to(device, non_blocking=True)
+            if epoch == 1 and not _initialised:
+                # Issue 497/499: the shared table is fitted once on this first
+                # actual training batch's encoded vectors, before any parameter
+                # update; every residual level reuses it.
+                with torch.no_grad():
+                    raw_module.init_codebook(batch)
+                _initialised = True
             reconstructed, quant_parts, _, _ = model(batch)
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
