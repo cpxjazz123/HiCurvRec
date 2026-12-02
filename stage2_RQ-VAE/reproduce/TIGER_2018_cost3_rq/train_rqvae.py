@@ -367,18 +367,15 @@ def main() -> None:
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
             recon_loss = components["reconstruction"]
-            # Issue 506: the contrastive term is weighted by this chunk's
-            # effective anchor count and normalised by the accumulation window's
-            # total anchors, so a shorter final chunk cannot amplify its anchors'
-            # gradients; the other terms keep the baseline's equal-chunk
-            # accumulation.
-            cost_value = components.get("cost")
-            if cost_value is not None:
-                chunk_scale = float(batch.shape[0]) * n_chunks / float(len(train_embeddings))
-                loss = loss - cost_value + cost_value * chunk_scale
+            # Issue 516: every term (Eq. 2 reconstruction, Eq. 3 quantisation and
+            # Eq. 4 contrast) is weighted by this chunk's item count and
+            # normalised by the accumulation window's total items, so a shorter
+            # final chunk cannot amplify any of its items' gradients relative to
+            # the others (this replaces the per-term weighting of issue 506).
+            chunk_scale = float(batch.shape[0]) / float(len(train_embeddings))
             if not torch.isfinite(loss):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            (loss / n_chunks).backward()
+            (loss * chunk_scale).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
         if GRADIENT_CLIP_NORM > 0:
