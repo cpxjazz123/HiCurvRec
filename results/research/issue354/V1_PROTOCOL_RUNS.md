@@ -634,3 +634,22 @@
   occupancy and collision.
 - The SID collision exceeds the 0.40 gate, so no Stage3 runs and the recall
   acceptance (R@10 > 0.0845) cannot be tested. Negative result on Amazon-2018.
+
+## 2026-12-03 CoST unique three-code triples (#520/#521)
+
+- CoST paper section 4.1: the greedy per-level selection stays the first choice;
+  within a selection window duplicate triples resolve by stable item id (the first
+  assignment kept), the later conflicts search the lowest-cost unoccupied triple
+  with the residuals recomputed from the changed prefix; the training batches keep
+  the greedy level-0 code (falling back to the full search on saturation) while the
+  full SID export searches all 64^3 triples; a table with no free triple raises
+  explicitly (issue 521).
+- Stage2 run `stage2_fb4cfa56ec24431dba149af5f547ee04`: 1000 epochs, final loss
+  1.369, raw collision 0.0000 - all 9922 three-code triples unique (the fourth slot
+  is a constant); the export check rewrote the table from the checkpoint (sha
+  `b39a8ae151ca0aa5a907ad8c52a8d80a2f1f6a22ca75c918bc011709003bc50b`), keeping the
+  trainer's table beside it.
+- Admission: collision 0.0000 < 0.40 (pass); quant error 0.285 and effective rank
+  16.05 above the diagnostic bands (warnings).
+- Stage3 (single card, frozen protocol) running from this SID; the recall is
+  recorded when it completes.
