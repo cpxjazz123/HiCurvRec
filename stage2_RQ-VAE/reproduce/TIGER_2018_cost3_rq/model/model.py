@@ -25,21 +25,24 @@ class RQVAE(nn.Module):
         self.rq = RQLayer(config, distance=distance)
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
 
-    def forward(self, embeddings: torch.Tensor) -> tuple[torch.Tensor, list, int, torch.Tensor]:
+    def forward(self, embeddings: torch.Tensor,
+                item_ids: torch.Tensor | None = None) -> tuple[torch.Tensor, list, int, torch.Tensor]:
         """Return the reconstruction, the per-level loss parts, unused codes, tokens.
 
         The parts are `(commitment, codebook)` pairs, one per residual level; the
         model does not turn them into a scalar. That is `losses/quantization.py`.
+        ``item_ids`` enables the unique-triple selection of issue 520.
         """
         encoded = self.encoder(embeddings)
-        quantized, quant_parts, unused_codes, tokens = self.rq(encoded)
+        quantized, quant_parts, unused_codes, tokens = self.rq(encoded, item_ids=item_ids)
         reconstructed = self.decoder(quantized)
         return reconstructed, quant_parts, int(unused_codes), tokens
 
     @torch.no_grad()
-    def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False) -> torch.Tensor:
+    def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False,
+                    item_ids: torch.Tensor | None = None) -> torch.Tensor:
         encoded = self.encoder(embeddings)
-        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk)
+        _, _, _, tokens = self.rq(encoded, infer_use_sk=infer_use_sk, item_ids=item_ids)
         return tokens
 
     @torch.no_grad()

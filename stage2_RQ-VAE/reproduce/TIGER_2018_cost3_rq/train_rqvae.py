@@ -291,7 +291,9 @@ def main() -> None:
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
 
-    train_dataset = TensorDataset(train_embeddings)
+    # Issue 520: the unique-triple selection needs each item's stable id.
+    train_dataset = TensorDataset(train_embeddings,
+                                  torch.arange(len(train_embeddings), dtype=torch.long))
     train_sampler = DistributedSampler(train_dataset, num_replicas=world_size, rank=rank, shuffle=True, seed=SEED, drop_last=False) if world_size > 1 else None
     loader = DataLoader(
         train_dataset,
@@ -354,8 +356,9 @@ def main() -> None:
         # accumulate, and one optimizer step closes the epoch. No assignment floor.
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
-        for (batch,) in loader:
+        for batch, batch_ids in loader:
             batch = batch.to(device, non_blocking=True)
+            batch_ids = batch_ids.to(device)
             if epoch == 1 and not _initialised:
                 # Issue 497/499: the shared table is fitted once on this first
                 # actual training batch's encoded vectors, before any parameter
@@ -363,7 +366,7 @@ def main() -> None:
                 with torch.no_grad():
                     raw_module.init_codebook(batch)
                 _initialised = True
-            reconstructed, quant_parts, _, _ = model(batch)
+            reconstructed, quant_parts, _, _ = model(batch, item_ids=batch_ids)
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
             recon_loss = components["reconstruction"]
@@ -413,7 +416,8 @@ def main() -> None:
             if rank == 0:
                 with torch.no_grad():
                     raw_tokens = raw_module.get_indices(
-                        all_embeddings.to(device), infer_use_sk=False
+                        all_embeddings.to(device), infer_use_sk=False,
+                        item_ids=torch.arange(len(all_embeddings), device=device),
                     ).cpu().numpy().astype(np.int64)
                 raw_unique = int(len(np.unique(raw_tokens, axis=0)))
                 collision_v = 1.0 - raw_unique / len(raw_tokens)
@@ -467,7 +471,8 @@ def main() -> None:
         try:
             with torch.no_grad():
                 raw_tokens = raw_module.get_indices(
-                    all_embeddings.to(device), infer_use_sk=False
+                    all_embeddings.to(device), infer_use_sk=False,
+                    item_ids=torch.arange(len(all_embeddings), device=device),
                 ).cpu().numpy().astype(np.int64)
         finally:
             for layer in raw_module.rq.vq_layers:

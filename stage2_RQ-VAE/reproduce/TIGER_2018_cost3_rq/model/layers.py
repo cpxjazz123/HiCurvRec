@@ -302,30 +302,104 @@ class RQLayer(nn.Module):
         for layer in self.vq_layers[1:]:
             layer.embed.weight = self.vq_layers[0].embed.weight
 
+    @torch.no_grad()
+    def _greedy_codes(self, latent: torch.Tensor, infer_use_sk: bool) -> torch.Tensor:
+        codes = torch.empty(latent.shape[0], self.codebook_num, dtype=torch.long,
+                            device=latent.device)
+        residual = latent
+        for level, vq_layer in enumerate(self.vq_layers):
+            idx = vq_layer._indices(vq_layer._distances(residual), infer_use_sk)
+            codes[:, level] = idx
+            residual = residual - vq_layer.embed_code(idx)
+        return codes
+
+    @torch.no_grad()
+    def _dedupe_triples(self, latent: torch.Tensor, codes: torch.Tensor,
+                        item_ids: torch.Tensor) -> torch.Tensor:
+        """CoST paper Sec. 4.1 unique three-code assignment (issue 520).
+
+        The greedy codes stay the first choice. Within this selection window the
+        duplicate triples are resolved by stable item id: the first assignment is
+        kept, and each later conflicting item takes the lowest-cost unoccupied
+        triple with its level-0 code fixed, searching the level-1/2 candidates on
+        the residuals recomputed from the changed prefix.
+        """
+        table = self.vq_layers[0].get_code_embs()
+        K = int(table.shape[0])
+        order = torch.argsort(item_ids)
+        codes = codes.clone()
+        seen = {}
+        # Vectorised first pass: the rows whose greedy triple already appeared
+        # earlier by stable id are the conflicts; the rest keep their triple.
+        keys = codes[:, 0] * (K * K) + codes[:, 1] * K + codes[:, 2]
+        ordered = order.tolist()
+        conflict_rows = []
+        for row in ordered:
+            key = int(keys[row])
+            if key in seen:
+                conflict_rows.append(row)
+            else:
+                seen[key] = row
+        if not conflict_rows:
+            return codes
+        conflict = torch.tensor(conflict_rows, dtype=torch.long, device=latent.device)
+        base = codes[conflict, 0]
+        q0 = table[base]                                                  # (m, D)
+        residual1 = latent[conflict] - q0
+        d1 = self.distance(residual1, table)                              # (m, K)
+        residual2 = residual1.unsqueeze(1) - table.unsqueeze(0)           # (m, K, D)
+        d2 = self.distance(residual2.reshape(-1, residual2.shape[-1]), table).reshape(
+            len(conflict), K, K)                                          # (m, K, K)
+        cost_all = d1.unsqueeze(2) + d2                                   # (m, K, K)
+        # The per-base occupied masks follow the sequential id order.
+        occupied = {}
+        for key, row in seen.items():
+            b = key // (K * K)
+            occupied.setdefault(b, torch.zeros(K, K, dtype=torch.bool,
+                                               device=latent.device))[key % (K * K) // K,
+                                                                       key % K] = True
+        for position, row in enumerate(conflict_rows):
+            b = int(base[position])
+            mask = occupied.get(b)
+            if mask is None:
+                mask = occupied[b] = torch.zeros(K, K, dtype=torch.bool, device=latent.device)
+            row_cost = cost_all[position].clone()
+            row_cost.masked_fill_(mask, float("inf"))
+            flat = int(row_cost.argmin())
+            i1, i2 = divmod(flat, K)
+            mask[i1, i2] = True
+            codes[row, 1] = i1
+            codes[row, 2] = i2
+        return codes
+
     def forward(
         self,
         x: torch.Tensor,
         infer_use_sk: bool = False,
+        item_ids: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor, float, torch.Tensor]:
-        quantized_x = torch.zeros(x.shape[0], self.codebook_dim, device=x.device)
+        latent = x.view(x.shape[0], self.codebook_dim)
+        codes = self._greedy_codes(latent, infer_use_sk)
+        if item_ids is not None:
+            codes = self._dedupe_triples(latent, codes, item_ids)
+        # The objectives are scored on the final (possibly re-selected) codes: the
+        # per-level residual, the commitment/codebook pair, and the accumulated
+        # hard code whose single straight-through feeds the decoder (issues 502/520).
+        quantized_x = torch.zeros_like(latent)
+        residual = latent
         per_level_parts: list = []
-        num_unused_codes = 0.0
-        output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
-        residual = x
+        used_total = torch.zeros(self.vq_layers[0].n_embed, dtype=torch.long,
+                                 device=latent.device)
         for level, vq_layer in enumerate(self.vq_layers):
-            quant, quant_parts, unused, indices = vq_layer(residual, infer_use_sk)
-            # Issue 502 (paper Eq. 3): the next level's residual uses the
-            # stop-gradient hard code, so every level's commitment term keeps its
-            # gradient to the encoder; the straight-through identity is applied
-            # once, when the accumulated hard-quantised vector enters the decoder.
-            residual = residual - quant.detach()
-            quantized_x = quantized_x + quant
-            per_level_parts.append(quant_parts)
-            num_unused_codes += unused
-            output[:, level] = indices
-        quantized_x = x + (quantized_x - x).detach()
-        # The levels are reported, not summed: the scalar belongs to the loss module.
-        return quantized_x, per_level_parts, num_unused_codes, output
+            idx = codes[:, level]
+            q = vq_layer.embed_code(idx)
+            per_level_parts.append((commitment_loss(residual, q), codebook_loss(residual, q)))
+            used_total = used_total + torch.bincount(idx, minlength=vq_layer.n_embed)
+            quantized_x = quantized_x + q
+            residual = residual - q.detach()
+        num_unused_codes = int((used_total == 0).sum().item())
+        quantized_x = x + (quantized_x.view(x.shape) - x).detach()
+        return quantized_x, per_level_parts, num_unused_codes, codes
 
     def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:
         # Issue 494: the shared table gets one KMeans initialisation (the first
