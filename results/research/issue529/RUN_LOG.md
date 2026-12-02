@@ -48,3 +48,19 @@ from `stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq`; `geoalign.py` from the ve
 
 ## Stage3 started
 - variant `TIGER_2018_graphm3_geosplit_rq`; four ranks, pid 1704656.
+
+## Stage3 same-run trace (2026-12-03T08:51:46 run, 24,772 rows)
+- **2,009 hits, test_R@10 = 0.0810996286129501**, R@5 = 0.0658808331987728.
+- first failures L1/L2/L3/full = **0** / 16,843 / 5,327 / 593; survivors
+  24,772 / 7,929 / 2,602; L2|L1 0.32008, L3|L2 0.32816,
+  `er = 0.993904 / 0.992081 = 1.002`.
+- L1 survival is trivial (3 codes, information-free), so the 4th-code loss fell to
+  593 while L2/L3 collapsed; the mechanism was gamed by merging the L1 partition.
+- paired: graphm3 −459 (−1.853 pp), #528 −209 (−0.844 pp), base_rq −84,
+  R2 163 −541, R2 123 −557.
+- Stage4 `verdict=PASS`, `archive_ready=true`, `issues=[]`.
+
+## Stage4 and archive
+- `stage4_audit`: `verdict=PASS`, `archive_ready=true`, `issues=[]`
+  (`results/research/issue529/stage4_audit.json`, audit 20261202T220116Z).
+- R2: `r2:genrec/230/` (50 files, 24 recall keys), log `r2_upload.log`.
