@@ -290,6 +290,13 @@ class RQLayer(nn.Module):
                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
             layers.append(layer)
         self.vq_layers = nn.ModuleList(layers)
+        # Issue 494: CoST paper Sec. 4.1 binds the three residual layers' code
+        # vectors to one 256-entry table. The parameters are the SAME object, so
+        # the optimiser sees the table once and every layer's quantisation loss
+        # updates it; the per-layer selection rule and SID token namespace are
+        # unchanged.
+        for layer in self.vq_layers[1:]:
+            layer.embed.weight = self.vq_layers[0].embed.weight
 
     def forward(
         self,
@@ -312,7 +319,10 @@ class RQLayer(nn.Module):
         return quantized_x, per_level_parts, num_unused_codes, output
 
     def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:
-        residual = x
-        for vq_layer in self.vq_layers:
-            residual = vq_layer.init_codebook(residual, device)
+        # Issue 494: the shared table gets one KMeans initialisation (the first
+        # level); the later levels reuse it and only update the residual.
+        residual = self.vq_layers[0].init_codebook(x, device)
+        for vq_layer in self.vq_layers[1:]:
+            embed_ind = torch.argmin(vq_layer._distances(residual), dim=-1)
+            residual = residual - vq_layer.embed_code(embed_ind)
         return residual
