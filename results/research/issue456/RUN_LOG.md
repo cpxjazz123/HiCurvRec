@@ -17,5 +17,6 @@
 - `torch.distributed.run` four-rank gloo smoke -> exit 0; `DDP_OK world=4 ...`
   (`ddp_smoke.txt`).
 - No training, Stage3, replay, or baseline retraining was started.
-- Commit `ff4b8779b` (candidate, tau report, tests, DDP smoke).
+- Commit `ff4b8779b` (candidate, tau report, tests, DDP smoke); final
+  evidence commit `8a381201b`.
 - Full test command -> `42 passed in 24.85s` (`pytest.txt`); DDP -> `DDP_OK world=4` (`ddp_smoke.txt`).
