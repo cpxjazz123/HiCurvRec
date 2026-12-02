@@ -83,24 +83,24 @@ class R3SCAux:
         enc_params = [p_ for p_ in raw_module.encoder.parameters() if p_.requires_grad]
         grads = torch.autograd.grad(loss, enc_params + list(self.proj.parameters()), allow_unused=True)
         n_enc = len(enc_params)
-        native = torch.sqrt(sum((p_.grad.pow(2).sum() for p_ in enc_params if p_.grad is not None),
-                                torch.zeros((), device=self.device)))
-        aux = torch.sqrt(sum((g.pow(2).sum() for g in grads[:n_enc] if g is not None),
-                             torch.zeros((), device=self.device)))
-        scale = min(1.0, GRAD_CAP * float(native) / (float(aux) + 1e-30)) if float(native) > 1e-12 else 0.0
+        # The paper states no gradient cap or warmup: the SC/PD gradients enter the
+        # optimizer at the registered coefficients from the first epoch.
         for p_, g in zip(enc_params, grads[:n_enc]):
             if g is None:
                 continue
             if p_.grad is None:
                 p_.grad = torch.zeros_like(p_)
-            p_.grad.add_(g, alpha=float(weight) * scale)
+            p_.grad.add_(g, alpha=float(weight))
         for p_, g in zip(self.proj.parameters(), grads[n_enc:]):
             if g is None:
                 continue
             if p_.grad is None:
                 p_.grad = torch.zeros_like(p_)
             p_.grad.add_(g, alpha=float(weight))
-        stats = {"sc": float(sc.detach()), "pd": float(pd.detach()), "scale": float(scale)}
+        aux_grad_norm = torch.sqrt(sum(g.pow(2).sum() for g in grads if g is not None)).item()
+        stats = {"sc": float(sc.detach()), "pd": float(pd.detach()), "scale": 1.0,
+                 "coeff_sc": COEFF_SC, "coeff_pd": COEFF_PD,
+                 "aux_grad_norm": float(aux_grad_norm)}
         self.last = stats
         return stats
 

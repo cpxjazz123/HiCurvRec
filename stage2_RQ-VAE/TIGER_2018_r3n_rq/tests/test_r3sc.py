@@ -43,8 +43,9 @@ def test_sc_pd_gradients_reach_the_encoder_and_projection():
     # The production flow applies the aux gradients after the native reconstruction
     # backward; seed a native gradient so the cap admits the aux term.
     module.encoder.weight.grad = torch.full_like(module.encoder.weight, 0.1)
-    out = aux.step(module, 0.2)
-    assert set(out) == {"sc", "pd", "scale"}
+    out = aux.step(module, 1.0)
+    assert out["coeff_sc"] == 0.05 and out["coeff_pd"] == 0.05
+    assert out["scale"] == 1.0 and out["aux_grad_norm"] > 0
     enc_grad = module.encoder.weight.grad
     assert enc_grad is not None and enc_grad.abs().sum() > 0
     proj_grads = [p.grad.abs().sum() for p in aux.proj.parameters() if p.grad is not None]

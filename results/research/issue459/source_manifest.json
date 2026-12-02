@@ -4,14 +4,13 @@
       "BATCH_PER_RANK": 256,
       "COEFF_PD": 0.05,
       "COEFF_SC": 0.05,
-      "GRAD_CAP": 0.1,
       "MARGIN": 0.1,
       "SEED": 42,
       "TEMPERATURE": 0.1
     },
     "pd": "r3sc.py::R3SCAux.step (hinge margin vs the hardest in-batch negative)",
     "sc": "r3sc.py::R3SCAux.step (CE of the projected q vs the PPMI-neighbour mean)",
-    "weight_schedule": "train_rqvae.py BEHAVIOR_WEIGHT_MAX=0.20 from epoch 500 (the registered ramp)"
+    "weight_schedule": "no warmup/ramp and no gradient cap: COEFF_SC/COEFF_PD apply from epoch 1 (the paper specifies neither; the previous LETTER-copied 0.20 ramp run stays a diagnostic)"
   },
   "files": {
     "stage2_RQ-VAE/TIGER_2018_r3n_rq/model/r3n.py": "776c47107e7e75d44352954a7a2edbf1d6416ee1ec45f4dbb0aa33133cd4e65d",

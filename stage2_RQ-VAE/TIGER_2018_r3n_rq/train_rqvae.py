@@ -38,8 +38,7 @@ from distances import build_distance
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-BEHAVIOR_WEIGHT_MAX = 0.20
-RAMP_START_EPOCH = 500
+
 
 from losses import build_loss
 from model import RQVAE
@@ -369,9 +368,7 @@ def main() -> None:
             (loss / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
-        span = max(EPOCHS - RAMP_START_EPOCH, 1)
-        alpha = min(max((epoch - RAMP_START_EPOCH) / span, 0.0), 1.0)
-        r3_aux.step(raw_module, BEHAVIOR_WEIGHT_MAX * alpha)
+        r3_stats = r3_aux.step(raw_module, 1.0)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
@@ -392,7 +389,10 @@ def main() -> None:
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
             if rank == 0:
                 print(f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} lr={cur_lr:.3e} time={epoch_time_s}s", flush=True)
-                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
+                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, epoch_time_s=epoch_time_s,
+                        sc_loss=r3_stats["sc"], pd_loss=r3_stats["pd"],
+                        coeff_sc=r3_stats["coeff_sc"], coeff_pd=r3_stats["coeff_pd"],
+                        sc_pd_grad_nonzero=bool(r3_stats["aux_grad_norm"] > 0.0), cumulative_time_s=round(time.time() - _T0, 3))
             continue
 
         # === eval 间隔: only rank 0 跑 (避免 4 卡 N× 全集评估) ===
