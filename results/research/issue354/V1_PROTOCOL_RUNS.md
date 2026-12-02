@@ -451,3 +451,20 @@
   -0.289 bits, conditional G3 2.360 bits.
 - Stage3 (single card, frozen protocol): test recall@10 0.0647 (0.0003 below the
   0.065 bar), recall@5 0.0528, ndcg@10 0.0487.
+
+## 2026-12-02 CoST separated straight-through (#502)
+
+- Paper Eq. 3's separation: the next level's residual subtracts the stop-gradient
+  hard code, each level's commitment/codebook terms use its residual and hard
+  code, and the single identity straight-through is applied when the accumulated
+  hard-quantised vector enters the decoder. The earlier per-level STE made the
+  deeper levels' commitment gradient to the encoder cancel (I-I).
+- Stage2 run `stage2_acc42d1b7cd1443384af647336b0e75b`: 1000 epochs, final loss
+  0.326, raw collision 0.0903; SID sha256
+  `4c5f9fff93557d471b2ede1d389807187a5340594cf7b9973acf3b90796ba291`;
+  per-level occupancy 155/245/220/12, L3 triples 9026 of 9922, collision 0.0903.
+- Admission: collision 0.0903 < 0.40 (pass); quant error 1.359 and effective rank
+  11.66 above the diagnostic bands (warnings). Tier record: refinement gain
+  -0.338 bits, conditional G3 2.413 bits.
+- Stage3 (single card, frozen protocol): test recall@10 0.0702, recall@5 0.0598,
+  ndcg@10 0.0548 - above the 0.065 bar, below the base 0.087.
