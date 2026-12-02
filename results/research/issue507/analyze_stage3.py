@@ -32,8 +32,8 @@ REFS = {
     "r2_163": ROOT / "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24",
     "r2_123": ROOT / "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
 }
-SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_PENDING/TIGER_2018_graphm3_curv2_rq/result/item_sids.json"
-METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphm3_curv2_rq/stage2_metrics/PENDING.json"
+SID = ROOT / "results/stage2_RQ-VAE/_runs/stage2_6fcbeae77a214310a0d11eb0692a3113/TIGER_2018_graphm3_curv2_rq/result/item_sids.json"
+METRICS = ROOT / "results/stage2_RQ-VAE/TIGER_2018_graphm3_curv2_rq/stage2_metrics/ab141d14822eae8853f71d0b24b4e23aaa0aac5fdeb2174da8a6c300ff7d3d5a.json"
 
 
 def _trace(path: Path) -> dict:

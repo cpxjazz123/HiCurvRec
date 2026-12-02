@@ -27,3 +27,23 @@ curvature modules re-implemented; the frozen #488 triangle target is reused.
 - Two-step four-rank smoke: `DDP_OK world=4 loss=1.58283091 coord=0.01311740
   cold_grad=0 c=[-0.000499,-0.0005,-0.0005] cg=-0.000186 level_grad=1.38662
   graph_grad=0.0100289` (`ddp_smoke.txt`).
+
+## Stage2 formal run
+
+- run `stage2_6fcbeae77a214310a0d11eb0692a3113`, four ranks, 1024/rank, global
+  4096, 1000 epochs, seed 42; occupancy `218/256/256`.
+- SID sha256 `ab141d14822eae8853f71d0b24b4e23aaa0aac5fdeb2174da8a6c300ff7d3d5a`;
+  exported collision `0.086475`.
+- Curvature converged **negative**: c_levels `[-0.2186, -0.2088, -0.1946]`
+  (sectional `[-0.8744, -0.8351, -0.7784]`), c_graph `-0.1486` (sectional
+  `-0.5945`); s_iso_levels `[1.0141, 1.0019, 1.0012]`.
+- Readout `s_iso_graph` metadata is `1.15e13` because the standardized #488
+  target radii are heavy-tailed (mean 1.90, q99 31.4, max 53.7) and exceed the
+  hyperbolic ball radius `(1-δ)/sqrt(|c|)≈2.6`; the Jacobi factor is therefore
+  evaluated outside its valid domain for a few extreme rows. Reported as
+  computed; the median s_iso is `1.028`. This is a residual modeling concern of
+  the spec's uninterrupted Jacobi formula, not a code deviation.
+- Audit: `audit_loss=0.004807`, `audit_swap_delta=-1.74e-06`, coverage
+  `0.791373`.
+- SID gate `allow=true` (collision `0.0865`, quant `0.0519`, rank `5.06`, no
+  warnings).
