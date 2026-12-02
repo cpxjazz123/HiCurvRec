@@ -240,3 +240,11 @@
   broadcast); the std=0.02 placeholder is removed.
 - Run stage2_6abe5a1d: three-level collision 0.999798 -> SID admission refuses;
   no Stage3.  All earlier QINCo runs stay diagnostics; the item_sids is 5a82182.
+
+## 2026-12-02 R3 PD hinge fix (#472)
+
+- The PD hinge now reads relu(hardest - sim_pos + MARGIN) so the positive must
+  beat the hardest in-batch negative; the per-epoch logs add the two similarity
+  means.
+- Run stage2_1d4cb228: three-level collision 0.967950 -> SID admission refuses;
+  no Stage3.  Earlier R3 runs stay diagnostics.
