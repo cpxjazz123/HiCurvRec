@@ -675,3 +675,11 @@
   above the diagnostic bands (warnings).
 - Stage3 (single card, frozen protocol) running from this SID; the recall is
   recorded when it completes.
+
+## 2026-12-03 CoST unified rule: Stage3 result (#526)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_08-10-53, the
+  checkpoint-rewritten SID): test recall@10 **0.0916**, recall@5 0.0775,
+  ndcg@10 0.0719 over 24,772 users - the unified level-0-priority rule clears the
+  issue's 0.0845 bar (R@10 > 0.0845) and stays above the base 0.087, confirming
+  the unique-triple mechanism on a second, same-rule variant.
