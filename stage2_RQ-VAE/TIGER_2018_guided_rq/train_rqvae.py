@@ -25,6 +25,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import hashlib
+
 import numpy as np
 import pandas as pd
 import torch
@@ -347,6 +349,8 @@ def main() -> None:
         model.train()
         losses: list[float] = []
         recons: list[float] = []
+        first_code_recon_grads: list[float] = []
+        quants: list[float] = []
         _epoch_t0 = time.time()
         # Single-card transcription of the four-rank recipe: each per-rank chunk 4096
         # contributes its own batch mean, the gradients of the (here len(loader)) chunks
@@ -362,6 +366,14 @@ def main() -> None:
             recon_loss = components["reconstruction"]
             if not torch.isfinite(loss):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
+            # Issue 481: the reconstruction gradient that reaches the forced
+            # first-layer code vector, captured before the full backward so the
+            # commitment/codebook terms cannot be confused with it.
+            _code_param = raw_module.rq.vq_layers[0].get_code_embs()
+            _g = torch.autograd.grad((recon_loss / n_chunks), _code_param,
+                                     retain_graph=True, allow_unused=True)[0]
+            first_code_recon_grads.append(float(_g.norm()) if _g is not None else 0.0)
+            quants.append(float(components["quantization"].detach()))
             (loss / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
@@ -379,13 +391,43 @@ def main() -> None:
             dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
         avg_loss = float(local_loss.item()) / max(world_size, 1)
         avg_recon = float(local_recon.item()) / max(world_size, 1)
+        avg_quant = float(np.mean(quants)) if quants else 0.0
         cur_lr = optimizer.param_groups[0]["lr"]
 
         # === 非 eval 间隔: 只 log train 行 ===
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
             if rank == 0:
-                print(f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} lr={cur_lr:.3e} time={epoch_time_s}s", flush=True)
-                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
+                # Issue 481: per-epoch codebook occupancy and SID collision, not
+                # only at the evaluation intervals.
+                for layer in raw_module.rq.vq_layers:
+                    layer._skip_ddp_reduce = True
+                try:
+                    with torch.no_grad():
+                        epoch_tokens = raw_module.get_indices(
+                            all_embeddings.to(device), infer_use_sk=False,
+                            first_codes=bucket_all.to(device),
+                        ).cpu().numpy().astype(np.int64)
+                finally:
+                    for layer in raw_module.rq.vq_layers:
+                        layer._skip_ddp_reduce = False
+                epoch_unique = int(len(np.unique(epoch_tokens, axis=0)))
+                epoch_collision = 1.0 - epoch_unique / len(epoch_tokens)
+                print(
+                    f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
+                    f"quant={avg_quant:.6f} lr={cur_lr:.3e} raw_unique={epoch_unique}/{len(epoch_tokens)} "
+                    f"collision={epoch_collision:.6f} "
+                    f"first_grad={float(np.mean(first_code_recon_grads)) if first_code_recon_grads else 0.0:.6f} "
+                    f"time={epoch_time_s}s",
+                    flush=True,
+                )
+                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr,
+                        epoch_time_s=epoch_time_s,
+                        cumulative_time_s=round(time.time() - _T0, 3),
+                        quant=avg_quant,
+                        first_code_recon_grad=float(np.mean(first_code_recon_grads)) if first_code_recon_grads else 0.0,
+                        raw_unique=epoch_unique, raw_total=len(epoch_tokens),
+                        collision=epoch_collision,
+                        level_unique=[int(len(np.unique(epoch_tokens[:, j]))) for j in range(epoch_tokens.shape[1])])
             continue
 
         # === eval 间隔: only rank 0 跑 (避免 4 卡 N× 全集评估) ===
@@ -418,6 +460,9 @@ def main() -> None:
                     epoch_time_s=epoch_time_s,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+                    quant=avg_quant,
+                    first_code_recon_grad=float(np.mean(first_code_recon_grads)) if first_code_recon_grads else 0.0,
+                    level_unique=[int(len(np.unique(raw_tokens[:, j]))) for j in range(raw_tokens.shape[1])],
                 )
         finally:
             for layer in raw_module.rq.vq_layers:
@@ -468,6 +513,29 @@ def main() -> None:
         np.save(OUTPUT_SID, sid)
         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        # Issue 481: reload the saved checkpoint into a fresh model and require
+        # the same SID; a mismatch means the state was not self-contained.
+        reloaded = RQVAE(config, in_dim=embeddings.shape[1], distance=DISTANCE).to(device)
+        reloaded.load_state_dict(torch.load(CHECKPOINT, map_location=device)["state_dict"])
+        reloaded.eval()
+        for layer in reloaded.rq.vq_layers:
+            layer._skip_ddp_reduce = True
+        try:
+            with torch.no_grad():
+                reloaded_tokens = reloaded.get_indices(
+                    all_embeddings.to(device), infer_use_sk=False,
+                    first_codes=bucket_all.to(device),
+                ).cpu().numpy().astype(np.int64)
+        finally:
+            for layer in reloaded.rq.vq_layers:
+                layer._skip_ddp_reduce = False
+        reload_match = bool(np.array_equal(reloaded_tokens, raw_tokens))
+        sid_sha256 = hashlib.sha256(sid.tobytes()).hexdigest()
+        _record(rank, "reload_check", epoch=EPOCHS, match=reload_match,
+                sid_sha256=sid_sha256, path=str(CHECKPOINT))
+        print(f"[RQ-VAE] reload_check match={reload_match} sid_sha256={sid_sha256}", flush=True)
+        if not reload_match:
+            raise RuntimeError("checkpoint reload produced a different SID")
         print(f"[RecBole RQ-VAE] exported raw_shape={raw_tokens.shape} sid_shape={sid.shape} unique={len(np.unique(sid, axis=0))} -> {OUTPUT_SID}", flush=True)
         _record(rank, "train_end", total_wall_time_s=round(time.time() - _T0, 3), final_collision=final_collision, checkpoint_selection="final_epoch", sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID), output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)))
 

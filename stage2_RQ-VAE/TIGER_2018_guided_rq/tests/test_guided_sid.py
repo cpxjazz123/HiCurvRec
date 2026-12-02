@@ -55,3 +55,20 @@ def test_export_indices_match_the_forced_codes():
     with torch.no_grad():
         tokens = model.get_indices(x, first_codes=first)
     assert torch.equal(tokens[:, 0], first)
+
+
+def test_forced_first_code_receives_the_reconstruction_gradient():
+    """Issue 481: the forced first layer feeds its code vector without the STE."""
+    torch.manual_seed(1)
+    model = RQVAE(_cfg(), in_dim=64)
+    x = torch.randn(16, 64)
+    first = torch.randint(0, 256, (16,))
+    z = model.encoder(x)
+    q, parts, _, tokens = model.rq(z, first_codes=first)
+    # Reconstruction only: no commitment and no codebook term.
+    loss = torch.nn.functional.mse_loss(q, z)
+    loss.backward()
+    grad = model.rq.vq_layers[0].embed.weight.grad
+    selected = first.unique()
+    assert grad is not None and grad[selected].abs().sum() > 0, (
+        "the reconstruction gradient does not reach the forced first-layer code vector")

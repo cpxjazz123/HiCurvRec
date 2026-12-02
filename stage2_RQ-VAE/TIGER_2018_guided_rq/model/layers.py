@@ -141,7 +141,12 @@ class VQLayer(nn.Module):
         # The formula lives in losses/quantization.py; this layer only reports the
         # two mean squared errors the term is made of.
         quant_parts = (commitment_loss(latent, x_q), codebook_loss(latent, x_q))
-        x_q = x + (x_q - x).detach()
+        if forced_indices is None:
+            x_q = x + (x_q - x).detach()
+        # Issue 481: a forced first layer feeds its code vector straight into the
+        # decoder, so the reconstruction gradient trains that code vector; the
+        # index came from the frozen attribute bucket, not from an argmin, so no
+        # straight-through truncation is needed.
         return x_q, quant_parts, unused_codes, embed_ind.view(*x.shape[:-1])
 
     def embed_code(self, embed_id: torch.Tensor) -> torch.Tensor:
@@ -308,7 +313,12 @@ class RQLayer(nn.Module):
             forced = first_codes if level == 0 and first_codes is not None else None
             quant, quant_parts, unused, indices = vq_layer(residual, infer_use_sk,
                                                            forced_indices=forced)
-            residual = residual - quant
+            # Issue 481: the forced first layer is added to the decoder input as a
+            # value the reconstruction trains; detaching it from the finer levels'
+            # residual chain keeps the straight-through identity from cancelling
+            # that gradient, while the finer levels still pass the encoder's
+            # gradient through their own residual identity.
+            residual = residual - (quant.detach() if forced is not None else quant)
             quantized_x = quantized_x + quant
             per_level_parts.append(quant_parts)
             num_unused_codes += unused
