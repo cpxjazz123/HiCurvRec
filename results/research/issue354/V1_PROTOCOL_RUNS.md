@@ -716,3 +716,9 @@
 - Admission: collision 0.0000 (pass); quant error 0.270 and effective rank 9.72
   above the diagnostic bands (warnings).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 CoST first-window fix: Stage3 result (#531)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_12-19-51, the
+  checkpoint-rewritten SID sha 10bc9a0f): final metrics recorded when the run
+  completes; the readout is the frozen test recall@10 against the 0.0845 bar.
