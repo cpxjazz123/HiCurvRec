@@ -214,9 +214,10 @@ class HyperbolicRQLayer(RQLayer):
             # calibrated image.
             ball_res_u = _ball(residual)
             ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            ball_picked_u = _ball(picked)
-            commit_term = _squared_poincare(ball_res_u, ball_picked_u.detach()).mean()
-            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
+            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
+            # Issue 561: the codebook term returns to the base_rq tangent-space
+            # MSE (the code word moves to the stop-gradient residual).
+            book_term = codebook_loss(residual, picked)
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
@@ -227,9 +228,8 @@ class HyperbolicRQLayer(RQLayer):
             # Issue 546: the code word itself is detached here, so the
             # reconstruction gradient reaches the encoder only through the
             # residual path and never leaks into the codebook entry.
-            # Issue 557: per-layer unit straight-through gradient, matching
-            # base_rq; the 1/n adaptation from issue 544 is no longer needed.
-            picked_st = picked.detach() + (residual - residual.detach())
+            # Issue 561: back to the #549 straight-through gain (1/n).
+            picked_st = picked.detach() + (residual - residual.detach()) / n_layers
             cumulative = cumulative + picked_st                     # tangent accumulation
             # Issue 544: the residual update stops the gradient on the accumulated
             # code words, so each deeper level's commitment term still reaches the
