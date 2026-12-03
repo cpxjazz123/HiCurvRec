@@ -1144,3 +1144,13 @@
   test recall@10 **0.0739** (bar 0.0845), recall@5 0.0617, ndcg@10 0.0572.
   The pullback of truncated picks is consistent but still below the #549 base
   (0.0810); the change is rejected.
+
+## 2026-12-04 HG-Rec shared truncation predicate (#594)
+
+- The pullback triggers exactly when tanh(u) hits the projection's 1-1e-6
+  clamp; codewords between the old 7.2 threshold and the clamp keep their exact
+  value and the truncated ones map back to the same ball point.
+- Stage2 run `stage2_0b32f50d`: 1000 epochs, raw_unique 8893/9922
+  (collision 0.104), recon 0.072; admission passes with quant error 0.068
+  (inside the band) and effective rank 11.23 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
