@@ -1,26 +1,30 @@
 {
   "H1": {
     "statement": "Moving the signed constant-curvature map to the encoder tail keeps #517's prefix gains without the bent-decoder collision loss.",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "> 2,468 hits, L1/L2/L3 at least #517 levels, 4th-code loss near 768.",
-    "refutation": "<= 2,468 hits with a verified implementation."
+    "refutation": "<= 2,468 hits with a verified implementation.",
+    "observation": "2,376 hits vs graphm3 2,468 (-92); prefix profile is not #517's (L1 +740, 4th +204)."
   },
   "H2": {
     "statement": "The prefix is the level a curvature encoder can improve.",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "L1 first failures below graphm3's 11,747.",
-    "refutation": "L1 first failures >= 11,747."
+    "refutation": "L1 first failures >= 11,747.",
+    "observation": "L1 first failures 12,487 vs 11,747; L2/L3 improve instead."
   },
   "H3": {
     "statement": "Cold start and c=0 are exact linear projections with the #488 RNG stream.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "Bitwise equal construction and gradients; |c| <= 0.5.",
-    "refutation": "Any deviation."
+    "refutation": "Any deviation.",
+    "observation": "Cold/c=0 bitwise linear; construction RNG equals nn.Linear; |c| <= 0.5."
   },
   "H4": {
     "statement": "Training and SID export paths agree bitwise for nonzero curvatures.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "model(x) tokens == get_indices(x) tokens for the same c and cold=False.",
-    "refutation": "Token mismatch."
+    "refutation": "Token mismatch.",
+    "observation": "get_indices with saved curvatures equals the trainer tokens; checkpoint reload reproduces them."
   }
 }
