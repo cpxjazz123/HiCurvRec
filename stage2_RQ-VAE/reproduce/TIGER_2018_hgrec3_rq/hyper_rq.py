@@ -197,11 +197,11 @@ class HyperbolicRQLayer(RQLayer):
             # argmin on the same Poincare cost, matching the author's greedy path
             # and the initialisation; the shared Sinkhorn implementation is kept
             # for the other arms.
-            # Issue 577/578: the first two levels' training forward restore the
-            # shared Sinkhorn hard assignment (same Poincare cost at the current
-            # tangent residual, framework epsilon/iterations); the third level and
-            # the init/export stay nearest-neighbour.
-            if level < 2:
+            # Issue 577/581: the first and the last levels' training forward take
+            # the shared Sinkhorn hard assignment (same Poincare cost at the
+            # current tangent residual, framework epsilon/iterations); the middle
+            # level and the init/export stay nearest-neighbour.
+            if level in (0, 2):
                 embed_ind = layer._indices(cost, infer_use_sk)
             else:
                 embed_ind = cost.argmin(-1)
