@@ -1039,3 +1039,12 @@
   test recall@10 **0.0682** (bar 0.0845), recall@5 0.0555, ndcg@10 0.0516.
   Extending Sinkhorn to the second level loses to the single-level #577 (0.0737)
   and the all-level #549 (0.0810); the change is rejected.
+
+## 2026-12-04 HG-Rec last-level Sinkhorn (#581)
+
+- The first and last levels' training forward take the shared Sinkhorn hard
+  assignment; the middle level and the init/export stay nearest neighbour.
+- Stage2 run `stage2_3c0d4205`: 1000 epochs, raw_unique 8884/9922
+  (collision 0.104), recon 0.073; admission passes with quant error 0.069
+  (inside the band) and effective rank 11.15 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
