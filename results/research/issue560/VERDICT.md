@@ -25,7 +25,7 @@ inconclusive.
 | SID | `2652a66bd2282e94f2628d90fa6a1fea84c9b8fd10f2b3c44a9778c79f73a325` |
 | Stage3 | `Dec-03-2026_20-13-09`, 4 ranks, 150 epochs, seed 42, beam 20 |
 | test population | 24,772 rows |
-| Stage3 checkpoint | `9cf...` (verify from `test_final.json` in the generation) |
+| Stage3 checkpoint | `4f4e8a334ca8b07a833fe9e74f557a034da34752020a88e36fb0e3ad09c380ac` |
 | decode trace | `rank_mismatches=0`, rows 24,772 |
 
 ## Acceptance checklist
