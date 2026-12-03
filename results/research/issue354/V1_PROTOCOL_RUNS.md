@@ -1126,3 +1126,14 @@
   Removing the 1e-8 product floor is mathematically truer for near-boundary
   points but the frozen readout drops far below the #549 base (0.0810); the
   change is rejected.
+
+## 2026-12-04 HG-Rec truncated-pick pullback (#592)
+
+- Truncated ball picks contribute log0(p)/s to the tangent accumulation and the
+  next residual; untruncated picks keep their parameter vector, consistent
+  across initialisation, training and the reloaded export; the #549 product
+  floor is restored as the comparison base.
+- Stage2 run `stage2_2838fce0`: 1000 epochs, raw_unique 8885/9922
+  (collision 0.105), recon 0.073; admission passes with quant error 0.067
+  (inside the band) and effective rank 10.73 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
