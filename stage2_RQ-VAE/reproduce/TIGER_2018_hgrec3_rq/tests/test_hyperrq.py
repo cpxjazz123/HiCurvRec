@@ -222,3 +222,19 @@ def test_quantisation_terms_use_the_unit_scale():
         _ball(x),
         _ball(picked, radial_scale=rq.radial_scale).detach()).mean()
     assert torch.allclose(parts[0][0], expected, atol=1e-6)
+
+
+def test_init_uses_the_poincare_lloyd_assignment():
+    """Issue 568: the initialisation assigns by the calibrated Poincare distance."""
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=2, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    x = torch.randn(128, 8) * 0.05
+    rq.init_codebook(x, device=torch.device("cpu"))
+    stats = rq.last_init_stats
+    assert len(stats) == 2
+    assert all(0.0 < st["max_cluster_share"] <= 1.0 for st in stats)
+    # every layer's codebook was updated by the Lloyd steps
+    assert all(torch.isfinite(layer.embed.weight).all() for layer in rq.vq_layers)

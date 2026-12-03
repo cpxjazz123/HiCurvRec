@@ -264,14 +264,33 @@ class HyperbolicRQLayer(RQLayer):
         self._set_radial_scale(0.1 / max(median_norm, 1e-3))
         residual = latent
         cumulative = torch.zeros_like(latent)
+        self.last_init_stats = []
         for layer in self.vq_layers:
-            kmeans = KMeans(n_clusters=layer.n_embed, n_init="auto").fit(
+            kmeans = KMeans(n_clusters=layer.n_embed, n_init="auto", random_state=42).fit(
                 residual.detach().cpu().numpy())
             centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
             layer.embed.weight.data.copy_(centers)
-            ball_res = _ball(residual, radial_scale=self.radial_scale)
-            cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale, self.radial_scale)
+            # Issue 568: Lloyd iterations with the same calibrated Poincare
+            # assignment as the selection; each centre is the tangent mean of its
+            # assigned residuals, and empty clusters keep their previous centre.
+            for _ in range(5):
+                cost = _poincare_dist(residual, layer.get_code_embs(),
+                                      self.radial_scale, self.radial_scale)
+                idx = cost.argmin(-1)
+                new_centers = layer.get_code_embs().clone()
+                for c in range(layer.n_embed):
+                    mask = idx == c
+                    if mask.any():
+                        new_centers[c] = residual[mask].mean(0)
+                layer.embed.weight.data.copy_(new_centers)
+            cost = _poincare_dist(residual, layer.get_code_embs(),
+                                  self.radial_scale, self.radial_scale)
             idx = cost.argmin(-1)
+            counts = torch.bincount(idx, minlength=layer.n_embed)
+            self.last_init_stats.append({
+                "level_unique": int((counts > 0).sum()),
+                "max_cluster_share": float(counts.max()) / float(len(idx)),
+            })
             picked = layer.get_code_embs()[idx]
             cumulative = cumulative + picked
             residual = latent - cumulative
