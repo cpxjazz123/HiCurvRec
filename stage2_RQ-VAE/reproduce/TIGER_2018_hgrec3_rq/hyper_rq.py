@@ -214,10 +214,11 @@ class HyperbolicRQLayer(RQLayer):
             # calibrated image.
             ball_res_u = _ball(residual)
             ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
-            # Issue 561: the codebook term returns to the base_rq tangent-space
-            # MSE (the code word moves to the stop-gradient residual).
-            book_term = codebook_loss(residual, picked)
+            # Issue 563: the commitment term returns to the base_rq tangent-space
+            # MSE; it only trains the encoder and never moves the code word.
+            commit_term = commitment_loss(residual, picked)
+            # The codebook term keeps the #549 (1, s) squared Poincare form.
+            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
