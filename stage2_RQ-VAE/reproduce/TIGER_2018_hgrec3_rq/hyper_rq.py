@@ -136,13 +136,20 @@ class HyperbolicRQLayer(RQLayer):
                               distance=self.distance)
             for layer in self.vq_layers
         ])
-        # Issue 535: the fixed positive radial scale calibrated once from the
-        # training latent norms; every ball call below reuses it.
-        self.radial_scale = 1.0
+        # Issue 535/540: the fixed positive radial scale calibrated once from the
+        # training latent norms; every ball call below reuses it. It is a buffer
+        # so a reloaded checkpoint exports with the same scale.
+        self.register_buffer("radial_scale_t", torch.tensor(1.0))
+        for layer in self.vq_layers:
+            layer.radial_scale = 1.0
+
+    @property
+    def radial_scale(self) -> float:
+        return float(self.radial_scale_t.item())
 
     def _set_radial_scale(self, scale: float) -> None:
-        scale = float(min(100.0, max(0.1, scale)))
-        self.radial_scale = scale
+        scale = float(min(100.0, max(1e-3, scale)))
+        self.radial_scale_t.fill_(scale)
         for layer in self.vq_layers:
             layer.radial_scale = scale
 
@@ -171,6 +178,7 @@ class HyperbolicRQLayer(RQLayer):
             cost = (2.0 / CURVATURE) * torch.acosh(arg)
             embed_ind = layer._indices(cost, infer_use_sk)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
+            ball_picked = _ball(picked, radial_scale=self.radial_scale)
             # The common quantisation terms keep the baseline structure (two terms,
             # beta weight, aggregation) but measure the squared Poincare distance
             # between the ball images of the residual and the selected code word,
@@ -178,8 +186,8 @@ class HyperbolicRQLayer(RQLayer):
             # 491); the commitment term only feeds the residual side and the codebook
             # term only the code-word side. The accumulation uses the straight-through
             # value (issue 487).
-            ball_res = _ball(residual)
-            ball_picked = _ball(picked, radial_scale=self.radial_scale)
+            # Issue 540: reuse the ball images the selection already scored so
+            # both quantisation terms see the calibrated scale on both sides.
             commit_term = _squared_poincare(ball_res, ball_picked.detach()).mean()
             book_term = _squared_poincare(ball_res.detach(), ball_picked).mean()
             parts.append((commit_term, book_term))

@@ -96,3 +96,20 @@ def test_reconstruction_matches_the_base_rq_per_item_sum():
     expected = (a - b).pow(2).sum(-1).mean()
     assert torch.allclose(loss, expected)
     assert float(loss) > 1e-3, "the trivial zero decoder must not look converged"
+
+
+def test_radial_scale_survives_the_checkpoint():
+    """Issue 540: a reloaded model exports with the same calibrated scale."""
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=3, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    x = torch.randn(32, 8) * 0.05
+    rq.init_codebook(x, device=torch.device("cpu"))
+    scale = rq.radial_scale
+    state = rq.state_dict()
+    fresh = HyperbolicRQLayer(config)
+    fresh.load_state_dict(state)
+    assert abs(fresh.radial_scale - scale) < 1e-6
+    assert torch.equal(rq(x)[3], fresh(x)[3])
