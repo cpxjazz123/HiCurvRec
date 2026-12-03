@@ -1,0 +1,26 @@
+{
+  "H1": {
+    "statement": "Dual-end iso curvature removes the single-ended mismatch, keeps both curvature groups alive, and beats graphm3.",
+    "status": "UNTESTED",
+    "prediction": "> 2,468 hits; both |c| groups clearly non-zero; quant_error ~0.060; collision ~0.071.",
+    "refutation": "<= 2,468 hits with a verified implementation."
+  },
+  "H2": {
+    "statement": "The single-ended mismatch is why #538's curvature collapsed.",
+    "status": "UNTESTED",
+    "prediction": "Dual-end training keeps mean |c_enc| and |c_dec| above 0.05 while energy ratios stay 1.",
+    "refutation": "Both curvature groups collapse to <= 0.05."
+  },
+  "H3": {
+    "statement": "Both iso ends are exactly linear at c=0/cold and conserve energy at any curvature.",
+    "status": "UNTESTED",
+    "prediction": "Bitwise cold equality; energy ratio 1; radius rms 1; part norm <= 2.",
+    "refutation": "Any deviation."
+  },
+  "H4": {
+    "statement": "The frozen export re-export matches the trainer SID with both ends persisted.",
+    "status": "UNTESTED",
+    "prediction": "differing_items == 0; reloaded get_indices equals the explicit warm export.",
+    "refutation": "Mismatch."
+  }
+}

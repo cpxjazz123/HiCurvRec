@@ -1,0 +1,161 @@
+{
+  "schema": "genrec.issue252.layer_metrics/1",
+  "arm": "TIGER_2018_graphm3_dualgyroiso_rq",
+  "run_id": "stage2_55321b1e67904a9db7752f2019ea794a",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_55321b1e67904a9db7752f2019ea794a/TIGER_2018_graphm3_dualgyroiso_rq/result/item_sids.json",
+    "sha256": "05f308511734eae1a09e1b77ccc8a694947def417bbcbfb26e99520ca3ab253c"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 5598,
+    "distinct_l3_triples": 9165,
+    "l3_collision": 0.07629510179399313,
+    "l3_refinement_gain_bits": 1.0703976800541408,
+    "prefix_entropy_bits": [
+      7.4469172977273095,
+      12.018663267483173,
+      13.089060947537314
+    ],
+    "codebook_occupancy": [
+      238,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2170,
+      504,
+      331
+    ],
+    "expected_negative_mass_by_level": [
+      180.40749269005926,
+      7.381432264355981,
+      0.9488386704228564
+    ],
+    "positive_hit_rates_by_level": [
+      0.08759890198611335,
+      0.020345551429032778,
+      0.013361860164702083
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.007282718096643761,
+      0.0002979748209412232,
+      3.8302868982030376e-05
+    ],
+    "l1_positive_hit_rate": 0.08759890198611335,
+    "l1_negative_hit_probability": 0.007282718096643761,
+    "l1_hard_er": 12.028325252144976,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.3530735476840143,
+    "conditional_prefix_survival_difference": 0.5282020532278409
+  },
+  "encoding_changes_vs_r2_163": {
+    "l1": 0.9932473291675066,
+    "l1_l2": 0.9998992138681717,
+    "l1_l2_l3": 1.0
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue488/motif_tri_coords.npz",
+    "sha256": "25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1",
+    "content_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+    "rule_id": "curvature_gain.triangle_motif_spectral.v1",
+    "coverage": 0.7913727071155009
+  },
+  "readout": {
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_55321b1e67904a9db7752f2019ea794a/TIGER_2018_graphm3_dualgyroiso_rq/result/graphcoord_head.pth",
+    "head_sha256": "6d5039c6763dbc9176dfe62ab528216b29eaf11ee02244354c7941be1b68a852",
+    "audit_loss": 0.04481678828597069,
+    "audit_swap_delta": 6.349757313728333e-05
+  },
+  "dual_curvature": {
+    "curvatures_enc": [
+      0.013218502514064312,
+      -0.01465692650526762,
+      -0.03651157021522522,
+      -0.03147183731198311
+    ],
+    "curvatures_dec": [
+      0.11021347343921661,
+      -0.09980574250221252,
+      -0.05590975284576416,
+      0.009081956930458546
+    ],
+    "enc": {
+      "radius_rms_mean": 1.0,
+      "radius_rms_max": 1.0000001192092896,
+      "part_norm_mean": [
+        0.8687798976898193,
+        1.0017517805099487,
+        1.1719045639038086,
+        0.9260576963424683
+      ],
+      "part_norm_max": 1.3702880144119263,
+      "angle_mean": [
+        0.09988436847925186,
+        0.12127786874771118,
+        0.22392752766609192,
+        0.16428543627262115
+      ],
+      "angle_max": [
+        0.11954362690448761,
+        0.1395133137702942,
+        0.26183465123176575,
+        0.21177048981189728
+      ],
+      "energy_ratio_mean": 1.0,
+      "energy_ratio_min": 0.9999998211860657,
+      "energy_ratio_max": 1.0000001192092896
+    },
+    "dec": {
+      "radius_rms_mean": 1.0,
+      "radius_rms_max": 1.0000001192092896,
+      "part_norm_mean": [
+        1.0258346796035767,
+        0.9255496263504028,
+        0.896623969078064,
+        1.088108777999878
+      ],
+      "part_norm_max": 1.578155517578125,
+      "angle_mean": [
+        0.34015893936157227,
+        0.292400062084198,
+        0.21200893819332123,
+        0.10369489341974258
+      ],
+      "angle_max": [
+        0.4878808557987213,
+        0.48414963483810425,
+        0.3466092050075531,
+        0.1503913253545761
+      ],
+      "energy_ratio_mean": 1.0,
+      "energy_ratio_min": 0.9999998211860657,
+      "energy_ratio_max": 1.000000238418579
+    },
+    "head_max_rank_diff": 0.0,
+    "enc_max_rank_diff": 0.0,
+    "dec_max_rank_diff": 0.0
+  }
+}
