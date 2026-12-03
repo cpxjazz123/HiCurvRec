@@ -1,0 +1,156 @@
+{
+  "schema": "genrec.issue579.stage2_record/1",
+  "arm": "TIGER_2018_graphm3_riccisigned_v3_rq",
+  "run_id": "stage2_ab49e0c310c44dd18ba417295c6de440",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ab49e0c310c44dd18ba417295c6de440/TIGER_2018_graphm3_riccisigned_v3_rq/result/item_sids.json",
+    "sha256": "87b70ba6cbe9e81613e7fb058644d1935ea8a9ce23d750abd61f8cf5404513c6"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ab49e0c310c44dd18ba417295c6de440/TIGER_2018_graphm3_riccisigned_v3_rq/result/item_sids.json",
+  "sid_sha256": "87b70ba6cbe9e81613e7fb058644d1935ea8a9ce23d750abd61f8cf5404513c6",
+  "graph_target": {
+    "schema": "genrec.issue579.graphm3_riccisigned_v3_coords/1",
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue579/graphm3_riccisigned_v3_coords.npz",
+    "sha256": "c0b24979a373bacb31b6689c7e25c6764f62904c3965edf6a0d34796fa5d550a",
+    "content_digest": "eba25e343ccfd208f6ed3522bea135b0757c0462f3e9e4499ea7e22a5d646ed5",
+    "rule_id": "curvature_gain.zero_diag_signed_ricci_double_kernel.v1"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 5589,
+    "distinct_l3_triples": 9148,
+    "l3_collision": 0.07800846603507361,
+    "l3_refinement_gain_bits": 1.0753997148146066,
+    "prefix_entropy_bits": [
+      7.430836552035567,
+      12.010334447503327,
+      13.085734162317934
+    ],
+    "codebook_occupancy": [
+      238,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2326,
+      688,
+      359
+    ],
+    "expected_negative_mass_by_level": [
+      176.05726042648934,
+      7.639818915745333,
+      0.8826547026095165
+    ],
+    "positive_hit_rates_by_level": [
+      0.09389633457129017,
+      0.027773292426933636,
+      0.014492168577426126
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.007107107235043167,
+      0.00030840541400554386,
+      3.563114413892768e-05
+    ],
+    "l1_positive_hit_rate": 0.09389633457129017,
+    "l1_negative_hit_probability": 0.007107107235043167,
+    "l1_hard_er": 13.21161078143207,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.1751926556745476,
+    "conditional_prefix_survival_difference": 0.40626886695577225
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ab49e0c310c44dd18ba417295c6de440/TIGER_2018_graphm3_riccisigned_v3_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0780 < 0.40; measured quantisation error 0.061 (band 0.035-0.100) and effective rank 4.28 (limit 8.0)",
+    "collision": 0.07800846603507361,
+    "quant_error": 0.060589261892173014,
+    "effective_rank": 4.278816116984316,
+    "warnings": [],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "calibration": {
+    "schema": "genrec.issue579.graphm3_riccisigned_v3_coords/1",
+    "rule_id": "curvature_gain.zero_diag_signed_ricci_double_kernel.v1",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue579/graphm3_riccisigned_v3_coords.npz",
+    "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue572/motif_tri_curvdiff2_coords.npz",
+    "calibration_sha256": "e8d152d8e01d6c11e79b326290a528780a3cb286ab0410e7717af8fdde21b345",
+    "curvatures": [
+      0.591745913028717,
+      0.5432589650154114,
+      0.5109094381332397,
+      0.3813362121582031
+    ],
+    "gain": 0.16092168717454267,
+    "beta_minus": 0.0,
+    "beta_plus": 0.09522475070322134,
+    "sigma_fine": 0.6581323134329855,
+    "sigma_coarse": 0.8055419785768427,
+    "positive_sigma_fine": 0.6581323134322258,
+    "positive_sigma_coarse": 0.8055419785762219,
+    "motif_edges": 146894,
+    "kernel_hyp_min": 1.0,
+    "kernel_hyp_max": 1.0,
+    "kernel_sph_min": 1.000063136063149,
+    "kernel_sph_max": 1.0940654094777422,
+    "kernel_weight_min": 1.000063136063149,
+    "kernel_weight_max": 1.0940654094777422,
+    "kernel_weight_mean": 1.050063753698689,
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "bec0dd070b4eb480413c84feeb7ab914ebb07ce0df6a43bfa8855aecc6143cc5",
+    "metadata_sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+    "seed": 42,
+    "rank": 32,
+    "second_order": 0.5,
+    "target_digest": "eba25e343ccfd208f6ed3522bea135b0757c0462f3e9e4499ea7e22a5d646ed5",
+    "zero_diag": {
+      "diagonal_max_abs": 0.0,
+      "diagonal_nonzero": 0,
+      "valid_nodes": 7852,
+      "motif_edges": 146894,
+      "raw_top10": [
+        1.4843605727042204,
+        1.2568128913767873,
+        1.2499975362840703,
+        1.249995319202525,
+        1.2499893454695157,
+        1.1679862855105587,
+        1.149983243694368,
+        1.0969517154617243,
+        1.075972462426996,
+        1.0505196141191306
+      ]
+    },
+    "target_sha256": "c0b24979a373bacb31b6689c7e25c6764f62904c3965edf6a0d34796fa5d550a"
+  },
+  "read_stage3_scores": false,
+  "notes": "2018 catalogue; collision/quant_error/effective_rank are the gate's own definitions"
+}
