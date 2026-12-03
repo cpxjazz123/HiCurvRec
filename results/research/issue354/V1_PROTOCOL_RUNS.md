@@ -880,3 +880,10 @@
   (collision 0.104), recon 0.065; admission passes with quant error 0.143
   (warning) and effective rank 16.25 (warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 HG-Rec per-layer unit STE: Stage3 result (#557)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_19-18-01):
+  test recall@10 **0.0713** (bar 0.0845), recall@5 0.0584, ndcg@10 0.0546.
+  The per-layer unit straight-through gain is worse than the 1/n form of #549
+  (0.0810); the mechanism is rejected.
