@@ -740,3 +740,12 @@
 - Stage2 run `stage2_bc37b416`: 1000 epochs, final loss 0.249, recon 0.067,
   raw_unique 8939/9922; quant error 0.123, effective rank 16.03 (warnings).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 HG-Rec radial scale: Stage3 result (#535)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_13-30-15):
+  test recall@10 **0.0694** (bar 0.0845), recall@5 0.0575, ndcg@10 0.0533.
+  The 0.1 radial target cleared the collision gate (0.099) but the frozen
+  readout stays below the issue's bar; the mechanism is rejected. Recall
+  trajectory across the radial sweep: n/a (only 0.1 admitted), and the
+  reconstruction restore moved the recon to the base_rq scale (0.067).
