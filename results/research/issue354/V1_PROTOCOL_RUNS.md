@@ -809,3 +809,15 @@
 - The real-entry smoke still fails closed with a degenerate identifier; the
   seventh symmetric-base issue in a row. The collapse is independent of the
   denominator form; only the #535 one-sided base passes the smoke window.
+
+## 2026-12-03 HG-Rec one-sided term scale restored (#549)
+
+- The short comparison attributes the smoke degeneration to the quantisation term
+  scale: the both-unit mapping keeps both ball images at the centre (weak
+  gradients), the symmetric calibrated mapping also collapses, and only the #535
+  form (unit residual, calibrated code word) passes the smoke window.
+- Restored that one-sided form on top of the #544/#546/#547/#548 fixes:
+  Stage2 run `stage2_cd3a9a52`, 1000 epochs, raw_unique 8862/9922
+  (collision 0.107), recon 0.073; admission passes with quant error 0.069 and
+  effective rank 11.02 (rank warning only).
+- Stage3 (single card, frozen protocol) running from this SID.
