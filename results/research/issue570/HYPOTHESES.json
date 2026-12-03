@@ -1,0 +1,76 @@
+{
+  "issue": 570,
+  "tested": [
+    {
+      "id": "H31",
+      "statement": "Internal curved residual recurrence in the quantizer is the cause of the #562/#564 collapse.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue564/VERDICT.md",
+        "results/research/issue564/RUN_LOG.md"
+      ]
+    },
+    {
+      "id": "H32",
+      "statement": "Moving the calibrated geometry into a geodesic diffusion kernel and keeping the #501 Euclidean quantizer avoids the collapse.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue570/RUN_LOG.md"
+      ]
+    },
+    {
+      "id": "H33",
+      "statement": "The external kernel recovers the lost geometry and raises Stage3 Recall@10 to at least 2481.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue570/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphwedge_curvkernel_rq/logs/Amazon_2018_Instruments/Dec-03-2026_23-28-32/test_final.json"
+      ]
+    }
+  ],
+  "new": [
+    {
+      "id": "H34",
+      "statement": "If H32 fails at the SID gate, the remaining cause is hard assignment/codebook capacity rather than curvature ownership.",
+      "status": "UNTESTED",
+      "evidence": [
+        "H32 passed the SID gate; the phase-A recall gate failed instead"
+      ]
+    },
+    {
+      "id": "H35",
+      "statement": "The Q50+Q25 multi-scale kernel improves L3 and reaches at least the phase-A line of 2481 hits.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue570/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphwedge_mscurvkernel_rq/logs/Amazon_2018_Instruments/Dec-03-2026_23-58-24/test_final.json"
+      ]
+    },
+    {
+      "id": "H36",
+      "statement": "The unchanged MultiScaleCurvKernelRQ transfers to graphm3 without a recall regression (>=2,468 hits).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue570/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphm3_mscurvkernel_rq/logs/Amazon_2018_Instruments/Dec-04-2026_00-27-32/test_final.json"
+      ]
+    },
+    {
+      "id": "H37",
+      "statement": "The signed Ricci double kernel passes phase-A gate A on graphwedge (>=2481).",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue570/stage3_analysis.json"
+      ]
+    },
+    {
+      "id": "H38",
+      "statement": "The same signed Ricci kernel transfers to graphm3 without regression (>=2468).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue570/stage3_analysis_m3.json"
+      ]
+    }
+  ],
+  "conclusion": "Gate A passes at 2,563 hits; the zero-hand graphm3 transfer is negative (2,173, -295) and fails gate B."
+}
