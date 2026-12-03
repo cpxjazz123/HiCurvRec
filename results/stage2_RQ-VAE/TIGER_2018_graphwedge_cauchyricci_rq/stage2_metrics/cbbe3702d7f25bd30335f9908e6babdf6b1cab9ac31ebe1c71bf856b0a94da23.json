@@ -1,0 +1,160 @@
+{
+  "schema": "genrec.issue582.stage2_record/1",
+  "arm": "TIGER_2018_graphwedge_cauchyricci_rq",
+  "run_id": "stage2_3625fcede21a4004bac0caf9e8b6c562",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_3625fcede21a4004bac0caf9e8b6c562/TIGER_2018_graphwedge_cauchyricci_rq/result/item_sids.json",
+    "sha256": "cbbe3702d7f25bd30335f9908e6babdf6b1cab9ac31ebe1c71bf856b0a94da23"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_3625fcede21a4004bac0caf9e8b6c562/TIGER_2018_graphwedge_cauchyricci_rq/result/item_sids.json",
+  "sid_sha256": "cbbe3702d7f25bd30335f9908e6babdf6b1cab9ac31ebe1c71bf856b0a94da23",
+  "graph_target": {
+    "schema": "genrec.issue582.graphwedge_cauchyricci_coords/1",
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue582/graphwedge_cauchyricci_coords.npz",
+    "sha256": "24f3211f647feace27699a5be92e80f3d09ecea304d7786df8af2209518cebab",
+    "content_digest": "7c7e8cfbddd12f135fbbf455d6442cae8c5b0d7098baa9f26e2d7062f6a130a5",
+    "rule_id": "curvature_gain.zero_diag_cauchy_signed_ricci_double_kernel.v1"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 6475,
+    "distinct_l3_triples": 9544,
+    "l3_collision": 0.03809715783108247,
+    "l3_refinement_gain_bits": 0.8373000424748689,
+    "prefix_entropy_bits": [
+      7.58094133931668,
+      12.350166670905075,
+      13.187466713379944
+    ],
+    "codebook_occupancy": [
+      246,
+      255,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2717,
+      570,
+      193
+    ],
+    "expected_negative_mass_by_level": [
+      141.58658361306965,
+      4.577765574278084,
+      0.3373792389363055
+    ],
+    "positive_hit_rates_by_level": [
+      0.10968028419182949,
+      0.02300984983045374,
+      0.007791054416276441
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.005715589520953885,
+      0.0001847959621458939,
+      1.3619378287433614e-05
+    ],
+    "l1_positive_hit_rate": 0.10968028419182949,
+    "l1_negative_hit_probability": 0.005715589520953885,
+    "l1_hard_er": 19.189671299825033,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.199839409727221,
+    "conditional_prefix_survival_difference": 0.2648969464475338
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_3625fcede21a4004bac0caf9e8b6c562/TIGER_2018_graphwedge_cauchyricci_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0381 < 0.40; measured quantisation error 0.125 (band 0.035-0.100) and effective rank 11.07 (limit 8.0); WARNING quantisation error 0.125 is above 0.100: the vectors are pressed together | effective rank 11.07 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it",
+    "collision": 0.03809715783108247,
+    "quant_error": 0.12482631554937103,
+    "effective_rank": 11.065807275557544,
+    "warnings": [
+      "quantisation error 0.125 is above 0.100: the vectors are pressed together",
+      "effective rank 11.07 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+    ],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "calibration": {
+    "schema": "genrec.issue582.graphwedge_cauchyricci_coords/1",
+    "rule_id": "curvature_gain.zero_diag_cauchy_signed_ricci_double_kernel.v1",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue582/graphwedge_cauchyricci_coords.npz",
+    "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue572/motif_wedge_curvdiff_coords.npz",
+    "calibration_sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57",
+    "curvatures": [
+      -0.31871452927589417,
+      0.6222178339958191,
+      0.6609480381011963,
+      0.6450862288475037
+    ],
+    "gain": 0.40509366091111926,
+    "beta_minus": 0.6374290585517883,
+    "beta_plus": 1.113617342115757,
+    "alpha_plus": 1.113617342115757,
+    "sigma_fine": 3.916952616747518,
+    "sigma_coarse": 5.237769609874798,
+    "positive_sigma_fine": 1.2550765012379057,
+    "positive_sigma_coarse": 1.4802392819125614,
+    "motif_edges": 230728,
+    "kernel_hyp_min": 0.155240154839203,
+    "kernel_hyp_max": 0.9735860197910826,
+    "kernel_sph_min": 1.2437468131940301,
+    "kernel_sph_max": 3.028614136713273,
+    "kernel_weight_min": 0.19307944786100653,
+    "kernel_weight_max": 2.829332332979302,
+    "kernel_weight_mean": 1.0061801242511668,
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "metadata_sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+    "seed": 42,
+    "rank": 32,
+    "second_order": 0.5,
+    "target_digest": "7c7e8cfbddd12f135fbbf455d6442cae8c5b0d7098baa9f26e2d7062f6a130a5",
+    "zero_diag": {
+      "diagonal_max_abs": 0.0,
+      "diagonal_nonzero": 0,
+      "valid_nodes": 9913,
+      "motif_edges": 230728,
+      "raw_top10": [
+        1.4697205738815156,
+        0.8163929208955352,
+        0.7953071769063195,
+        0.724075544662627,
+        0.6791881157773065,
+        0.6362087794607653,
+        0.6030783004304358,
+        0.5959970877221671,
+        0.54128172317556,
+        0.5385886326819034
+      ]
+    },
+    "target_sha256": "24f3211f647feace27699a5be92e80f3d09ecea304d7786df8af2209518cebab"
+  },
+  "read_stage3_scores": false,
+  "notes": "2018 catalogue; collision/quant_error/effective_rank are the gate's own definitions"
+}
