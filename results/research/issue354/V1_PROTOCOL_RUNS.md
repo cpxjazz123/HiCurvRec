@@ -1032,3 +1032,10 @@
   (collision 0.112), recon 0.072; admission passes with quant error 0.067
   (inside the band) and effective rank 10.47 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec second-level Sinkhorn: Stage3 result (#578)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_04-30-32):
+  test recall@10 **0.0682** (bar 0.0845), recall@5 0.0555, ndcg@10 0.0516.
+  Extending Sinkhorn to the second level loses to the single-level #577 (0.0737)
+  and the all-level #549 (0.0810); the change is rejected.
