@@ -23,28 +23,40 @@
     {
       "id": "H27",
       "statement": "Even with the metric-shrinkage shortcut removed, codebook capacity or hard assignment still collapses L1.",
-      "status": "UNTESTED",
-      "evidence": []
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/stage2_RQ-VAE/TIGER_2018_graphwedge_geoquant_rq/stage2_metrics/0c71f819303cc145169101e4a936082d588d29e6720a6b64a70ce6f7723353ba.json",
+        "results/research/issue564/RUN_LOG.md"
+      ]
     }
   ],
   "new": [
     {
       "id": "H28",
       "statement": "Freezing the calibrated curvature and starting from exact Euclidean geometry preserves L1 occupancy and passes the three-level collision gate.",
-      "status": "UNTESTED",
-      "evidence": []
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue564/RUN_LOG.md",
+        "results/stage2_RQ-VAE/TIGER_2018_graphwedge_geoquant_rq/stage2_metrics/0c71f819303cc145169101e4a936082d588d29e6720a6b64a70ce6f7723353ba.json"
+      ]
     },
     {
       "id": "H29",
       "statement": "If H28 fails, the zero-curvature start isolates the collapse to assignment/capacity rather than curvature optimization.",
-      "status": "UNTESTED",
-      "evidence": []
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue564/RUN_LOG.md",
+        "stage2_d6893ec0c8484f7a8a37af00155a640d exit 0 and L1=2"
+      ]
     },
     {
       "id": "H30",
       "statement": "The frozen GeoQuant curvature improves L2 first-failure and Stage3 Recall@10 relative to #501 graphwedge.",
-      "status": "UNTESTED",
-      "evidence": []
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "the SID gate rejected at collision 0.853860; Stage3 was not run"
+      ]
     }
-  ]
+  ],
+  "conclusion": "The frozen calibrated curvature did not prevent L1 collapse; the hard gate rejected the SID before Stage3/4/R2."
 }

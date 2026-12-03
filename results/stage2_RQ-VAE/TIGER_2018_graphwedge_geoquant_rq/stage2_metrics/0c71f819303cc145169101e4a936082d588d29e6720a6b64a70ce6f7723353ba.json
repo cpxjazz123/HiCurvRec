@@ -1,0 +1,127 @@
+{
+  "schema": "genrec.issue564.stage2_record/1",
+  "arm": "TIGER_2018_graphwedge_geoquant_rq",
+  "run_id": "stage2_d6893ec0c8484f7a8a37af00155a640d",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_d6893ec0c8484f7a8a37af00155a640d/TIGER_2018_graphwedge_geoquant_rq/result/item_sids.json",
+    "sha256": "0c71f819303cc145169101e4a936082d588d29e6720a6b64a70ce6f7723353ba"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 125,
+    "distinct_l3_triples": 1450,
+    "l3_collision": 0.8538601088490224,
+    "l3_refinement_gain_bits": 3.130244241949236,
+    "prefix_entropy_bits": [
+      0.9725316299137361,
+      4.635759087950806,
+      7.766003329900042
+    ],
+    "codebook_occupancy": [
+      2,
+      100,
+      211
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      13279,
+      2900,
+      1543
+    ],
+    "expected_negative_mass_by_level": [
+      12749.630673539408,
+      2088.9542961087323,
+      736.5259633594264
+    ],
+    "positive_hit_rates_by_level": [
+      0.5360487647343776,
+      0.11706765703213305,
+      0.062288067172614245
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.5146791003366465,
+      0.08432723623884758,
+      0.02973219616338715
+    ],
+    "l1_positive_hit_rate": 0.5360487647343776,
+    "l1_negative_hit_probability": 0.5146791003366465,
+    "l1_hard_er": 1.0415203655710001,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 0.5936578020535904,
+    "conditional_prefix_survival_difference": 0.17948778902553247
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_d6893ec0c8484f7a8a37af00155a640d/TIGER_2018_graphwedge_geoquant_rq/result/item_sids.json",
+    "allow": false,
+    "reason": "three-level collision 0.853860 is not below 0.40: 85.4% of the items share an SID with another item",
+    "collision": 0.8538601088490224,
+    "quant_error": null,
+    "effective_rank": null,
+    "warnings": [],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "calibration": {
+    "schema": "genrec.issue564.geoquant_calibration/1",
+    "source": "results/research/issue550/motif_wedge_curvdiff_coords.npz",
+    "target": "results/research/issue564/motif_wedge_geoquant_coords.npz",
+    "target_sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57",
+    "source_sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57",
+    "curvatures": [
+      -0.31871452927589417,
+      0.6222178339958191,
+      0.6609480381011963,
+      0.6450862288475037
+    ],
+    "block_scales": [
+      0.8212732672691345,
+      0.9956994652748108,
+      0.996338427066803,
+      0.9960859417915344
+    ],
+    "audit_log_distortion": 0.004835120402276516,
+    "audit_relative_error_mean": 0.07016606628894806,
+    "audit_relative_error_median": 0.05163302272558212,
+    "audit_spearman": 0.955868661403656,
+    "warmup_epochs": 100
+  },
+  "read_stage3_scores": false,
+  "notes": "2018 catalogue; collision/quant_error/effective_rank are the gate's own definitions",
+  "sid_quality_diagnostic": {
+    "allow": true,
+    "collision": 0.8538601088490224,
+    "quant_error": 458.55020140986414,
+    "effective_rank": 1.000000000669681,
+    "warnings": [
+      "quantisation error 458.550 is above 0.100: the vectors are pressed together"
+    ],
+    "collision_gate_waived": true,
+    "note": "diagnostic only; the hard gate is sid_quality.allow and remains false"
+  }
+}
