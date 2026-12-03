@@ -214,7 +214,7 @@ class HyperbolicRQLayer(RQLayer):
         # The median radial maps to 0.5, the middle of tanh's resolvable band;
         # a target of 1.0 pushed the median point to the boundary and collapsed
         # the codebooks (issue 535's first attempt).
-        self._set_radial_scale(0.2 / max(median_norm, 1e-3))
+        self._set_radial_scale(0.1 / max(median_norm, 1e-3))
         residual = latent
         cumulative = torch.zeros_like(latent)
         for layer in self.vq_layers:

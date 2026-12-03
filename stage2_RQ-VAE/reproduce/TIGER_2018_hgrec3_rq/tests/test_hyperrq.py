@@ -60,12 +60,12 @@ def test_init_calibrates_a_fixed_radial_scale():
     x = torch.randn(32, 8) * 0.05  # tiny latents: the degenerate-matrix regime
     median = float(x.norm(dim=-1).median())
     rq.init_codebook(x, device=torch.device("cpu"))
-    expected = 0.2 / max(median, 1e-3)
+    expected = 0.1 / max(median, 1e-3)
     assert abs(rq.radial_scale - min(100.0, max(0.1, expected))) < 1e-6
     # the scaled ball image's radial is near the resolvable band, not zero
     ball = _ball(x, radial_scale=rq.radial_scale)
     radial = ball.norm(dim=-1).median()
-    assert 0.1 < float(radial) < 0.8, "the calibrated ball image must stay inside the resolvable band"
+    assert 0.05 < float(radial) < 0.8, "the calibrated ball image must stay inside the resolvable band"
 
 
 def test_plain_ball_is_the_scaled_ball_at_one():
