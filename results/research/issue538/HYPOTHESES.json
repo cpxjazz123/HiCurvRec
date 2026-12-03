@@ -1,26 +1,30 @@
 {
   "H1": {
     "statement": "The energy-preserving per-sample normalisation removes #537's fourth-code and collision losses while keeping its L2/L3 gains.",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "> 2,468 hits; collision ~0.071; fourth-code failures ~768; L2/L3 at least #537 level.",
-    "refutation": "<= 2,468 hits with a verified implementation."
+    "refutation": "<= 2,468 hits with a verified implementation.",
+    "observation": "2,383 hits vs graphm3 2,468 (-85); fourth-code 853 (better than #537 972, not 768); L3 failures worse than #537 (1,132 vs 974)."
   },
   "H2": {
     "statement": "The curvature output norm is the only cause of #537's quant_error and collision inflation.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "quant_error back near 0.06 and collision near 0.071 while energy ratio == 1.",
-    "refutation": "quant_error stays above 0.08 or collision above 0.078."
+    "refutation": "quant_error stays above 0.08 or collision above 0.078.",
+    "observation": "Gate quant_error 0.0598 (from 0.0926) and collision 0.0723 (from 0.0828); energy ratio 1.0; export differing_items=0."
   },
   "H3": {
     "statement": "The projection keeps the curvature direction geometry.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "Sign probe recovers bidirectional curvature; z direction differs from u_euc when c != 0.",
-    "refutation": "Sign recovery fails or the direction is identical."
+    "refutation": "Sign recovery fails or the direction is identical.",
+    "observation": "Sign probe 6/6 bidirectional; z direction differs from u_euc for c != 0."
   },
   "H4": {
     "statement": "Cold start and c=0 are the exact linear projection.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "Bitwise equal forward and gradients; identical construction RNG.",
-    "refutation": "Any deviation."
+    "refutation": "Any deviation.",
+    "observation": "cold bitwise F.linear; c=0 within 8e-7 with live alpha gradient; construction RNG equals nn.Linear."
   }
 }
