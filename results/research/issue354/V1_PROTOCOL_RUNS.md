@@ -864,3 +864,9 @@
   Aligning the selection scales with the #549 loss geometry does not recover the
   loss: the result sits between the #549 (0.0810) and #552 (0.0651) variants and
   below the bar; the mechanism is rejected.
+
+## 2026-12-03 HG-Rec (s, s) geometry (#556)
+
+- The residual-side axis is complete: residual 1 (#549) gives 0.0810, sqrt(s)
+  (#552) 0.0651, and the full s collapses inside the smoke window (degenerate
+  export), matching the symmetric-base failure mode. The mechanism is rejected.
