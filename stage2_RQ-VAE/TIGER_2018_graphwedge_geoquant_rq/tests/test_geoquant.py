@@ -77,3 +77,59 @@ def test_calibrated_distance_is_finite_and_symmetric_at_extremes():
     assert bool((d >= 0).all())
     assert torch.allclose(d, CQ.curvature_distance(b, a, c, scales).t(),
                           atol=1e-5, rtol=1e-4)
+
+
+def test_calibration_curvature_gradient_is_nonzero():
+    import curvdiff as CD
+    torch.manual_seed(5)
+    alpha = torch.tensor([0.31, -0.27, 0.77, 0.12], dtype=torch.float64,
+                         requires_grad=True)
+    u = torch.randn(7, CD.RANK, dtype=torch.float64) * 0.2
+    v = torch.randn(7, CD.RANK, dtype=torch.float64) * 0.2
+    scales = torch.tensor([0.82, 0.99, 1.01, 0.97], dtype=torch.float64)
+
+    def scalar(a):
+        return CD.manifold_distance(u, v, CD.curvature(a), scales).sum()
+
+    assert torch.autograd.gradcheck(scalar, (alpha,), eps=1e-6,
+                                    atol=1e-4, rtol=1e-3)
+
+
+def test_curvature_mutation_changes_distance():
+    torch.manual_seed(6)
+    u = torch.randn(4, 32, dtype=torch.float64) * 0.2
+    v = torch.randn(4, 32, dtype=torch.float64) * 0.2
+    scales = torch.ones(4, dtype=torch.float64)
+    base = CQ.curvature_distance(u, v, torch.tensor(CQ.CALIBRATED_CURVATURES),
+                                 scales)
+    mutated = list(CQ.CALIBRATED_CURVATURES)
+    mutated[1] += 0.2
+    changed = CQ.curvature_distance(u, v, torch.tensor(mutated), scales)
+    assert not torch.allclose(base, changed)
+
+
+def _three_regular(n, jump):
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    rows, cols = [], []
+    for i in range(n):
+        for d in (1, jump):
+            j = (i + d) % n
+            rows.extend((i, j))
+            cols.extend((j, i))
+    return coo_matrix((np.ones(len(rows), dtype=np.float32), (rows, cols)),
+                      shape=(n, n)).tocsr()
+
+
+def test_same_degree_topology_changes_calibrated_curvature():
+    import numpy as np
+    import curvdiff as CD
+    n = 40
+    ids = np.arange(n, dtype=np.int64)
+    a = _three_regular(n, 5)
+    b = _three_regular(n, 7)
+    fa = CD.build_arrays(a, ids, steps=24, pairs=120, device="cpu")
+    fb = CD.build_arrays(b, ids, steps=24, pairs=120, device="cpu")
+    assert np.isfinite(fa["curvatures"]).all()
+    assert np.isfinite(fb["curvatures"]).all()
+    assert not np.allclose(fa["curvatures"], fb["curvatures"], atol=1e-6, rtol=1e-5)
