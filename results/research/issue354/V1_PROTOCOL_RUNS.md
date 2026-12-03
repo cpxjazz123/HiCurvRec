@@ -1023,3 +1023,12 @@
   Restoring the first-level Sinkhorn recovers part of #575's loss (0.0659 ->
   0.0737) but stays below the #549 all-level Sinkhorn selection (0.0810); the
   partial restoration is rejected.
+
+## 2026-12-04 HG-Rec second-level Sinkhorn (#578)
+
+- The first two levels' training forward take the shared Sinkhorn hard
+  assignment; the third level and the init/export stay nearest neighbour.
+- Stage2 run `stage2_479c7ff8`: 1000 epochs, raw_unique 8809/9922
+  (collision 0.112), recon 0.072; admission passes with quant error 0.067
+  (inside the band) and effective rank 10.47 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
