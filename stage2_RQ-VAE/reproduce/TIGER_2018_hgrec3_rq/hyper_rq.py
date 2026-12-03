@@ -86,6 +86,31 @@ def _squared_poincare(p: torch.Tensor, q: torch.Tensor, c: float = CURVATURE) ->
     return d * d
 
 
+def _poincare_dist(latent: torch.Tensor, codes: torch.Tensor,
+                   radial_scale: float, c: float = CURVATURE,
+                   chunk: int = 256) -> torch.Tensor:
+    """Poincare distance by direct coordinate differences (issue 547).
+
+    The previous scorer built ``1 + 2c*diff2/denom`` and clamped it at 1+1e-7,
+    so nearby pairs collapsed to the same score.  The equivalent
+    ``2/sqrt(c) * asinh(sqrt(c*diff2/denom))`` form keeps the small distances
+    distinct; the ball-boundary guards stay.  The codebook is consumed in blocks
+    so the (N, m, d) differences stay bounded.
+    """
+    b_lat = _ball(latent, radial_scale=radial_scale)
+    b_codes = _ball(codes, radial_scale=radial_scale)
+    lat2 = (b_lat * b_lat).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)
+    denom_l = (1.0 - c * lat2).clamp_min(1e-8).sqrt()
+    blocks = []
+    for start in range(0, b_codes.shape[0], chunk):
+        blk = b_codes[start:start + chunk]
+        diff2 = (b_lat[:, None, :] - blk[None, :, :]).pow(2).sum(-1)
+        blk2 = (blk * blk).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)
+        denom = denom_l * (1.0 - c * blk2).clamp_min(1e-8).sqrt().t()
+        blocks.append((2.0 / c ** 0.5) * torch.asinh((c * diff2 / denom).clamp_min(0.0).sqrt()))
+    return torch.cat(blocks, dim=1)
+
+
 class HyperbolicVQLayer(VQLayer):
     """The ball codebook: entries live in the ball; selection uses the ball metric."""
 
@@ -96,15 +121,7 @@ class HyperbolicVQLayer(VQLayer):
         self.radial_scale = 1.0
 
     def _distances(self, latent: torch.Tensor) -> torch.Tensor:
-        c = CURVATURE
-        b_lat = _ball(latent, radial_scale=self.radial_scale)
-        b_emb = _ball(self.get_code_embs(), radial_scale=self.radial_scale).t()
-        diff2 = (b_lat.pow(2).sum(1, keepdim=True) - 2 * b_lat @ b_emb
-                 + b_emb.pow(2).sum(0, keepdim=True))
-        denom = ((1 - c * b_lat.pow(2).sum(1, keepdim=True).clamp(max=1 - 1e-6))
-                 * (1 - c * b_emb.pow(2).sum(0, keepdim=True).clamp(max=1 - 1e-6))).clamp_min(1e-8)
-        arg = (1 + 2 * c * diff2 / denom).clamp_min(1.0 + 1e-7)
-        return (2.0 / c) * torch.acosh(arg)
+        return _poincare_dist(latent, self.get_code_embs(), self.radial_scale)
 
     def forward(self, x: torch.Tensor, infer_use_sk: bool = False):
         latent = x.view(-1, self.dim)
@@ -170,13 +187,7 @@ class HyperbolicRQLayer(RQLayer):
         n_layers = len(self.vq_layers)
         for layer in self.vq_layers:
             ball_res = _ball(residual, radial_scale=self.radial_scale)
-            ball_codes = _ball(layer.get_code_embs(), radial_scale=self.radial_scale).t()
-            diff2 = (ball_res.pow(2).sum(1, keepdim=True) - 2 * ball_res @ ball_codes
-                     + ball_codes.pow(2).sum(0, keepdim=True))
-            denom = ((1 - CURVATURE * ball_res.pow(2).sum(1, keepdim=True).clamp(max=1 - 1e-6))
-                     * (1 - CURVATURE * ball_codes.pow(2).sum(0, keepdim=True).clamp(max=1 - 1e-6))).clamp_min(1e-8)
-            arg = (1 + 2 * CURVATURE * diff2 / denom).clamp_min(1.0 + 1e-7)
-            cost = (2.0 / CURVATURE) * torch.acosh(arg)
+            cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale)
             embed_ind = layer._indices(cost, infer_use_sk)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
             ball_picked = _ball(picked, radial_scale=self.radial_scale)
@@ -243,13 +254,7 @@ class HyperbolicRQLayer(RQLayer):
             centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
             layer.embed.weight.data.copy_(centers)
             ball_res = _ball(residual, radial_scale=self.radial_scale)
-            ball_codes = _ball(layer.get_code_embs(), radial_scale=self.radial_scale).t()
-            diff2 = (ball_res.pow(2).sum(1, keepdim=True) - 2 * ball_res @ ball_codes
-                     + ball_codes.pow(2).sum(0, keepdim=True))
-            denom = ((1 - CURVATURE * ball_res.pow(2).sum(1, keepdim=True).clamp(max=1 - 1e-6))
-                     * (1 - CURVATURE * ball_codes.pow(2).sum(0, keepdim=True).clamp(max=1 - 1e-6))).clamp_min(1e-8)
-            arg = (1 + 2 * CURVATURE * diff2 / denom).clamp_min(1.0 + 1e-7)
-            cost = (2.0 / CURVATURE) * torch.acosh(arg)
+            cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale)
             idx = cost.argmin(-1)
             picked = layer.get_code_embs()[idx]
             cumulative = cumulative + picked

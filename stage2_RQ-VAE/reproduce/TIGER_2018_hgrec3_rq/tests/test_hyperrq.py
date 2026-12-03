@@ -203,3 +203,28 @@ def test_reconstruction_gradient_does_not_leak_into_the_codebook():
     assert g_emb is None or float(g_emb.abs().sum()) == 0.0
     g_enc = torch.autograd.grad(recon, enc, retain_graph=True)[0]
     assert float(g_enc.abs().sum()) > 0.0
+
+
+def test_small_distances_stay_distinct():
+    """Issue 547: nearby pairs must not collapse to the same Poincare score."""
+    from hyper_rq import _poincare_dist, _ball, _log0
+    torch.manual_seed(0)
+    codes = torch.zeros(8, 8)
+    codes[0] = 0.0
+    codes[1] = 1e-4
+    codes[2] = 2e-4
+    latent = torch.zeros(1, 8)
+    d = _poincare_dist(latent, codes, radial_scale=10.0)
+    assert len(set(round(float(v), 12) for v in d[0])) >= 2
+    assert float(d[0, 0]) <= float(d[0, 1]) <= float(d[0, 2])
+    # the large-distance values match the acosh form
+    x = torch.randn(4, 8) * 0.5
+    y = torch.randn(4, 8) * 0.5
+    bd = _poincare_dist(x, y, radial_scale=1.0)
+    import math
+    bx, by = _ball(x), _ball(y)
+    diff2 = ((bx - by) ** 2).sum(-1, keepdim=True)
+    denom = ((1 - bx.pow(2).sum(1, keepdim=True).clamp(max=1-1e-6))
+             * (1 - by.pow(2).sum(1, keepdim=True).clamp(max=1-1e-6))).clamp_min(1e-8).sqrt()
+    ref = 2 * torch.asinh((diff2 / denom).clamp_min(0).sqrt())
+    assert torch.allclose(bd.diag(), ref.squeeze(), atol=1e-4)
