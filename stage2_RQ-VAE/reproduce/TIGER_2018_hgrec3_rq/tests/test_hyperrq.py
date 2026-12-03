@@ -244,6 +244,6 @@ def test_quantisation_terms_use_the_unit_scale():
     q, parts, _, tokens = rq(x)
     picked = rq.vq_layers[0].get_code_embs()[tokens[:, 0]]
     expected = _squared_poincare(
-        _ball(x, radial_scale=rq.radial_scale),
+        _ball(x),
         _ball(picked, radial_scale=rq.radial_scale).detach()).mean()
     assert torch.allclose(parts[0][0], expected, atol=1e-6)

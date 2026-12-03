@@ -207,13 +207,12 @@ class HyperbolicRQLayer(RQLayer):
             # only variant whose smoke passed. The short comparison (occupancy at
             # init / first update / first export) attributes the difference to the
             # term scale, not to the selection distance.
-            # Issue 556: the third point on the residual-scale axis - the residual
-            # side also uses the full s, so the loss geometry equals the (s, s)
-            # selection geometry.
-            ball_res_s = _ball(residual, radial_scale=self.radial_scale)
+            # Issue 557: the #549 loss geometry (unit residual, calibrated code
+            # word); the only change on top of #549 is the straight-through gain.
+            ball_res_u = _ball(residual)
             ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            commit_term = _squared_poincare(ball_res_s, ball_picked_c.detach()).mean()
-            book_term = _squared_poincare(ball_res_s.detach(), ball_picked_c).mean()
+            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
+            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
@@ -224,7 +223,9 @@ class HyperbolicRQLayer(RQLayer):
             # Issue 546: the code word itself is detached here, so the
             # reconstruction gradient reaches the encoder only through the
             # residual path and never leaks into the codebook entry.
-            picked_st = picked.detach() + (residual - residual.detach()) / n_layers
+            # Issue 557: per-layer unit straight-through gradient, matching
+            # base_rq; the 1/n adaptation from issue 544 is no longer needed.
+            picked_st = picked.detach() + (residual - residual.detach())
             cumulative = cumulative + picked_st                     # tangent accumulation
             # Issue 544: the residual update stops the gradient on the accumulated
             # code words, so each deeper level's commitment term still reaches the
