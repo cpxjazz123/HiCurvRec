@@ -1137,3 +1137,10 @@
   (collision 0.105), recon 0.073; admission passes with quant error 0.067
   (inside the band) and effective rank 10.73 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec truncated-pick pullback: Stage3 result (#592)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_09-16-08):
+  test recall@10 **0.0739** (bar 0.0845), recall@5 0.0617, ndcg@10 0.0572.
+  The pullback of truncated picks is consistent but still below the #549 base
+  (0.0810); the change is rejected.
