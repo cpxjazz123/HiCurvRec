@@ -351,9 +351,26 @@ def main() -> None:
         # accumulate, and one optimizer step closes the epoch. No assignment floor.
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
-        for batch, in loader:
+        commit_gn = 0.0
+        book_gn = 0.0
+        for chunk_index, (batch,) in enumerate(loader):
             batch = batch.to(device, non_blocking=True)
             reconstructed, quant_parts, _, _ = model(batch)
+            if chunk_index == 0:
+                # Issue 559: per-epoch gradient norms of the commitment (encoder
+                # side) and codebook (entry side) terms at the first chunk.
+                with torch.enable_grad():
+                    _enc = raw_module.encoder(batch)
+                    _q, _parts, _, _ = raw_module.rq(_enc)
+                    _c = sum(c for c, b in _parts)
+                    _b = sum(b for c, b in _parts)
+                    _gc = torch.autograd.grad(_c, _enc, retain_graph=True,
+                                              allow_unused=True)[0]
+                    _gb = torch.autograd.grad(
+                        _b, raw_module.rq.vq_layers[0].embed.weight,
+                        retain_graph=True, allow_unused=True)[0]
+                commit_gn = float(_gc.detach().norm()) if _gc is not None else 0.0
+                book_gn = float(_gb.detach().norm()) if _gb is not None else 0.0
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
             recon_loss = components["reconstruction"]
@@ -420,6 +437,7 @@ def main() -> None:
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
                     level_unique=level_unique,
+                    commit_grad_norm=commit_gn, book_grad_norm=book_gn,
                 )
         finally:
             for layer in raw_module.rq.vq_layers:

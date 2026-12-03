@@ -209,9 +209,13 @@ class HyperbolicRQLayer(RQLayer):
             # term scale, not to the selection distance.
             # Issue 557: the #549 loss geometry (unit residual, calibrated code
             # word); the only change on top of #549 is the straight-through gain.
+            # Issue 559: the commitment term's code-word side uses the unit ball
+            # image (the encoder's own geometry); the codebook term keeps the
+            # calibrated image.
             ball_res_u = _ball(residual)
             ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
+            ball_picked_u = _ball(picked)
+            commit_term = _squared_poincare(ball_res_u, ball_picked_u.detach()).mean()
             book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
