@@ -998,3 +998,10 @@
   (collision 0.127), recon 0.073; admission passes with quant error 0.067
   (inside the band) and effective rank 9.97 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec shared argmin: Stage3 result (#575)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_02-55-24):
+  test recall@10 **0.0659** (bar 0.0845), recall@5 0.0555, ndcg@10 0.0515.
+  Sharing the per-level argmin between training and export is worse than the
+  #549 Sinkhorn-trained selection (0.0810); the change is rejected.
