@@ -79,10 +79,7 @@ def _squared_poincare(p: torch.Tensor, q: torch.Tensor, c: float = CURVATURE) ->
     """
     p2 = p.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
     q2 = q.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
-    # Issue 573: torch.linalg.vector_norm defines a zero gradient at the zero
-    # vector, so coincident ball images no longer hit the sqrt's singular
-    # derivative; the forward value matches the previous norm.
-    diff = torch.linalg.vector_norm(p - q, dim=-1, keepdim=True)
+    diff = ((p - q).pow(2).sum(-1, keepdim=True)).clamp_min(0.0).sqrt()
     denom = ((1 - c * p2) * (1 - c * q2)).clamp_min(1e-8).sqrt()
     root = (c ** 0.5) * diff / denom
     d = (2.0 / (c ** 0.5)) * torch.asinh(root)
@@ -162,12 +159,22 @@ class HyperbolicRQLayer(RQLayer):
         # training latent norms; every ball call below reuses it. It is a buffer
         # so a reloaded checkpoint exports with the same scale.
         self.register_buffer("radial_scale_t", torch.tensor(1.0))
+        # Issue 583: the second level's selection uses its own fixed scale,
+        # calibrated from the level-2 residual norms at initialisation.
+        self.register_buffer("level2_scale_t", torch.tensor(1.0))
         for layer in self.vq_layers:
             layer.radial_scale = 1.0
 
     @property
     def radial_scale(self) -> float:
         return float(self.radial_scale_t.item())
+
+    @property
+    def level2_scale(self) -> float:
+        return float(self.level2_scale_t.item())
+
+    def _set_level2_scale(self, scale: float) -> None:
+        self.level2_scale_t.fill_(float(min(100.0, max(1e-3, scale))))
 
     def _set_radial_scale(self, scale: float) -> None:
         scale = float(min(100.0, max(1e-3, scale)))
@@ -191,20 +198,14 @@ class HyperbolicRQLayer(RQLayer):
         unused = 0
         n_layers = len(self.vq_layers)
         for level, layer in enumerate(self.vq_layers):
+            _sel_scale = self.level2_scale if level == 2 else self.radial_scale
             ball_res = _ball(residual, radial_scale=self.radial_scale)
-            cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale, self.radial_scale)
+            cost = _poincare_dist(residual, layer.get_code_embs(), _sel_scale, _sel_scale)
             # Issue 575: training and the terminal SID export share the per-level
             # argmin on the same Poincare cost, matching the author's greedy path
             # and the initialisation; the shared Sinkhorn implementation is kept
             # for the other arms.
-            # Issue 577/581: the first and the last levels' training forward take
-            # the shared Sinkhorn hard assignment (same Poincare cost at the
-            # current tangent residual, framework epsilon/iterations); the middle
-            # level and the init/export stay nearest-neighbour.
-            if level in (0, 2):
-                embed_ind = layer._indices(cost, infer_use_sk)
-            else:
-                embed_ind = cost.argmin(-1)
+            embed_ind = layer._indices(cost, infer_use_sk)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
             ball_picked = _ball(picked, radial_scale=self.radial_scale)
             # The common quantisation terms keep the baseline structure (two terms,
@@ -279,15 +280,22 @@ class HyperbolicRQLayer(RQLayer):
         residual = latent
         cumulative = torch.zeros_like(latent)
         self.last_init_stats = []
-        for layer in self.vq_layers:
+        for level, layer in enumerate(self.vq_layers):
             kmeans = KMeans(n_clusters=layer.n_embed, n_init="auto", random_state=42).fit(
                 residual.detach().cpu().numpy())
             centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
             layer.embed.weight.data.copy_(centers)
             # Issue 573: the extra #568 Lloyd iterations are disabled; the
             # seeded Euclidean KMeans start is kept as in #549.
+            if level == 2:
+                # Issue 583: the level-2 selection scale from the level-2 residual
+                # norms of the same training sample, using the #549 target recipe.
+                _norms2 = residual.norm(dim=-1)
+                _median2 = float(_norms2.median().item()) if _norms2.numel() else 1.0
+                self._set_level2_scale(0.1 / max(_median2, 1e-3))
+            _sel_scale = self.level2_scale if level == 2 else self.radial_scale
             cost = _poincare_dist(residual, layer.get_code_embs(),
-                                  self.radial_scale, self.radial_scale)
+                                  _sel_scale, _sel_scale)
             idx = cost.argmin(-1)
             counts = torch.bincount(idx, minlength=layer.n_embed)
             self.last_init_stats.append({

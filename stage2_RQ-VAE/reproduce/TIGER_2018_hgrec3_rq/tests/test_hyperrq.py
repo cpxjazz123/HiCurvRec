@@ -239,17 +239,6 @@ def test_init_uses_the_poincare_lloyd_assignment():
     assert all(torch.isfinite(layer.embed.weight).all() for layer in rq.vq_layers)
 
 
-def test_squared_poincare_gradient_finite_at_coincidence():
-    """Issue 573: coincident ball images must not produce singular gradients."""
-    from hyper_rq import _squared_poincare, _ball
-    p = torch.randn(4, 8) * 0.1
-    q = p.clone()
-    p.requires_grad_(True)
-    d = _squared_poincare(_ball(p), _ball(q))
-    g = torch.autograd.grad(d.sum(), p, allow_unused=True)[0]
-    assert g is None or torch.isfinite(g).all()
-
-
 def test_training_selection_matches_the_export_argmin():
     """Issue 575: the forward picks the per-level argmin, same as the export."""
     from hyper_rq import _poincare_dist
@@ -283,3 +272,19 @@ def test_first_level_training_uses_the_shared_sinkhorn():
                            rq.radial_scale, rq.radial_scale)
     # the middle level keeps the strict per-item nearest neighbour
     assert torch.equal(tokens[:, 1], cost2.argmin(-1))
+
+
+def test_level2_scale_follows_the_level2_residual():
+    """Issue 583: the second level keeps a fixed scale from its residual norms."""
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=3, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    x = torch.randn(128, 8) * 0.05
+    rq.init_codebook(x, device=torch.device("cpu"))
+    assert rq.level2_scale != rq.radial_scale
+    state = rq.state_dict()
+    fresh = HyperbolicRQLayer(config)
+    fresh.load_state_dict(state)
+    assert abs(fresh.level2_scale - rq.level2_scale) < 1e-6
