@@ -307,3 +307,13 @@ def test_near_boundary_products_are_not_raised():
     # coincident points keep zero distance
     d0 = _poincare_dist(latent, latent, latent_scale=1.0, code_scale=1.0)
     assert float(d0[0, 0]) == 0.0
+
+
+def test_truncated_pick_pullback_returns_the_ball_point():
+    """Issue 592: exp0(log0(p)/s) must recover the scored ball point."""
+    from hyper_rq import _ball, _log0
+    s = 20.0
+    q = torch.randn(4, 8) * 0.5  # large norms: the ball saturates
+    p = _ball(q, radial_scale=s)
+    back = _ball(_log0(p) / s, radial_scale=s)
+    assert torch.allclose(back, p, atol=1e-5)

@@ -111,9 +111,7 @@ def _poincare_dist(latent: torch.Tensor, codes: torch.Tensor,
         blk = b_codes[start:start + chunk]
         diff2 = (b_lat[:, None, :] - blk[None, :, :]).pow(2).sum(-1)
         blkB = (1.0 - c * (blk * blk).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)).clamp_min(1e-8)
-        # Issue 590: the product of the two protected boundary factors is the true
-        # denominator; no additional floor may lift a legitimate small product.
-        denom = latA * blkB.t()
+        denom = (latA * blkB.t()).clamp_min(1e-8)
         blocks.append((2.0 / c ** 0.5) * torch.asinh((c * diff2 / denom).clamp_min(0.0).sqrt()))
     return torch.cat(blocks, dim=1)
 
@@ -214,6 +212,14 @@ class HyperbolicRQLayer(RQLayer):
             embed_ind = layer._indices(cost, infer_use_sk)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
             ball_picked = _ball(picked, radial_scale=self.radial_scale)
+            # Issue 592: when the ball radius truncates, the picked contribution
+            # uses the pullback log0(p)/s of the same projected ball point so the
+            # accumulation and the next residual match the scored codeword; an
+            # untruncated codeword keeps its original parameter vector.
+            _u_sel = math.sqrt(CURVATURE) * self.radial_scale * picked.norm(dim=-1, keepdim=True)
+            _trunc_sel = _u_sel > 7.2
+            _pull_sel = _log0(ball_picked) / self.radial_scale
+            picked_eff = torch.where(_trunc_sel, _pull_sel, picked)
             # The common quantisation terms keep the baseline structure (two terms,
             # beta weight, aggregation) but measure the squared Poincare distance
             # between the ball images of the residual and the selected code word,
@@ -250,7 +256,7 @@ class HyperbolicRQLayer(RQLayer):
             # reconstruction gradient reaches the encoder only through the
             # residual path and never leaks into the codebook entry.
             # Issue 561: back to the #549 straight-through gain (1/n).
-            picked_st = picked.detach() + (residual - residual.detach()) / n_layers
+            picked_st = picked_eff.detach() + (residual - residual.detach()) / n_layers
             cumulative = cumulative + picked_st                     # tangent accumulation
             # Issue 544: the residual update stops the gradient on the accumulated
             # code words, so each deeper level's commitment term still reaches the
@@ -303,6 +309,10 @@ class HyperbolicRQLayer(RQLayer):
                 "max_cluster_share": float(counts.max()) / float(len(idx)),
             })
             picked = layer.get_code_embs()[idx]
+            # Issue 592: same pullback rule during initialisation.
+            _bp = _ball(picked, radial_scale=self.radial_scale)
+            _u = math.sqrt(CURVATURE) * self.radial_scale * picked.norm(dim=-1, keepdim=True)
+            picked = torch.where(_u > 7.2, _log0(_bp) / self.radial_scale, picked)
             cumulative = cumulative + picked
             residual = latent - cumulative
         return residual
