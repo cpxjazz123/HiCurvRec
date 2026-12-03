@@ -41,8 +41,8 @@ audit log distortion `0.0048351204`, Spearman `0.95586866`.
 
 ## Stage2
 
-- run id: `stage2_9ffbd05743ff44deaf56e17d02a08f47`
-- worker pid: `583045`
+- run id: `stage2_d6893ec0c8484f7a8a37af00155a640d`
+- worker pid: `641285`
 - four cards, `world_size=4`, 1024 rows/rank, global 4096, 1000 epochs, seed 42.
 
 Smoke pending at dispatch; the formal run starts only after the real one-epoch
