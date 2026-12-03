@@ -123,7 +123,7 @@ class HyperbolicVQLayer(VQLayer):
         self.radial_scale = 1.0
 
     def _distances(self, latent: torch.Tensor) -> torch.Tensor:
-        return _poincare_dist(latent, self.get_code_embs(), 1.0, self.radial_scale)
+        return _poincare_dist(latent, self.get_code_embs(), self.radial_scale, self.radial_scale)
 
     def forward(self, x: torch.Tensor, infer_use_sk: bool = False):
         latent = x.view(-1, self.dim)
@@ -189,7 +189,7 @@ class HyperbolicRQLayer(RQLayer):
         n_layers = len(self.vq_layers)
         for layer in self.vq_layers:
             ball_res = _ball(residual, radial_scale=self.radial_scale)
-            cost = _poincare_dist(residual, layer.get_code_embs(), 1.0, self.radial_scale)
+            cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale, self.radial_scale)
             embed_ind = layer._indices(cost, infer_use_sk)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
             ball_picked = _ball(picked, radial_scale=self.radial_scale)
@@ -207,13 +207,13 @@ class HyperbolicRQLayer(RQLayer):
             # only variant whose smoke passed. The short comparison (occupancy at
             # init / first update / first export) attributes the difference to the
             # term scale, not to the selection distance.
-            # Issue 554: back to the #549 loss geometry (unit residual, calibrated
-            # code word); the only difference from #549 is the selection side
-            # above, which now uses the same (1, s) scales.
-            ball_res_u = _ball(residual)
+            # Issue 556: the third point on the residual-scale axis - the residual
+            # side also uses the full s, so the loss geometry equals the (s, s)
+            # selection geometry.
+            ball_res_s = _ball(residual, radial_scale=self.radial_scale)
             ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
-            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
+            commit_term = _squared_poincare(ball_res_s, ball_picked_c.detach()).mean()
+            book_term = _squared_poincare(ball_res_s.detach(), ball_picked_c).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
@@ -262,7 +262,7 @@ class HyperbolicRQLayer(RQLayer):
             centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
             layer.embed.weight.data.copy_(centers)
             ball_res = _ball(residual, radial_scale=self.radial_scale)
-            cost = _poincare_dist(residual, layer.get_code_embs(), 1.0, self.radial_scale)
+            cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale, self.radial_scale)
             idx = cost.argmin(-1)
             picked = layer.get_code_embs()[idx]
             cumulative = cumulative + picked
