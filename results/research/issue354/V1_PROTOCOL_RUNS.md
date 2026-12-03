@@ -1073,3 +1073,13 @@
   test recall@10 **0.0693** (bar 0.0845), recall@5 0.0585, ndcg@10 0.0546.
   A level-specific selection scale for the second level is worse than the #549
   global scale (0.0810); the change is rejected.
+
+## 2026-12-04 HG-Rec corrected level-2 scale (#585)
+
+- The per-level scale now binds to the zero-based second level (index 1), using
+  the residual after the first level's tangent update; the first and third
+  levels use the global scale (the #583 implementation had hit the third level).
+- Stage2 run `stage2_9ccaa159`: 1000 epochs, raw_unique 8661/9922
+  (collision 0.127), recon 0.070; admission passes with quant error 0.073
+  (inside the band) and effective rank 11.61 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
