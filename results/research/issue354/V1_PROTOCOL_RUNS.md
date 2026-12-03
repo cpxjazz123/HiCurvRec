@@ -846,3 +846,13 @@
   The intermediate residual scale narrows the admission-visible quantities
   (collision 0.085, quant error 0.061) but the frozen readout is worse than the
   #549 unit-residual form (0.0810); the mechanism is rejected.
+
+## 2026-12-03 HG-Rec selection (1, s) alignment (#554)
+
+- The selection now maps the residual side at unit scale and the code-word side
+  at the persistent scale, matching the #549 loss geometry; the quantisation
+  terms return to the #549 form and the trainer logs per-level occupancy.
+- Stage2 run `stage2_06eb2f04`: 1000 epochs, raw_unique 8786/9922
+  (collision 0.115), recon 0.063; admission passes with quant error 0.088 and
+  effective rank 15.67 (rank warning only).
+- Stage3 (single card, frozen protocol) running from this SID.
