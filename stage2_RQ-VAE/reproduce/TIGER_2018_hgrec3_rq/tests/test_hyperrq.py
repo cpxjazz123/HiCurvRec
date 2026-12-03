@@ -248,3 +248,19 @@ def test_squared_poincare_gradient_finite_at_coincidence():
     d = _squared_poincare(_ball(p), _ball(q))
     g = torch.autograd.grad(d.sum(), p, allow_unused=True)[0]
     assert g is None or torch.isfinite(g).all()
+
+
+def test_training_selection_matches_the_export_argmin():
+    """Issue 575: the forward picks the per-level argmin, same as the export."""
+    from hyper_rq import _poincare_dist
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=2, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=0.003, sk_iters=50,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    x = torch.randn(32, 8) * 0.05
+    rq.init_codebook(x, device=torch.device("cpu"))
+    q, parts, _, tokens = rq(x)
+    cost = _poincare_dist(x, rq.vq_layers[0].get_code_embs(),
+                          rq.radial_scale, rq.radial_scale)
+    assert torch.equal(tokens[:, 0], cost.argmin(-1))
