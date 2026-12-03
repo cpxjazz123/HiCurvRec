@@ -11,9 +11,9 @@ tangent frame gives `0.004835 -> 0.056029` (11.6x), #553 `0.006740 -> 0.078508` 
 ## Competing hypotheses
 | id | explanation | evidence | status |
 |---|---|---|---|
-| H16 | The Stage2 readout is two-sheeted: it fits the tangent `coords`, not the same product-geodesic geometry that produced `raw`, `c*`, `s*`. A same-manifold geodesic Huber readout removes the 8-11x isotropic rebound and recovers L1. | #550/#553/#551 `curvdiff_stats.json`; issue #555 audit table. | UNTESTED |
-| H17 | The geodesic readout changes only the readout metric, not the SID assignment; Stage3 therefore stays at/below graphwedge 2,451. | Null alternative. | UNTESTED |
-| H18 | The frozen `c*`/`s*` are enough; learning curvature during Stage2 would be noisy and is unnecessary. | #550 raw gate; no Stage2 curvature learning in baseline. | UNTESTED |
+| H16 | The Stage2 readout is two-sheeted: it fits the tangent `coords`, not the same product-geodesic geometry that produced `raw`, `c*`, `s*`. A same-manifold geodesic Huber readout removes the 8-11x isotropic rebound and recovers L1. | #550/#553/#551 `curvdiff_stats.json`; issue #555 audit table. | REFUTED: 2,378 vs graphwedge 2,451 (−73), despite L1 first failures −472 |
+| H17 | The geodesic readout changes only the readout metric, not the SID assignment; Stage3 therefore stays at/below graphwedge 2,451. | Null alternative. | SUPPORTED: 2,378 ≤ 2,451; 408 gained / 481 lost |
+| H18 | The frozen `c*`/`s*` are enough; learning curvature during Stage2 would be noisy and is unnecessary. | #550 raw gate; no Stage2 curvature learning in baseline. | REFUTED: stable frozen metric but −73 vs graphwedge |
 
 ## Six pre-training questions
 1. **Problem**: remove the tangent-frame distortion rebound between the manifold target and the
