@@ -1,0 +1,34 @@
+{
+  "issue": 565,
+  "tested": [
+    {
+      "id": "H31",
+      "statement": "Internal curved residual recurrence in the quantizer is the cause of the #562/#564 collapse.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue564/VERDICT.md",
+        "results/research/issue564/RUN_LOG.md"
+      ]
+    },
+    {
+      "id": "H32",
+      "statement": "Moving the calibrated geometry into a geodesic diffusion kernel and keeping the #501 Euclidean quantizer avoids the collapse.",
+      "status": "UNTESTED",
+      "evidence": []
+    },
+    {
+      "id": "H33",
+      "statement": "The external kernel recovers the lost geometry and raises Stage3 Recall@10 to at least 2481.",
+      "status": "UNTESTED",
+      "evidence": []
+    }
+  ],
+  "new": [
+    {
+      "id": "H34",
+      "statement": "If H32 fails at the SID gate, the remaining cause is hard assignment/codebook capacity rather than curvature ownership.",
+      "status": "UNTESTED",
+      "evidence": []
+    }
+  ]
+}
