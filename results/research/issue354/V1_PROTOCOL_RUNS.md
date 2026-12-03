@@ -921,3 +921,12 @@
   The tangent-MSE commitment term does not beat the #549 hyperbolic form
   (0.0810) and the SID sits near the collision gate with a far-above-band
   quantisation error; the mechanism is rejected.
+
+## 2026-12-03 HG-Rec decoder ball input (#566)
+
+- The decoder starts from the unit ball image of the accumulated code words
+  (exp0, unit scale); the losses, selection and 1/n straight-through stay #549.
+- Stage2 run `stage2_17de3577`: 1000 epochs, raw_unique 8882/9922
+  (collision 0.105), recon 0.073; admission passes with quant error 0.068
+  (inside the band) and effective rank 10.50 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
