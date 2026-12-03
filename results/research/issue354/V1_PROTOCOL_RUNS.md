@@ -785,3 +785,11 @@
 - The real-entry smoke still fails closed with a degenerate identifier; the
   fourth symmetric-base issue in a row. The one-sided base of #535 remains the
   only variant that passes the smoke window.
+
+## 2026-12-03 HG-Rec codebook leak fix (#546)
+
+- The straight-through detaches the picked code word, so the reconstruction
+  gradient reaches the encoder only through the residual path (15 tests pass).
+- The real-entry smoke still fails closed with a degenerate identifier; the
+  fifth symmetric-base issue in a row. Only the #535 one-sided base passes the
+  smoke window, so further HG-Rec work should build on it.
