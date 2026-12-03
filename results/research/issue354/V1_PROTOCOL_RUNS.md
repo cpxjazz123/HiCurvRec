@@ -793,3 +793,11 @@
 - The real-entry smoke still fails closed with a degenerate identifier; the
   fifth symmetric-base issue in a row. Only the #535 one-sided base passes the
   smoke window, so further HG-Rec work should build on it.
+
+## 2026-12-03 HG-Rec distance rounding (#547)
+
+- The selection scores the equivalent 2/sqrt(c)*asinh(sqrt(c*diff2/denom)) form
+  from direct coordinate blocks without the 1+1e-7 clamp; nearby pairs keep
+  distinct scores and large distances match the acosh form (16 tests pass).
+- The real-entry smoke still fails closed with a degenerate identifier; the
+  sixth symmetric-base issue in a row.
