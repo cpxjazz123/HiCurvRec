@@ -768,3 +768,11 @@
   (levels 1-3 use fewer than 2 codewords). The 1-epoch window remains dominated by
   the reconstruction term even after the compensation; the issue is closed with
   this verdict.
+
+## 2026-12-03 HG-Rec first-epoch balancing (#543)
+
+- The first epoch scales both quantisation terms by the clamped
+  reconstruction/commitment gradient-norm ratio (13 tests pass).
+- The real-entry smoke still fails closed with a degenerate identifier; the
+  symmetric ball mapping itself, not the term weighting, is the unstable base in
+  the smoke window (three issues in a row).
