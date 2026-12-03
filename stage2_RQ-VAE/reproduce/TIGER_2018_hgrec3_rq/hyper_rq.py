@@ -40,12 +40,15 @@ def _ball(x: torch.Tensor, c: float = CURVATURE,
     the encoder's latent norms are much smaller than one.  ``radial_scale=1``
     reproduces the plain exp_0.
     """
+    # Issue 588: the scaled exp_0 has Jacobian s*I at the origin.  With
+    # u = sqrt(c)*s*||x|| the radial multiplier is s*tanh(u)/u, whose u -> 0
+    # limit is s; the division denominator is always valid.
     norm = x.norm(dim=-1, keepdim=True)
-    scaled = norm * radial_scale
-    factor = torch.where(scaled > EPS,
-                         (torch.tanh(math.sqrt(c) * scaled).clamp(max=1.0 - 1e-6))
-                         / (math.sqrt(c) * norm.clamp_min(EPS)),
-                         torch.ones_like(norm))
+    u = math.sqrt(c) * radial_scale * norm
+    safe_u = torch.where(u > EPS, u, torch.ones_like(u))
+    factor = torch.where(u > EPS,
+                         radial_scale * torch.tanh(u).clamp(max=1.0 - 1e-6) / safe_u,
+                         torch.full_like(norm, radial_scale))
     return x * factor
 
 
@@ -198,11 +201,10 @@ class HyperbolicRQLayer(RQLayer):
         unused = 0
         n_layers = len(self.vq_layers)
         for level, layer in enumerate(self.vq_layers):
-            # Issue 585: the per-level scale binds to the zero-based second level
-            # (index 1); the first and third levels use the global scale.
-            _sel_scale = self.level2_scale if level == 1 else self.radial_scale
+            # Issue 588: the #549 global scale is used everywhere.
             ball_res = _ball(residual, radial_scale=self.radial_scale)
-            cost = _poincare_dist(residual, layer.get_code_embs(), _sel_scale, _sel_scale)
+            cost = _poincare_dist(residual, layer.get_code_embs(),
+                                  self.radial_scale, self.radial_scale)
             # Issue 575: training and the terminal SID export share the per-level
             # argmin on the same Poincare cost, matching the author's greedy path
             # and the initialisation; the shared Sinkhorn implementation is kept
@@ -289,16 +291,9 @@ class HyperbolicRQLayer(RQLayer):
             layer.embed.weight.data.copy_(centers)
             # Issue 573: the extra #568 Lloyd iterations are disabled; the
             # seeded Euclidean KMeans start is kept as in #549.
-            if level == 1:
-                # Issue 585: bind the calibrated scale to the zero-based second
-                # level (index 1), using the residual after the first level's
-                # tangent update and the #549 target recipe.
-                _norms2 = residual.norm(dim=-1)
-                _median2 = float(_norms2.median().item()) if _norms2.numel() else 1.0
-                self._set_level2_scale(0.1 / max(_median2, 1e-3))
-            _sel_scale = self.level2_scale if level == 1 else self.radial_scale
+            # Issue 588: the #549 global scale is used everywhere.
             cost = _poincare_dist(residual, layer.get_code_embs(),
-                                  _sel_scale, _sel_scale)
+                                  self.radial_scale, self.radial_scale)
             idx = cost.argmin(-1)
             counts = torch.bincount(idx, minlength=layer.n_embed)
             self.last_init_stats.append({

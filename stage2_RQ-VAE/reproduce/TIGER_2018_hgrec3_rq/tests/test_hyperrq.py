@@ -274,17 +274,20 @@ def test_first_level_training_uses_the_shared_sinkhorn():
     assert torch.equal(tokens[:, 1], cost2.argmin(-1))
 
 
-def test_level2_scale_follows_the_level2_residual():
-    """Issue 583: the second level keeps a fixed scale from its residual norms."""
-    torch.manual_seed(0)
-    config = SimpleNamespace(codebook_num=3, codebook_dim=8, codebook_size=16,
-                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
-                             fix_code_embs=False, ema_decay=0.99)
-    rq = HyperbolicRQLayer(config)
-    x = torch.randn(128, 8) * 0.05
-    rq.init_codebook(x, device=torch.device("cpu"))
-    assert rq.level2_scale != rq.radial_scale
-    state = rq.state_dict()
-    fresh = HyperbolicRQLayer(config)
-    fresh.load_state_dict(state)
-    assert abs(fresh.level2_scale - rq.level2_scale) < 1e-6
+def test_scaled_expmap_near_origin_has_scale_jacobian():
+    """Issue 588: the near-origin multiplier is s, not one."""
+    from hyper_rq import _ball
+    s = 37.5
+    zero = torch.zeros(3, 8)
+    assert torch.equal(_ball(zero, radial_scale=s), zero)
+    eps = 1e-5
+    small = torch.zeros(1, 8)
+    small[0, 0] = eps
+    out = _ball(small, radial_scale=s)
+    assert abs(float(out[0, 0]) / eps - s) < 1.0  # near-linear with slope s
+    # far from the origin the mapping matches the closed form
+    x = torch.randn(4, 8) * 0.5
+    import math
+    u = math.sqrt(1.0) * s * x.norm(dim=-1, keepdim=True)
+    ref = x * (s * torch.tanh(u) / u)
+    assert torch.allclose(_ball(x, radial_scale=s), ref, atol=1e-5)
