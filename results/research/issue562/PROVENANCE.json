@@ -1,0 +1,64 @@
+{
+  "issue": 562,
+  "baseline": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq",
+  "candidate": "stage2_RQ-VAE/TIGER_2018_graphwedge_curvquant_rq",
+  "baseline_commit": "1165c4ed228d826da81ecc8342480479afaafecd",
+  "baseline_files": {
+    "graphcoord.py": "78fae731a07f84e8eeae2b86641975671c7ed9bcbe0167db1c3d68a053e66f14",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "graphwedge.py": "c88d1f236ecf85c07b28f5d4cd3425d11cdd6f5c59e0f41e291557b75bdbf9db",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+    "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/ddp_smoke.py": "364fc16822519820352467637cc732bf32af847b1840ce896fa4865974a61951",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphwedge.py": "5c73e59b12450d192eabc6552c8290a990768be9bf03f452ec02e367afc1f26d",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+    "train_rqvae.py": "304ca45c0c31d658410ebd050841dea3d7128d475f6e602ffa2f893a3344cf19"
+  },
+  "candidate_files": {
+    "curvdiff.py": "30b69c8e5eb41d72fc9a553c08d6995aed88fbabfb1a4fad902d989fe251f973",
+    "curvquant.py": "761fbd16fa04b7c7baedd2851e74732b943e9a04e81c2792dca013d435801de1",
+    "graphcoord.py": "78fae731a07f84e8eeae2b86641975671c7ed9bcbe0167db1c3d68a053e66f14",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "graphwedge.py": "c88d1f236ecf85c07b28f5d4cd3425d11cdd6f5c59e0f41e291557b75bdbf9db",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/layers.py": "b5364b16aa2975a0b5d6fe422998ce12b4941563c97246e2b266d6bf36ff659b",
+    "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/ddp_smoke.py": "458224cbc5aadaf8ea3763b2fb451b2ee7b5c3796339d1d6fcb84d6f3fbda5a9",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "tests/test_curvquant.py": "62dbcdb8aa09af3cf95b3d71efae00b482c9fdaf251e05eca8d5ad5592f1895b",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphwedge.py": "5c73e59b12450d192eabc6552c8290a990768be9bf03f452ec02e367afc1f26d",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+    "train_rqvae.py": "8252e80404173abf974c4b5add96c2a4c4f0aa149991fd147ceb8ed7db6fa04b"
+  },
+  "added_vs_baseline": [
+    "curvdiff.py",
+    "curvquant.py",
+    "tests/test_curvquant.py"
+  ],
+  "removed_vs_baseline": [],
+  "changed_vs_baseline": [
+    "model/layers.py",
+    "scripts/ddp_smoke.py",
+    "train_rqvae.py"
+  ],
+  "mechanism_source": "frozen #501 wedge target and graph_coordinate_loss",
+  "frozen_inputs": {
+    "train.parquet": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "undirected.npz": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "item_ids.npy": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "metadata.json": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+    "issue501 target": "2b11bac6204666ea1356b1cff62a7b728e239d2757cf521fd3c20bcda6d50c32"
+  }
+}
