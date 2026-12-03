@@ -821,3 +821,11 @@
   (collision 0.107), recon 0.073; admission passes with quant error 0.069 and
   effective rank 11.02 (rank warning only).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 HG-Rec one-sided term: Stage3 result (#549)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_16-37-07):
+  test recall@10 **0.0810** (bar 0.0845), recall@5 0.0673, ndcg@10 0.0627.
+  The one-sided term scale clears the smoke and improves on #535's 0.0694, but
+  the frozen readout stays below the issue's bar; the mechanism is rejected and
+  the issue closes with this verdict.
