@@ -1108,3 +1108,13 @@
   test recall@10 **0.0689** (bar 0.0845), recall@5 0.0566, ndcg@10 0.0524.
   The corrected near-origin multiplier (s vs one) is worse than the #549 base
   (0.0810); the change is rejected.
+
+## 2026-12-04 HG-Rec true boundary product (#590)
+
+- The distance uses the true product of the two protected boundary factors
+  without the extra 1e-8 floor; coincident points stay at zero and the
+  near-boundary legitimate distances keep their ordering.
+- Stage2 run `stage2_375b1a53`: 1000 epochs, raw_unique 8827/9922
+  (collision 0.110), recon 0.073; admission passes with quant error 0.067
+  (inside the band) and effective rank 10.93 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
