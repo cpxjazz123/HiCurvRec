@@ -1154,3 +1154,10 @@
   (collision 0.104), recon 0.072; admission passes with quant error 0.068
   (inside the band) and effective rank 11.23 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec shared truncation predicate: Stage3 result (#594)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_10-08-14):
+  test recall@10 **0.0645** (bar 0.0845), recall@5 0.0544, ndcg@10 0.0503.
+  The exact truncation sharing is mathematically consistent but performs worse
+  than the #592 threshold (0.0739) and the #549 base (0.0810); rejected.
