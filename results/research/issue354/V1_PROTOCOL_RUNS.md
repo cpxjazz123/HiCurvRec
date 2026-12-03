@@ -887,3 +887,11 @@
   test recall@10 **0.0713** (bar 0.0845), recall@5 0.0584, ndcg@10 0.0546.
   The per-layer unit straight-through gain is worse than the 1/n form of #549
   (0.0810); the mechanism is rejected.
+
+## 2026-12-03 HG-Rec commitment unit code-word side (#559)
+
+- The commitment term's code-word image moves to the unit scale; the codebook
+  term keeps the calibrated image and the stop-gradients stay.
+- The real-entry smoke fails closed with a degenerate identifier: with both
+  commitment sides at the unit image the term's gradient collapses, the same
+  failure mode as #540/#556. The mechanism is rejected.
