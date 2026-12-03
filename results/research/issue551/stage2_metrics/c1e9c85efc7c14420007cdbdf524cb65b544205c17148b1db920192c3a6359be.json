@@ -1,0 +1,197 @@
+{
+  "schema": "genrec.issue252.layer_metrics/1",
+  "arm": "TIGER_2018_graphm3_curvdiff2_rq",
+  "run_id": "stage2_526e2029188f4985b056db998bdcb48e",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_526e2029188f4985b056db998bdcb48e/TIGER_2018_graphm3_curvdiff2_rq/result/item_sids.json",
+    "sha256": "c1e9c85efc7c14420007cdbdf524cb65b544205c17148b1db920192c3a6359be"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 5617,
+    "distinct_l3_triples": 9080,
+    "l3_collision": 0.08486192299939532,
+    "l3_refinement_gain_bits": 1.0288159784701474,
+    "prefix_entropy_bits": [
+      7.424455467263396,
+      12.032187123167002,
+      13.06100310163715
+    ],
+    "codebook_occupancy": [
+      229,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2257,
+      838,
+      712
+    ],
+    "expected_negative_mass_by_level": [
+      193.98797791719633,
+      8.339519188250447,
+      1.3820985312876288
+    ],
+    "positive_hit_rates_by_level": [
+      0.09111093169707735,
+      0.033828516066526725,
+      0.02874212820926853
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.007830937264540462,
+      0.0003366510248768952,
+      5.5792771325998254e-05
+    ],
+    "l1_positive_hit_rate": 0.09111093169707735,
+    "l1_negative_hit_probability": 0.007830937264540462,
+    "l1_hard_er": 11.634741617665602,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.358030734640384,
+    "conditional_prefix_survival_difference": 0.683913201938345
+  },
+  "encoding_changes_vs_r2_163": {
+    "l1": 0.9723845998790567,
+    "l1_l2": 0.999596855472687,
+    "l1_l2_l3": 1.0
+  },
+  "graph_target": {
+    "schema": "genrec.issue551.motif_tri_curvdiff2/1",
+    "rule_id": "genrec.issue551.motif_tri_curvdiff2/1",
+    "path": "results/research/issue551/motif_tri_curvdiff2_coords.npz",
+    "sha256": "e8d152d8e01d6c11e79b326290a528780a3cb286ab0410e7717af8fdde21b345",
+    "content_digest": "8236a835b3a6731c346498ddea2e844bdef79280df36530c444e0aed9b5f4ff9",
+    "coverage": 0.7913727071155009
+  },
+  "readout": {
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_526e2029188f4985b056db998bdcb48e/TIGER_2018_graphm3_curvdiff2_rq/result/graphcoord_head.pth",
+    "head_sha256": "f947c11d2b9fb6d731b6a5d84f1f7a8d384142f6869869eeae5d48825566c97f",
+    "audit_loss": 0.04882591962814331,
+    "audit_swap_delta": 6.38328492641449e-05
+  },
+  "curvature_embedding": {
+    "curvatures": [
+      0.591745913028717,
+      0.5432589650154114,
+      0.5109094381332397,
+      0.3813362121582031
+    ],
+    "max_curvature": 0.591745913028717,
+    "block_scales": [
+      0.9712754487991333,
+      0.9822120666503906,
+      0.9828521609306335,
+      0.9790169596672058
+    ],
+    "sd_scalar": 0.9742618203163147,
+    "gate": {
+      "curvature_nonzero": true,
+      "raw_log_below_svd": true,
+      "raw_rel_below_svd": true,
+      "iso_log_below_svd": true,
+      "iso_rel_below_svd": true,
+      "beats_c0_raw": true,
+      "beats_c0_iso": false
+    },
+    "heldout": {
+      "svd32": {
+        "raw": {
+          "log_distortion": 0.1776688095168051,
+          "log_distortion_median": 0.8461625124765412,
+          "mean_abs_log_ratio": 0.9841550159401219,
+          "relative_error_mean": 1.2244308968103124,
+          "relative_error_median": 0.7200864825855577,
+          "spearman": 0.4980978721892516,
+          "gamma": 0.13467045735318237,
+          "pairs": 26212,
+          "spearman_local": 0.5366565540899685,
+          "spearman_global": 0.5000506848541862
+        },
+        "isotropic": {
+          "log_distortion": 0.17766762212509113,
+          "log_distortion_median": 0.8473088286047082,
+          "mean_abs_log_ratio": 0.9841459490726662,
+          "relative_error_mean": 1.225608140300396,
+          "relative_error_median": 0.7198389107502101,
+          "spearman": 0.4987801299969262,
+          "gamma": 0.13809627170359215,
+          "pairs": 26212,
+          "spearman_local": 0.5373937195677871,
+          "spearman_global": 0.5005618037658102
+        }
+      },
+      "zero_curvature": {
+        "raw": {
+          "log_distortion": 0.0083043326277273,
+          "log_distortion_median": 0.06477195787863936,
+          "mean_abs_log_ratio": 0.09636165678052164,
+          "relative_error_mean": 0.10054512211773546,
+          "relative_error_median": 0.06440732537684202,
+          "spearman": 0.9717002932673378,
+          "gamma": 0.041933278824374226,
+          "pairs": 26212,
+          "spearman_local": 0.9593595845658982,
+          "spearman_global": 0.9804786144771107
+        },
+        "isotropic": {
+          "log_distortion": 0.009817773618325741,
+          "log_distortion_median": 0.08030342822783285,
+          "mean_abs_log_ratio": 0.10989259738960386,
+          "relative_error_mean": 0.11437111741251198,
+          "relative_error_median": 0.07988734526186453,
+          "spearman": 0.9636175668145337,
+          "gamma": 0.042865666792835926,
+          "pairs": 26212,
+          "spearman_local": 0.9485645751152957,
+          "spearman_global": 0.9753428892922418
+        }
+      },
+      "adaptive": {
+        "raw": {
+          "log_distortion": 0.00696798541041482,
+          "log_distortion_median": 0.06260202557603806,
+          "mean_abs_log_ratio": 0.08864255434879144,
+          "relative_error_mean": 0.09028677430248896,
+          "relative_error_median": 0.06274019444195927,
+          "spearman": 0.9693470561174184,
+          "gamma": 0.23854831844389507,
+          "pairs": 26212,
+          "spearman_local": 0.9583624622879435,
+          "spearman_global": 0.9767829023062914
+        },
+        "isotropic": {
+          "log_distortion": 0.07850821868007123,
+          "log_distortion_median": 0.13326912801643365,
+          "mean_abs_log_ratio": 0.4667682714660497,
+          "relative_error_mean": 1.2149240240101642,
+          "relative_error_median": 0.12711181907902167,
+          "spearman": 0.8920781308854276,
+          "gamma": 0.20970974954053803,
+          "pairs": 26212,
+          "spearman_local": 0.8653808628732598,
+          "spearman_global": 0.9269663354338913
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+551
+【图结构监督迭代】阶段二跨模体迁移（1/3）：将 #550 零缺陷 CurvDiff 自适应常曲率乘积流形零手改迁移至无向三角形 graphm3（含 Stage2/3/4 全链）
+OPEN
+2026-12-03T06:09:31Z
+## 背景与阶段跃迁声明
+
+### 1. 阶段一达成：`#550`（`CurvDiffWedgeRQ`）强制白盒审计零缺陷并超越欧氏开楔基线
+对刚归档关闭的 `#550`（commit `9affe706b9`，R2 `242`）完成逐行白盒代码与产物审计：
+- **实现审计结论（零实现缺陷）**：
+  - 起点 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq` → 顶层 `stage2_RQ-VAE/TIGER_2018_graphwedge_curvdiff_rq`，基线 7 个核心文件（`graphcoord.py`、`graphcoord_reference.py`、`graphwedge.py`、`model/`）100% 字节一致；`target_identity.json` sidecar 合法声明新目标；
+  - `#545` 全部 3 项缺陷彻底修复：`curvdiff.py` 全路径使用可微 `torch.sqrt(c.abs().clamp_min(1e-24))`（零 `float(c.detach())`）、一般两点全走 `exp_map → mobius_add → log_norm`、动态 4 块 RMS 尺度与终点全局各向同性标量 `sd`；`torch.autograd.gradcheck` 负/零/正三支全过（误差 `<1e-5`），52 项单测 + 6 项 Mutation + 四卡 gloo smoke 全过，Stage4 `audit_20261203T055902Z.json` 报告 `verdict=PASS`、`archive_ready=true`、`issues=[]`。
+- **关键几何与推荐突破（24,772 测试行，单次正式运行）**：
+  - **离线留出 26,213 对（原始流形空间）**：修复真梯度后，自适应混合曲率 `c* = [-0.3187, +0.6222, +0.6609, +0.6451]` 将对数失真压至 **`0.004835`**，不仅远优于欧氏 `SVD_32`（`0.047605`），更**严格击败固定 `c = 0` 纯欧氏精炼（`0.008128`）达 −40.5%**；
+  - **正式 Stage3 推荐结果**：`Test R@10 = 0.09902309`（**`2,453` 命中**，**`+2` vs 欧氏 `graphwedge` 基线 `2,451`**，`+360` vs `base_rq`，`+194` vs 带 bug 的 `#545`），`Test R@5 = 0.0807363`；其中 **`L3|L2 = 0.86440`**（较欧氏 `graphwedge` `0.77825` 狂飙 `+8.62 pp`，L3 首失从 `887` 骤降至 `507`）。
+
+### 2. 正式进入阶段二（跨模体普遍性验证 — 第 1 站：闭合正曲率型 `graphm3` 无向三角形）
+依据两阶段推进路线，现保持 **`#550 CurvDiff` 完全相同的通用自适应常曲率乘积流形机制与超参协议（严禁针对 `graphm3` 手改流形、曲率符号或任何超参）**，迁移至与 `graphwedge`（开放树状桥接型）拓扑特性截然相反的闭合型基准模体 **`graphm3`（无向三角形，欧氏基线 `#488 graphm3` = `0.09962861` / `2,468` 命中）**：
+- 检验同一套通用机制能否在无向三角形模体上同样实现相对欧氏基线（`2,468`）的正向增益（同时验证修复 `#545` 3 项缺陷后的真实 `graphm3` 表现）；
+- 记录 `graphm3` 与 `graphwedge` 各自自适应演化出的 4×8 乘积流形曲率 $\mathbf{c}^*$ 差异（跨模体自适应几何对比）。
+
+---
+
+## 阶段二零手改迁移规格（`CurvDiffM3v2RQ`）
+
+### 1. 严格一致的通用机制与超参协议（与 `#550` 一字不差）
+直接复用 `#550` 经 `gradcheck` 验明零缺陷的 `curvdiff.py` 全部几何公式与冻结常量（仅将模体矩阵来源替换为 `graphm3.motif_matrix`）：
+- **冻结常量（禁止任何针对 `graphm3` 的调参或硬编码曲率）**：
+  - `RANK = 32`, `BLOCKS = 4`, `BLOCK_DIM = 8`, `SECOND_ORDER = 0.5`, `CMAX = 1.0`, `BETA = 0.70`, `EPS = 1e-5`, `HUBER_DELTA = 0.2`, `ANCHOR = 1e-2`, `SEED = 42`, `PAIRS = 131072`, `HOLDOUT = 0.2`, `STEPS = 3000`, `LR = 1e-2`, `ALPHA_LR = 1e-2`, `ATANH_MAX = 1.0 - 1e-5`；
+- **全可微统一常曲率测地链路**：`_abs_curvature(c) = torch.sqrt(c.abs().clamp_min(1e-24))`（零 `float(c.detach())`），全三支统一走 `exp_map → mobius_add → log_norm`；
+- **动态 4 块 RMS 尺度 + 终点全局各向同性标量缩放**（`mu = v.mean(0)`，`sigma = sqrt(((v - mu)^2).sum() / (|V| * 32))`，32 维共享同一标量 `sd`）；
+- **纯模体图驱动**：仅使用 `graphm3.py` 的无向三角形 2-hop 归一化扩散矩阵 $G = S + 0.5 S^2$（覆盖 `79.1373%`，完全移除普通全图扩散坐标与任何 `beh` 对比信号）。
+
+### 2. 路径、冻结合约与评估红线
+- **复制起点（阶段二对应模体基线）**：直接从 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq`（仓库 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq`）逐文件复制；**严禁改动基线目录，严禁覆写历史 `#545` 目录，严禁从 `baseline/TIGER_2018_graphcoord_rq` 复制**。
+- **新候选目录**：独立置于 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff2_rq`（仓库 `stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff2_rq`），不可置于 `stage2_RQ-VAE/graphcoord/` 下。
+- **基线纯净度与 sidecar 声明**：`graphcoord.py`、`graphcoord_reference.py`、`graphm3.py`、`graphm3_reference.py`、`model/` 全部 7 个核心文件与 `#488 graphm3` **100% 字节一致**；通过 `stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff2_rq/target_identity.json` sidecar 声明新目标文件（`results/research/issue551/motif_tri_curvdiff2_coords.npz` 及其 `sha256`、`content_digest`、`rule_id`）。
+- **评估口径**：严格单次正式运行（四卡 DDP 有效 global batch 4096，1000 epochs，seed 42，同一 24,772 测试行），直接对比欧氏无向三角形基线 `#488 graphm3`（`0.09962861` / `2,468` 命中）及冻结参照系；不做重复运行、多种子、消融、置换或重训基线，不讨论噪声/方差/置信区间。
+
+---
+
+## 完整六段验收清单（必须全部通过方可关闭）
+
+### 段 1：实现、零手改一致性校验、Gradcheck 单测、离线几何审计、Mutation 与四卡 DDP Smoke
+- [ ] 从 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq` 逐文件复制到 `stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff2_rq`，提交 `PROVENANCE.json`（登记基线 Git SHA、逐文件哈希、与 `#550 curvdiff.py` 的机制零差异校验清单及冻结输入 SHA）。
+- [ ] 确认 `graphcoord.py`、`graphm3.py`、`model/` 与 `#488 graphm3` 100% 字节一致；新增 `curvdiff.py` 与 `target_identity.json` sidecar，在 `train_rqvae.py` 绑定新目标文件。
+- [ ] 全部单测通过（含 `torch.autograd.gradcheck` 负/零/正三支误差 `< 1e-5`、一般两点 $C^1$ 连续性、零曲率退化等价、几何恒等式与数值稳定、各向同性缩放校验、合成树/球符号探针、同度拓扑对照、梯度通路与零权重等价测试）。
+- [ ] 在真实 `graphm3` 模体扩散矩阵 $G$ 上运行确定性构建（`seed=42`），完整记录并对比三组留出全谱扩散距离审计量：**欧氏 `SVD_32`（`#488` 基线） vs 固定 `c=0` 精炼 vs 自适应 $\mathbf{c}^*$**（原始流形空间与各向同性空间同步报告），记录 `graphm3` 自适应曲率 $\mathbf{c}^*$ 与 `graphwedge`（`[-0.3187, +0.6222, +0.6609, +0.6451]`）的跨模体演化对比、覆盖率（须精确等于 `79.1373%`）及目标 SHA256。
+- [ ] Mutation 测试与四卡 gloo `scripts/ddp_smoke.py` 通过。
+
+### 段 2：Stage2 四卡 DDP 正式训练（全局 Batch 4096）
+- [ ] 四张 GPU、真实 `world_size=4`、1024/rank、梯度累积 1、有效 global batch 4096、1000 epochs、seed 42、所有 KMeans `random_state=42`，留下四 rank 日志与真实 batch/world 证据。
+- [ ] 导出 SID 并给出 SID SHA256、`export_check differing_items == 0`、三层碰撞率、逐层码字占用、max collision bucket、`quant_error`、P/N/C、`l1_hard_er`、`audit_loss`、`audit_swap_delta`、`head_max_rank_diff == 0`，以及流形曲率 $\mathbf{c}^*$ 与留出失真审计量。
+
+### 段 3：SID 准入闸门
+- [ ] 执行既有 SID 准入闸门，给出 `allow` 与全部量化指标；若拒绝即刻停止，严禁绕过进入 Stage3。
+
+### 段 4：Stage3 四卡 T5 正式训练与同次 Beam=20 评测
+- [ ] T5 同一架构、四卡、150 epochs、seed 42、beam 20；正式 test 仅用**同一次运行**采集逐步 beam（禁止 replay），产出 `predictions/`、`decode_trace.npz`（`rank_mismatches=0`）、`decode_trace_table.csv`、`meta.json` 与 `stage3_analysis.json`。
+
+### 段 5：Stage4 独立审计与归档
+- [ ] 通过 `tools/stage4` 审计并产出 `verdict=PASS`、`archive_ready=true`、`issues=[]`（通过 `target_identity.json` sidecar 校验），完整归档至 R2 并登记台账。
+
+### 段 6：结案报告与阶段二跨模体推进
+- [ ] 提交 `VERDICT.md` 与 `RUN_LOG.md`，报告同一 24,772 测试行上的 Recall@10、相对核心对照 **`#488 graphm3`（`0.099629` / `2,468` 命中）** 及 `#545`（`2,259`）、`#550`（`2,453`）、`base_rq`（`0.084491` / `2,093`）、`R2 163`（`0.102939` / `2,550`）、`R2 123`（`0.103585` / `2,566`）的配对差与行级互换、L1/L2/L3/4th-code 首失分解（严格从 `stage3_analysis.json` 的 `reference_summary.graphm3` 读取对照值：`L1=12,271, L2=8,104, L3=1,161, 4th=768, L2|L1=0.3517, L3|L2=0.7360`）、条件存活率、逐层零命中占比、`er` 及跨模体（`graphwedge` vs `graphm3`）自适应曲率演化对比。
+- [ ] **后续阶段二推进**：完成后依次按完全相同的零手改协议迁移至 `graphm4`（基线 `2,306`）与 `graphffl`（基线 `2,304`），汇总 4 类模体普遍性验证结论。
+

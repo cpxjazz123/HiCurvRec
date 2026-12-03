@@ -1,0 +1,79 @@
+{
+  "issue": 551,
+  "baseline": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq",
+  "candidate": "stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff2_rq",
+  "baseline_commit": "1165c4ed228d826da81ecc8342480479afaafecd",
+  "baseline_files": {
+    "graphcoord.py": "f29fb0be178e10080a7c663f32bb9a65a56797381890f817629b2ba697ee4222",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "graphm3.py": "b4db720174d18ed033f31e7e8a7e15f441e130115578dafb4aeea905c82fdae5",
+    "graphm3_reference.py": "0b79bfdec7928acc013f52e8c077d3218fb57e659f91ef69d9e459a01143fbd0",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+    "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/ddp_smoke.py": "6d536881c3a27db01216f1a71479027cb80072cc9650c78540373ea1158c2286",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphm3.py": "1eaf614abed433a8f4a494ac819db65717645d231dcdc4cca5108fb6d9013e25",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+    "train_rqvae.py": "00502a2d7029ee3485d847e2ce7ffb702900821b3e5f959422459f777a2b3982"
+  },
+  "candidate_files": {
+    "curvdiff.py": "de9e2a9c54f4fac2859183ba7ecb7b2d357d55d9c98912ae3868b2d69d6b13a8",
+    "curvdiff_reference.py": "607cfa593bcb201f7a97aabcd75aec1de376d157533dbc8c352bc1b409cf8ba5",
+    "graphcoord.py": "f29fb0be178e10080a7c663f32bb9a65a56797381890f817629b2ba697ee4222",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "graphm3.py": "b4db720174d18ed033f31e7e8a7e15f441e130115578dafb4aeea905c82fdae5",
+    "graphm3_reference.py": "0b79bfdec7928acc013f52e8c077d3218fb57e659f91ef69d9e459a01143fbd0",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+    "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/ddp_smoke.py": "6d536881c3a27db01216f1a71479027cb80072cc9650c78540373ea1158c2286",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "target_identity.json": "f962f1fb98ae1e454fbe3a5b50ba5f1d29eeff7d42629b3feac765e051e6f0ef",
+    "tests/test_curvdiff.py": "88a609b636b667c49bc5a0037df897e92b1be3822abd28f8899c2ddb7622a7e6",
+    "tests/test_curvdiff_mutation.py": "54af47ffadfb4a9b79b2269f82e19e81b03c21903255f491f85a16d6389647d2",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphm3.py": "1eaf614abed433a8f4a494ac819db65717645d231dcdc4cca5108fb6d9013e25",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+    "train_rqvae.py": "c9b2d07a6eb94982c4c263dc5a7bfcecd8e093f65671511b9a9ec01273bf8980"
+  },
+  "added_vs_baseline": [
+    "curvdiff.py",
+    "curvdiff_reference.py",
+    "target_identity.json",
+    "tests/test_curvdiff.py",
+    "tests/test_curvdiff_mutation.py"
+  ],
+  "removed_vs_baseline": [],
+  "changed_vs_baseline": [
+    "train_rqvae.py"
+  ],
+  "mechanism_diff_lines_vs_550_curvdiff": [
+    20,
+    40,
+    41,
+    42,
+    43,
+    44,
+    310,
+    382,
+    383
+  ],
+  "mechanism_source": "stage2_RQ-VAE/TIGER_2018_graphwedge_curvdiff_rq/curvdiff.py",
+  "frozen_inputs": {
+    "train.parquet": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "undirected.npz": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "item_ids.npy": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "metadata.json": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+    "issue488 graphm3 target": "25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1"
+  }
+}

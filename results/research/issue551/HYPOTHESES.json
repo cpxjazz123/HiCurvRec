@@ -1,0 +1,80 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 551,
+  "inherited_from": "results/research/issue550/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Non-commutative code composition beats the Euclidean sum.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue542/stage3_analysis.json"
+      ],
+      "origin_issue": 542,
+      "opened_round": "r01",
+      "last_update": "2026-12-03"
+    },
+    {
+      "id": "H2",
+      "statement": "Adaptive curvature is the target-geometry lever at 32 dims.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue545/curvdiff_stats.json"
+      ],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03"
+    },
+    {
+      "id": "H7",
+      "statement": "The #545 defects were real; the #550 fix lets adaptive beat c=0 and 2,451.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue550/curvdiff_stats.json",
+        "results/research/issue550/stage3_analysis.json"
+      ],
+      "origin_issue": 550,
+      "opened_round": "r01",
+      "last_update": "2026-12-03"
+    },
+    {
+      "id": "H10",
+      "statement": "The zero-hand-change CurvDiff migration to graphm3 beats the Euclidean graphm3 baseline (2,468).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue551/stage3_analysis.json"
+      ],
+      "origin_issue": 551,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "prediction": "Stage3 > 2,468 with a fault-free implementation.",
+      "refutation": "Stage3 <= 2,468.",
+      "observation": "2,289 hits vs graphm3 2,468 (-179)."
+    },
+    {
+      "id": "H11",
+      "statement": "graphm3 evolves a different curvature vector from wedge (closed vs open motif).",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue551/curvdiff_stats.json"
+      ],
+      "origin_issue": 551,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "observation": "graphm3 c* all positive vs wedge mixed."
+    },
+    {
+      "id": "H12",
+      "statement": "graphm3's low Euclidean distortion gives less curvature headroom than wedge, so the gain is small or negative.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue551/curvdiff_stats.json",
+        "results/research/issue551/stage3_analysis.json"
+      ],
+      "origin_issue": 551,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "observation": "raw adaptive 0.006968 < c=0 0.008304, isotropic 0.078508 > 0.009818; Stage3 -179."
+    }
+  ]
+}
