@@ -749,3 +749,13 @@
   readout stays below the issue's bar; the mechanism is rejected. Recall
   trajectory across the radial sweep: n/a (only 0.1 admitted), and the
   reconstruction restore moved the recon to the base_rq scale (0.067).
+
+## 2026-12-03 HG-Rec symmetric quantisation scaling (#540)
+
+- The commitment/codebook terms now reuse the selection's calibrated ball images
+  (issue 540) and the calibrated scale is a model buffer, so a reloaded
+  checkpoint exports with it (11 tests pass, including the reload test).
+- The real-entry smoke fails closed: after the 1-epoch smoke the exported
+  identifier is degenerate (levels 1-3 use fewer than 2 codewords). The
+  symmetric terms change the early dynamics enough to collapse inside the
+  smoke window, so the frozen gate refuses to dispatch; the issue stays open.
