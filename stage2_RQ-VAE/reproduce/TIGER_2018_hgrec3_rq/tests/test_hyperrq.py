@@ -85,3 +85,14 @@ def test_straight_through_value_is_the_picked_code():
     picked = rq.vq_layers[0].get_code_embs()[tokens[:, 0]]
     assert torch.allclose(quantized, picked, atol=1e-6), \
         "the quantised value must equal the picked code word"
+
+
+def test_reconstruction_matches_the_base_rq_per_item_sum():
+    """Issue 535: the reconstruction must carry the base_rq per-item sum scale."""
+    from losses.reconstruction import reconstruction_loss
+    a = torch.randn(4, 768) * 0.015
+    b = torch.zeros_like(a)
+    loss = reconstruction_loss(a, b)
+    expected = (a - b).pow(2).sum(-1).mean()
+    assert torch.allclose(loss, expected)
+    assert float(loss) > 1e-3, "the trivial zero decoder must not look converged"

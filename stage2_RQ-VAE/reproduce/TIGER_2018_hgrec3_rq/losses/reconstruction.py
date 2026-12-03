@@ -15,6 +15,12 @@ DESCRIPTION = "mean squared error between the reconstruction and the item embedd
 
 
 def reconstruction_loss(reconstructed: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-    """MSE(reconstruction, embedding) -- the term that keeps the SID decodable."""
+    """||x_hat - x||^2 per item -- the base_rq reconstruction the issue keeps.
+
+    The element-mean MSE divided every item by the embedding dimension (768) and
+    left the reconstruction at ~2e-4 against the quantisation terms, so the codes
+    had almost no reconstruction pressure and collapsed (issue 535's diagnosis);
+    the base_rq tree (issue 515) sums over the coordinates before the item mean.
+    """
     validate_pair(reconstructed, target, term=NAME)
-    return F.mse_loss(reconstructed, target)
+    return (reconstructed - target).pow(2).sum(-1).mean()
