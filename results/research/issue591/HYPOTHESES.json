@@ -2,8 +2,32 @@
   "issue": 591,
   "mechanism": "CompScaledRicciRQ",
   "hypotheses": [
-    {"id": "H1", "claim": "Small-component Perron spikes in the graphm3 zero-diagonal target are the binding defect of #579/#589 head-local mechanisms.", "status": "UNTESTED", "test": "graphm3 Component-scaled target must lift ?门 B above 2,396.", "evidence": []},
-    {"id": "H2", "claim": "Component scaling leaves the giant-component wedge branch within the ?门 A band.", "status": "UNTESTED", "test": "graphwedge target with lambda ~ 1; A must stay > 2,482.", "evidence": []},
-    {"id": "H3", "claim": "Removing the #589 dual-head branch removes the zero-gradient dead path and does not by itself change the score.", "status": "SUPPORTED", "test": "test_dual_gradient asserts every codebook gradient is non-zero in the frozen head-local path.", "evidence": ["results/research/issue589/DIAGNOSIS.md"]}
+    {
+      "id": "H1",
+      "claim": "Small-component Perron spikes in the graphm3 zero-diagonal target are the binding defect of #579/#589 head-local mechanisms.",
+      "status": "REFUTED",
+      "test": "graphm3 Component-scaled target must lift ?\u95e8 B above 2,396.",
+      "evidence": [
+        "graphm3 Component-scaled target top10 fragment-free; Stage3 2357 < 2396; L2 first failure 8475"
+      ]
+    },
+    {
+      "id": "H2",
+      "claim": "Component scaling leaves the giant-component wedge branch within the ?\u95e8 A band.",
+      "status": "SUPPORTED",
+      "test": "graphwedge target with lambda ~ 1; A must stay > 2,482.",
+      "evidence": [
+        "graphwedge 2504, +23 vs 2481"
+      ]
+    },
+    {
+      "id": "H3",
+      "claim": "Removing the #589 dual-head branch removes the zero-gradient dead path and does not by itself change the score.",
+      "status": "SUPPORTED",
+      "test": "test_dual_gradient asserts every codebook gradient is non-zero in the frozen head-local path.",
+      "evidence": [
+        "results/research/issue589/DIAGNOSIS.md"
+      ]
+    }
   ]
 }

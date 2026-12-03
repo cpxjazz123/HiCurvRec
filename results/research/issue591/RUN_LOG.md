@@ -8,4 +8,6 @@ Stage2 A `stage2_1fbb27720a28438cbafe3dee6985f37b`, collision 0.036686, target i
 Stage3 A generation `Dec-04-2026_08-42-46`, hits 2504, R@10 0.1010818666236073, ?门 A PASS (+23 vs 2481).
 Stage4 A PASS, archive `r2:genrec/286/`.
 Stage2 B `stage2_0b0e34120cb74b05ba4af6af670557fb`, collision 0.070651, quant_error 0.0618, effective_rank 4.28.
-Stage3 B generation TBD; Stage4/R2 TBD.
+Stage3 B generation `Dec-04-2026_08-58-31`, hits 2357, R@10 0.09514774745680607, ?门 B FAIL (−111).
+Stage4 B PASS, archive `r2:genrec/288/`.  Decomposition A 12450/7669/1366/205; B 11902/8475/1182/333.
+H1 REFUTED; H2 SUPPORTED; verdict in `VERDICT.md`.
