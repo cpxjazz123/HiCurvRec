@@ -167,6 +167,7 @@ class HyperbolicRQLayer(RQLayer):
         parts = []
         idxs = []
         unused = 0
+        n_layers = len(self.vq_layers)
         for layer in self.vq_layers:
             ball_res = _ball(residual, radial_scale=self.radial_scale)
             ball_codes = _ball(layer.get_code_embs(), radial_scale=self.radial_scale).t()
@@ -198,11 +199,15 @@ class HyperbolicRQLayer(RQLayer):
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
             idxs.append(embed_ind)
-            # Straight-through: the value is the picked code word, the gradient
-            # flows to the residual (residual + detached(picked - residual)).
-            picked_st = residual + (picked - residual).detach()
+            # Straight-through: the value is the picked code word; the gradient
+            # flows to the residual with the 1/n_layers gain so the accumulated
+            # decoder path keeps a unit reconstruction-to-encoder gain (issue 544).
+            picked_st = picked + (residual - residual.detach()) / n_layers
             cumulative = cumulative + picked_st                     # tangent accumulation
-            residual = latent - cumulative                          # tangent residual
+            # Issue 544: the residual update stops the gradient on the accumulated
+            # code words, so each deeper level's commitment term still reaches the
+            # encoder (before this the 1 - 1 paths cancelled past the first level).
+            residual = latent - cumulative.detach()                 # tangent residual
         self.last_stats = {
             "residual_norm": float(residual.norm(dim=-1).mean().detach()),
             "ball_radius": float(_ball(cumulative, radial_scale=self.radial_scale).norm(dim=-1).mean().detach()),

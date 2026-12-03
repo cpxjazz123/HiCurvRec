@@ -159,3 +159,26 @@ def test_first_epoch_multiplier_follows_the_gradient_ratio():
     assert 1.0 <= mult <= 10.0
     scaled = [(c * mult, b * mult) for c, b in parts]
     assert all(torch.allclose(sc * mult, s) for (c, b), (sc, s) in zip(parts, scaled) for _ in [0])
+
+
+def test_deep_commitment_reaches_the_encoder():
+    """Issue 544: deeper levels' commitment terms must backprop to the encoder."""
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=3, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99,
+                             hidden_sizes=(16,), dropout=0.0)
+    from model.model import RQVAE
+    model = RQVAE(config, in_dim=32)
+    batch = torch.randn(16, 32)
+    enc = model.encoder(batch)
+    q, parts, _, _ = model.rq(enc)
+    # the deepest level's commitment alone must reach the encoder
+    deep_commit = parts[-1][0]
+    g = torch.autograd.grad(deep_commit, enc, retain_graph=True)[0]
+    assert float(g.abs().sum()) > 0.0
+    # and the reconstruction path keeps a finite unit-scale gain
+    from losses.reconstruction import reconstruction_loss
+    recon = reconstruction_loss(model.decoder(q), batch)
+    g_r = torch.autograd.grad(recon, enc, retain_graph=True)[0]
+    assert torch.isfinite(g_r).all()
