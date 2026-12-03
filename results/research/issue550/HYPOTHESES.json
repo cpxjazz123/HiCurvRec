@@ -1,0 +1,113 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 550,
+  "inherited_from": "results/research/issue545/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Non-commutative code composition beats the Euclidean sum.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue542/stage3_analysis.json"
+      ],
+      "origin_issue": 542,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Adaptive curvature is the target-geometry lever at 32 dims.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue545/curvdiff_stats.json"
+      ],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "A better target alone does not transfer; Stage3 <= 2,468.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue545/stage3_analysis.json"
+      ],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "The c=0 stress refinement, not curvature, was the #545 geometric source.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue545/curvdiff_stats.json"
+      ],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "Per-column standardization erased the #545 curvature geometry.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue545/curvdiff_stats.json"
+      ],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null
+    },
+    {
+      "id": "H7",
+      "statement": "The #545 detached sqrt(|c|), the near-zero shortcut and the anisotropic endpoint caused the curvature misfit; fixing them lets adaptive curvature beat the c=0 control and 2,451 hits on the wedge motif.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue550/curvdiff_stats.json",
+        "results/research/issue550/stage3_analysis.json"
+      ],
+      "origin_issue": 550,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "prediction": "gradcheck <1e-5; adaptive held-out distortion below c=0 and SVD32; Stage3 > 2,451.",
+      "refutation": "Adaptive still loses to c=0 or Stage3 <= 2,451 with a fault-free implementation.",
+      "observation": "adaptive raw 0.004835 < c=0 0.008128; Stage3 2,453 > 2,451; isotropic frame c=0 wins (0.008280 vs 0.042330)."
+    },
+    {
+      "id": "H8",
+      "statement": "The wedge motif's high Euclidean distortion (audit_loss 0.2122) gives curvature more headroom than graphm3 (0.0452).",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue550/curvdiff_stats.json"
+      ],
+      "origin_issue": 550,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "prediction": "Adaptive vs c=0 gap is larger on wedge than on graphm3.",
+      "refutation": "No gap or a negative gap.",
+      "observation": "raw adaptive vs c=0 gap 0.0033 on wedge; #545 had adaptive worse than c=0."
+    },
+    {
+      "id": "H9",
+      "statement": "Curvature is not the lever even after the fixes; Stage3 stays at/below the wedge Euclidean baseline.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue550/stage3_analysis.json"
+      ],
+      "origin_issue": 550,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "prediction": "Stage3 <= 2,451.",
+      "refutation": "Stage3 > 2,451.",
+      "observation": "2,453 > 2,451, though only +2."
+    }
+  ]
+}

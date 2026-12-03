@@ -1,0 +1,197 @@
+{
+  "schema": "genrec.issue252.layer_metrics/1",
+  "arm": "TIGER_2018_graphwedge_curvdiff_rq",
+  "run_id": "stage2_146647a086b947718b29304efbc852d1",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_146647a086b947718b29304efbc852d1/TIGER_2018_graphwedge_curvdiff_rq/result/item_sids.json",
+    "sha256": "372bf19fd04d07ec5c4191fd98406c3aee7f7d66a4e6d18a6ce6258feec5d978"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 7031,
+    "distinct_l3_triples": 9586,
+    "l3_collision": 0.03386414029429552,
+    "l3_refinement_gain_bits": 0.6513328837612242,
+    "prefix_entropy_bits": [
+      7.585379827462535,
+      12.540867314513344,
+      13.192200198274568
+    ],
+    "codebook_occupancy": [
+      252,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2096,
+      546,
+      456
+    ],
+    "expected_negative_mass_by_level": [
+      149.54849239913295,
+      3.143126894566193,
+      0.5284211559906455
+    ],
+    "positive_hit_rates_by_level": [
+      0.0846116583239141,
+      0.022041014048118843,
+      0.01840787986436299
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.006036997109604915,
+      0.00012688224182812017,
+      2.1331388502771094e-05
+    ],
+    "l1_positive_hit_rate": 0.0846116583239141,
+    "l1_negative_hit_probability": 0.006036997109604915,
+    "l1_hard_er": 14.01552076102475,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.312573258231636,
+    "conditional_prefix_survival_difference": 0.6670452607040729
+  },
+  "encoding_changes_vs_r2_163": {
+    "l1": 0.9837734327756501,
+    "l1_l2": 0.9998992138681717,
+    "l1_l2_l3": 1.0
+  },
+  "graph_target": {
+    "schema": "genrec.issue550.motif_wedge_curvdiff/1",
+    "rule_id": "genrec.issue550.motif_wedge_curvdiff/1",
+    "path": "results/research/issue550/motif_wedge_curvdiff_coords.npz",
+    "sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57",
+    "content_digest": "95267f568521dc31456b6741ab4788efd785c861fb5737a345b81f92bfb03868",
+    "coverage": 0.9990929248135456
+  },
+  "readout": {
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_146647a086b947718b29304efbc852d1/TIGER_2018_graphwedge_curvdiff_rq/result/graphcoord_head.pth",
+    "head_sha256": "757e035ccd0a5338b6d83ba087bd09ffbce50c59464e938d49ec35b49a6d0715",
+    "audit_loss": 0.2231583595275879,
+    "audit_swap_delta": 4.832446575164795e-05
+  },
+  "curvature_embedding": {
+    "curvatures": [
+      -0.31871452927589417,
+      0.6222178339958191,
+      0.6609480381011963,
+      0.6450862288475037
+    ],
+    "max_curvature": 0.6609480381011963,
+    "block_scales": [
+      0.8212732672691345,
+      0.9956994652748108,
+      0.996338427066803,
+      0.9960859417915344
+    ],
+    "sd_scalar": 0.9548712372779846,
+    "gate": {
+      "curvature_nonzero": true,
+      "raw_log_below_svd": true,
+      "raw_rel_below_svd": true,
+      "iso_log_below_svd": true,
+      "iso_rel_below_svd": true,
+      "beats_c0_raw": true,
+      "beats_c0_iso": false
+    },
+    "heldout": {
+      "svd32": {
+        "raw": {
+          "log_distortion": 0.04760451031475737,
+          "log_distortion_median": 0.23659264029828883,
+          "mean_abs_log_ratio": 0.3227536084697852,
+          "relative_error_mean": 0.33985727274559535,
+          "relative_error_median": 0.23298316674720537,
+          "spearman": 0.4650640682016105,
+          "gamma": 0.021462124523117847,
+          "pairs": 26213,
+          "spearman_local": 0.6842870942156462,
+          "spearman_global": 0.16716693088667348
+        },
+        "isotropic": {
+          "log_distortion": 0.04869730106613296,
+          "log_distortion_median": 0.2431800994978296,
+          "mean_abs_log_ratio": 0.32868188698385226,
+          "relative_error_mean": 0.3483867751248275,
+          "relative_error_median": 0.23920860092201454,
+          "spearman": 0.4316439048760096,
+          "gamma": 0.022853206312804675,
+          "pairs": 26213,
+          "spearman_local": 0.6585594805355544,
+          "spearman_global": 0.12719139044744374
+        }
+      },
+      "zero_curvature": {
+        "raw": {
+          "log_distortion": 0.008127531813983862,
+          "log_distortion_median": 0.07197891550247144,
+          "mean_abs_log_ratio": 0.09847798787657083,
+          "relative_error_mean": 0.09669097780904358,
+          "relative_error_median": 0.07177284781554781,
+          "spearman": 0.9191702728773414,
+          "gamma": 0.01860374826497989,
+          "pairs": 26213,
+          "spearman_local": 0.9561748490143042,
+          "spearman_global": 0.8543802265555771
+        },
+        "isotropic": {
+          "log_distortion": 0.008280174788660775,
+          "log_distortion_median": 0.07374997341025512,
+          "mean_abs_log_ratio": 0.09989702104198153,
+          "relative_error_mean": 0.09795199835778381,
+          "relative_error_median": 0.07398652873366927,
+          "spearman": 0.9202309608177651,
+          "gamma": 0.018688119593842156,
+          "pairs": 26213,
+          "spearman_local": 0.9569110248488484,
+          "spearman_global": 0.856068677148228
+        }
+      },
+      "adaptive": {
+        "raw": {
+          "log_distortion": 0.004835120197285549,
+          "log_distortion_median": 0.05151374599159969,
+          "mean_abs_log_ratio": 0.0722329376298153,
+          "relative_error_mean": 0.07016606735972256,
+          "relative_error_median": 0.05163302380964427,
+          "spearman": 0.955868638814557,
+          "gamma": 0.035533966937371084,
+          "pairs": 26213,
+          "spearman_local": 0.9750550376569176,
+          "spearman_global": 0.9234641687619187
+        },
+        "isotropic": {
+          "log_distortion": 0.042329569697328595,
+          "log_distortion_median": 0.2336597008206246,
+          "mean_abs_log_ratio": 0.29642760813594315,
+          "relative_error_mean": 0.3328814786556624,
+          "relative_error_median": 0.22881321153216885,
+          "spearman": 0.44445325740500935,
+          "gamma": 0.023235883319431102,
+          "pairs": 26213,
+          "spearman_local": 0.670792932705598,
+          "spearman_global": 0.13686261152885987
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+550
+【图结构监督迭代】修复 #545 曲率梯度截断与各向异性标准化缺陷并切入高欧氏失真开楔基线（CurvDiffWedgeRQ，含 Stage2/3/4 全链）
+OPEN
+2026-12-03T05:30:15Z
+## 背景与强制实现审计结论
+
+### 1. 第十七代 `#545`（`CurvDiffEmbedRQ`）规则 B 白盒实现审计 — 发现 3 项实质实现缺陷
+对已归档关闭的 `#545`（commit `98ba517f96` / `e98b4f40fb`，Stage4 `PASS`，Test R@10 = `0.091192` / `2,259` 命中，`−209` vs `graphm3`，但创下全仓第一的 **`L3|L2 = 0.77926`** 与低于欧氏的碰撞率 **`0.069341`**）逐行白盒精读 `stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff_rq/curvdiff.py` 后，**定位到 3 项导致曲率走偏与 L1 暴跌（−708）的硬实现缺陷**：
+
+1. **缺陷 1（致命曲率梯度截断，`curvdiff.py` L72 / L78 / L109 / L111）**：
+   - `exp_map` 与 `block_distance` 中多处写作 `s = math.sqrt(float(c.detach()))` / `math.sqrt(float(-c.detach()))`，**彻底截断了 $s = \sqrt{|c|}$ 对曲率参数 $c$ 的自动微分梯度**！
+   - 当 $|c| > 10^{-5}$ 时，`exp_map(v, c)` 与 `atan(s * nw) / s` / `atanh(s * nw) / s` 对 $c$ 的梯度全部归零，仅剩中间 `mobius_add` 里的残缺偏导驱动 `alpha`，导致优化器沿错误梯度方向把 `c*` 推至 `[+0.324, +0.341, +0.325, +0.321]`，反而使留出失真从 `c = 0` 纯精炼的 `0.004711` 恶化至 `0.006206`。
+2. **缺陷 2（近零带一般两点测地公式不连续，`curvdiff.py` L100–L103）**：
+   - `|c| <= 1e-5` 时跳过 `exp_map` 与 `mobius_add`，直接对一般两点 $(y_u, y_v)$ 硬套原点公式 `nw * (1 - c * nw^2 / 3)`，忽略了截面曲率对 $\|y_u\|^2, \|y_v\|^2, \langle y_u, y_v\rangle$ 的依赖，造成一般点对在 $|c| = 10^{-5}$ 处不连续与错误初始梯度。
+3. **缺陷 3（静态冻结 `scales=1.0` + 终点按列独立 z-score 破坏流形各向同性）**：
+   - `fit_embedding` 将 4 块 `scales` 在迭代前永久冻结为 `1.0`；更致命的是终点采用 `GC.standardize(Y)` 对 32 列各自独立除以列标准差 `sd`，把原本各向同性的乘积流形切空间强行拉成各向异性椭球，实测将留出失真**放大整整 10 倍**（`0.006206 → 0.061311`，相对误差均值 `0.0836 → 0.9374`），直接造成 Stage3 L1 首失暴增 `+708`。
+
+### 2. 结合用户最新阶段一路径切换指令：直接切入高欧氏失真开楔基线 `graphwedge`
+- 四个欧氏模体基线中，`graphm3` 欧氏线性拟合残差仅 `audit_loss = 0.0452`（几乎零欧氏失真），而树状开放桥接模体 **`graphwedge`（诱导开楔 $P_3$，`#501`，覆盖 `99.91%`，欧氏基线 `0.09894235427095108` / `2,451` 命中）** 的欧氏 `audit_loss` 高达 **`0.2122`（是 `graphm3` 的 4.7 倍！）**，L1 首失高达 `12,807`（比 `graphm3` 多丢 536 条）。
+- 遵照用户更新后的统一代码路径规范，本 Issue 在**彻底修复上述 3 项 `#545` 实现缺陷**的同时，**阶段一代码起点不再从 `TIGER_2018_graphm3_rq` 复制，而是直接从已有的欧氏开楔基线 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq` 逐文件复制**，在 `graphwedge` 上开展修复版自适应常曲率乘积流形模体扩散表征空间（`CurvDiffWedgeRQ`）的决定性验证。
+
+---
+
+## 核心修复与机制设计（`CurvDiffWedgeRQ`）
+
+### 1. 彻底修复 `#545` 的 3 项数学与梯度缺陷（零硬编码曲率、纯开楔模体驱动）
+基于 `graphwedge.py` 构造的纯诱导开楔模体 2-hop 归一化扩散矩阵 $G = S + 0.5 S^2$（完全不含普通全图共现扩散坐标与任何 `beh` 对比信号）：
+
+1. **全路径真可微张量运算（根治缺陷 1）**：
+   - 严禁在 `exp_map`、`mobius_add`、`block_distance` 任何位置使用 `float(c.detach())` 截断计算图；
+   - 全部改用全可微张量 `s = torch.sqrt(c.abs().clamp_min(1e-24))` 与 `torch.where` 分支（仅做值域选择，不脱离 autograd），并强制使用 `torch.autograd.gradcheck`（`float64` 有限差分）验证 `block_distance` 及 `distortion` 对 `alpha` 与 `Y` 在负曲率（`-0.3`）、近零（`0.0`, `±1e-6`）、正曲率（`+0.3`）全部区域的解析梯度与数值梯度精确吻合（最大相对/绝对误差 `< 1e-5`）！
+2. **一般两点 $C^1$ 连续统一测地链路（根治缺陷 2）**：
+   - 无论 $c$ 处于负、近零还是正区域，统一执行完整三步：`pu = exp_map(yu / s_k, c)` → `pv = exp_map(yv / s_k, c)` → `w = mobius_add(-pu, pv, c)` → `d_c = log_norm(w, c)`：
+     - `exp_map` 三支：$c < -10^{-5}$ 用 $\frac{\tanh(sr)}{sr}v$；$c > 10^{-5}$ 用平滑有界半径 $r_{\mathrm{eff}} = r / (1 + (sr/\beta)^4)^{1/4}$（$\beta = 0.70$）后 $\frac{\tan(s r_{\mathrm{eff}})}{sr}v$；$|c| \le 10^{-5}$ 用精确泰勒 $(1 + \frac{c}{3}r^2)v$；
+     - `mobius_add` **全程执行精确公式** $\frac{(1 - 2c\langle x,y\rangle - c\|y\|^2)x + (1 + c\|x\|^2)y}{\max(1 - 2c\langle x,y\rangle + c^2\|x\|^2\|y\|^2,\; 10^{-4})}$（$c=0$ 自动精确退化为 $x+y$ 且对 $c$ 保留完整一阶导数！）；
+     - `log_norm` 三支：$c < -10^{-5}$ 用 $\frac{1}{s}\operatorname{atanh}(\operatorname{clamp}(s\|w\|, \max=1-10^{-5}))$；$c > 10^{-5}$ 用 $\frac{1}{s}\operatorname{atan}(s\|w\|)$；$|c| \le 10^{-5}$ 用 $\|w\|(1 - \frac{c}{3}\|w\|^2)$；
+   - 由此确保任意一般非原点两点 $(y_u, y_v)$ 在 $c \to 0$ 时不仅精确退化为欧氏距离，且左右导数 $C^1$ 连续无跳变！
+3. **动态块尺度 + 各向同性终点缩放（根治缺陷 3，杜绝 10× 失真放大）**：
+   - 在 `fit_embedding` 每一步动态计算当前 4 块有效节点 RMS 尺度（`s_k = sqrt(mean(Y_valid_block^2) + 1e-12)`，随 `Y` 同步演化，不再静态写死 `1.0`）；
+   - 终点输出 `Y_curv^*` 时，**严禁按 32 列各自独立 z-score 标准化**，改用**严格保各向同性距离比例的全局标量缩放**：
+     $$\mu = \operatorname{mean}_{v \in \mathcal{V}}(Y_v^*) \in \mathbb{R}^{32}, \qquad \sigma_{\text{iso}} = \sqrt{\frac{1}{|\mathcal{V}|\cdot 32}\sum_{v \in \mathcal{V}}\|Y_v^* - \mu\|_2^2},\qquad \text{sd} = (\sigma_{\text{iso}}, \dots, \sigma_{\text{iso}}) \in \mathbb{R}^{32}$$
+     `coords[valid] = (Y*[valid] - mu) / sd`，`coords[~valid] = 0.0`：
+     - 100% 兼容 `WedgeTarget` 的 `(raw - mu) / sd` 逐行复算校验与哈希协议；
+     - 因所有 32 列共享同一正标量 $\sigma_{\text{iso}}$，乘积切空间各向同性距离比例 **100% 零畸变保持**（彻底消除 `#545` 中失真从 `0.0062` 爆涨到 `0.0613` 的 10× 畸变！）。
+   - 同时保留适度欧氏主谱锚定（$\lambda_{\text{anchor}} = 10^{-2}$ 以更好守住 L1 主成分骨架，同时允许 4×8 常曲率流形自由展开开楔树状分支）与确定性均衡采样（50% 局部 $G_{uv}>0$ 邻域对 + 50% 全局有效节点对，`seed=42`）。
+
+### 2. 路径、冻结合约与评估红线
+- **复制起点（用户明确指定）**：直接从 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq`（仓库 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq`）逐文件复制；**严禁从 `TIGER_2018_graphm3_rq` 或 `baseline/TIGER_2018_graphcoord_rq` 复制，严禁修改基线目录**。
+- **新候选目录**：独立置于 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_curvdiff_rq`（仓库 `stage2_RQ-VAE/TIGER_2018_graphwedge_curvdiff_rq`），不可置于 `stage2_RQ-VAE/graphcoord/` 下。
+- **基线纯净度与目标身份声明**：`model/` 全部文件、`graphcoord.py`、`graphwedge.py` 保持与 `#501 graphwedge` **100% 字节一致**；利用 `e98b4f40fb` 已合入的 `tools/stage4/target_identity.py` sidecar 机制，在 `stage2_RQ-VAE/TIGER_2018_graphwedge_curvdiff_rq/target_identity.json` 中声明新目标文件（`results/research/issue550/motif_wedge_curvdiff_coords.npz` 及其 `sha256`、`content_digest`、`rule_id`），彻底避免 Stage4 身份冲突。
+- **评估口径**：严格单次正式运行（四卡 DDP 有效 global batch 4096，1000 epochs，seed 42，同一 24,772 测试行），直接对比欧氏开楔基线 `#501 graphwedge`（`0.09894235427095108` / `2,451` 命中）及冻结参照系；不做重复运行、多种子、消融、置换或重训基线，不讨论噪声/方差/置信区间。
+
+---
+
+## 完整六段验收清单（必须全部通过方可关闭）
+
+### 段 1：实现、Gradcheck 单测、离线几何审计、Mutation 与四卡 DDP Smoke
+- [ ] 从 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq` 逐文件复制到 `stage2_RQ-VAE/TIGER_2018_graphwedge_curvdiff_rq`，提交 `PROVENANCE.json`（登记基线 Git SHA、逐文件哈希、diff 清单及冻结输入 SHA：`train.parquet` `813b24be...`、`undirected.npz` `21307d05...`、`item_ids.npy` `d425d664...`、`metadata.json` `7b6ccc7f...`）。
+- [ ] 确认 `model/__init__.py`、`model/layers.py`、`model/model.py`、`model/utils.py`、`graphcoord.py`、`graphwedge.py` 与 `#501 graphwedge` 100% 字节一致；新增 `curvdiff.py` 与 `target_identity.json` sidecar，并在 `train_rqvae.py` 加载离线构建的目标文件。
+- [ ] 新增专项单测 `tests/test_curvdiff.py` 连同基线全部单测全过：
+  - **`torch.autograd.gradcheck` 强制梯度校验**：在 `float64` 下对 `alpha`（覆负 `-0.3`、近零 `0.0` / `±1e-6`、正 `+0.3`）与 `Y` 做有限差分校验，确认最大误差 `< 1e-5`（从代码层面根绝 `c.detach()` 类截断 bug）；
+  - **一般两点 $C^1$ 连续性**：对随机非原点点对 $(y_u, y_v)$ 验证 `block_distance` 与其对 $c$ 的导数在 $c = \pm 10^{-5}$ 左右连续无跳变；
+  - **零曲率退化等价**：$c=0$ 且 0 步精炼时精确退化为 `#501 graphwedge` 欧氏坐标；$d_0(\exp_0^0(u), \exp_0^0(v)) \equiv \|u-v\|_2$；
+  - **几何恒等式与数值稳定**：对称性、非负性、原点保距 $d_c(0, \exp_0^c(v)) \equiv \|v\|_2$、三角不等式、极端大输入无 NaN/Inf 且球面分母严格有界；
+  - **各向同性缩放无畸变单测**：确认终点缩放前后的对数失真、相对误差与 Spearman 相关严格一致（无 10× 放大）；
+  - **合成拓扑曲率符号探针**：纯树图自发学出负曲率、纯闭合球面图自发学出正曲率，且**留出失真严格优于固定 $c=0$ 对照**；
+  - 同度拓扑对照与零权重等价测试。
+- [ ] 在真实 `graphwedge` 开楔模体 2-hop 扩散矩阵 $G$ 上运行确定性构建（`seed=42`），完整记录并对比三组留出全谱扩散距离审计量：**欧氏 `SVD_32`（`#501` 基线） vs 固定 $c=0$ 精炼（诊断对照） vs 修复梯度后的自适应 $\mathbf{c}^*$**（原始空间与各向同性缩放空间同步报告），记录 $\mathbf{c}^*$、覆盖率（须精确等于 `99.9093%`，与 `#501` 同有效节点集）与目标文件 SHA256。
+- [ ] Mutation 测试与四卡 gloo `scripts/ddp_smoke.py` 通过。
+
+### 段 2：Stage2 四卡 DDP 正式训练（全局 Batch 4096）
+- [ ] 四张 GPU、真实 `world_size=4`、1024/rank、梯度累积 1、有效 global batch 4096、1000 epochs、seed 42、所有 KMeans `random_state=42`，留下四 rank 日志与真实 batch/world 证据。
+- [ ] 导出 SID 并给出 SID SHA256、`export_check differing_items == 0`、三层碰撞率、逐层码字占用、max collision bucket、`quant_error`、P/N/C、`l1_hard_er`、`audit_loss`（重点对照 `#501` 的 `0.2122`）、`audit_swap_delta`、`head_max_rank_diff == 0`，以及流形曲率 $\mathbf{c}^*$ 与留出失真审计量。
+
+### 段 3：SID 准入闸门
+- [ ] 执行既有 SID 准入闸门，给出 `allow` 与全部量化指标；若拒绝即刻停止，严禁绕过进入 Stage3。
+
+### 段 4：Stage3 四卡 T5 正式训练与同次 Beam=20 评测
+- [ ] T5 同一架构、四卡、150 epochs、seed 42、beam 20；正式 test 仅用**同一次运行**采集逐步 beam（禁止 replay），产出 `predictions/`、`decode_trace.npz`（`rank_mismatches=0`）、`decode_trace_table.csv`、`meta.json` 与 `stage3_analysis.json`。
+
+### 段 5：Stage4 独立审计与归档
+- [ ] 通过 `tools/stage4` 审计并产出 `verdict=PASS`、`archive_ready=true`、`issues=[]`（通过 `target_identity.json` sidecar 验明目标一致），完整归档至 R2 并登记台账。
+
+### 段 6：结案报告与阶段二分流判定
+- [ ] 提交 `VERDICT.md` 与 `RUN_LOG.md`，报告同一 24,772 测试行上的 Recall@10、相对核心对照 **`#501 graphwedge`（`0.098942` / `2,451` 命中）** 及 `#488 graphm3`（`2,468`）、`base_rq`（`0.084491` / `2,093`）、`R2 163`（`0.102939` / `2,550`）、`R2 123`（`0.103585` / `2,566`）的配对差与行级互换、L1/L2/L3/4th-code 首失分解（严格从 `stage3_analysis.json` 的 `reference_summary.graphwedge` 读取对照值：`L1=12,807, L2=7,965, L3=887, 4th=662, L2|L1=0.3343, L3|L2=0.7783`）、条件存活率、逐层零命中占比与 `er`。
+- [ ] **阶段二分流判据**：若零实现缺陷且 Test R@10 命中 **`> 2,451`**，阶段一达成！保持完全相同的通用机制与超参（零手改），依次迁移至 `graphm3`（`2,468`）、`graphm4`（`2,306`）、`graphffl`（`2,304`），记录各模体自适应曲率演化差异并验证普遍正向增益。
+
