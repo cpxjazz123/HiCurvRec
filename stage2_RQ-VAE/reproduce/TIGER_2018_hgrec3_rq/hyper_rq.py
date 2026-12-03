@@ -190,14 +190,20 @@ class HyperbolicRQLayer(RQLayer):
         idxs = []
         unused = 0
         n_layers = len(self.vq_layers)
-        for layer in self.vq_layers:
+        for level, layer in enumerate(self.vq_layers):
             ball_res = _ball(residual, radial_scale=self.radial_scale)
             cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale, self.radial_scale)
             # Issue 575: training and the terminal SID export share the per-level
             # argmin on the same Poincare cost, matching the author's greedy path
             # and the initialisation; the shared Sinkhorn implementation is kept
             # for the other arms.
-            embed_ind = cost.argmin(-1)
+            # Issue 577: only the first level's training forward restores the
+            # shared Sinkhorn hard assignment (same Poincare cost, framework
+            # epsilon/iterations); the init and the export stay nearest-neighbour.
+            if level == 0:
+                embed_ind = layer._indices(cost, infer_use_sk)
+            else:
+                embed_ind = cost.argmin(-1)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
             ball_picked = _ball(picked, radial_scale=self.radial_scale)
             # The common quantisation terms keep the baseline structure (two terms,
