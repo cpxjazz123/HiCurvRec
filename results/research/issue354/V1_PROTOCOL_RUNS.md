@@ -801,3 +801,11 @@
   distinct scores and large distances match the acosh form (16 tests pass).
 - The real-entry smoke still fails closed with a degenerate identifier; the
   sixth symmetric-base issue in a row.
+
+## 2026-12-03 HG-Rec double-sqrt denominator (#548)
+
+- The distance divides by the protected A*B product with a single square root,
+  matching the quantisation ball metric (13 tests pass).
+- The real-entry smoke still fails closed with a degenerate identifier; the
+  seventh symmetric-base issue in a row. The collapse is independent of the
+  denominator form; only the #535 one-sided base passes the smoke window.
