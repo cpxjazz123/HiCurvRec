@@ -829,3 +829,12 @@
   The one-sided term scale clears the smoke and improves on #535's 0.0694, but
   the frozen readout stays below the issue's bar; the mechanism is rejected and
   the issue closes with this verdict.
+
+## 2026-12-03 HG-Rec residual sqrt(s) scale (#552)
+
+- The quantisation terms map the residual at sqrt(s) and the code word at s,
+  narrowing the loss-vs-selection geometry gap while keeping the #549 interval.
+- Stage2 run `stage2_6699b0f2`: 1000 epochs, raw_unique 9078/9922
+  (collision 0.085), recon 0.066; admission passes with quant error 0.061 and
+  effective rank 11.98 (rank warning only).
+- Stage3 (single card, frozen protocol) running from this SID.
