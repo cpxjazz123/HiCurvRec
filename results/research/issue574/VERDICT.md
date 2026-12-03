@@ -37,10 +37,34 @@ gates to zero.
 | Stage4 | `PASS`, `archive_ready=true` |
 | R2 | `r2:genrec/265/` |
 
+## Gate-B target confound
+
+The zero-gate graphm3 target is **exactly** the current graphm3 Euclidean target,
+not the archived #488 file:
+
+| target | sha256 | interpreter / SciPy | top raw norms |
+|---|---|---|---|
+| `issue488/motif_tri_coords.npz` | `25cc820c…` | Python 3.10.20 / SciPy 1.15.3 | `1.4865, 1.2565, 1.2500, …` |
+| `issue574/graphm3_rankricci_coords.npz` | `1030b53f…` | Python 3.9.25 / SciPy 1.13.1 | `1.5000, 1.5000, 1.5000, …` |
+
+With `g_rank=0`, `kernel_adjacency` returns the triangle adjacency `a.copy()`
+with all weights `1.0`, and `graphcoord.diffusion_matrix(a)` equals
+`graphm3.motif_matrix(graph)` exactly; rebuilding `graphm3.build_arrays(graph)`
+under the Stage2 interpreter reproduces the #574 target byte-for-byte
+(max abs diff `0.0`). The #488 file was built with the Stage1/3 interpreter and
+is **not reproducible under the Stage2 interpreter**; its top singular values
+are not the true top spectrum (`eigsh` gives `1.500012, 1.500002, 1.499964, …`).
+#572's independent graphm3 run used the same Stage2-interpreter target and
+scored `2,287`; #574 scores `2,285` (`−2`). The `−183` against the frozen #488
+line is therefore dominated by the target/interpreter drift, not by the rank
+gate. The frozen acceptance rule still judges gate B as FAIL; no reference
+retraining was performed.
+
 ## Conclusion
 
 The rank gate does what it says for graphwedge: it activates 90.8% of the
-curvature and passes gate A. It collapses graphm3 to zero curvature, but the
-result is still 183 hits below #488. Thus the proposed rank-gated route does not
-yet provide a cross-motif pass. No retry, seed, ablation, or reference
-retraining was performed.
+curvature and passes gate A. It collapses graphm3 to zero curvature and
+reproduces #572's Euclidean rebuild within 2 hits, but that rebuild is still 183
+hits below the archived #488 target. Thus the proposed rank-gated route does not
+provide a cross-motif pass under the frozen gate-B line. No retry, seed,
+ablation, or reference retraining was performed.
