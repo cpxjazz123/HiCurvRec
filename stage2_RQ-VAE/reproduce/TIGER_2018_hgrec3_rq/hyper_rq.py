@@ -186,6 +186,8 @@ class HyperbolicRQLayer(RQLayer):
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
             idxs.append(embed_ind)
+            # Straight-through: the value is the picked code word, the gradient
+            # flows to the residual (residual + detached(picked - residual)).
             picked_st = residual + (picked - residual).detach()
             cumulative = cumulative + picked_st                     # tangent accumulation
             residual = latent - cumulative                          # tangent residual

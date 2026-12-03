@@ -71,3 +71,17 @@ def test_init_calibrates_a_fixed_radial_scale():
 def test_plain_ball_is_the_scaled_ball_at_one():
     v = torch.randn(4, 8)
     assert torch.allclose(_ball(v), _ball(v, radial_scale=1.0))
+
+
+def test_straight_through_value_is_the_picked_code():
+    """Issue 535: the quantised value must be the code word, not the residual."""
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=1, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    x = torch.randn(8, 8)
+    quantized, parts, unused, tokens = rq(x)
+    picked = rq.vq_layers[0].get_code_embs()[tokens[:, 0]]
+    assert torch.allclose(quantized, picked, atol=1e-6), \
+        "the quantised value must equal the picked code word"
