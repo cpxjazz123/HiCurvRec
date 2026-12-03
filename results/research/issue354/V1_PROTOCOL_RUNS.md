@@ -759,3 +759,12 @@
   identifier is degenerate (levels 1-3 use fewer than 2 codewords). The
   symmetric terms change the early dynamics enough to collapse inside the
   smoke window, so the frozen gate refuses to dispatch; the issue stays open.
+
+## 2026-12-03 HG-Rec 1/s^2 compensated terms (#541)
+
+- The two Poincare terms divide the calibrated scale squared; the selection keeps
+  the original squared-distance ordering (12 tests pass).
+- The real-entry smoke still fails closed: the exported identifier is degenerate
+  (levels 1-3 use fewer than 2 codewords). The 1-epoch window remains dominated by
+  the reconstruction term even after the compensation; the issue is closed with
+  this verdict.
