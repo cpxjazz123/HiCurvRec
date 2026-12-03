@@ -79,7 +79,10 @@ def _squared_poincare(p: torch.Tensor, q: torch.Tensor, c: float = CURVATURE) ->
     """
     p2 = p.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
     q2 = q.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
-    diff = ((p - q).pow(2).sum(-1, keepdim=True)).clamp_min(0.0).sqrt()
+    # Issue 573: torch.linalg.vector_norm defines a zero gradient at the zero
+    # vector, so coincident ball images no longer hit the sqrt's singular
+    # derivative; the forward value matches the previous norm.
+    diff = torch.linalg.vector_norm(p - q, dim=-1, keepdim=True)
     denom = ((1 - c * p2) * (1 - c * q2)).clamp_min(1e-8).sqrt()
     root = (c ** 0.5) * diff / denom
     d = (2.0 / (c ** 0.5)) * torch.asinh(root)
@@ -270,19 +273,8 @@ class HyperbolicRQLayer(RQLayer):
                 residual.detach().cpu().numpy())
             centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
             layer.embed.weight.data.copy_(centers)
-            # Issue 568: Lloyd iterations with the same calibrated Poincare
-            # assignment as the selection; each centre is the tangent mean of its
-            # assigned residuals, and empty clusters keep their previous centre.
-            for _ in range(5):
-                cost = _poincare_dist(residual, layer.get_code_embs(),
-                                      self.radial_scale, self.radial_scale)
-                idx = cost.argmin(-1)
-                new_centers = layer.get_code_embs().clone()
-                for c in range(layer.n_embed):
-                    mask = idx == c
-                    if mask.any():
-                        new_centers[c] = residual[mask].mean(0)
-                layer.embed.weight.data.copy_(new_centers)
+            # Issue 573: the extra #568 Lloyd iterations are disabled; the
+            # seeded Euclidean KMeans start is kept as in #549.
             cost = _poincare_dist(residual, layer.get_code_embs(),
                                   self.radial_scale, self.radial_scale)
             idx = cost.argmin(-1)

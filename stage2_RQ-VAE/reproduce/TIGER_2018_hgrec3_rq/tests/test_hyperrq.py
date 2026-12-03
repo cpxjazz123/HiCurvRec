@@ -237,3 +237,14 @@ def test_init_uses_the_poincare_lloyd_assignment():
     assert all(0.0 < st["max_cluster_share"] <= 1.0 for st in stats)
     # every layer's codebook was updated by the Lloyd steps
     assert all(torch.isfinite(layer.embed.weight).all() for layer in rq.vq_layers)
+
+
+def test_squared_poincare_gradient_finite_at_coincidence():
+    """Issue 573: coincident ball images must not produce singular gradients."""
+    from hyper_rq import _squared_poincare, _ball
+    p = torch.randn(4, 8) * 0.1
+    q = p.clone()
+    p.requires_grad_(True)
+    d = _squared_poincare(_ball(p), _ball(q))
+    g = torch.autograd.grad(d.sum(), p, allow_unused=True)[0]
+    assert g is None or torch.isfinite(g).all()
