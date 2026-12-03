@@ -25,3 +25,26 @@ output norm. `CurvBank(alpha_enc, alpha_dec)` is one optimiser group at `5·LR`;
 
 ## Dispatch
 Pending `stage2_start`.
+
+## Stage2 (single formal run)
+- `stage2_55321b1e67904a9db7752f2019ea794a`, exit 0, four ranks, 1000 epochs.
+- collision 0.076295; l1/l2/l3 unique 238/256/256; max buckets 219/329/127.
+- `c_enc = [0.0132, -0.0147, -0.0365, -0.0315]` (still collapsed);
+  `c_dec = [0.1102, -0.0998, -0.0559, 0.0091]` (decoder group alive).
+- geometry: encoder/decoder radius rms 1.0, energy ratios 1.0; decoder part_norm_max 1.578.
+- audit_loss 0.044817, swap delta 6.35e-05; export `differing_items=0` (49 rotated);
+  rank diffs 0. SID sha `05f308511734eae1...`; layered record `l1_hard_er = 12.0283`.
+- SID gate: collision 0.0763, quant_error 0.0598, effective rank 4.14.
+
+## Stage3
+- Generation `Dec-03-2026_14-07-43`: `test_R@10 = 0.09345228483772` (2,315 hits),
+  `test_R@5 = 0.07573066365`.
+- Paired: graphm3 -153, #538 -68, gyrocurv2 -3, r2_163 -235, r2_123 -251.
+- First failures L1/L2/L3/4th = 11,828 / 8,828 / 1,056 / 745; L2|L1 0.3180,
+  L3|L2 0.7434.
+
+## Stage4
+- PASS, `archive_ready=true`, `issues=[]` (`audit_20261203T031847Z.json`).
+
+## Archive
+- `r2:genrec/239/`, 49 files, exit 0; ledger 254 entries.
