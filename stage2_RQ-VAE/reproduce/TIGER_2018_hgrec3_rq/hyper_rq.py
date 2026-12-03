@@ -214,10 +214,9 @@ class HyperbolicRQLayer(RQLayer):
             # calibrated image.
             ball_res_u = _ball(residual)
             ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            # Issue 563: the commitment term returns to the base_rq tangent-space
-            # MSE; it only trains the encoder and never moves the code word.
-            commit_term = commitment_loss(residual, picked)
-            # The codebook term keeps the #549 (1, s) squared Poincare form.
+            # Issue 566: back to the #549 loss geometry (unit residual, calibrated
+            # code word); the only change is the decoder input below.
+            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
             book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
@@ -240,7 +239,10 @@ class HyperbolicRQLayer(RQLayer):
             "residual_norm": float(residual.norm(dim=-1).mean().detach()),
             "ball_radius": float(_ball(cumulative, radial_scale=self.radial_scale).norm(dim=-1).mean().detach()),
         }
-        return cumulative.view(x.shape), parts, unused, torch.stack(idxs, 1)
+        # Issue 566: the decoder starts from the bounded unit ball image of the
+        # accumulated code words; the gradient flows back through exp0.
+        self.last_stats["decoder_input_norm"] = float(_ball(cumulative).norm(dim=-1).mean().detach())
+        return _ball(cumulative).view(x.shape), parts, unused, torch.stack(idxs, 1)
 
     def init_codebook(self, x: torch.Tensor, device) -> torch.Tensor:
         """Initialise per level with the author's tangent recursion (issue 486).
