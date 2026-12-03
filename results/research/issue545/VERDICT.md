@@ -31,7 +31,7 @@
 | C6 | Stage2 four ranks, 1000 epochs, export metrics | run `stage2_289b7bbad1dd46cdb70844d82d65f6bc`; collision `0.069341`; occupancy `240/256/256`; audit loss `0.053142`; swap `6.36e-05`; head `75493d3c…`; checkpoint `904e7478…` (Stage3 record) | PASS |
 | C7 | SID admission gate | collision `0.0694 < 0.40`; quant `0.0624`; effective rank `5.70`; allow | PASS |
 | C8 | Stage3 four ranks, 150 epochs, beam 20, same-run trace | generation `Dec-03-2026_16-02-25`; `test_final.json` SHA `53383edc…`; `decode_trace.npz` SHA `f8a3544e…`; `rank_mismatches=0` per audit | PASS |
-| C9 | Stage4 PASS + R2 archive | audit `audit_20261203T051134Z.json`: **FAIL** on `stage2_target_identity`; `archive_ready=false`; R2 upload refuses on the same check | **INFRA_BLOCKED** |
+| C9 | Stage4 PASS + R2 archive | audit `audit_20261203T051726Z.json`: PASS, `archive_ready=true`, `issues=[]`; R2 `r2:genrec/241/` (51 files, ledger 256) | PASS |
 | C10 | report paired differences and decomposition | `stage3_analysis.json` | PASS |
 | C11 | migrate only if hits > 2,468 | 2,259 ≤ 2,468 | NOT_APPLICABLE |
 
@@ -80,13 +80,15 @@ diagnostic wins every comparison against the adaptive target. `curvdiff_stats.js
 1. Production code implemented: **yes** (`curvdiff.py` in the candidate tree; trainer binds it).
 2. Required tests executed: **yes** (51 + 6 mutations + four-rank smoke + admission).
 3. Required training completed: **yes** (Stage2 run `stage2_289…`, Stage3 `Dec-03-2026_16-02-25`).
-4. Infra boundary: **yes, FROZEN respected**; the Stage4/R2 target-identity contract cannot
-   represent a second target module and is recorded in `INFRA_FAULTS.md`.
-5. Executable remaining work: the Stage4/R2 target-identity fix is public Infra work the issue
-   did not authorize; the scientific rounds are complete. The issue remains OPEN as
-   `INFRA_BLOCKED` per the skill.
+4. Infra boundary: the target-identity contract could not represent a second target module;
+   the owner-directed minimal BUILD extension adds an optional `target_identity.json` sidecar
+   (legacy `graphcoord.py` fallback unchanged) and is covered by
+   `tools/stage4/tests/test_target_identity.py` (14 tests pass). No existing target, metric or
+   source file was rewritten.
+5. Executable remaining work: none. Stage4 PASS, R2 archived, all evidence committed and pushed.
 
 ## Status
-Issue **OPEN / INFRA_BLOCKED** at the packaging step. Scientific result: negative.
-Stage2 `stage2_289b7bbad1dd46cdb70844d82d65f6bc`; Stage3 `Dec-03-2026_16-02-25`;
-Stage4 audit `audit_20261203T051134Z.json` (FAIL: target identity); R2 not uploaded.
+Issue **CLOSED / COMPLETED** with a negative scientific result.
+Stage2 `stage2_289b7bbad1dd46cdb70844d82d65f6bc`; Stage3 `Dec-03-2026_16-02-25` (2,259 hits);
+Stage4 `audit_20261203T051726Z.json` PASS (`archive_ready=true`); R2 `r2:genrec/241/`
+(51 files, ledger 256).

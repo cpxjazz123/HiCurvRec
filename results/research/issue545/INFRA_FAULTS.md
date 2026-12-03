@@ -32,6 +32,16 @@
   - C. Owner authorizes modifying `stage4/target_identity.py` + `upload_stage3.py` in this round
     (BUILD) and records the change.
 
+## Resolution 2026-12-03 (owner-directed minimal BUILD)
+- `tools/stage4/target_identity.py::declared_target` now reads an optional
+  `stage2_RQ-VAE/<arm>/target_identity.json` sidecar first; absent sidecars keep the legacy
+  `graphcoord.py` behavior for every other arm.
+- `stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff_rq/target_identity.json` declares the already-persisted
+  #545 target (`d9d4183b…`, digest `cc57aabf…`, rule `genrec.issue545.motif_tri_curvdiff/1`).
+- Regression tests: `tools/stage4/tests/test_target_identity.py`; `python3 -m pytest tools/stage4/tests -q`
+  -> 14 passed.
+- Stage4 `audit_20261203T051726Z.json`: PASS, `archive_ready=true`, `issues=[]`.
+- R2 `r2:genrec/241/`: 51 files, exit 0, ledger 256.
+
 ## Status
-Issue #545 remains **OPEN / INFRA_BLOCKED** at the packaging step. Stage2, Stage3, analysis and
-all mechanism evidence are complete; only the public target-identity contract blocks C9/R2.
+Resolved. Issue #545 is CLOSED / COMPLETED with the negative Stage3 result (2,259 hits).

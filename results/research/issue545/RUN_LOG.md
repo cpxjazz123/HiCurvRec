@@ -116,3 +116,11 @@ curvature is not responsible for the gain over SVD32; this is carried into `VERD
   curvdiff identity. Public Infra cannot represent a second target module.
 - R2 upload not attempted to completion: `upload_stage3.py::check_stage2_target` calls the same
   resolver and refuses. Recorded in `INFRA_FAULTS.md`; issue remains OPEN / INFRA_BLOCKED.
+
+## Packaging resolution (owner-directed BUILD)
+- Stage4 first failed only `stage2_target_identity` (new target module unsupported).
+- Added optional `target_identity.json` sidecar support in `tools/stage4/target_identity.py`
+  (legacy `graphcoord.py` fallback unchanged) and the candidate sidecar; 14 Stage4 tests pass.
+- Re-audit `audit_20261203T051726Z.json`: PASS, `archive_ready=true`, `issues=[]`.
+- R2 `r2:genrec/241/`, 51 files, exit 0; ledger 256.
+- All C1–C10 PASS; C11 not applicable (2,259 ≤ 2,468). Issue closed COMPLETED (negative result).

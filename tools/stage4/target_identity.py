@@ -31,12 +31,34 @@ def _literal(node: ast.AST):
 
 
 def declared_target(arm: str, repo: Path) -> dict | None:
-    """Read the candidate's literal target constants without importing it.
+    """Read the candidate's declared target identity without importing it.
 
     A mechanism that coordinates no graph structure declares no target: the
-    absence of graphcoord.py is the explicit none, not an undeclared identity.
+    absence of both the sidecar and graphcoord.py is the explicit none.  A
+    mechanism whose target is built by a new module (issue #545) declares the
+    already-persisted identity in ``stage2_RQ-VAE/<arm>/target_identity.json``;
+    the legacy literal ``graphcoord.py`` declaration remains the fallback.
     """
-    source = Path(repo) / "stage2_RQ-VAE" / arm / "graphcoord.py"
+    base = Path(repo) / "stage2_RQ-VAE" / arm
+    sidecar = base / "target_identity.json"
+    if sidecar.is_file():
+        try:
+            payload = json.loads(sidecar.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - malformed sidecar fails closed
+            raise TargetIdentityError("cannot read " + str(sidecar) + ": " + str(exc)) from exc
+        missing = [key for key in ("path", "sha256", "content_digest", "rule_id")
+                   if not payload.get(key)]
+        if missing:
+            raise TargetIdentityError(
+                "Stage2 target identity sidecar lacks " + ", ".join(missing))
+        return {
+            "schema": str(payload.get("schema") or "genrec.curvature_gain.target_identity/1"),
+            "path": str(payload["path"]),
+            "sha256": str(payload["sha256"]),
+            "content_digest": str(payload["content_digest"]),
+            "rule_id": str(payload["rule_id"]),
+        }
+    source = base / "graphcoord.py"
     if not source.is_file():
         return None
     try:
