@@ -856,3 +856,11 @@
   (collision 0.115), recon 0.063; admission passes with quant error 0.088 and
   effective rank 15.67 (rank warning only).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 HG-Rec selection (1, s): Stage3 result (#554)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_18-17-51):
+  test recall@10 **0.0767** (bar 0.0845), recall@5 0.0630, ndcg@10 0.0586.
+  Aligning the selection scales with the #549 loss geometry does not recover the
+  loss: the result sits between the #549 (0.0810) and #552 (0.0651) variants and
+  below the bar; the mechanism is rejected.
