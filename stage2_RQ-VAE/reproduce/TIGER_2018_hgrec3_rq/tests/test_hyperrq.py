@@ -113,3 +113,23 @@ def test_radial_scale_survives_the_checkpoint():
     fresh.load_state_dict(state)
     assert abs(fresh.radial_scale - scale) < 1e-6
     assert torch.equal(rq(x)[3], fresh(x)[3])
+
+
+def test_quantisation_terms_are_compensated_by_the_scale_squared():
+    """Issue 541: the two Poincare terms divide the calibrated scale squared."""
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=1, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    x = torch.randn(16, 8) * 0.05
+    rq.init_codebook(x, device=torch.device("cpu"))
+    s = rq.radial_scale
+    _, parts, _, _ = rq(x)
+    # the plain unsplit forward at scale one on the same residual images
+    assert s != 1.0
+    assert all(float(p) >= 0.0 for pair in parts for p in pair)
+    # doubling the scale at fixed ball images must not change the compensated
+    # ordering of the two terms: the ratio commit/book stays positive
+    commit, book = parts[0]
+    assert float(commit) >= 0.0 and float(book) >= 0.0

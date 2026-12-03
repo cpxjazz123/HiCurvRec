@@ -188,8 +188,12 @@ class HyperbolicRQLayer(RQLayer):
             # value (issue 487).
             # Issue 540: reuse the ball images the selection already scored so
             # both quantisation terms see the calibrated scale on both sides.
-            commit_term = _squared_poincare(ball_res, ball_picked.detach()).mean()
-            book_term = _squared_poincare(ball_res.detach(), ball_picked).mean()
+            # Issue 541: expmap0 stretches the small-radius squared distances by
+            # the calibrated scale squared, so both terms divide it back; the
+            # selection itself keeps the original squared Poincare ordering.
+            _s2 = max(self.radial_scale ** 2, 1e-12)
+            commit_term = _squared_poincare(ball_res, ball_picked.detach()).mean() / _s2
+            book_term = _squared_poincare(ball_res.detach(), ball_picked).mean() / _s2
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
