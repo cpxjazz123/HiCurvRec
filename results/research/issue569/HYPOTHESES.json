@@ -1,0 +1,60 @@
+{
+  "issue": 569,
+  "tested": [
+    {
+      "id": "H31",
+      "statement": "Internal curved residual recurrence in the quantizer is the cause of the #562/#564 collapse.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue564/VERDICT.md",
+        "results/research/issue564/RUN_LOG.md"
+      ]
+    },
+    {
+      "id": "H32",
+      "statement": "Moving the calibrated geometry into a geodesic diffusion kernel and keeping the #501 Euclidean quantizer avoids the collapse.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue569/RUN_LOG.md"
+      ]
+    },
+    {
+      "id": "H33",
+      "statement": "The external kernel recovers the lost geometry and raises Stage3 Recall@10 to at least 2481.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue569/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphwedge_curvkernel_rq/logs/Amazon_2018_Instruments/Dec-03-2026_23-28-32/test_final.json"
+      ]
+    }
+  ],
+  "new": [
+    {
+      "id": "H34",
+      "statement": "If H32 fails at the SID gate, the remaining cause is hard assignment/codebook capacity rather than curvature ownership.",
+      "status": "UNTESTED",
+      "evidence": [
+        "H32 passed the SID gate; the phase-A recall gate failed instead"
+      ]
+    },
+    {
+      "id": "H35",
+      "statement": "The Q50+Q25 multi-scale kernel improves L3 and reaches at least the phase-A line of 2481 hits.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue569/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphwedge_mscurvkernel_rq/logs/Amazon_2018_Instruments/Dec-03-2026_23-58-24/test_final.json"
+      ]
+    },
+    {
+      "id": "H36",
+      "statement": "The unchanged MultiScaleCurvKernelRQ transfers to graphm3 without a recall regression (>=2,468 hits).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue569/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphm3_mscurvkernel_rq/logs/Amazon_2018_Instruments/Dec-04-2026_00-27-32/test_final.json"
+      ]
+    }
+  ],
+  "conclusion": "The graphm3 migration is stable and passes SID/Stage4/R2, but regresses by 107 hits versus #488 and fails gate B."
+}

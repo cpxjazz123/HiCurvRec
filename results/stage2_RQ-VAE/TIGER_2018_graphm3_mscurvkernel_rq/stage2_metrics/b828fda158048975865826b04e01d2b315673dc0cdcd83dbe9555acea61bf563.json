@@ -1,0 +1,128 @@
+{
+  "schema": "genrec.issue569.stage2_record/1",
+  "arm": "TIGER_2018_graphm3_mscurvkernel_rq",
+  "run_id": "stage2_30142ec1ac5f49b184335648d47e82f5",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_30142ec1ac5f49b184335648d47e82f5/TIGER_2018_graphm3_mscurvkernel_rq/result/item_sids.json",
+    "sha256": "b828fda158048975865826b04e01d2b315673dc0cdcd83dbe9555acea61bf563"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 5764,
+    "distinct_l3_triples": 9161,
+    "l3_collision": 0.07669824632130617,
+    "l3_refinement_gain_bits": 0.9843098506587857,
+    "prefix_entropy_bits": [
+      7.42338071421433,
+      12.101721599731146,
+      13.086031450389932
+    ],
+    "codebook_occupancy": [
+      229,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2261,
+      947,
+      335
+    ],
+    "expected_negative_mass_by_level": [
+      181.64004352201502,
+      7.204804509240876,
+      1.0351335142966505
+    ],
+    "positive_hit_rates_by_level": [
+      0.0912724043274665,
+      0.038228645244631036,
+      0.013523332795091231
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.007332473902874819,
+      0.0002908446838866816,
+      4.178643283936099e-05
+    ],
+    "l1_positive_hit_rate": 0.0912724043274665,
+    "l1_negative_hit_probability": 0.007332473902874819,
+    "l1_hard_er": 12.447695762228575,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 1.299939093201256,
+    "conditional_prefix_survival_difference": 0.21007600815100425
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_30142ec1ac5f49b184335648d47e82f5/TIGER_2018_graphm3_mscurvkernel_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0767 < 0.40; measured quantisation error 0.056 (band 0.035-0.100) and effective rank 2.80 (limit 8.0)",
+    "collision": 0.07669824632130617,
+    "quant_error": 0.05569929212505984,
+    "effective_rank": 2.803628279083339,
+    "warnings": [],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "calibration": {
+    "schema": "genrec.issue569.mscurvkernel_graphm3_coords/1",
+    "rule_id": "curvature_gain.multiscale_geodesic_kernel.v1",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue569/mscurvkernel_graphm3_coords.npz",
+    "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue569/motif_tri_curvdiff2_coords.npz",
+    "calibration_sha256": "e8d152d8e01d6c11e79b326290a528780a3cb286ab0410e7717af8fdde21b345",
+    "curvatures": [
+      0.591745913028717,
+      0.5432589650154114,
+      0.5109094381332397,
+      0.3813362121582031
+    ],
+    "tau": 0.591745913028717,
+    "sigma_fine": 0.6581323134329855,
+    "sigma_coarse": 0.8055419785768427,
+    "motif_edges": 146894,
+    "kernel_weight_min": 0.011070228608549056,
+    "kernel_weight_max": 0.9927768952645788,
+    "kernel_weight_mean": 0.6704205112632421,
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "bec0dd070b4eb480413c84feeb7ab914ebb07ce0df6a43bfa8855aecc6143cc5",
+    "metadata_sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+    "seed": 42,
+    "rank": 32,
+    "second_order": 0.5,
+    "target_digest": "7bec162e584a6e6d8a39e98306ff80c401a0eaaece483e215ccaee7ea8cab24b",
+    "target_sha256": "b1e2e476547b608b714cccdded254b8c0dd65f05826502656ffc06090b28084d"
+  },
+  "read_stage3_scores": false,
+  "notes": "2018 catalogue; collision/quant_error/effective_rank are the gate's own definitions",
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue569/mscurvkernel_graphm3_coords.npz",
+    "sha256": "b1e2e476547b608b714cccdded254b8c0dd65f05826502656ffc06090b28084d",
+    "content_digest": "7bec162e584a6e6d8a39e98306ff80c401a0eaaece483e215ccaee7ea8cab24b",
+    "rule_id": "curvature_gain.multiscale_geodesic_kernel.v1"
+  }
+}
