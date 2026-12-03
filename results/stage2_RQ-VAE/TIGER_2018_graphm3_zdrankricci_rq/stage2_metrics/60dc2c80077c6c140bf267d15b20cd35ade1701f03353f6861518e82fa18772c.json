@@ -1,0 +1,165 @@
+{
+  "schema": "genrec.issue580.stage2_record/1",
+  "arm": "TIGER_2018_graphm3_zdrankricci_rq",
+  "run_id": "stage2_53202bff1d704256ac77416d59551b8d",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_53202bff1d704256ac77416d59551b8d/TIGER_2018_graphm3_zdrankricci_rq/result/item_sids.json",
+    "sha256": "60dc2c80077c6c140bf267d15b20cd35ade1701f03353f6861518e82fa18772c"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_53202bff1d704256ac77416d59551b8d/TIGER_2018_graphm3_zdrankricci_rq/result/item_sids.json",
+  "sid_sha256": "60dc2c80077c6c140bf267d15b20cd35ade1701f03353f6861518e82fa18772c",
+  "graph_target": {
+    "schema": "genrec.issue580.graphm3_zdrankricci_coords/1",
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue580/graphm3_zdrankricci_coords.npz",
+    "sha256": "4efe7b83b828e8ecf8eb583200f156262984533d06acf0f43da2ac9ba6c5f531",
+    "content_digest": "99c1ab4c33ea1d1aed224051b3cb45fc0ad8d113275899af5d7b91badfb8f485",
+    "rule_id": "curvature_gain.zero_diag_rank_distortion_efficiency_signed_ricci.v1"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 5663,
+    "distinct_l3_triples": 9155,
+    "l3_collision": 0.0773029631122758,
+    "l3_refinement_gain_bits": 1.0317965185785187,
+    "prefix_entropy_bits": [
+      7.416796689441937,
+      12.051494910720946,
+      13.083291429299464
+    ],
+    "codebook_occupancy": [
+      236,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2465,
+      593,
+      423
+    ],
+    "expected_negative_mass_by_level": [
+      182.5137855583884,
+      6.754106511150408,
+      1.1564970449815015
+    ],
+    "positive_hit_rates_by_level": [
+      0.0995075084773131,
+      0.023938317455191344,
+      0.017075730663652512
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.0073677452590985145,
+      0.0002726508360709837,
+      4.6685654972610264e-05
+    ],
+    "l1_positive_hit_rate": 0.0995075084773131,
+    "l1_negative_hit_probability": 0.0073677452590985145,
+    "l1_hard_er": 13.505829121118175,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.058628909479855,
+    "conditional_prefix_survival_difference": 0.5420933662751513
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_53202bff1d704256ac77416d59551b8d/TIGER_2018_graphm3_zdrankricci_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0773 < 0.40; measured quantisation error 0.059 (band 0.035-0.100) and effective rank 3.95 (limit 8.0)",
+    "collision": 0.0773029631122758,
+    "quant_error": 0.059443092615319416,
+    "effective_rank": 3.9486351465195204,
+    "warnings": [],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "calibration": {
+    "schema": "genrec.issue580.graphm3_zdrankricci_coords/1",
+    "rule_id": "curvature_gain.zero_diag_rank_distortion_efficiency_signed_ricci.v1",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue580/graphm3_zdrankricci_coords.npz",
+    "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue572/motif_tri_curvdiff2_coords.npz",
+    "calibration_sha256": "e8d152d8e01d6c11e79b326290a528780a3cb286ab0410e7717af8fdde21b345",
+    "curvatures": [
+      0.591745913028717,
+      0.5432589650154114,
+      0.5109094381332397,
+      0.3813362121582031
+    ],
+    "curvatures_effective": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gain": 0.16092168717454267,
+    "gain_rank": 0.0,
+    "eta_rank": 0.0,
+    "rank_factor": 0.0,
+    "beta_minus": -0.0,
+    "beta_plus": 0.0,
+    "sigma_fine": 0.8394066308950512,
+    "sigma_coarse": 2.6752222078437073,
+    "positive_sigma_fine": 1.0,
+    "positive_sigma_coarse": 1.0,
+    "motif_edges": 146894,
+    "kernel_hyp_min": 1.0,
+    "kernel_hyp_max": 1.0,
+    "kernel_sph_min": 1.0,
+    "kernel_sph_max": 1.0,
+    "kernel_weight_min": 1.0,
+    "kernel_weight_max": 1.0,
+    "kernel_weight_mean": 1.0,
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "bec0dd070b4eb480413c84feeb7ab914ebb07ce0df6a43bfa8855aecc6143cc5",
+    "metadata_sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+    "seed": 42,
+    "rank": 32,
+    "second_order": 0.5,
+    "target_digest": "99c1ab4c33ea1d1aed224051b3cb45fc0ad8d113275899af5d7b91badfb8f485",
+    "zero_diag": {
+      "diagonal_max_abs": 0.0,
+      "diagonal_nonzero": 0,
+      "valid_nodes": 7852,
+      "motif_edges": 146894,
+      "raw_top10": [
+        1.4822496820860147,
+        1.2560145213929823,
+        1.2499999999999996,
+        1.2499999999999984,
+        1.2499999999999971,
+        1.163223341801075,
+        1.1457809233431664,
+        1.0912375799704215,
+        1.075475694681046,
+        1.0420972668402093
+      ]
+    },
+    "target_sha256": "4efe7b83b828e8ecf8eb583200f156262984533d06acf0f43da2ac9ba6c5f531"
+  },
+  "read_stage3_scores": false,
+  "notes": "2018 catalogue; collision/quant_error/effective_rank are the gate's own definitions"
+}
