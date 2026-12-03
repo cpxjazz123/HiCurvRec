@@ -913,3 +913,11 @@
   (collision 0.312, close to the gate), recon 0.073; admission passes with
   quantisation error 1.221 (far above the band) and effective rank 12.25.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 HG-Rec commitment base-MSE: Stage3 result (#563)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_22-48-50):
+  test recall@10 **0.0798** (bar 0.0845), recall@5 0.0644, ndcg@10 0.0598.
+  The tangent-MSE commitment term does not beat the #549 hyperbolic form
+  (0.0810) and the SID sits near the collision gate with a far-above-band
+  quantisation error; the mechanism is rejected.
