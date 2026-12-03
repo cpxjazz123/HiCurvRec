@@ -48,3 +48,26 @@ def test_stack_uses_moebius_residuals():
         assert (residual.norm(dim=-1) < 1.0).all()  # the residual stays on the ball
     # the decoder sees the tangent of the cumulative ball reconstruction
     assert torch.isfinite(quantized).all()
+
+
+def test_init_calibrates_a_fixed_radial_scale():
+    """Issue 535: the tangent radial scale follows the latent-norm quantile."""
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=3, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    x = torch.randn(32, 8) * 0.05  # tiny latents: the degenerate-matrix regime
+    median = float(x.norm(dim=-1).median())
+    rq.init_codebook(x, device=torch.device("cpu"))
+    expected = 1.0 / max(median, 1e-3)
+    assert abs(rq.radial_scale - min(100.0, max(0.1, expected))) < 1e-6
+    # the scaled ball image's radial is near the resolvable band, not zero
+    ball = _ball(x, radial_scale=rq.radial_scale)
+    radial = ball.norm(dim=-1).median()
+    assert float(radial) > 0.3, "the calibrated ball image must leave the degenerate centre"
+
+
+def test_plain_ball_is_the_scaled_ball_at_one():
+    v = torch.randn(4, 8)
+    assert torch.allclose(_ball(v), _ball(v, radial_scale=1.0))

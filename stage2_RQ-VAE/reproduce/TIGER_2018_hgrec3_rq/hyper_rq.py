@@ -31,12 +31,22 @@ CURVATURE = 1.0
 EPS = 1e-8
 
 
-def _ball(x: torch.Tensor, c: float = CURVATURE) -> torch.Tensor:
+def _ball(x: torch.Tensor, c: float = CURVATURE,
+          radial_scale: float = 1.0) -> torch.Tensor:
+    """exp_0 with a fixed radial scale (issue 535).
+
+    The scale stretches the tangent radial input before the tanh, so a fixed
+    positive multiplier can keep the ball image inside the resolvable band when
+    the encoder's latent norms are much smaller than one.  ``radial_scale=1``
+    reproduces the plain exp_0.
+    """
     norm = x.norm(dim=-1, keepdim=True)
-    scale = torch.where(norm > EPS,
-                        (torch.tanh(math.sqrt(c) * norm).clamp(max=1.0 - 1e-6)) / (math.sqrt(c) * norm),
-                        torch.ones_like(norm))
-    return x * scale
+    scaled = norm * radial_scale
+    factor = torch.where(scaled > EPS,
+                         (torch.tanh(math.sqrt(c) * scaled).clamp(max=1.0 - 1e-6))
+                         / (math.sqrt(c) * norm.clamp_min(EPS)),
+                         torch.ones_like(norm))
+    return x * factor
 
 
 def _log0(b: torch.Tensor, c: float = CURVATURE) -> torch.Tensor:
@@ -83,11 +93,12 @@ class HyperbolicVQLayer(VQLayer):
                  sk_iters=-1, distance=None):
         super().__init__(codebook_size, codebook_dim, beta, sk_epsilon, sk_iters,
                          distance=distance)
+        self.radial_scale = 1.0
 
     def _distances(self, latent: torch.Tensor) -> torch.Tensor:
         c = CURVATURE
-        b_lat = _ball(latent)
-        b_emb = _ball(self.get_code_embs()).t()
+        b_lat = _ball(latent, radial_scale=self.radial_scale)
+        b_emb = _ball(self.get_code_embs(), radial_scale=self.radial_scale).t()
         diff2 = (b_lat.pow(2).sum(1, keepdim=True) - 2 * b_lat @ b_emb
                  + b_emb.pow(2).sum(0, keepdim=True))
         denom = ((1 - c * b_lat.pow(2).sum(1, keepdim=True).clamp(max=1 - 1e-6))
@@ -103,7 +114,7 @@ class HyperbolicVQLayer(VQLayer):
         if distributed.is_initialized() and infer_use_sk is False and not getattr(self, "_skip_ddp_reduce", False):
             distributed.all_reduce(used, op=distributed.ReduceOp.SUM)
         unused_codes = int((used == 0).sum().item())
-        picked_ball = _ball(self.get_code_embs())[embed_ind]
+        picked_ball = _ball(self.get_code_embs(), radial_scale=self.radial_scale)[embed_ind]
         picked = _log0(picked_ball)
         quant_parts = (commitment_loss(latent, picked), codebook_loss(latent, picked))
         x_q = x + (picked - x).detach()
@@ -125,6 +136,15 @@ class HyperbolicRQLayer(RQLayer):
                               distance=self.distance)
             for layer in self.vq_layers
         ])
+        # Issue 535: the fixed positive radial scale calibrated once from the
+        # training latent norms; every ball call below reuses it.
+        self.radial_scale = 1.0
+
+    def _set_radial_scale(self, scale: float) -> None:
+        scale = float(min(100.0, max(0.1, scale)))
+        self.radial_scale = scale
+        for layer in self.vq_layers:
+            layer.radial_scale = scale
 
     def forward(self, x: torch.Tensor, infer_use_sk: bool = False):
         """The author's tangent recurrence (zar123123/HG-Rec, issue 486).
@@ -141,8 +161,8 @@ class HyperbolicRQLayer(RQLayer):
         idxs = []
         unused = 0
         for layer in self.vq_layers:
-            ball_res = _ball(residual)
-            ball_codes = _ball(layer.get_code_embs()).t()
+            ball_res = _ball(residual, radial_scale=self.radial_scale)
+            ball_codes = _ball(layer.get_code_embs(), radial_scale=self.radial_scale).t()
             diff2 = (ball_res.pow(2).sum(1, keepdim=True) - 2 * ball_res @ ball_codes
                      + ball_codes.pow(2).sum(0, keepdim=True))
             denom = ((1 - CURVATURE * ball_res.pow(2).sum(1, keepdim=True).clamp(max=1 - 1e-6))
@@ -159,7 +179,7 @@ class HyperbolicRQLayer(RQLayer):
             # term only the code-word side. The accumulation uses the straight-through
             # value (issue 487).
             ball_res = _ball(residual)
-            ball_picked = _ball(picked)
+            ball_picked = _ball(picked, radial_scale=self.radial_scale)
             commit_term = _squared_poincare(ball_res, ball_picked.detach()).mean()
             book_term = _squared_poincare(ball_res.detach(), ball_picked).mean()
             parts.append((commit_term, book_term))
@@ -171,7 +191,7 @@ class HyperbolicRQLayer(RQLayer):
             residual = latent - cumulative                          # tangent residual
         self.last_stats = {
             "residual_norm": float(residual.norm(dim=-1).mean().detach()),
-            "ball_radius": float(_ball(cumulative).norm(dim=-1).mean().detach()),
+            "ball_radius": float(_ball(cumulative, radial_scale=self.radial_scale).norm(dim=-1).mean().detach()),
         }
         return cumulative.view(x.shape), parts, unused, torch.stack(idxs, 1)
 
@@ -184,6 +204,12 @@ class HyperbolicRQLayer(RQLayer):
         """
         from sklearn.cluster import KMeans
         latent = x.view(x.shape[0], self.codebook_dim)
+        # Issue 535: the fixed positive scale puts the median radial at one, the
+        # middle of the resolvable band, instead of the near-zero ball images the
+        # degenerate matrix of issue 491 produced.
+        norms = latent.norm(dim=-1)
+        median_norm = float(norms.median().item()) if norms.numel() else 1.0
+        self._set_radial_scale(1.0 / max(median_norm, 1e-3))
         residual = latent
         cumulative = torch.zeros_like(latent)
         for layer in self.vq_layers:
@@ -191,8 +217,8 @@ class HyperbolicRQLayer(RQLayer):
                 residual.detach().cpu().numpy())
             centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
             layer.embed.weight.data.copy_(centers)
-            ball_res = _ball(residual)
-            ball_codes = _ball(layer.get_code_embs()).t()
+            ball_res = _ball(residual, radial_scale=self.radial_scale)
+            ball_codes = _ball(layer.get_code_embs(), radial_scale=self.radial_scale).t()
             diff2 = (ball_res.pow(2).sum(1, keepdim=True) - 2 * ball_res @ ball_codes
                      + ball_codes.pow(2).sum(0, keepdim=True))
             denom = ((1 - CURVATURE * ball_res.pow(2).sum(1, keepdim=True).clamp(max=1 - 1e-6))
