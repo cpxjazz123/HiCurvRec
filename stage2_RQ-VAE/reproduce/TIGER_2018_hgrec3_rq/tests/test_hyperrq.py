@@ -214,13 +214,13 @@ def test_small_distances_stay_distinct():
     codes[1] = 1e-4
     codes[2] = 2e-4
     latent = torch.zeros(1, 8)
-    d = _poincare_dist(latent, codes, radial_scale=10.0)
+    d = _poincare_dist(latent, codes, latent_scale=1.0, code_scale=10.0)
     assert len(set(round(float(v), 12) for v in d[0])) >= 2
     assert float(d[0, 0]) <= float(d[0, 1]) <= float(d[0, 2])
     # the large-distance values match the acosh form
     x = torch.randn(4, 8) * 0.5
     y = torch.randn(4, 8) * 0.5
-    bd = _poincare_dist(x, y, radial_scale=1.0)
+    bd = _poincare_dist(x, y, latent_scale=1.0, code_scale=1.0)
     import math
     bx, by = _ball(x), _ball(y)
     diff2 = ((bx - by) ** 2).sum(-1, keepdim=True)
@@ -244,6 +244,6 @@ def test_quantisation_terms_use_the_unit_scale():
     q, parts, _, tokens = rq(x)
     picked = rq.vq_layers[0].get_code_embs()[tokens[:, 0]]
     expected = _squared_poincare(
-        _ball(x, radial_scale=rq.radial_scale ** 0.5),
+        _ball(x),
         _ball(picked, radial_scale=rq.radial_scale).detach()).mean()
     assert torch.allclose(parts[0][0], expected, atol=1e-6)

@@ -87,8 +87,8 @@ def _squared_poincare(p: torch.Tensor, q: torch.Tensor, c: float = CURVATURE) ->
 
 
 def _poincare_dist(latent: torch.Tensor, codes: torch.Tensor,
-                   radial_scale: float, c: float = CURVATURE,
-                   chunk: int = 256) -> torch.Tensor:
+                   latent_scale: float = 1.0, code_scale: float = 1.0,
+                   c: float = CURVATURE, chunk: int = 256) -> torch.Tensor:
     """Poincare distance by direct coordinate differences (issue 547).
 
     The previous scorer built ``1 + 2c*diff2/denom`` and clamped it at 1+1e-7,
@@ -97,8 +97,8 @@ def _poincare_dist(latent: torch.Tensor, codes: torch.Tensor,
     distinct; the ball-boundary guards stay.  The codebook is consumed in blocks
     so the (N, m, d) differences stay bounded.
     """
-    b_lat = _ball(latent, radial_scale=radial_scale)
-    b_codes = _ball(codes, radial_scale=radial_scale)
+    b_lat = _ball(latent, radial_scale=latent_scale)
+    b_codes = _ball(codes, radial_scale=code_scale)
     # Issue 548: A = 1 - c||p||^2 and B = 1 - c||q||^2 enter the asinh argument
     # as the protected product A*B, with no extra square roots; the earlier form
     # multiplied sqrt(A)*sqrt(B) and opened the ratio again.
@@ -123,7 +123,7 @@ class HyperbolicVQLayer(VQLayer):
         self.radial_scale = 1.0
 
     def _distances(self, latent: torch.Tensor) -> torch.Tensor:
-        return _poincare_dist(latent, self.get_code_embs(), self.radial_scale)
+        return _poincare_dist(latent, self.get_code_embs(), 1.0, self.radial_scale)
 
     def forward(self, x: torch.Tensor, infer_use_sk: bool = False):
         latent = x.view(-1, self.dim)
@@ -189,7 +189,7 @@ class HyperbolicRQLayer(RQLayer):
         n_layers = len(self.vq_layers)
         for layer in self.vq_layers:
             ball_res = _ball(residual, radial_scale=self.radial_scale)
-            cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale)
+            cost = _poincare_dist(residual, layer.get_code_embs(), 1.0, self.radial_scale)
             embed_ind = layer._indices(cost, infer_use_sk)
             picked = layer.get_code_embs()[embed_ind]              # tangent code word
             ball_picked = _ball(picked, radial_scale=self.radial_scale)
@@ -207,13 +207,13 @@ class HyperbolicRQLayer(RQLayer):
             # only variant whose smoke passed. The short comparison (occupancy at
             # init / first update / first export) attributes the difference to the
             # term scale, not to the selection distance.
-            # Issue 552: the residual side uses sqrt(s) (between the unit #549
-            # form and the calibrated code-word side) so the loss geometry sits
-            # closer to the selection while keeping the partial scale interval.
-            ball_res_m = _ball(residual, radial_scale=math.sqrt(max(self.radial_scale, 1e-12)))
+            # Issue 554: back to the #549 loss geometry (unit residual, calibrated
+            # code word); the only difference from #549 is the selection side
+            # above, which now uses the same (1, s) scales.
+            ball_res_u = _ball(residual)
             ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            commit_term = _squared_poincare(ball_res_m, ball_picked_c.detach()).mean()
-            book_term = _squared_poincare(ball_res_m.detach(), ball_picked_c).mean()
+            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
+            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
@@ -262,7 +262,7 @@ class HyperbolicRQLayer(RQLayer):
             centers = torch.tensor(kmeans.cluster_centers_, dtype=torch.float32, device=device)
             layer.embed.weight.data.copy_(centers)
             ball_res = _ball(residual, radial_scale=self.radial_scale)
-            cost = _poincare_dist(residual, layer.get_code_embs(), self.radial_scale)
+            cost = _poincare_dist(residual, layer.get_code_embs(), 1.0, self.radial_scale)
             idx = cost.argmin(-1)
             picked = layer.get_code_embs()[idx]
             cumulative = cumulative + picked

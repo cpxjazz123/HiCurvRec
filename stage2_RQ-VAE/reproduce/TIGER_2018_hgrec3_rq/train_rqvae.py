@@ -406,6 +406,8 @@ def main() -> None:
                 collision_v = 1.0 - raw_unique / len(raw_tokens)
                 final_collision = collision_v
                 final_raw_unique = raw_unique
+                level_unique = [int(len(np.unique(raw_tokens[:, j])))
+                                for j in range(raw_tokens.shape[1])]
                 print(
                     f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
                     f"lr={cur_lr:.3e} raw_unique={raw_unique}/{len(raw_tokens)} "
@@ -417,6 +419,7 @@ def main() -> None:
                     epoch_time_s=epoch_time_s,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+                    level_unique=level_unique,
                 )
         finally:
             for layer in raw_module.rq.vq_layers:
