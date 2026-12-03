@@ -200,14 +200,14 @@ class HyperbolicRQLayer(RQLayer):
             # 491); the commitment term only feeds the residual side and the codebook
             # term only the code-word side. The accumulation uses the straight-through
             # value (issue 487).
-            # Issue 540: reuse the ball images the selection already scored so
-            # both quantisation terms see the calibrated scale on both sides.
-            # Issue 541: expmap0 stretches the small-radius squared distances by
-            # the calibrated scale squared, so both terms divide it back; the
-            # selection itself keeps the original squared Poincare ordering.
-            _s2 = max(self.radial_scale ** 2, 1e-12)
-            commit_term = _squared_poincare(ball_res, ball_picked.detach()).mean() / _s2
-            book_term = _squared_poincare(ball_res.detach(), ball_picked).mean() / _s2
+            # Issue 549: the quantisation terms use the unit radial scale on both
+            # sides (the residual and the picked code word mapped into the same
+            # ball), while the selection keeps the calibrated scale; with the unit
+            # scale the issue-541 compensation multiplier is exactly one.
+            ball_res_u = _ball(residual)
+            ball_picked_u = _ball(picked)
+            commit_term = _squared_poincare(ball_res_u, ball_picked_u.detach()).mean()
+            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_u).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())

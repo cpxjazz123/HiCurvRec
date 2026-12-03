@@ -228,3 +228,20 @@ def test_small_distances_stay_distinct():
              * (1 - by.pow(2).sum(1, keepdim=True).clamp(max=1-1e-6))).clamp_min(1e-8)
     ref = 2 * torch.asinh((diff2 / denom).clamp_min(0).sqrt())
     assert torch.allclose(bd.diag(), ref.squeeze(), atol=1e-4)
+
+
+def test_quantisation_terms_use_the_unit_scale():
+    """Issue 549: the two terms map both sides with the unit radial scale."""
+    from hyper_rq import _squared_poincare, _ball
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=1, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    x = torch.randn(16, 8) * 0.05
+    rq.init_codebook(x, device=torch.device("cpu"))
+    assert rq.radial_scale != 1.0
+    q, parts, _, tokens = rq(x)
+    picked = rq.vq_layers[0].get_code_embs()[tokens[:, 0]]
+    expected = _squared_poincare(_ball(x), _ball(picked).detach()).mean()
+    assert torch.allclose(parts[0][0], expected, atol=1e-6)
