@@ -1055,3 +1055,14 @@
   test recall@10 **0.0670** (bar 0.0845), recall@5 0.0574, ndcg@10 0.0530.
   Adding the Sinkhorn to the last level on top of the first level loses to the
   first-only #577 (0.0737) and the all-level #549 (0.0810); rejected.
+
+## 2026-12-04 HG-Rec level-2 scale (#583)
+
+- The level-2 selection uses its own fixed scale calibrated from the level-2
+  residual norms at initialisation (the #549 0.1 target); the first and third
+  levels keep the global scale and the three-level Sinkhorn, the tangent
+  decoder and the #549 loss geometry are the comparison base.
+- Stage2 run `stage2_221fa2d8`: 1000 epochs, raw_unique 8876/9922
+  (collision 0.105), recon 0.072; admission passes with quant error 0.067
+  (inside the band) and effective rank 10.66 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
