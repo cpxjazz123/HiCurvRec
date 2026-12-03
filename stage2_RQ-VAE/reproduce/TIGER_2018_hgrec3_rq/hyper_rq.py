@@ -202,7 +202,10 @@ class HyperbolicRQLayer(RQLayer):
             # Straight-through: the value is the picked code word; the gradient
             # flows to the residual with the 1/n_layers gain so the accumulated
             # decoder path keeps a unit reconstruction-to-encoder gain (issue 544).
-            picked_st = picked + (residual - residual.detach()) / n_layers
+            # Issue 546: the code word itself is detached here, so the
+            # reconstruction gradient reaches the encoder only through the
+            # residual path and never leaks into the codebook entry.
+            picked_st = picked.detach() + (residual - residual.detach()) / n_layers
             cumulative = cumulative + picked_st                     # tangent accumulation
             # Issue 544: the residual update stops the gradient on the accumulated
             # code words, so each deeper level's commitment term still reaches the

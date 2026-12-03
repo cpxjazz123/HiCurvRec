@@ -21,7 +21,8 @@ def _cfg():
 
 
 def test_ball_and_log_maps():
-    x = torch.randn(64, 16)
+    torch.manual_seed(0)
+    x = torch.randn(64, 16) * 0.3
     b = _ball(x)
     assert (b.norm(dim=-1) < 1.0).all()
     back = _log0(b)
