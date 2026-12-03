@@ -239,10 +239,10 @@ class HyperbolicRQLayer(RQLayer):
             "residual_norm": float(residual.norm(dim=-1).mean().detach()),
             "ball_radius": float(_ball(cumulative, radial_scale=self.radial_scale).norm(dim=-1).mean().detach()),
         }
-        # Issue 566: the decoder starts from the bounded unit ball image of the
-        # accumulated code words; the gradient flows back through exp0.
-        self.last_stats["decoder_input_norm"] = float(_ball(cumulative).norm(dim=-1).mean().detach())
-        return _ball(cumulative).view(x.shape), parts, unused, torch.stack(idxs, 1)
+        # Issue 571: restore the #549 tangent-space cumulative as the decoder
+        # input; the reconstruction gradient flows along that path.
+        self.last_stats["decoder_input_norm"] = float(cumulative.norm(dim=-1).mean().detach())
+        return cumulative.view(x.shape), parts, unused, torch.stack(idxs, 1)
 
     def init_codebook(self, x: torch.Tensor, device) -> torch.Tensor:
         """Initialise per level with the author's tangent recursion (issue 486).

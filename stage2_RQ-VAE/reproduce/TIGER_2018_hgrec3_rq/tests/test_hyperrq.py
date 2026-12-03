@@ -74,8 +74,7 @@ def test_plain_ball_is_the_scaled_ball_at_one():
 
 
 def test_straight_through_value_is_the_picked_code():
-    """Issue 566: the decoder input is the unit ball image of the code word."""
-    from hyper_rq import _ball
+    """Issue 571: the decoder input is the tangent cumulative code value."""
     torch.manual_seed(0)
     config = SimpleNamespace(codebook_num=1, codebook_dim=8, codebook_size=16,
                              vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
@@ -84,8 +83,8 @@ def test_straight_through_value_is_the_picked_code():
     x = torch.randn(8, 8)
     quantized, parts, unused, tokens = rq(x)
     picked = rq.vq_layers[0].get_code_embs()[tokens[:, 0]]
-    assert torch.allclose(quantized, _ball(picked), atol=1e-6), \
-        "the decoder input must be the unit ball image of the code word"
+    assert torch.allclose(quantized, picked, atol=1e-6), \
+        "the decoder input must equal the tangent code word"
 
 
 def test_reconstruction_matches_the_base_rq_per_item_sum():
