@@ -351,9 +351,30 @@ def main() -> None:
         # accumulate, and one optimizer step closes the epoch. No assignment floor.
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
-        for (batch,) in loader:
+        # Issue 543: on the first epoch, balance the quantisation signal against
+        # the reconstruction by their gradient norms at the same batch's encoder
+        # output; the multiplier is clamped to [1, 10] and applied to both the
+        # commitment and codebook terms, then dropped after the first epoch.
+        first_epoch_mult = 1.0
+        for chunk_index, (batch,) in enumerate(loader):
             batch = batch.to(device, non_blocking=True)
+            if epoch == 1 and chunk_index == 0:
+                from losses.reconstruction import reconstruction_loss as _recon_term
+                with torch.enable_grad():
+                    _enc = raw_module.encoder(batch)
+                    _q, _parts, _, _ = raw_module.rq(_enc)
+                    _recon = _recon_term(raw_module.decoder(_q), batch)
+                    _g_r = torch.autograd.grad(_recon, _enc, retain_graph=True)[0]
+                    _commit = sum(c for c, _ in _parts)
+                    _g_c = torch.autograd.grad(_commit, _enc, retain_graph=True,
+                                               allow_unused=True)[0]
+                _r_norm = float(_g_r.detach().norm())
+                _c_norm = float(_g_c.detach().norm()) if _g_c is not None else 0.0
+                first_epoch_mult = float(min(10.0, max(1.0, _r_norm / (_c_norm + 1e-8))))
             reconstructed, quant_parts, _, _ = model(batch)
+            if first_epoch_mult != 1.0:
+                quant_parts = [(c * first_epoch_mult, b * first_epoch_mult)
+                               for c, b in quant_parts]
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
             recon_loss = components["reconstruction"]

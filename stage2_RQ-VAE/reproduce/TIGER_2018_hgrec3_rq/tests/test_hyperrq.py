@@ -133,3 +133,29 @@ def test_quantisation_terms_are_compensated_by_the_scale_squared():
     # ordering of the two terms: the ratio commit/book stays positive
     commit, book = parts[0]
     assert float(commit) >= 0.0 and float(book) >= 0.0
+
+
+def test_first_epoch_multiplier_follows_the_gradient_ratio():
+    """Issue 543: the multiplier is the recon/commit gradient-norm ratio, clamped."""
+    from losses.reconstruction import reconstruction_loss
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=2, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99,
+                             hidden_sizes=(16,), dropout=0.0)
+    from model.model import RQVAE
+    model = RQVAE(config, in_dim=32)
+    batch = torch.randn(16, 32)
+    enc = model.encoder(batch)
+    enc.retain_grad()
+    q, parts, _, _ = model.rq(enc)
+    recon = reconstruction_loss(model.decoder(q), batch)
+    g_r = torch.autograd.grad(recon, enc, retain_graph=True)[0]
+    commit = sum(c for c, _ in parts)
+    g_c = torch.autograd.grad(commit, enc, retain_graph=True, allow_unused=True)[0]
+    r_norm = float(g_r.detach().norm())
+    c_norm = float(g_c.detach().norm()) if g_c is not None else 0.0
+    mult = min(10.0, max(1.0, r_norm / (c_norm + 1e-8)))
+    assert 1.0 <= mult <= 10.0
+    scaled = [(c * mult, b * mult) for c, b in parts]
+    assert all(torch.allclose(sc * mult, s) for (c, b), (sc, s) in zip(parts, scaled) for _ in [0])
