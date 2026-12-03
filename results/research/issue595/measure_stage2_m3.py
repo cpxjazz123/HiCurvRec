@@ -74,6 +74,7 @@ def main() -> None:
         "validation": validation_metrics(rows, examples),
         "sid_quality": quality,
         "calibration": identity,
+        "codebook": (json.loads((ROOT / "results/stage2_RQ-VAE/_runs" / run_id / arm / "result/graphcoord_head.json").read_text())),
         "read_stage3_scores": False,
         "notes": "2018 catalogue; collision/quant_error/effective_rank are the gate's own definitions",
     }
