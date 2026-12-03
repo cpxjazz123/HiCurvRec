@@ -1005,3 +1005,13 @@
   test recall@10 **0.0659** (bar 0.0845), recall@5 0.0555, ndcg@10 0.0515.
   Sharing the per-level argmin between training and export is worse than the
   #549 Sinkhorn-trained selection (0.0810); the change is rejected.
+
+## 2026-12-04 HG-Rec first-level Sinkhorn (#577)
+
+- Only the first level's training forward restores the shared Sinkhorn hard
+  assignment on the same Poincare cost; levels 2-3 keep the nearest neighbour
+  and the init/export stay nearest neighbour throughout.
+- Stage2 run `stage2_540e2bb7`: 1000 epochs, raw_unique 8834/9922
+  (collision 0.110), recon 0.073; admission passes with quant error 0.065
+  (inside the band) and effective rank 10.05 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
