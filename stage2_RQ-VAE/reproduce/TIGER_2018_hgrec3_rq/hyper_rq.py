@@ -111,7 +111,9 @@ def _poincare_dist(latent: torch.Tensor, codes: torch.Tensor,
         blk = b_codes[start:start + chunk]
         diff2 = (b_lat[:, None, :] - blk[None, :, :]).pow(2).sum(-1)
         blkB = (1.0 - c * (blk * blk).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)).clamp_min(1e-8)
-        denom = (latA * blkB.t()).clamp_min(1e-8)
+        # Issue 590: the product of the two protected boundary factors is the true
+        # denominator; no additional floor may lift a legitimate small product.
+        denom = latA * blkB.t()
         blocks.append((2.0 / c ** 0.5) * torch.asinh((c * diff2 / denom).clamp_min(0.0).sqrt()))
     return torch.cat(blocks, dim=1)
 

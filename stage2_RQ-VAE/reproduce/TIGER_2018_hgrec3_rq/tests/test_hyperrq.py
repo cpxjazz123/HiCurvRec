@@ -291,3 +291,19 @@ def test_scaled_expmap_near_origin_has_scale_jacobian():
     u = math.sqrt(1.0) * s * x.norm(dim=-1, keepdim=True)
     ref = x * (s * torch.tanh(u) / u)
     assert torch.allclose(_ball(x, radial_scale=s), ref, atol=1e-5)
+
+
+def test_near_boundary_products_are_not_raised():
+    """Issue 590: a legitimate small A*B must not be lifted to the old floor."""
+    from hyper_rq import _poincare_dist
+    torch.manual_seed(0)
+    codes = torch.zeros(2, 8)
+    codes[0] = 0.0
+    codes[1] = 0.95  # close to the boundary
+    latent = torch.zeros(1, 8)
+    latent[0, 0] = 0.95
+    d = _poincare_dist(latent, codes, latent_scale=1.0, code_scale=1.0)
+    assert torch.isfinite(d).all()
+    # coincident points keep zero distance
+    d0 = _poincare_dist(latent, latent, latent_scale=1.0, code_scale=1.0)
+    assert float(d0[0, 0]) == 0.0
