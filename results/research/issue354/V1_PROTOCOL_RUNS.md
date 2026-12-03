@@ -1118,3 +1118,11 @@
   (collision 0.110), recon 0.073; admission passes with quant error 0.067
   (inside the band) and effective rank 10.93 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec true boundary product: Stage3 result (#590)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_08-29-20):
+  test recall@10 **0.0634** (bar 0.0845), recall@5 0.0526, ndcg@10 0.0484.
+  Removing the 1e-8 product floor is mathematically truer for near-boundary
+  points but the frozen readout drops far below the #549 base (0.0810); the
+  change is rejected.
