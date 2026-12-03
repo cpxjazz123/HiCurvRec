@@ -954,3 +954,12 @@
   test recall@10 **0.0664** (bar 0.0845), recall@5 0.0564, ndcg@10 0.0523.
   Aligning the initialisation with the selection geometry is worse than the
   seeded Euclidean KMeans start of #549 (0.0810); the mechanism is rejected.
+
+## 2026-12-04 HG-Rec Lloyd init on the corrected tangent base (#571)
+
+- The decoder returns to the #549 tangent-space cumulative, so the #568 Lloyd
+  initialisation is now the single difference from the #549 base.
+- Stage2 run `stage2_de713ec4`: 1000 epochs, raw_unique 8822/9922
+  (collision 0.111), recon 0.073; admission passes with quant error 0.068
+  (inside the band) and effective rank 10.69 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
