@@ -1083,3 +1083,11 @@
   (collision 0.127), recon 0.070; admission passes with quant error 0.073
   (inside the band) and effective rank 11.61 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec corrected level-2 scale: Stage3 result (#585)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_06-55-10):
+  test recall@10 **0.0606** (bar 0.0845), recall@5 0.0505, ndcg@10 0.0463.
+  Binding the per-level scale to the actual second level (index 1) performs even
+  worse than the mis-bound #583 (0.0693) and the #549 global scale (0.0810);
+  the level-specific scale is rejected on the corrected base.
