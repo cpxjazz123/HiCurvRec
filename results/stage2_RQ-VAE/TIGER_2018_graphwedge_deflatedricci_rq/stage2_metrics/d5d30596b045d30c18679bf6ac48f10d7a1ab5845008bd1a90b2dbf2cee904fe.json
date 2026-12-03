@@ -1,0 +1,225 @@
+{
+  "schema": "genrec.issue576.stage2_record/1",
+  "arm": "TIGER_2018_graphwedge_deflatedricci_rq",
+  "run_id": "stage2_76bad317dff74179930724b16e8a149c",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_76bad317dff74179930724b16e8a149c/TIGER_2018_graphwedge_deflatedricci_rq/result/item_sids.json",
+    "sha256": "d5d30596b045d30c18679bf6ac48f10d7a1ab5845008bd1a90b2dbf2cee904fe"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_76bad317dff74179930724b16e8a149c/TIGER_2018_graphwedge_deflatedricci_rq/result/item_sids.json",
+  "sid_sha256": "d5d30596b045d30c18679bf6ac48f10d7a1ab5845008bd1a90b2dbf2cee904fe",
+  "graph_target": {
+    "schema": "genrec.issue576.graphwedge_deflatedricci_coords/1",
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue576/graphwedge_deflatedricci_coords.npz",
+    "sha256": "0eca1edbd1221ec93fbd53ea332d0a800b9bb8d6bfa9e9656be2bca9202fa44e",
+    "content_digest": "1b7c8b0f5deaf0b2323c0e25d34fe556356cd916e784e74053d9218204021f3f",
+    "rule_id": "curvature_gain.stationary_deflated_signed_ricci_double_kernel.v1"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 6535,
+    "distinct_l3_triples": 9557,
+    "l3_collision": 0.03678693811731504,
+    "l3_refinement_gain_bits": 0.8442671719798991,
+    "prefix_entropy_bits": [
+      7.590345426482514,
+      12.34748497352854,
+      13.191752145508438
+    ],
+    "codebook_occupancy": [
+      249,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2626,
+      656,
+      297
+    ],
+    "expected_negative_mass_by_level": [
+      146.81010944032852,
+      5.148821222853961,
+      0.4742383298273408
+    ],
+    "positive_hit_rates_by_level": [
+      0.10600678185047635,
+      0.026481511383820443,
+      0.011989342806394316
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.005926453634762172,
+      0.000207848426564426,
+      1.914412763714439e-05
+    ],
+    "l1_positive_hit_rate": 0.10600678185047635,
+    "l1_negative_hit_probability": 0.005926453634762172,
+    "l1_hard_er": 17.88705157983243,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.297325116999141,
+    "conditional_prefix_survival_difference": 0.3606377077779339
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_76bad317dff74179930724b16e8a149c/TIGER_2018_graphwedge_deflatedricci_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0368 < 0.40; measured quantisation error 0.133 (band 0.035-0.100) and effective rank 12.11 (limit 8.0); WARNING quantisation error 0.133 is above 0.100: the vectors are pressed together | effective rank 12.11 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it",
+    "collision": 0.03678693811731504,
+    "quant_error": 0.1334978736857449,
+    "effective_rank": 12.114621668268766,
+    "warnings": [
+      "quantisation error 0.133 is above 0.100: the vectors are pressed together",
+      "effective rank 12.11 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+    ],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "calibration": {
+    "schema": "genrec.issue576.graphwedge_deflatedricci_coords/1",
+    "rule_id": "curvature_gain.stationary_deflated_signed_ricci_double_kernel.v1",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue576/graphwedge_deflatedricci_coords.npz",
+    "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue572/motif_wedge_curvdiff_coords.npz",
+    "calibration_sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57",
+    "curvatures": [
+      -0.31871452927589417,
+      0.6222178339958191,
+      0.6609480381011963,
+      0.6450862288475037
+    ],
+    "gain": 0.40509366091111926,
+    "beta_minus": 0.6374290585517883,
+    "beta_plus": 0.26774586042643556,
+    "sigma_fine": 3.916952616747518,
+    "sigma_coarse": 5.237769609874798,
+    "positive_sigma_fine": 1.2550765012379057,
+    "positive_sigma_coarse": 1.4802392819125614,
+    "motif_edges": 230728,
+    "kernel_hyp_min": 0.155240154839203,
+    "kernel_hyp_max": 0.9735860197910826,
+    "kernel_sph_min": 1.0348063496194642,
+    "kernel_sph_max": 1.2670806785576993,
+    "kernel_weight_min": 0.16064349794351607,
+    "kernel_weight_max": 1.2270492187595805,
+    "kernel_weight_mean": 0.6718922083154647,
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "metadata_sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+    "seed": 42,
+    "rank": 32,
+    "second_order": 0.5,
+    "target_digest": "1b7c8b0f5deaf0b2323c0e25d34fe556356cd916e784e74053d9218204021f3f",
+    "deflation": {
+      "components": 10,
+      "components_with_edges": 1,
+      "stationary_modes": 1,
+      "largest_component": 9913,
+      "component_size_histogram": {
+        "1": 9,
+        "9913": 1
+      },
+      "valid_nodes": 9913,
+      "motif_edges": 230728,
+      "plain_top": [
+        1.4773744784719312,
+        0.7974505808441924,
+        0.7675222049393475,
+        0.7206513405788257,
+        0.6416191924445405,
+        0.5905836752997318,
+        0.5447337422826253,
+        0.5152549578464497,
+        0.5097339530000654,
+        0.4951004987076443,
+        0.47740870525272294,
+        0.4546019815725351,
+        0.4407369515910685,
+        0.4363907545771499,
+        0.4293623550388983,
+        0.42639107206330934,
+        0.41806524963264163,
+        0.4160028311155951,
+        0.40535541986091034,
+        0.40199603024681807,
+        0.39795312209322176,
+        0.39484571374770333,
+        0.3937645887204509,
+        0.39073685534787594,
+        0.38803795020794596,
+        0.3848131391114321,
+        0.38395480877186483,
+        0.38135536463054676,
+        0.3802882836997253,
+        0.37961531128453474,
+        0.3783667765121451,
+        0.37826707455403286
+      ],
+      "deflated_top": [
+        0.796538602388952,
+        0.7663398868509748,
+        0.7195646681764383,
+        0.640672250304368,
+        0.5892646635638084,
+        0.5436081964156236,
+        0.5130825966931536,
+        0.5085175276891667,
+        0.49371688137253616,
+        0.47602291903983496,
+        0.4528779090364864,
+        0.43920623430230976,
+        0.4343766053257341,
+        0.42776082162521123,
+        0.42418636873517906,
+        0.4161397772814583,
+        0.4141799777865142,
+        0.40326982555210295,
+        0.3995078392140901,
+        0.3956685531265843,
+        0.3928272471774372,
+        0.39172803235143006,
+        0.3880558268527263,
+        0.3851029024975423,
+        0.3814022370152455,
+        0.3808829217425328,
+        0.3790239295663574,
+        0.37793294351263623,
+        0.37732114716125403,
+        0.3760901925683979,
+        0.3757075963469437,
+        0.37448926499451435
+      ],
+      "orthogonality_max": 2.103419977257659e-16,
+      "removed_top": [
+        1.4773744784719312
+      ]
+    },
+    "target_sha256": "0eca1edbd1221ec93fbd53ea332d0a800b9bb8d6bfa9e9656be2bca9202fa44e"
+  },
+  "read_stage3_scores": false,
+  "notes": "2018 catalogue; collision/quant_error/effective_rank are the gate's own definitions"
+}

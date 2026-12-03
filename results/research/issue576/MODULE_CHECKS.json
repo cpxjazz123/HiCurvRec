@@ -1,0 +1,29 @@
+{
+  "schema": "genrec.issue576.module_checks/1",
+  "checks": [
+    {
+      "module": "deflation",
+      "command": "python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphm3_deflatedricci_rq/tests -q",
+      "result": "54 passed",
+      "evidence": "results/research/issue576/RUN_LOG.md"
+    },
+    {
+      "module": "deflation",
+      "command": "python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphwedge_deflatedricci_rq/tests -q",
+      "result": "48 passed",
+      "evidence": "results/research/issue576/RUN_LOG.md"
+    },
+    {
+      "module": "ddp",
+      "command": "torchrun --nproc_per_node=4 scripts/ddp_smoke.py",
+      "result": "DDP_OK world=4 (both candidates)",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_deflatedricci_rq/logs/ddp_smoke.log; stage2_RQ-VAE/TIGER_2018_graphwedge_deflatedricci_rq/logs/ddp_smoke.log"
+    },
+    {
+      "module": "target",
+      "command": "python3.9 results/research/issue576/build_targets.py",
+      "result": "wedge sha 0eca1edb…; m3 sha ce4fd4fe…",
+      "evidence": "results/research/issue576/build_targets.log; results/research/issue576/PROVENANCE.json"
+    }
+  ]
+}

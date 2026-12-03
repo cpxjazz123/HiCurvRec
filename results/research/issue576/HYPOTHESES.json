@@ -1,0 +1,73 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 576,
+  "inherited_from": null,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The graphm3 top-32 is occupied by 32 trivial 1.5000 stationary modes from isolated components, and deflating them recovers the semantic spectrum.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue576/diagnosis_spectrum.json",
+        "results/research/issue576/diagnosis_spectrum_wedge.json"
+      ],
+      "origin_issue": 576,
+      "opened_round": "r01",
+      "last_update": "2026-12-04",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The #488 graphm3 target is not reproducible under the Stage2 interpreter; its top singular values are an ARPACK/SciPy artifact rather than the true spectrum.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue488/motif_tri_coords.npz",
+        "results/research/issue576/graphm3_deflatedricci_coords.npz",
+        "results/research/issue576/diagnosis_spectrum.json"
+      ],
+      "origin_issue": 574,
+      "opened_round": "r01",
+      "last_update": "2026-12-04",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Stationary-mode deflation reproduces the #488 graphm3 spectrum and therefore the 2,468 gate-B baseline.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue576/diagnosis_spectrum.json",
+        "results/research/issue576/graphm3_target_identity.json"
+      ],
+      "origin_issue": 576,
+      "opened_round": "r01",
+      "last_update": "2026-12-04",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "Removing the stationary subspace frees spectral dimensions and improves graphm3 Stage3 even though it does not reproduce #488 exactly.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue576/stage3_analysis_m3.json",
+        "results/research/issue576/VERDICT.md"
+      ],
+      "origin_issue": 576,
+      "opened_round": "r01",
+      "last_update": "2026-12-04",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "Full-strength signed Ricci plus one-mode deflation keeps graphwedge at or above 2,481 hits.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue576/stage3_analysis.json",
+        "results/research/issue576/VERDICT.md"
+      ],
+      "origin_issue": 576,
+      "opened_round": "r01",
+      "last_update": "2026-12-04",
+      "reopen_reason": null
+    }
+  ]
+}

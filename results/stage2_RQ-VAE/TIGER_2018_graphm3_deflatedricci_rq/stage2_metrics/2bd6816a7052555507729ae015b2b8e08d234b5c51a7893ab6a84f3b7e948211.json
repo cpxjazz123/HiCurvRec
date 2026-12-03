@@ -1,0 +1,226 @@
+{
+  "schema": "genrec.issue576.stage2_record/1",
+  "arm": "TIGER_2018_graphm3_deflatedricci_rq",
+  "run_id": "stage2_8b30be54c3a44b369928b789ea785841",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8b30be54c3a44b369928b789ea785841/TIGER_2018_graphm3_deflatedricci_rq/result/item_sids.json",
+    "sha256": "2bd6816a7052555507729ae015b2b8e08d234b5c51a7893ab6a84f3b7e948211"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8b30be54c3a44b369928b789ea785841/TIGER_2018_graphm3_deflatedricci_rq/result/item_sids.json",
+  "sid_sha256": "2bd6816a7052555507729ae015b2b8e08d234b5c51a7893ab6a84f3b7e948211",
+  "graph_target": {
+    "schema": "genrec.issue576.graphm3_deflatedricci_coords/1",
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue576/graphm3_deflatedricci_coords.npz",
+    "sha256": "ce4fd4fe7ed4cb8f3a6ab95a0574ae8ae0c262411dee068f06b0d410187c6040",
+    "content_digest": "5d0380cab2d2fed70c54c53f2a312c1d1cb564b45bbfaaedf858bc97ce2deada",
+    "rule_id": "curvature_gain.stationary_deflated_signed_ricci_double_kernel.v1"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 5458,
+    "distinct_l3_triples": 9043,
+    "l3_collision": 0.08859100987704094,
+    "l3_refinement_gain_bits": 1.1037218191307119,
+    "prefix_entropy_bits": [
+      7.400241624056833,
+      11.952321823604482,
+      13.056043642735194
+    ],
+    "codebook_occupancy": [
+      234,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2282,
+      941,
+      805
+    ],
+    "expected_negative_mass_by_level": [
+      210.82475408449696,
+      8.742092366224906,
+      1.3133257858414662
+    ],
+    "positive_hit_rates_by_level": [
+      0.09212013563700952,
+      0.03798643629904731,
+      0.032496366865816244
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.008510606898292304,
+      0.0003529021623698089,
+      5.3016542299429445e-05
+    ],
+    "l1_positive_hit_rate": 0.09212013563700952,
+    "l1_negative_hit_probability": 0.008510606898292304,
+    "l1_hard_er": 10.824155872537585,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 2.509547843517776,
+    "conditional_prefix_survival_difference": 0.7052427582210975
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8b30be54c3a44b369928b789ea785841/TIGER_2018_graphm3_deflatedricci_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0886 < 0.40; measured quantisation error 0.056 (band 0.035-0.100) and effective rank 4.00 (limit 8.0)",
+    "collision": 0.08859100987704094,
+    "quant_error": 0.05598875775113266,
+    "effective_rank": 4.004255701934673,
+    "warnings": [],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "calibration": {
+    "schema": "genrec.issue576.graphm3_deflatedricci_coords/1",
+    "rule_id": "curvature_gain.stationary_deflated_signed_ricci_double_kernel.v1",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue576/graphm3_deflatedricci_coords.npz",
+    "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue572/motif_tri_curvdiff2_coords.npz",
+    "calibration_sha256": "e8d152d8e01d6c11e79b326290a528780a3cb286ab0410e7717af8fdde21b345",
+    "curvatures": [
+      0.591745913028717,
+      0.5432589650154114,
+      0.5109094381332397,
+      0.3813362121582031
+    ],
+    "gain": 0.16092168717454267,
+    "beta_minus": 0.0,
+    "beta_plus": 0.09522475070322134,
+    "sigma_fine": 0.6581323134329855,
+    "sigma_coarse": 0.8055419785768427,
+    "positive_sigma_fine": 0.6581323134322258,
+    "positive_sigma_coarse": 0.8055419785762219,
+    "motif_edges": 146894,
+    "kernel_hyp_min": 1.0,
+    "kernel_hyp_max": 1.0,
+    "kernel_sph_min": 1.000063136063149,
+    "kernel_sph_max": 1.0940654094777422,
+    "kernel_weight_min": 1.000063136063149,
+    "kernel_weight_max": 1.0940654094777422,
+    "kernel_weight_mean": 1.050063753698689,
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "bec0dd070b4eb480413c84feeb7ab914ebb07ce0df6a43bfa8855aecc6143cc5",
+    "metadata_sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+    "seed": 42,
+    "rank": 32,
+    "second_order": 0.5,
+    "target_digest": "5d0380cab2d2fed70c54c53f2a312c1d1cb564b45bbfaaedf858bc97ce2deada",
+    "deflation": {
+      "components": 2074,
+      "components_with_edges": 4,
+      "stationary_modes": 4,
+      "largest_component": 7843,
+      "component_size_histogram": {
+        "1": 2070,
+        "3": 3,
+        "7843": 1
+      },
+      "valid_nodes": 7852,
+      "motif_edges": 146894,
+      "plain_top": [
+        1.500000000000001,
+        1.4999999999999991,
+        1.4999999999999991,
+        1.4975405627015625,
+        1.3514034279316813,
+        1.333119904687992,
+        1.2982084912395666,
+        1.2749526703871867,
+        1.1810507948362152,
+        1.1761663881442812,
+        1.1749782613414255,
+        1.1650761811661345,
+        1.1611074743294696,
+        1.1498243689246046,
+        1.1458884754052356,
+        1.0745034326504168,
+        1.0551584074565052,
+        1.0526746842906265,
+        1.0366533823280992,
+        1.0256662813400415,
+        1.015100017750874,
+        1.0082022760231528,
+        1.0056608091798198,
+        0.9528990372811541,
+        0.9509817243127958,
+        0.9508486283687264,
+        0.9363378291938929,
+        0.9359778365077513,
+        0.9270853283169488,
+        0.9117001576903246,
+        0.9032427271711436,
+        0.8999715062830665
+      ],
+      "deflated_top": [
+        1.3514034197203881,
+        1.333119859976836,
+        1.298026395014367,
+        1.2749526493647876,
+        1.1810454514784434,
+        1.1761663170185355,
+        1.1749781677367206,
+        1.1650758850694545,
+        1.1611073202353779,
+        1.1498243440744023,
+        1.145888395693891,
+        1.0745005747746386,
+        1.055158154572639,
+        1.0526567958137878,
+        1.036108231544285,
+        1.0256610828110697,
+        1.0147639158997936,
+        1.0082015375224305,
+        1.005660282601207,
+        0.9528957464615393,
+        0.9508665785218862,
+        0.9507186383296851,
+        0.9363345633630857,
+        0.9269766615274622,
+        0.9116816473887557,
+        0.9032065465788961,
+        0.8999224835656728,
+        0.8977757423698709,
+        0.8970690460102021,
+        0.8937481978532371,
+        0.8843141906631081,
+        0.8829602681045866
+      ],
+      "orthogonality_max": 6.22229344261825e-17,
+      "removed_top": [
+        1.500000000000001,
+        1.4999999999999991,
+        1.4999999999999991,
+        1.4975405627015625
+      ]
+    },
+    "target_sha256": "ce4fd4fe7ed4cb8f3a6ab95a0574ae8ae0c262411dee068f06b0d410187c6040"
+  },
+  "read_stage3_scores": false,
+  "notes": "2018 catalogue; collision/quant_error/effective_rank are the gate's own definitions"
+}
