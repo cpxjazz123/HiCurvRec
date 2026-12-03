@@ -870,3 +870,13 @@
 - The residual-side axis is complete: residual 1 (#549) gives 0.0810, sqrt(s)
   (#552) 0.0651, and the full s collapses inside the smoke window (degenerate
   export), matching the symmetric-base failure mode. The mechanism is rejected.
+
+## 2026-12-03 HG-Rec per-layer unit STE (#557)
+
+- The straight-through drops the 1/n_layers factor (the base_rq per-layer unit
+  gradient); the #549 loss geometry, the (s, s) selection and the code-word
+  detach stay.
+- Stage2 run `stage2_085ac09d`: 1000 epochs, raw_unique 8888/9922
+  (collision 0.104), recon 0.065; admission passes with quant error 0.143
+  (warning) and effective rank 16.25 (warning).
+- Stage3 (single card, frozen protocol) running from this SID.
