@@ -1,26 +1,30 @@
 {
   "H1": {
     "statement": "Ordered non-commutative composition of the three level codes beats the Euclidean sum.",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "> 2,468 hits with non-zero learned curvature and non-zero non-commutative deviation.",
-    "refutation": "<= 2,468 hits with a verified implementation."
+    "refutation": "<= 2,468 hits with a verified implementation.",
+    "observation": "2,312 hits vs graphm3 2,468 (-156); L2 8,581 (+238), L3 1,185 (+24), 4th 774 (+6)."
   },
   "H2": {
     "statement": "The composition signal reaches training through the decoder/head even though the SID tokens are assigned upstream.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "Non-zero alpha gradients and curvature evolves away from zero.",
-    "refutation": "|c| stays 0 or the composition has no effect on loss."
+    "refutation": "|c| stays 0 or the composition has no effect on loss.",
+    "observation": "alpha gradients nonzero and the final curvature is +0.054/+0.046/+0.067/+0.014; the signal reaches training but is small."
   },
   "H3": {
     "statement": "The composition is exactly energy-preserving and continuous across the zero band.",
-    "status": "UNTESTED",
-    "prediction": "energy ratio 1; c=±1e-5 close to c=0; denominator >= 0.35 at extreme radii.",
-    "refutation": "Any deviation."
+    "status": "SUPPORTED",
+    "prediction": "energy ratio 1; c=\u00b11e-5 close to c=0; denominator >= 0.35 at extreme radii.",
+    "refutation": "Any deviation.",
+    "observation": "Energy ratio 1.0 (min/max ~1), denominator 0.940 at audit, branches continuous, extreme-radius test passes."
   },
   "H4": {
     "statement": "Cold/c=0 is the exact Euclidean sum and the checkpoint reproduces the composed output.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "Bitwise cold equality; reloaded forward equals the trained composed output.",
-    "refutation": "Mismatch."
+    "refutation": "Mismatch.",
+    "observation": "Cold bitwise q_euc; reloaded composed output equals the trained output."
   }
 }
