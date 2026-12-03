@@ -722,3 +722,11 @@
 - Stage3 (single card, frozen protocol, generation Dec-03-2026_12-19-51, the
   checkpoint-rewritten SID sha 10bc9a0f): final metrics recorded when the run
   completes; the readout is the frozen test recall@10 against the 0.0845 bar.
+
+## 2026-12-03 CoST first-window fix: Stage3 result (#531)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_12-19-51):
+  test recall@10 **0.0967**, recall@5 0.0804, ndcg@10 0.0755 over 24,772 users -
+  above the issue's 0.0845 bar and the best of the CoST variants; the first-window
+  ordering fix improves on #530's 0.0937 and the family now spans
+  0.0949 / 0.0916 / 0.0937 / 0.0967.
