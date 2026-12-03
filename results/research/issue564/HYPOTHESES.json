@@ -1,0 +1,50 @@
+{
+  "issue": 562,
+  "tested": [
+    {
+      "id": "H25",
+      "statement": "CurvQuantRQ's learned curvature produces a non-collapsed L2 partition and higher Stage3 L2 survival.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue562/stage2_metrics/ebc4495e8f2797e3dae61bc7be7bd2e9992ee0e03a678b9a3d42bb083fff9218.json",
+        "results/research/issue562/stage2_metrics/sid_quality.json",
+        "results/research/issue562/VERDICT.md"
+      ]
+    },
+    {
+      "id": "H26",
+      "statement": "The collapse is caused by the curvature objective's metric-shrinkage shortcut.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue562/VERDICT.md",
+        "results/research/issue562/stage2_metrics/sid_quality.json"
+      ]
+    },
+    {
+      "id": "H27",
+      "statement": "Even with the metric-shrinkage shortcut removed, codebook capacity or hard assignment still collapses L1.",
+      "status": "UNTESTED",
+      "evidence": []
+    }
+  ],
+  "new": [
+    {
+      "id": "H28",
+      "statement": "Freezing the calibrated curvature and starting from exact Euclidean geometry preserves L1 occupancy and passes the three-level collision gate.",
+      "status": "UNTESTED",
+      "evidence": []
+    },
+    {
+      "id": "H29",
+      "statement": "If H28 fails, the zero-curvature start isolates the collapse to assignment/capacity rather than curvature optimization.",
+      "status": "UNTESTED",
+      "evidence": []
+    },
+    {
+      "id": "H30",
+      "statement": "The frozen GeoQuant curvature improves L2 first-failure and Stage3 Recall@10 relative to #501 graphwedge.",
+      "status": "UNTESTED",
+      "evidence": []
+    }
+  ]
+}
