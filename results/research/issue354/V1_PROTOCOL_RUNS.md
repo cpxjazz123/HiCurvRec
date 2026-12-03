@@ -971,3 +971,13 @@
   On the restored tangent decoder the Poincare Lloyd initialisation still loses
   to the seeded Euclidean KMeans start of #549 (0.0810); the initialisation is
   rejected on the corrected base (#568's 0.0664 was measured on the wrong base).
+
+## 2026-12-04 HG-Rec zero-gradient norm (#573)
+
+- The squared Poincare difference uses torch.linalg.vector_norm (zero gradient
+  at coincident images); the #568 Lloyd iterations are disabled, restoring the
+  #549 Euclidean KMeans start and tangent decoder.
+- Stage2 run `stage2_d9b32678`: 1000 epochs, raw_unique 8812/9922
+  (collision 0.112), recon 0.073; admission passes with quant error 0.067
+  (inside the band) and effective rank 10.67 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
