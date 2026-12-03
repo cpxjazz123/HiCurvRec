@@ -895,3 +895,12 @@
 - The real-entry smoke fails closed with a degenerate identifier: with both
   commitment sides at the unit image the term's gradient collapses, the same
   failure mode as #540/#556. The mechanism is rejected.
+
+## 2026-12-03 HG-Rec base_rq tangent MSE codebook term (#561)
+
+- The codebook term returns to the base_rq tangent-space MSE while the
+  commitment and selection stay hyperbolic.
+- The formal Stage2 collapses (raw_unique 146/9922, collision 0.985): the MSE
+  pulls the code words to the tangent residual positions while the selection
+  scores them in the ball, so the two geometries are incompatible. The
+  mechanism is rejected.
