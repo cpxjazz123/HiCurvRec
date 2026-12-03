@@ -776,3 +776,12 @@
 - The real-entry smoke still fails closed with a degenerate identifier; the
   symmetric ball mapping itself, not the term weighting, is the unstable base in
   the smoke window (three issues in a row).
+
+## 2026-12-03 HG-Rec deep residual gradients (#544)
+
+- The residual update stops the gradient on the accumulated code words (the deep
+  commitment terms reach the encoder) and the accumulated straight-through gain
+  is normalised by 1/n_layers (14 tests pass).
+- The real-entry smoke still fails closed with a degenerate identifier; the
+  fourth symmetric-base issue in a row. The one-sided base of #535 remains the
+  only variant that passes the smoke window.
