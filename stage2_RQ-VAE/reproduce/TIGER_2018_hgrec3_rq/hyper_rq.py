@@ -209,7 +209,10 @@ class HyperbolicRQLayer(RQLayer):
         # degenerate matrix of issue 491 produced.
         norms = latent.norm(dim=-1)
         median_norm = float(norms.median().item()) if norms.numel() else 1.0
-        self._set_radial_scale(1.0 / max(median_norm, 1e-3))
+        # The median radial maps to 0.5, the middle of tanh's resolvable band;
+        # a target of 1.0 pushed the median point to the boundary and collapsed
+        # the codebooks (issue 535's first attempt).
+        self._set_radial_scale(0.5 / max(median_norm, 1e-3))
         residual = latent
         cumulative = torch.zeros_like(latent)
         for layer in self.vq_layers:
