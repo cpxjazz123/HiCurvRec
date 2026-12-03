@@ -1,0 +1,32 @@
+{
+  "H1": {
+    "statement": "The curvature-flow slope gamma* is nonzero and follows the motif sign: positive for the closed triangle motif, negative for open-wedge/hub motifs.",
+    "status": "UNTESTED",
+    "prediction": "gamma*(A_tri) > 0.2; gamma*(open wedge) < -0.2 with the same code path.",
+    "refutation": "gamma* has the same sign on both, or stays 0 on the real motif."
+  },
+  "H2": {
+    "statement": "Ricci-flow coordinates improve Stage3 test_R@10 over graphm3 (> 2,468 hits).",
+    "status": "UNTESTED",
+    "prediction": "> 2,468 hits with the frozen backbone, linear head and full-code supervision.",
+    "refutation": "<= 2,468 hits with a verified implementation."
+  },
+  "H3": {
+    "statement": "The flow reduces the positive-curvature heavy tail of the coordinates.",
+    "status": "UNTESTED",
+    "prediction": "RMS/median per block decreases versus #488.",
+    "refutation": "No block improves or the tail worsens."
+  },
+  "H4": {
+    "statement": "gamma* = 0 reproduces the #488 target bit-for-bit.",
+    "status": "UNTESTED",
+    "prediction": "Equal arrays and equal content digest for a uniform/unbiased motif.",
+    "refutation": "Any coordinate differs."
+  },
+  "H5": {
+    "statement": "The reweighted coordinate subspace stays close enough for the frozen discrete codes (principal cosine stays high).",
+    "status": "UNTESTED",
+    "prediction": "Median principal cosine > 0.8 vs #488.",
+    "refutation": "Median cosine <= 0.5."
+  }
+}
