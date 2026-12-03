@@ -947,3 +947,10 @@
   (collision 0.109), recon 0.073; admission passes with quant error 0.068
   (inside the band) and effective rank 10.55 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec Poincare Lloyd init: Stage3 result (#568)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_00-26-40):
+  test recall@10 **0.0664** (bar 0.0845), recall@5 0.0564, ndcg@10 0.0523.
+  Aligning the initialisation with the selection geometry is worse than the
+  seeded Euclidean KMeans start of #549 (0.0810); the mechanism is rejected.
