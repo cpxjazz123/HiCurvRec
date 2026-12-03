@@ -963,3 +963,11 @@
   (collision 0.111), recon 0.073; admission passes with quant error 0.068
   (inside the band) and effective rank 10.69 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec corrected-base Lloyd: Stage3 result (#571)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_01-18-24):
+  test recall@10 **0.0708** (bar 0.0845), recall@5 0.0589, ndcg@10 0.0545.
+  On the restored tangent decoder the Poincare Lloyd initialisation still loses
+  to the seeded Euclidean KMeans start of #549 (0.0810); the initialisation is
+  rejected on the corrected base (#568's 0.0664 was measured on the wrong base).
