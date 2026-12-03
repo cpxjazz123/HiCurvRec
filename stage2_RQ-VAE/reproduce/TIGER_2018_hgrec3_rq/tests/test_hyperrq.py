@@ -225,6 +225,6 @@ def test_small_distances_stay_distinct():
     bx, by = _ball(x), _ball(y)
     diff2 = ((bx - by) ** 2).sum(-1, keepdim=True)
     denom = ((1 - bx.pow(2).sum(1, keepdim=True).clamp(max=1-1e-6))
-             * (1 - by.pow(2).sum(1, keepdim=True).clamp(max=1-1e-6))).clamp_min(1e-8).sqrt()
+             * (1 - by.pow(2).sum(1, keepdim=True).clamp(max=1-1e-6))).clamp_min(1e-8)
     ref = 2 * torch.asinh((diff2 / denom).clamp_min(0).sqrt())
     assert torch.allclose(bd.diag(), ref.squeeze(), atol=1e-4)

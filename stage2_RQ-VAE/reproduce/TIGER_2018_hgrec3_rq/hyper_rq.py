@@ -99,14 +99,16 @@ def _poincare_dist(latent: torch.Tensor, codes: torch.Tensor,
     """
     b_lat = _ball(latent, radial_scale=radial_scale)
     b_codes = _ball(codes, radial_scale=radial_scale)
-    lat2 = (b_lat * b_lat).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)
-    denom_l = (1.0 - c * lat2).clamp_min(1e-8).sqrt()
+    # Issue 548: A = 1 - c||p||^2 and B = 1 - c||q||^2 enter the asinh argument
+    # as the protected product A*B, with no extra square roots; the earlier form
+    # multiplied sqrt(A)*sqrt(B) and opened the ratio again.
+    latA = (1.0 - c * (b_lat * b_lat).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)).clamp_min(1e-8)
     blocks = []
     for start in range(0, b_codes.shape[0], chunk):
         blk = b_codes[start:start + chunk]
         diff2 = (b_lat[:, None, :] - blk[None, :, :]).pow(2).sum(-1)
-        blk2 = (blk * blk).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)
-        denom = denom_l * (1.0 - c * blk2).clamp_min(1e-8).sqrt().t()
+        blkB = (1.0 - c * (blk * blk).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)).clamp_min(1e-8)
+        denom = (latA * blkB.t()).clamp_min(1e-8)
         blocks.append((2.0 / c ** 0.5) * torch.asinh((c * diff2 / denom).clamp_min(0.0).sqrt()))
     return torch.cat(blocks, dim=1)
 
