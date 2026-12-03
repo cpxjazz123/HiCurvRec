@@ -838,3 +838,11 @@
   (collision 0.085), recon 0.066; admission passes with quant error 0.061 and
   effective rank 11.98 (rank warning only).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 HG-Rec sqrt(s) residual: Stage3 result (#552)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_17-28-15):
+  test recall@10 **0.0651** (bar 0.0845), recall@5 0.0547, ndcg@10 0.0507.
+  The intermediate residual scale narrows the admission-visible quantities
+  (collision 0.085, quant error 0.061) but the frozen readout is worse than the
+  #549 unit-residual form (0.0810); the mechanism is rejected.
