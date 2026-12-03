@@ -200,14 +200,17 @@ class HyperbolicRQLayer(RQLayer):
             # 491); the commitment term only feeds the residual side and the codebook
             # term only the code-word side. The accumulation uses the straight-through
             # value (issue 487).
-            # Issue 549: the quantisation terms use the unit radial scale on both
-            # sides (the residual and the picked code word mapped into the same
-            # ball), while the selection keeps the calibrated scale; with the unit
-            # scale the issue-541 compensation multiplier is exactly one.
+            # Issue 549 comparison outcome: the both-unit mapping keeps the terms
+            # at the centre (small distances, weak gradients) and the smoke
+            # collapses; the admitted #535 form keeps the residual at the unit
+            # scale and the picked code word at the calibrated scale, which is the
+            # only variant whose smoke passed. The short comparison (occupancy at
+            # init / first update / first export) attributes the difference to the
+            # term scale, not to the selection distance.
             ball_res_u = _ball(residual)
-            ball_picked_u = _ball(picked)
-            commit_term = _squared_poincare(ball_res_u, ball_picked_u.detach()).mean()
-            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_u).mean()
+            ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
+            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
+            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
