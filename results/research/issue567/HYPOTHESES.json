@@ -1,0 +1,51 @@
+{
+  "issue": 567,
+  "tested": [
+    {
+      "id": "H31",
+      "statement": "Internal curved residual recurrence in the quantizer is the cause of the #562/#564 collapse.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue564/VERDICT.md",
+        "results/research/issue564/RUN_LOG.md"
+      ]
+    },
+    {
+      "id": "H32",
+      "statement": "Moving the calibrated geometry into a geodesic diffusion kernel and keeping the #501 Euclidean quantizer avoids the collapse.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue567/RUN_LOG.md"
+      ]
+    },
+    {
+      "id": "H33",
+      "statement": "The external kernel recovers the lost geometry and raises Stage3 Recall@10 to at least 2481.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue567/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphwedge_curvkernel_rq/logs/Amazon_2018_Instruments/Dec-03-2026_23-28-32/test_final.json"
+      ]
+    }
+  ],
+  "new": [
+    {
+      "id": "H34",
+      "statement": "If H32 fails at the SID gate, the remaining cause is hard assignment/codebook capacity rather than curvature ownership.",
+      "status": "UNTESTED",
+      "evidence": [
+        "H32 passed the SID gate; the phase-A recall gate failed instead"
+      ]
+    },
+    {
+      "id": "H35",
+      "statement": "The Q50+Q25 multi-scale kernel improves L3 and reaches at least the phase-A line of 2481 hits.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue567/stage3_analysis.json",
+        "results/stage3_T5Train/TIGER_2018_graphwedge_mscurvkernel_rq/logs/Amazon_2018_Instruments/Dec-03-2026_23-58-24/test_final.json"
+      ]
+    }
+  ],
+  "conclusion": "The multi-scale kernel reaches 2,500 hits (+49 vs #501, +30 vs #565) and passes Stage4/R2."
+}
