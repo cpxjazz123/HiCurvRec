@@ -704,3 +704,15 @@
   recall@10 **0.0937**, recall@5 0.0788, ndcg@10 0.0739 over 24,772 users - above
   the issue's 0.0845 bar and the base 0.087; the third same-mechanism variant
   confirms the unique-triple family (0.0949 / 0.0916 / 0.0937).
+
+## 2026-12-03 CoST first-window ordering fix (#531)
+
+- The first window's unique-triple assignment now follows the shared-table
+  initialisation: the first chunk initialises the table, the window codes are
+  computed from it, and the first step's codes match the codebook.
+- Stage2 run `stage2_ad0a13ff`: 1000 epochs, ~6.0 s/epoch, final loss 1.232,
+  raw collision 0.0000 (all 9922 triples unique); the export check rewrote the
+  table from the checkpoint (final sha in the stage3_metrics record).
+- Admission: collision 0.0000 (pass); quant error 0.270 and effective rank 9.72
+  above the diagnostic bands (warnings).
+- Stage3 (single card, frozen protocol) running from this SID.
