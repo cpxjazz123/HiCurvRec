@@ -317,3 +317,25 @@ def test_truncated_pick_pullback_returns_the_ball_point():
     p = _ball(q, radial_scale=s)
     back = _ball(_log0(p) / s, radial_scale=s)
     assert torch.allclose(back, p, atol=1e-5)
+
+def test_pullback_triggers_only_on_actual_truncation():
+    """Issue 594: u in (7.2, atanh(1-1e-6)) keeps the codeword unchanged."""
+    torch.manual_seed(0)
+    config = SimpleNamespace(codebook_num=1, codebook_dim=8, codebook_size=16,
+                             vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
+                             fix_code_embs=False, ema_decay=0.99)
+    rq = HyperbolicRQLayer(config)
+    with torch.no_grad():
+        w = rq.vq_layers[0].embed.weight
+        w.zero_()
+        w[0, 1] = 7.23   # below the true clamp: no pullback
+        w[1, 0] = 8.0    # above the clamp: pullback
+    x = torch.zeros(2, 8)
+    x[0, 1] = 7.23
+    x[1, 0] = 8.0
+    out, _, _, tokens = rq(x)
+    assert tokens[0, 0] == 0 and tokens[1, 0] == 1
+    # untruncated pick keeps its exact parameter value
+    assert abs(float(out[0, 1]) - 7.23) < 1e-5
+    # truncated pick is pulled back to the same ball point
+    assert float(out[1, 0]) < 8.0

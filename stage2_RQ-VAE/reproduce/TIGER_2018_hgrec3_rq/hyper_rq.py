@@ -217,7 +217,9 @@ class HyperbolicRQLayer(RQLayer):
             # accumulation and the next residual match the scored codeword; an
             # untruncated codeword keeps its original parameter vector.
             _u_sel = math.sqrt(CURVATURE) * self.radial_scale * picked.norm(dim=-1, keepdim=True)
-            _trunc_sel = _u_sel > 7.2
+            # Issue 594: the pullback triggers exactly when the ball projection's
+            # tanh clamp truncates the radius, sharing the same predicate.
+            _trunc_sel = torch.tanh(_u_sel) > 1.0 - 1e-6
             _pull_sel = _log0(ball_picked) / self.radial_scale
             picked_eff = torch.where(_trunc_sel, _pull_sel, picked)
             # The common quantisation terms keep the baseline structure (two terms,
@@ -312,7 +314,8 @@ class HyperbolicRQLayer(RQLayer):
             # Issue 592: same pullback rule during initialisation.
             _bp = _ball(picked, radial_scale=self.radial_scale)
             _u = math.sqrt(CURVATURE) * self.radial_scale * picked.norm(dim=-1, keepdim=True)
-            picked = torch.where(_u > 7.2, _log0(_bp) / self.radial_scale, picked)
+            _trunc = torch.tanh(_u) > 1.0 - 1e-6
+            picked = torch.where(_trunc, _log0(_bp) / self.radial_scale, picked)
             cumulative = cumulative + picked
             residual = latent - cumulative
         return residual
