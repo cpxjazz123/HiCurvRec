@@ -35,3 +35,25 @@ the evidence lives under this issue's directory and the deviation is recorded he
 
 ## Dispatch
 Pending `stage2_start`.
+
+## Stage2 (single formal run)
+- `stage2_cd7d982db6be409fb8584a022c8c8fdf`, exit 0, four ranks, 1000 epochs.
+- SID sha256 `bfd981a4866cdb6fb76687aec59d084347b2f986ba7537e68e4f61487e40fabf`.
+- collision 0.078815; l1/l2/l3 unique 233/255/256; max buckets 183/285/98.
+- audit_loss 0.040647, audit_swap_delta 6.51e-05; coverage 0.7913727.
+- layered record: `l1_hard_er = 13.5116`, positive hit rate 0.09442, negative hit
+  probability 0.00699, conditional enrichment 1.8474 bits.
+- SID gate: collision 0.0785 < 0.40, quant_error 0.0588, effective rank 3.87.
+
+## Stage3
+- Generation `Dec-03-2026_11-26-54`, four ranks, 150 epochs, seed 42, beam 20:
+  `test_R@10 = 0.09199903116421766` (2,279 hits), `test_R@5 = 0.07391409656`.
+- Paired on the same 24,772 rows: graphm3 -189, gyrocurv2 -101, r2_163 -271, r2_123 -287.
+- First failures L1/L2/L3/4th = 12,892 / 7,830 / 985 / 786; conditional L2|L1 0.3409,
+  L3|L2 0.7568.
+
+## Stage4
+- PASS, `archive_ready=true`, `issues=[]` (`audit_20261203T003750Z.json`).
+
+## Archive
+- `upload_stage3.py` -> `r2:genrec/234/`, 49 files, exit 0; ledger 249 entries.

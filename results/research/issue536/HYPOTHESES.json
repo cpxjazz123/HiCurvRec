@@ -1,32 +1,37 @@
 {
   "H1": {
     "statement": "The curvature-flow slope gamma* is nonzero and follows the motif sign: positive for the closed triangle motif, negative for open-wedge/hub motifs.",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "gamma*(A_tri) > 0.2; gamma*(open wedge) < -0.2 with the same code path.",
-    "refutation": "gamma* has the same sign on both, or stays 0 on the real motif."
+    "refutation": "gamma* has the same sign on both, or stays 0 on the real motif.",
+    "observation": "gamma*=-0.6095 on the real triangle motif (sign opposite the motif prediction); synthetic clique/bipartite pairs do solve opposite signs, so the failure is the sign assumption, not the code path."
   },
   "H2": {
     "statement": "Ricci-flow coordinates improve Stage3 test_R@10 over graphm3 (> 2,468 hits).",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "> 2,468 hits with the frozen backbone, linear head and full-code supervision.",
-    "refutation": "<= 2,468 hits with a verified implementation."
+    "refutation": "<= 2,468 hits with a verified implementation.",
+    "observation": "2,279 hits vs graphm3 2,468 (-189)."
   },
   "H3": {
     "statement": "The flow reduces the positive-curvature heavy tail of the coordinates.",
-    "status": "UNTESTED",
+    "status": "REFUTED",
     "prediction": "RMS/median per block decreases versus #488.",
-    "refutation": "No block improves or the tail worsens."
+    "refutation": "No block improves or the tail worsens.",
+    "observation": "Blocks 0/2 improve (1514->1427, 191->111); blocks 1/3 worsen (156->361, 113->149)."
   },
   "H4": {
     "statement": "gamma* = 0 reproduces the #488 target bit-for-bit.",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "Equal arrays and equal content digest for a uniform/unbiased motif.",
-    "refutation": "Any coordinate differs."
+    "refutation": "Any coordinate differs.",
+    "observation": "gamma*=0 path equals #488 bitwise in tests."
   },
   "H5": {
     "statement": "The reweighted coordinate subspace stays close enough for the frozen discrete codes (principal cosine stays high).",
-    "status": "UNTESTED",
+    "status": "SUPPORTED",
     "prediction": "Median principal cosine > 0.8 vs #488.",
-    "refutation": "Median cosine <= 0.5."
+    "refutation": "Median cosine <= 0.5.",
+    "observation": "Principal cosine median 0.9985, mean 0.9256, min 0.0023."
   }
 }
