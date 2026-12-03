@@ -988,3 +988,13 @@
   test recall@10 **0.0645** (bar 0.0845), recall@5 0.0540, ndcg@10 0.0495.
   The zero-gradient norm is mathematically cleaner but the frozen readout is far
   below the #549 base (0.0810); the change is rejected.
+
+## 2026-12-04 HG-Rec shared argmin selection (#575)
+
+- The Stage2 forward takes the per-level hard index by argmin on the same
+  Poincare cost as the export and the initialisation (issue 575); the shared
+  Sinkhorn implementation and other arms are untouched.
+- Stage2 run `stage2_9e0e43d2`: 1000 epochs, raw_unique 8666/9922
+  (collision 0.127), recon 0.073; admission passes with quant error 0.067
+  (inside the band) and effective rank 9.97 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
