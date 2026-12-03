@@ -198,7 +198,9 @@ class HyperbolicRQLayer(RQLayer):
         unused = 0
         n_layers = len(self.vq_layers)
         for level, layer in enumerate(self.vq_layers):
-            _sel_scale = self.level2_scale if level == 2 else self.radial_scale
+            # Issue 585: the per-level scale binds to the zero-based second level
+            # (index 1); the first and third levels use the global scale.
+            _sel_scale = self.level2_scale if level == 1 else self.radial_scale
             ball_res = _ball(residual, radial_scale=self.radial_scale)
             cost = _poincare_dist(residual, layer.get_code_embs(), _sel_scale, _sel_scale)
             # Issue 575: training and the terminal SID export share the per-level
@@ -287,13 +289,14 @@ class HyperbolicRQLayer(RQLayer):
             layer.embed.weight.data.copy_(centers)
             # Issue 573: the extra #568 Lloyd iterations are disabled; the
             # seeded Euclidean KMeans start is kept as in #549.
-            if level == 2:
-                # Issue 583: the level-2 selection scale from the level-2 residual
-                # norms of the same training sample, using the #549 target recipe.
+            if level == 1:
+                # Issue 585: bind the calibrated scale to the zero-based second
+                # level (index 1), using the residual after the first level's
+                # tangent update and the #549 target recipe.
                 _norms2 = residual.norm(dim=-1)
                 _median2 = float(_norms2.median().item()) if _norms2.numel() else 1.0
                 self._set_level2_scale(0.1 / max(_median2, 1e-3))
-            _sel_scale = self.level2_scale if level == 2 else self.radial_scale
+            _sel_scale = self.level2_scale if level == 1 else self.radial_scale
             cost = _poincare_dist(residual, layer.get_code_embs(),
                                   _sel_scale, _sel_scale)
             idx = cost.argmin(-1)
