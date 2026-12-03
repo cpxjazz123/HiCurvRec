@@ -207,10 +207,13 @@ class HyperbolicRQLayer(RQLayer):
             # only variant whose smoke passed. The short comparison (occupancy at
             # init / first update / first export) attributes the difference to the
             # term scale, not to the selection distance.
-            ball_res_u = _ball(residual)
+            # Issue 552: the residual side uses sqrt(s) (between the unit #549
+            # form and the calibrated code-word side) so the loss geometry sits
+            # closer to the selection while keeping the partial scale interval.
+            ball_res_m = _ball(residual, radial_scale=math.sqrt(max(self.radial_scale, 1e-12)))
             ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
-            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
+            commit_term = _squared_poincare(ball_res_m, ball_picked_c.detach()).mean()
+            book_term = _squared_poincare(ball_res_m.detach(), ball_picked_c).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
