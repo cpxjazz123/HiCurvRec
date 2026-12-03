@@ -981,3 +981,10 @@
   (collision 0.112), recon 0.073; admission passes with quant error 0.067
   (inside the band) and effective rank 10.67 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec zero-gradient norm: Stage3 result (#573)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_02-06-07):
+  test recall@10 **0.0645** (bar 0.0845), recall@5 0.0540, ndcg@10 0.0495.
+  The zero-gradient norm is mathematically cleaner but the frozen readout is far
+  below the #549 base (0.0810); the change is rejected.
