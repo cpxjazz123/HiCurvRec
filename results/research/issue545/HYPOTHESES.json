@@ -1,0 +1,73 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 545,
+  "inherited_from": "results/research/issue542/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Ordered non-commutative composition of the three level codes beats the Euclidean sum.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue542/stage3_analysis.json", "results/research/issue542/VERDICT.md"],
+      "origin_issue": 542,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "observation": "2,312 hits vs graphm3 2,468 (-156)."
+    },
+    {
+      "id": "H2",
+      "statement": "The 32-d Euclidean truncation is the binding target distortion, and an adaptive constant-curvature product-manifold embedding beats both the SVD32 target and the c=0 refinement and 2,468 hits.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue545/curvdiff_stats.json", "results/research/issue545/stage3_analysis.json"],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "observation": "c* = [+0.3243,+0.3413,+0.3251,+0.3207]; adaptive raw log distortion 0.006206 vs c=0 0.004711; standardized 0.061311 vs 0.005446; Stage3 2,259 hits (-209 vs graphm3)."
+    },
+    {
+      "id": "H3",
+      "statement": "A strictly better target geometry does not transfer to Stage3 at or below 2,468 because quantization/Stage3 dominates.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue545/stage3_analysis.json"],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "observation": "The adaptive target is far closer to full-spectrum distances than SVD32 (0.0062 vs 0.1777 raw) and still returns 2,259; L1 first failures rise to 12,979."
+    },
+    {
+      "id": "H4",
+      "statement": "Curvature stays near zero and the distortion gate fails because 32-d Euclidean capacity is already sufficient.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue545/curvdiff_stats.json"],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "observation": "max|c*| = 0.3413; the gate against SVD32 passes in both frames."
+    },
+    {
+      "id": "H5",
+      "statement": "The c=0 stress refinement, not curvature, is the source of the geometric gain over SVD32.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue545/curvdiff_stats.json"],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "observation": "c=0 beats adaptive on log distortion, mean/median relative error and Spearman in both frames."
+    },
+    {
+      "id": "H6",
+      "statement": "Column standardization after the manifold fit erases most of the curvature geometry.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue545/curvdiff_stats.json"],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "reopen_reason": null,
+      "observation": "Adaptive raw 0.006206 -> standardized 0.061311; c=0 raw 0.004711 -> standardized 0.005446."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+545
+【图结构监督迭代】用自适应常曲率乘积流形模体扩散表征空间（CurvDiffEmbedRQ）替代欧氏谱截断赋能无向三角形模体（含 Stage2/3/4 全链）
+OPEN
+2026-12-03T04:18:59Z
+## 背景与研究定位
+
+### 1. 第十六代 `#542`（`GyroComposeRQ`）强制审计与结案摘要
+- **白盒实现审计结论**：`stage2_RQ-VAE/TIGER_2018_graphm3_gyrocompose_rq`（commit `68884b7e67` / `981b53afa8`，R2 `240`）经逐行源码与产物核查，**确认零实现缺陷**（6 个基线文件 100% 字节一致、`model/layers.py` 仅增可选 `return_levels=False`、`gyrocompose.py` 三支公式与 $\beta=0.45$ 球面防对跖保护精确、49 项单测与四卡 DDP smoke 通过、`export_check differing_items=0`、Stage4 `verdict=PASS`），正式结案。
+- **单次正式运行结果（24,772 测试行，vs 欧氏无向三角形基线 `#488 graphm3` `2,468`）**：
+  - `Test R@10 = 0.09333118`（`2,312` 命中，`-156` vs `graphm3`，`-71` vs `#538`，`-3` vs `#539`，`+219` vs `base_rq`，`-238` vs `R2 163`，`-254` vs `R2 123`）。
+  - 真实 `stage3_analysis.json` 分层对照（校回 `reference_summary.graphm3`）：L1 首失 `11,920`（胜 `graphm3` `12,271` 达 `+351` 存活），但 L2 首失 `8,581`（+477，`L2|L1 = 0.3323` vs `0.3517`）、L3 首失 `1,185`（+24，`L3|L2 = 0.7225` vs `0.7360`）、4th-code `774`（+6）。
+  - 4/4 块无偏自发演化为正曲率 `[+0.0542, +0.0463, +0.0668, +0.0136]`，但平均非交换偏差仅 `1.65%`，不足以带动离散码本超越欧氏基线。
+
+### 2. 1–16 代第一性原理战略大复盘：从「魔改 RQ-VAE 算子」转向「常曲率乘积流形模体扩散表征空间本身」
+回顾 16 代零缺陷实验，最关键的两个事实已经彻底明朗：
+1. **在固定欧氏目标 `motif_tri_coords.npz` 下魔改 RQ-VAE 神经网络（15 个机制：VQ / Decoder / Encoder / Head / Compose）全部停在 `2,009–2,383`，无一突破欧氏基线 `2,468`**：因为曲率参数只能被权重 `1.0` 的 768d 文本 MSE 与权重 `0.02` 的**平直欧氏坐标**驱动，缺乏来自模体图内在几何的真实曲率驱动力，任何对 RQ-VAE 结构的弯曲扰动都会打破欧氏残差量化的 `L2|L1` 平衡。
+2. **反观在 100% 相同的纯净欧氏 RQ-VAE 底盘上，决定性能跨越（`base_rq 2,093` → `graphrecip 2,132` → `graphffl 2,304` → `graphm4 2,306` → `graphwedge 2,451` → `graphm3 2,468` → `R2 163 2,550`）的唯一核心变量，就是 32 维图扩散表征坐标空间本身！**
+3. **现有欧氏模体扩散坐标的几何失真根源**：
+   - 欧氏基线 `graphm3.py` 计算模体 2-hop 归一化扩散矩阵 $G = S + 0.5 S^2$（$S = D_{\text{motif}}^{-1/2} A_{\text{motif}} D_{\text{motif}}^{-1/2}$），随后直接做 32 维平直欧氏截断 SVD：`raw = U * Sigma`。
+   - $G \in \mathbb{R}^{9922 \times 9922}$ 的真实秩高达数千，将其全谱扩散距离 $d_{\text{diff}}(u, v) = \|G_{u,:} - G_{v,:}\|_2$ 强行线性压进 **32 维平直欧氏空间 $\mathbb{E}^{32}$** 会造成严重的低维欧氏拥挤失真（团内细粒度扩散距离被前 32 主成分抹平 → `graphm3` 的 `L3|L2` 仅 `0.7360`、碰撞 `0.0713`；而在树状开楔 `graphwedge` 上欧氏拟合残差 `audit_loss` 更是高达 `0.2122`）。
+   - 而常曲率乘积流形 $\mathcal{M}_{\mathbf{c}} = \prod_{k=1}^{4}\mathcal{M}_{c_k}^{8}$（自由可学习有符号曲率 $c_k \in \mathbb{R}$，同时提供球面正曲率 $c_k>0$、平直欧氏 $c_k=0$、双曲负曲率 $c_k<0$）具备指数级分支容量与局部闭合团几何表达力，可在同等 32 维预算下以严格更低的测地失真重构全谱模体扩散距离 $d_{\text{diff}}(u, v)$！
+
+---
+
+## 核心机制设计：CurvDiffEmbedRQ（自适应常曲率乘积流形模体扩散表征空间 × 纯净切空间 RQ-VAE）
+
+### 1. 通用自适应常曲率乘积流形模体扩散嵌入（零硬编码曲率、纯模体图驱动、零 `beh`、零普通全图）
+给定任意模体图的归一化 2-hop 扩散矩阵 $G = S + 0.5 S^2$（与 `#488 graphm3` **完全同一稀疏矩阵 $G$**，严格禁止使用普通全图或任何行为交互对）：
+
+1. **严格零曲率欧氏初始化（保证 $c \to 0$ 精确退化）**：
+   - 取欧氏截断谱坐标 $Y^{(0)} = \text{standardize}(\text{SVD}_{32}(G)) \in \mathbb{R}^{N \times 32}$（有效节点集合 $\mathcal{V} = \{v: d_{\text{motif}}(v) > 0\}$；无效节点严格置零并 mask）；
+   - 将每个有效节点切空间坐标 $y_u \in T_0 \mathcal{M}_{\mathbf{c}} = \mathbb{R}^{32}$ 划分为 4 块 8 维乘积子空间 $(y_u^{(1)}, \dots, y_u^{(4)})$，初始化 $Y = Y^{(0)}$，4 块独立有符号曲率参数 $\alpha \in \mathbb{R}^{4}$ 初始化为 `0`（$c_k = c_{\max}\tanh(\alpha_k) \in (-1.0, +1.0)$，初值 $c_k = 0$，绝不写死正/负曲率符号！）。
+2. **统一 $\kappa$-立体投影乘积流形测地距离 $D_{\mathbf{c}}(u, v)$**：
+   - 为避免数值溢出，先对每块按有效节点全局 RMS 尺度 $s_k$ 归一化 $\tilde{y}_u^{(k)} = y_u^{(k)} / s_k$；
+   - 通过统一三支 $C^1$ 连续指数映射 $p_u^{(k)} = \exp_0^{c_k}(\tilde{y}_u^{(k)})$ 映入常曲率流形 $\mathcal{M}_{c_k}^{8}$（负曲率 $\tanh(sr)/(sr)$；正曲率平滑有界半径 $r_{\mathrm{eff}} = r / (1+(sr/\beta)^4)^{1/4}$ 取 $\beta = 0.70$ 再 $\tan(sr_{\mathrm{eff}})/(sr)$，保证任意两点 $\kappa$-Möbius 差分分母严格远离 0；近零带 $|c_k|\le 10^{-5}$ 泰勒 $1+\frac{c_k}{3}r^2$）；
+   - 计算统一 $\kappa$-Möbius 差分 $w_{uv}^{(k)} = (-p_u^{(k)}) \oplus_{c_k} p_v^{(k)}$ 与各块测地距离（统一归一化使 $c_k \to 0$ 时精确等于欧氏距离 $\|\tilde{y}_u^{(k)} - \tilde{y}_v^{(k)}\|_2$）：
+     $$d_{c_k}(p_u^{(k)}, p_v^{(k)}) = \begin{cases} \dfrac{1}{\sqrt{|c_k|}}\operatorname{atanh}\!\big(\operatorname{clamp}(\sqrt{|c_k|}\,\|w_{uv}^{(k)}\|_2,\; \max=1-10^{-5})\big), & c_k < -10^{-5} \\ \|w_{uv}^{(k)}\|_2 \cdot \big(1 - \frac{c_k}{3}\|w_{uv}^{(k)}\|_2^2\big), & |c_k| \le 10^{-5} \\ \dfrac{1}{\sqrt{c_k}}\operatorname{atan}\!\big(\sqrt{c_k}\,\|w_{uv}^{(k)}\|_2\big), & c_k > 10^{-5} \end{cases}$$
+     > **常数因子校验**：因 $\exp_0^c(v) = \frac{\tanh(\sqrt{|c|}\|v\|)}{\sqrt{|c|}\|v\|}v$（不带因子 2），原点到 $p = \exp_0^c(v)$ 的半径满足 $\tanh(\sqrt{|c|}\|v\|) = \sqrt{|c|}\|p\|$，故逆映射距离须不带因子 2（即 $\frac{1}{\sqrt{|c|}}\operatorname{atanh}(\sqrt{|c|}\|w\|)$），从而严格满足 $d_c(0, \exp_0^c(v)) \equiv \|v\|_2$ 且 $c \to 0$ 时 $d_0(p_u, p_v) \equiv \|\tilde{y}_u - \tilde{y}_v\|_2$！
+   - 乘积流形总测地距离：$D_{\mathbf{c}}(u, v) = \sqrt{\sum_{k=1}^{4} d_{c_k}^2(p_u^{(k)}, p_v^{(k)}) + 10^{-12}}$。
+3. **纯模体全谱扩散距离测地保真目标（尺度不变、防作弊、零行为泄漏）**：
+   - 精确全谱模体扩散距离（完全由稀疏矩阵 $G$ 精确计算，不截断前 32 维！）：
+     $$d_{\text{diff}}(u, v) = \sqrt{\|G_{u,:}\|_2^2 + \|G_{v,:}\|_2^2 - 2\langle G_{u,:}, G_{v,:}\rangle + 10^{-12}}$$
+   - 确定性（`seed=42`）从有效节点采样均衡对集合：50% **局部模体扩散邻域对**（$G_{uv} > 0$，精确保留团内 L2/L3 精细扩散距离结构）+ 50% **全局随机有效节点对**（精确保留跨团 L1 宏观距离结构）；
+   - 联合优化切空间坐标 $Y \in \mathbb{R}^{|\mathcal{V}|\times 32}$、4 块曲率参数 $\alpha \in \mathbb{R}^4$ 与全局正标尺 $\gamma = \exp(\log\gamma) > 0$，最小化尺度不变测地失真（附带弱欧氏主谱锚定防全局漂移）：
+     $$\mathcal{L}(Y, \alpha, \gamma) = \mathbb{E}_{(u,v)}\!\left[\operatorname{Huber}_{\delta=0.2}\!\left(\log\frac{\gamma\, D_{\mathbf{c}}(u, v)}{d_{\text{diff}}(u, v)}\right)\right] + \lambda_{\text{anchor}}\,\|Y - Y^{(0)}\|_F^2 / (|\mathcal{V}|\cdot 32)$$
+     - 采用**对数比值失真** $\log(\gamma D_{\mathbf{c}} / d_{\text{diff}})$（尺度完全对称：高估 2× 与低估 0.5× 惩罚完全相等，杜绝单边压缩/膨胀平凡解！）；
+     - 弱锚定 $\lambda_{\text{anchor}} = 10^{-3}$ 保证在 $c=0$ 零步起点附近平滑演化、不破坏主谱坐标系对齐；
+     - 仅做固定确定性预算优化（`seed=42`），收敛后输出最终常曲率乘积流形原点切空间坐标 $Y_{\text{curv}}^* \in \mathbb{R}^{N \times 32}$（无效节点置零），按 `#488` 完全相同的列标准化得到 `coords, mu, sd`，落盘带完整 SHA256 哈希绑定与曲率/失真审计量的目标文件 `motif_tri_curvdiff_coords.npz`。
+4. **切空间 RQ-VAE 纯净训练（遵守 1–16 代全部铁律）**：
+   - `stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff_rq` 直接从 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq` 逐文件复制；
+   - `Encoder`、`RQLayer`（含 `VQLayer`、L1/L2 欧氏 argmin、L3 Sinkhorn、KMeans `random_state=42`、原装 STE）、`Decoder`、刚性线性读出头 `nn.Linear(32, 32)`、全码 Huber（`GRAPH_WEIGHT_MAX=0.02`, `RAMP_START_EPOCH=500`，零 `prefix` 监督）**100% 保持原装纯净欧氏底盘**，加载经自适应常曲率乘积流形重构的低失真切空间扩散坐标 `motif_tri_curvdiff_coords.npz`；
+   - 严禁把此机制退化为固定曲率：4 块曲率 $\mathbf{c}^* \in (-1, +1)^4$ 完全由纯模体扩散几何自适应演化，且须在进入 Stage2 前通过**离线几何门槛验证**：
+     1. 最终自适应曲率 $\mathbf{c}^*$ 显著非零（$\max_k |c_k^*| > 0.02$）；
+     2. 常曲率乘积流形相对欧氏 32 维截断 SVD（$c \equiv 0$）在留出验证节点对上的全谱模体扩散距离对数失真与相对误差**严格下降**（并提供零曲率对照组对比证明非零曲率确有几何失真增益！）。
+
+### 2. 路径、冻结合约与评估红线
+- **复制起点**：直接从 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq`（仓库 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq`）逐文件复制，**严禁改动基线目录，严禁从 `baseline/TIGER_2018_graphcoord_rq` 复制**。
+- **新候选目录**：独立置于 `/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff_rq`（仓库 `stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff_rq`），不可置于 `stage2_RQ-VAE/graphcoord/` 下。
+- **数据与评估红线**：只使用纯无向三角形模体图 $A_{\text{tri}} = (A^2 \odot A)$ 与其 2-hop 扩散矩阵 $G$（严禁普通全图扩散坐标与任何 `beh` 对比信号）；严格单次正式运行（四卡 DDP global batch 4096，1000 epochs，seed 42，同一 24,772 测试行），不做重复运行、多种子、消融、置换或重训基线，不讨论噪声/方差/置信区间。
+
+---
+
+## 完整六段验收清单（必须全部通过方可关闭）
+
+### 段 1：实现、单测、离线几何验证、Mutation 与四卡 DDP Smoke
+- [ ] 从 `stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq` 逐文件复制到 `stage2_RQ-VAE/TIGER_2018_graphm3_curvdiff_rq`，提交 `PROVENANCE.json`（登记基线 Git SHA、逐文件哈希、diff 清单及冻结输入 SHA：`train.parquet` `813b24be...`、`undirected.npz` `21307d05...`、`item_ids.npy` `d425d664...`、`metadata.json` `7b6ccc7f...`）。
+- [ ] 确认 `model/__init__.py`、`model/layers.py`、`model/model.py`、`model/utils.py`、`graphcoord.py` 与 `#488 graphm3` **100% 字节一致**；新增 `curvdiff.py`（自适应 4×8 常曲率乘积流形模体扩散坐标构建器与哈希校验器）并在 `train_rqvae.py` 中绑定目标文件 `motif_tri_curvdiff_coords.npz`（离线构建一次并持久化 SHA256，训练期只读加载）。
+- [ ] 新增专项单测 `tests/test_curvdiff.py` 连同基线全部单测全过：
+  - **零曲率退化等价**：$c = 0$ 且 0 步精炼时输出 `coords` 与 `#488 graphm3` 逐位一致；$c = 0$ 时 $d_0(\exp_0^0(u), \exp_0^0(v)) \equiv \|u - v\|_2$；
+  - **几何恒等式与数值稳定性**：负/近零/正三支在 $|c| = 10^{-5}$ 处 $C^1$ 连续；测地距离满足对称性 $d_c(a,b)=d_c(b,a)$、非负性、原点保距 $d_c(0, \exp_0^c(v)) \equiv \|v\|_2$ 与三角不等式 $d_c(a,c) \le d_c(a,b)+d_c(b,c)$；极端大输入无 NaN/Inf、球面分母有界远离 0；
+  - **尺度不变性与防作弊验证**：全局缩放 $d_{\text{diff}}$ 时最优 $\gamma$ 精确反比补偿且不诱发曲率作弊坍缩；
+  - **合成拓扑曲率符号探针**：在纯树图（负曲率）与纯球面/闭合团图（正曲率）上分别验证 `curvdiff.py` 能无偏自发学出负曲率与正曲率，且留出测地失真严格低于欧氏截断 SVD；
+  - **同度拓扑对照、梯度非零验证（含 `alpha` 与 `Y` 梯度）及零权重等价测试**。
+- [ ] 在真实 `graphm3` 模体扩散矩阵 $G$ 上运行确定性构建（`seed=42`），记录并核验：最终 4 块曲率 $\mathbf{c}^*$、欧氏 `SVD_32` vs 固定 $c=0$ 精炼 vs 自适应 $\mathbf{c}^*$ 在留出节点对上的全谱扩散距离对数失真与局部/全局 Spearman 相关、目标文件 SHA256 与有效覆盖率（须精确等于 `79.1373%`，与 `#488` 同有效节点集）。
+- [ ] Mutation 测试与四卡 gloo `scripts/ddp_smoke.py` 通过。
+
+### 段 2：Stage2 四卡 DDP 正式训练（全局 Batch 4096）
+- [ ] 四张 GPU、真实 `world_size=4`、1024/rank、梯度累积 1、有效 global batch 4096、1000 epochs、seed 42、所有 KMeans `random_state=42`，留下四 rank 日志与真实 batch/world 证据。
+- [ ] 导出 SID 并给出 SID SHA256、`export_check differing_items == 0`、三层碰撞率、逐层码字占用、max collision bucket、`quant_error`、P/N/C、`l1_hard_er`、`audit_loss`、`audit_swap_delta`、`head_max_rank_diff == 0`，以及流形嵌入曲率 $\mathbf{c}^*$ 与留出测地失真审计量。
+
+### 段 3：SID 准入闸门
+- [ ] 执行既有 SID 准入闸门，给出 `allow` 与全部量化指标；若拒绝即刻停止，严禁绕过进入 Stage3。
+
+### 段 4：Stage3 四卡 T5 正式训练与同次 Beam=20 评测
+- [ ] T5 同一架构、四卡、150 epochs、seed 42、beam 20；正式 test 仅用**同一次运行**采集逐步 beam（禁止 replay），产出 `predictions/`、`decode_trace.npz`（`rank_mismatches=0`）、`decode_trace_table.csv`、`meta.json` 与 `stage3_analysis.json`。
+
+### 段 5：Stage4 独立审计与归档
+- [ ] 通过 `tools/stage4` 审计并产出 `verdict=PASS`、`archive_ready=true`、`issues=[]`，完整归档至 R2 并登记台账。
+
+### 段 6：结案报告与阶段二分流判定
+- [ ] 提交 `VERDICT.md` 与 `RUN_LOG.md`，报告同一 24,772 测试行上的 Recall@10、相对 `#488 graphm3`（`0.099629` / `2,468`）、`#538`（`2,383`）、`#542`（`2,312`）、`base_rq`（`0.084491` / `2,093`）、`R2 163`（`0.102939` / `2,550`）、`R2 123`（`0.103585` / `2,566`）的配对差与行级互换、L1/L2/L3/4th-code 首失分解、条件 `L2|L1` 与 `L3|L2`、逐层零命中占比与 `er`（**注意：`VERDICT.md` 中 `graphm3` 对照列必须严格从 `stage3_analysis.json` 的 `reference_summary.graphm3` 读取，即 `L1=12,271, L2=8,104, L3=1,161, 4th=768, L2|L1=0.3517, L3|L2=0.7360`，勿混用 `r2_163` 数字**）。
+- [ ] **阶段二分流判据**：若零实现缺陷且 Test R@10 命中 `> 2,468`，阶段一达成，立刻保持完全相同的 `CurvDiffEmbedRQ` 通用算法与超参（零手改）依次迁移至 `graphwedge`（`2,451`）、`graphm4`（`2,306`）、`graphffl`（`2,304`），记录各模体自适应学出的常曲率乘积流形 $\mathbf{c}^*$ 演化差异并验证普遍正向增益。
+
