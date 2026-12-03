@@ -1,0 +1,133 @@
+{
+  "schema": "genrec.issue252.layer_metrics/1",
+  "arm": "TIGER_2018_graphm3_gyroenc_rq",
+  "run_id": "stage2_13f43a2211474d9faaa2ee1f87dbd60a",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_13f43a2211474d9faaa2ee1f87dbd60a/TIGER_2018_graphm3_gyroenc_rq/result/item_sids.json",
+    "sha256": "554204702397c3ebf60d7d56699e6fe88bcac50bb0871bb73ffe4f63d3201df4"
+  },
+  "inputs": {
+    "train": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 5547,
+    "distinct_l3_triples": 9100,
+    "l3_collision": 0.08284620036283008,
+    "l3_refinement_gain_bits": 1.0708343619377203,
+    "prefix_entropy_bits": [
+      7.462338310989306,
+      11.998921197032477,
+      13.069755558970197
+    ],
+    "codebook_occupancy": [
+      232,
+      255,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2369,
+      679,
+      412
+    ],
+    "expected_negative_mass_by_level": [
+      168.27431434995847,
+      9.263484590763165,
+      2.0183735763901245
+    ],
+    "positive_hit_rates_by_level": [
+      0.09563216534797352,
+      0.02740997900855805,
+      0.01663168093008235
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.006792924041254581,
+      0.0003739498058599695,
+      8.147802262191687e-05
+    ],
+    "l1_positive_hit_rate": 0.09563216534797352,
+    "l1_negative_hit_probability": 0.006792924041254581,
+    "l1_hard_er": 14.078203254913957,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 1.4775945242100637,
+    "conditional_prefix_survival_difference": 0.38888975106889623
+  },
+  "encoding_changes_vs_r2_163": {
+    "l1": 0.9945575488812739,
+    "l1_l2": 1.0,
+    "l1_l2_l3": 1.0
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue488/motif_tri_coords.npz",
+    "sha256": "25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1",
+    "content_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+    "rule_id": "curvature_gain.triangle_motif_spectral.v1",
+    "coverage": 0.7913727071155009
+  },
+  "readout": {
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_13f43a2211474d9faaa2ee1f87dbd60a/TIGER_2018_graphm3_gyroenc_rq/result/graphcoord_head.pth",
+    "head_sha256": "c53759213fb62a1f09c607c3796e5c9d77530536b4f01cf7914586051075e7a7",
+    "audit_loss": 0.04502813145518303,
+    "audit_swap_delta": 6.401538848876953e-05
+  },
+  "encoder_tail": {
+    "curvatures": [
+      -0.24696631729602814,
+      -0.20180396735668182,
+      -0.22807680070400238,
+      -0.24839720129966736
+    ],
+    "tau": [
+      0.25211822986602783,
+      0.25438323616981506,
+      0.27915507555007935,
+      0.2347860336303711
+    ],
+    "radius_mean": [
+      2.2566723823547363,
+      2.482865810394287,
+      2.286383867263794,
+      2.5268959999084473
+    ],
+    "radius_max": [
+      5.309699058532715,
+      5.191437244415283,
+      4.6352338790893555,
+      5.487827301025391
+    ],
+    "angle_mean": [
+      1.121469259262085,
+      1.1153676509857178,
+      1.0919171571731567,
+      1.2593914270401
+    ],
+    "angle_max": [
+      2.6386923789978027,
+      2.3321282863616943,
+      2.2136666774749756,
+      2.7351036071777344
+    ],
+    "head_max_rank_diff": 0.0,
+    "curv_max_rank_diff": 0.0,
+    "tau_max_rank_diff": 0.0
+  }
+}
