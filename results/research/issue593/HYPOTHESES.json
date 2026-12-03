@@ -3,8 +3,35 @@
   "issue": 593,
   "inherited_from": "results/research/issue591/HYPOTHESES.json",
   "hypotheses": [
-    {"id": "H1", "statement": "The duplicated 0.5 in the spherical kernel is the material defect behind the #591 drop.", "status": "UNTESTED", "evidence": [], "origin_issue": 591, "reopen_reason": null},
-    {"id": "H2", "statement": "Component-volume target scaling is the cause of the graphm3 deficit; repairing the coefficient is cosmetic.", "status": "UNTESTED", "evidence": [], "origin_issue": 591, "reopen_reason": null},
-    {"id": "H3", "statement": "The frozen assignment/decoder is binding; target repairs cannot move the score.", "status": "SUPPORTED", "evidence": ["results/research/issue591/DIAGNOSIS.md"], "origin_issue": 591, "reopen_reason": null}
+    {
+      "id": "H1",
+      "statement": "The duplicated 0.5 in the spherical kernel is the material defect behind the #591 drop.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "A +33 vs #591; kernel_sph_max 1.2670806785576993 / 1.0940654094777422"
+      ],
+      "origin_issue": 591,
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Component-volume target scaling is the cause of the graphm3 deficit; repairing the coefficient is cosmetic.",
+      "status": "REFUTED",
+      "evidence": [
+        "B 2345 < 2357 and < 2396"
+      ],
+      "origin_issue": 591,
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "The frozen assignment/decoder is binding; target repairs cannot move the score.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "A still -73 vs #579; B -123 vs #488"
+      ],
+      "origin_issue": 591,
+      "reopen_reason": null
+    }
   ]
 }
