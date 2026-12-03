@@ -730,3 +730,13 @@
   above the issue's 0.0845 bar and the best of the CoST variants; the first-window
   ordering fix improves on #530's 0.0937 and the family now spans
   0.0949 / 0.0916 / 0.0937 / 0.0967.
+
+## 2026-12-03 HG-Rec radial scale, 0.1 target (#535)
+
+- The radial target sweep (1.0 / 0.5 / 0.2 / 0.1) shows the collapse is driven by the
+  scale and the base_rq reconstruction: raw collision 0.9999 / 0.816 / 0.461 / **0.099**.
+  The 0.1 target clears the admission gate (collision 0.099 < 0.4); the reconstruction
+  was also restored to the base_rq per-item sum (the element-mean form left it at 2e-4).
+- Stage2 run `stage2_bc37b416`: 1000 epochs, final loss 0.249, recon 0.067,
+  raw_unique 8939/9922; quant error 0.123, effective rank 16.03 (warnings).
+- Stage3 (single card, frozen protocol) running from this SID.
