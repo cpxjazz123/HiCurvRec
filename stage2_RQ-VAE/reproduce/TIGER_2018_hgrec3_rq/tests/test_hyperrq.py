@@ -267,10 +267,10 @@ def test_training_selection_matches_the_export_argmin():
 
 
 def test_first_level_training_uses_the_shared_sinkhorn():
-    """Issue 577: only the first level's forward takes the Sinkhorn assignment."""
+    """Issues 577/578: levels 0-1 take Sinkhorn, level 2 the nearest neighbour."""
     from hyper_rq import _poincare_dist
     torch.manual_seed(0)
-    config = SimpleNamespace(codebook_num=2, codebook_dim=8, codebook_size=16,
+    config = SimpleNamespace(codebook_num=3, codebook_dim=8, codebook_size=16,
                              vq_type="vq", beta=0.25, sk_epsilon=0.003, sk_iters=50,
                              fix_code_embs=False, ema_decay=0.99)
     rq = HyperbolicRQLayer(config)
@@ -278,8 +278,9 @@ def test_first_level_training_uses_the_shared_sinkhorn():
     rq.init_codebook(x, device=torch.device("cpu"))
     q, parts, _, tokens = rq(x)
     picked0 = rq.vq_layers[0].get_code_embs()[tokens[:, 0]]
-    residual1 = x - picked0
-    cost2 = _poincare_dist(residual1, rq.vq_layers[1].get_code_embs(),
+    picked1 = rq.vq_layers[1].get_code_embs()[tokens[:, 1]]
+    residual2 = x - picked0 - picked1
+    cost3 = _poincare_dist(residual2, rq.vq_layers[2].get_code_embs(),
                            rq.radial_scale, rq.radial_scale)
-    # the second level keeps the strict per-item nearest neighbour
-    assert torch.equal(tokens[:, 1], cost2.argmin(-1))
+    # the third level keeps the strict per-item nearest neighbour
+    assert torch.equal(tokens[:, 2], cost3.argmin(-1))
