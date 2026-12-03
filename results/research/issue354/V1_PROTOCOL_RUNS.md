@@ -930,3 +930,10 @@
   (collision 0.105), recon 0.073; admission passes with quant error 0.068
   (inside the band) and effective rank 10.50 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-03 HG-Rec decoder ball input: Stage3 result (#566)
+
+- Stage3 (single card, frozen protocol, generation Dec-03-2026_23-38-41):
+  test recall@10 **0.0679** (bar 0.0845), recall@5 0.0576, ndcg@10 0.0539.
+  Feeding the decoder the unit ball image is worse than the tangent cumulative
+  of #549 (0.0810); the mechanism is rejected.
