@@ -937,3 +937,13 @@
   test recall@10 **0.0679** (bar 0.0845), recall@5 0.0576, ndcg@10 0.0539.
   Feeding the decoder the unit ball image is worse than the tangent cumulative
   of #549 (0.0810); the mechanism is rejected.
+
+## 2026-12-04 HG-Rec Poincare Lloyd init (#568)
+
+- The codebook initialisation runs five Lloyd iterations per level with the
+  calibrated Poincare assignment and tangent-mean centres after the seeded
+  Euclidean KMeans start; per-level occupancy is recorded.
+- Stage2 run `stage2_43917750`: 1000 epochs, raw_unique 8843/9922
+  (collision 0.109), recon 0.073; admission passes with quant error 0.068
+  (inside the band) and effective rank 10.55 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
