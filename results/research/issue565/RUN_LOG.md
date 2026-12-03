@@ -33,12 +33,48 @@ Calibration: `c* = [-0.31871453, 0.62221783, 0.66094804, 0.64508620]`,
 
 ## Stage2
 
-Pending.
+- run id: `stage2_57b970aa3a534d4daa932b99212aa0af`
+- four cards, `world_size=4`, 1024/rank, global 4096, 1000 epochs, seed 42
+- exit `0`; SID SHA256
+  `3859fdc041ef776b3be5da6697a7dc743b3b0bfa1dbd121ccf61923eabf6bb95`
+- final occupancy `[252, 256, 256]`; raw unique `9,542 / 9,922`
 
 ## Gate
 
-Pending.
+**PASS**. Existing SID gate returned `allow=true`:
 
-## Stage3 / Stage4 / R2
+| quantity | value |
+|---|---:|
+| collision | `0.03829873009473894` |
+| quant_error | `0.13373932764429738` |
+| effective_rank | `11.739725839462576` |
+| warnings | quant_error above 0.100; effective_rank above 8.0 |
 
-Not started; gated by the SID gate.
+Record: `results/stage2_RQ-VAE/TIGER_2018_graphwedge_curvkernel_rq/stage2_metrics/3859fdc041ef776b3be5da6697a7dc743b3b0bfa1dbd121ccf61923eabf6bb95.json`.
+Stage3 proceeds because the hard collision condition is satisfied.
+
+## Stage3
+
+- generation: `results/stage3_T5Train/TIGER_2018_graphwedge_curvkernel_rq/logs/Amazon_2018_Instruments/Dec-03-2026_23-28-32`
+- four cards, 150 epochs, seed 42, beam 20, same-run decode trace
+- `n_eval=24,772`; hits `2,470`; Recall@10 `0.09970934926529954`;
+  Recall@5 `0.07879864362990473`; nDCG@10 `0.07310965428495116`
+
+## Stage4
+
+`PASS`; `archive_ready=true`; `issues=[]`.
+Report: `results/research/stage4/audits/audit_20261203T123824Z.json`.
+
+## R2
+
+Uploaded six pieces to `r2:genrec/253/`; ledger entry `253` records all file
+SHA256 values. `decode_trace.npz`, `decode_trace_table.csv`, `recall.json`,
+`item_sids.json`, `rqvae_best.pth`, and the complete Stage2 source archive are
+present.
+
+## Phase-A gate
+
+**FAIL by 11 hits.** Candidate hits `2,470 < 2,481` (target = #501 2,451 +
+30). Paired differences: #501 `+19`, #550 `+17`, base_rq `+377`, R2 163 `-80`,
+R2 123 `-96`. Stage3/4/R2 are complete; the phase-A recall gate is not met.
+No retry, seed, ablation, or reference retraining was performed.

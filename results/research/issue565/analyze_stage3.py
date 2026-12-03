@@ -20,7 +20,7 @@ METRICS = ROOT / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (_sid_digest
 LOG_ROOT = ROOT / "results/stage3_T5Train" / ARM / "logs/Amazon_2018_Instruments"
 REFS = {
     "graphwedge": ROOT / "results/stage3_T5Train/TIGER_2018_graphwedge_rq/logs/Amazon_2018_Instruments/Dec-02-2026_22-41-45",
-    "graphwedge_hiercurv": ROOT / "results/stage3_T5Train/TIGER_2018_graphwedge_hiercurv_rq/logs/Amazon_2018_Instruments/Dec-03-2026_20-13-09",
+    "graphwedge_hiercurv": ROOT / "results/stage3_T5Train/TIGER_2018_graphwedge_curvdiff_rq/logs/Amazon_2018_Instruments/Dec-03-2026_16-49-25",
     "base_rq": ROOT / "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Nov-29-2026_17-30-44",
     "r2_163": ROOT / "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24",
     "r2_123": ROOT / "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18",
