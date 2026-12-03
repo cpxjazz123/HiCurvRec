@@ -1,0 +1,174 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 555,
+  "inherited_from": "results/research/issue553/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Non-commutative code composition beats the Euclidean sum.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue542/stage3_analysis.json"
+      ],
+      "origin_issue": 542,
+      "opened_round": "r01",
+      "last_update": "2026-12-03"
+    },
+    {
+      "id": "H2",
+      "statement": "Adaptive curvature is the target-geometry lever at 32 dims.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue545/curvdiff_stats.json"
+      ],
+      "origin_issue": 545,
+      "opened_round": "r01",
+      "last_update": "2026-12-03"
+    },
+    {
+      "id": "H7",
+      "statement": "The #545 defects were real; the #550 fix lets adaptive beat c=0 and 2,451.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue550/curvdiff_stats.json",
+        "results/research/issue550/stage3_analysis.json"
+      ],
+      "origin_issue": 550,
+      "opened_round": "r01",
+      "last_update": "2026-12-03"
+    },
+    {
+      "id": "H10",
+      "statement": "The zero-hand-change CurvDiff migration to graphm3 beats the Euclidean graphm3 baseline (2,468).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue551/stage3_analysis.json"
+      ],
+      "origin_issue": 551,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "prediction": "Stage3 > 2,468 with a fault-free implementation.",
+      "refutation": "Stage3 <= 2,468.",
+      "observation": "2,289 hits vs graphm3 2,468 (-179)."
+    },
+    {
+      "id": "H11",
+      "statement": "graphm3 evolves a different curvature vector from wedge (closed vs open motif).",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue551/curvdiff_stats.json"
+      ],
+      "origin_issue": 551,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "observation": "graphm3 c* all positive vs wedge mixed."
+    },
+    {
+      "id": "H12",
+      "statement": "graphm3's low Euclidean distortion gives less curvature headroom than wedge, so the gain is small or negative.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue551/curvdiff_stats.json",
+        "results/research/issue551/stage3_analysis.json"
+      ],
+      "origin_issue": 551,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "observation": "raw adaptive 0.006968 < c=0 0.008304, isotropic 0.078508 > 0.009818; Stage3 -179."
+    },
+    {
+      "id": "H13",
+      "statement": "The #551 loss is caused by graphm3's low Euclidean distortion and lack of curvature headroom; the same zero-hand-change CurvDiff transfers positively to graphm4, whose Euclidean audit loss is higher.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue551/curvdiff_stats.json",
+        "results/research/issue495/graphm4_stats.json",
+        "results/research/issue553/curvdiff_stats.json",
+        "results/research/issue553/stage3_analysis.json"
+      ],
+      "origin_issue": 553,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "prediction": "Stage3 > 2,306 graphm4 hits; adaptive isotropic target audit closer to c=0 than the #551 graphm3 case.",
+      "refutation": "Stage3 <= 2,306, or the graphm4 isotropic frame fails against c=0 by a similar margin.",
+      "observation": "Stage3 2,313 > 2,306 (+7). Target raw adaptive 0.0067397 < c=0 0.0076274, but isotropic adaptive 0.0560293 > c=0 0.0078276; the isotropic prediction did not hold, so the support is marginal and raw-frame only.",
+      "reopen_reason": null
+    },
+    {
+      "id": "H14",
+      "statement": "The #550 wedge gain is motif-specific; the zero-hand-change CurvDiff does not transfer to graphm4 either.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue551/stage3_analysis.json"
+      ],
+      "origin_issue": 553,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "prediction": "Stage3 <= 2,306 graphm4 hits with a fault-free implementation.",
+      "refutation": "Stage3 > 2,306.",
+      "observation": "Stage3 2,313 > 2,306; the zero-hand-change mechanism is not wedge-only, though the margin is +7."
+    },
+    {
+      "id": "H15",
+      "statement": "The #551 negative is an implementation or target-identity defect, not the mechanism's cross-motif behaviour.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue551/VERDICT.md"
+      ],
+      "origin_issue": 553,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "prediction": "A byte-level and gradient audit finds a difference beyond the 9 allowed motif/target lines, or the graphm4 build fails its geometry gates.",
+      "refutation": "The 9-line diff and all geometry/gradient gates pass; the result must be interpreted as a mechanism outcome.",
+      "observation": "curvdiff.py differs from #550 in exactly 9 lines; 54 tests pass; raw/isotropic gates and four-rank smoke pass; Stage4 PASS. No implementation defect."
+    },
+    {
+      "id": "H16",
+      "statement": "The 8-11x isotropic tangent-frame rebound, not the manifold fit, is the L1 bottleneck; a same-manifold geodesic readout recovers L1 and beats graphwedge.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue550/curvdiff_stats.json",
+        "results/research/issue553/curvdiff_stats.json",
+        "results/research/issue551/curvdiff_stats.json",
+        "results/research/issue555/stage3_analysis.json",
+        "results/research/issue555/stage4_audit.json"
+      ],
+      "origin_issue": 555,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "prediction": "Stage3 >= 2,481 hits (gate A, +30 vs graphwedge 2,451), with L1 first failures improving.",
+      "refutation": "Stage3 <= 2,451 with a fault-free geodesic readout.",
+      "observation": "2,378 hits vs graphwedge 2,451 (-73, -0.295 pp); Stage4 PASS and zero implementation faults, so the frame-rebound hypothesis is refuted. L1 first failures were 12,335 vs graphwedge 12,807 (better by 472), but L2 first failures rose to 8,939 vs 7,965 (+974)."
+    },
+    {
+      "id": "H17",
+      "statement": "The same-manifold readout changes only the regression metric, not the hard SID assignment, so Stage3 stays at or below graphwedge.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue555/stage3_analysis.json",
+        "results/research/issue555/stage4_audit.json"
+      ],
+      "origin_issue": 555,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "prediction": "Stage3 <= 2,451 with a fault-free implementation.",
+      "refutation": "Stage3 > 2,451.",
+      "observation": "2,378 hits <= 2,451; row-level swaps 408 gained / 481 lost; Stage4 PASS."
+    },
+    {
+      "id": "H18",
+      "statement": "The frozen c*/s* from the target are sufficient for the readout; learning curvature during Stage2 is unnecessary.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue555/stage3_analysis.json",
+        "results/research/issue555/stage4_audit.json"
+      ],
+      "origin_issue": 555,
+      "opened_round": "r01",
+      "last_update": "2026-12-03",
+      "prediction": "A frozen-metric run has no NaN/instability and beats graphwedge.",
+      "refutation": "Frozen-metric run is unstable or loses.",
+      "observation": "The frozen-metric run was stable (no NaN; audit_loss 0.080678, audit_swap_delta 3.574e-05) but lost to graphwedge (2,378 vs 2,451), satisfying the refutation clause."
+    }
+  ]
+}
