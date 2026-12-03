@@ -904,3 +904,12 @@
   pulls the code words to the tangent residual positions while the selection
   scores them in the ball, so the two geometries are incompatible. The
   mechanism is rejected.
+
+## 2026-12-03 HG-Rec commitment base-MSE (#563)
+
+- The commitment term returns to the base_rq tangent MSE while the codebook
+  term keeps the (1, s) squared Poincare form.
+- Stage2 run `stage2_5a64c368`: 1000 epochs, raw_unique 6833/9922
+  (collision 0.312, close to the gate), recon 0.073; admission passes with
+  quantisation error 1.221 (far above the band) and effective rank 12.25.
+- Stage3 (single card, frozen protocol) running from this SID.
