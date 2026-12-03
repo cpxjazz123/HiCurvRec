@@ -1091,3 +1091,13 @@
   Binding the per-level scale to the actual second level (index 1) performs even
   worse than the mis-bound #583 (0.0693) and the #549 global scale (0.0810);
   the level-specific scale is rejected on the corrected base.
+
+## 2026-12-04 HG-Rec corrected scaled expmap0 (#588)
+
+- The radial multiplier is s*tanh(u)/u with u = sqrt(c)*s*||x|| and the
+  analytic limit s at the origin; the ball-boundary projection and the far-field
+  mapping are unchanged and the #549 global scale is used on all levels.
+- Stage2 run `stage2_b2f53a8d`: 1000 epochs, raw_unique 8810/9922
+  (collision 0.112), recon 0.073; admission passes with quant error 0.066
+  (inside the band) and effective rank 10.53 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
