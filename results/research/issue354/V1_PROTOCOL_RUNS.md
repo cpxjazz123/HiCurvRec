@@ -1172,3 +1172,10 @@
   (collision 0.150), recon 0.074; admission passes with quant error 0.071
   (inside the band) and effective rank 9.74 (rank warning).
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 HG-Rec hyperbolic prefix residuals: Stage3 result (#596)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_11-50-09):
+  test recall@10 **0.0669** (bar 0.0845), recall@5 0.0562, ndcg@10 0.0517.
+  The hyperbolic prefix-displacement residual is worse than the #549 tangent
+  difference (0.0810); the change is rejected.
