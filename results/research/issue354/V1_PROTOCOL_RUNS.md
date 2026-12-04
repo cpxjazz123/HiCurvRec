@@ -1297,3 +1297,10 @@
   (collision 0.116), admission passes with quant error 0.036 and effective rank
   14.66.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID entity normalisation: Stage3 result (#614)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_18-33-58):
+  test recall@10 **0.0681** (bar 0.0845), recall@5 0.0555, ndcg@10 0.0517.
+  Normalising the HTML entities is semantically correct but the frozen readout
+  stays in the #608/#611 range, far below the #603 variant (0.0814); rejected.
