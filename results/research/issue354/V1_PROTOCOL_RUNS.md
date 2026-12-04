@@ -1304,3 +1304,14 @@
   test recall@10 **0.0681** (bar 0.0845), recall@5 0.0555, ndcg@10 0.0517.
   Normalising the HTML entities is semantically correct but the frozen readout
   stays in the #608/#611 range, far below the #603 variant (0.0814); rejected.
+
+## 2026-12-04 Guided SID terminal-child fix (#617)
+
+- A category that is a strict prefix of another training path becomes an
+  independent terminal child under its own node (members/frequency kept); pure
+  leaves stay under their parent; 9,316 codes changed mostly through the
+  re-sorting, so the experiment was rerun.
+- Stage2 run `stage2_769f6adc`: 1000 epochs, raw_unique 8795/9922
+  (collision 0.114), admission passes with quant error 0.037 and effective rank
+  15.15.
+- Stage3 (single card, frozen protocol) running from this SID.
