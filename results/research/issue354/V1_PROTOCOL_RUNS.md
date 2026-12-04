@@ -1161,3 +1161,14 @@
   test recall@10 **0.0645** (bar 0.0845), recall@5 0.0544, ndcg@10 0.0503.
   The exact truncation sharing is mathematically consistent but performs worse
   than the #592 threshold (0.0739) and the #549 base (0.0810); rejected.
+
+## 2026-12-04 HG-Rec hyperbolic prefix residuals (#596)
+
+- The deeper levels' residual is log0((-exp0(s*sg(a))) (+) exp0(s*z))/s with the
+  prefix stopped by gradient and the first-level input keeping its gradient;
+  the six-piece base of #549 (selection, Sinkhorn, tangent accumulation,
+  decoder, STE, base_rq) is unchanged.
+- Stage2 run `stage2_d9e77681`: 1000 epochs, raw_unique 8431/9922
+  (collision 0.150), recon 0.074; admission passes with quant error 0.071
+  (inside the band) and effective rank 9.74 (rank warning).
+- Stage3 (single card, frozen protocol) running from this SID.
