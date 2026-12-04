@@ -40,3 +40,20 @@ def test_finer_level_starts_from_the_fixed_first_codes():
     residual = rq.init_codebook(x, torch.device("cpu"), buckets)
     expected = x - rq.vq_layers[0].embed.weight.data[buckets]
     assert torch.allclose(residual, expected, atol=1e-6)
+
+
+def test_same_parent_merge_respects_budget_and_membership():
+    """Issue 601: merging the lowest sibling leaves keeps the total frequency."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "build_buckets", Path(__file__).resolve().parents[4] / "results" / "research" / "issue601" / "build_buckets.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    leaves = {}
+    for i in range(300):
+        leaves[("Music", "A" if i < 150 else "B", f"L{i:03d}")] = i + 1
+    merged = mod.merge_to_budget(leaves)
+    assert len(merged) <= mod.BUDGET
+    assert sum(merged.values()) == sum(leaves.values())
+    # the merged buckets keep the common parent prefix (shorter than full paths)
+    assert all(len(name) <= 2 for name in merged if name not in leaves)
