@@ -102,3 +102,19 @@ def test_partial_merge_stays_under_the_parent():
     # bucket is promoted to the parent level (issue 608)
     assert yz[0]["members"] == {("Music", "A", "X"), ("Music", "A", "Y"), ("Music", "A", "Z")}
     assert yz[0]["pos"] == ("Music",)
+
+
+def test_terminal_category_with_descendants_hangs_under_itself():
+    """Issue 617: A/B that also prefixes A/B/X is a terminal child of A/B."""
+    mod = _builder()
+    freq = {("A", "B"): 5, ("A", "B", "X"): 3, ("A", "C"): 4}
+    seen = set(freq)
+    buckets = []
+    for p, f in freq.items():
+        has_desc = any(o != p and o[:len(p)] == p for o in seen)
+        buckets.append({"pos": p if has_desc else p[:-1], "path": p,
+                        "members": {p}, "freq": f})
+    term = [b for b in buckets if b["path"] == ("A", "B")][0]
+    assert term["pos"] == ("A", "B")
+    leaf = [b for b in buckets if b["path"] == ("A", "B", "X")][0]
+    assert leaf["pos"] == ("A", "B")

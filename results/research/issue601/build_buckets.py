@@ -122,9 +122,15 @@ def main() -> None:
     for i in train_ids.tolist():
         if 0 <= i < n_items and paths[i]:
             freq[paths[i]] += 1
-    buckets = merge_to_budget([
-        {"pos": p[:-1], "path": p, "members": {p}, "freq": f} for p, f in freq.items()
-    ])
+    # Issue 617: a category that is a strict prefix of another training path is a
+    # terminal child under its own node; pure leaves hang under their parent.
+    seen = set(freq)
+    buckets = []
+    for p, f in freq.items():
+        has_desc = any(o != p and o[:len(p)] == p for o in seen)
+        pos = p if has_desc else p[:-1]
+        buckets.append({"pos": pos, "path": p, "members": {p}, "freq": f})
+    buckets = merge_to_budget(buckets)
     buckets.sort(key=lambda b: (b["path"], min(b["members"])))
     code_of: dict[tuple[str, ...], int] = {}
     for idx, b in enumerate(buckets):
