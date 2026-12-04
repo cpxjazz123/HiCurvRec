@@ -1407,3 +1407,13 @@
   test recall@10 **0.0634** (bar 0.0845), recall@5 0.0538, ndcg@10 0.0501.
   The lowest of the rotation series (#623 0.0742, #625 0.0695, #628 0.0735);
   rejected on the bar.
+
+## 2026-12-04 Rotation Trick reconstruction STE (#632): Stage2 collapsed
+
+- The decoder now receives the hard cumulative Q with the reconstruction
+  gradient through one `RotationSTE(e, Q)`; the per-level terms are unchanged.
+- Stage2 run `stage2_141492c`: 1000 epochs, raw_unique 5448/9922
+  (collision 0.451 > 0.40 gate), levels_unique [56, 86, 256, 67]. The L2
+  occupancy dropped from 137 (#630) to 86 and the hard gate refuses Stage3:
+  the mechanism collapsed on the real path; per the issue's clause it stays
+  open for in-ARM iteration.
