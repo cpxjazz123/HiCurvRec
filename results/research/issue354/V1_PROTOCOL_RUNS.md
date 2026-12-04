@@ -1208,3 +1208,10 @@
   (collision 0.109), admission passes with quant error 0.036 (band boundary)
   and effective rank 14.38.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID full-path buckets: Stage3 result (#601)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_13-28-59):
+  test recall@10 **0.0727** (bar 0.0845), recall@5 0.0598, ndcg@10 0.0556.
+  The full-path bucket mapping improves on the previous 96-bucket mapping
+  (0.0636) but is still below the #549 base (0.0810); the change is rejected.
