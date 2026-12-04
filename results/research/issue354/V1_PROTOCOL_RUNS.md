@@ -1315,3 +1315,10 @@
   (collision 0.114), admission passes with quant error 0.037 and effective rank
   15.15.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID terminal-child fix: Stage3 result (#617)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_19-22-55):
+  test recall@10 **0.0734** (bar 0.0845), recall@5 0.0591, ndcg@10 0.0554.
+  The independent terminal-child placement improves on the #614 variant (0.0681)
+  but stays below the #603 variant (0.0814); rejected on the bar.
