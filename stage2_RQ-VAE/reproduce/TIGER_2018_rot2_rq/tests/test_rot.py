@@ -39,7 +39,7 @@ def test_backward_matches_the_analytic_rotated_vjp():
     s = (u + qn) / (u + qn).norm(dim=-1, keepdim=True).clamp_min(eps)
     scale = nq / (ne + eps)
     g = grad - 2 * (grad * s).sum(-1, keepdim=True) * s
-    g = g + 2 * (grad * u).sum(-1, keepdim=True) * qn
+    g = g + 2 * (grad * qn).sum(-1, keepdim=True) * u
     expected = scale * g
     assert torch.allclose(e.grad, expected, atol=1e-5)
     # the codebook receives no decoder gradient: it updates through the VQ loss only.
@@ -63,7 +63,7 @@ def test_author_backward_on_small_and_antipodal_inputs():
         s = (u + qn) / (u + qn).norm(dim=-1, keepdim=True).clamp_min(eps)
         scale = nq / (ne + eps)
         g = grad - 2 * (grad * s).sum(-1, keepdim=True) * s
-        g = g + 2 * (grad * u).sum(-1, keepdim=True) * qn
+        g = g + 2 * (grad * qn).sum(-1, keepdim=True) * u
         assert torch.isfinite(e.grad).all()
         assert torch.allclose(e.grad, scale * g, atol=1e-6)
 

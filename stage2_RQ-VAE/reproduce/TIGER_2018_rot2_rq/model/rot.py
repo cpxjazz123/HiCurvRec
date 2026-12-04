@@ -70,5 +70,6 @@ class RotationSTE(torch.autograd.Function):
         w = (s / s.norm(dim=-1, keepdim=True).clamp_min(eps)).detach()
         scale = (nq / (ne + eps)).detach()
         g = grad - 2 * (grad * w).sum(-1, keepdim=True) * w
-        g = g + 2 * (grad * u.detach()).sum(-1, keepdim=True) * qn.detach()
+        # VJP of the forward's third term 2(e.u)qn is 2(g.qn)u (u, qn stop-grad).
+        g = g + 2 * (grad * qn.detach()).sum(-1, keepdim=True) * u.detach()
         return (scale * g).detach(), None
