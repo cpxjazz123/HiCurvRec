@@ -55,7 +55,8 @@ def test_same_parent_merge_respects_budget_and_membership():
     """Issues 601/603: merging keeps the original member paths and the budget."""
     mod = _builder()
     buckets = [
-        {"path": ("Music", "A", f"L{i:03d}"), "members": {("Music", "A", f"L{i:03d}")}, "freq": i + 1}
+        {"pos": ("Music", "A"), "path": ("Music", "A", f"L{i:03d}"),
+         "members": {("Music", "A", f"L{i:03d}")}, "freq": i + 1}
         for i in range(300)
     ]
     merged = mod.merge_to_budget(buckets)
@@ -69,13 +70,35 @@ def test_third_high_frequency_sibling_keeps_its_bucket():
     """Issue 603: only the two selected low-frequency siblings merge."""
     mod = _builder()
     leaves = []
-    for name, f in (("X", 1000), ("Y", 2), ("Z", 3)):
-        leaves.append({"path": ("Music", "A", name), "members": {("Music", "A", name)}, "freq": f})
-    for i in range(300):
-        leaves.append({"path": ("Music", "B", f"L{i:03d}"), "members": {("Music", "B", f"L{i:03d}")}, "freq": i + 1})
+    for name, f in (("X", 1000), ("Y", 1), ("Z", 1)):
+        leaves.append({"pos": ("Music", "A"), "path": ("Music", "A", name),
+                       "members": {("Music", "A", name)}, "freq": f})
+    # total 256: a single merge is available and must pick the two lowest
+    # siblings (Y, Z), leaving the high-frequency X untouched
+    for i in range(253):
+        leaves.append({"pos": ("Music", "B"), "path": ("Music", "B", f"L{i:03d}"),
+                       "members": {("Music", "B", f"L{i:03d}")}, "freq": i + 1})
     merged = mod.merge_to_budget(leaves)
     x = [b for b in merged if ("Music", "A", "X") in b["members"]]
     assert len(x) == 1 and x[0]["freq"] == 1000 and len(x[0]["members"]) == 1
-    # Y and Z merge together before the big X is touched
+    yz = [b for b in merged if {("Music", "A", "Y"), ("Music", "A", "Z")} <= b["members"]]
+    assert len(yz) == 1 and yz[0]["freq"] == 2
+
+
+def test_partial_merge_stays_under_the_parent():
+    """Issue 605: the merged bucket keeps its position until the subtree collapses."""
+    mod = _builder()
+    leaves = []
+    for name, f in (("X", 1000), ("Y", 1), ("Z", 1)):
+        leaves.append({"pos": ("Music", "A"), "path": ("Music", "A", name),
+                       "members": {("Music", "A", name)}, "freq": f})
+        for i in range(200):
+            leaves.append({"pos": ("Music", "B"), "path": ("Music", "B", f"L{i:03d}"),
+                           "members": {("Music", "B", f"L{i:03d}")}, "freq": i + 1})
+    merged = mod.merge_to_budget(leaves)
     yz = [b for b in merged if {("Music", "A", "Y"), ("Music", "A", "Z")} <= b["members"]]
     assert len(yz) == 1
+    # while X remains a separate child, the YZ bucket cannot leave the A level
+    x = [b for b in merged if ("Music", "A", "X") in b["members"]]
+    assert len(x) == 1
+    assert yz[0]["pos"] == ("Music", "A") and x[0]["pos"] == ("Music", "A")

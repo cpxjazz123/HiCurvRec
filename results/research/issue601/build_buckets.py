@@ -55,33 +55,44 @@ def merge_to_budget(buckets: list[dict]) -> list[dict]:
     """
     buckets = [dict(b) for b in buckets]
     while len(buckets) > BUDGET:
-        by_node: dict[tuple[str, ...], list[int]] = {}
+        # Issue 605: the bucket carries an explicit tree position (``pos``)
+        # separate from its semantic prefix and member set. A merge happens only
+        # among the sibling buckets at the same position and the merged bucket
+        # STAYS at that position; the position is promoted to the parent only
+        # when the whole subtree has collapsed into a single bucket.
+        groups: dict[tuple[str, ...], list[int]] = {}
         for i, b in enumerate(buckets):
-            by_node.setdefault(b["path"], []).append(i)
+            groups.setdefault(b["pos"], []).append(i)
         best = None
-        parents: dict[tuple[str, ...], list[int]] = {}
-        for i, b in enumerate(buckets):
-            if len(b["path"]) >= 2:
-                parents.setdefault(b["path"][:-1], []).append(i)
-        for parent, kids in parents.items():
+        for pos, kids in groups.items():
             if len(kids) < 2:
                 continue
             kids_sorted = sorted(kids, key=lambda i: (buckets[i]["freq"], buckets[i]["path"]))
-            score = (buckets[kids_sorted[0]]["freq"], parent)
+            score = (buckets[kids_sorted[0]]["freq"], pos)
             if best is None or score < best[0]:
-                best = (score, parent, kids_sorted)
-        if best is None:
-            break
-        _, parent, kids = best
-        a, b = kids[0], kids[1]
-        merged = {
-            "path": parent,
-            "members": buckets[a]["members"] | buckets[b]["members"],
-            "freq": buckets[a]["freq"] + buckets[b]["freq"],
-        }
-        for i in sorted([a, b], reverse=True):
-            buckets.pop(i)
-        buckets.append(merged)
+                best = (score, pos, kids_sorted)
+        if best is not None:
+            _, pos, kids = best
+            a, b = kids[0], kids[1]
+            merged = {
+                "pos": pos,
+                "path": pos,
+                "members": buckets[a]["members"] | buckets[b]["members"],
+                "freq": buckets[a]["freq"] + buckets[b]["freq"],
+            }
+            for i in sorted([a, b], reverse=True):
+                buckets.pop(i)
+            buckets.append(merged)
+        else:
+            # promote the single-bucket subtrees one level up
+            promoted = False
+            counts = Counter(b["pos"] for b in buckets)
+            for b in buckets:
+                if counts[b["pos"]] == 1 and b["pos"]:
+                    b["pos"] = b["pos"][:-1]
+                    promoted = True
+            if not promoted:
+                break
     return buckets
 
 
@@ -95,7 +106,7 @@ def main() -> None:
         if 0 <= i < n_items and paths[i]:
             freq[paths[i]] += 1
     buckets = merge_to_budget([
-        {"path": p, "members": {p}, "freq": f} for p, f in freq.items()
+        {"pos": p[:-1], "path": p, "members": {p}, "freq": f} for p, f in freq.items()
     ])
     buckets.sort(key=lambda b: (b["path"], min(b["members"])))
     code_of: dict[tuple[str, ...], int] = {}
