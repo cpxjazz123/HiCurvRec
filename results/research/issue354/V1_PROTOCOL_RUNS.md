@@ -1179,3 +1179,14 @@
   test recall@10 **0.0669** (bar 0.0845), recall@5 0.0562, ndcg@10 0.0517.
   The hyperbolic prefix-displacement residual is worse than the #549 tangent
   difference (0.0810); the change is rejected.
+
+## 2026-12-04 Guided SID bucket initialisation (#598)
+
+- The first-level codewords follow the attribute buckets at initialisation (the
+  training-side encoded means of those buckets) and the finer levels start from
+  the true residual encoded - C0[bucket]; unfilled codes keep their KMeans
+  values.
+- Stage2 run `stage2_8117aff0`: 1000 epochs, raw_unique 7997/9922
+  (collision 0.194), admission passes with quant error 0.035 (band boundary)
+  and effective rank 12.40.
+- Stage3 (single card, frozen protocol) running from this SID.
