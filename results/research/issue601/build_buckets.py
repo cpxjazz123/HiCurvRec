@@ -132,13 +132,18 @@ def main() -> None:
             return 0
         if path in code_of:
             return code_of[path]
-        # only the unseen non-empty paths fall back to the longest shared prefix
+        # Issue 611: for unseen non-empty paths, aggregate the training member
+        # frequencies per final bucket under the longest shared prefix and pick
+        # the bucket with the highest aggregate (ties by the fixed code order).
         for depth in range(len(path), 0, -1):
             prefix = path[:depth]
             cands = [b for b in fit_paths if b[:depth] == prefix]
             if cands:
-                best = max(cands, key=lambda nm: (freq[nm], nm))
-                return code_of[best]
+                agg: dict[int, int] = {}
+                for nm in cands:
+                    c = code_of[nm]
+                    agg[c] = agg.get(c, 0) + freq[nm]
+                return min(agg, key=lambda c: (-agg[c], c))
         return 0
 
     item_codes = np.array([fitted_code(p) for p in paths], dtype=np.int64)
