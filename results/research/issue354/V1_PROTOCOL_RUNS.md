@@ -1244,3 +1244,10 @@
   (collision 0.119), admission passes with quant error 0.036 and effective rank
   13.95.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID position-aware merge: Stage3 result (#605)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_15-31-07):
+  test recall@10 **0.0707** (bar 0.0845), recall@5 0.0592, ndcg@10 0.0547.
+  The strict hierarchy (partial merges stay under the parent) is worse than the
+  #603 variant (0.0814); the change is rejected.
