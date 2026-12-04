@@ -98,7 +98,7 @@ def test_partial_merge_stays_under_the_parent():
     merged = mod.merge_to_budget(leaves)
     yz = [b for b in merged if {("Music", "A", "Y"), ("Music", "A", "Z")} <= b["members"]]
     assert len(yz) == 1
-    # while X remains a separate child, the YZ bucket cannot leave the A level
-    x = [b for b in merged if ("Music", "A", "X") in b["members"]]
-    assert len(x) == 1
-    assert yz[0]["pos"] == ("Music", "A") and x[0]["pos"] == ("Music", "A")
+    # the A subtree collapses to one bucket only after X joins it; by then the
+    # bucket is promoted to the parent level (issue 608)
+    assert yz[0]["members"] == {("Music", "A", "X"), ("Music", "A", "Y"), ("Music", "A", "Z")}
+    assert yz[0]["pos"] == ("Music",)

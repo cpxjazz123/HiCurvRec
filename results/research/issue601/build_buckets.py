@@ -54,7 +54,25 @@ def merge_to_budget(buckets: list[dict]) -> list[dict]:
     paths. Ties follow the lexicographic path order.
     """
     buckets = [dict(b) for b in buckets]
+
+    def promote_ready() -> bool:
+        promoted = False
+        for depth in range(16, 0, -1):
+            for b in buckets:
+                pos = b["pos"]
+                if not pos or len(pos) != depth:
+                    continue
+                under = [x for x in buckets
+                         if any(m[:len(pos)] == pos for m in x["members"])]
+                if len(under) == 1:
+                    b["pos"] = pos[:-1]
+                    promoted = True
+        return promoted
+
     while len(buckets) > BUDGET:
+        # Issue 608: qualified subtree promotions take effect before each global
+        # lowest-frequency sibling selection.
+        promote_ready()
         # Issue 605: the bucket carries an explicit tree position (``pos``)
         # separate from its semantic prefix and member set. A merge happens only
         # among the sibling buckets at the same position and the merged bucket
@@ -84,14 +102,7 @@ def merge_to_budget(buckets: list[dict]) -> list[dict]:
                 buckets.pop(i)
             buckets.append(merged)
         else:
-            # promote the single-bucket subtrees one level up
-            promoted = False
-            counts = Counter(b["pos"] for b in buckets)
-            for b in buckets:
-                if counts[b["pos"]] == 1 and b["pos"]:
-                    b["pos"] = b["pos"][:-1]
-                    promoted = True
-            if not promoted:
+            if not promote_ready():
                 break
     return buckets
 
