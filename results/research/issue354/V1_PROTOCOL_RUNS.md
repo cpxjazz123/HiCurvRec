@@ -1400,3 +1400,10 @@
   (collision 0.292), admission passes with quant 0.008 and effective rank 9.93
   (diagnostics only).
 - Stage3 (single card) started from this SID.
+
+## 2026-12-04 Rotation Trick exact-antipodal plane rotation: Stage3 result (#630)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_23-07-01):
+  test recall@10 **0.0634** (bar 0.0845), recall@5 0.0538, ndcg@10 0.0501.
+  The lowest of the rotation series (#623 0.0742, #625 0.0695, #628 0.0735);
+  rejected on the bar.
