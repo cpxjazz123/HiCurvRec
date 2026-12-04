@@ -3,8 +3,35 @@
   "issue": 597,
   "inherited_from": "results/research/issue595/HYPOTHESES.json",
   "hypotheses": [
-    {"id": "H1", "statement": "Cross-bucket tangent-space mismatch is the binding L2 defect; conformal transport improves L2.", "status": "UNTESTED", "evidence": [], "origin_issue": 597, "reopen_reason": null},
-    {"id": "H2", "statement": "The frozen assignment/decoder remains binding and transport cannot recover recall.", "status": "UNTESTED", "evidence": [], "origin_issue": 595, "reopen_reason": "new transport mechanism"},
-    {"id": "H3", "statement": "Zero curvature and volume normalization give an exact Euclidean limit with conserved scale.", "status": "SUPPORTED", "evidence": ["stage2_RQ-VAE/TIGER_2018_graphm3_conformalpt_rq/tests/test_conformal_pt.py"], "origin_issue": 597, "reopen_reason": null}
+    {
+      "id": "H1",
+      "statement": "Cross-bucket tangent-space mismatch is the binding L2 defect; conformal transport improves L2.",
+      "status": "INCONCLUSIVE",
+      "evidence": [
+        "L2 first failure improves A 7865 vs 8202 and B 8210 vs 9131; composite A -61, B +15 vs #595"
+      ],
+      "origin_issue": 597,
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The frozen assignment/decoder remains binding and transport cannot recover recall.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "B 2303, -165 vs #488; A 2484, -126 vs #579"
+      ],
+      "origin_issue": 595,
+      "reopen_reason": "new transport mechanism"
+    },
+    {
+      "id": "H3",
+      "statement": "Zero curvature and volume normalization give an exact Euclidean limit with conserved scale.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "test_conformal_pt: zero curvature, volume, eval invariance"
+      ],
+      "origin_issue": 597,
+      "reopen_reason": null
+    }
   ]
 }
