@@ -44,9 +44,10 @@ class RQVAE(nn.Module):
         return tokens
 
     @torch.no_grad()
-    def init_codebook(self, embeddings: torch.Tensor) -> None:
+    def init_codebook(self, embeddings: torch.Tensor,
+                      bucket_train: torch.Tensor | None = None) -> None:
         encoded = self.encoder(embeddings)
-        self.rq.init_codebook(encoded, embeddings.device)
+        self.rq.init_codebook(encoded, embeddings.device, bucket_train)
 
     def compute_loss(
         self,

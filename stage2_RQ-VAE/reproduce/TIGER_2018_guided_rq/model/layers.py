@@ -326,8 +326,21 @@ class RQLayer(nn.Module):
         # The levels are reported, not summed: the scalar belongs to the loss module.
         return quantized_x, per_level_parts, num_unused_codes, output
 
-    def init_codebook(self, x: torch.Tensor, device: torch.device) -> torch.Tensor:
+    def init_codebook(self, x: torch.Tensor, device: torch.device,
+                      bucket_train: torch.Tensor | None = None) -> torch.Tensor:
         residual = x
-        for vq_layer in self.vq_layers:
+        for level, vq_layer in enumerate(self.vq_layers):
             residual = vq_layer.init_codebook(residual, device)
+            if level == 0 and bucket_train is not None:
+                # Issue 598: the first-level codewords for the attribute buckets
+                # are the training-side encoded means of those buckets; the finer
+                # initialisation then continues from the true residual
+                # encoded - C0[bucket].
+                buckets = bucket_train.to(device).view(-1)
+                first = x
+                for b in torch.unique(buckets).tolist():
+                    mask = buckets == b
+                    if mask.any():
+                        vq_layer.embed.weight.data[b] = first[mask].mean(0)
+                residual = first - vq_layer.embed.weight.data[buckets]
         return residual

@@ -334,7 +334,7 @@ def main() -> None:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
     raw_module = model.module if isinstance(model, DDP) else model
     with torch.no_grad():
-        raw_module.init_codebook(train_embeddings.to(device))
+        raw_module.init_codebook(train_embeddings.to(device), bucket_train.to(device))
     if world_size > 1:
         dist.barrier()
 
