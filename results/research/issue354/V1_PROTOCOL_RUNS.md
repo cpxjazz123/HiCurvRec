@@ -1226,3 +1226,11 @@
   (collision 0.116), admission passes with quant error 0.036 and effective rank
   14.03.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID fixed trie merge: Stage3 result (#603)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_14-19-50):
+  test recall@10 **0.0814** (bar 0.0845), recall@5 0.0666, ndcg@10 0.0617.
+  The corrected merge is the best guided variant (0.0636 -> 0.0727 -> 0.0814)
+  and slightly above the #549 base (0.0810) but still below the issue's bar;
+  the change is recorded as a negative result.
