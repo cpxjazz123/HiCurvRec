@@ -1261,3 +1261,10 @@
   (collision 0.112), admission passes with quant error 0.036 and effective rank
   14.17.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID subtree promotion: Stage3 result (#608)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_16-54-39):
+  test recall@10 **0.0684** (bar 0.0845), recall@5 0.0568, ndcg@10 0.0526.
+  Counting the whole subtree before promoting is stricter but performs worse
+  than the #603 variant (0.0814) and the #605 variant (0.0707); rejected.
