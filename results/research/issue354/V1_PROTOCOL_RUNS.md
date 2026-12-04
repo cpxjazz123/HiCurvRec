@@ -1426,3 +1426,12 @@
   levels [55, 107, 256, 61]. Both spec-exact (0.451) and unit-scale (0.447)
   variants collapse the L2 occupancy against the #630 chain control (0.292);
   the reconstruction chain removal is the cause, not the scale.
+
+## 2026-12-05 Rotation Trick reconstruction STE: occupancy trajectory (#632)
+
+- Mirror of the trainer (same data order, codebook init, optimiser and
+  1000-epoch LR schedule), 300 epochs, chain vs single rotation:
+  L2 occupancy chain 52/55/64 -> 87, single 45/38/43/56 -> 77 by epoch 300;
+  divergence starts at epoch 75-125 and grows monotonically. The rotation's
+  sine stays 0.24-0.35 in both, so the collapse is not rotation degeneracy but
+  the loss of the per-level gradient shaping.
