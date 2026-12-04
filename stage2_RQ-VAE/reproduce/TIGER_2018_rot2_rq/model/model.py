@@ -38,7 +38,7 @@ class RQVAE(nn.Module):
         # reaches the encoder through one stop-grad rotation and scale between
         # e and Q (issue 632), instead of through the per-level proxy chain.
         reconstructed = self.decoder(
-            RotationSTE.apply(encoded, quantized.detach()))
+            RotationSTE.apply(encoded, quantized.detach(), True))
         return reconstructed, quant_parts, int(unused_codes), tokens
 
     @torch.no_grad()

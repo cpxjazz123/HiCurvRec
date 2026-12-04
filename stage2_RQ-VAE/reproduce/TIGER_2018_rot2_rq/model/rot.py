@@ -54,8 +54,10 @@ class RotationSTE(torch.autograd.Function):
     """
 
     @staticmethod
-    def forward(ctx, e: torch.Tensor, q: torch.Tensor) -> torch.Tensor:
+    def forward(ctx, e: torch.Tensor, q: torch.Tensor,
+                unit_scale: bool = False) -> torch.Tensor:
         ctx.save_for_backward(e, q)
+        ctx.unit_scale = unit_scale
         return q
 
     @staticmethod
@@ -89,4 +91,8 @@ class RotationSTE(torch.autograd.Function):
         g_exact = (grad - 2 * (grad * u.detach()).sum(-1, keepdim=True) * u.detach()
                    - 2 * (grad * v).sum(-1, keepdim=True) * v)
         g = torch.where(exact, g_exact, g)
+        if ctx.unit_scale:
+            # The decoder sees the hard Q itself, so the norm ratio only
+            # shrinks the encoder gradient; keep the rotation, drop the scale.
+            return g.detach(), None
         return (scale * g).detach(), None
