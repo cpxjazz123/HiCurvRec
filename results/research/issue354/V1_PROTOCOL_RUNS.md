@@ -1279,3 +1279,10 @@
   (collision 0.107), admission passes with quant error 0.036 and effective rank
   14.33.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID bucket-aggregate fallback: Stage3 result (#611)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_17-45-09):
+  test recall@10 **0.0644** (bar 0.0845), recall@5 0.0524, ndcg@10 0.0484.
+  The per-bucket aggregate fallback (4,900 changed item codes) is worse than the
+  #608 single-path fallback (0.0684) and the #603 variant (0.0814); rejected.
