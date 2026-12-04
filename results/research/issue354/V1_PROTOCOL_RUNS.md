@@ -1190,3 +1190,10 @@
   (collision 0.194), admission passes with quant error 0.035 (band boundary)
   and effective rank 12.40.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID bucket initialisation: Stage3 result (#598)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_12-34-49):
+  test recall@10 **0.0636** (bar 0.0845), recall@5 0.0519, ndcg@10 0.0482.
+  The attribute-bucket initialisation is far below the #549 base (0.0810); the
+  change is rejected.
