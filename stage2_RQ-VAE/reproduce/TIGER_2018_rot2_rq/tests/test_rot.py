@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_rot2_rq")
+TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
 from model.layers import RotVQLayer, commitment_loss, codebook_loss  # noqa: E402
 from model.rot import RotationSTE, rotation_matrix  # noqa: E402
@@ -30,12 +30,42 @@ def test_backward_matches_the_analytic_rotated_vjp():
     q = torch.randn(3, 8, requires_grad=True)
     grad = torch.randn(3, 8)
     RotationSTE.apply(e, q).backward(grad, retain_graph=True)
-    R = rotation_matrix(e.detach(), q.detach())
-    scale = (q.detach().norm(dim=-1, keepdim=True) / e.detach().norm(dim=-1, keepdim=True))
-    expected = scale * torch.bmm(grad.unsqueeze(1), R).squeeze(1)
+    # the author's VQ-VAE branch: additive 1e-6 denominators, stop-grad half-angle
+    eps = 1e-6
+    ed, qd = e.detach(), q.detach()
+    ne, nq = ed.norm(dim=-1, keepdim=True), qd.norm(dim=-1, keepdim=True)
+    u = ed / (ne + eps)
+    qn = qd / (nq + eps)
+    s = (u + qn) / (u + qn).norm(dim=-1, keepdim=True).clamp_min(eps)
+    scale = nq / (ne + eps)
+    g = grad - 2 * (grad * s).sum(-1, keepdim=True) * s
+    g = g + 2 * (grad * u).sum(-1, keepdim=True) * qn
+    expected = scale * g
     assert torch.allclose(e.grad, expected, atol=1e-5)
     # the codebook receives no decoder gradient: it updates through the VQ loss only.
     assert q.grad is None
+
+
+def test_author_backward_on_small_and_antipodal_inputs():
+    """Issue #623: the small-norm and near-antipodal branches follow the author."""
+    torch.manual_seed(4)
+    eps = 1e-6
+    for dir_e, mag in ((torch.randn(8), 1.0), (torch.randn(8), 1e-7),
+                       (-torch.randn(8), 1.0)):
+        e = (dir_e / dir_e.norm() * mag).view(1, 8).requires_grad_(True)
+        q = (torch.randn(8) * (1.0 if mag > 1e-3 else 1e-9)).view(1, 8)
+        grad = torch.randn(1, 8)
+        RotationSTE.apply(e, q).backward(grad)
+        ed, qd = e.detach(), q.detach()
+        ne, nq = ed.norm(dim=-1, keepdim=True), qd.norm(dim=-1, keepdim=True)
+        u = ed / (ne + eps)
+        qn = qd / (nq + eps)
+        s = (u + qn) / (u + qn).norm(dim=-1, keepdim=True).clamp_min(eps)
+        scale = nq / (ne + eps)
+        g = grad - 2 * (grad * s).sum(-1, keepdim=True) * s
+        g = g + 2 * (grad * u).sum(-1, keepdim=True) * qn
+        assert torch.isfinite(e.grad).all()
+        assert torch.allclose(e.grad, scale * g, atol=1e-6)
 
 
 def test_degenerate_pairs_stay_finite():

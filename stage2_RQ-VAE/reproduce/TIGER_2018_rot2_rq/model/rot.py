@@ -43,7 +43,15 @@ def rotation_matrix(e: torch.Tensor, q: torch.Tensor, eps: float = 1e-8) -> torc
 
 
 class RotationSTE(torch.autograd.Function):
-    """q~ = q in the forward; the backward propagates (||q||/||e||) R^T grad to e."""
+    """q~ = q in the forward; the backward follows the author's VQ-VAE branch.
+
+    Aligned with ``get_very_efficient_rotation`` and the ``rot`` branch of
+    Fifty et al. (SHA 99104924): the half-angle vector w = (u + q_hat)/||.|| is
+    stop-gradient, the normalised directions use the additive 1e-6 denominator,
+    and the output scale ||q||/(||e|| + 1e-6) is stop-gradient.  The gradient to
+    e is the scale times the rotation's transpose applied to the incoming
+    gradient, with q detached.
+    """
 
     @staticmethod
     def forward(ctx, e: torch.Tensor, q: torch.Tensor) -> torch.Tensor:
@@ -53,9 +61,14 @@ class RotationSTE(torch.autograd.Function):
     @staticmethod
     def backward(ctx, grad: torch.Tensor):
         e, q = ctx.saved_tensors
-        ne = e.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+        eps = 1e-6
+        ne = e.norm(dim=-1, keepdim=True)
         nq = q.norm(dim=-1, keepdim=True)
-        scale = (nq / ne).detach()
-        R = rotation_matrix(e, q).detach()
-        grad_e = scale * torch.bmm(grad.unsqueeze(1), R).squeeze(1)
-        return grad_e, None
+        u = e / (ne + eps)
+        qn = q / (nq + eps)
+        s = u + qn
+        w = (s / s.norm(dim=-1, keepdim=True).clamp_min(eps)).detach()
+        scale = (nq / (ne + eps)).detach()
+        g = grad - 2 * (grad * w).sum(-1, keepdim=True) * w
+        g = g + 2 * (grad * u.detach()).sum(-1, keepdim=True) * qn.detach()
+        return (scale * g).detach(), None

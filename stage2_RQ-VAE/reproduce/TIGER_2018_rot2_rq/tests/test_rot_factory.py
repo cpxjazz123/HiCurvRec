@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_rot2_rq")
+TREE = Path("stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq")
 sys.path.insert(0, str(TREE))
 from train_config import load_train_config  # noqa: E402
 from model.model import RQVAE  # noqa: E402
