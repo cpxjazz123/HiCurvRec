@@ -1356,3 +1356,13 @@
   test recall@10 **0.0742** (bar 0.0845), recall@5 0.0635, ndcg@10 0.0584.
   Below the #429 single-variable control (0.0815); the author-branch
   denominators do not improve the readout; rejected on the bar.
+
+## 2026-12-04 Rotation Trick VJP direction fix (#625)
+
+- The VJP third term now reads 2(g.qn)u, the transpose of the forward's
+  2(e.u)qn, with u and qn stop-gradient; the 1e-6 denominators and the
+  `||q||/(||e||+1e-6)` scale are unchanged.
+- Stage2 run `stage2_dc93f61`: 1000 epochs, raw_unique 6526/9922
+  (collision 0.342), admission at the collision edge with quant 0.008 and
+  effective rank 9.56 (diagnostics only).
+- Stage3 (single card) started from this SID.
