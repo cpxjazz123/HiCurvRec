@@ -1,0 +1,90 @@
+{
+  "results": [
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_hand_computed_hinge_mean",
+        "test_reference_consistency_on_random_inputs",
+        "test_inverted_order_and_insufficient_margin",
+        "test_the_gradient_reaches_all_three_codebooks_and_not_the_encoder"
+      ],
+      "mutation": "M1_sign_flip",
+      "returncode": 1
+    },
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_hand_computed_hinge_mean",
+        "test_reference_consistency_on_random_inputs"
+      ],
+      "mutation": "M2_margin_sign",
+      "returncode": 1
+    },
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_hand_computed_hinge_mean",
+        "test_reference_consistency_on_random_inputs"
+      ],
+      "mutation": "M3_wrong_reduction",
+      "returncode": 1
+    },
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_final_q_is_the_sum_of_the_three_levels",
+        "test_the_gradient_reaches_all_three_codebooks_and_not_the_encoder",
+        "test_the_final_q_gradient_is_the_sum_of_the_levels",
+        "test_a_dropped_level_changes_the_q"
+      ],
+      "mutation": "M4_dropped_level",
+      "returncode": 1
+    },
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_hand_computed_hinge_mean",
+        "test_reference_consistency_on_random_inputs",
+        "test_inverted_order_and_insufficient_margin",
+        "test_the_gradient_reaches_all_three_codebooks_and_not_the_encoder",
+        "test_the_diagnostics_report_the_ranking_state"
+      ],
+      "mutation": "M5_swapped_pairs",
+      "returncode": 1
+    },
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_the_index_sampling_is_deterministic_and_uses_only_the_training_groups"
+      ],
+      "mutation": "M6_holdout_leak",
+      "returncode": 1
+    },
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_the_gradient_reaches_all_three_codebooks_and_not_the_encoder",
+        "test_the_final_q_gradient_is_the_sum_of_the_levels"
+      ],
+      "mutation": "M7_detached_codebook",
+      "returncode": 1
+    },
+    {
+      "caught": true,
+      "errors": [],
+      "failed_tests": [
+        "test_the_margin_must_be_positive_and_is_frozen"
+      ],
+      "mutation": "M8_no_margin_validation",
+      "returncode": 1
+    }
+  ],
+  "schema": "genrec.issue288.r01.mutations/1"
+}

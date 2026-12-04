@@ -1,0 +1,69 @@
+"""Issue #287 round 2: the mutation tests for the same-anchor L1 ranking loss.
+
+Each mutation is injected into a **copy** of the production module; the copy and the tests run in a
+temporary directory and the catching test is recorded.  A crash or an import error does not count:
+the run must report a failed assertion.
+"""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+TREE = Path(__file__).resolve().parents[1]
+PYTHON = "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9"
+
+MUTATIONS = [
+    ("M1_sign_flip", "d_pos - d_neg + float(margin)", "d_neg - d_pos + float(margin)",
+     "the hinge's sign is flipped"),
+    ("M2_margin_sign", "d_pos - d_neg + float(margin)", "d_pos - d_neg - float(margin)",
+     "the margin enters with the wrong sign"),
+    ("M3_wrong_reduction", "return torch.relu(d_pos - d_neg + float(margin)).mean()",
+     "return torch.relu(d_pos - d_neg + float(margin)).sum()",
+     "the mean over the groups is replaced by a sum"),
+    ("M4_wrong_level", "F.embedding(tokens[:, int(level)], codebook)",
+     "F.embedding(tokens[:, (int(level) + 1) % tokens.shape[1]], codebook)",
+     "the supervised level is off by one"),
+    ("M5_swapped_pairs", "d_pos = torch.linalg.vector_norm(q[pos] - q[anchor], dim=-1)",
+     "d_pos = torch.linalg.vector_norm(q[neg] - q[anchor], dim=-1)",
+     "the positive distance reads the negative item"),
+    ("M6_holdout_leak", "train_mask = ~self.is_holdout", "train_mask = np.ones_like(self.is_holdout)",
+     "the hold-out groups enter the training sampling"),
+    ("M7_detached_codebook", "F.embedding(tokens[:, int(level)], codebook)",
+     "F.embedding(tokens[:, int(level)], codebook.detach())",
+     "the codebook gradient is detached, so the loss cannot train the code geometry"),
+    ("M8_soft_assignment", "F.embedding(tokens[:, int(level)], codebook)",
+     "codebook.mean(dim=0, keepdim=True).expand(tokens.shape[0], -1)",
+     "the soft assignment replaces the hard selected codeword"),
+]
+
+
+def _run_mutation(name: str, old: str, new: str) -> dict:
+    with tempfile.TemporaryDirectory(dir=TREE) as directory:
+        work = Path(directory)
+        shutil.copy(TREE / "same_anchor_loss.py", work / "same_anchor_loss.py")
+        shutil.copytree(TREE / "tests", work / "tests")
+        source = (work / "same_anchor_loss.py").read_text()
+        if old not in source:
+            raise AssertionError(f"the mutation {name} does not match the production source")
+        (work / "same_anchor_loss.py").write_text(source.replace(old, new, 1))
+        completed = subprocess.run(
+            [PYTHON, "-m", "pytest", "tests/test_same_anchor.py", "-q", "--no-header",
+             "-p", "no:cacheprovider"],
+            cwd=work, capture_output=True, text=True, timeout=900)
+        output = completed.stdout + completed.stderr
+        failed = [line.split("::")[-1].split(" ")[0]
+                  for line in output.splitlines() if line.startswith("FAILED ")]
+        errors = [line for line in output.splitlines() if line.startswith("ERROR ")]
+        return {"mutation": name, "returncode": completed.returncode, "failed_tests": failed,
+                "errors": errors, "caught": bool(failed) and not errors}
+
+
+def test_every_mutation_is_caught_by_an_assertion():
+    results = [_run_mutation(name, old, new) for name, old, new, _ in MUTATIONS]
+    (TREE / "MUTATIONS.json").write_text(json.dumps(
+        {"schema": "genrec.issue287.round2.mutations/1", "results": results}, indent=2, sort_keys=True) + "\n")
+    for entry in results:
+        assert entry["caught"], f"{entry['mutation']} was not caught by an assertion: {entry}"
+    assert len(results) >= 5
