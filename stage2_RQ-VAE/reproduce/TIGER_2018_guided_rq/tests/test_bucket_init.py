@@ -42,18 +42,40 @@ def test_finer_level_starts_from_the_fixed_first_codes():
     assert torch.allclose(residual, expected, atol=1e-6)
 
 
-def test_same_parent_merge_respects_budget_and_membership():
-    """Issue 601: merging the lowest sibling leaves keeps the total frequency."""
+def _builder():
     import importlib.util
     spec = importlib.util.spec_from_file_location(
         "build_buckets", Path(__file__).resolve().parents[4] / "results" / "research" / "issue601" / "build_buckets.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    leaves = {}
-    for i in range(300):
-        leaves[("Music", "A" if i < 150 else "B", f"L{i:03d}")] = i + 1
-    merged = mod.merge_to_budget(leaves)
+    return mod
+
+
+def test_same_parent_merge_respects_budget_and_membership():
+    """Issues 601/603: merging keeps the original member paths and the budget."""
+    mod = _builder()
+    buckets = [
+        {"path": ("Music", "A", f"L{i:03d}"), "members": {("Music", "A", f"L{i:03d}")}, "freq": i + 1}
+        for i in range(300)
+    ]
+    merged = mod.merge_to_budget(buckets)
     assert len(merged) <= mod.BUDGET
-    assert sum(merged.values()) == sum(leaves.values())
-    # the merged buckets keep the common parent prefix (shorter than full paths)
-    assert all(len(name) <= 2 for name in merged if name not in leaves)
+    assert sum(b["freq"] for b in merged) == sum(b["freq"] for b in buckets)
+    members = [m for b in merged for m in b["members"]]
+    assert len(members) == len(set(members)) == 300
+
+
+def test_third_high_frequency_sibling_keeps_its_bucket():
+    """Issue 603: only the two selected low-frequency siblings merge."""
+    mod = _builder()
+    leaves = []
+    for name, f in (("X", 1000), ("Y", 2), ("Z", 3)):
+        leaves.append({"path": ("Music", "A", name), "members": {("Music", "A", name)}, "freq": f})
+    for i in range(300):
+        leaves.append({"path": ("Music", "B", f"L{i:03d}"), "members": {("Music", "B", f"L{i:03d}")}, "freq": i + 1})
+    merged = mod.merge_to_budget(leaves)
+    x = [b for b in merged if ("Music", "A", "X") in b["members"]]
+    assert len(x) == 1 and x[0]["freq"] == 1000 and len(x[0]["members"]) == 1
+    # Y and Z merge together before the big X is touched
+    yz = [b for b in merged if {("Music", "A", "Y"), ("Music", "A", "Z")} <= b["members"]]
+    assert len(yz) == 1

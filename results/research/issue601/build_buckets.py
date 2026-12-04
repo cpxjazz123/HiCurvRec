@@ -45,31 +45,44 @@ def train_item_ids() -> np.ndarray:
     return np.unique(train["target"].to_numpy(dtype=np.int64))
 
 
-def merge_to_budget(leaves: dict[tuple[str, ...], int]) -> dict[tuple[str, ...], int]:
-    """Merge the lowest-frequency sibling leaves until the budget is met."""
-    leaves = dict(leaves)
-    while len(leaves) > BUDGET:
-        parents: dict[tuple[str, ...], list[tuple[str, ...]]] = {}
-        for path in leaves:
-            for depth in range(1, len(path)):
-                parents.setdefault(path[:depth], []).append(path)
+def merge_to_budget(buckets: list[dict]) -> list[dict]:
+    """Merge the two lowest direct child buckets under a parent, bottom-up.
+
+    ``buckets`` items are ``{path: representative node, members: set of original
+    paths, freq: int}``. The parent's own bucket is never folded in unless it is
+    one of the two selected children; the members always keep their original
+    paths. Ties follow the lexicographic path order.
+    """
+    buckets = [dict(b) for b in buckets]
+    while len(buckets) > BUDGET:
+        by_node: dict[tuple[str, ...], list[int]] = {}
+        for i, b in enumerate(buckets):
+            by_node.setdefault(b["path"], []).append(i)
         best = None
+        parents: dict[tuple[str, ...], list[int]] = {}
+        for i, b in enumerate(buckets):
+            if len(b["path"]) >= 2:
+                parents.setdefault(b["path"][:-1], []).append(i)
         for parent, kids in parents.items():
             if len(kids) < 2:
                 continue
-            kids_sorted = sorted(kids, key=lambda k: (leaves[k], k))
-            score = (leaves[kids_sorted[0]], parent)
+            kids_sorted = sorted(kids, key=lambda i: (buckets[i]["freq"], buckets[i]["path"]))
+            score = (buckets[kids_sorted[0]]["freq"], parent)
             if best is None or score < best[0]:
                 best = (score, parent, kids_sorted)
         if best is None:
             break
-        _, parent, kids_sorted = best
-        a, b = kids_sorted[0], kids_sorted[1]
-        # fold the two lowest child leaves into their parent bucket; if the
-        # parent already holds a merged bucket its frequency joins the sum
-        merged = leaves.pop(a) + leaves.pop(b) + leaves.pop(parent, 0)
-        leaves[parent] = merged
-    return leaves
+        _, parent, kids = best
+        a, b = kids[0], kids[1]
+        merged = {
+            "path": parent,
+            "members": buckets[a]["members"] | buckets[b]["members"],
+            "freq": buckets[a]["freq"] + buckets[b]["freq"],
+        }
+        for i in sorted([a, b], reverse=True):
+            buckets.pop(i)
+        buckets.append(merged)
+    return buckets
 
 
 def main() -> None:
@@ -81,35 +94,42 @@ def main() -> None:
     for i in train_ids.tolist():
         if 0 <= i < n_items and paths[i]:
             freq[paths[i]] += 1
-    leaves = merge_to_budget(dict(freq))
-    names = sorted(leaves)
-    code_of = {name: idx + 1 for idx, name in enumerate(names)}
+    buckets = merge_to_budget([
+        {"path": p, "members": {p}, "freq": f} for p, f in freq.items()
+    ])
+    buckets.sort(key=lambda b: (b["path"], min(b["members"])))
+    code_of: dict[tuple[str, ...], int] = {}
+    for idx, b in enumerate(buckets):
+        for member in b["members"]:
+            code_of[member] = idx + 1
+    counts = [b["freq"] for b in buckets]
+    fit_paths = sorted(freq)
 
     def fitted_code(path: tuple[str, ...]) -> int:
         if not path:
             return 0
         if path in code_of:
             return code_of[path]
-        # the longest shared category prefix's highest-frequency fitted bucket
+        # only the unseen non-empty paths fall back to the longest shared prefix
         for depth in range(len(path), 0, -1):
             prefix = path[:depth]
-            cands = [name for name in names if name[:depth] == prefix]
+            cands = [b for b in fit_paths if b[:depth] == prefix]
             if cands:
-                best = max(cands, key=lambda nm: (leaves[nm], nm))
+                best = max(cands, key=lambda nm: (freq[nm], nm))
                 return code_of[best]
         return 0
 
-    buckets = np.array([fitted_code(p) for p in paths], dtype=np.int64)
+    item_codes = np.array([fitted_code(p) for p in paths], dtype=np.int64)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         OUT,
-        buckets=buckets,
-        codes=np.array(names, dtype=object),
-        counts=np.array([leaves[nm] for nm in names], dtype=np.int64),
+        buckets=item_codes,
+        codes=np.array([b["path"] for b in buckets], dtype=object),
+        counts=np.array(counts, dtype=np.int64),
     )
-    nonempty = int((buckets > 0).sum())
+    nonempty = int((item_codes > 0).sum())
     print(f"saved {OUT}")
-    print(f"leaves={len(names)} nonempty_items={nonempty} items={n_items} budget={BUDGET}")
+    print(f"buckets={len(buckets)} nonempty_items={nonempty} items={n_items} budget={BUDGET}")
 
 
 if __name__ == "__main__":
