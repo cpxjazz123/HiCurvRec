@@ -1268,3 +1268,14 @@
   test recall@10 **0.0684** (bar 0.0845), recall@5 0.0568, ndcg@10 0.0526.
   Counting the whole subtree before promoting is stricter but performs worse
   than the #603 variant (0.0814) and the #605 variant (0.0707); rejected.
+
+## 2026-12-04 Guided SID bucket-aggregate fallback (#611)
+
+- Unseen non-empty paths aggregate the training member frequencies per final
+  bucket under the longest shared prefix (ties by code order); 4,900 item codes
+  changed versus the #608 mapping (all unseen fallbacks), so the experiment was
+  rerun.
+- Stage2 run `stage2_aeb7b041`: 1000 epochs, raw_unique 8861/9922
+  (collision 0.107), admission passes with quant error 0.036 and effective rank
+  14.33.
+- Stage3 (single card, frozen protocol) running from this SID.
