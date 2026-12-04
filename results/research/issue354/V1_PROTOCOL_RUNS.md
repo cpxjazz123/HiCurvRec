@@ -1251,3 +1251,13 @@
   test recall@10 **0.0707** (bar 0.0845), recall@5 0.0592, ndcg@10 0.0547.
   The strict hierarchy (partial merges stay under the parent) is worse than the
   #603 variant (0.0814); the change is rejected.
+
+## 2026-12-04 Guided SID subtree promotion (#608)
+
+- A position promotes only when the whole subtree holds one active bucket
+  (deeper descendants counted) and the qualified promotions run bottom-up
+  before every global sibling selection.
+- Stage2 run `stage2_fd3cb823`: 1000 epochs, raw_unique 8815/9922
+  (collision 0.112), admission passes with quant error 0.036 and effective rank
+  14.17.
+- Stage3 (single card, frozen protocol) running from this SID.
