@@ -1215,3 +1215,14 @@
   test recall@10 **0.0727** (bar 0.0845), recall@5 0.0598, ndcg@10 0.0556.
   The full-path bucket mapping improves on the previous 96-bucket mapping
   (0.0636) but is still below the #549 base (0.0810); the change is rejected.
+
+## 2026-12-04 Guided SID fixed trie merge (#603)
+
+- The merge selects the two lowest-frequency direct child buckets under a
+  parent, keeps every original member path in its final bucket and never folds
+  an existing same-name prefix bucket unless selected; training paths map
+  directly to their member bucket, only unseen paths use the prefix fallback.
+- Stage2 run `stage2_80f57b21`: 1000 epochs, raw_unique 8767/9922
+  (collision 0.116), admission passes with quant error 0.036 and effective rank
+  14.03.
+- Stage3 (single card, frozen protocol) running from this SID.
