@@ -15,6 +15,7 @@ Outputs: results/research/issue354/guided_sid_buckets.npz
 """
 from __future__ import annotations
 
+import html
 import json
 from collections import Counter
 from pathlib import Path
@@ -30,12 +31,17 @@ ITEMS = REPO / "results" / "stage0_build_parquet_2018" / "items.parquet"
 BUDGET = 255
 
 
+def _normalise_segment(segment: str) -> str:
+    """Issue 614: deterministic HTML-entity decoding before any counting."""
+    return html.unescape(segment).strip()
+
+
 def load_paths() -> list[tuple[str, ...]]:
     paths: list[tuple[str, ...]] = []
     with ATTR.open() as f:
         for line in f:
             d = json.loads(line)
-            paths.append(tuple(str(x) for x in (d.get("category") or [])))
+            paths.append(tuple(_normalise_segment(str(x)) for x in (d.get("category") or [])))
     return paths
 
 
