@@ -1435,3 +1435,10 @@
   divergence starts at epoch 75-125 and grows monotonically. The rotation's
   sine stays 0.24-0.35 in both, so the collapse is not rotation degeneracy but
   the loss of the per-level gradient shaping.
+
+## 2026-12-05 Rotation Trick reconstruction STE: hybrid variant collapsed (#632)
+
+- Adding the per-level chain beside the single rotation (decoder value Q) still
+  fails the gate: run `stage2_a21d2c28`, 1000 epochs, raw_unique 5152/9922
+  (collision 0.480), levels [72, 127, 255, 101]. All three reconstruction-branch
+  variants (0.451, 0.447, 0.480) are above 0.40; the mechanism is rejected.
