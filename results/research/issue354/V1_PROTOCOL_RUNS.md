@@ -1366,3 +1366,10 @@
   (collision 0.342), admission at the collision edge with quant 0.008 and
   effective rank 9.56 (diagnostics only).
 - Stage3 (single card) started from this SID.
+
+## 2026-12-04 Rotation Trick VJP direction: Stage3 result (#625)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_21-43-27):
+  test recall@10 **0.0695** (bar 0.0845), recall@5 0.0576, ndcg@10 0.0534.
+  Below the #623 control (0.0742); the corrected projection direction does not
+  recover the readout; rejected on the bar.
