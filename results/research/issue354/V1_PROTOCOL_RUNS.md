@@ -1286,3 +1286,14 @@
   test recall@10 **0.0644** (bar 0.0845), recall@5 0.0524, ndcg@10 0.0484.
   The per-bucket aggregate fallback (4,900 changed item codes) is worse than the
   #608 single-path fallback (0.0684) and the #603 variant (0.0814); rejected.
+
+## 2026-12-04 Guided SID entity normalisation (#614)
+
+- Every category segment is HTML-unescaped before the prefix tree is built, so
+  entity-written duplicates share one leaf/frequency/first code; 9,361 item
+  codes changed versus #611 (mostly through the name re-sorting) so the
+  experiment was rerun.
+- Stage2 run `stage2_e64fa7cb`: 1000 epochs, raw_unique 8774/9922
+  (collision 0.116), admission passes with quant error 0.036 and effective rank
+  14.66.
+- Stage3 (single card, frozen protocol) running from this SID.
