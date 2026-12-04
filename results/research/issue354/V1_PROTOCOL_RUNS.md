@@ -1197,3 +1197,14 @@
   test recall@10 **0.0636** (bar 0.0845), recall@5 0.0519, ndcg@10 0.0482.
   The attribute-bucket initialisation is far below the #549 base (0.0810); the
   change is rejected.
+
+## 2026-12-04 Guided SID full-path buckets (#601)
+
+- The first-code mapping now fits the full normalised category paths on the
+  training-side targets: a frequency prefix tree, same-parent merges of the two
+  lowest-frequency sibling leaves down to the 255 budget (254 leaves ended up),
+  index 0 for the missing bucket and the longest-prefix fallback.
+- Stage2 run `stage2_706ac57c`: 1000 epochs, raw_unique 8843/9922
+  (collision 0.109), admission passes with quant error 0.036 (band boundary)
+  and effective rank 14.38.
+- Stage3 (single card, frozen protocol) running from this SID.
