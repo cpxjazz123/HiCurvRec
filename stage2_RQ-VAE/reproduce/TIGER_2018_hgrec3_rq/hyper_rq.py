@@ -260,10 +260,13 @@ class HyperbolicRQLayer(RQLayer):
             # Issue 561: back to the #549 straight-through gain (1/n).
             picked_st = picked_eff.detach() + (residual - residual.detach()) / n_layers
             cumulative = cumulative + picked_st                     # tangent accumulation
-            # Issue 544: the residual update stops the gradient on the accumulated
-            # code words, so each deeper level's commitment term still reaches the
-            # encoder (before this the 1 - 1 paths cancelled past the first level).
-            residual = latent - cumulative.detach()                 # tangent residual
+            # Issue 596: the next level's residual is the hyperbolic displacement
+            # r = log0((-exp0(s*sg(a))) (+) exp0(s*z))/s with the prefix stopped by
+            # gradient; the first-level input z keeps its gradient.
+            _a = cumulative.detach()
+            _bz = _ball(latent, radial_scale=self.radial_scale)
+            _neg_ba = -_ball(_a, radial_scale=self.radial_scale)
+            residual = _log0(_mobius_add(_neg_ba, _bz)) / self.radial_scale
         self.last_stats = {
             "residual_norm": float(residual.norm(dim=-1).mean().detach()),
             "ball_radius": float(_ball(cumulative, radial_scale=self.radial_scale).norm(dim=-1).mean().detach()),
@@ -317,5 +320,8 @@ class HyperbolicRQLayer(RQLayer):
             _trunc = torch.tanh(_u) > 1.0 - 1e-6
             picked = torch.where(_trunc, _log0(_bp) / self.radial_scale, picked)
             cumulative = cumulative + picked
-            residual = latent - cumulative
+            # Issue 596: hyperbolic displacement residual for the next level.
+            _bz = _ball(latent, radial_scale=self.radial_scale)
+            _neg_ba = -_ball(cumulative.detach(), radial_scale=self.radial_scale)
+            residual = _log0(_mobius_add(_neg_ba, _bz)) / self.radial_scale
         return residual

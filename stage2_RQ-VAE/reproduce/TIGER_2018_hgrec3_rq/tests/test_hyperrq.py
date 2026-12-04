@@ -339,3 +339,14 @@ def test_pullback_triggers_only_on_actual_truncation():
     assert abs(float(out[0, 1]) - 7.23) < 1e-5
     # truncated pick is pulled back to the same ball point
     assert float(out[1, 0]) < 8.0
+
+
+def test_hyperbolic_residual_zero_when_prefix_equals_input():
+    """Issue 596: if the prefix equals the input the displacement is zero."""
+    from hyper_rq import _ball, _log0, _mobius_add
+    s = 15.0
+    z = torch.randn(4, 8) * 0.05
+    a = z.clone()
+    r = _log0(_mobius_add(-_ball(a.detach(), radial_scale=s),
+                          _ball(z, radial_scale=s))) / s
+    assert float(r.abs().max()) < 1e-5
