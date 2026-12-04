@@ -1339,3 +1339,13 @@
   test recall@10 **0.0737** (bar 0.0845), recall@5 0.0610, ndcg@10 0.0567.
   The per-item last-level selection matches #617's level (0.0734) and stays
   below the #603 variant (0.0814); rejected on the bar.
+
+## 2026-12-04 Rotation Trick author-branch alignment (#623)
+
+- The `RotVQLayer` backward now uses the author's `get_very_efficient_rotation`
+  form: additive 1e-6 denominators, a stop-gradient half-angle vector, a
+  stop-gradient `||q||/(||e||+1e-6)` scale; the forward keeps the exact hard
+  code and index. The small-norm and near-antipodal inputs are covered.
+- Stage2 run `stage2_34f47fb`: 1000 epochs, raw_unique 7928/9922
+  (collision 0.201), admission passes with quant 0.037 and effective rank 5.95.
+- Stage3 (single card) started from this SID.
