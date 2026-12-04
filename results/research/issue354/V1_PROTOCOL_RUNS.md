@@ -1234,3 +1234,13 @@
   The corrected merge is the best guided variant (0.0636 -> 0.0727 -> 0.0814)
   and slightly above the #549 base (0.0810) but still below the issue's bar;
   the change is recorded as a negative result.
+
+## 2026-12-04 Guided SID position-aware trie merge (#605)
+
+- The buckets carry an explicit tree position separate from the semantic prefix
+  and members; a merged bucket stays under its parent until the whole subtree
+  collapses to a single bucket, then it is promoted one level.
+- Stage2 run `stage2_d4379092`: 1000 epochs, raw_unique 8738/9922
+  (collision 0.119), admission passes with quant error 0.036 and effective rank
+  13.95.
+- Stage3 (single card, frozen protocol) running from this SID.
