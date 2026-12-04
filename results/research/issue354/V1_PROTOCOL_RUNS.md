@@ -1390,3 +1390,13 @@
 - Stage3 (single card, frozen protocol, generation Dec-04-2026_22-24-55):
   test recall@10 **0.0735** (bar 0.0845), recall@5 0.0612, ndcg@10 0.0580.
   Between #625 (0.0695) and #623 (0.0742), still below the bar; rejected.
+
+## 2026-12-04 Rotation Trick exact-antipodal plane rotation (#630)
+
+- Exact antipodal pairs (normalised sum exactly zero) now rotate their plane by
+  180 degrees with a deterministic coordinate-tie-break orthogonal direction and
+  keep the orthogonal complement; the scale and stop-gradients are unchanged.
+- Stage2 run `stage2_85b7cd6`: 1000 epochs, raw_unique 7020/9922
+  (collision 0.292), admission passes with quant 0.008 and effective rank 9.93
+  (diagnostics only).
+- Stage3 (single card) started from this SID.
