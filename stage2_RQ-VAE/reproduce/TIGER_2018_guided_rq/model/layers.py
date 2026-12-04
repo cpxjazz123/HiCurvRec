@@ -282,8 +282,11 @@ class RQLayer(nn.Module):
 
         layers: list[nn.Module] = []
         for level, size in enumerate(self.codebook_sizes):
-            epsilon = self.sk_epsilon if level == self.codebook_num - 1 else -1.0
-            iterations = self.sk_iters if level == self.codebook_num - 1 else -1
+            # Issue 620: every level (including the last) uses the per-item
+            # nearest neighbour in training and export alike, so the same
+            # residual and codebook yield the same last-level code word.
+            epsilon = -1.0
+            iterations = -1
             if self.vq_type == "vq":
                 layer = VQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations,
                                 distance=self.distance)
