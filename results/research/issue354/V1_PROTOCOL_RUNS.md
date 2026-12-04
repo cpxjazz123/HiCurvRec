@@ -1322,3 +1322,13 @@
   test recall@10 **0.0734** (bar 0.0845), recall@5 0.0591, ndcg@10 0.0554.
   The independent terminal-child placement improves on the #614 variant (0.0681)
   but stays below the #603 variant (0.0814); rejected on the bar.
+
+## 2026-12-04 Guided SID unified last level (#620)
+
+- Every level now takes the per-item Euclidean argmin, so the third level's
+  training selection equals the export selection for the same residual and
+  codebook and no longer depends on other items in the batch.
+- Stage2 run `stage2_004e198c`: 1000 epochs, raw_unique 8775/9922
+  (collision 0.116), admission passes with quant error 0.035 and effective rank
+  13.82.
+- Stage3 (single card, frozen protocol) running from this SID.
