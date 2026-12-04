@@ -36,7 +36,9 @@ def test_backward_matches_the_analytic_rotated_vjp():
     ne, nq = ed.norm(dim=-1, keepdim=True), qd.norm(dim=-1, keepdim=True)
     u = ed / (ne + eps)
     qn = qd / (nq + eps)
-    s = (u + qn) / (u + qn).norm(dim=-1, keepdim=True).clamp_min(eps)
+    ns = (u + qn).norm(dim=-1, keepdim=True)
+    s = torch.where(ns > 0, (u + qn) / ns.clamp_min(torch.finfo(u.dtype).tiny),
+                    torch.zeros_like(u))
     scale = nq / (ne + eps)
     g = grad - 2 * (grad * s).sum(-1, keepdim=True) * s
     g = g + 2 * (grad * qn).sum(-1, keepdim=True) * u
@@ -60,7 +62,10 @@ def test_author_backward_on_small_and_antipodal_inputs():
         ne, nq = ed.norm(dim=-1, keepdim=True), qd.norm(dim=-1, keepdim=True)
         u = ed / (ne + eps)
         qn = qd / (nq + eps)
-        s = (u + qn) / (u + qn).norm(dim=-1, keepdim=True).clamp_min(eps)
+        ns = (u + qn).norm(dim=-1, keepdim=True)
+        s = torch.where(ns > 0,
+                        (u + qn) / ns.clamp_min(torch.finfo(u.dtype).tiny),
+                        torch.zeros_like(u))
         scale = nq / (ne + eps)
         g = grad - 2 * (grad * s).sum(-1, keepdim=True) * s
         g = g + 2 * (grad * qn).sum(-1, keepdim=True) * u

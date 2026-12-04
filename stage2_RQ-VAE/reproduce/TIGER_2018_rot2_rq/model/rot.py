@@ -67,7 +67,12 @@ class RotationSTE(torch.autograd.Function):
         u = e / (ne + eps)
         qn = q / (nq + eps)
         s = u + qn
-        w = (s / s.norm(dim=-1, keepdim=True).clamp_min(eps)).detach()
+        ns = s.norm(dim=-1, keepdim=True)
+        # Normalise by the true norm; only an undefined (zero) sum falls back to
+        # zero, which is finite and weakens no valid reflection (issue 628).
+        tiny = torch.finfo(s.dtype).tiny
+        w = torch.where(ns > 0, s / ns.clamp_min(tiny),
+                        torch.zeros_like(s)).detach()
         scale = (nq / (ne + eps)).detach()
         g = grad - 2 * (grad * w).sum(-1, keepdim=True) * w
         # VJP of the forward's third term 2(e.u)qn is 2(g.qn)u (u, qn stop-grad).
