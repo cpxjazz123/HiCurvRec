@@ -35,3 +35,20 @@ def test_unknown_vq_type_still_rejected():
     else:
         raise AssertionError("an unknown vq_type must still be rejected")
     path.unlink()
+
+
+def test_reconstruction_value_is_the_hard_cumulative_q():
+    """Issue #632: the decoder sees the cumulative hard Q, unchanged by the STE."""
+    import torch
+
+    config = load_train_config(TREE / "config/train_config.json")
+    model = RQVAE(trainer_entry._tokenizer_config(), in_dim=768)
+    x = torch.randn(4, 768)
+    with torch.no_grad():
+        quantized, _, _, _ = model.rq(model.encoder(x))
+        expected = model.decoder(quantized)
+        reconstructed, _, _, tokens_true = model(x)
+    assert torch.allclose(reconstructed, expected, atol=1e-6)
+    # the SID stays the per-level hard codes
+    assert torch.equal(
+        model.get_indices(x), tokens_true)

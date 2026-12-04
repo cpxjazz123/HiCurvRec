@@ -10,6 +10,7 @@ import torch.nn as nn
 from losses import build_loss, reconstruction_loss
 
 from .layers import MLP, RQLayer
+from .rot import RotationSTE
 
 
 class RQVAE(nn.Module):
@@ -33,7 +34,11 @@ class RQVAE(nn.Module):
         """
         encoded = self.encoder(embeddings)
         quantized, quant_parts, unused_codes, tokens = self.rq(encoded)
-        reconstructed = self.decoder(quantized)
+        # The decoder sees the cumulative hard Q; the reconstruction gradient
+        # reaches the encoder through one stop-grad rotation and scale between
+        # e and Q (issue 632), instead of through the per-level proxy chain.
+        reconstructed = self.decoder(
+            RotationSTE.apply(encoded, quantized.detach()))
         return reconstructed, quant_parts, int(unused_codes), tokens
 
     @torch.no_grad()
