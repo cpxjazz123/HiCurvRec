@@ -1349,3 +1349,10 @@
 - Stage2 run `stage2_34f47fb`: 1000 epochs, raw_unique 7928/9922
   (collision 0.201), admission passes with quant 0.037 and effective rank 5.95.
 - Stage3 (single card) started from this SID.
+
+## 2026-12-04 Rotation Trick author-branch alignment: Stage3 result (#623)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_21-02-00):
+  test recall@10 **0.0742** (bar 0.0845), recall@5 0.0635, ndcg@10 0.0584.
+  Below the #429 single-variable control (0.0815); the author-branch
+  denominators do not improve the readout; rejected on the bar.
