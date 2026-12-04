@@ -1384,3 +1384,9 @@
   (collision 0.320), admission passes with quant 0.008 and effective rank 9.43
   (diagnostics only).
 - Stage3 (single card) started from this SID.
+
+## 2026-12-04 Rotation Trick half-angle true norm: Stage3 result (#628)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_22-24-55):
+  test recall@10 **0.0735** (bar 0.0845), recall@5 0.0612, ndcg@10 0.0580.
+  Between #625 (0.0695) and #623 (0.0742), still below the bar; rejected.
