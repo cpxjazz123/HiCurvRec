@@ -1,0 +1,127 @@
+{
+  "schema": "genrec.issue600.provenance/1",
+  "mode": "offline-frozen",
+  "protocol": {
+    "rank": 32,
+    "steps": 3000,
+    "pairs": 131072,
+    "holdout": 0.2,
+    "seed": 42,
+    "second_order": 0.5
+  },
+  "runs": {
+    "ffl": {
+      "target": {
+        "path": "results/research/issue600/motif_ffl_curvdiff_coords.npz",
+        "sha256": "ca2eca4b7bb30e6fe732bec9b7560235a65c1d7c4c3c418e03444538ba44d494"
+      },
+      "stats": {
+        "path": "results/research/issue600/curvdiff_stats_ffl.json",
+        "sha256": "5fb101107d856b219bff7a0235dc86bc9060daa25b49455c5ea65c7011bdc43f"
+      },
+      "log": {
+        "path": "results/research/issue600/ffl.log",
+        "sha256": "18b4f605ab28df91f34cc6a2c34416bf75bdd97819b8d3a19e345ac05686e22a"
+      },
+      "coverage": 0.7490425317476316,
+      "valid_nodes": 7432,
+      "curvatures": [
+        0.6000089049339294,
+        0.37523549795150757,
+        0.6017548441886902,
+        0.2941867411136627
+      ],
+      "inputs": {
+        "graph": {
+          "path": "assets/behavior_graph_2018/forward.npz",
+          "sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc"
+        },
+        "item_ids": {
+          "path": "assets/behavior_graph_2018/item_ids.npy",
+          "sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
+        },
+        "metadata": {
+          "path": "assets/behavior_graph_2018/metadata.json",
+          "sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2"
+        },
+        "train": {
+          "path": "results/stage0_build_parquet_2018/train.parquet",
+          "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+        }
+      },
+      "command": "python3.9 results/research/issue600/run_motif_geometry.py ffl",
+      "seconds": 143.92488431930542
+    },
+    "recip": {
+      "target": {
+        "path": "results/research/issue600/motif_recip_curvdiff_coords.npz",
+        "sha256": "cebfe0d2a2fd7d6a4c80ff5e0b70198c24db85980bc9277f71ea73bb3e141356"
+      },
+      "stats": {
+        "path": "results/research/issue600/curvdiff_stats_recip.json",
+        "sha256": "da2128e21894c1aecf2e0b00eb07679435d56e803f3f2a806eb265fc6eff9f30"
+      },
+      "log": {
+        "path": "results/research/issue600/recip.log",
+        "sha256": "cdd8efb34d361139c10c0c9ce075248272f986a14968e49cee1636e259edd0bc"
+      },
+      "coverage": 0.20681314251159041,
+      "valid_nodes": 2052,
+      "curvatures": [
+        0.5781573057174683,
+        0.42347756028175354,
+        0.6730452179908752,
+        0.5042406916618347
+      ],
+      "inputs": {
+        "graph": {
+          "path": "assets/behavior_graph_2018/forward.npz",
+          "sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc"
+        },
+        "item_ids": {
+          "path": "assets/behavior_graph_2018/item_ids.npy",
+          "sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
+        },
+        "metadata": {
+          "path": "assets/behavior_graph_2018/metadata.json",
+          "sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2"
+        },
+        "train": {
+          "path": "results/stage0_build_parquet_2018/train.parquet",
+          "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+        }
+      },
+      "command": "python3.9 results/research/issue600/run_motif_geometry.py recip",
+      "seconds": 143.92604756355286
+    }
+  },
+  "implementation": {
+    "canonical": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_curvdiff_rq/curvdiff.py",
+      "sha256": "2f6c86d58c0015210ad32d4240345e4c59fe90275820b6a24bb63006b344838b"
+    },
+    "ffl": {
+      "path": "results/research/issue600/curvdiff_ffl.py",
+      "sha256": "2532fb4b88181dd523b82109145226ee02a375e36ce16c767bbe94cf2ffc3f37"
+    },
+    "recip": {
+      "path": "results/research/issue600/curvdiff_recip.py",
+      "sha256": "9130cdbb4fc50d4d801208e7e6dc0471ecf2660c6fcc606d6d18b22b657f428f"
+    },
+    "diff": "motif import + five-tuple unpack only"
+  },
+  "prior": {
+    "550": {
+      "path": "results/research/issue550/curvdiff_stats.json",
+      "sha256": "c4ee42816f6c096a29f8ece6127511201694e67067b8cd3a34bc961774b31784"
+    },
+    "551": {
+      "path": "results/research/issue551/curvdiff_stats.json",
+      "sha256": "2b61a6ecf42cf313d314469f852aee5aec3b6738ce86061f33e472bf01691f6d"
+    },
+    "553": {
+      "path": "results/research/issue553/curvdiff_stats.json",
+      "sha256": "9dff8c04d087f3ec0f4396a2fe8fff640b7358dd2229678ef77ae9758dce9a80"
+    }
+  }
+}
