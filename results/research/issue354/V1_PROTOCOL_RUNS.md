@@ -1373,3 +1373,14 @@
   test recall@10 **0.0695** (bar 0.0845), recall@5 0.0576, ndcg@10 0.0534.
   Below the #623 control (0.0742); the corrected projection direction does not
   recover the readout; rejected on the bar.
+
+## 2026-12-04 Rotation Trick half-angle true norm (#628)
+
+- The half-angle vector normalises by the real `||u+qn||`, falling back to zero
+  only when the sum is exactly undefined, so valid near-antipodal inputs keep
+  the unit reflection; the author's 1e-6 direction denominators and the scale
+  are kept.
+- Stage2 run `stage2_2603fde`: 1000 epochs, raw_unique 6755/9922
+  (collision 0.320), admission passes with quant 0.008 and effective rank 9.43
+  (diagnostics only).
+- Stage3 (single card) started from this SID.
