@@ -35,10 +35,11 @@ class RQVAE(nn.Module):
         encoded = self.encoder(embeddings)
         quantized, quant_parts, unused_codes, tokens = self.rq(encoded)
         # The decoder sees the cumulative hard Q; the reconstruction gradient
-        # reaches the encoder through one stop-grad rotation and scale between
-        # e and Q (issue 632), instead of through the per-level proxy chain.
-        reconstructed = self.decoder(
-            RotationSTE.apply(encoded, quantized.detach(), True))
+        # reaches the encoder through one stop-grad rotation plus the per-level
+        # chain carried by the zero-valued (quantized - detached) term (issue
+        # 632: the single rotation alone collapsed the level-2 occupancy).
+        single = RotationSTE.apply(encoded, quantized.detach(), True)
+        reconstructed = self.decoder(single + (quantized - quantized.detach()))
         return reconstructed, quant_parts, int(unused_codes), tokens
 
     @torch.no_grad()
