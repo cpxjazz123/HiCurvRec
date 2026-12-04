@@ -105,3 +105,15 @@ def test_checkpoint_reload_reproduces_the_sid():
     with torch.no_grad():
         assert torch.equal(other(x)[3], tokens)
     path.unlink()
+
+
+def test_exact_antipodal_keeps_the_plane_rotation():
+    """Issue #630: an exact antipodal pair rotates its plane by 180 degrees."""
+    e = torch.tensor([[1.0, 0.0, 0.0, 0.0]], requires_grad=True)
+    q = torch.tensor([[-1.0, 0.0, 0.0, 0.0]])
+    grad = torch.tensor([[0.3, 0.7, 0.0, 0.0]])  # u-component and v-component
+    RotationSTE.apply(e, q).backward(grad)
+    # the plane is span(x, y): both components flip, the orthogonal complement
+    # keeps its sign, and the ||q||/||e|| scale is 1.
+    expected = torch.tensor([[-0.3, -0.7, 0.0, 0.0]])
+    assert torch.allclose(e.grad, expected, atol=1e-6)

@@ -77,4 +77,16 @@ class RotationSTE(torch.autograd.Function):
         g = grad - 2 * (grad * w).sum(-1, keepdim=True) * w
         # VJP of the forward's third term 2(e.u)qn is 2(g.qn)u (u, qn stop-grad).
         g = g + 2 * (grad * qn.detach()).sum(-1, keepdim=True) * u.detach()
+        # Exact antipodal pair (the half-angle sum is exactly zero): the author's
+        # w is undefined and the rank-one limit loses the 180-degree plane
+        # rotation (issue 630).  Rotate that plane by 180 degrees with a
+        # deterministic orthogonal direction v and keep the orthogonal complement.
+        exact = (ns <= tiny) & (ne > eps)
+        idx = u.detach().abs().argmin(-1, keepdim=True)
+        v = torch.zeros_like(u).scatter_(-1, idx, 1.0)
+        v = v - (v * u.detach()).sum(-1, keepdim=True) * u.detach()
+        v = v / v.norm(dim=-1, keepdim=True).clamp_min(tiny)
+        g_exact = (grad - 2 * (grad * u.detach()).sum(-1, keepdim=True) * u.detach()
+                   - 2 * (grad * v).sum(-1, keepdim=True) * v)
+        g = torch.where(exact, g_exact, g)
         return (scale * g).detach(), None
