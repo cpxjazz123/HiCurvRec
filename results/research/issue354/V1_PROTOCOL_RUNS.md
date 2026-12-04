@@ -1332,3 +1332,10 @@
   (collision 0.116), admission passes with quant error 0.035 and effective rank
   13.82.
 - Stage3 (single card, frozen protocol) running from this SID.
+
+## 2026-12-04 Guided SID unified last level: Stage3 result (#620)
+
+- Stage3 (single card, frozen protocol, generation Dec-04-2026_20-10-19):
+  test recall@10 **0.0737** (bar 0.0845), recall@5 0.0610, ndcg@10 0.0567.
+  The per-item last-level selection matches #617's level (0.0734) and stays
+  below the #603 variant (0.0814); rejected on the bar.
