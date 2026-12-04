@@ -94,5 +94,5 @@ class RotationSTE(torch.autograd.Function):
         if ctx.unit_scale:
             # The decoder sees the hard Q itself, so the norm ratio only
             # shrinks the encoder gradient; keep the rotation, drop the scale.
-            return g.detach(), None
-        return (scale * g).detach(), None
+            return g.detach(), None, None
+        return (scale * g).detach(), None, None
