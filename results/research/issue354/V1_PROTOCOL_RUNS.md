@@ -1417,3 +1417,12 @@
   occupancy dropped from 137 (#630) to 86 and the hard gate refuses Stage3:
   the mechanism collapsed on the real path; per the issue's clause it stays
   open for in-ARM iteration.
+
+## 2026-12-05 Rotation Trick reconstruction STE: unit-scale variant collapsed (#632)
+
+- Dropping the ||Q||/||e|| scale on the reconstruction rotation (the short
+  control's "first degraded step") does not rescue the mechanism: run
+  `stage2_eed77799`, 1000 epochs, raw_unique 5491/9922 (collision 0.447 > 0.40),
+  levels [55, 107, 256, 61]. Both spec-exact (0.451) and unit-scale (0.447)
+  variants collapse the L2 occupancy against the #630 chain control (0.292);
+  the reconstruction chain removal is the cause, not the scale.
