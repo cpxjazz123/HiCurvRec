@@ -1,0 +1,127 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_guided_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+    "commit": "b2670a28f2f86a014b0fdc4af2b5279799add841",
+    "source_digest": "c428c63382c25b26c79bfc6d3284bfe7b1d17411deccbc19cd276ea25f7ea3f5",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2609.22227v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/05_GuidedSID.md",
+        "sha256": "d4a47ebc2501ce647ac92ec3182f651b0d8f0c36b84850a29691d6088edf18bf"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "sections 3.1-3.2 and Figure 1: free levels hard-select by squared Euclidean distance, subtract the real codeword, and sum the selected codewords; the STE specifies only the backward route"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "free_level_ste_forwards_exact_hard_lookup",
+        "input": "real 1-D RQVAE: encoder=1, forced first code=0, layer-1 selected codeword=2^-26, other selected codewords=0; train/eval/no-grad/export",
+        "reference": "independent hard argmin, lookup, exact residual subtraction and decoder-input sum; every free layer forwards the exact lookup value",
+        "candidate": "tokens all match=True; forward all match=True; per-layer forward exact=True; layer values=[0.0, 1.4901161193847656e-08, 0.0]; active sum=1.4901161193847656e-08",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue701/REPORT.md",
+        "dtype": "float32",
+        "active_value": 1.4901161193847656e-08,
+        "layer_values": [
+          0.0,
+          1.4901161193847656e-08,
+          0.0
+        ]
+      },
+      {
+        "name": "ste_local_jacobian_identity_and_stop_gradients",
+        "input": "free layer 1; upstream output gradient 2.0; commitment and codebook components separated",
+        "reference": "forward exact hard code; backward identity to the latent, stop to the code vector; commitment moves only the encoder, codebook loss only the selected code rows",
+        "candidate": "encoder identity=True; STE code stop=True; commitment encoder=True, code stop=True; codebook rows=True, encoder stop=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue701/REPORT.md"
+      },
+      {
+        "name": "reconstruction_gradients_match_manual_ste_reference",
+        "input": "six 8-D items (two duplicates), forced first codes, fixed three-layer codebooks; real RQVAE.forward and reconstruction component",
+        "reference": "independent hard lookup, exact STE Jacobian, per-level residual, sum and Issue #697 direct codebook edge; compare all encoder/decoder parameters, selected code rows and unused rows",
+        "candidate": "tokens match=True; value error=0.000e+00; max gradient error=0.000e+00; codebook row errors=[0.0, 0.0, 0.0]; unused rows zero=True; encoder/decoder params=8",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue701/REPORT.md",
+        "dtype": "float32"
+      },
+      {
+        "name": "inherited_696_to_699_reconstruction_export_suite",
+        "input": "full candidate test suite from the repository root, including #696 per-item reconstruction, #697 direct edges, #698 forward bits, #699 chunk weights, the new exact STE tests, trie-merge, bucket initialization, checkpoint reload and SID export",
+        "reference": "all tests pass",
+        "candidate": "22 passed, 1 warning in 33.62s",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue701/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests -q (cwd=repo root)"
+      },
+      {
+        "name": "only_vq_layer_and_new_test_changed",
+        "input": "diff against the issue base 5fb9f6cc8963",
+        "reference": "only model/layers.py and the new exact-STE test",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/model/layers.py, stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_ste_forward_value.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue701/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/model/layers.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_ste_forward_value.py"
+        ]
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T21:44:56.613246+00:00"
+}
