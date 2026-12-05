@@ -247,6 +247,64 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
+def accumulate_rqvae_chunks(model, loader, criterion, device, total_items, epoch):
+    """Backprop one update over all chunks with per-item equal weighting.
+
+    Each chunk's criterion is already a per-item mean.  A chunk with ``b`` items
+    therefore contributes ``b / N_total`` so every item has weight
+    ``1 / N_total`` in the accumulated update.  This equals the old
+    ``1 / n_chunks`` when every chunk has the same size, and only changes the
+    tail chunk's per-item contribution when it is shorter.
+
+    The first-layer reconstruction diagnostic uses the same coefficient and is
+    reported as the norm of the summed direct gradient, which can be compared
+    with a single-batch reference.  The per-chunk means are returned together
+    with their weights so logging can use the same item-count reduction.
+    """
+    raw_module = model.module if isinstance(model, DDP) else model
+    code_param = raw_module.rq.vq_layers[0].get_code_embs()
+    losses: list[float] = []
+    recons: list[float] = []
+    quants: list[float] = []
+    weights: list[float] = []
+    first_code_grad = None
+    denominator = float(max(1, total_items))
+    for batch, first_codes in loader:
+        batch = batch.to(device, non_blocking=True)
+        first_codes = first_codes.to(device)
+        reconstructed, quant_parts, _, _ = model(batch, first_codes=first_codes)
+        # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
+        loss, components = criterion(reconstructed, batch, quant_parts)
+        recon_loss = components["reconstruction"]
+        if not torch.isfinite(loss):
+            raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
+        weight = float(batch.size(0)) / denominator
+        # Issue 481: the reconstruction gradient that reaches the forced
+        # first-layer code vector, captured before the full backward so the
+        # commitment/codebook terms cannot be confused with it.  Issue #699
+        # applies the same item-count coefficient here.
+        _g = torch.autograd.grad(recon_loss * weight, code_param,
+                                 retain_graph=True, allow_unused=True)[0]
+        if _g is not None:
+            first_code_grad = (_g.detach().clone() if first_code_grad is None
+                               else first_code_grad + _g.detach())
+        quants.append(float(components["quantization"].detach()))
+        (loss * weight).backward()
+        losses.append(float(loss.detach()))
+        recons.append(float(recon_loss.detach()))
+        weights.append(weight)
+    first_code_total = (float(first_code_grad.norm())
+                        if first_code_grad is not None else 0.0)
+    return losses, recons, quants, weights, first_code_total
+
+
+def _weighted_mean(values: list[float], weights: list[float]) -> float:
+    denominator = sum(weights)
+    if not values or denominator == 0:
+        return 0.0
+    return sum(value * weight for value, weight in zip(values, weights)) / denominator
+
+
 def main() -> None:
     # === DDP 初始化 ===
     if _single_card_mode():
@@ -348,36 +406,16 @@ def main() -> None:
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
         model.train()
-        losses: list[float] = []
-        recons: list[float] = []
-        first_code_recon_grads: list[float] = []
-        quants: list[float] = []
         _epoch_t0 = time.time()
-        # Single-card transcription of the four-rank recipe: each per-rank chunk 4096
-        # contributes its own batch mean, the gradients of the (here len(loader)) chunks
-        # accumulate, and one optimizer step closes the epoch. No assignment floor.
+        # Single-card transcription of the four-rank recipe: each per-rank chunk
+        # is a per-item mean, weighted by its item count over the update total,
+        # so item gradients do not depend on where a short tail falls.
         optimizer.zero_grad(set_to_none=True)
-        n_chunks = max(1, len(loader))
-        for batch, first_codes in loader:
-            batch = batch.to(device, non_blocking=True)
-            first_codes = first_codes.to(device)
-            reconstructed, quant_parts, _, _ = model(batch, first_codes=first_codes)
-            # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
-            loss, components = CRITERION(reconstructed, batch, quant_parts)
-            recon_loss = components["reconstruction"]
-            if not torch.isfinite(loss):
-                raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            # Issue 481: the reconstruction gradient that reaches the forced
-            # first-layer code vector, captured before the full backward so the
-            # commitment/codebook terms cannot be confused with it.
-            _code_param = raw_module.rq.vq_layers[0].get_code_embs()
-            _g = torch.autograd.grad((recon_loss / n_chunks), _code_param,
-                                     retain_graph=True, allow_unused=True)[0]
-            first_code_recon_grads.append(float(_g.norm()) if _g is not None else 0.0)
-            quants.append(float(components["quantization"].detach()))
-            (loss / n_chunks).backward()
-            losses.append(float(loss.detach()))
-            recons.append(float(recon_loss.detach()))
+        total_items = (len(train_sampler) if train_sampler is not None
+                       else len(train_dataset))
+        (losses, recons, quants, chunk_weights,
+         first_code_recon_grad) = accumulate_rqvae_chunks(
+            model, loader, CRITERION, device, total_items, epoch)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
@@ -385,14 +423,14 @@ def main() -> None:
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
         # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
-        local_loss = torch.tensor(float(np.mean(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.mean(recons)) if recons else 0.0, device=device)
+        local_loss = torch.tensor(_weighted_mean(losses, chunk_weights), device=device)
+        local_recon = torch.tensor(_weighted_mean(recons, chunk_weights), device=device)
         if world_size > 1:
             dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
             dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
         avg_loss = float(local_loss.item()) / max(world_size, 1)
         avg_recon = float(local_recon.item()) / max(world_size, 1)
-        avg_quant = float(np.mean(quants)) if quants else 0.0
+        avg_quant = _weighted_mean(quants, chunk_weights)
         cur_lr = optimizer.param_groups[0]["lr"]
 
         # === 非 eval 间隔: 只 log train 行 ===
@@ -417,7 +455,7 @@ def main() -> None:
                     f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
                     f"quant={avg_quant:.6f} lr={cur_lr:.3e} raw_unique={epoch_unique}/{len(epoch_tokens)} "
                     f"collision={epoch_collision:.6f} "
-                    f"first_grad={float(np.mean(first_code_recon_grads)) if first_code_recon_grads else 0.0:.6f} "
+                    f"first_grad={first_code_recon_grad:.6f} "
                     f"time={epoch_time_s}s",
                     flush=True,
                 )
@@ -425,7 +463,7 @@ def main() -> None:
                         epoch_time_s=epoch_time_s,
                         cumulative_time_s=round(time.time() - _T0, 3),
                         quant=avg_quant,
-                        first_code_recon_grad=float(np.mean(first_code_recon_grads)) if first_code_recon_grads else 0.0,
+                        first_code_recon_grad=first_code_recon_grad,
                         raw_unique=epoch_unique, raw_total=len(epoch_tokens),
                         collision=epoch_collision,
                         level_unique=[int(len(np.unique(epoch_tokens[:, j]))) for j in range(epoch_tokens.shape[1])])
@@ -462,7 +500,7 @@ def main() -> None:
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
                     quant=avg_quant,
-                    first_code_recon_grad=float(np.mean(first_code_recon_grads)) if first_code_recon_grads else 0.0,
+                    first_code_recon_grad=first_code_recon_grad,
                     level_unique=[int(len(np.unique(raw_tokens[:, j]))) for j in range(raw_tokens.shape[1])],
                 )
         finally:
