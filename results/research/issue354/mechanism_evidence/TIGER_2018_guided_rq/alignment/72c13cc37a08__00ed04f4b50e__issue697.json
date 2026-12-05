@@ -1,0 +1,168 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_guided_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+    "commit": "72c13cc37a082aeb4a6f10b6be15305354069609",
+    "source_digest": "7170797869cffed7beef61b9234a1a3d3532b040e25fa03f14477dc12cab0af6",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2609.22227v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/05_GuidedSID.md",
+        "sha256": "d4a47ebc2501ce647ac92ec3182f651b0d8f0c36b84850a29691d6088edf18bf"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "sections 3.1-3.2 and Figure 1: selected codewords sum to the decoder input; the per-item squared L2 drives training and reaches both codebooks via STE"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "fine_level_direct_reconstruction_edges_match_selected_sum",
+        "input": "six 8-D items (two duplicate rows), forced first codes, fixed three-layer codebooks; real RQVAE.forward(first_codes=...), registry criterion, reconstruction component only",
+        "reference": "collect each level's hard-selected code vector, sum them, decode and backpropagate the same per-item squared L2; every selected row receives the direct edge (repeated indices accumulate), unused rows stay zero",
+        "candidate": "level errors [0.0, 0.0, 0.0]; forward/value error 0.000e+00; all layer grads present=True; selected nonzero=True; unused zero=True; duplicated forced codes=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue697/REPORT.md",
+        "dtype": "float32",
+        "selected_rows": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "name": "encoder_decoder_gradients_preserved",
+        "input": "same real forward; reconstruction-only backward; comparison against the pre-#697 STE path with selected code vectors detached",
+        "reference": "the direct codebook edge must not change encoder/decoder gradients or the forward value",
+        "candidate": "max encoder/decoder gradient error 0.000e+00; parameter sets equal=True; parameters=8",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue697/REPORT.md"
+      },
+      {
+        "name": "hard_codes_forced_first_and_export_unchanged",
+        "input": "same tiny model; train/eval/export paths with forced first codes",
+        "reference": "the added direct edge must not change the forward hard codes, the finer selected indices, or the exported SID",
+        "candidate": "train=eval=True, train=forward=True, export=forward=True, first=forced=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue697/REPORT.md",
+        "codes": [
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "name": "inherited_696_reconstruction_bucket_init_export_suite",
+        "input": "full candidate test suite from the repository root, including #696 per-item reconstruction/first-level gradient, trie-merge, bucket map and initialization, forced first code, checkpoint reload and SID export",
+        "reference": "all tests pass",
+        "candidate": "15 passed, 1 warning in 32.82s",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue697/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests -q (cwd=repo root)"
+      },
+      {
+        "name": "only_rq_layer_and_new_test_changed",
+        "input": "diff against the issue base 0d200216dacf",
+        "reference": "only model/layers.py and the new fine-codebook test",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/model/layers.py, stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_fine_codebook_reconstruction.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue697/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/model/layers.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_fine_codebook_reconstruction.py"
+        ]
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T21:03:48.203676+00:00"
+}

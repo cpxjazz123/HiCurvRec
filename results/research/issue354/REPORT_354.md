@@ -113,7 +113,7 @@
 | CoST | **ALIGNED** | 逐式核对 Eq. (3)(4) 与 L_re+L_co 组合、共享码本/唯一三码；证据 `.../8f668e64990d__df0b40f487b8__issue657.json` |
 | QuaSID | **ALIGNED** | #657 同触发假负例掩码、#686 用户级 Swing 正对、#687 式 (5b) 归约、#688 训练/HaMR/评估/导出硬选码统一、#689 恢复论文离线 margin 0.8/0.5、#690 公开参考权重 0.2/0.1、#691 式 (13) 的 N+epsilon 归约、#692 跨块按商品数加权、#693 式 (5a) 逐商品重建平方 L2；证据 `.../14b8b754df2e__00ed04f4b50e__issue693.json` |
 | HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
-| Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；#696 重建改逐商品平方 L2，恢复强制首码选中行 1/D 梯度；证据 `.../0d200216dacf__00ed04f4b50e__issue696.json`，前序 `.../b2b2c429854f__00ed04f4b50e__guided.json` |
+| Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；#696 重建改逐商品平方 L2，恢复强制首码选中行 1/D 梯度；#697 自由层选中码向量补直接重建边，三层梯度与硬索引求和参考逐位一致；证据 `.../72c13cc37a08__00ed04f4b50e__issue697.json`，前序 `.../0d200216dacf__00ed04f4b50e__issue696.json`、`.../b2b2c429854f__00ed04f4b50e__guided.json` |
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
 | R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
@@ -313,5 +313,10 @@
 
 - 旧 `F.mse_loss` 同时平均商品与输入坐标，使重建分项及直接 encoder/decoder 梯度为逐商品坐标平方和参考的 1/D；D=8 实例为 0.4367 vs 3.4937。强制首层属性桶的选中码本行也只收到该 1/D 重建梯度。修复改为逐商品坐标平方差求和、再对商品平均；注册表 SPEC/描述同步，其他损失、强制首码与导出路径不变。
 - 2 维/7 维 float64 值误差 4.44e−16，旧 MSE 正好为 1/2、1/7；5×7 直接梯度误差 0；真实 RQVAE + 强制首码 + criterion 重建分项误差 0，量化分项逐位不变，首 token 等于强制桶；真实 encoder/decoder 与首层码本梯度误差 0，选中行 0/1/2 非零、未使用行 3 为零；硬码/残差/导出逐位一致。Guided 测试 13/13；trie-merge/桶初始化/重载导出回归保持；仅两个 loss 文件与新增测试变更；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue696/REPORT.md`。
+
+### 2026-12-06 #697：Guided SID 细层选中码向量补直接重建边
+
+- 自由层 STE 返回 `x + (x_q - x).detach()`，硬选码向量的直接导数为零；单独反传重建项时第 1、2 层码本梯度为 `None`，第 0 层强制属性码已有 #481/#696 直接边。修复收集非强制层硬选码向量，加入零前向的 `codebook_direct - codebook_direct.detach()`，只给每层选中行一次直接重建梯度，且不进入残差链。
+- 真实 RQVAE + 强制首码 + criterion 对固定硬索引码向量求和参考：三层选中行梯度误差 0，前向/损失值误差 0，未选行零，重复索引累加；encoder/decoder 梯度与修复前 STE 路径误差 0；硬码/强制首码/导出逐位一致。Guided 测试 15/15；#696 重建与首层梯度、trie-merge、桶初始化/重载/导出回归保持；隔离 diff 仅 `model/layers.py` 与新增测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue697/REPORT.md`。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
