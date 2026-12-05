@@ -1,0 +1,172 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_guided_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+    "commit": "0d200216dacfb26e19784a3da4d17146ef1d3b0e",
+    "source_digest": "5b0f970d1ab781e4f624a698f4307159adcde7927d3d25296f048ca1b5c26c93",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2609.22227v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/05_GuidedSID.md",
+        "sha256": "d4a47ebc2501ce647ac92ec3182f651b0d8f0c36b84850a29691d6088edf18bf"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "sections 3.1/3.2 and Figure 1: per-item ||z - z_hat||^2 reconstruction; the guided first-level codebook row still receives that gradient via STE"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "per_item_squared_l2_values_2d_and_7d",
+        "input": "two independent 2-D and 7-D float64 examples with unequal per-item and per-coordinate errors",
+        "reference": "mean over items of the coordinate sum of squared differences; old F.mse_loss is the reference divided by D",
+        "candidate": "max value error 4.441e-16; got/MSE ratios 2.000, 7.000 (expected 2, 7)",
+        "max_abs_error": 4.440892098500626e-16,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue696/REPORT.md"
+      },
+      {
+        "name": "per_item_squared_l2_gradient_matches_the_reference",
+        "input": "5x7 float64 reconstruction with a nonzero error; direct input gradient",
+        "reference": "gradient of the mean coordinate-sum squared L2; old MSE gradient is the reference multiplied by 1/D",
+        "candidate": "max value/gradient error 0.000e+00; old/new 1/D relation=True, old differs=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue696/REPORT.md"
+      },
+      {
+        "name": "real_forced_first_code_criterion",
+        "input": "actual RQVAE forward on four 8-D items with forced attribute-bucket first codes and the registry-built reconstruction + equation-5b criterion",
+        "reference": "per-item coordinate squared L2 averaged over the batch; old MSE is 1/8 of it; quantization remains the direct equation (5b) value; the first emitted token is the forced bucket",
+        "candidate": "reconstruction=3.493747234, reference=3.493747234, MSE*8=3.493747234; max error 0.000e+00; quantization exact=True; forced first codes=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue696/REPORT.md"
+      },
+      {
+        "name": "forced_first_code_and_encoder_decoder_gradients_match",
+        "input": "actual RQVAE forward with forced first codes; backward of the reconstruction component only",
+        "reference": "direct gradient of the per-item squared L2 reference; the selected first-level rows 0/1/2 receive it, unused row 3 stays zero",
+        "candidate": "max gradient error 0.000e+00; parameter sets equal=True; first-row match=True; selected rows nonzero=True; unused row zero=True; encoder/decoder parameters=8",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue696/REPORT.md"
+      },
+      {
+        "name": "hard_codes_residual_and_export_unchanged",
+        "input": "same tiny RQVAE and target batch; forced first codes through train/eval/export code paths",
+        "reference": "the reconstruction reduction must not change hard codes, residuals or the forced first token",
+        "candidate": "train=eval=True, train=forward=True, export=forward=True, first=forced=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue696/REPORT.md",
+        "codes": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "reconstruction_registry_names_the_per_item_rule",
+        "input": "losses.LOSSES['reconstruction'] registry entry used by the trainer",
+        "reference": "the registered formula is the per-item coordinate squared L2",
+        "candidate": "spec form='per_item_squared_l2'",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue696/REPORT.md"
+      },
+      {
+        "name": "inherited_trie_merge_bucket_forced_first_export_suite",
+        "input": "full candidate test suite from the repository root, including trie merge, bucket map, bucket initialization, forced first code, finer levels, checkpoint reload and SID export",
+        "reference": "all tests pass",
+        "candidate": "13 passed, 1 warning in 33.05s",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue696/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests -q (cwd=repo root)"
+      },
+      {
+        "name": "only_reconstruction_and_its_test_changed",
+        "input": "diff against the issue base b2b2c429854f",
+        "reference": "only losses/reconstruction.py, losses/__init__.py and the new test",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/losses/__init__.py, stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/losses/reconstruction.py, stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_reconstruction_l2.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue696/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/losses/__init__.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/losses/reconstruction.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_reconstruction_l2.py"
+        ]
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T20:48:13.487687+00:00"
+}
