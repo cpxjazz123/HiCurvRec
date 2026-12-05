@@ -181,4 +181,10 @@
 - 晚层前缀仍经累计重建传到早层（level-1 proj 梯度 `6.18e-01`）；encoder/decoder 保留 reconstruction+β·commitment+prefix 梯度；#668 顺序、#669 无偏置块、#670 初始化隔离、前向硬码与重载 SID 全部回归；qinco3 全部 28 测试通过。修复前 `37324044e`，修复后 `ec5d98333`；证据 `.../ec5d9833315d__41abb9add194__issue671.json`。
 - 本 issue 明确禁止完整 Stage2/Stage3，故未实跑；记录仅为机制与回归证据。
 
+### 2026-12-05 #672：QINCo 已对齐版授权实跑(失败)
+
+- 授权版本 `ec5d98333` / 配置 `41abb9…` 与 #672 身份一致。Stage2 run `stage2_fe77302aabb940f2942c847f2906f1c0`(单卡、global batch 4096、1000 epoch、seed 42):smoke PASS(collision `0.928845`,levels 256/14/37),训练到 epoch 49 被树内塌缩守卫中止:`QINCo SID degenerated: per-level unique codes [1, 3, 5]`;状态 `exited_incomplete`,无 SID/checkpoint。
+- 按 #672 第 3 条,无有效 SID 时不运行 Stage3;本次未启动,无新增 R2 归档。未调参、未重跑、未改守卫。
+- #669 尝试(`d5b48392f`,`stage2_f92fedfc…`)同样在 epoch 49 触发守卫(`[1, 3, 4]`);#668 历史数据不替代本次。完整记录见 `results/research/issue672/STAGE2_RUN_RECORD.md`。
+
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

@@ -132,7 +132,24 @@
     "after_candidate_commit": "ec5d9833315d88069e850d6eebe9131159a85f7a"
   },
   "experiment_records": {
-    "note": "Issue #671 explicitly forbids full Stage2/Stage3 runs; this record contains mechanism and regression evidence only."
+    "note": "Issue #671 explicitly forbids full Stage2/Stage3 runs; this record contains mechanism and regression evidence only.",
+    "authorized_issue672_stage2": {
+      "candidate_commit": "ec5d9833315d88069e850d6eebe9131159a85f7a",
+      "config_sha256": "41abb9add1949711abbae66d85a0393d6be4f22b60dd4751564dc36a8263ace9",
+      "run_id": "stage2_fe77302aabb940f2942c847f2906f1c0",
+      "protocol": "single card, global batch 4096, 1000 epochs, seed 42",
+      "smoke": {
+        "collision": 0.928845,
+        "levels": "256/14/37",
+        "stage3_gate": "REFUSED (expected)"
+      },
+      "status": "exited_incomplete",
+      "failure_epoch": 49,
+      "failure": "QINCo SID degenerated: per-level unique codes [1, 3, 5]",
+      "sid_exported": false,
+      "stage3": "not_run",
+      "note": "Issue #672 authorized exactly one Stage2/Stage3 run; the tree guard aborted it, so no valid SID and no Stage3."
+    }
   },
   "checked_at": "2026-12-05T11:36:11.143988+00:00"
 }
