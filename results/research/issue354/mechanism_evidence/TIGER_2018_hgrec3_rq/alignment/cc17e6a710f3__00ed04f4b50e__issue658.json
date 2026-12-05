@@ -1,0 +1,152 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_hgrec3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq",
+    "commit": "cc17e6a710f3e65a4412e32a9bc629d2fc04e024",
+    "source_digest": "3ec82c25e24839197cc6bb5a107409da33d8a73780d41c13ed8b3ceab7149839",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "ICML'26 PMLR v306 zhang26ht",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/04_HG-Rec.md",
+        "sha256": "e2c911203297abd6b93183adf597c5bf39b18f4dd3768abb0fbd5837b1ebcf89"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "exp_log_maps_and_ball_bound",
+        "input": "16 random 8-d tangent vectors with radial scale 1",
+        "reference": "Poincare exp0/log0: log0(exp0(v)) = v and ||exp0(v)|| < 1",
+        "candidate": "tensor([[-0.4577, -0.2251, -0.1962, -0.4828, -0.0301, -0.1828, -0.2939, -0.4827],\n        [-0.2136,  0.0911, -0.2332, -0.0754, -0.0667,  0.5061,  0.0685,  0.1403],\n        [-0.2091, -0.3482,  0.2099,  0.0597,  0.2597,  0.0733, -0.1989,  0.2422],\n        [ 0.3305, -0.0528, -0.6737, -0.4339,  0.0183, -0.1853, -0.2394, -0.0395],\n        [ 0.5638, -0.0216,  0.0473, -0.2320,  0.0597,  0.0137,  0.0459, -0.1427],\n        [-0.0333,  0.0878, -0.0474, -0.0086,  0.7071, -0.3112,  0.4724, -0.1890],\n        [-0.2782,  0.1635,  0.0199, -0.1311,  0.2288,  0.1325,  0.3495,  0.6046],\n        [ 0.0412,  0.2816, -0.0558, -0.1934,  0.4618, -0.2609, -0.9993, -0.2244],\n        [-0.0077, -0.3070, -0.1789, -0.3017, -0.0632, -0.0023,  0.5020,  0.0031],\n        [-0.2112, -0.0556, -0.2989, -0.2494, -0.1383, -0.1680,  0.1187, -0.2947],\n        [-0.1519,  0.0299, -0.1962,  0.2195, -0.4303, -0.1502,  0.0515, -0.0480],\n        [ 0.0764, -0.1506, -0.3124,  0.2197, -0.3145, -0.1413,  0.0873,  0.5972],\n        [ 0.1984,  0.3570,  0.2450, -0.2741,  0.4155, -0.2442, -0.2783,  0.3336],\n        [ 0.4006,  0.1813, -0.0310, -0.0454, -0.6306, -0.1860, -0.4435, -0.3400],\n        [ 0.2621, -0.1681,  0.3857,  0.2450,  0.0616,  0.0915,  0.1607, -0.1294],\n        [ 0.7674, -0.0700, -0.0040,  0.5582, -0.5941,  0.5396,  0.0305,  0.1020]])",
+        "max_abs_error": 1.7881393432617188e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/hgrec_alignment/hgrec_alignment.md",
+        "max_ball_norm": 0.8481062054634094,
+        "zero_finite": true,
+        "inverse_max_error": 1.7881393432617188e-07
+      },
+      {
+        "name": "selection_is_argmin_of_the_poincare_distance",
+        "input": "24 random 768-d items through the real 3-level tokenizer",
+        "reference": "Eq. (6): c_l = argmin_i d_B(exp(r_{l-1}), exp(e_i)); the residual fed to each level is z - sum_{j<l} e_j",
+        "candidate": "tokens match=True truncation=False",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/hgrec_alignment/hgrec_alignment.md",
+        "tokens_match": true,
+        "truncated_pick": false
+      },
+      {
+        "name": "next_residual_is_tangent_subtraction",
+        "input": "two-level controlled codebooks: row 0 is z-e_1, row 1 is the Möbius image",
+        "reference": "Eq. (7): r_1 = r_0 - e_{1,c_1} in the tangent space; the Möbius displacement is a different point in more than one dimension",
+        "candidate": "second token=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/hgrec_alignment/hgrec_alignment.md",
+        "tangent_subtraction_token": 0,
+        "mobius_differs": true
+      },
+      {
+        "name": "quantisation_terms_match_eq8_and_sum",
+        "input": "the 24-item real forward, three levels",
+        "reference": "Eq. (8): sum_l d_B(sg[r],e)^2 + beta d_B(r,sg[e])^2 with the same expmap on both sides; the levels are summed, not averaged",
+        "candidate": "tensor(701.6539)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/hgrec_alignment/hgrec_alignment.md",
+        "commit_max_error": 0.0,
+        "book_max_error": 0.0,
+        "level_sum": 701.6539306640625,
+        "reference_sum": 701.6539459228516
+      },
+      {
+        "name": "reconstruction_is_the_squared_poincare_distance",
+        "input": "eight 768-d targets and decoder outputs at the real scale",
+        "reference": "Eq. (8): L_recon = d_B(exp(s), exp(s_hat))^2",
+        "candidate": "tensor(0.4498)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/hgrec_alignment/hgrec_alignment.md",
+        "euclidean_value": 0.07641742378473282,
+        "difference_from_euclidean": 0.3733544275164604
+      },
+      {
+        "name": "zero_and_coincident_points_are_finite",
+        "input": "three zero points and four coincident points",
+        "reference": "exp0(0)=0, d_B(x,x)=0, and the zero-point reconstruction gradient is finite",
+        "candidate": "zero_loss=4.0e-30 max_self_distance=5.7e-30",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/hgrec_alignment/hgrec_alignment.md",
+        "zero_loss": 4.0000000126843074e-30,
+        "max_self_distance": 5.69572340035566e-30,
+        "grad_finite": true
+      },
+      {
+        "name": "checkpoint_reload_reproduces_the_sid",
+        "input": "600-item k-means initialisation, then the 24-item probe batch",
+        "reference": "the checkpoint carries the codebooks and the fixed radial-scale buffers; a reloaded model exports the same tokens",
+        "candidate": "tokens_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/hgrec_alignment/hgrec_alignment.md",
+        "tokens_equal": true,
+        "radial_scale_before": 0.2538682222366333,
+        "radial_scale_after": 0.2538682222366333
+      }
+    ],
+    "adaptations": [
+      "The paper writes exp_o^c and d_B with the curvature c; the candidate uses c=1 and one fixed radial scale s, applied to both sides of selection and of the quantisation terms.  The scale keeps the latent ball image inside the resolvable band and is stored as a checkpoint buffer.",
+      "Per-level codebook sizes follow the frozen candidate config; the paper's differential-length strategy is a separate hyperparameter choice."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T07:01:40.558805+00:00"
+}
