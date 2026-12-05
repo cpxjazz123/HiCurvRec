@@ -98,11 +98,9 @@ class VQLayer(nn.Module):
 
     def _distances(self, latent: torch.Tensor) -> torch.Tensor:
         code_embs = self.get_code_embs()
-        return (
-            latent.pow(2).sum(1, keepdim=True)
-            - 2 * latent @ code_embs.t()
-            + code_embs.pow(2).sum(1, keepdim=True).t()
-        )
+        # Direct per-coordinate squared differences.  The old norm expansion
+        # could round ||c||^2 to the same float as r.c and create a false tie.
+        return (latent[:, None, :] - code_embs[None, :, :]).pow(2).sum(dim=-1)
 
     def _indices(self, distances: torch.Tensor, infer_use_sk: bool) -> torch.Tensor:
         if (self.training and self.use_sk) or (self.use_sk and infer_use_sk):
