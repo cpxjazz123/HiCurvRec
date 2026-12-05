@@ -1,0 +1,33 @@
+{
+  "issue": 645,
+  "commit": "1480c4e1e",
+  "state": "WORKING",
+  "infra_mode": "FROZEN",
+  "done": [
+    "round-1 rotation-first serial implemented and mechanism-checked",
+    "round-1 mirror collapse measured (qr 7.2, levels 1/5)",
+    "unit-scale control measured (qr 5.4, levels 1/10)",
+    "round-2 chain-first serial implemented and mechanism-checked (VJP error 0)",
+    "round-2 formal Stage2 stage2_4535da88: collision 0.7103, GATE_REJECT",
+    "parallel-minus-identity diagnostic measured (levels 14/35 at 300 epochs)"
+  ],
+  "reused": [
+    "issue632 hybrid control (R2 344, R@10 0.0757)",
+    "issue630 chain control (collision 0.292)"
+  ],
+  "not_run": [],
+  "failed": [
+    "round-1 serial: mirror collapse",
+    "round-2 chain-first serial: Stage2 collision 0.7103 > 0.40",
+    "parallel-minus-identity: mirror L1/L2 14/35"
+  ],
+  "infra_faults": [],
+  "running": [],
+  "next_commands": [
+    "design a stabilised rotation/chain interaction (H6) in stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
+    "run the 50/300-epoch mirror before any formal Stage2",
+    "stage2_start TIGER_2018_rot2_rq; frozen Stage3 only after collision < 0.40"
+  ],
+  "blocked_by": null,
+  "updated_at": "2026-12-05T15:50:00+11:00"
+}

@@ -8,7 +8,6 @@
       "statement": "The issue's rotation-first serial order J_chain^T (J_rotation^T g) fixes the #632 double-count and is stable.",
       "status": "REFUTED",
       "evidence": [
-        "results/research/issue645/short_control.json",
         "results/research/issue645/diagnostic_50.log",
         "results/research/issue645/trajectory_50.json"
       ],
@@ -32,10 +31,11 @@
     {
       "id": "H3",
       "statement": "Chain-first, rotation-second (VJP = J_rotation^T (J_chain^T g)) keeps the chain on the stable chain-control gradient and avoids the ||e||/scale feedback.",
-      "status": "SUPPORTED",
+      "status": "REFUTED",
       "evidence": [
         "results/research/issue645/diagnostic_reverse_300.log",
-        "results/research/issue645/trajectory_300.json"
+        "results/stage2_RQ-VAE/_runs/stage2_4535da88e8b34abb91bed52ee0e2ecfa/TIGER_2018_rot2_rq/result/item_sids.json",
+        "results/stage2_RQ-VAE/TIGER_2018_rot2_rq/stage2_metrics/7f88713330b97bfcfe5dd969ef229a74c6ce30e011769dce9221502ce3592284.json"
       ],
       "origin_issue": 645,
       "opened_round": "r02",
@@ -45,10 +45,34 @@
     {
       "id": "H4",
       "statement": "The chain-first candidate passes the Stage2 collision gate and the frozen Stage3 acceptance line.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue645/VERDICT.md"
+      ],
+      "origin_issue": 645,
+      "opened_round": "r02",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "The #632 parallel sum with the identity double-count subtracted is a stable fix for the degenerate rotation case.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue645/diagnostic_pmi_300.log"
+      ],
+      "origin_issue": 645,
+      "opened_round": "r03",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "A mechanism that stabilises the rotation/chain interaction (rather than only changing the connection order) can pass admission and the Stage3 bar.",
       "status": "UNTESTED",
       "evidence": [],
       "origin_issue": 645,
-      "opened_round": "r02",
+      "opened_round": "r03",
       "last_update": "2026-12-05",
       "reopen_reason": null
     }
