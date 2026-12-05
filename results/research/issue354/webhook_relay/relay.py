@@ -3,7 +3,7 @@
 GitHub posts an ``issues`` event to ``POST /hook/<path_secret>``. The relay:
   1. verifies ``X-Hub-Signature-256`` against the configured GitHub secret,
   2. forwards every issue action except ``closed`` (owner 2026-12-05: reopened,
-     edited, labeled, assigned, ... all trigger the check),
+     edited, labeled, assigned, ... all trigger every configured routine),
   3. forwards ``{"text": "..."}`` to the routine's local trigger endpoint with
      ``Host`` rewritten to the loopback authority the pi-routines server
      requires, and the per-routine bearer token read fresh from tokens.json.
@@ -46,13 +46,20 @@ def verify(sig_header: str | None, body: bytes) -> bool:
     return hmac.compare_digest("sha256=" + digest, sig_header)
 
 
-def forward(text: str) -> tuple[int, str]:
-    token = token_for(CONFIG["routine_id"])
+def _routines() -> list[dict]:
+    if "routines" in CONFIG:
+        return list(CONFIG["routines"])
+    return [{"id": CONFIG["routine_id"], "api_url": CONFIG["api_url"]}]
+
+
+def forward_one(text: str, routine: dict) -> tuple[int, str]:
+    routine_id = routine["id"]
+    token = token_for(routine_id)
     if not token:
-        return 503, "routine token missing (run /routine-token generate)"
+        return 503, f"{routine_id}: routine token missing (run /routine-token generate)"
     payload = json.dumps({"text": text}).encode()
     req = urllib.request.Request(
-        CONFIG["api_url"],
+        routine.get("api_url", CONFIG["api_url"]),
         data=payload,
         method="POST",
         headers={
@@ -63,11 +70,17 @@ def forward(text: str) -> tuple[int, str]:
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status, resp.read(200).decode(errors="replace")
+            return resp.status, f"{routine_id}: " + resp.read(200).decode(errors="replace")
     except urllib.error.HTTPError as err:
-        return err.code, err.read(200).decode(errors="replace")
-    except Exception as err:  # server down / tunnel side
-        return 502, f"routine api unreachable: {type(err).__name__}"
+        return err.code, f"{routine_id}: " + err.read(200).decode(errors="replace")
+    except Exception as err:
+        return 502, f"{routine_id}: routine api unreachable: {type(err).__name__}"
+
+
+def forward(text: str) -> tuple[int, str]:
+    results = [forward_one(text, routine) for routine in _routines()]
+    ok = all(200 <= code < 300 for code, _ in results)
+    return (202 if ok else 502), "; ".join(body for _, body in results)
 
 
 class Handler(BaseHTTPRequestHandler):

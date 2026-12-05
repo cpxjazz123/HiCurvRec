@@ -1,4 +1,4 @@
-# GitHub issues → 十机制复现巡检（webhook relay）
+# GitHub issues → 巡检 routines（webhook relay）
 
 结构（模仿仓库已有的 relay.t3.codes 钩子形状：公网 HTTPS relay → 本机 agent 触发器）：
 
@@ -6,14 +6,14 @@
 GitHub repo webhook (issues)
   → https://<quick-tunnel>/hook/<path_secret>
   → relay.py (127.0.0.1:8787，校验 X-Hub-Signature-256)
-  → POST http://127.0.0.1:7424/routines/ten-mech-issue-watch/trigger  (Host 重写 + Bearer)
+  → POST http://127.0.0.1:7424/routines/<routine>/trigger  (Host 重写 + Bearer；fan-out 到全部 routine)
 ```
 
 ## 组件
 
 | 件 | 说明 |
 |---|---|
-| `relay.py` | 只接受 `POST /hook/<path_secret>`；HMAC 校验；除 issue `closed` 外全部 action 转发；转发 `{"text": ...}`（含 action/issue 编号/标题/标签/URL） |
+| `relay.py` | 只接受 `POST /hook/<path_secret>`；HMAC 校验；除 issue `closed` 外全部 action 转发到 `config.json.routines` 中的每个 routine；转发 `{"text": ...}`（含 action/issue 编号/标题/标签/URL） |
 | `config.json` | `path_secret`、`github_secret`、routine id、hook id、公网 host（**600，已 gitignore**） |
 | `update_hook.py` | quick tunnel 换域名后，用隧道日志里的 URL PATCH GitHub hook |
 | GitHub hook | `cpxjazz123/HiCurvRec` → id 由 `config.json` 记录，events=`issues`，content_type=json |
