@@ -1,0 +1,97 @@
+{
+ "candidate": {
+  "arm": "TIGER_2018_drqk_rq",
+  "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq",
+  "commit": "db782d186f5fdff25bd3c52fc991b8b2b3624d32",
+  "source_digest": "66221787e224c505bf4ae634a747013e7a1e4f46b0b47c615324569d3ec5e134",
+  "config_sha256": null,
+  "config": {},
+  "config_path": ""
+ },
+ "reference": {
+  "id": "arXiv:2606.01844v1",
+  "artifacts": [
+   {
+    "path": "reprodce_data/md/06_DRQ.md",
+    "sha256": "aebacf80e56abdda00f52f9b72462a4f36cbf97bf54260409064aac6d3ccd844"
+   },
+   {
+    "path": "reprodce_data/SOURCES.md",
+    "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+   }
+  ],
+  "equations": "section 4.2: frozen representation, per-level KMeans, nearest centroid and residual"
+ },
+ "verdict": "ALIGNED",
+ "alignment": {
+  "path": "paper",
+  "behaviors": [
+   {
+    "name": "distance_counterexample",
+    "input": "r=(1,0), c0=(1,2^-13), c1=(1,0) in float32",
+    "reference": "direct squared differences [2^-26, 0], argmin=1",
+    "candidate": "old=[0.0, 0.0]; new=[1.4901161193847656e-08, 0.0]; old_idx=0; new_idx=1",
+    "max_abs_error": 0.0,
+    "threshold": 1e-12,
+    "passed": true
+   },
+   {
+    "name": "get_indices_counterexample",
+    "input": "the same residual through the real RQVAE.get_indices path",
+    "reference": "direct argmin selects centroid index 1",
+    "candidate": "get_indices=1",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "real_kmeans_assignment_and_next_residual",
+    "input": "real sklearn KMeans fit on r=(1,0) and c0=(1,2^-13), seed 42",
+    "reference": "direct labels, then residual = r - selected centroid",
+    "candidate": "centers=[[[1.0, 0.0001220703125], [1.0, 0.0]]]; got=[[0], [1]]; expected=[[0], [1]]; old_idx=[0, 0]; old_residual=[[0.0, 0.0], [0.0, -0.0001220703125]]; new_residual=[[0.0, 0.0], [0.0, 0.0]]",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "swap_true_tie_and_ordinary",
+    "input": "swapped centroids, identical centroids, and 64 random non-boundary samples",
+    "reference": "swap -> index 0; true tie -> first index 0; ordinary -> direct argmin",
+    "candidate": "swap=0; tie=0; ordinary mismatches=0/64",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "candidate_drq_suite",
+    "input": "full candidate suite including #707-#709 regressions",
+    "reference": "all tests pass",
+    "candidate": "15 passed, 1 warning in 5.71s",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "three_layer_save_reload_binding",
+    "input": "Issue #707 binding test: 32 random 8-D items, three 4-way levels, seed 42",
+    "reference": "fitted centroids, residuals, hard indices and full SID reload exactly",
+    "candidate": "1 passed, 1 warning in 4.96s",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "only_distances_and_new_test_changed",
+    "input": "git diff e38ad98a33c2f0d82db96d34a1e806d39b048492..HEAD under the candidate tree",
+    "reference": "only model/layers.py and the new nearest-distance test",
+    "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/model/layers.py, stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests/test_offline_nearest_squared.py",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   }
+  ]
+ },
+ "deviation": {},
+ "gap": "",
+ "checked_at": "2026-12-05T23:33:52.620995+00:00"
+}

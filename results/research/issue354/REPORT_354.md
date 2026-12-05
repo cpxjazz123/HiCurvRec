@@ -114,7 +114,7 @@
 | QuaSID | **ALIGNED** | #657 同触发假负例掩码、#686 用户级 Swing 正对、#687 式 (5b) 归约、#688 训练/HaMR/评估/导出硬选码统一、#689 恢复论文离线 margin 0.8/0.5、#690 公开参考权重 0.2/0.1、#691 式 (13) 的 N+epsilon 归约、#692 跨块按商品数加权、#693 式 (5a) 逐商品重建平方 L2；证据 `.../14b8b754df2e__00ed04f4b50e__issue693.json` |
 | HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
 | Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；#696 重建改逐商品平方 L2，恢复强制首码选中行 1/D 梯度；#697 自由层选中码向量补直接重建边，三层梯度与硬索引求和参考逐位一致；#698 零前向码本边先求差再相加，grad/no-grad/硬和前向逐位一致；#699 跨块按实际商品数加权，2+1/1+2/均匀均与单批等权参考一致；#701 自由层 STE 前向返回精确硬查表码字，局部恒等/停止梯度与全参数梯度误差 0；#702 独立全路径 trie 与真实加载表逐 ID 一致（9,922/9,922），训练子集 9,892/9,892 及导出/重载首列一致；#703 平方欧氏距离改直接逐坐标差，反例假并列消除，随机/并列/交换/初始化/导出重载均与直接参考一致；#704 完整 Stage2 `stage2_5bc6c48c…` + 冻结 Stage3 `Dec-06-2026_09-31-38`，SID `89b86fe0…`、R@10 0.0861860；证据 `.../bba98ac72c77__00ed04f4b50e__issue703.json`，前序 `.../b2670a28f2f8__00ed04f4b50e__issue701.json`，前序 `.../5fb9f6cc8963__00ed04f4b50e__issue699.json`、`.../24f01316dca2__00ed04f4b50e__issue698.json`、`.../72c13cc37a08__00ed04f4b50e__issue697.json`、`.../0d200216dacf__00ed04f4b50e__issue696.json`、`.../b2b2c429854f__00ed04f4b50e__guided.json` |
-| DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；#707 终点先拟合再保存 checkpoint，码本/reload/SID 与独立 KMeans 参考一致；#708 连续损失改逐商品平方 L2 再对 batch 平均，反例 4.5 vs 旧 1.5、直接梯度恢复 `1/d`；#709 跨块按实际商品数/本轮商品数计权，2+1 与 1+2 对齐单批、4096/4096/1700 尾块不再放大 2.41 倍；证据 `.../e38ad98a33c2__noconfig__issue709.json`，前序 `.../9128a086903b__noconfig__issue708.json`、`.../c8bc2dd6adb9__noconfig__issue707.json`、`.../5ef715bf2775__noconfig__drq.json` |
+| DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；#707 终点先拟合再保存 checkpoint，码本/reload/SID 与独立 KMeans 参考一致；#708 连续损失改逐商品平方 L2；#709 跨块按实际商品数计权，尾块不再放大；#711 离线最近邻与 `get_indices` 改直接逐坐标平方差，反例 `[0,0]` 误选 0 修为 `[2^-26,0]` 选 1；证据 `.../db782d186f5f__noconfig__issue711.json`，前序 `.../e38ad98a33c2__noconfig__issue709.json`、`.../9128a086903b__noconfig__issue708.json`、`.../c8bc2dd6adb9__noconfig__issue707.json`、`.../5ef715bf2775__noconfig__drq.json` |
 | R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
 | QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks；#668 基础码字先进入仿射/残差块；#669 残差 MLP 全去偏置；#670 传统残差 KMeans 初始化；#671 码本/条件网络只从前缀重建和取梯度；证据 `.../ec5d9833315d__41abb9add194__issue671.json` |
@@ -363,5 +363,10 @@
 
 - 旧入口把每块均值乘 `1/n_chunks`：2+1 分块系数为 1/4、1/4、1/2；冻结 9,892 商品的 4096/4096/1700 切分使尾块商品系数为满块 2.4094 倍。修复按 `chunk_items/epoch_items` 计权后一次更新，单卡取完整训练集、DDP 取本 rank sampler 商品数。
 - 真实 encoder/decoder：2+1 旧误差 1.455 → 2.98e−8，1+2 2.423 → 3.58e−7；等长 2+2 两者一致（2.98e−8）。Eq. (2) 坐标和保持、RQ 泄漏 false；#707 binding 通过；DRQ 全量 12/12；隔离 diff 仅训练器与新增测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue709/REPORT.md`。
+
+### 2026-12-06 #711：DRQ 离线最近邻改用直接平方差
+
+- `VQLayer._distances` 的 float32 范数展开把 `||(1,2^-13)||²` 舍入为 1；反例 `r=(1,0)`、`c0=(1,2^-13)`、`c1=(1,0)` 旧距离 `[0,0]` 误选 0，直接平方差 `[2^-26,0]` 应选 1。修复只改距离计算，保留拟合顺序、硬 argmin、真正并列首索引与训练配置。
+- 真实 sklearn 拟合后索引由 `[0,0]` 变为 `[0,1]`，第二点第一层残差由 `[0,-2^-13]` 变为 0；交换码字得 0、真正等距得首索引 0、64 普通样本 0 不一致。三层保存/重载 binding 通过；DRQ 全量 15/15；隔离 diff 仅距离函数与新增测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue711/REPORT.md`。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
