@@ -1458,3 +1458,17 @@
   (`stage2_5a7e6639`, 1000 epochs) exports raw_unique 6322/9922 with
   **collision 0.3628 < 0.40**: the first #632 variant to pass admission, with
   levels [74, 118, 256, 55].
+
+## 2026-12-05 Rotation STE: Stage3 trainer identity corrected before measuring (#632)
+
+- A first launch at 14:21 went through `stage3_start` on the worktree trainer
+  (sha `83618216…`, single-card train batch 1024). That identity is outside the
+  #354 frozen protocol (`a0780aa6…`, batch 4096; the report already scores
+  `83618216…` runs as PROTOCOL_FAIL), so it was stopped during epoch 1 and left
+  no `test_final.json`.
+- The same SID (`1988603b…`) was relaunched at 14:29 through
+  `tools/stage3/frozen_run.py` (#424 snapshot of commit `0622399`, trainer
+  `a0780aa6…`, world 1, train batch 4096, infer 512, 150 epochs, beam 20).
+  `results/research/issue424/runs/TIGER_2018_rot2_rq/snapshot_manifest.json`
+  binds the frozen trainer/source hashes to this SID, checkpoint and export
+  manifest.
