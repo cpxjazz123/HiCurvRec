@@ -1,10 +1,19 @@
-"""Issue #354 group 1 (LETTER, #357): quantised alignment + constrained codebook clustering contrast.
+"""LETTER (arXiv:2405.07314v3): collaborative InfoNCE + constrained-clustering diversity.
 
-Diversity follows the paper's Eq. (4) and its `vq.py::diversity_loss_main_entry`:
-a capacity-constrained k-means partitions the codebook rows, each item looks up the cluster of its
-selected codeword, a seeded same-cluster codeword (never the selected one) is the positive target,
-and the quantised vector scored against the full codebook forms the cross-entropy logits with the
-current codeword masked.
+Collaborative alignment follows paper Eq. (3) and the author's
+``rqvae.py::CF_loss``: the quantised 32-d representation is embedded into the
+64-d CF space with a fixed seeded orthonormal map (a dimension adaptation only,
+norm preserving), and the batch cross-entropy uses the raw inner product, with
+no cosine normalisation and no temperature.
+
+Diversity follows paper Eq. (4) and ``vq.py::diversity_loss_main_entry``: a
+capacity-constrained k-means partitions each codebook, each item looks up the
+cluster of its selected codeword, a seeded same-cluster codeword (never the
+selected one) is the positive target, and the selected codeword itself is scored
+against the full codebook with the self codeword masked.  The loss is a function
+of the codebook only: as in the author code it is computed from
+``embedding(indices)`` before the straight-through replacement, so no gradient
+reaches the encoder residual.
 """
 from __future__ import annotations
 
@@ -17,7 +26,6 @@ import torch.nn.functional as F
 
 COEFF_COLLAB = 0.10
 COEFF_DIV = 0.01
-TEMPERATURE = 0.07
 BATCH_PER_RANK = 256
 COLLAB = "results/research/issue354/collab_354.npz"
 SEED = 42
@@ -149,6 +157,26 @@ def eq4_diversity(x_q, indices, codebook, labels, rng):
     return F.cross_entropy(logits - mask, y)
 
 
+def collab_loss(q: torch.Tensor, cf: torch.Tensor, proj: torch.Tensor) -> torch.Tensor:
+    """Paper Eq. (3) / author ``rqvae.py::CF_loss``.
+
+    ``proj`` (d_cf x d_q) has orthonormal columns, so embedding the quantised
+    vector into the CF dimension preserves its norm; the logits are the raw
+    inner product with the batch CF embeddings.
+    """
+    p = q @ proj.t()
+    logits = p @ cf.t()
+    return F.cross_entropy(logits, torch.arange(len(q), device=q.device))
+
+
+def level_diversity(residual: torch.Tensor, layer, indices: torch.Tensor,
+                    labels, rng) -> torch.Tensor:
+    """Paper Eq. (4) at the author's placement (pre-STE, codeword only)."""
+    del residual  # kept in the signature to mirror the per-level residual input
+    codeword = layer.embed(indices)
+    return eq4_diversity(codeword, indices, layer.embed.weight, labels, rng)
+
+
 class LetterAux:
     def __init__(self, repo_root, arm, embeddings, device, world_size, rank):
         self.repo_root = Path(repo_root)
@@ -160,7 +188,6 @@ class LetterAux:
         self.n_items = int(embeddings.shape[0])
         collab = np.load(self.repo_root / COLLAB)
         self.collab = torch.from_numpy(collab["z"].astype(np.float32)).to(device)
-        self.collab = F.normalize(self.collab, dim=-1)
         # Fixed dimension adaptation 32 -> 64 (the frozen teacher is 64-d): a seeded
         # orthonormal projection with no gradient. The co-alignment objective reaches the
         # quantised path through q; the projection itself is not a trainable parameter and
@@ -216,9 +243,7 @@ class LetterAux:
         items = torch.from_numpy(idx.astype(np.int64)).to(self.device)
         z = raw_module.encoder(self.embeddings[items])
         q, _, _, _ = raw_module.rq(z)           # quantised representation (LETTER Eq. 3 target)
-        p = F.normalize(q @ self.proj_weight.t(), dim=-1)
-        logits = p @ self.collab.t() / TEMPERATURE
-        collab_loss = F.cross_entropy(logits, torch.arange(len(idx), device=self.device))
+        collab = collab_loss(q, self.collab[items], self.proj_weight)
         # LETTER Eq. (4): same-cluster codeword contrastive loss per level. The cluster labels are
         # computed once from the initial codebook (the reference clusters at initialisation); the
         # quantised vector (STE) carries the encoder gradient, the codebook gradient flows through
@@ -228,13 +253,12 @@ class LetterAux:
         for layer, r in zip(raw_module.rq.vq_layers, residuals):
             cost = layer._distances(r)
             ind = layer._indices(cost, False)
-            q_level = r + (layer.embed(ind) - r).detach()
             key = id(layer)
             if key not in self._labels:
                 self._labels[key] = constrained_labels(layer.embed.weight)
-            div = div + eq4_diversity(q_level, ind, layer.embed.weight, self._labels[key], self.rng)
+            div = div + level_diversity(r, layer, ind, self._labels[key], self.rng)
         div_loss = div / len(residuals)
-        loss = COEFF_COLLAB * collab_loss + COEFF_DIV * div_loss
+        loss = COEFF_COLLAB * collab + COEFF_DIV * div_loss
         enc_params = [p_ for p_ in raw_module.encoder.parameters() if p_.requires_grad]
         code_params = [p_ for layer_ in raw_module.rq.vq_layers for p_ in layer_.parameters()
                        if p_.requires_grad]
@@ -252,7 +276,7 @@ class LetterAux:
             if p_.grad is None:
                 p_.grad = torch.zeros_like(p_)
             p_.grad.add_(g, alpha=float(weight) * scale)
-        stats = {"collab": float(collab_loss.detach()), "div": float(div_loss.detach()), "scale": float(scale)}
+        stats = {"collab": float(collab.detach()), "div": float(div_loss.detach()), "scale": float(scale)}
         self.last = stats
         return stats
 
@@ -261,6 +285,6 @@ class LetterAux:
 
     def identity(self):
         return {"collab_sha256": hashlib.sha256((self.repo_root / COLLAB).read_bytes()).hexdigest(),
-                "coeff_collab": COEFF_COLLAB, "coeff_div": COEFF_DIV, "temperature": TEMPERATURE,
-                "alignment": "quantised representation (LETTER Eq. 3) through a fixed seeded 32->64 orthonormal projection",
+                "coeff_collab": COEFF_COLLAB, "coeff_div": COEFF_DIV, "temperature": 1.0,
+                "alignment": "raw-inner-product CE (LETTER Eq. 3) on the quantised representation through a fixed seeded 32->64 orthonormal projection",
                 "diversity": "LETTER Eq. 4: per-epoch capacity-constrained codebook clustering + seeded same-cluster codeword contrastive CE", "clusters": CLUSTERS, "kmeans_iters": KMEANS_ITERS}

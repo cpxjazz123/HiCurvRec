@@ -15,8 +15,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_letter5_rq")
-REPO = Path(__file__).resolve().parents[3]
+TREE = Path(__file__).resolve().parents[1]
+REPO = TREE.parents[2]
 sys.path.insert(0, str(TREE))
 import letter2 as l2  # noqa: E402
 from model import RQVAE  # noqa: E402
@@ -108,3 +108,51 @@ def test_labels_refresh_at_epoch_entry():
     assert aux._labels_epoch == 2
     refreshed = {k: v.copy() for k, v in aux._labels.items()}
     assert any(not np.array_equal(first[k], refreshed[k]) for k in first)
+
+
+def test_collab_loss_uses_the_author_raw_inner_product():
+    """Issue #656: paper Eq. (3) and rqvae.py::CF_loss are a raw-dot-product CE."""
+    torch.manual_seed(0)
+    q = torch.randn(4, 32)
+    h = torch.randn(4, 64)
+    proj = torch.linalg.qr(torch.randn(64, 32)).Q
+    got = l2.collab_loss(q, h, proj)
+    expected = F.cross_entropy((q @ proj.t()) @ h.t(), torch.arange(4))
+    assert torch.allclose(got, expected, atol=1e-6)
+    # The old normalized/temperature-0.07 shape is a different objective.
+    legacy = F.cross_entropy(
+        F.normalize(q @ proj.t(), dim=-1) @ F.normalize(h, dim=-1).t() / 0.07,
+        torch.arange(4))
+    assert abs(float(got) - float(legacy)) > 1e-3
+
+
+def test_level_diversity_gradient_is_codebook_only():
+    """Issue #656: the author computes Eq. (4) from embedding(indices), pre-STE."""
+    torch.manual_seed(0)
+    layer = SimpleNamespace(embed=torch.nn.Embedding(8, 4))
+    with torch.no_grad():
+        layer.embed.weight.copy_(torch.randn(8, 4))
+    labels = np.array([0, 0, 1, 1, 2, 2, 3, 3])
+    indices = torch.tensor([0, 1])
+    residual = torch.randn(2, 4, requires_grad=True)
+    loss = l2.level_diversity(residual, layer, indices, labels, np.random.default_rng(42))
+    loss.backward()
+    assert residual.grad is None or float(residual.grad.abs().sum()) == 0.0
+    assert layer.embed.weight.grad is not None
+    assert float(layer.embed.weight.grad.abs().sum()) > 0.0
+
+
+def test_collab_uses_the_batch_cf_rows():
+    """Issue #656: author CE is over the in-batch CF embeddings, not the catalogue."""
+    torch.manual_seed(0)
+    model = RQVAE(_cfg(), in_dim=32)
+    model.eval()
+    emb = torch.randn(300, 32)
+    aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
+    items = torch.arange(17, 17 + 64)
+    aux.next_batch = lambda: items.numpy()
+    stats = aux.step(model, weight=0.5, epoch=1)
+    with torch.no_grad():
+        q, _, _, _ = model.rq(model.encoder(emb[items]))
+        ref = l2.collab_loss(q, aux.collab[items], aux.proj_weight)
+    assert abs(stats["collab"] - float(ref)) < 1e-5
