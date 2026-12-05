@@ -23,6 +23,7 @@ What the number refers to, and the checksum of every uploaded file, goes into
 from __future__ import annotations
 
 import argparse
+import fcntl
 import gzip
 import hashlib
 import io
@@ -326,6 +327,17 @@ def stage(arm: str, staging: Path, tree: Path | None = None,
     return files, archive_key(arm, sid), drift
 
 
+def ledger_key(key: str, generation: str) -> str:
+    """One SID can produce several Stage3 generations; each archive is its own entry.
+
+    Without an explicit generation the historical arm/SID key is kept, so a
+    single-run arm is unchanged. With one, the generation is appended so a later
+    run of the same SID never overwrites the earlier numbered archive.
+    """
+    tag = generation.strip().strip("/").replace("/", "__")
+    return key if not tag else key + "@" + tag
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("arm")
@@ -349,8 +361,16 @@ def main() -> int:
         files, key, drift = stage(args.arm, staging,
                                   Path(args.tree).resolve() if args.tree else None,
                                   args.generation, args.allow_binding_drift)
-        ledger = Ledger()
-        number = ledger.assign(key)
+        lock_path = RESEARCH / "_stage" / "ledger.lock"
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        with lock_path.open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            ledger = Ledger()
+            number = ledger.assign(ledger_key(key, args.generation))
+            if not args.dry_run:
+                # Reserve the number before the network write: two concurrent
+                # uploads must not both choose the same empty number.
+                ledger.save()
         target = upload_directory(staging, number, dry_run=args.dry_run)
         if not args.dry_run:
             verify_upload(number, files, require_table=True)
@@ -360,9 +380,14 @@ def main() -> int:
             extra["binding_drift"] = sorted(drift)
         if args.note:
             extra["note"] = args.note
-        ledger.record(number, key, files, extra)
         if not args.dry_run:
-            ledger.save()
+            with lock_path.open("w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                ledger = Ledger()
+                ledger.record(number, ledger_key(key, args.generation), files, extra)
+                ledger.save()
+        else:
+            ledger.record(number, ledger_key(key, args.generation), files, extra)
         print("%s: %d files, recall keys %d -> %s" % (
             args.arm, len(files), len(json.loads((staging / "recall.json").read_text())), target))
         print(("would upload to " if args.dry_run else "uploaded to ") + target)

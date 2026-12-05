@@ -219,8 +219,15 @@
 
 - 授权固定版本:树源码 `0f15a6b`,配置 `00ed04f4b50e…`。Stage2 `stage2_7aec1b06…`(单卡、1000 epochs、seed 42、global batch 4096)完成 1000/1000,最终 collision `0.093429`,SID SHA-256 `001f90a9…`,checkpoint `7a322a07…`;分层记录 `results/stage2_RQ-VAE/TIGER_2018_letter5_rq/stage2_metrics/001f90a9….json`(L3 collision 0.09363,L1 distinct 96,L2 prefix 3563,L3 trigram 8993)。
 - Stage3 generation `Dec-06-2026_01-15-27`:150/150,seed 42,beam 20,单卡(per-process train batch 1024、infer 512);**test_R@10 0.069756 > 0.065 采纳线**,R@5 0.058816,NDCG@10 0.053760;低于冻结基线 0.1036。
-- R2 六件套归档 `r2:genrec/362/`(源码树、item_sids、rqvae_best、recall、decode_trace、decode_trace_table);台账 `r2_ledger.json`。
+- R2 六件套归档 `r2:genrec/364/`(源码树、item_sids、rqvae_best、recall、decode_trace、decode_trace_table);台账 `r2_ledger.json`。
 - 完整记录 `results/research/issue679/REPORT.md`。未调参、未换机制、未重跑。
+
+
+### 2026-12-06 #680：LETTER 冻结快照 Stage3 补跑
+
+- 复用 #679 Stage2 `stage2_7aec1b06…` 与 SID `001f90a9…`(未重跑)。Stage3 使用冻结快照 `9956a50d` 的 trainer(SHA `a0780aa6…`),world_size 1、train batch 4096、infer 512、150 epochs、seed 42、beam 20。
+- generation `Dec-06-2026_02-06-01`:150/150,总墙钟 1190.94 s;**test_R@10 0.078233**,R@5 0.065800,NDCG@10 0.061240;过 0.065 采纳线,低于基线 0.1036。
+- #679 的 `Dec-06-2026_01-15-27`(batch 1024)保留为协议漂移记录(R2 364),不替代本次(冻结快照 R2 362)。完整记录 `results/research/issue680/REPORT.md`。
 
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

@@ -27,7 +27,7 @@ Stage3 入场:sid_quality collision `0.0936303 < 0.40` 允许;诊断 quant_error
 | trainer SHA-256 | `83618216…4cf` |
 | 判读 | R@10 `0.069756 > 0.065` 采纳线;低于冻结基线 `0.1036` |
 
-decode trace 已由该 generation 生成(`decode_trace.npz`、`decode_trace_table.csv`、manifest、shards),upload_stage3 的六件套校验通过后归档 **r2:genrec/362/**:`TIGER_2018_letter5_rq/`(Stage2 源码与 archive_binding/export_manifest)、`item_sids.json`、`rqvae_best.pth`、`recall.json`、`decode_trace.npz`、`decode_trace_table.csv`;台账 `results/research/issue139/r2_ledger.json` 的 `362`。
+decode trace 已由该 generation 生成(`decode_trace.npz`、`decode_trace_table.csv`、manifest、shards),upload_stage3 的六件套校验通过后归档 **r2:genrec/364/**:`TIGER_2018_letter5_rq/`(Stage2 源码与 archive_binding/export_manifest)、`item_sids.json`、`rqvae_best.pth`、`recall.json`、`decode_trace.npz`、`decode_trace_table.csv`;台账 `results/research/issue139/r2_ledger.json` 的 `364`。
 
 ## 记录
 

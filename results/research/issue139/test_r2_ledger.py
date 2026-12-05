@@ -263,6 +263,24 @@ def test_the_uploaders_stage_inside_the_repository() -> str:
     return "both uploaders keep their staging directory inside the repository"
 
 
+def test_two_generations_of_one_sid_get_distinct_archive_numbers(tmp_path) -> str:
+    """Re-running Stage3 on the same SID must not overwrite the earlier archive."""
+    import hashlib
+
+    import upload_stage3
+
+    ledger = _fresh_ledger()
+    sid = tmp_path / "item_sids.json"
+    sid.write_text("{}")
+    base = upload_stage3.archive_key("TIGER_RQ-VAE", sid)
+    first = ledger.assign(upload_stage3.ledger_key(base, "Amazon_2018_Instruments/Run1"))
+    second = ledger.assign(upload_stage3.ledger_key(base, "Amazon_2018_Instruments/Run2"))
+    assert first != second
+    assert ledger.assign(upload_stage3.ledger_key(base, "Amazon_2018_Instruments/Run1")) == first
+    assert upload_stage3.ledger_key(base, "") == base
+    return "two generations keep separate numbers"
+
+
 if __name__ == "__main__":
     failures = 0
     for test in (test_record_merges_instead_of_replacing,
