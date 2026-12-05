@@ -117,3 +117,30 @@ def test_exact_antipodal_keeps_the_plane_rotation():
     # keeps its sign, and the ||q||/||e|| scale is 1.
     expected = torch.tensor([[-0.3, -0.7, 0.0, 0.0]])
     assert torch.allclose(e.grad, expected, atol=1e-6)
+
+
+def test_exact_antipodal_keeps_complement_and_applies_the_scale():
+    """Issue #655: the 180-degree fallback flips the plane, keeps the rest."""
+    e = torch.tensor([[1.0, 0.0, 0.0, 0.0]], requires_grad=True)
+    q = torch.tensor([[-1.0, 0.0, 0.0, 0.0]])
+    grad = torch.tensor([[0.3, 0.7, 0.2, 0.0]])
+    RotationSTE.apply(e, q).backward(grad)
+    scale = 1.0 / (1.0 + 1e-6)
+    expected = scale * torch.tensor([[-0.3, -0.7, 0.2, 0.0]])
+    assert torch.allclose(e.grad, expected, atol=1e-6)
+
+
+def test_exact_antipodal_small_norm_uses_a_unit_axis():
+    """Issue #655: the soft-normalised u is not a unit projection axis.
+
+    e=(2e-6, 0, 0), q=-e, g=(1,0,0).  The half-angle sum is zero, so the
+    fallback runs.  The geometric 180-degree flip gives -1 along the first
+    axis before the overall scale ||q||/(||e||+1e-6) = 2/3, i.e. -2/3 after.
+    The old fallback used u=(2/3,0,0), giving 1-2*(2/3)^2 = 1/9 before scale.
+    """
+    e = torch.tensor([[2e-6, 0.0, 0.0]], requires_grad=True)
+    q = -e.detach().clone()
+    grad = torch.tensor([[1.0, 0.0, 0.0]])
+    RotationSTE.apply(e, q).backward(grad)
+    assert torch.allclose(e.grad, torch.tensor([[-2.0 / 3.0, 0.0, 0.0]]),
+                          atol=1e-12)

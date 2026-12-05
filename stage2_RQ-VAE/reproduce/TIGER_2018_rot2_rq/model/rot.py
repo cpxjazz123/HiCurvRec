@@ -84,11 +84,16 @@ class RotationSTE(torch.autograd.Function):
         # rotation (issue 630).  Rotate that plane by 180 degrees with a
         # deterministic orthogonal direction v and keep the orthogonal complement.
         exact = (ns <= tiny) & (ne > eps)
-        idx = u.detach().abs().argmin(-1, keepdim=True)
-        v = torch.zeros_like(u).scatter_(-1, idx, 1.0)
-        v = v - (v * u.detach()).sum(-1, keepdim=True) * u.detach()
+        # The fallback needs a true unit encoder direction: the soft-normalised
+        # u = e/(||e||+1e-6) has norm < 1, so u u^T is not an orthogonal
+        # projection.  Use e/||e|| only inside this singular branch (issue 655);
+        # the normal branch keeps the author's additive denominator above.
+        u_true = (e.detach() / ne.clamp_min(tiny)).detach()
+        idx = u_true.abs().argmin(-1, keepdim=True)
+        v = torch.zeros_like(u_true).scatter_(-1, idx, 1.0)
+        v = v - (v * u_true).sum(-1, keepdim=True) * u_true
         v = v / v.norm(dim=-1, keepdim=True).clamp_min(tiny)
-        g_exact = (grad - 2 * (grad * u.detach()).sum(-1, keepdim=True) * u.detach()
+        g_exact = (grad - 2 * (grad * u_true).sum(-1, keepdim=True) * u_true
                    - 2 * (grad * v).sum(-1, keepdim=True) * v)
         g = torch.where(exact, g_exact, g)
         if ctx.unit_scale:
