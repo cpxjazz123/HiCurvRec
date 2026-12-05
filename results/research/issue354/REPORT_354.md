@@ -163,6 +163,7 @@
 - 作者 `QINCoStep` 的残差 MLP 两次线性均为 `bias=False`，仅拼接投影 `MLPconcat` 保留偏置；旧候选使用默认偏置，非零输出偏置见证下旧块输出 `x + bias`，作者块输出 `x`。
 - 修复后残差 MLP 无偏置、拼接投影保留偏置；独立作者式无偏置实现与候选的块输出、整个条件网络值与 VJP 一致（值误差 `4.77e-07`，VJP 误差 0）。
 - #668 基础码字顺序、真实 stack 选码/累计重建（`7.15e-07`）、首层、checkpoint 重载 SID、两段前向与前缀梯度全部回归通过；qinco3 全部 19 测试通过。修复前 `a230045e7`，修复后 `d5b48392f`；证据 `.../d5b48392f9d5__41abb9add194__issue669.json`。
-- 整组审计 ALIGNED；按 #669 要求随后用该最终版本再跑冻结 Stage2/Stage3，结果另行记录。
+- 整组审计 ALIGNED；按 #669 要求用该最终版本再跑冻结 Stage2。run `stage2_f92fedfc2…` 在 epoch 49 触发树内塌缩守卫（`per-level unique codes [1, 3, 4]`）而 `exited_incomplete`，无 SID 导出，Stage3 未启动；按失败如实记录，不调参、不重跑（§19g），对齐判定不变。完整记录见 `results/research/issue669/STAGE2_RUN_RECORD.md`。
+- #668 的 `a230045e7` 两阶段数据（SID `14c4c127…`、collision 0.9985 waived、R@10 0.08356、R2 358）保留为历史实验，不替代最终版本。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
