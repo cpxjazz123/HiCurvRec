@@ -34,7 +34,9 @@ def main() -> int:
     url = base + "/hook/" + CONFIG["path_secret"]
     out = subprocess.run(
         ["gh", "api", "-X", "PATCH", f"repos/{CONFIG['repo']}/hooks/{HOOK_ID}",
-         "-f", f"config[url]={url}"],
+         "-f", f"config[url]={url}", "-f", "config[content_type]=json",
+         "-f", "config[insecure_ssl]=0",
+         "-f", f"config[secret]={CONFIG['github_secret']}"],
         capture_output=True, text=True)
     print(out.stdout[:300] or out.stderr[:300])
     return out.returncode
