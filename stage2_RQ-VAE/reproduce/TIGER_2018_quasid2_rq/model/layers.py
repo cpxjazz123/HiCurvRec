@@ -112,7 +112,11 @@ class VQLayer(nn.Module):
         return self.distance(latent, self.get_code_embs())
 
     def _indices(self, distances: torch.Tensor, infer_use_sk: bool) -> torch.Tensor:
-        if (self.training and self.use_sk) or (self.use_sk and infer_use_sk):
+        # Issue #688: the SID is a per-item mapping. Training, HaMR and the
+        # evaluation/export path must use the same per-row nearest codeword, so
+        # the joint Sinkhorn assignment is only reachable by an explicit request
+        # (production never passes infer_use_sk=True).
+        if self.use_sk and infer_use_sk:
             centered = self.center_distance(distances).double()
             q = self.sinkhorn(centered, self.sk_epsilon, self.sk_iters)
             if torch.isnan(q).any() or torch.isinf(q).any():

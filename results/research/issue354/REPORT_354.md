@@ -259,4 +259,10 @@
 - 真实小模型/真实 criterion:值与独立参考误差 ≤1e-6;新旧缩放差 = L·D(本配置 18,树配置 96×);剪裁前直接梯度误差 ≤1e-6;停止分支仍为零。QuaSID 测试 16/16;#686/#657 回归保持;仅三个 loss 文件与新增测试变更。审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue687/REPORT.md`。
 
 
+### 2026-12-06 #688：QuaSID 末层硬选码三路统一
+
+- 旧训练/HaMR 的末层用 Sinkhorn 联合分配,评估/导出用逐行最近邻;同一商品末层码随批次变化。修复:`_indices` 仅在显式 `infer_use_sk=True` 时用 Sinkhorn,训练、HaMR、评估、导出统一逐商品硬选码;前两层、残差、停止梯度、β 与系数不变。
+- 确定性对照:旧末层码 `[0,0,0],[0,0,1]` vs 评估 `[0,0,0],[0,0,0]`;单商品旧码 `0`、同批时 `1`。修复后真实 RQVAE 训练/HaMR/评估与独立参考逐位一致;训练与评估损失/梯度误差 ≤1e-6;同一对商品 Hamming 1→0(full)。QuaSID 测试 20/20;#687/#686/#657 回归保持;审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue688/REPORT.md`。
+
+
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

@@ -1,0 +1,240 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_quasid2_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq",
+    "commit": "faa5692ad0f553d2c4f18a0737c21279234b09e8",
+    "source_digest": "37fe2ef9949a39658e50589b63fcd922e6aed1265a3427b97ad39dc5b3c80bb7",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2603.00632v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/03_QuaSID.md",
+        "sha256": "06acb408ad57a6e9b779a6654f3e9869e3fb1a45ddd2c50b2919c12aaad7d9d8"
+      }
+    ],
+    "selector": "per-item nearest codeword (standard residual VQ)"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "old_training_code_differs_from_eval_export",
+        "input": "two latents both prefer the last code 0 by distance; the old joint Sinkhorn balances to 0/1",
+        "reference": "",
+        "candidate": "old=[[0, 0, 0], [0, 0, 1]] eval=[[0, 0, 0], [0, 0, 0]] alone_old_last=[0]",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md",
+        "old": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "eval": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "batch_dependent": true
+      },
+      {
+        "name": "new_training_code_is_the_per_item_argmin",
+        "input": "the last layer uses the per-row nearest codeword in both modes",
+        "reference": "",
+        "candidate": "train=[[0, 0, 0], [0, 0, 0]] eval=[[0, 0, 0], [0, 0, 0]]",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md",
+        "train": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "permuting_the_batch_recovers_by_item_id",
+        "input": "the per-item code follows its own row, not a batch position",
+        "reference": "",
+        "candidate": "permuted=[[0, 0, 0], [0, 0, 0]]",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md",
+        "permuted": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "hamming_eligibility_changes_with_the_corrected_code",
+        "input": "the same two items change from partial (1) to full (0) collision",
+        "reference": "",
+        "candidate": "old_hamming=1 new_hamming=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md",
+        "old_hamming": 1,
+        "new_hamming": 0
+      },
+      {
+        "name": "quantisation_value_changes_only_through_the_corrected_code",
+        "input": "Eq. (5b) on the crafted residuals; same formula, corrected hard codes",
+        "reference": "",
+        "candidate": "old=2.442187309 new=0.004687500",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md",
+        "old": 2.4421873092651367,
+        "new": 0.004687500186264515,
+        "residual_delta": 1.0
+      },
+      {
+        "name": "real_training_hamr_and_eval_codes_match_the_reference",
+        "input": "real RQVAE; HaMR takes rq(encoder(z).detach()) in training mode",
+        "reference": "",
+        "candidate": "equal_train_eval=True equal_hamr=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md",
+        "reference_equal": true
+      },
+      {
+        "name": "train_and_eval_values_and_gradients_now_match",
+        "input": "identical models, same batch; train versus eval forward and Eq. (5b) backward",
+        "reference": "",
+        "candidate": "value_err=0.000e+00 grad_err=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md"
+      },
+      {
+        "name": "eq5b_reduction_unchanged",
+        "input": "#687 per-item squared L2, level sum, batch mean",
+        "reference": "",
+        "candidate": "error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md"
+      },
+      {
+        "name": "swing_dual_tower_and_cvpm_regressions",
+        "input": "#686 Swing Eq. (2) fixture and #657 mask/gradient behaviours",
+        "reference": "",
+        "candidate": "two_user_score=0.136082763 mask_err=0.000e+00 both=True cvpm=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md"
+      },
+      {
+        "name": "only_the_last_layer_selection_changed",
+        "input": "base faa5692ad0f5 versus current tree",
+        "reference": "",
+        "candidate": "changed=['stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/model/layers.py']",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue688/REPORT.md",
+        "changed": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/model/layers.py"
+        ]
+      }
+    ],
+    "adaptations": [
+      "The SID is a per-item mapping: the last residual level now uses the same per-row hard argmin in training, HaMR labels, evaluation and export. The joint Sinkhorn assignment is reachable only by an explicit infer_use_sk=True request, which production never sends.",
+      "The first two levels, residual progression, stop-gradient sides, beta and all loss coefficients are unchanged. The corrected hard code is expected to change Eq. (5b) values and downstream Hamming eligibility; the independent reference measures those changes."
+    ]
+  },
+  "repair": {
+    "issue": 688,
+    "before_commit": "faa5692ad0f553d2c4f18a0737c21279234b09e8",
+    "before_source_sha256": {
+      "model/layers.py": "0d5eacf6b3cbfe8874c2b8d54f7c7554de1ade392ae8b54521b53cecec4c994a",
+      "model/model.py": "f00683ecbc87888890b587cd34eb496c779360ea7c724f6f0e53cd8aaa4d23c1",
+      "train_rqvae.py": "5c2626dc08da01603c9cc872af52163ae6ab6342d2b8ad517a3de2117cfc05fc",
+      "losses/quantization.py": "732269729d80c4c730eac422da3b1fe6334d991f00e1a4a3aeb04223af231125"
+    },
+    "after_source_sha256": {
+      "model/layers.py": "3c08c6382e9011ea9ad530ad8d96bdbe9d2442e4831e58dc44b6fa44a47ea17d",
+      "model/model.py": "f00683ecbc87888890b587cd34eb496c779360ea7c724f6f0e53cd8aaa4d23c1",
+      "train_rqvae.py": "5c2626dc08da01603c9cc872af52163ae6ab6342d2b8ad517a3de2117cfc05fc",
+      "losses/quantization.py": "732269729d80c4c730eac422da3b1fe6334d991f00e1a4a3aeb04223af231125"
+    },
+    "config_changed": false,
+    "full_stage2_or_stage3_run": false
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T18:34:30.339330+00:00"
+}
