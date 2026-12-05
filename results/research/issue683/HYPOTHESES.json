@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 683,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The frozen FFL target loses direction; a deterministic directed singular embedding mixed through a learned gate can recover it",
+      "status": "REFUTED",
+      "evidence": [
+        "results/stage3_T5Train/TIGER_2018_graphffl_directedcurv_rq/logs/Amazon_2018_Instruments/Dec-06-2026_03-18-51/test_final.json",
+        "2,321 hits; baseline_ref 2,304; S(ffl) 2,334"
+      ],
+      "origin_issue": 683,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "alpha and c both leave their zero initialization and the mixed target differs from T0",
+      "status": "SUPPORTED",
+      "evidence": [
+        "stage2_8f3c04fb093b4a44b32d3067f80695d3: alpha=0.590837, c=0.094686, alpha_grad=0.001931, c_grad=7.97e-08"
+      ],
+      "origin_issue": 683,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "DirectedCurvCorrectionRQ reaches S(ffl) >= 2,334 hits",
+      "status": "REFUTED",
+      "evidence": [
+        "results/stage3_T5Train/TIGER_2018_graphffl_directedcurv_rq/logs/Amazon_2018_Instruments/Dec-06-2026_03-18-51/test_final.json",
+        "2,321 hits; baseline_ref 2,304; S(ffl) 2,334"
+      ],
+      "origin_issue": 683,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "alpha=0 reproduces T0 bitwise",
+      "status": "SUPPORTED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphffl_directedcurv_rq/tests/test_directed.py::test_alpha_zero_is_bitwise_t0",
+        "graphcoord_summary directed_curvature.alpha0_target_equal=true"
+      ],
+      "origin_issue": 683,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    }
+  ]
+}
