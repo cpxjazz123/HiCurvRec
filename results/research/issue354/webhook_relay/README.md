@@ -59,13 +59,30 @@ curl -X POST https://<host>/hook/<path_secret> -H 'x-github-event: issues' -d '{
    `webhook("github")` 触发器，`t3 workflow hooks` 给出 `/api/hooks/wf-.../<secret>` 路径；
 2. 公网 URL = `https://relay.t3.codes/v1/hooks/<endpointKey>` + 该路径（去掉 `/api/hooks` 前缀），
    `endpointKey` 取自托管隧道名 `t3coderelay-managedendpoint-prod-<key>` 的最后 16 位；
-3. GitHub hook `720840687` 已指向该 URL（events=issues，JSON，secret 保留）；
+3. GitHub hook `720840687` 指向当前 workflow hook 的公网 URL（events=issues，JSON，secret 保留）；
+   2026-12-05 16:04 已重新 PATCH 到当前路径；
 4. 工作流只做一件事：把事件文本 POST 给 `127.0.0.1:7424/routines/ten-mech-issue-watch/trigger`，
    实际检查/完成 issue 仍由 omp 例程执行。
 
-已验证：`curl` 带签名 POST 到 relay 返回 `202 {"runId":...}`，工作流运行到 `forward` 步；
-当前唯一缺口是 omp 的 `/routine-server start`（7424 未监听），否则该步报
-`connect ECONNREFUSED 127.0.0.1:7424` 并暂停。
+已验证（2026-12-05 16:04）：`closed` 探测 POST 返回 `202` 且被 workflow 跳过（默认 run 列表不显示）；
+`reopened` 探测 POST 返回 `202` 并进入 forward 步，因 7424 未监听而
+`connect ECONNREFUSED 127.0.0.1:7424` 暂停。触发过滤本身已按“除 closed 外全部”工作。
+
+### 2026-12-05 16:01 T3 持久化
+
+本机没有 systemd user manager（`XDG_RUNTIME_DIR` 为空，`t3 service install` 报
+`BootServicePrerequisiteError: [user-manager-unavailable]`），因此不能装成服务。当前用 tmux 常驻：
+
+```bash
+tmux new-session -d -s t3 'cd ~ && exec t3 --mode web --no-browser > ~/.t3/t3-server.out 2>&1'
+```
+
+- 监听 `127.0.0.1:3773`，workflow `ten-mech-issue-watch@1` 已注册，cloudflared relay 已连（4 条 tunnel connection）。
+- 当前托管隧道名 `t3coderelay-managedendpoint-prod-8234878d2fb052d5` → endpointKey `8234878d2fb052d5`。
+- `t3 workflow hooks` 给出当前 `/api/hooks/wf-ten-mech-issue-watch.github/<secret>`；若 T3 重启后 secret 变化，
+  需重新把 GitHub hook `720840687` 的 URL PATCH 到新的公网路径。
+- 仍未完成：omp 会话里 `/routine-server start`（7424）。没有它，workflow 的 forward 步会
+  `ECONNREFUSED` 并暂停；启动后可 `t3 workflow resume <run>` 重试。
 
 因此 `relay.py` / cloudflared quick tunnel / `update_hook.py` 仅作为无 T3 Connect 时的备用路径，
 现已停用（隧道与本地 relay 进程已停止）；若 T3 服务或 Connect 失效，可改回备用路径。
