@@ -45,14 +45,20 @@ class QincoLayer(nn.Module):
             [ResidualBlock(self.dim, hidden) for _ in range(self.blocks_num)])
 
     def candidate_vectors(self, previous_reconstruction: torch.Tensor) -> torch.Tensor:
-        """The implicit neural codebook (paper Sec. 3): v_j = c_j + f(x_prev, c_j)."""
+        """The implicit neural codebook (paper Sec. 3): v_j = f(x_prev, c_j).
+
+        The author's step first forms ``c + MLPconcat([c, x_prev])`` and only
+        then applies the residual blocks (issue #668); the project's input
+        order is (x_prev, c), mapped to the author's (c, x_prev) by the
+        weights already learned for this layout.
+        """
         batch = previous_reconstruction.shape[0]
         cand = self.base.weight.unsqueeze(0).expand(batch, -1, -1)
         pairs = torch.cat(
             [previous_reconstruction.unsqueeze(1).expand(batch, self.size, -1), cand], dim=-1)
-        h = self.proj(pairs.reshape(-1, 2 * self.dim)).view(batch, self.size, self.dim)
+        h = cand + self.proj(pairs.reshape(-1, 2 * self.dim)).view(batch, self.size, self.dim)
         for block in self.blocks:
             h = block(h)
-        vectors = cand + h
+        vectors = h
         self.last_variance = float(vectors.var(dim=1).mean().detach()) if vectors.shape[0] else 0.0
         return vectors

@@ -90,17 +90,18 @@ def test_interfaces_and_reload():
     path.unlink()
 
 
-def test_implicit_codebook_is_base_plus_conditional_residual():
+def test_implicit_codebook_is_the_author_base_first_step():
+    """Issue #668: c + MLPconcat([c, xhat]) enters the blocks first."""
     torch.manual_seed(0)
     layer = QincoLayer(16, 8)
     r = torch.randn(4, 8)
     cand = layer.base.weight
     pairs = torch.cat([r.unsqueeze(1).expand(-1, 16, -1),
                        cand.unsqueeze(0).expand(4, -1, -1)], -1).reshape(-1, 16)
-    h = layer.proj(pairs)
+    h = cand.unsqueeze(0) + layer.proj(pairs).view(4, 16, 8)
     for block in layer.blocks:
         h = block(h)
-    expected = cand.unsqueeze(0) + h.view(4, 16, 8)
+    expected = h
     v = layer.candidate_vectors(r)
     assert torch.allclose(v, expected, atol=1e-6)
     assert float(v.var(dim=1).mean()) > 0  # different j candidates differ for the same x
