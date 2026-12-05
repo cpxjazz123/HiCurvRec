@@ -82,6 +82,9 @@ def run(mode):
             elif mode == "hybrid":
                 single = RotationSTE.apply(e, q.detach())
                 recon = model.decoder(single + (q - q.detach()))
+            elif mode == "hybrid_scaled":
+                single = RotationSTE.apply(e, q.detach())
+                recon = model.decoder(single + (q - q.detach()))
             else:
                 recon = model.decoder(RotationSTE.apply(e, q.detach()))
             loss, comps = criterion(recon, batch, parts)
@@ -104,7 +107,7 @@ def run(mode):
     return rows
 
 
-all_rows = run("chain") + run("hybrid")
+all_rows = run("chain") + run("hybrid_scaled")
 out = Path("results/research/issue632/trajectory.json")
 out.write_text(json.dumps(all_rows, indent=2))
 print("wrote", out)

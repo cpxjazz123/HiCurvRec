@@ -38,7 +38,7 @@ class RQVAE(nn.Module):
         # reaches the encoder through one stop-grad rotation plus the per-level
         # chain carried by the zero-valued (quantized - detached) term (issue
         # 632: the single rotation alone collapsed the level-2 occupancy).
-        single = RotationSTE.apply(encoded, quantized.detach(), True)
+        single = RotationSTE.apply(encoded, quantized.detach())
         reconstructed = self.decoder(single + (quantized - quantized.detach()))
         return reconstructed, quant_parts, int(unused_codes), tokens
 
