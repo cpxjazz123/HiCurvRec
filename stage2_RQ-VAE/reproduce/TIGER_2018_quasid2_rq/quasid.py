@@ -9,8 +9,8 @@
 - HaMR: mask-conditioned hinge margins on the cosine distance, partitioned by the SID Hamming
   distance: full collisions (H=0) and partial collisions (0<H<=R).
 
-The constants are recorded here and bound to the paper's section 5.6 sensitivity setup; the
-loss structure follows equations (6)-(11) of the paper.
+The margins are the paper's offline setup (Appendix A.2: R=1, m_full=0.8,
+m_partial=0.5); the loss structure follows equations (6)-(12) of the paper.
 """
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ TEMPERATURE = 0.1
 LAMBDA_CL = 0.1
 LAMBDA_FULL = 1.0
 LAMBDA_PARTIAL = 0.5
-MARGIN_FULL = 0.5
-MARGIN_PARTIAL = 0.3
+MARGIN_FULL = 0.8
+MARGIN_PARTIAL = 0.5
 HAMMING_RADIUS = 1
 PAIR_BATCH = 2048
 
