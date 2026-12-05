@@ -13,6 +13,7 @@
 | 1f LETTER (原版求解器) | KMeansConstrained 移植 + 逐 epoch 重聚类 | 0.0536 | ALLOW | **0.0819** | R2 165; 对账逐位一致; 未达 >8.45% 判据 |
 | 1g LETTER (对齐终版 #679) | 每真实批次同量化 Eq.(3)/(4),固定系数无额外门控 | 0.0936 | ALLOW | **0.0698** | R2 362; 单卡 1000/150 epoch; SID 001f90a9; 过 0.065 采纳线、低于基线 |
 | 2 CoST | 量化保真对比（z↔q̂ 批内 InfoNCE） | 0.0450 | ALLOW | **0.0781** | R2 144 |
+| 2b CoST (唯一三码 #684) | 真实批次 Eq.(3)/(4),共享 64 项码本唯一三码导出 | 0.0000 | ALLOW | **0.0922** | R2 368; 1000/150 epoch; SID 5932267f; 过 0.065、低于基线 |
 | 3 QuaSID | 双塔协同 + CVPM + HaMR 冲突 margin | 0.0490 | ALLOW | **0.0780** | R2 146 |
 | 4 HG-Rec | Poincaré 球双曲量化 | 0.0805（主路径）/0.0471（aux） | ALLOW | **0.0826**（严格协议：基线训练器 batch 4096, R2 181） | 主路径 0.0826; 旧 aux 0.0778 (R2 147); batch-1024 口径 0.0645 已废弃 |
 | 5 Guided SID | 类别桶约束首层（前三段类别 trie 合并，97 桶） | 0.1373 | ALLOW | **0.0636** | R2 172, 内建轨迹 0 失配 |
@@ -235,6 +236,14 @@
 - 旧导出在唯一三码后附加第四列伪码(RecBole extend),下游 Stage3 因此读到 4 码。修复删除 `_extend_collisions`;`_sid_rows` 校验行宽/码值/全量唯一后把量化器选中三码原样写入 NPY/JSON,重复即报错不补齐。
 - 真实 checkpoint 全量 9922 商品对照:新导出行宽 3、与 `get_indices` 逐项一致、唯一 9922/9922;旧入口行宽 4。冻结 Stage3 实读 `n_digit=3`,标签为三码+EOS;旧 4 列为四码+EOS。贪心冲突 6715 行、3207 个唯一组,例 item 21 `[27,36,59]`→`[27,36,55]`。
 - CoST 树测试 13/13、#657 对齐检查 ALIGNED、整组审计 10/10。未运行完整 Stage2/Stage3;既有 4 列 SID 的历史 Stage3 结果保留为协议漂移记录。证据 `results/research/issue682/export_evidence.json`。
+
+
+### 2026-12-06 #684：CoST 唯一三码对齐版完整实跑
+
+- 固定提交 `9a6a261`、配置 `df0b40f4…`。Stage2 `stage2_effad8aa…` 单卡、1000/1000 epochs、seed 42、global batch 4096;导出宽度 3、唯一 9922/9922、collision 0.0。最终 SID `5932267f…`(框架从 checkpoint 重导出;trainer 原表 `4510d1a8…` 保留,177 行不同但同为唯一三码)。
+- 分层:L1 distinct 55、L2 prefix 807、L3 trigram 9922、L1 Hard ER 4.004、refinement gain 5.034 bits;记录已在 Stage3 前落盘。
+- Stage3 generation `Dec-06-2026_04-41-45`:冻结快照 `9956a50d`/trainer `a0780aa6…`,world_size 1、batch 4096、infer 512、150 epochs、seed 42、beam 20;**test_R@10 0.092161**,R@5 0.077951,NDCG@10 0.073117;过 0.065 采纳线,低于基线 0.1036。
+- decode trace rank mismatches 0;R2 六件套 `r2:genrec/368/`。完整记录 `results/research/issue684/REPORT.md`。
 
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
