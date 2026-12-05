@@ -40,4 +40,20 @@
 
 ## Infra snapshot
 
-`results/research/issue673/infra_snapshot_1.json`.
+`results/research/issue673/infra_snapshot_1.json`; checkpoint 3 is identical.
+
+## Execution
+
+### Target and tests
+- m3 2-simplex target; λ `0.4290848290`, faces `204,756`.
+- λ=0 arrays/digest equal `graphm3.build_arrays`.
+- 54 tests pass; 5 mutations; grad_check PASS; DDP PASS.
+
+### Stage2
+- `stage2_a13ee202ab724effbfae024526250d29`, 1000 epochs, 4 ranks, 49 s.
+- Collision `0.0291272`; SID `b16e83f2…`; layer `l3_collision 0.0287240`.
+
+### Stage3
+- Generation `Dec-05-2026_23-58-10`: **2,281 / 24,772**, `R@10 0.0920797675`.
+- Stage4 PASS (`audit_20261205T130818Z`), R2 `r2:genrec/359/`.
+- Decision: `< 2,397`, negative; next m3 expert required, no other motif.
