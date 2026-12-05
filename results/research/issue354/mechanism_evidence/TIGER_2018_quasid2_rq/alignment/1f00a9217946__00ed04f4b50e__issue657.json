@@ -1,0 +1,173 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_quasid2_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq",
+    "commit": "1f00a92179460c9a14b2eed09afdd9e89e8360bc",
+    "source_digest": "a574ca5e65346efbd1628d72c9145eccf79c5c139c6d46025beff6eaca0aba0d",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2603.00632v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/03_QuaSID.md",
+        "sha256": "06acb408ad57a6e9b779a6654f3e9869e3fb1a45ddd2c50b2919c12aaad7d9d8"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "dual_tower_masks_same_trigger_false_negatives",
+        "input": "six pairs grouped by trigger id {10,20,30}; masked vs unmasked CE",
+        "reference": "paper L_cl: denominator keeps n=m and drops n != m when id(e_t^n)=id(e_t^m)",
+        "candidate": "tensor(10.8396)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/quasid_alignment/quasid_alignment.md",
+        "masked_pairs": 8,
+        "unmasked_value": 10.839953422546387,
+        "masked_difference": 0.0003414154052734375
+      },
+      {
+        "name": "dual_tower_gradients_reach_both_sides",
+        "input": "eight 16-d embeddings in four trigger/target pairs",
+        "reference": "the InfoNCE cross-entropy backpropagates into trigger and target encoder outputs",
+        "candidate": "trigger_grad=1.023e+01 target_grad=9.270e+00",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/quasid_alignment/quasid_alignment.md",
+        "trigger_grad": 10.23412036895752,
+        "target_grad": 9.26974868774414
+      },
+      {
+        "name": "cvpm_mask_matches_paper_mask_product",
+        "input": "five positions, two repeated items and two constructed positives",
+        "reference": "CVPM: M = M^i2i * M^item; same-id (including self) and the constructed positive pairs are removed both ways",
+        "candidate": "tensor([[0., 0., 0., 1., 1.],\n        [0., 0., 1., 1., 0.],\n        [0., 1., 0., 1., 1.],\n        [1., 1., 1., 0., 0.],\n        [1., 0., 1., 0., 0.]])",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/quasid_alignment/quasid_alignment.md",
+        "masked": 13,
+        "total": 25
+      },
+      {
+        "name": "hamr_loss_matches_paper_hinges",
+        "input": "six SIDs with a full collision, two partial collisions and masked pairs",
+        "reference": "paper HaMR: lambda_full/|Omega_full| * sum relu(m_full - d_c) + lambda_partial/|Omega_partial| * sum relu(m_partial - d_c), R=1",
+        "candidate": "tensor(0.)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/quasid_alignment/quasid_alignment.md",
+        "full_pairs": 2,
+        "partial_pairs": 6,
+        "m_full": 0.5,
+        "m_partial": 0.3,
+        "lambda_full": 1.0,
+        "lambda_partial": 0.5
+      },
+      {
+        "name": "hamr_full_collision_is_the_stronger_penalty",
+        "input": "two nearly identical embeddings, full vs one-token partial collision",
+        "reference": "m_full >= m_partial and lambda_full > 0 make a full collision at the same cosine distance cost at least the partial hinge",
+        "candidate": "full=0.500000 partial=0.150000",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/quasid_alignment/quasid_alignment.md",
+        "full_value": 0.5,
+        "partial_value": 0.15000000596046448
+      },
+      {
+        "name": "real_pair_batch_loss_and_gradients",
+        "input": "full 768-d tokenizer config, 32 Swing-style pairs, eval selection",
+        "reference": "L = L_rec + L_rq + L_HaMR + L_cl assembled as the trainer does; the 32-pair batch carries repeated triggers for the masked InfoNCE",
+        "candidate": "cl=3.473816 hamr=0.303592 enc_grad=1.095e+03",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/quasid_alignment/quasid_alignment.md",
+        "cl": 3.473816156387329,
+        "hamr": 0.30359217524528503,
+        "base_lrec_lrq": 1.751762866973877,
+        "combined": 2.4027366638183594,
+        "encoder_grad": 1094.6729298233986,
+        "finite": true,
+        "repeated_trigger_count": 4
+      }
+    ],
+    "constants": {
+      "paper_offline": {
+        "R": 1,
+        "m_full": 0.8,
+        "m_partial": 0.5,
+        "lambda_cl_tuned_peak": 0.1,
+        "lambda_full_range": [
+          0.05,
+          0.8
+        ],
+        "lambda_partial_range": [
+          0.01,
+          0.8
+        ],
+        "lambda_full_best": 0.2,
+        "lambda_partial_best": 0.1
+      },
+      "candidate": {
+        "R": 1,
+        "m_full": 0.5,
+        "m_partial": 0.3,
+        "lambda_cl": 0.1,
+        "lambda_full": 1.0,
+        "lambda_partial": 0.5,
+        "temperature": 0.1
+      },
+      "note": "weights and margins are frozen experiment constants (no retuning under the one-run policy); only the structural mask in L_cl was changed by issue #657"
+    },
+    "adaptations": [
+      "The paper's mini-batch is 2B concatenated trigger/target instances. The candidate uses one pair batch per epoch (PAIR_BATCH=2048 pairs = 4096 instances), which preserves the 2B structure and the positional CVPM masks.",
+      "The paper states margins 0.8/0.5 and R=1 for its offline experiments; the frozen candidate preserves its recorded constants (0.5/0.3, R=1) and its swing-pair sampler. Weights and margins are not retuned under the one-run policy; the structural L_cl mask is the only issue #657 change."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T06:51:06.447873+00:00"
+}
