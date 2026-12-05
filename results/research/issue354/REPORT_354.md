@@ -88,3 +88,11 @@
 - R3：当前树闸门 0.5667（历史 0.6871/0.9959），未达 0.40；waived 测量 0.08397 仅作记录。
 - Rotation2：重建支路替换三变体全部坍缩（0.447–0.480），见组 9 增补与 #632 结论。
 - 归档合规：184（LETTER5）/185（QuaSID2）/186（GRIT3）为六件套规则生效前的 5 件套，缺 `decode_trace_table.csv`；已用各自 checkpoint 只读重放补生成后按同键重传补齐。
+
+### 2026-12-05 复核更正：指标口径 ≠ 复现通过
+
+按冻结 Stage3 trainer `a0780aa6…` 重新审计后，此前“过线”的 CoST3（R@10 0.09668）实际使用了不同的 trainer sha `83618216…`，判定 `PROTOCOL_FAIL`；HG-Rec3、Guided、DRQ 亦为 `PROTOCOL_FAIL`（trainer 分别 83618216/34bc57d3）。
+
+当前仅三个组满足「冻结协议 + R@10 > 0.0845」的**指标过线**（`METRIC_PASS`，尚无机制证据）：LETTER5 0.10225（R2 184）、QuaSID2 0.08994（R2 185）、GRIT3 0.08615（R2 186）。R3-VAE / Rotation2 / QINCo3 闸门拒；Rotation2 新版本（collision 0.3628）待 Stage3。
+
+结论收紧：在补齐机制对齐证据（`mechanism_evidence/`，代码路径或论文公式路径 + 真实入口 + checkpoint 重载导出）之前，任何组都不得标 `REPRO_PASS` 或“复现成功”。第 5 组论文口径更正为 arXiv:2609.22227（Guided SID），CAT-ID2 仅辅助参考。

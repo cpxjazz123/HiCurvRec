@@ -1,0 +1,24 @@
+# 十机制来源清单（论文版本 + 官方代码 commit + 参考函数）
+
+固定口径：每组的论文版本、代码 commit 与参考函数/公式在此登记；机制验收证据必须引用本表的条目。
+代码为浅克隆，commit 只作核对用途；`reprodce_data/md/` 是 pandoc 转换（公式逐字来自 LaTeX 源，非 OCR）。
+
+| # | 机制 | 论文（版本/文件） | 官方代码（URL @ commit） | 参考函数 / 公式 | 与复现目标的对应关系 |
+|---|---|---|---|---|---|
+| 1 | LETTER | arXiv:2405.07314v3 · `md/01_LETTER.md` | https://github.com/HonghuiBao2000/LETTER @ `8d0154e28de37dbb6e24871c508ad8ddb1921cda` | 语义正则 `L_Sem = L_Recon + L_RQ-VAE`（式 4）；多样性约束（论文式 (4) 的约束聚类 + 同簇码字对比）；`quantizer*`/`loss*` 中的对应实现 | `reproduce/TIGER_2018_letter5_rq` 实现约束首层桶 + 同簇对比；注意仓库中 letter5 的多样性项需按论文式 (4) 口径核对 |
+| 2 | CoST | arXiv:2404.14774v2 · `md/02_CoST.md` | 无官方仓库 | 式：`L_re = L_mse + L_rq`，`L_rq` 含 sg() 提交项；`L_cl` 批内 InfoNCE；`L_co = α L_cl + L_rq` | `reproduce/TIGER_2018_cost3_rq`；按式 (3)-(5) 核对 InfoNCE 的正负样本构造与温度 |
+| 3 | QuaSID | arXiv:2603.00632v1 · `md/03_QuaSID.md` | 无官方仓库 | 式 (6)-(11)：qualification-aware 冲突/资格项、CVPM 与 HaMR margin | `reproduce/TIGER_2018_quasid2_rq`；核对碰撞资格权重、margin 与双塔协同项 |
+| 4 | HG-Rec | ICML'26 PMLR v306 `zhang26ht` · `papers/04_HG-Rec.pdf` · `md/04_HG-Rec.md` | 无官方仓库（论文声明代码 https://github.com/zar123123/HG-Rec，未在 arXiv/PMLR 源中给出 commit） | 式 (1)-(8) 与 Algorithm 1：Poincaré 距离、exp/log 映射、切空间残差、双曲损失 `L^H_recon + L^H_rqvae`；式 (11)-(12) 的 `K_ℓ ∝ K_1 γ^ℓ` | `reproduce/TIGER_2018_hgrec3_rq`；**另受 #436 验收契约约束**：真实流形约束、零点/重合有限梯度、逐层距离与残差对账、重载 checkpoint 复算 SID、冻结 Stage3 `a0780aa6…` |
+| 5 | Guided SID | arXiv:2609.22227v1《Guiding the coarse levels of semantic IDs makes the fine levels learnable》· `md/05_GuidedSID.md` · `papers/05_GuidedSID_2609.22227.pdf` | 无官方仓库 | 粗层按可映射类别属性分桶（替换首层最近邻分配），细层保持 RQ；类别文本入 prompt 的协同设计 | `reproduce/TIGER_2018_guided_rq`；**辅助参考**：CAT-ID2 arXiv:2511.01461（`papers/05_GuidedSID_CAT-ID2.pdf`、`code/CAT-ID2@99bc2d60…`）只用于类别树 ID 的构造参考，不是本组论文口径 |
+| 6 | DRQ | arXiv:2606.01844v1 · `md/06_DRQ.md` | 无官方仓库 | overlap 核 `K(c_i,c_j)=exp(-‖c_i-c_j‖²/4σ²)`、`O_π`、`K_eff=1/O_π`、`L = E[‖x-D(E(x))‖²] + λ L_contrastive` | `reproduce/TIGER_2018_drqk_rq`；核对解耦码本与 overlap/K_eff 项的实际接入 |
+| 7 | R3-VAE | arXiv:2604.11440v3 · `md/07_R3-VAE.md` | 无官方仓库 | 参考向量引导的评分残差量化、SC/PD 损失（论文式） | `reproduce/TIGER_2018_r3_rq`；核对参考向量与评分向量在码本/残差中的角色及 SC/PD 损失路径 |
+| 8 | GRIT-VQ | arXiv:2602.01140 · `md/08_GRIT-VQ.md`（CPAL 2026） | 无官方仓库 | 广义半径 `r` 的有界化、积分码本变换（paper Sec. 4.3 的共享线性变换）、直通梯度 | `reproduce/TIGER_2018_grit3_rq`；grit3 已含 sigmoid 半径界（旧 unbounded 树 0.9998 拒） |
+| 9 | Rotation Trick | arXiv:2410.06424v2 · `md/09_RotationTrick.md` | https://github.com/cfifty/rotation_trick @ `99104924a2a61d393be30567ee8a47b350050622` | `VQVAE.get_very_efficient_rotation` 与 `forward(rot=True)`（该 commit 的 `src/models/vq_vae.py` L104-L156） | `reproduce/TIGER_2018_rot2_rq`；反传必须与作者式 `e − 2(e·w)w + 2(e·u)qn` 的 VJP 一致（#623/#625/#628/#630 已逐项对齐并测试） |
+| 10 | QINCo | arXiv:2401.14732 · `md/10_QINCo.md` | https://github.com/facebookresearch/Qinco @ `5a324954d5c9b3700d4407d6cc24c3db6e52890e` | 式 (2)-(3)：`min_k ‖r^m − f_{θ_m}(x̂^m, c̄_k^m)‖²`，逐候选条件码本 | `reproduce/TIGER_2018_qinco3_rq`；注意 #385 曾指出共享 Linear 平移不满足逐候选非线性，**候选必须是逐候选独立网络** |
+
+## 读取与校验
+
+- 论文 Markdown：`md/NN_*.md`；公式审计：`FORMULA_AUDIT.md`（块数、平衡性、关键公式抽样）。
+- 代码：`code/<name>/`，上面表格的 commit 即克隆时的 HEAD（`git -C code/<name> rev-parse HEAD` 可复验）。
+- arXiv 源码：`src/<id>/`（e-print 解包），pandoc 二进制：`bin/pandoc-*/bin/pandoc`。
+- Guided SID 的论文身份在 2026-12-05 复核后更正为 arXiv:2609.22227；CAT-ID2 保留为辅助参考，二者不得混用为同一机制。
