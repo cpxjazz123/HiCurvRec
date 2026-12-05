@@ -113,7 +113,7 @@
 | CoST | **ALIGNED** | 逐式核对 Eq. (3)(4) 与 L_re+L_co 组合、共享码本/唯一三码；证据 `.../8f668e64990d__df0b40f487b8__issue657.json` |
 | QuaSID | **ALIGNED** | #657 同触发假负例掩码、#686 用户级 Swing 正对、#687 式 (5b) 归约、#688 训练/HaMR/评估/导出硬选码统一、#689 恢复论文离线 margin 0.8/0.5、#690 公开参考权重 0.2/0.1、#691 式 (13) 的 N+epsilon 归约、#692 跨块按商品数加权、#693 式 (5a) 逐商品重建平方 L2；证据 `.../14b8b754df2e__00ed04f4b50e__issue693.json` |
 | HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
-| Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；#696 重建改逐商品平方 L2，恢复强制首码选中行 1/D 梯度；#697 自由层选中码向量补直接重建边，三层梯度与硬索引求和参考逐位一致；#698 零前向码本边先求差再相加，grad/no-grad/硬和前向逐位一致；#699 跨块按实际商品数加权，2+1/1+2/均匀均与单批等权参考一致；#701 自由层 STE 前向返回精确硬查表码字，局部恒等/停止梯度与全参数梯度误差 0；#702 独立全路径 trie 与真实加载表逐 ID 一致（9,922/9,922），训练子集 9,892/9,892 及导出/重载首列一致；#703 平方欧氏距离改直接逐坐标差，反例假并列消除，随机/并列/交换/初始化/导出重载均与直接参考一致；证据 `.../bba98ac72c77__00ed04f4b50e__issue703.json`，前序 `.../b2670a28f2f8__00ed04f4b50e__issue701.json`，前序 `.../5fb9f6cc8963__00ed04f4b50e__issue699.json`、`.../24f01316dca2__00ed04f4b50e__issue698.json`、`.../72c13cc37a08__00ed04f4b50e__issue697.json`、`.../0d200216dacf__00ed04f4b50e__issue696.json`、`.../b2b2c429854f__00ed04f4b50e__guided.json` |
+| Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；#696 重建改逐商品平方 L2，恢复强制首码选中行 1/D 梯度；#697 自由层选中码向量补直接重建边，三层梯度与硬索引求和参考逐位一致；#698 零前向码本边先求差再相加，grad/no-grad/硬和前向逐位一致；#699 跨块按实际商品数加权，2+1/1+2/均匀均与单批等权参考一致；#701 自由层 STE 前向返回精确硬查表码字，局部恒等/停止梯度与全参数梯度误差 0；#702 独立全路径 trie 与真实加载表逐 ID 一致（9,922/9,922），训练子集 9,892/9,892 及导出/重载首列一致；#703 平方欧氏距离改直接逐坐标差，反例假并列消除，随机/并列/交换/初始化/导出重载均与直接参考一致；#704 完整 Stage2 `stage2_5bc6c48c…` + 冻结 Stage3 `Dec-06-2026_09-31-38`，SID `89b86fe0…`、R@10 0.0861860；证据 `.../bba98ac72c77__00ed04f4b50e__issue703.json`，前序 `.../b2670a28f2f8__00ed04f4b50e__issue701.json`，前序 `.../5fb9f6cc8963__00ed04f4b50e__issue699.json`、`.../24f01316dca2__00ed04f4b50e__issue698.json`、`.../72c13cc37a08__00ed04f4b50e__issue697.json`、`.../0d200216dacf__00ed04f4b50e__issue696.json`、`.../b2b2c429854f__00ed04f4b50e__guided.json` |
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
 | R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
@@ -343,5 +343,10 @@
 
 - 旧展开式 `||r||² - 2r·c + ||c||²` 在 float32 下可把公共大项舍入相同；反例 `r=(1,0), c0=(1,2^-13), c1=(1,0)` 旧距离 `[0,0]` 误选 c0，直接坐标差参考为 `[2^-26,0]` 应选 c1。修复改为逐坐标相减平方求和，注册表描述同步；硬 argmin、真实并列首索引、强制首码与配置不变。
 - 真实 RQVAE 的 SID/导出/decoder 输入与直接参考逐位一致；交换码字、真实并列、64×256 随机样本、两个自由层、初始化最近邻残差、导出/重载全部误差 0。Guided 测试 25/25；#696–#702 回归保持；隔离 diff 仅距离模块与新增测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue703/REPORT.md`。
+
+### 2026-12-06 #704：Guided SID 对齐版完整 Stage2/Stage3
+
+- Stage2 `stage2_5bc6c48c13b34065a084baf417ebde28`：固定提交 `bba98ac`，single-gpu、1000 epochs、batch 4096、seed 42；checkpoint `a02abb58…`，最终 SID `89b86fe0…`，9,922×4 且完整唯一，三码 8,201，L3 collision 0.17345，逐层占用 256/92/130。导出闸门首次改写遗漏 Guided 强制首码（252 个首码、5,244 个差异），已保留为证据并用 checkpoint + 冻结桶表重新导出，首码 9,922/9,922 精确一致。
+- Stage3 快照 `9956a50d`，trainer `a0780aa6…`、beam `22632b0c…`，generation `Dec-06-2026_09-31-38`，world 1 / train 4096 / infer 512 / 150 epochs / seed 42 / beam 20；checkpoint `038f51ac…`。Test n=24,772：R@10 **0.0861860**、R@5 0.0722590、NDCG@10 0.0662955、NDCG@5 0.0617864。首次 Stage3 `09-25-43` 因错误闸门表作废；正式结果只用修正 SID。记录 `results/research/issue704/REPORT.md`。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

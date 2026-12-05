@@ -1,0 +1,145 @@
+{
+  "run_id": "stage2_5bc6c48c13b34065a084baf417ebde28",
+  "arm": "TIGER_2018_guided_rq",
+  "result_dir": "results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result",
+  "source_tree": "results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/src",
+  "source_digest": "e91b2b9435162894c139e5195b4ef268dedbb7869697e6c524251ed7e345c132",
+  "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+  "candidate_tree_digest": "e55a7b75cf30b9951bd77a6312c9fe99bc24265211d2a040fa25cb5945f5ea51",
+  "candidate_config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+  "item_sids": "results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/item_sids.json",
+  "item_sids_sha256": "89b86fe02dc5181362fc45640a53c7e8190826d7ad6e368d7992aaf3ff2a8eef",
+  "item_sids_trainer_sha256": "2a3cc746ca1ec07bb249092cf05b813d032424281ad03d11bcc2d2a0015e3a81",
+  "item_sids_gate_no_forced_sha256": "fdc943f812e88679eb3973dcca440fc1e9b6f3e39bab5cd044c1e8d99219390c",
+  "sids_npy_sha256": "2f4b26b4c50f04dd0f87fd1b5bb07a44c4713bd358a54770505d34f626a96750",
+  "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/rqvae_best.pth",
+  "checkpoint_sha256": "a02abb58c67d18a1ab18464d9d8d93312d89fbd0da5f53fc1335cc3469d1ffd5",
+  "export_manifest_sha256": "0a9a4051b317f1b0f8eb0364141cab247df4e2aecc89d255a813ed94cea40d24",
+  "export_manifest": {
+    "checked_at": "2026-12-06T09:40:00+00:00",
+    "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/rqvae_best.pth",
+    "checkpoint_sha256": "a02abb58c67d18a1ab18464d9d8d93312d89fbd0da5f53fc1335cc3469d1ffd5",
+    "differing_items": 0,
+    "items": 9922,
+    "original_differing_items": 37,
+    "original_sid_sha256": "fdc943f812e88679eb3973dcca440fc1e9b6f3e39bab5cd044c1e8d99219390c",
+    "rewritten_from_checkpoint": true,
+    "same_l1": 1.0,
+    "same_l3": 1.0,
+    "schema": "genrec.stage2.export_manifest/1",
+    "sid": "results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/item_sids.json",
+    "sid_sha256": "89b86fe02dc5181362fc45640a53c7e8190826d7ad6e368d7992aaf3ff2a8eef",
+    "tokens_match": true,
+    "tokens_sha256": "8a78a0acf818a3f2052592180c9e79b84c932b774ba71a3e98167ed1c1e969ec",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq"
+  },
+  "items": 9922,
+  "row_widths": [
+    4
+  ],
+  "first_unique": 256,
+  "distinct_triples": 8201,
+  "collision_final_sid": 0.17345293287643615,
+  "unique_full_sid": 9922,
+  "level_unique": [
+    256,
+    92,
+    130,
+    53
+  ],
+  "trainer_first_unique": 256,
+  "trainer_distinct_triples": 8205,
+  "trainer_collision": 0.1730497883491232,
+  "npy_shape": [
+    9922,
+    4
+  ],
+  "npy_collision": 0.1730497883491232,
+  "train_start": {
+    "event": "train_start",
+    "timestamp": 1796509036.546161,
+    "wall_time_s": 3.18,
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/src/config/train_config.json",
+    "epochs": 1000,
+    "batch_size_per_rank": 4096,
+    "total_batch_size": 4096,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "hidden_sizes": [
+      512,
+      256,
+      128
+    ],
+    "codebook_num": 3,
+    "codebook_size": [
+      256,
+      256,
+      256
+    ],
+    "codebook_dim": 32,
+    "beta": 0.25,
+    "vq_type": "vq",
+    "ema_decay": 0.99,
+    "sk_epsilon": 0.003,
+    "sk_iters": 50,
+    "pca_dim": 0,
+    "xavier_init": true,
+    "warmup_epochs": 50,
+    "gradient_clip_norm": 1.0,
+    "optimizer": "AdamW",
+    "seed": 42,
+    "num_workers": 0,
+    "eval_interval": 50,
+    "early_stop": "disabled",
+    "all_items": 9922,
+    "train_items": 9892,
+    "embedding_shape": [
+      9922,
+      768
+    ],
+    "world_size": 1
+  },
+  "train_end": {
+    "event": "train_end",
+    "timestamp": 1796509160.402831,
+    "wall_time_s": 127.037,
+    "total_wall_time_s": 127.031,
+    "final_collision": 0.1730497883491232,
+    "checkpoint_selection": "final_epoch",
+    "sid_shape": [
+      9922,
+      4
+    ],
+    "output_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/sids_for_hgrec.npy",
+    "output_json": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/item_sids.json",
+    "unique_after_extend": 9922
+  },
+  "metrics_rows": 1004,
+  "completion_receipt": {
+    "schema": "genrec.stage2.completion/1",
+    "run_id": "stage2_5bc6c48c13b34065a084baf417ebde28",
+    "arm": "TIGER_2018_guided_rq",
+    "status": "completed",
+    "exit_code": 0,
+    "source_digest": "788239d87af01c272d80de87843f5aecdef1dfdc3846cb5b245922588b3152b9",
+    "source_tree": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/src",
+    "entrypoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/src/execution_entry.py",
+    "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result",
+    "logs": {
+      "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/logs/train_run.log",
+      "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/logs/train_migrated.log",
+      "metrics": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5bc6c48c13b34065a084baf417ebde28/TIGER_2018_guided_rq/result/logs/training_metrics.jsonl"
+    },
+    "metrics_rows": 1004,
+    "last_epoch": 1000,
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "global_batch_size": null,
+    "artifacts": [
+      "item_sids.json",
+      "rqvae_best.pth",
+      "sids_for_hgrec.npy"
+    ]
+  }
+}
