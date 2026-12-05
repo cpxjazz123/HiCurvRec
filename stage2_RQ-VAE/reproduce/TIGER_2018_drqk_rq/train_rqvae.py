@@ -223,6 +223,11 @@ def continuous_reconstruction_loss(reconstructed, target):
     return squared.mean()
 
 
+def continuous_chunk_loss(loss, chunk_items, total_items):
+    """Weight a per-chunk item mean by its exact share of the epoch items."""
+    return loss * (float(chunk_items) / float(total_items))
+
+
 def save_final_checkpoint_and_export(model, embeddings, checkpoint, output_sid,
                                      output_json, codebook_sizes, final_collision,
                                      epoch, seed):
@@ -381,29 +386,30 @@ def main() -> None:
         recons: list[float] = []
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
-        n_chunks = max(1, len(loader))
+        epoch_items = len(train_sampler) if train_sampler is not None else len(loader.dataset)
         for (batch,) in loader:
             batch = batch.to(device, non_blocking=True)
             # DRQ stage 1 (paper Sec. 4): the continuous VAE is trained with
             # L = ||x - D(E(x))||^2; the RQ stack and STE are not in the graph.
             reconstructed = continuous_reconstruction(raw_module, batch)
             loss = continuous_reconstruction_loss(reconstructed, batch)
-            recon_loss = loss
             if not torch.isfinite(loss):
                 raise RuntimeError(f"DRQ VAE loss became non-finite at epoch {epoch}")
-            # the four-rank mean = the mean of the per-rank batch means
-            (loss / n_chunks).backward()
-            losses.append(float(loss.detach()))
-            recons.append(float(recon_loss.detach()))
+            # One optimizer update per epoch: each chunk mean contributes its
+            # exact share of the per-rank item mean, including a short tail.
+            chunk_loss = continuous_chunk_loss(loss, batch.shape[0], epoch_items)
+            chunk_loss.backward()
+            losses.append(float(chunk_loss.detach()))
+            recons.append(float(chunk_loss.detach()))
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
         scheduler.step()
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
-        # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
-        local_loss = torch.tensor(float(np.mean(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.mean(recons)) if recons else 0.0, device=device)
+        # Each rank now sums to its exact per-rank item mean; DDP averages ranks.
+        local_loss = torch.tensor(float(np.sum(losses)) if losses else 0.0, device=device)
+        local_recon = torch.tensor(float(np.sum(recons)) if recons else 0.0, device=device)
         if world_size > 1:
             dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
             dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
