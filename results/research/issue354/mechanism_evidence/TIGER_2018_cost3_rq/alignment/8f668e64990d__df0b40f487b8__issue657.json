@@ -1,0 +1,144 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_cost3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq",
+    "commit": "8f668e64990d86a42dec09f2cd62ee5f60214853",
+    "source_digest": "776ddf6d4a6027dc273395ba2090e33041ff71e73c0def1e69cda4636ef9e55a",
+    "config_sha256": "df0b40f487b8f17813729f52429fe86f20f1846e81eee0e860f00d2539929295",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 4096,
+      "BETA": 0.25,
+      "CODEBOOK_DIM": 96,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        64,
+        64,
+        64
+      ],
+      "EMA_DECAY": 0.99,
+      "EPOCHS": 1000,
+      "EVAL_INTERVAL": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "LR": 0.001,
+      "NUM_WORKERS": 0,
+      "OPTIMIZER": "AdamW",
+      "PCA_DIM": 0,
+      "SEED": 42,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "VQ_TYPE": "vq",
+      "WARMUP_EPOCHS": 50,
+      "WEIGHT_DECAY": 0.0001,
+      "XAVIER_INIT": true
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2404.14774v2",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/02_CoST.md",
+        "sha256": "8c43b5fddc2dfee8a214bb61d5361f84854c5e7c6324272ffdb95a2ac4c3872d"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "contrastive_loss_matches_paper_eq4",
+        "input": "300 random 16-d inputs and decoder outputs; group 256 then 44",
+        "reference": "Eq. (4): cosine similarity, tau=0.1, positive at the diagonal, negatives the other reconstructions of the same <=256 item group",
+        "candidate": "tensor(7.9471)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "group_sizes": [
+          256,
+          44
+        ],
+        "value": 7.947052478790283
+      },
+      {
+        "name": "quantization_loss_matches_paper_eq3",
+        "input": "one level, 5 latents, beta=0.25",
+        "reference": "Eq. (3): sum over levels of ||sg(r)-e||^2 + beta ||r-sg(e)||^2, per-item squared norm then mean over the batch",
+        "candidate": "tensor(2.8746, grad_fn=<AddBackward0>)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "value": 2.8745861053466797,
+        "beta": 0.25
+      },
+      {
+        "name": "composite_objective_is_the_paper_variant",
+        "input": "32-item forward through the real 64-d tokenizer config",
+        "reference": "Sec. 4 rows: L_re + L_co = L_mse + 2 L_rq + alpha L_cl (alpha=0.1); L_co alone is alpha L_cl + L_rq",
+        "candidate": "tensor(828.2824, grad_fn=<AddBackward0>)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "alpha": 0.1,
+        "quantization_coefficient": 2.0,
+        "components": {
+          "reconstruction": 64.88606262207031,
+          "quantization": 381.52490234375,
+          "cost": 0.3465736210346222
+        },
+        "total": 828.2824096679688,
+        "l_co_subexpression": 381.8714904785156
+      },
+      {
+        "name": "shared_codebook_and_unique_triples",
+        "input": "256 random 64-d items, full unique-triple search on the real path",
+        "reference": "Sec. 4.1: one shared 64-entry table across the three levels; each item gets a unique 3-tuple semantic token",
+        "candidate": "shared=True unique=256/256 table_uses=1",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "shared_parameter": true,
+        "parameter_occurrences": 1,
+        "unique_triples": 256,
+        "items": 256,
+        "max_code": 62
+      },
+      {
+        "name": "real_path_forward_backward_finite",
+        "input": "64 random 768-d items, eval mode, shared 64-entry table",
+        "reference": "the 768-d RQVAE forward with item ids, the registered composite loss, and backward; encoder, decoder and the shared table all move",
+        "candidate": "enc=8.205e+03 dec=9.349e+03 code=9.613e+02 loss=1732.133301",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "encoder_grad": 8204.55031490326,
+        "decoder_grad": 9348.80784368515,
+        "codebook_grad": 961.319091796875,
+        "finite": true,
+        "unused_codes": 34,
+        "tokens_shape": [
+          64,
+          3
+        ]
+      }
+    ],
+    "adaptations": [
+      "The paper trains the codebook with batch size 256. The frozen global batch is 4096, so the candidate partitions it into mutually exclusive groups of 256 and averages the per-anchor cross-entropies; each anchor keeps exactly one vote.",
+      "The paper reports three training objectives (L_re, L_co, and L_re + L_co). The candidate trains the reported combined variant L_re + L_co = L_mse + 2 L_rq + 0.1 L_cl; L_co alone is still computed as 0.1 L_cl + L_rq inside that sum.",
+      "The unique 3-tuple selection is the paper's Sec. 4.1 claim; the candidate resolves duplicate greedy triples by stable item id over the shared table, with a full-search export path."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T06:44:41.125285+00:00"
+}
