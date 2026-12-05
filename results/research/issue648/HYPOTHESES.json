@@ -1,0 +1,45 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 648,
+  "inherited_from": "results/research/issue647/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The #647 v2 kernel transplanted unchanged to m3 is not lower than the frozen m3 baseline (>=2468 hits).",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue648/stage3_analysis.json",
+        "results/research/issue648/VERDICT.md"
+      ],
+      "origin_issue": 647,
+      "opened_round": "gateB",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Beta=0 reproduces the frozen m3 target because the kernel returns the triangle adjacency and the target builder mirrors graphm3.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue648/build_target.py",
+        "results/research/issue648/graphm3_overlapdamp_v2_identity.json"
+      ],
+      "origin_issue": 648,
+      "opened_round": "gateB",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Historical m3 migrations failed because they changed the target builder rather than because curvature hurts.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue648/DIAGNOSIS.md"
+      ],
+      "origin_issue": 648,
+      "opened_round": "gateB",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    }
+  ]
+}
