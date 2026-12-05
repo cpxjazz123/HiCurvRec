@@ -1,0 +1,183 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_qinco3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq",
+    "commit": "d5b48392f9d58568808f839cbfa9d2b1251be045",
+    "source_digest": "3c2650e5dcb20b828c096f6f1cd82eff04f0cd57ab7bf82e8d3e9f2a3a7c38af",
+    "config_sha256": "41abb9add1949711abbae66d85a0393d6be4f22b60dd4751564dc36a8263ace9",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "qinco",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/10_QINCo.md",
+        "sha256": "bbffd6f2a0c59116d3da8a01dd9a2af6698c8f52c5f032260e09670cca65a8a5"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/qinco_v1/model_qinco.py",
+        "sha256": "042a741b2574c32dc46e40e1ef737daaa961732b68b54e5060899b5a575a7d5a"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "residual_mlp_linears_are_bias_free",
+        "input": "ResidualBlock(d=8, h=16)",
+        "reference": "author QINCoStep: Linear(d,h,bias=False) and Linear(h,d,bias=False)",
+        "candidate": "biases_absent=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "projection_keeps_its_bias",
+        "input": "QincoLayer(K=16, D=8)",
+        "reference": "author MLPconcat keeps its bias",
+        "candidate": "projection_bias_present=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "old_output_bias_witness_deviates_from_the_author",
+        "input": "the same block weights with a nonzero second-linear bias",
+        "reference": "the author bias-free block",
+        "candidate": "max_abs_deviation=1.509e+00",
+        "max_abs_error": 1.5091078281402588,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "candidate_block_matches_the_author_block",
+        "input": "the same block and input",
+        "reference": "the author bias-free block",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "conditional_network_values_match_the_author",
+        "input": "QincoLayer, four random previous reconstructions",
+        "reference": "base-first step with bias-free residual MLPs and biased projection",
+        "candidate": "max_abs_error=4.768e-07",
+        "max_abs_error": 4.76837158203125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "conditional_network_vjp_matches_the_author",
+        "input": "fixed selected indices, differentiation to xhat",
+        "reference": "autograd through the author bias-free expression",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "real_stack_selection_matches_the_author",
+        "input": "real RQVAE qinco config, fixed seed 91, 8x32 latent",
+        "reference": "author base-first, bias-free blocks + baseline argmin/Sinkhorn",
+        "candidate": "tokens_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "real_stack_cumulative_reconstruction_matches_the_author",
+        "input": "the same real stack",
+        "reference": "sum of the author-order, bias-free selected candidates",
+        "candidate": "max_abs_error=7.153e-07; float64_max_abs=1.332e-15",
+        "max_abs_error": 7.152557373046875e-07,
+        "threshold": 4.461188793182373e-06,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "first_level_is_the_base_codebook_identity",
+        "input": "the same real stack",
+        "reference": "level-0 Euclidean argmin over the base codebook",
+        "candidate": "tokens_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "checkpoint_reload_reproduces_the_sid",
+        "input": "save/load the real RQ stack state dict",
+        "reference": "the pre-save tokens",
+        "candidate": "tokens_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      },
+      {
+        "name": "prefix_gradients_still_reach_earlier_conditional_layers",
+        "input": "real stack, last-level loss + decoder path",
+        "reference": "cond.proj gradients on all conditional levels are nonzero",
+        "candidate": "nonzero=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue669/qinco_bias_alignment.md"
+      }
+    ],
+    "adaptations": [
+      "The candidate projects [xhat, base] while the author projects [base, xhat]; the reference reorders the projection weight columns instead of changing the trained layout.",
+      "Only the residual-MLP linears are bias-free; the concatenation projection keeps its bias, and the base-first order from #668 is preserved."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "history": {
+    "before_commit": "a230045e752afc55dcecb6d16deaa80af3668319",
+    "after_candidate_commit": "d5b48392f9d58568808f839cbfa9d2b1251be045",
+    "old_output_bias_witness_max_abs_deviation": 1.5091078281402588
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-05T11:13:27.101173+00:00"
+}
