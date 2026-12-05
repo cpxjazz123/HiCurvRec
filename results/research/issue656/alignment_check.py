@@ -188,7 +188,7 @@ def regression_behaviours():
     aux = l2.LetterAux(REPO, ARM, emb, torch.device("cpu"), 1, 0)
     items = torch.arange(17, 17 + 64)
     aux.next_batch = lambda: items.numpy()
-    stats = aux.step(model, weight=0.5, epoch=1)
+    stats = aux.step(model, epoch=1)
     with torch.no_grad():
         q_step, _, _, _ = model.rq(model.encoder(emb[items]))
         ref = l2.collab_loss(q_step, aux.collab[items], aux.proj_weight)
@@ -215,7 +215,7 @@ def regression_behaviours():
                   for p in model.encoder.parameters()]
     code_before = [p.grad.detach().clone() if p.grad is not None else None
                    for layer in model.rq.vq_layers for p in layer.parameters()]
-    stats = aux.step(model, weight=0.5, epoch=1)
+    stats = aux.step(model, epoch=1)
 
     def delta(params, before):
         total = 0.0
