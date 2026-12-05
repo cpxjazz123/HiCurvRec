@@ -219,7 +219,9 @@ def test_real_rq_hard_codes_and_paper_margins_on_the_trainer_path():
     items = torch.arange(4)
     loss = _hamr(z, sids_train, items)
     loss.backward()
-    assert math.isclose(loss.item(), 0.95, abs_tol=1e-6)
+    assert math.isclose(loss.item(),
+                        quasid.LAMBDA_FULL * 0.8 + quasid.LAMBDA_PARTIAL * 0.3,
+                        abs_tol=1e-6)
 
     z_ref = z.detach().clone().requires_grad_(True)
     loss_ref = _reference_loss(z_ref, sids_train, items,

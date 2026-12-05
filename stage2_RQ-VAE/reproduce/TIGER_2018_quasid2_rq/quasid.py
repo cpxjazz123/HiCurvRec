@@ -10,7 +10,9 @@
   distance: full collisions (H=0) and partial collisions (0<H<=R).
 
 The margins are the paper's offline setup (Appendix A.2: R=1, m_full=0.8,
-m_partial=0.5); the loss structure follows equations (6)-(12) of the paper.
+m_partial=0.5) and the weights are the public Amazon-Beauty reference in
+section 5.6 (lambda_full=0.2, lambda_partial=0.1); the loss structure follows
+equations (6)-(12) of the paper.
 """
 from __future__ import annotations
 
@@ -20,8 +22,8 @@ import torch.nn.functional as F
 
 TEMPERATURE = 0.1
 LAMBDA_CL = 0.1
-LAMBDA_FULL = 1.0
-LAMBDA_PARTIAL = 0.5
+LAMBDA_FULL = 0.2
+LAMBDA_PARTIAL = 0.1
 MARGIN_FULL = 0.8
 MARGIN_PARTIAL = 0.5
 HAMMING_RADIUS = 1
