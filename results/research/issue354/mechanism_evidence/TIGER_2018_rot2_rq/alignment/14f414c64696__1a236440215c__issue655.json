@@ -1,0 +1,135 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_rot2_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
+    "commit": "14f414c64696240ef26e726c7096db6afb844a15",
+    "source_digest": "5f51eb2b28101d2dac7c1c988c0023d3163da63803f3ad5ed2c8d86e51a9182a",
+    "config_sha256": "1a236440215c87051bd920e98bf9828b32e14fec3bbf0919a3f4593e8e35fc19",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "rot",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/09_RotationTrick.md",
+        "sha256": "33d00c8904dc4e32a35fb7498d7f17e1d82c63d730c1cc152d3a35ef4d974a1f"
+      },
+      {
+        "path": "reprodce_data/code/rotation_trick/src/models/vq_vae.py",
+        "sha256": "5ff4a1e76ef73f464a91f2624530d3b9ced210f63c7aabb6d3442cbcc7a2b119"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "normal_branch_matches_author_vjp",
+        "input": "six random float32 (e, q, grad) rows with ||e||, ||q|| ~ O(1)",
+        "reference": "autograd of the author expression e - 2(e.w)w + 2(e.u_det)qn_det",
+        "candidate": "tensor([[ 0.5439,  1.5646,  1.5905,  0.5207, -0.5301, -1.2909,  0.3797,  1.1056],\n        [ 0.5352, -1.3509,  0.3495,  0.3020,  2.0489,  0.7913, -0.5149, -1.4239],\n        [ 0.2279, -0.2783, -2.0051, -1.3417,  0.0292, -0.1436, -1.1522,  0.3175],\n        [ 0.1160,  0.5234,  1.4798, -0.2562, -0.9944, -0.2312,  0.9036,  0.1608],\n        [-0.5254, -0.3523, -0.4146,  0.0889,  1.4262,  0.4784,  0.8093,  0.8169],\n        [-2.2789, -0.6009,  1.0212,  0.7203, -0.4222, -0.4846, -0.2503, -1.1580]])",
+        "max_abs_error": 6.258487701416016e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue655/rotation_alignment.md"
+      },
+      {
+        "name": "tiny_norm_normal_branch_matches_author_vjp",
+        "input": "the additive 1e-6 denominator is preserved outside the singular branch",
+        "reference": "same author expression at ||e||=1e-7, ||q||~2.5e-7 (not antipodal)",
+        "candidate": "tensor([[ 0.5834, -0.1922,  0.0601,  0.0226, -0.0246,  0.4274, -0.0063,  0.1975],\n        [-0.4742, -0.2683, -0.0100,  0.0780, -0.4061, -0.4741, -0.1277,  0.3062]])",
+        "max_abs_error": 5.960464477539063e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue655/rotation_alignment.md"
+      },
+      {
+        "name": "exact_antipodal_plane_and_complement",
+        "input": "e=(1,0,0,0), q=-e; the first two axes flip, the rest are preserved",
+        "reference": "geometric limit: g - 2(g.u)u - 2(g.v)v with true unit u=e/||e||",
+        "candidate": "tensor([[-0.3000, -0.7000,  0.2000,  0.0000],\n        [ 0.4000, -0.1000,  0.9000, -0.5000]])",
+        "max_abs_error": 5.960464477539063e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue655/rotation_alignment.md"
+      },
+      {
+        "name": "exact_antipodal_small_norm_uses_true_unit_axis",
+        "input": "e=(2e-6,0,0), q=-e, g=(1,0,0); the old soft axis u=2/3 had ||u||^2=0.4444 and gave 1-2||u||^2=2/27 instead of -1 before the scale",
+        "reference": "scale=-2/3 along the first axis from the true unit direction u=e/||e||",
+        "candidate": "tensor([[-0.6667,  0.0000,  0.0000]])",
+        "max_abs_error": 5.960464477539063e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue655/rotation_alignment.md",
+        "candidate_axis_norm_squared": 1.0,
+        "old_soft_axis_norm_squared": 0.4444443881511688
+      },
+      {
+        "name": "hard_forward_is_the_nearest_code",
+        "input": "forward output equals the selected codebook rows and tokens equal argmin",
+        "reference": "argmin ||x - c|| over the codebook; q is returned unchanged by the STE",
+        "candidate": "tensor([[ 1.6423e+00, -1.5960e-01, -4.9740e-01,  4.3959e-01, -7.5813e-01,\n          1.0783e+00,  8.0080e-01,  1.6806e+00],\n        [ 1.6423e+00, -1.5960e-01, -4.9740e-01,  4.3959e-01, -7.5813e-01,\n          1.0783e+00,  8.0080e-01,  1.6806e+00],\n        [-1.8527e-01,  7.5276e-01,  4.0476e-01,  1.7847e-01,  2.6491e-01,\n          1.2732e+00, -1.3109e-03, -3.0360e-01],\n        [ 1.2791e+00,  1.2964e+00,  6.1047e-01,  1.3347e+00, -2.3162e-01,\n          4.1759e-02, -2.5158e-01,  8.5986e-01],\n        [ 7.4395e-01, -4.8158e-01, -1.0495e+00,  6.0390e-01, -1.7223e+00,\n         -8.2777e-01,  1.3347e+00,  4.8354e-01]])",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue655/rotation_alignment.md",
+        "tokens_equal_argmin": true,
+        "forward_max_abs_error_vs_codebook": 0.0
+      },
+      {
+        "name": "real_model_forward_backward_is_stable_and_hard",
+        "input": "six random 768-d rows; eval mode so the last level uses argmin",
+        "reference": "RQVAE(_tokenizer_config(), in_dim=768): finite loss/encoder grads and deterministic hard tokens on the candidate training path",
+        "candidate": "loss=1.764500 tokens_match=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue655/rotation_alignment.md",
+        "tokens_match_get_indices": true,
+        "encoder_grads_finite": true,
+        "vq_type": "rot",
+        "unused_codes": 762
+      }
+    ],
+    "adaptations": [
+      "The author code is single-level and calls the rotation on the encoder output; the candidate applies it per residual level and on the cumulative hard code for reconstruction (a paper-unspecified multi-level adaptation, checked by test_commitment_path.py).",
+      "At the exact antipodal singularity the author half-angle w is 0/0; the candidate uses the 180-degree plane rotation, the shared limit of the author expression for every unit w orthogonal to u.  The axis must be the true unit e/||e|| (issue #655); the normal branch keeps the additive 1e-6 denominator."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T06:27:17.523556+00:00"
+}
