@@ -308,6 +308,14 @@ class RQLayer(nn.Module):
         first_codes: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor, float, torch.Tensor]:
         quantized_x = torch.zeros(x.shape[0], self.codebook_dim, device=x.device)
+        # Issue 697: Figure 1 has the reconstruction gradient reach the selected
+        # code vector of every level. The free-level STE above carries the
+        # encoder gradient but detaches its code vector, so collect those chosen
+        # vectors separately. The zero-forward difference below adds only the
+        # direct codebook edge, once per level and outside the residual chain:
+        # encoder/decoder gradients and the forward sum are unchanged, and no
+        # code vector gains a second reconstruction path through later residuals.
+        codebook_direct = torch.zeros_like(quantized_x)
         per_level_parts: list = []
         num_unused_codes = 0.0
         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
@@ -323,9 +331,13 @@ class RQLayer(nn.Module):
             # gradient through their own residual identity.
             residual = residual - (quant.detach() if forced is not None else quant)
             quantized_x = quantized_x + quant
+            if forced is None:
+                codebook_direct = codebook_direct + vq_layer.embed_code(indices)
             per_level_parts.append(quant_parts)
             num_unused_codes += unused
             output[:, level] = indices
+        if torch.is_grad_enabled():
+            quantized_x = quantized_x + codebook_direct - codebook_direct.detach()
         # The levels are reported, not summed: the scalar belongs to the loss module.
         return quantized_x, per_level_parts, num_unused_codes, output
 
