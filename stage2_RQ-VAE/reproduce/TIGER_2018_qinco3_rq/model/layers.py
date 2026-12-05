@@ -170,11 +170,12 @@ class QincoVQLayer(VQLayer):
         raise RuntimeError("QINCo quantisation is driven by RQLayer's two-segment forward")
 
     def init_codebook(self, residual, device):
-        """Initialise the codebook this layer actually assigns from (issue 470).
+        """Traditional residual KMeans for the base table (issues 470/#670).
 
-        Level 0 uses the residual KMeans on ``self.embed``; conditional levels fit
-        the KMeans on their training residual into ``cond.base`` with the same
-        random_state and the rank-0 broadcast convention as the base quantiser.
+        Level 0 fits ``self.embed``; conditional levels fit their raw base
+        table into ``cond.base``.  The fit and the subtraction use only the
+        table rows: the conditional network does not participate, so the next
+        level's KMeans sees the conventional RQ residual.
         """
         from sklearn.cluster import KMeans
         table = self.cond.base.weight if self.conditional else self.embed.weight
@@ -184,13 +185,8 @@ class QincoVQLayer(VQLayer):
         if distributed.is_initialized():
             distributed.broadcast(centers, 0)
         table.data.copy_(centers)
-        if self.conditional:
-            vectors = self.cond.candidate_vectors(residual)
-            idx = torch.cdist(residual.unsqueeze(1), vectors).squeeze(1).argmin(-1)
-            q = vectors[torch.arange(residual.shape[0], device=residual.device), idx]
-        else:
-            idx = torch.cdist(residual, self.get_code_embs()).argmin(-1)
-            q = torch.nn.functional.embedding(idx, self.get_code_embs())
+        idx = torch.cdist(residual, table).argmin(-1)
+        q = table[idx]
         return residual - q
 
 
