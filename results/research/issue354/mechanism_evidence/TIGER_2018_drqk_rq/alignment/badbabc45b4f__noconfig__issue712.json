@@ -1,0 +1,88 @@
+{
+ "candidate": {
+  "arm": "TIGER_2018_drqk_rq",
+  "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq",
+  "commit": "badbabc45b4f546247a35663749e7a6df862acb6",
+  "source_digest": "ec6b70842116123390297406540709297e19dad8ee6e77309ffd9d60b1dc414f",
+  "config_sha256": null,
+  "config": {},
+  "config_path": ""
+ },
+ "reference": {
+  "id": "arXiv:2606.01844v1",
+  "artifacts": [
+   {
+    "path": "reprodce_data/md/06_DRQ.md",
+    "sha256": "aebacf80e56abdda00f52f9b72462a4f36cbf97bf54260409064aac6d3ccd844"
+   },
+   {
+    "path": "reprodce_data/SOURCES.md",
+    "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+   }
+  ],
+  "equations": "section 4.2: r_next = r - c_selected with the hard lookup centroid"
+ },
+ "verdict": "ALIGNED",
+ "alignment": {
+  "path": "paper",
+  "behaviors": [
+   {
+    "name": "export_hard_lookup_residual",
+    "input": "r=2^-24, c1=1+2^-23, level-2 centroids -1 and -1+2^-24",
+    "reference": "direct hard lookup gives first-next residual -1 and tokens [0,0,0]",
+    "candidate": "old_tokens=[[0, 1, 0]]; new_tokens=[[0, 0, 0]]; last_residual=[[-0.5]]",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "normal_and_true_tie",
+    "input": "64 random 4-D items and a duplicated level-1 codebook",
+    "reference": "independent direct squared-distance recursion; true tie uses first index",
+    "candidate": "normal mismatches=0/64; tie mismatches=0/8; first-code max=0",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "endpoint_fit_save_export_reload",
+    "input": "32 random 4-D items through the real endpoint helper, then checkpoint reload",
+    "reference": "one fit; reloaded centroids, three indices and full SID equal the export",
+    "candidate": "reload_equal=True; direct_equal=True; centers_equal=True; sid_equal=True",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "candidate_drq_suite",
+    "input": "full candidate suite including #707-#711 regressions",
+    "reference": "all tests pass",
+    "candidate": "18 passed, 1 warning in 5.70s",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "three_layer_save_reload_binding",
+    "input": "Issue #707 binding test",
+    "reference": "fitted centroids, residuals, indices and full SID reload exactly",
+    "candidate": "1 passed, 1 warning in 4.95s",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   },
+   {
+    "name": "only_vq_forward_and_new_test_changed",
+    "input": "git diff db782d186f5fdff25bd3c52fc991b8b2b3624d32..HEAD under the candidate tree",
+    "reference": "only model/layers.py and the new export residual test",
+    "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/model/layers.py, stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests/test_export_hard_residual.py",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   }
+  ]
+ },
+ "deviation": {},
+ "gap": "",
+ "checked_at": "2026-12-05T23:42:45.332894+00:00"
+}
