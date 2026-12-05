@@ -316,12 +316,12 @@ class RQLayer(nn.Module):
                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
             layers.append(layer)
         self.vq_layers = nn.ModuleList(layers)
-        # Issue #651: only L2 (0-indexed level 1) keeps the direct commitment
-        # encoder graph e - sg(previous cumulative hard codes); L3+ uses the
+        # Issue #652: only L3 (0-indexed level 2) uses the direct commitment
+        # encoder graph e - sg(previous cumulative hard codes); L2 restores the
         # #632 per-level residual backprop.  The set exists so the short control
-        # can reproduce the #632 (empty), #649 (levels 1,2) and #651 ({1})
-        # paths from the same code.
-        self.commitment_direct_levels = {1}
+        # can reproduce the #632 (empty), #649 (levels 1,2), #651 ({1}) and
+        # #652 ({2}) paths from the same code.
+        self.commitment_direct_levels = {2}
 
     def forward(
         self,
