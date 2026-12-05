@@ -238,6 +238,8 @@ def save_final_checkpoint_and_export(model, embeddings, checkpoint, output_sid,
     export after the fit.
     """
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    device = next(model.parameters()).device
+    embeddings = embeddings.to(device)
     drq_report = residual_kmeans_refit(model, embeddings, seed=seed)
     final_state = {
         name: value.detach().cpu().clone()
