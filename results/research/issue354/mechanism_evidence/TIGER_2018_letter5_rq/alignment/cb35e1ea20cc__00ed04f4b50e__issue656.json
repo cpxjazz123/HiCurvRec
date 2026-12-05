@@ -1,0 +1,157 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_letter5_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq",
+    "commit": "cb35e1ea20cc4f593b9166936529a7e6d8ab0afd",
+    "source_digest": "e5bdd6e5cbbeba6053658163eb7d5a22b160a0b08653d169cb20eea058d5e2ed",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2405.07314v3",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/01_LETTER.md",
+        "sha256": "5c46af07f436ea1a1a2368f62ee08ebfa48eb8822e7dda6ca0d5b9459957676b"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/models/vq.py",
+        "sha256": "ebb0d92623abc38a3cd4952255e2d8ded098ac1472f13a62e234591040010516"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/models/rqvae.py",
+        "sha256": "797b61e5c9037b8649d90c746f41f51bd60c0c922b46d7233374e4da65f45c00"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/trainer.py",
+        "sha256": "e9554af6530187376e1dfed9b3462e9817552fe53a7c326b8e5e2fe31451fea2"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "constrained_kmeans_labels_match_the_author_solver",
+        "input": "three seed-fixed 256x32 codebooks; the fixture holds the author package's labels and the candidate must reproduce them exactly",
+        "reference": "author trainer.py::constrained_km / k_means_constrained 0.7.3, size_min=min(N/2k,10), size_max=6k, max_iter=10, n_init=10",
+        "candidate": "candidate labels for 3 fixed codebooks",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "fixtures": 3,
+        "mismatched": []
+      },
+      {
+        "name": "diversity_loss_matches_the_author_equation",
+        "input": "16 codewords in four same-cluster groups, seeded positive sampling",
+        "reference": "Eq. (4): masked self codeword, same-cluster positive, raw-dot CE (author vq.py::diversity_loss, temp=1)",
+        "candidate": "tensor(2.9558)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "positives": [
+          1,
+          7,
+          9,
+          13
+        ]
+      },
+      {
+        "name": "diversity_gradient_is_codebook_only",
+        "input": "level_diversity(residual, layer, indices, labels, rng) then backward",
+        "reference": "author vq.py: diversity is computed from embedding(indices) before x_q = x + (x_q - x).detach(), so the encoder residual gets no gradient",
+        "candidate": "residual_grad=0.000e+00 codebook_grad=1.983e+01",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "residual_grad_sum": 0.0,
+        "codebook_grad_sum": 19.827163696289062
+      },
+      {
+        "name": "collab_loss_matches_the_author_raw_inner_product",
+        "input": "six 32-d queries, six 64-d CF vectors, fixed isometric 32->64 map",
+        "reference": "Eq. (3) and rqvae.py::CF_loss: cross_entropy(q_hat @ cf.T, arange(B)); no cosine normalisation and no temperature",
+        "candidate": "tensor(7.2346)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "legacy_cosine_temp_value": 3.0605576038360596,
+        "legacy_difference": 4.174059152603149
+      },
+      {
+        "name": "collab_uses_the_batch_cf_rows",
+        "input": "fixed 64-item batch through LetterAux.step on a small RQVAE",
+        "reference": "author CF_loss(dense_out, cf_embedding[emb_idx]) with arange(B) targets",
+        "candidate": "tensor(4.5009)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "step_value": 4.500850677490234,
+        "reference_value": 4.500850677490234
+      },
+      {
+        "name": "real_path_updates_encoder_and_codebooks",
+        "input": "full 768-d tokenizer config, 128-item seeded batch, eval mode",
+        "reference": "the real RQVAE forward plus LetterAux.step (native encoder grad seeds the 10% budget; collab reaches encoder/codebook, diversity codebook)",
+        "candidate": "enc_delta=5.112e-01 code_delta=2.980e-02 losses={'collab': 5.058167934417725, 'div': 10.149140357971191, 'scale': 0.10867253268884988}",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "encoder_delta": 0.5111735628452152,
+        "codebook_delta": 0.029802250675857067,
+        "stats": {
+          "collab": 5.058167934417725,
+          "div": 10.149140357971191,
+          "scale": 0.10867253268884988
+        },
+        "vq_type": "vq"
+      }
+    ],
+    "adaptations": [
+      "The frozen CF teacher is 64-d while the codebook is 32-d; the candidate embeds the quantised vector with a fixed seeded orthonormal map (64x32). The map preserves the query norm and is stop-gradient, so Eq. (3)'s raw inner product is unchanged up to the teacher's own dimensionality.",
+      "The paper writes Eq. (4) with the codeword e_{c_l}; the author code computes it from embedding(indices) before the STE, whose value is the same codeword and whose gradient is codebook-only. The candidate now follows the author's placement."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T06:39:55.236672+00:00"
+}
