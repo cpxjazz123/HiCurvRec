@@ -1,0 +1,14 @@
+{
+  "schema": "genrec.module_checks/1",
+  "issue": 675,
+  "checks": [
+    {"module": "exp/log", "check": "strict inverse <1e-10 for random c>0", "status": "PASS", "evidence": "tests/test_spherical.py"},
+    {"module": "geodesic distance", "check": "symmetric, non-negative, bounded, antipodal finite", "status": "PASS", "evidence": "tests/test_spherical.py"},
+    {"module": "codebook", "check": "radius R maintained after init; KMeans projected", "status": "PASS", "evidence": "tests/test_spherical.py"},
+    {"module": "STE", "check": "encoder and codebook gradients nonzero", "status": "PASS", "evidence": "tests/test_spherical.py; logs/grad_check.log"},
+    {"module": "c=0", "check": "RQLayer selects frozen VQLayer; identity maps", "status": "PASS", "evidence": "tests/test_spherical.py; tests/test_trainer_wiring.py"},
+    {"module": "mutations", "check": "5 spherical faults detected", "status": "PASS", "evidence": "tests/test_spherical_mutation.py"},
+    {"module": "DDP", "check": "four-rank gloo smoke", "status": "PASS", "evidence": "logs/ddp_smoke.log"},
+    {"module": "Stage2", "check": "real entry and frozen training", "status": "PASS", "evidence": "results/stage2_RQ-VAE/_runs/stage2_aabf1a59abf94d37a4866c13ac2e4581/TIGER_2018_graphm3_sphericalquant_rq/result/completion_receipt.json"}
+  ]
+}
