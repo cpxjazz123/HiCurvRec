@@ -1,0 +1,48 @@
+{
+  "schema": "genrec.module_checks/1",
+  "issue": 665,
+  "checks": [
+    {
+      "module": "curvdiff_ffl manifold distance",
+      "check": "torch.autograd.gradcheck on curved distance",
+      "status": "PASS",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_overlapdamp_v2_rq/tests/test_riccikernel.py::test_calibration_curvature_gradcheck"
+    },
+    {
+      "module": "riccikernel_ffl kernel gates",
+      "check": "known-answer gates, phi damping, self-loop clearing",
+      "status": "PASS",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_overlapdamp_v2_rq/tests/test_overlapdamp.py; tests/test_riccikernel.py"
+    },
+    {
+      "module": "FFL target builder",
+      "check": "beta=0 arrays and content digest equal graphffl.build_arrays",
+      "status": "PASS",
+      "evidence": "results/research/issue665/logs/build_target.log; stage2_RQ-VAE/TIGER_2018_graphffl_overlapdamp_v2_rq/tests/test_target_equivalence.py"
+    },
+    {
+      "module": "trainer target binding",
+      "check": "real RQ-VAE forward/backward, nonzero encoder gradient, target hash",
+      "status": "PASS",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_overlapdamp_v2_rq/logs/grad_check.log"
+    },
+    {
+      "module": "mutation detection",
+      "check": "5 injected v2 faults each caught by a named assertion",
+      "status": "PASS",
+      "evidence": "results/research/issue665/MUTATIONS.md; stage2_RQ-VAE/TIGER_2018_graphffl_overlapdamp_v2_rq/logs/pytest_mutation.log"
+    },
+    {
+      "module": "DDP",
+      "check": "four-rank gloo smoke",
+      "status": "PASS",
+      "evidence": "stage2_RQ-VAE/TIGER_2018_graphffl_overlapdamp_v2_rq/logs/ddp_smoke.log"
+    },
+    {
+      "module": "Stage2",
+      "check": "real entry and frozen training",
+      "status": "PASS",
+      "evidence": "results/stage2_RQ-VAE/_runs/stage2_bb8019d722534795a83d061eb6f2ca0f/TIGER_2018_graphffl_overlapdamp_v2_rq/result/completion_receipt.json"
+    }
+  ]
+}

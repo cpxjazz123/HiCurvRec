@@ -30,7 +30,7 @@ val = validation_metrics(rows, examples)
 digest = sha256(SID)
 out = REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (digest + ".json")
 meta = json.loads((RUN / "graphcoord_head.json").read_text())
-identity = json.loads((REPO / "results/research/issue665/graphffl_overlapdamp_v2_identity.json").read_text())
+identity = json.loads((REPO / "stage2_RQ-VAE" / ARM / "target_identity.json").read_text())
 report = {
     "schema": "genrec.sid_layers/1",
     "arm": ARM,

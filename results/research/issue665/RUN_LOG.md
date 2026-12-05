@@ -44,3 +44,22 @@
 ## Infra baseline (checkpoint 1)
 
 Recorded by `results/research/issue665/infra_snapshot_1.json` (sha256 of each public component and asset manifest).
+
+## Execution
+
+### Target and tests
+- FFL calibration reused from `#600`; target built with `build_target.py`.
+- `zero_curve_all_equal=true`; target sha256 `26d5e714…`.
+- 54 tests pass; 5 v2 mutations detected; grad_check PASS; 4-rank DDP PASS.
+
+### Stage2
+- `stage2_bb8019d722534795a83d061eb6f2ca0f`, 1000 epochs, 4 ranks, 49 s.
+- Collision `0.0746825`; SID sha256 `a9ff36aa…`.
+- Layer metrics recorded at `results/stage2_RQ-VAE/TIGER_2018_graphffl_overlapdamp_v2_rq/stage2_metrics/a9ff36aa….json`.
+
+### Stage3
+- First generation `Dec-05-2026_20-53-14`: 2,141 hits, but stale frozen trainer `a0780…`, no trace shards; rejected for archive.
+- Official generation `Dec-05-2026_21-09-24`: 2,253 / 24,772 (`R@10 0.0909494591`), 4 trace shards, `rank_mismatches=0`.
+- Stage4 `audit_20261205T101920Z`: PASS, archive_ready, issues=[].
+- R2: `r2:genrec/357/`.
+- Verdict: FFL baseline 2,304; delta **−51**; v2 not universal (m4 +98, m3 −167, FFL −51).
