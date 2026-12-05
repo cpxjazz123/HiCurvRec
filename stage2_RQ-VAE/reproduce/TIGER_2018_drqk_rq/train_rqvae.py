@@ -216,6 +216,51 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
     return result
 
 
+def save_final_checkpoint_and_export(model, embeddings, checkpoint, output_sid,
+                                     output_json, codebook_sizes, final_collision,
+                                     epoch, seed):
+    """Fit the residual codebooks, then save the endpoint and export its SID.
+
+    The checkpoint and the exported identifiers must share the same fitted
+    codebooks.  Returning the raw tokens also lets the caller record the exact
+    export after the fit.
+    """
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    drq_report = residual_kmeans_refit(model, embeddings, seed=seed)
+    final_state = {
+        name: value.detach().cpu().clone()
+        for name, value in model.state_dict().items()
+    }
+    torch.save(
+        {
+            "state_dict": final_state,
+            "epoch": epoch,
+            "collision": final_collision,
+            "selection": "final_epoch",
+            "drq": drq_report,
+        },
+        checkpoint,
+    )
+    model.eval()
+    for layer in model.rq.vq_layers:
+        layer._skip_ddp_reduce = True
+    try:
+        with torch.no_grad():
+            raw_tokens = model.get_indices(embeddings, infer_use_sk=False).cpu().numpy().astype(np.int64)
+    finally:
+        for layer in model.rq.vq_layers:
+            layer._skip_ddp_reduce = False
+    sid = _extend_collisions(raw_tokens, list(codebook_sizes))
+    if len(np.unique(sid, axis=0)) != len(sid):
+        raise RuntimeError("RecBole SID extension failed to make item codes unique")
+    output_sid.parent.mkdir(parents=True, exist_ok=True)
+    np.save(output_sid, sid)
+    payload = {str(item_id): [int(value) for value in row]
+               for item_id, row in enumerate(sid)}
+    output_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return raw_tokens, sid, drq_report
+
+
 def _tokenizer_config() -> SimpleNamespace:
     sizes = list(CODEBOOK_SIZE)
     if len(sizes) == 1:
@@ -405,47 +450,14 @@ def main() -> None:
     # === 训练结束: only rank 0 保存终点 checkpoint 并导出 SID ===
     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
     if rank == 0:
-        final_state = {
-            name: value.detach().cpu().clone()
-            for name, value in raw_module.state_dict().items()
-        }
-        CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
-        drq_report = residual_kmeans_refit(raw_module, all_embeddings, seed=SEED)
-        torch.save(
-            {
-                "state_dict": final_state,
-                "epoch": EPOCHS,
-                "collision": final_collision,
-                "selection": "final_epoch",
-                "drq": drq_report,
-            },
-            CHECKPOINT,
-        )
+        raw_tokens, sid, _drq_report = save_final_checkpoint_and_export(
+            raw_module, all_embeddings, CHECKPOINT, OUTPUT_SID, OUTPUT_JSON,
+            codebook_sizes, final_collision, EPOCHS, SEED)
         _record(
             rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
             reason="final_epoch", collision=final_collision,
             raw_unique=final_raw_unique,
         )
-        raw_module.eval()
-        # Skip DDP all_reduce inside VQLayer.forward during the export
-        # inference pass — rank 1-3 are stuck in barrier, would deadlock.
-        for layer in raw_module.rq.vq_layers:
-            layer._skip_ddp_reduce = True
-        try:
-            with torch.no_grad():
-                raw_tokens = raw_module.get_indices(
-                    all_embeddings.to(device), infer_use_sk=False
-                ).cpu().numpy().astype(np.int64)
-        finally:
-            for layer in raw_module.rq.vq_layers:
-                layer._skip_ddp_reduce = False
-        sid = _extend_collisions(raw_tokens, codebook_sizes)
-        if len(np.unique(sid, axis=0)) != len(sid):
-            raise RuntimeError("RecBole SID extension failed to make item codes unique")
-        OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
-        np.save(OUTPUT_SID, sid)
-        payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
-        OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         print(f"[RecBole RQ-VAE] exported raw_shape={raw_tokens.shape} sid_shape={sid.shape} unique={len(np.unique(sid, axis=0))} -> {OUTPUT_SID}", flush=True)
         _record(rank, "train_end", total_wall_time_s=round(time.time() - _T0, 3), final_collision=final_collision, checkpoint_selection="final_epoch", sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID), output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)))
 
