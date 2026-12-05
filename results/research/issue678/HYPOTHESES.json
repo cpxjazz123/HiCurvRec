@@ -1,0 +1,33 @@
+{
+  "issue": 678,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "The v2 calibration activates the spherical path: c > 0 and geodesic assignment share is 1.0",
+      "test": "train_rqvae startup assertion requires all three RQ levels to be SphericalVQLayer; graphcoord_summary records layer_count and geodesic_assignment_share",
+      "verdict": "SUPPORTED",
+      "evidence": "c=0.4290848290, R=1.5267258741, layer_count=3, geodesic_assignment_share=1.0"
+    },
+    {
+      "id": "H2",
+      "claim": "The spherical m3 expert reaches S(m3) >= 2,397 hits at R@10 on the 24,772-row test set",
+      "test": "single frozen Stage3 run, 150 epochs, seed 42, beam 20; same-run decode trace",
+      "verdict": "REFUTED",
+      "evidence": "1,883/24,772 hits, R@10=0.0760132408; below baseline_ref 2,367 and S(m3) 2,397"
+    },
+    {
+      "id": "H3",
+      "claim": "The explicit c=0 fallback is bitwise identical to the frozen m3 baseline",
+      "test": "calibration and reference tests in the candidate tree; c=0 branch must use VQLayer and produce identical SID/target digest",
+      "verdict": "SUPPORTED",
+      "evidence": "57 candidate tests passed"
+    },
+    {
+      "id": "H4",
+      "claim": "SID admission passes without collapse: three-level collision < 0.40 with all three layers occupied",
+      "test": "stage3_start gate and stage2 layer record",
+      "verdict": "SUPPORTED",
+      "evidence": "collision=0.277061, L1/L2/L3=256/256/253"
+    }
+  ]
+}
