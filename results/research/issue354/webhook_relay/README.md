@@ -69,3 +69,9 @@ curl -X POST https://<host>/hook/<path_secret> -H 'x-github-event: issues' -d '{
 
 因此 `relay.py` / cloudflared quick tunnel / `update_hook.py` 仅作为无 T3 Connect 时的备用路径，
 现已停用（隧道与本地 relay 进程已停止）；若 T3 服务或 Connect 失效，可改回备用路径。
+
+## 触发范围（2026-12-05 收紧）
+
+- 只有 issue `opened` 会触发例程；`reopened`/`edited`/`closed`/`labeled` 等一律在 workflow 内 `skip()`，不产生例程回合。
+- GitHub 仓库 webhook 只能按事件类型（`issues`）订阅，无法只订阅某个 action；因此其它 action 仍会 POST 到 relay，但只记一条 skipped run（默认 run 列表不显示）。
+- 若需要连投递都不要，可禁用该 webhook，改用仓库 GitHub Actions（`on: issues: types: [opened]`）转发到同一 relay URL。
