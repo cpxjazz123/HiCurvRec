@@ -9,15 +9,7 @@ import torch
 
 TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
-from hyper_rq import _ball, _log0, _mobius_add, _mobius_sub, HyperbolicRQLayer  # noqa: E402
-
-
-def test_moebius_identities():
-    torch.manual_seed(0)
-    x = _ball(torch.randn(4, 8) * 0.3)
-    zero = torch.zeros_like(x)
-    assert torch.allclose(_mobius_add(x, zero), x, atol=1e-6)
-    assert torch.allclose(_mobius_sub(x, x), zero, atol=1e-5)
+from hyper_rq import _ball, _log0, HyperbolicRQLayer  # noqa: E402
 
 
 def test_ball_and_tangent_are_inverse():
@@ -29,25 +21,31 @@ def test_ball_and_tangent_are_inverse():
     assert (b.norm(dim=-1) < 1.0).all()  # the ball points stay inside
 
 
-def test_stack_uses_moebius_residuals():
+def test_stack_uses_tangent_subtraction():
+    """Issue #658: r_l = r_{l-1} - e_l in the tangent space, not a Mobius step."""
     torch.manual_seed(0)
-    config = SimpleNamespace(codebook_num=3, codebook_dim=8, codebook_size=16,
+    config = SimpleNamespace(codebook_num=2, codebook_dim=4, codebook_size=8,
                              vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
                              fix_code_embs=False, ema_decay=0.99)
     rq = HyperbolicRQLayer(config)
-    x = torch.randn(4, 8)
-    quantized, parts, unused, tokens = rq(x)
-    assert tokens.shape == (4, 3) and len(parts) == 3
-    ball_z = _ball(x)
-    residual = ball_z
-    for layer in rq.vq_layers:
-        tangent = _log0(residual)
-        idx = layer._distances(tangent).argmin(-1)
-        picked_ball = _ball(layer.get_code_embs())[idx]
-        residual = _mobius_sub(residual, picked_ball)
-        assert (residual.norm(dim=-1) < 1.0).all()  # the residual stays on the ball
-    # the decoder sees the tangent of the cumulative ball reconstruction
-    assert torch.isfinite(quantized).all()
+    z = torch.tensor([[0.20, -0.10, 0.30, 0.05]])
+    e1 = torch.tensor([0.10, 0.20, -0.05, 0.00])
+    with torch.no_grad():
+        rq.vq_layers[0].embed.weight.copy_(
+            e1.expand_as(rq.vq_layers[0].embed.weight))
+    # The old hyperbolic displacement, computed independently in the test.
+    x, y = -_ball(e1), _ball(z)
+    x2, y2 = x.pow(2).sum(-1, keepdim=True), y.pow(2).sum(-1, keepdim=True)
+    xy = (x * y).sum(-1, keepdim=True)
+    den = 1 + 2 * xy + x2 * y2
+    mobius = _log0(((1 + 2 * xy + y2) * x + (1 - x2) * y) / den)
+    paper = z - e1
+    assert not torch.allclose(paper, mobius, atol=1e-5)
+    with torch.no_grad():
+        rq.vq_layers[1].embed.weight[0].copy_(paper[0])
+        rq.vq_layers[1].embed.weight[1].copy_(mobius[0])
+    _, _, _, tokens = rq(z)
+    assert int(tokens[0, 1]) == 0, "the second level must see r_1 = z - e_1"
 
 
 def test_init_calibrates_a_fixed_radial_scale():
@@ -87,14 +85,17 @@ def test_straight_through_value_is_the_picked_code():
         "the decoder input must equal the tangent code word"
 
 
-def test_reconstruction_matches_the_base_rq_per_item_sum():
-    """Issue 535: the reconstruction must carry the base_rq per-item sum scale."""
+def test_reconstruction_is_the_squared_poincare_distance():
+    """Issue #658: Eq. (8) L_recon = d_B(exp(s), exp(s_hat))^2, not Euclidean."""
     from losses.reconstruction import reconstruction_loss
+    from hyper_rq import _squared_poincare
+    torch.manual_seed(0)
     a = torch.randn(4, 768) * 0.015
     b = torch.zeros_like(a)
     loss = reconstruction_loss(a, b)
-    expected = (a - b).pow(2).sum(-1).mean()
-    assert torch.allclose(loss, expected)
+    expected = _squared_poincare(_ball(a), _ball(b)).mean()
+    assert torch.allclose(loss, expected, atol=1e-6)
+    assert not torch.allclose(loss, (a - b).pow(2).sum(-1).mean())
     assert float(loss) > 1e-3, "the trivial zero decoder must not look converged"
 
 
@@ -204,9 +205,9 @@ def test_small_distances_stay_distinct():
     assert torch.allclose(bd.diag(), ref.squeeze(), atol=1e-4)
 
 
-def test_quantisation_terms_use_the_unit_scale():
-    """Issue 549: the two terms map both sides with the unit radial scale."""
-    from hyper_rq import _squared_poincare, _ball
+def test_quantisation_terms_use_the_same_scale():
+    """Issue #658: both sides of each term share the calibrated ball map."""
+    from hyper_rq import _squared_poincare
     torch.manual_seed(0)
     config = SimpleNamespace(codebook_num=1, codebook_dim=8, codebook_size=16,
                              vq_type="vq", beta=0.25, sk_epsilon=-1.0, sk_iters=-1,
@@ -216,11 +217,24 @@ def test_quantisation_terms_use_the_unit_scale():
     rq.init_codebook(x, device=torch.device("cpu"))
     assert rq.radial_scale != 1.0
     q, parts, _, tokens = rq(x)
+    s = rq.radial_scale
     picked = rq.vq_layers[0].get_code_embs()[tokens[:, 0]]
-    expected = _squared_poincare(
-        _ball(x),
-        _ball(picked, radial_scale=rq.radial_scale).detach()).mean()
-    assert torch.allclose(parts[0][0], expected, atol=1e-6)
+    ball_res = _ball(x, radial_scale=s)
+    ball_pick = _ball(picked, radial_scale=s)
+    commit_expected = _squared_poincare(ball_res, ball_pick.detach()).mean()
+    book_expected = _squared_poincare(ball_res.detach(), ball_pick).mean()
+    assert torch.allclose(parts[0][0], commit_expected, atol=1e-6)
+    assert torch.allclose(parts[0][1], book_expected, atol=1e-6)
+
+
+def test_quantisation_sums_the_levels():
+    """Issue #658: Eq. (8) sums the per-level terms; it does not average them."""
+    from losses.quantization import quantization_total
+    parts = [(torch.tensor(1.0), torch.tensor(2.0)),
+             (torch.tensor(3.0), torch.tensor(4.0))]
+    expected = (2.0 + 0.25 * 1.0) + (4.0 + 0.25 * 3.0)
+    assert torch.allclose(quantization_total(parts, 0.25),
+                          torch.tensor(expected))
 
 
 def test_init_uses_the_poincare_lloyd_assignment():
@@ -304,9 +318,10 @@ def test_near_boundary_products_are_not_raised():
     latent[0, 0] = 0.95
     d = _poincare_dist(latent, codes, latent_scale=1.0, code_scale=1.0)
     assert torch.isfinite(d).all()
-    # coincident points keep zero distance
+    # coincident points keep a numerically zero distance (the sqrt guard adds
+    # a 1e-30 floor to the squared difference)
     d0 = _poincare_dist(latent, latent, latent_scale=1.0, code_scale=1.0)
-    assert float(d0[0, 0]) == 0.0
+    assert float(d0[0, 0]) <= 1e-12
 
 
 def test_truncated_pick_pullback_returns_the_ball_point():
@@ -339,14 +354,3 @@ def test_pullback_triggers_only_on_actual_truncation():
     assert abs(float(out[0, 1]) - 7.23) < 1e-5
     # truncated pick is pulled back to the same ball point
     assert float(out[1, 0]) < 8.0
-
-
-def test_hyperbolic_residual_zero_when_prefix_equals_input():
-    """Issue 596: if the prefix equals the input the displacement is zero."""
-    from hyper_rq import _ball, _log0, _mobius_add
-    s = 15.0
-    z = torch.randn(4, 8) * 0.05
-    a = z.clone()
-    r = _log0(_mobius_add(-_ball(a.detach(), radial_scale=s),
-                          _ball(z, radial_scale=s))) / s
-    assert float(r.abs().max()) < 1e-5

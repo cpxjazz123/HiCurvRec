@@ -1,19 +1,16 @@
-"""Issue #354 group 4 / #473: HG-Rec hyperbolic residual quantisation in the Poincare ball.
+"""Issue #354 group 4 / #473: HG-Rec hyperbolic residual quantisation.
 
-The encoder output is mapped to the ball with exp0; distances are the Poincare
-metric with curvature c; the codeword combination and the residual update use the
-Moebius operations (the paper's ball algebra):
+The encoder output is mapped to the Poincare ball with exp0, the codewords are
+scored by the ball distance, and the residual update is the paper's tangent-space
+subtraction (Eq. 6-7):
 
     exp_0(v) = tanh(sqrt(c)||v||) v / (sqrt(c)||v||)
-    x (+) y = ((1 + 2c<x,y> + c||y||^2) x + (1 - c||x||^2) y)
-              / (1 + 2c<x,y> + c^2||x||^2||y||^2)
-    residual = x (-) q = x (+) (-q),  cumulative = cumulative (+) q
-    decoder input = log_0(cumulative) = atanh(sqrt(c)||z||) z / (sqrt(c)||z||)
+    log_0(h) = atanh(sqrt(c)||h||) h / (sqrt(c)||h||)
+    r_l = r_{l-1} - e_{l,c_l},   z_hat = sum_l e_{l,c_l}
 
-The per-level commitment/codebook targets are the tangent-space images of the
-residual and the picked codeword (the base MSE formulas apply to those tangents;
-this is the only architectural adaptation and is recorded in the source
-manifest).
+The fixed radial scale stretches the tangent vector before exp0 and is the only
+numerical adaptation; both sides of the two quantisation terms use the same
+map.  The commitment/codebook terms are the squared ball distances of Eq. (8).
 """
 
 from __future__ import annotations
@@ -60,19 +57,6 @@ def _log0(b: torch.Tensor, c: float = CURVATURE) -> torch.Tensor:
     return b * scale
 
 
-def _mobius_add(x: torch.Tensor, y: torch.Tensor, c: float = CURVATURE) -> torch.Tensor:
-    x2 = x.pow(2).sum(-1, keepdim=True)
-    y2 = y.pow(2).sum(-1, keepdim=True)
-    xy = (x * y).sum(-1, keepdim=True)
-    num = (1 + 2 * c * xy + c * y2) * x + (1 - c * x2) * y
-    den = (1 + 2 * c * xy + c * c * x2 * y2).clamp_min(EPS)
-    return num / den
-
-
-def _mobius_sub(x: torch.Tensor, y: torch.Tensor, c: float = CURVATURE) -> torch.Tensor:
-    return _mobius_add(x, -y, c)
-
-
 def _squared_poincare(p: torch.Tensor, q: torch.Tensor, c: float = CURVATURE) -> torch.Tensor:
     """The squared Poincare distance between two ball points (issue 491).
 
@@ -82,7 +66,7 @@ def _squared_poincare(p: torch.Tensor, q: torch.Tensor, c: float = CURVATURE) ->
     """
     p2 = p.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
     q2 = q.pow(2).sum(-1, keepdim=True).clamp(max=1 - 1e-6)
-    diff = ((p - q).pow(2).sum(-1, keepdim=True)).clamp_min(0.0).sqrt()
+    diff = ((p - q).pow(2).sum(-1, keepdim=True)).clamp_min(1e-30).sqrt()
     denom = ((1 - c * p2) * (1 - c * q2)).clamp_min(1e-8).sqrt()
     root = (c ** 0.5) * diff / denom
     d = (2.0 / (c ** 0.5)) * torch.asinh(root)
@@ -112,7 +96,7 @@ def _poincare_dist(latent: torch.Tensor, codes: torch.Tensor,
         diff2 = (b_lat[:, None, :] - blk[None, :, :]).pow(2).sum(-1)
         blkB = (1.0 - c * (blk * blk).sum(-1, keepdim=True).clamp(max=1.0 - 1e-6)).clamp_min(1e-8)
         denom = (latA * blkB.t()).clamp_min(1e-8)
-        blocks.append((2.0 / c ** 0.5) * torch.asinh((c * diff2 / denom).clamp_min(0.0).sqrt()))
+        blocks.append((2.0 / c ** 0.5) * torch.asinh((c * diff2 / denom).clamp_min(1e-30).sqrt()))
     return torch.cat(blocks, dim=1)
 
 
@@ -147,7 +131,7 @@ class HyperbolicVQLayer(VQLayer):
 
 
 class HyperbolicRQLayer(RQLayer):
-    """Ball-space residual stack: Moebius codeword combination and residual updates."""
+    """Ball-space residual stack: ball-distance selection with tangent subtraction."""
 
     def __init__(self, config, distance=None):
         super().__init__(config, distance=distance)
@@ -222,31 +206,14 @@ class HyperbolicRQLayer(RQLayer):
             _trunc_sel = torch.tanh(_u_sel) > 1.0 - 1e-6
             _pull_sel = _log0(ball_picked) / self.radial_scale
             picked_eff = torch.where(_trunc_sel, _pull_sel, picked)
-            # The common quantisation terms keep the baseline structure (two terms,
-            # beta weight, aggregation) but measure the squared Poincare distance
-            # between the ball images of the residual and the selected code word,
-            # with expmap0/projection/curvature identical to the selection (issue
-            # 491); the commitment term only feeds the residual side and the codebook
-            # term only the code-word side. The accumulation uses the straight-through
-            # value (issue 487).
-            # Issue 549 comparison outcome: the both-unit mapping keeps the terms
-            # at the centre (small distances, weak gradients) and the smoke
-            # collapses; the admitted #535 form keeps the residual at the unit
-            # scale and the picked code word at the calibrated scale, which is the
-            # only variant whose smoke passed. The short comparison (occupancy at
-            # init / first update / first export) attributes the difference to the
-            # term scale, not to the selection distance.
-            # Issue 557: the #549 loss geometry (unit residual, calibrated code
-            # word); the only change on top of #549 is the straight-through gain.
-            # Issue 559: the commitment term's code-word side uses the unit ball
-            # image (the encoder's own geometry); the codebook term keeps the
-            # calibrated image.
-            ball_res_u = _ball(residual)
-            ball_picked_c = _ball(picked, radial_scale=self.radial_scale)
-            # Issue 566: back to the #549 loss geometry (unit residual, calibrated
-            # code word); the only change is the decoder input below.
-            commit_term = _squared_poincare(ball_res_u, ball_picked_c.detach()).mean()
-            book_term = _squared_poincare(ball_res_u.detach(), ball_picked_c).mean()
+            # Issue #658: Eq. (8) maps the residual and the codeword with the
+            # same exp_o^c.  The commitment term only feeds the residual side
+            # and the codebook term only the code-word side.  The accumulation
+            # uses the straight-through value (issue 487).
+            ball_res = _ball(residual, radial_scale=self.radial_scale)
+            ball_picked = _ball(picked_eff, radial_scale=self.radial_scale)
+            commit_term = _squared_poincare(ball_res, ball_picked.detach()).mean()
+            book_term = _squared_poincare(ball_res.detach(), ball_picked).mean()
             parts.append((commit_term, book_term))
             used = F.one_hot(embed_ind, layer.n_embed).sum(0)
             unused += int((used == 0).sum().item())
@@ -260,13 +227,9 @@ class HyperbolicRQLayer(RQLayer):
             # Issue 561: back to the #549 straight-through gain (1/n).
             picked_st = picked_eff.detach() + (residual - residual.detach()) / n_layers
             cumulative = cumulative + picked_st                     # tangent accumulation
-            # Issue 596: the next level's residual is the hyperbolic displacement
-            # r = log0((-exp0(s*sg(a))) (+) exp0(s*z))/s with the prefix stopped by
-            # gradient; the first-level input z keeps its gradient.
-            _a = cumulative.detach()
-            _bz = _ball(latent, radial_scale=self.radial_scale)
-            _neg_ba = -_ball(_a, radial_scale=self.radial_scale)
-            residual = _log0(_mobius_add(_neg_ba, _bz)) / self.radial_scale
+            # Issue #658 / paper Eq. (7): the next residual is the tangent-space
+            # subtraction r_l = r_{l-1} - e_l = z - sum_{j<=l} e_j.
+            residual = latent - cumulative
         self.last_stats = {
             "residual_norm": float(residual.norm(dim=-1).mean().detach()),
             "ball_radius": float(_ball(cumulative, radial_scale=self.radial_scale).norm(dim=-1).mean().detach()),
@@ -320,8 +283,6 @@ class HyperbolicRQLayer(RQLayer):
             _trunc = torch.tanh(_u) > 1.0 - 1e-6
             picked = torch.where(_trunc, _log0(_bp) / self.radial_scale, picked)
             cumulative = cumulative + picked
-            # Issue 596: hyperbolic displacement residual for the next level.
-            _bz = _ball(latent, radial_scale=self.radial_scale)
-            _neg_ba = -_ball(cumulative.detach(), radial_scale=self.radial_scale)
-            residual = _log0(_mobius_add(_neg_ba, _bz)) / self.radial_scale
+            # Issue #658 / paper Eq. (7): tangent subtraction for the next level.
+            residual = latent - cumulative
         return residual

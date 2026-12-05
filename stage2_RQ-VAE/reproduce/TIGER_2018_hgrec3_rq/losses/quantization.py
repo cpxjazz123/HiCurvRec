@@ -49,7 +49,7 @@ def quantization_loss(
 
 
 def quantization_total(parts, beta: float):
-    """Average the levels' `(commitment, codebook)` pairs into one scalar.
+    """Sum the levels' `(commitment, codebook)` pairs into one scalar.
 
     `codebook` is None for the EMA variant, which has no gradient term for the entries;
     adding a zero there would work numerically but would claim a term the variant does
@@ -63,4 +63,5 @@ def quantization_total(parts, beta: float):
         total = total + term
     if levels == 0:
         raise ValueError("the quantiser returned no levels to score")
-    return total / levels
+    # Issue #658: paper Eq. (8) sums the per-level terms, it does not average.
+    return total

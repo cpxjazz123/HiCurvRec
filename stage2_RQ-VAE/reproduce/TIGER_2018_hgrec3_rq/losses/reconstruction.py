@@ -15,12 +15,12 @@ DESCRIPTION = "mean squared error between the reconstruction and the item embedd
 
 
 def reconstruction_loss(reconstructed: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-    """||x_hat - x||^2 per item -- the base_rq reconstruction the issue keeps.
+    """Eq. (8): d_B(exp(s), exp(s_hat))^2, the squared Poincare distance.
 
-    The element-mean MSE divided every item by the embedding dimension (768) and
-    left the reconstruction at ~2e-4 against the quantisation terms, so the codes
-    had almost no reconstruction pressure and collapsed (issue 535's diagnosis);
-    the base_rq tree (issue 515) sums over the coordinates before the item mean.
+    Both the semantic target and the decoder output are mapped to the ball with
+    the same expmap0 (curvature 1) before the distance, so the reconstruction
+    term lives in the same geometry as the quantisation terms (issue #658).
     """
     validate_pair(reconstructed, target, term=NAME)
-    return (reconstructed - target).pow(2).sum(-1).mean()
+    from hyper_rq import _ball, _squared_poincare
+    return _squared_poincare(_ball(target), _ball(reconstructed)).mean()
