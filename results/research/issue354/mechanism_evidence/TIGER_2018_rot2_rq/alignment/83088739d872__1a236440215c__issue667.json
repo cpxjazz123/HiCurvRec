@@ -1,0 +1,194 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_rot2_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
+    "commit": "83088739d8725900484c2bccd146f2dc044ad711",
+    "source_digest": "29e6673af4a1b39514d91fa4d4977e80a0f669bdcc9df8da1223e99dec1b177d",
+    "config_sha256": "1a236440215c87051bd920e98bf9828b32e14fec3bbf0919a3f4593e8e35fc19",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "rot",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/09_RotationTrick.md",
+        "sha256": "33d00c8904dc4e32a35fb7498d7f17e1d82c63d730c1cc152d3a35ef4d974a1f"
+      },
+      {
+        "path": "reprodce_data/code/rotation_trick/src/models/vq_vae.py",
+        "sha256": "5ff4a1e76ef73f464a91f2624530d3b9ced210f63c7aabb6d3442cbcc7a2b119"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "l3_commitment_vjp_matches_the_true_recursion",
+        "input": "real RQVAE config, fixed seed 31, 8x768 input",
+        "reference": "autograd of MSE(r3, sg(q3)) with r3 = e - rot(r1,q0) - rot(r2,q1)",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "old_l3_special_case_deviated_from_the_true_recursion",
+        "input": "the removed #652 branch MSE(e - sg(q0) - sg(q1), sg(q2))",
+        "reference": "true-recursion L3 commitment VJP",
+        "candidate": "max_abs_deviation=1.071e-01",
+        "max_abs_error": 0.10711829364299774,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "l1_commitment_vjp_matches_the_true_recursion",
+        "input": "the same real path",
+        "reference": "autograd of MSE(r1, sg(q1))",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "l2_commitment_vjp_matches_the_true_recursion",
+        "input": "the same real path",
+        "reference": "autograd of MSE(r2, sg(q2)) with r2 = e - rot(r1,q0)",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "hard_codes_and_sid_are_unchanged",
+        "input": "the same batch",
+        "reference": "per-level Euclidean argmin on the residual recursion",
+        "candidate": "tokens_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "commitment_sends_no_gradient_to_the_codebooks",
+        "input": "sum of the three commitment terms",
+        "reference": "the commitment target is stop-gradient",
+        "candidate": "codebook commitment grad=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "codebook_gradients_match_the_standalone_recursion",
+        "input": "sum of the three codebook terms",
+        "reference": "independent MSE(q_l, sg(r_l)) recursion over the same codebooks",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "single_reconstruction_rotation_still_matches_the_author",
+        "input": "real RQVAE.forward with a fixed decoder upstream gradient",
+        "reference": "autograd of the author single rotation + scale (#666)",
+        "candidate": "float32 max_abs_error=4.768e-06; float64 max_abs_error=1.421e-14",
+        "max_abs_error": 4.76837158203125e-06,
+        "threshold": 3.9737697601318355e-05,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "regression_normal_branch_matches_the_author",
+        "input": "six random float32 rows",
+        "reference": "analytic author VJP",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "regression_tiny_norm_branch_matches_the_author",
+        "input": "||e||=1e-7, additive 1e-6 denominator",
+        "reference": "analytic author VJP",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "regression_exact_antipodal_plane_rotation",
+        "input": "e=(1,0,0,0), q=-e, g=(0.3,0.7,0.2,0)",
+        "reference": "180-degree plane flip with the true unit axis (#655)",
+        "candidate": "max_abs_error=5.960e-08",
+        "max_abs_error": 5.960464477539063e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      },
+      {
+        "name": "regression_stop_gradient_at_the_code",
+        "input": "RotationSTE.apply(e, q).sum().backward()",
+        "reference": "the code receives no gradient",
+        "candidate": "q.grad is None: True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue667/l3_commitment_alignment.md"
+      }
+    ],
+    "adaptations": [
+      "The author code is single-level; the RQ stack applies the commitment term MSE(r_l, sg(q_l)) on the residual that enters each level's quantiser (paper-unspecified multi-level adaptation, checked by the true-recursion VJP).",
+      "The hard selection, residual forward and codebook term are unchanged; the decoder reconstruction is the #666 single stop-gradient rotation."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "history": {
+    "before_tree_commit": "f795cdcb90955b971c67756de27286edb98a89c1",
+    "before_main": "f4dd0aadc089e7f7dcf8fd87a9ece6d6e5fe5c29",
+    "after_candidate_commit": "83088739d8725900484c2bccd146f2dc044ad711",
+    "old_l3_special_case_max_abs_deviation": 0.10711829364299774
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-05T09:05:04.325087+00:00"
+}
