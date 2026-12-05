@@ -156,3 +156,90 @@ def test_collab_uses_the_batch_cf_rows():
         q, _, _, _ = model.rq(model.encoder(emb[items]))
         ref = l2.collab_loss(q, aux.collab[items], aux.proj_weight)
     assert abs(stats["collab"] - float(ref)) < 1e-5
+
+
+def _fixed_aux(model, emb, items, n_codes=64):
+    aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
+    aux.next_batch = lambda: items.numpy()
+    labels = np.arange(n_codes) // (n_codes // 8)
+    aux._labels = {id(layer): labels.copy() for layer in model.rq.vq_layers}
+    aux._labels_epoch = 1
+    return aux
+
+
+def _snapshot(model):
+    return {id(p): (None if p.grad is None else p.grad.detach().clone())
+            for p in model.parameters()}
+
+
+def _grad_delta(params, before):
+    total = 0.0
+    for p in params:
+        if p.grad is None:
+            continue
+        base = before.get(id(p))
+        total += float((p.grad.detach() - (base if base is not None
+                                            else torch.zeros_like(p.grad))).abs().sum())
+    return total
+
+
+def test_letter_aux_weight_is_not_epoch_gated():
+    """Issue #674: both regularisers start with the first training update.
+
+    The paper trainer calls ``RqVae.compute_loss`` from its first epoch.  The
+    production policy must therefore hand the same non-zero budget to the real
+    auxiliary loss at every epoch, not a ramp that is zero for 500 epochs.
+    """
+    import train_rqvae as entry
+
+    assert entry.LETTER_AUX_WEIGHT > 0.0
+    weights = [entry.letter_aux_weight(epoch) for epoch in (1, 2, 499, 500, 1000)]
+    assert weights == [entry.LETTER_AUX_WEIGHT] * len(weights)
+
+
+def test_first_update_applies_both_regulariser_gradients():
+    """Issue #674: the first real update carries the collaborative and diversity grads."""
+    import train_rqvae as entry
+
+    torch.manual_seed(0)
+    model = RQVAE(_cfg(), in_dim=32)
+    model.eval()
+    emb = torch.randn(300, 32)
+    items = torch.arange(11, 75)
+    aux = _fixed_aux(model, emb, items)
+    model.encoder(emb[items]).pow(2).mean().backward()
+    before = _snapshot(model)
+    stats = aux.step(model, weight=entry.letter_aux_weight(1), epoch=1)
+    enc_delta = _grad_delta(model.encoder.parameters(), before)
+    code_delta = _grad_delta((q for layer in model.rq.vq_layers for q in layer.parameters()),
+                             before)
+    assert stats["collab"] > 0.0 and stats["div"] > 0.0 and stats["scale"] > 0.0
+    assert enc_delta > 0.0 and code_delta > 0.0
+
+
+def test_collaborative_and_diversity_terms_reach_their_gradients_separately(monkeypatch):
+    """Issue #674: each regulariser's own gradient is exercised at the first update."""
+    import train_rqvae as entry
+
+    def first_update(collab_coeff, div_coeff):
+        torch.manual_seed(0)
+        model = RQVAE(_cfg(), in_dim=32)
+        model.eval()
+        emb = torch.randn(300, 32)
+        items = torch.arange(11, 75)
+        aux = _fixed_aux(model, emb, items)
+        model.encoder(emb[items]).pow(2).mean().backward()
+        before = _snapshot(model)
+        monkeypatch.setattr(l2, "COEFF_COLLAB", collab_coeff)
+        monkeypatch.setattr(l2, "COEFF_DIV", div_coeff)
+        aux.step(model, weight=entry.letter_aux_weight(1), epoch=1)
+        return (_grad_delta(model.encoder.parameters(), before),
+                _grad_delta((q for layer in model.rq.vq_layers for q in layer.parameters()),
+                            before))
+
+    collab_enc, collab_code = first_update(0.10, 0.0)
+    div_enc, div_code = first_update(0.0, 0.01)
+    # Eq. (3) reaches the encoder through the quantised representation (STE);
+    # Eq. (4) is computed from embedding(indices) and is codebook-only.
+    assert collab_enc > 0.0 and collab_code == 0.0
+    assert div_enc == 0.0 and div_code > 0.0
