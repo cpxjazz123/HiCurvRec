@@ -1,0 +1,128 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_guided_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+    "commit": "5fb9f6cc8963add99062c784c565cc15f453931b",
+    "source_digest": "b2e10d83aef9d784bb5fc1d536bfeb18c3dad5f9a9e016c0bc485f61f75d71e4",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2609.22227v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/05_GuidedSID.md",
+        "sha256": "d4a47ebc2501ce647ac92ec3182f651b0d8f0c36b84850a29691d6088edf18bf"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "sections 3.1-3.2 and Figure 1: per-item squared L2 reconstruction and quantization; one optimizer update must weight every item equally regardless of chunking"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "2_plus_1_items_keep_equal_per_item_weight",
+        "input": "three items with different errors, fixed first codes and weights; real single-card accumulation path split 2+1",
+        "reference": "per-item mean criterion over one batch of three; item weights 1/3 for both the two-item and the one-item chunk",
+        "candidate": "value errors loss=3.179e-07, reconstruction=1.589e-07, quantization=9.934e-09; first-code diagnostic error 0.000e+00; new gradient error 2.980e-08; old gradient error 5.146e-01; codebook row errors [2.9802322387695312e-08, 7.450580596923828e-09, 7.450580596923828e-09]; unused rows zero=True",
+        "max_abs_error": 3.1789143850602386e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue699/REPORT.md",
+        "dtype": "float32",
+        "old_gradient_error": 0.5145512819290161,
+        "uniform": false
+      },
+      {
+        "name": "1_plus_2_items_keep_equal_per_item_weight",
+        "input": "the same three items split 1+2",
+        "reference": "per-item mean criterion over one batch of three; item weights 1/3 for both the one-item and the two-item chunk",
+        "candidate": "value errors loss=3.974e-07, reconstruction=2.384e-07, quantization=9.934e-09; first-code diagnostic error 0.000e+00; new gradient error 5.960e-08; old gradient error 5.064e-01; codebook row errors [2.9802322387695312e-08, 7.450580596923828e-09, 7.450580596923828e-09]; unused rows zero=True",
+        "max_abs_error": 3.9736429835457443e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue699/REPORT.md",
+        "dtype": "float32",
+        "old_gradient_error": 0.5063771605491638,
+        "uniform": false
+      },
+      {
+        "name": "uniform_chunking_matches_the_reference",
+        "input": "the same three items split 1+1+1",
+        "reference": "per-item mean criterion over one batch of three; equal chunks keep the old 1/n_chunks result",
+        "candidate": "value errors loss=3.179e-07, reconstruction=2.384e-07, quantization=9.934e-09; first-code diagnostic error 0.000e+00; new gradient error 2.980e-08; old gradient error 2.980e-08; codebook row errors [2.9802322387695312e-08, 7.450580596923828e-09, 7.450580596923828e-09]; unused rows zero=True",
+        "max_abs_error": 3.1789143850602386e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue699/REPORT.md",
+        "dtype": "float32",
+        "old_gradient_error": 2.9802322387695312e-08,
+        "uniform": true
+      },
+      {
+        "name": "inherited_696_697_698_reconstruction_export_suite",
+        "input": "full candidate test suite from the repository root, including #696 per-item reconstruction, #697 fine-level direct edges, #698 forward bits, the new chunk weighting, trie-merge, bucket initialization, checkpoint reload and SID export",
+        "reference": "all tests pass",
+        "candidate": "19 passed, 1 warning in 33.09s",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue699/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests -q (cwd=repo root)"
+      },
+      {
+        "name": "only_accumulation_and_new_test_changed",
+        "input": "diff against the issue base 24f01316dca2",
+        "reference": "only train_rqvae.py and the new chunk-weighting test",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_chunk_weighting.py, stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/train_rqvae.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue699/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_chunk_weighting.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/train_rqvae.py"
+        ]
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T21:29:24.915927+00:00"
+}

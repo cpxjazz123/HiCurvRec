@@ -113,7 +113,7 @@
 | CoST | **ALIGNED** | 逐式核对 Eq. (3)(4) 与 L_re+L_co 组合、共享码本/唯一三码；证据 `.../8f668e64990d__df0b40f487b8__issue657.json` |
 | QuaSID | **ALIGNED** | #657 同触发假负例掩码、#686 用户级 Swing 正对、#687 式 (5b) 归约、#688 训练/HaMR/评估/导出硬选码统一、#689 恢复论文离线 margin 0.8/0.5、#690 公开参考权重 0.2/0.1、#691 式 (13) 的 N+epsilon 归约、#692 跨块按商品数加权、#693 式 (5a) 逐商品重建平方 L2；证据 `.../14b8b754df2e__00ed04f4b50e__issue693.json` |
 | HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
-| Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；#696 重建改逐商品平方 L2，恢复强制首码选中行 1/D 梯度；#697 自由层选中码向量补直接重建边，三层梯度与硬索引求和参考逐位一致；#698 零前向码本边先求差再相加，grad/no-grad/硬和前向逐位一致；证据 `.../24f01316dca2__00ed04f4b50e__issue698.json`，前序 `.../72c13cc37a08__00ed04f4b50e__issue697.json`、`.../0d200216dacf__00ed04f4b50e__issue696.json`、`.../b2b2c429854f__00ed04f4b50e__guided.json` |
+| Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；#696 重建改逐商品平方 L2，恢复强制首码选中行 1/D 梯度；#697 自由层选中码向量补直接重建边，三层梯度与硬索引求和参考逐位一致；#698 零前向码本边先求差再相加，grad/no-grad/硬和前向逐位一致；#699 跨块按实际商品数加权，2+1/1+2/均匀均与单批等权参考一致；证据 `.../5fb9f6cc8963__00ed04f4b50e__issue699.json`，前序 `.../24f01316dca2__00ed04f4b50e__issue698.json`、`.../72c13cc37a08__00ed04f4b50e__issue697.json`、`.../0d200216dacf__00ed04f4b50e__issue696.json`、`.../b2b2c429854f__00ed04f4b50e__guided.json` |
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
 | R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
@@ -323,5 +323,10 @@
 
 - #697 的边写成 `quantized_x + codebook_direct - codebook_direct.detach()`，左至右先加细层部分和再减，float32 下会舍入并抵消硬和。真实反例：同坐标硬选码字 `-1, +1, 2^-25`，硬和 `2^-25`，细层和舍入为 `1`，旧式 grad 路径返回 `0`，no-grad 返回 `2^-25`。
 - 修复先算 `codebook_direct - codebook_direct.detach()` 再相加，零前向严格成立；grad/no-grad/独立硬和三者逐位一致，active 坐标 `2.98023e−08`。梯度仍与 #697 硬索引求和参考误差 0，未选行零、重复索引累加；encoder/decoder 梯度与旧 STE 控制误差 0；硬码/强制首码/导出逐位一致。Guided 测试 16/16；隔离 diff 仅 `model/layers.py` 与新增测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue698/REPORT.md`。
+
+### 2026-12-06 #699：Guided SID 跨块累积保持逐商品梯度权重
+
+- 旧式对每块已按商品平均的 criterion 统一除以块数，2+1 时商品系数为 1/4、1/4、1/2，1+2 时为 1/2、1/4、1/4，独立单批参考均为 1/3。修复新增 `accumulate_rqvae_chunks`，按 `b/N_total` 反传 `loss`，首码重建诊断使用同一系数，日志的 loss/recon/quant 用相同商品计数归约；单卡总数为数据集长度，分布式为 sampler 长度。
+- 2+1 与 1+2 的梯度误差 2.98e−8/5.96e−8（旧 0.5146/0.5064），损失/重建/量化均值误差 ≤3.97e−7，首码诊断误差 0；均匀分块与旧结果一致（2.98e−8）。三层选中行误差 ≤3e−8，未选行零。Guided 测试 19/19；#696–#698、trie-merge、桶初始化、重载/导出回归保持；隔离 diff 仅 `train_rqvae.py` 与新增测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue699/REPORT.md`。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
