@@ -28,21 +28,78 @@ HAMMING_RADIUS = 1
 PAIR_BATCH = 2048
 
 
-def swing_pairs(train_frame) -> np.ndarray:
-    """Co-engagement (trigger, target) pairs from the training histories, deduplicated."""
-    seen = set()
-    pairs = []
-    for history in train_frame["seen_history"].to_numpy():
-        if history is None or len(history) < 2:
+SWING_ALPHA = 1.0
+
+
+def _interaction_sets(train_frame) -> dict[int, set[int]]:
+    """Every training item a user touched, deduplicated across that user's prefixes.
+
+    The frozen train split repeats each user across growing prefixes; the union of
+    ``history``, ``seen_history`` and ``target`` per ``user`` is the user's item
+    set, so a repeated prefix cannot create a second relation.
+    """
+    users: dict[int, set[int]] = {}
+    for user, history, seen, target in zip(
+            train_frame["user"].to_numpy(), train_frame["history"].to_numpy(),
+            train_frame["seen_history"].to_numpy(), train_frame["target"].to_numpy()):
+        items = users.setdefault(int(user), set())
+        if history is not None:
+            items.update(int(x) for x in history)
+        if seen is not None:
+            items.update(int(x) for x in seen)
+        items.add(int(target))
+    return users
+
+
+def swing_scores(train_frame, alpha: float = SWING_ALPHA) -> list[tuple[float, int, int]]:
+    """Swing Eq. (2) over the real users of the frozen training split.
+
+    ``s(i,j) = sum_{u,v in U_i & U_j, u<v} w_u w_v / (alpha + |I_u & I_v|)`` with
+    ``w_u = 1/sqrt(|I_u|)``.  Only unordered user pairs are summed, matching the
+    paper's worked example (``[A,B]`` contributes once).  Positive support (at
+    least two common users) is the minimal auditable threshold: the industrial
+    cleaning thresholds are not published.  Pairs are ranked by descending score
+    then ascending item ids; direction is the canonical ``i < j`` because Swing
+    is symmetric.  Item ids are returned as ``(score, trigger, target)``.
+    """
+    users = _interaction_sets(train_frame)
+    weights = {u: 1.0 / np.sqrt(len(items)) for u, items in users.items()}
+    item_users: dict[int, set[int]] = {}
+    for user, items in users.items():
+        for item in items:
+            item_users.setdefault(item, set()).add(user)
+    counts: dict[tuple[int, int], int] = {}
+    for items in users.values():
+        ordered = sorted(items)
+        for a in range(len(ordered)):
+            for b in range(a + 1, len(ordered)):
+                key = (ordered[a], ordered[b])
+                counts[key] = counts.get(key, 0) + 1
+    scored: list[tuple[float, int, int]] = []
+    for (i, j), support in counts.items():
+        if support < 2:
             continue
-        items = [int(x) for x in history]
-        for a in range(len(items)):
-            for b in range(a + 1, len(items)):
-                key = (items[a], items[b])
-                if key not in seen:
-                    seen.add(key)
-                    pairs.append(key)
-    return np.asarray(pairs, dtype=np.int64)
+        common = sorted(item_users[i] & item_users[j])
+        if len(common) < 2:
+            continue
+        score = 0.0
+        for a, u in enumerate(common):
+            wu = weights[u]
+            iu = users[u]
+            for v in common[a + 1:]:
+                score += wu * weights[v] / (alpha + len(iu & users[v]))
+        if score > 0.0:
+            scored.append((score, int(i), int(j)))
+    scored.sort(key=lambda item: (-item[0], item[1], item[2]))
+    return scored
+
+
+def swing_pairs(train_frame) -> np.ndarray:
+    """Ranked Swing (trigger, target) pairs for the dual tower and CVPM."""
+    scores = swing_scores(train_frame)
+    if not scores:
+        return np.empty((0, 2), dtype=np.int64)
+    return np.asarray([(i, j) for _, i, j in scores], dtype=np.int64)
 
 
 def dual_tower_loss(z: torch.Tensor, trigger: torch.Tensor, target: torch.Tensor,

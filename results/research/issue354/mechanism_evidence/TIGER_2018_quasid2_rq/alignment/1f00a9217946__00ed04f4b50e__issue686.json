@@ -1,0 +1,273 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_quasid2_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq",
+    "commit": "1f00a92179460c9a14b2eed09afdd9e89e8360bc",
+    "source_digest": "4dee13820cc86c8c53481e981612bef87ae8a0ae446e2e6b8cd00b17b027f628",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2603.00632v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/03_QuaSID.md",
+        "sha256": "06acb408ad57a6e9b779a6654f3e9869e3fb1a45ddd2c50b2919c12aaad7d9d8"
+      }
+    ],
+    "swing": "arXiv:2010.05525v1 Eq. (1)-(2)"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "single_user_cooccurrence_is_not_a_swing_pair",
+        "input": "one user with four items",
+        "reference": "Swing Eq. (1)/(2) needs user-item-user swings; one user contributes no unordered user pair",
+        "candidate": "[]",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "pairs": 0
+      },
+      {
+        "name": "two_user_score_matches_swing_eq2",
+        "input": "users {10,11,12} and {10,11}; the shared pair [10,11] has k=2",
+        "reference": "s(i,j)=sum_{u<v in U_i&U_j} (1/sqrt|I_u|)(1/sqrt|I_v|)/(1+|I_u&I_v|)",
+        "candidate": "[(np.float64(0.13608276348795434), 10, 11)]",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "score": 0.13608276348795434,
+        "expected": 0.13608276348795434
+      },
+      {
+        "name": "candidates_are_ranked_by_swing_score",
+        "input": "two candidates with different common-user support",
+        "reference": "descending score, then ascending item ids (canonical i<j direction)",
+        "candidate": "[(np.float64(0.1178511301977579), 10, 11), (np.float64(0.07216878364870323), 10, 12), (np.float64(0.07216878364870323), 10, 13), (np.float64(0.07216878364870323), 12, 13)]",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "ordered": [
+          {
+            "score": 0.1178511301977579,
+            "pair": [
+              10,
+              11
+            ]
+          },
+          {
+            "score": 0.07216878364870323,
+            "pair": [
+              10,
+              12
+            ]
+          },
+          {
+            "score": 0.07216878364870323,
+            "pair": [
+              10,
+              13
+            ]
+          },
+          {
+            "score": 0.07216878364870323,
+            "pair": [
+              12,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "name": "repeated_user_prefix_is_deduplicated",
+        "input": "the same user appears in two growing prefixes",
+        "reference": "union of history/seen_history/target per user",
+        "candidate": "",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "one": [
+          [
+            0.13608276348795434,
+            10,
+            11
+          ]
+        ],
+        "two": [
+          [
+            0.13608276348795434,
+            10,
+            11
+          ]
+        ]
+      },
+      {
+        "name": "swing_scores_match_the_independent_reference",
+        "input": "five users, mixed overlap sizes",
+        "reference": "independent Eq. (2) implementation over the same user sets",
+        "candidate": "7 pairs",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "pairs": 7
+      },
+      {
+        "name": "real_train_sampling_draws_only_scored_pairs",
+        "input": "full frozen training split; 2048-pair draw",
+        "reference": "trainer epoch draw from swing_pairs(train.parquet) with QSID_PAIRS budget",
+        "candidate": "2048/2048 sampled",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "pairs": 74637,
+        "all_selected_scored": true
+      },
+      {
+        "name": "same_pair_batch_feeds_eq7_and_cvpm",
+        "input": "first 128 real Swing pairs",
+        "reference": "the sampled (trigger,target) tensor is the dual-tower batch and the CVPM positive mask",
+        "candidate": "mask_ok=True both_sides_grad=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "mask_ok": true,
+        "both_sides_grad": true
+      },
+      {
+        "name": "dual_tower_masks_same_trigger_false_negatives",
+        "input": "four pairs with a repeated trigger",
+        "reference": "paper L_cl: same trigger column masked for n != m",
+        "candidate": "error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "error": 0.0
+      },
+      {
+        "name": "dual_tower_gradients_reach_both_sides",
+        "input": "eight random rows",
+        "reference": "trigger and target rows both receive gradient",
+        "candidate": "",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "trigger_grad": 9.029045104980469,
+        "target_grad": 11.672810554504395
+      },
+      {
+        "name": "cvpm_mask_matches_same_item_and_bidirectional_positives",
+        "input": "items [7,9,7,11] with pair (0,1)",
+        "reference": "same item positions and both directions of each constructed positive are zero",
+        "candidate": "equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "equal": true
+      },
+      {
+        "name": "hamr_full_collision_keeps_the_margin_and_gradient",
+        "input": "two SIDs equal, cosine distance below the margin",
+        "reference": "full collision H=0 uses MARGIN_FULL; gradient exists",
+        "candidate": "loss=0.499949",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "loss": 0.4999489188194275,
+        "grad": 0.020405206829309464
+      },
+      {
+        "name": "only_the_swing_pair_source_changed",
+        "input": "residual quantisation and SID export files are untouched",
+        "reference": "base 1f00a9217946 versus current tree",
+        "candidate": "changed=['stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/quasid.py']",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue686/REPORT.md",
+        "changed": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/quasid.py"
+        ],
+        "allowed": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/quasid.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_swing_pairs.py"
+        ]
+      }
+    ],
+    "adaptations": [
+      "Swing is computed over the frozen training split only: each user's union of history, seen_history and target is deduplicated across prefix rows; at least two common users is the positive-support threshold because the industrial thresholds are unpublished.",
+      "alpha=1 (the paper's worked example and Algorithm 1 smoothing coefficient); weights w_u=1/sqrt(|I_u|); unordered user pairs are summed once, matching the example.",
+      "Pairs are ranked by descending score then ascending item ids; the canonical trigger<target direction is used because Swing is symmetric. The sampling budget, coefficients and HaMR margin are unchanged; no Swing weight enters the loss."
+    ]
+  },
+  "repair": {
+    "issue": 686,
+    "before_commit": "1f00a92179460c9a14b2eed09afdd9e89e8360bc",
+    "before_source_sha256": {
+      "quasid.py": "c6b838a7ff085d1f63fefbd17b06dbe7c5da3fa4ce8d6fbe3d57b9604ce064dd",
+      "train_rqvae.py": "5c2626dc08da01603c9cc872af52163ae6ab6342d2b8ad517a3de2117cfc05fc",
+      "model/layers.py": "0d5eacf6b3cbfe8874c2b8d54f7c7554de1ade392ae8b54521b53cecec4c994a",
+      "model/model.py": "f00683ecbc87888890b587cd34eb496c779360ea7c724f6f0e53cd8aaa4d23c1"
+    },
+    "after_source_sha256": {
+      "quasid.py": "41793523dcd4759ede8a089df8f29ed90d841ea817de19bc871d491e21aec284",
+      "train_rqvae.py": "5c2626dc08da01603c9cc872af52163ae6ab6342d2b8ad517a3de2117cfc05fc",
+      "model/layers.py": "0d5eacf6b3cbfe8874c2b8d54f7c7554de1ade392ae8b54521b53cecec4c994a",
+      "model/model.py": "f00683ecbc87888890b587cd34eb496c779360ea7c724f6f0e53cd8aaa4d23c1"
+    },
+    "config_changed": false,
+    "full_stage2_or_stage3_run": false,
+    "real_table": {
+      "pairs": 74637,
+      "sampled": 2048,
+      "all_selected_scored": true
+    }
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T18:17:15.781587+00:00"
+}

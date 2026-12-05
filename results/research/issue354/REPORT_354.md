@@ -246,4 +246,11 @@
 - decode trace rank mismatches 0;R2 六件套 `r2:genrec/368/`。完整记录 `results/research/issue684/REPORT.md`。
 
 
+### 2026-12-06 #686：QuaSID 协同正对改为用户级 Swing
+
+- 旧路径只按行内有序共现对去重,不使用用户身份。修复:按用户聚合 `history∪seen_history∪target` 并去重,实现 Swing 式 (2)(α=1、`w=1/√|I|`、unordered 用户对一次),正支持阈值取 ≥2 共同用户,按分数降序/商品 id 升序,方向 canonical `trigger<target`;采样预算、双塔/CVPM/HaMR 系数不变。
+- 真实训练划分:74,637 个 Swing 正对;旧路径 643,702 对,其中 588,701 对无 ≥2 共同用户;仅 Swing 有 19,636 对。小表对照与独立公式逐项误差 0;同一批正对同时进入式 (7) 与 CVPM。
+- QuaSID 测试 12/12,#657 行为复核通过;仅 quasid.py 与新增测试变更;审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue686/REPORT.md`。
+
+
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
