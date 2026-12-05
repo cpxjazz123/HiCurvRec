@@ -57,8 +57,8 @@ def _reference_loss(z: torch.Tensor, sids: torch.Tensor, item_ids: torch.Tensor,
     mask = _reference_mask(item_ids, positive_pairs)
     full = ((hamming == 0) & (mask > 0)).float()
     partial = ((hamming > 0) & (hamming <= quasid.HAMMING_RADIUS) & (mask > 0)).float()
-    loss_full = (full * F.relu(M_FULL - dist)).sum() / full.sum().clamp_min(1)
-    loss_partial = (partial * F.relu(M_PARTIAL - dist)).sum() / partial.sum().clamp_min(1)
+    loss_full = (full * F.relu(M_FULL - dist)).sum() / (full.sum() + quasid.HAMR_EPSILON)
+    loss_partial = (partial * F.relu(M_PARTIAL - dist)).sum() / (partial.sum() + quasid.HAMR_EPSILON)
     return quasid.LAMBDA_FULL * loss_full + quasid.LAMBDA_PARTIAL * loss_partial
 
 

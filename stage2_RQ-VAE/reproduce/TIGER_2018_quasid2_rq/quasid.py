@@ -26,6 +26,10 @@ LAMBDA_FULL = 0.2
 LAMBDA_PARTIAL = 0.1
 MARGIN_FULL = 0.8
 MARGIN_PARTIAL = 0.5
+# Eq. (13) divides each group by |Omega| + epsilon and leaves the value open;
+# 1e-6 is the project's small stability constant.  The count is cast to the
+# distance dtype so the denominator stays in the numerator's precision.
+HAMR_EPSILON = 1e-6
 HAMMING_RADIUS = 1
 PAIR_BATCH = 2048
 
@@ -140,6 +144,10 @@ def hamr_loss(z: torch.Tensor, sids: torch.Tensor, item_ids: torch.Tensor,
     mask = cvpm_mask(item_ids, positive_pairs)
     full = ((hamming == 0) & (mask > 0)).float()
     partial = ((hamming > 0) & (hamming <= HAMMING_RADIUS) & (mask > 0)).float()
-    loss_full = (full * F.relu(MARGIN_FULL - dist)).sum() / full.sum().clamp_min(1)
-    loss_partial = (partial * F.relu(MARGIN_PARTIAL - dist)).sum() / partial.sum().clamp_min(1)
+    # Eq. (13): every qualified pair, including a zero-hinge pair, counts; an
+    # empty group has numerator 0 and therefore contributes exactly zero.
+    full_count = full.sum().to(dist.dtype) + HAMR_EPSILON
+    partial_count = partial.sum().to(dist.dtype) + HAMR_EPSILON
+    loss_full = (full * F.relu(MARGIN_FULL - dist)).sum() / full_count
+    loss_partial = (partial * F.relu(MARGIN_PARTIAL - dist)).sum() / partial_count
     return LAMBDA_FULL * loss_full + LAMBDA_PARTIAL * loss_partial
