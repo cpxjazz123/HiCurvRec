@@ -1,0 +1,153 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_quasid2_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq",
+    "commit": "550932b2b09a21177970a153f70d334f7744aeb2",
+    "source_digest": "218194ee7f1327ba1c3822069065448fbf510372ef8d924a5262a01b27419644",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2603.00632v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/03_QuaSID.md",
+        "sha256": "06acb408ad57a6e9b779a6654f3e9869e3fb1a45ddd2c50b2919c12aaad7d9d8"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "section 5.6 public Amazon-Beauty weights (lambda_full=0.2, lambda_partial=0.1); appendix A.2 offline range"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "public_reference_weights_restored",
+        "input": "single eligible full pair at cosine distance 0.6 and partial pair at 0.4; same hard SIDs, codebook, encoder weights and upstream gradient",
+        "reference": "section 5.6: lambda_full=0.2 -> 0.040000; lambda_partial=0.1 -> 0.010000",
+        "candidate": "LAMBDA_FULL=0.2, LAMBDA_PARTIAL=0.1; full=0.040000, partial=0.010000; old weights would give 0.200000 / 0.050000",
+        "max_abs_error": 2.5704503074652774e-09,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue690/REPORT.md",
+        "old_full": 0.20000000000000007,
+        "old_partial": 0.04999999999999999,
+        "ratio_five": true
+      },
+      {
+        "name": "full_weight_is_one_fifth_with_matching_gradient",
+        "input": "one full collision at distance 0.6, non-collinear unit directions",
+        "reference": "0.2 * max(0, 0.8 - 0.6) = 0.04 and its gradient; old 1.0 gives 0.20",
+        "candidate": "loss 0.040000, old 0.200000, ratio 5=True; value/gradient error 8.941e-10",
+        "max_abs_error": 8.940696724635266e-10,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue690/REPORT.md"
+      },
+      {
+        "name": "partial_weight_is_one_fifth_with_matching_gradient",
+        "input": "one partial collision at distance 0.4, non-collinear unit directions",
+        "reference": "0.1 * max(0, 0.5 - 0.4) = 0.01 and its gradient; old 0.5 gives 0.05",
+        "candidate": "loss 0.010000, old 0.050000, ratio 5=True; value/gradient error 3.017e-09",
+        "max_abs_error": 3.0174851419623172e-09,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue690/REPORT.md"
+      },
+      {
+        "name": "combined_reduction_is_one_fifth_and_gradient_matches",
+        "input": "two full pairs (0.6, 0.7) and one partial pair (0.4); fixed masks",
+        "reference": "0.2*mean(full hinge) + 0.1*mean(partial hinge) = 0.040000; old weights give 0.20",
+        "candidate": "candidate 0.040000, old 0.200000; error 1.028e-08; ratio 5=True, all rows nonzero=True",
+        "max_abs_error": 1.0281801222922216e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue690/REPORT.md"
+      },
+      {
+        "name": "real_rq_trainer_path_weights_and_cross_entry_codes",
+        "input": "candidate RQVAE with a traceable three-level codebook; two full pairs and eight ordered partial pairs at 0.2 cosine distance",
+        "reference": "section 5.6 weights: 0.2*0.8 + 0.1*0.3 = 0.19; old weights 0.95; same hard codes in train/eval/export",
+        "candidate": "loss 0.190000, old 0.950000; error 1.252e-08; ratio 5=True, codes=True, traces=True, mask=True, export=True",
+        "max_abs_error": 1.2516975400611585e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue690/REPORT.md"
+      },
+      {
+        "name": "margins_cvpm_and_radius_gates_unchanged",
+        "input": "0.8/0.5 boundaries and one step inside; constructed positive, repeated item and Hamming-2 pair at distance 0.1",
+        "reference": "#689 margins stay 0.8/0.5; CVPM and R=1 still exclude these pairs",
+        "candidate": "max value/gradient error 1.192e-08",
+        "max_abs_error": 1.1920929132713809e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue690/REPORT.md"
+      },
+      {
+        "name": "inherited_689_margins_and_657_686_687_688_regressions",
+        "input": "full candidate test suite, including #689 margins, #688 hard codes, #687 equation (5b), #686 Swing and #657 masks",
+        "reference": "all tests pass",
+        "candidate": "34 passed, 1 warning in 4.73s",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue690/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest tests -q (cwd=stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq)"
+      },
+      {
+        "name": "only_the_two_weights_and_their_tests_changed",
+        "input": "diff against the issue base e63f61ab985d",
+        "reference": "only quasid.py (two weights/docstring) and the two HaMR test files",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/quasid.py, stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_hamr_margins.py, stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_hamr_weights.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue690/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/quasid.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_hamr_margins.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_hamr_weights.py"
+        ]
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T19:00:35.217156+00:00"
+}
