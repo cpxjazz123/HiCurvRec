@@ -58,3 +58,7 @@
 | #632 混合（旋转+逐层链） | 0.480 | 0.0693（waived，out-of-gate） | 337 |
 
 组 9 的全部忠实实现均低于 0.0845；重建支路替换（#632）在 Stage2 结构性坍缩（L2 占用 86–127 vs 对照 137），其 waived 测量 0.0693 亦不达标。该组结论为 reject，不再重跑（§19g）。
+
+### 组 8 GRIT-VQ 修正版（grit3）已过验收线
+
+原表中 GRIT-VQ 的 0.9998 拒属早期树（半径无界）。重建后的 `reproduce/TIGER_2018_grit3_rq` 正式 Stage2（run `stage2_3c4f4758`，1000 epoch，SID sha256 `0017407d…`）碰撞 **0.1067**，通过 0.40 闸门；冻结 Stage3（generation Dec-02-2026_05-20-35，trainer `a0780aa6…`，world_size 1、batch 4096、150 epoch、beam 20）实测 **test R@10 0.08615**（R@5 0.0721、NDCG@10 0.0668），**高于 0.0845 验收线**；六件套已归档 R2 186（`key = TIGER_2018_grit3_rq/0017407dcd1d`，与同一 SID sha 绑定）。另一代（Dec-02 04:53，0.0793）为同 SID 的早期测量，不改变结论。
