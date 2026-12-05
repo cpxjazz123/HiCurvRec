@@ -20,3 +20,10 @@ C1 copy/provenance; C2 c=0 bitwise equivalence; C3 exp/log inverse; C4 geodesic 
 - Tests: 53 pass; 5 spherical mutations; grad check; 4-rank DDP.
 - Stage2: `stage2_aabf1a59abf94d37a4866c13ac2e4581`; collision `0.0821407`; SID `5d3f3be7…`.
 - Stage3: in progress.
+
+## Execution result
+
+- Stage2 `stage2_aabf1a59…`: collision 0.0821407; SID sha256 5d3f3be7…
+- Stage3 `Dec-06-2026_00-37-40`: **2,397 / 24,772** (`R@10 0.0967624738`).
+- Stage4 `audit_20261205T134718Z`: PASS, archive_ready, issues=[]; R2 `r2:genrec/360/`.
+- The metric exactly meets S(m3)=2,397, but c=0 means the spherical path is the frozen Euclidean quantizer; the pass is not attributable to the spherical mechanism.
