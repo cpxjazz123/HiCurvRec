@@ -1,40 +1,51 @@
-# Issue #678 diagnosis — SphericalCurvQuantRQ v2 on m3
+# Issue #678 diagnosis — learnable manifold curvature (final)
 
-## Activation
+## Owner correction
 
-The v2 calibration is live, not a fallback:
+Positive-closure / clustering / ORC / Forman are graph curvatures and are **not**
+valid sources for the manifold curvature.  The official round uses
+`c = c_max * sigmoid(theta)` with Stage2 optimizing `theta`.
 
-- `kappa_pos = 0.4290848290232162`, `c = 0.4290848290232162`, `R = 1.5267258740644345`.
-- All three RQ levels are `SphericalVQLayer`; startup raises if any level falls back to Euclidean.
-- `geodesic_assignment_share = 1.0`; `z_over_R_max = 1.6235`; code radius 1.52661.
-- SID admission passes: collision `0.27706107639588795` (< 0.40), occupancy `256/256/253`.
+## Root cause addressed
+
+`#675` fed a graph-curvature sign into a manifold parameter and hit `c=0`, so
+the spherical branch was never called.  The learnable parameter removes that
+failure mode; graph curvature is report-only.
+
+## Activation evidence
+
+- Stage2 run `stage2_4a927e198af44f859fa7ab1cdcca9efb`.
+- `c_init=0.25` -> `c_final=0.3756237030`; `R_final=1.6316368498`;
+  `theta_final=1.1052761078`; `c_grad_last=0.0172168873`.
+- All 3 RQ levels spherical; `geodesic_assignment_share=1.0`;
+  `z_over_R_max=1.6590`; code radius 1.631637.
+- SID admission: collision `0.2556944164`, occupancy `256/255/250`, quant error
+  `0.643` (warning only), effective rank `2.335`.
+- `l1_hard_er=8.2757`; entropy 7.9922/12.6627/12.6663 bits.
 
 ## Result
 
-Stage3 generation `Dec-06-2026_01-21-59`, 4 ranks, 150 epochs, seed 42, beam 20:
+Stage3 generation `Dec-06-2026_01-55-34`, 4 ranks, 150 epochs, seed 42, beam 20:
 
-- `1,883 / 24,772` hits, `R@10 = 0.0760132408`.
-- `baseline_ref = 2,367` -> **-484 hits (-1.9538 pp)**.
-- `S(m3) = 2,397` -> **-514 hits (-2.0749 pp)**.
-- `#488 = 2,468` -> -585 hits; `base_rq = 2,093` -> -210; R2 163 = 2,550 -> -667; R2 123 = 2,566 -> -683.
-- Row-level against the 2,367 baseline: 240 gained, 724 lost, net -484; 964/24,772 rows disagree.
+- `1,887 / 24,772` hits, `R@10 = 0.0761747134`.
+- `baseline_ref=2,367` -> **-480 hits (-1.9377 pp)**.
+- `S(m3)=2,397` -> **-510 hits (-2.0588 pp)**.
+- `#488=2,468` -> -581; `base_rq=2,093` -> -206; R2 163=2,550 -> -663;
+  R2 123=2,566 -> -679.
+- Row-level vs baseline_ref: 275 gained, 755 lost, net -480; 1,030/24,772 rows
+  disagree.
 
 ## Interpretation
 
-The spherical path is genuinely active and the SID is admissible, so this is a
-mechanism result, not an activation bug.  The all-level Sinkhorn balancing plus
-the code-separation penalty prevented the L1 collapse that invalidated the
-unregularized runs, but the resulting L1 code is weak: `l1_hard_er = 8.1324`
-and L1 entropy 7.992 bits.  The m3 expert loses recall at every comparison,
-including the frozen Euclidean baseline, so the positive-curvature closedness
-calibration is not a useful m3 quantization geometry in this form.
-
-The earlier c=0.05 attempt (R=4.472) is not an official generation: it violated
-`c=clamp(kappa_pos, c_min, c_max)` by setting c_max below kappa_pos and drove
-L1 to one code.  It is retained only as a rejected diagnostic.
+`c` did not collapse: it moved from 0.25 to 0.3756 with a nonzero gradient, so
+this is an active-mechanism result, not a fallback.  The learnable curvature is
+stable and the SID is admissible, but the spherical quantizer still loses about
+480 hits against the frozen Euclidean m3 baseline.  The prior c=0.429
+graph-calibration run (1,883) and this learnable run (1,887) agree within the
+same regime; changing the source of `c` does not rescue m3.
 
 ## Verdict
 
-H1 (activation) **SUPPORTED**; H3 (c=0 fallback) **SUPPORTED**; H4 (admission)
-**SUPPORTED**; H2 (m3 >= 2,397) **REFUTED**.  Per the issue rule this is an
-active-mechanism failure, so m3 is **not** passed and ffl must not start.
+H2 (activation) **SUPPORTED**; H4 (c=0 fallback) **SUPPORTED**; H3 (active
+mechanism >= 2,397) **REFUTED**.  This is an honest negative; m3 is not passed
+and ffl must not start.  Stage4 PASS and R2 `r2:genrec/363/` archive the result.

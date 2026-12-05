@@ -1,33 +1,59 @@
 {
+  "schema": "genrec.hypotheses/1",
   "issue": 678,
+  "inherited_from": "results/research/issue678/HYPOTHESES.json",
   "hypotheses": [
     {
       "id": "H1",
-      "claim": "The v2 calibration activates the spherical path: c > 0 and geodesic assignment share is 1.0",
-      "test": "train_rqvae startup assertion requires all three RQ levels to be SphericalVQLayer; graphcoord_summary records layer_count and geodesic_assignment_share",
-      "verdict": "SUPPORTED",
-      "evidence": "c=0.4290848290, R=1.5267258741, layer_count=3, geodesic_assignment_share=1.0"
+      "statement": "A graph-curvature scalar (clustering/closure/ORC/Forman) is not a valid manifold curvature and cannot answer whether SphericalCurvQuantRQ helps m3",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue678/DIAGNOSIS.md",
+        "owner correction 2026-12-05T14:34Z: positive-closure calibration void"
+      ],
+      "origin_issue": 678,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
     },
     {
       "id": "H2",
-      "claim": "The spherical m3 expert reaches S(m3) >= 2,397 hits at R@10 on the 24,772-row test set",
-      "test": "single frozen Stage3 run, 150 epochs, seed 42, beam 20; same-run decode trace",
-      "verdict": "REFUTED",
-      "evidence": "1,883/24,772 hits, R@10=0.0760132408; below baseline_ref 2,367 and S(m3) 2,397"
+      "statement": "A learnable manifold curvature c = c_max*sigmoid(theta) stays positive, receives nonzero gradient, and activates all three spherical codebooks",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/stage2_RQ-VAE/_runs/stage2_4a927e198af44f859fa7ab1cdcca9efb/TIGER_2018_graphm3_sphericallearn_rq/result/graphcoord_summary.json",
+        "c_init=0.25, c_final=0.3756237030, c_grad_last=0.0172168873, geodesic_share=1.0"
+      ],
+      "origin_issue": 678,
+      "opened_round": "r02",
+      "last_update": "2026-12-06",
+      "reopen_reason": "owner correction replaced graph curvature with learnable manifold curvature"
     },
     {
       "id": "H3",
-      "claim": "The explicit c=0 fallback is bitwise identical to the frozen m3 baseline",
-      "test": "calibration and reference tests in the candidate tree; c=0 branch must use VQLayer and produce identical SID/target digest",
-      "verdict": "SUPPORTED",
-      "evidence": "57 candidate tests passed"
+      "statement": "The active learnable-curvature m3 expert reaches S(m3) >= 2,397 hits",
+      "status": "REFUTED",
+      "evidence": [
+        "results/stage3_T5Train/TIGER_2018_graphm3_sphericallearn_rq/logs/Amazon_2018_Instruments/Dec-06-2026_01-55-34/test_final.json",
+        "1,887 hits; baseline_ref 2,367; S(m3) 2,397"
+      ],
+      "origin_issue": 678,
+      "opened_round": "r02",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
     },
     {
       "id": "H4",
-      "claim": "SID admission passes without collapse: three-level collision < 0.40 with all three layers occupied",
-      "test": "stage3_start gate and stage2 layer record",
-      "verdict": "SUPPORTED",
-      "evidence": "collision=0.277061, L1/L2/L3=256/256/253"
+      "statement": "The explicit c=0 fallback is bitwise identical to the frozen m3 baseline",
+      "status": "SUPPORTED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphm3_sphericallearn_rq/tests/test_spherical.py::test_c_zero_uses_the_frozen_euclidean_layer",
+        "stage2_RQ-VAE/TIGER_2018_graphm3_sphericallearn_rq/tests/test_spherical_calibration.py::test_explicit_zero_curvature_still_selects_frozen_layer"
+      ],
+      "origin_issue": 678,
+      "opened_round": "r02",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
     }
   ]
 }

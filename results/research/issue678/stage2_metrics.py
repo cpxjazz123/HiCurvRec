@@ -8,8 +8,8 @@ import numpy as np
 import pyarrow.parquet as pq
 
 REPO = Path(__file__).resolve().parents[3]
-ARM = "TIGER_2018_graphm3_sphericalquant_v2_rq"
-RUN_ID = "stage2_c3e83f8a375144d0ac7c749756ef9cb6"
+ARM = "TIGER_2018_graphm3_sphericallearn_rq"
+RUN_ID = "stage2_4a927e198af44f859fa7ab1cdcca9efb"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM / "result"
 SID = RUN / "item_sids.json"
 sys.path.insert(0, str(REPO))

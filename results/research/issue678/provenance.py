@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(".").resolve()
 BASE = ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq"
-CAND = ROOT / "stage2_RQ-VAE/TIGER_2018_graphm3_sphericalquant_v2_rq"
+CAND = ROOT / "stage2_RQ-VAE/TIGER_2018_graphm3_sphericallearn_rq"
 OUT = ROOT / "results/research/issue678/PROVENANCE.json"
 
 
