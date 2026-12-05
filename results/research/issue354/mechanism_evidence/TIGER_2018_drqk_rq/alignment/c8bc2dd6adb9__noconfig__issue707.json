@@ -1,0 +1,95 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_drqk_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq",
+    "commit": "c8bc2dd6adb9545d2e7a574ff2317dd17ead4017",
+    "source_digest": "0277dd1fbbbaff8f92a361fd1e124d5e5eeb4c3d8755e0a8ac0a2b489a657158",
+    "config_sha256": null,
+    "config": {},
+    "config_path": ""
+  },
+  "reference": {
+    "id": "arXiv:2606.01844v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/06_DRQ.md",
+        "sha256": "aebacf80e56abdda00f52f9b72462a4f36cbf97bf54260409064aac6d3ccd844"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "section 4: continuous VAE stage, then frozen-encoder per-level residual K-Means; the endpoint checkpoint must reproduce the exported SID"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "endpoint_checkpoint_contains_the_fitted_codebooks",
+        "input": "32 random 8-D items, three 4-way residual KMeans levels, seed 42; real save/export helper, then checkpoint reload",
+        "reference": "fit once, save that encoder/codebook state, and export the same recursive residual KMeans indices; reload must reproduce the SID",
+        "candidate": "centroid errors=[0.0, 0.0, 0.0]; independent-reference errors=[0.0, 0.0, 0.0]; changed original triples=32/32; pre-fit-vs-saved max=2.609e+00; reload equal=True; reference equal=True; encoder unchanged=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue707/REPORT.md",
+        "dtype": "float32",
+        "changed_triples": 32,
+        "old_prefit_vs_saved": 2.6090896129608154
+      },
+      {
+        "name": "continuous_stage_still_bypasses_the_quantizer",
+        "input": "16 random 8-D items through the real encoder/decoder and the continuous reconstruction used by the Stage2 loop",
+        "reference": "paper Sec. 4: decoder(encoder(x)) only; encoder and decoder receive gradients, the RQ stack and commitment loss receive none",
+        "candidate": "reconstruction error=0.000e+00; encoder grad=0.510408; decoder grad=1.155134; RQ gradient leak=False",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue707/REPORT.md",
+        "encoder_grad": 0.5104076191782951,
+        "decoder_grad": 1.155133843421936,
+        "rq_grad_leak": false
+      },
+      {
+        "name": "paper_overlap_and_effective_capacity_unchanged",
+        "input": "8 random codewords with a softmax prior, sigma2=0.5",
+        "reference": "paper Eq. (1): O_pi = sum pi_i pi_j exp(-||c_i-c_j||^2/(4 sigma^2)), K_eff = 1 / O_pi",
+        "candidate": "O_pi error=9.272e-10; K_eff error=0.000e+00",
+        "max_abs_error": 9.271720058379174e-10,
+        "threshold": 1e-08,
+        "passed": true,
+        "artifact": "results/research/issue707/REPORT.md"
+      },
+      {
+        "name": "inherited_drq_continuous_and_kmeans_suite",
+        "input": "full candidate test suite from the repository root, including the new endpoint binding test and the inherited continuous/KMeans/diagnostics tests",
+        "reference": "all tests pass",
+        "candidate": "4 passed, 1 warning in 5.02s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue707/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests -q (cwd=repo root)"
+      },
+      {
+        "name": "only_endpoint_helper_and_new_test_changed",
+        "input": "diff against the issue base 5ef715bf2775",
+        "reference": "only train_rqvae.py's endpoint helper and the new binding test",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests/test_drq_checkpoint_binding.py, stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/train_rqvae.py",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue707/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests/test_drq_checkpoint_binding.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/train_rqvae.py"
+        ]
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T23:04:09.451736+00:00"
+}
