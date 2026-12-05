@@ -37,11 +37,19 @@ workflow(
   Effect.fn(function* (req) {
     yield* title("十机制复现 issue 巡检");
     const body = req.body || "";
-    // Only a newly opened issue may fire the routine. GitHub's repo webhook
-    // cannot filter actions, so every other issues action lands here and is
-    // recorded as a skipped run (skipped runs stay out of default run lists).
-    if (!body.includes('"action":"opened"') && !body.includes('"action": "opened"')) {
-      return yield* skip("not an opened issue");
+    // Every issues action except `closed` may fire the routine (owner
+    // requirement 2026-12-05: reopened/edited/labeled/assigned/... all wake
+    // the check; a closed issue cannot be worked on). Parse the payload:
+    // matching raw text would also match an issue body that merely contains
+    // the literal action string.
+    let action = "";
+    try {
+      action = String((JSON.parse(body || "{}") || {}).action ?? "");
+    } catch {
+      return yield* skip("unparseable webhook body");
+    }
+    if (action === "closed") {
+      return yield* skip("closed issue");
     }
     yield* step("forward", { returns: Schema.Void }, forward(req));
   }),

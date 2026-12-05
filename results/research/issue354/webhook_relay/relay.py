@@ -2,7 +2,8 @@
 
 GitHub posts an ``issues`` event to ``POST /hook/<path_secret>``. The relay:
   1. verifies ``X-Hub-Signature-256`` against the configured GitHub secret,
-  2. keeps only issue opened/reopened/labeled actions,
+  2. forwards every issue action except ``closed`` (owner 2026-12-05: reopened,
+     edited, labeled, assigned, ... all trigger the check),
   3. forwards ``{"text": "..."}`` to the routine's local trigger endpoint with
      ``Host`` rewritten to the loopback authority the pi-routines server
      requires, and the per-routine bearer token read fresh from tokens.json.
@@ -27,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 TOKENS = Path(CONFIG["tokens_file"]).expanduser()
 MAX_BODY = 256 * 1024
-EVENTS = {"opened", "reopened", "labeled"}
+SKIP_ACTIONS = {"closed"}
 
 
 def token_for(routine_id: str) -> str | None:
@@ -108,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, "bad json\n")
             return
         action = event.get("action")
-        if action not in EVENTS:
+        if action in SKIP_ACTIONS:
             self._send(204, "")
             return
         issue = event.get("issue") or {}

@@ -13,7 +13,7 @@ GitHub repo webhook (issues)
 
 | 件 | 说明 |
 |---|---|
-| `relay.py` | 只接受 `POST /hook/<path_secret>`；HMAC 校验；仅 issue `opened/reopened/labeled`；转发 `{"text": ...}`（含 issue 编号/标题/标签/URL） |
+| `relay.py` | 只接受 `POST /hook/<path_secret>`；HMAC 校验；除 issue `closed` 外全部 action 转发；转发 `{"text": ...}`（含 action/issue 编号/标题/标签/URL） |
 | `config.json` | `path_secret`、`github_secret`、routine id、hook id、公网 host（**600，已 gitignore**） |
 | `update_hook.py` | quick tunnel 换域名后，用隧道日志里的 URL PATCH GitHub hook |
 | GitHub hook | `cpxjazz123/HiCurvRec` → id 由 `config.json` 记录，events=`issues`，content_type=json |
@@ -70,8 +70,9 @@ curl -X POST https://<host>/hook/<path_secret> -H 'x-github-event: issues' -d '{
 因此 `relay.py` / cloudflared quick tunnel / `update_hook.py` 仅作为无 T3 Connect 时的备用路径，
 现已停用（隧道与本地 relay 进程已停止）；若 T3 服务或 Connect 失效，可改回备用路径。
 
-## 触发范围（2026-12-05 收紧）
+## 触发范围（2026-12-05 owner 指令）
 
-- 只有 issue `opened` 会触发例程；`reopened`/`edited`/`closed`/`labeled` 等一律在 workflow 内 `skip()`，不产生例程回合。
-- GitHub 仓库 webhook 只能按事件类型（`issues`）订阅，无法只订阅某个 action；因此其它 action 仍会 POST 到 relay，但只记一条 skipped run（默认 run 列表不显示）。
-- 若需要连投递都不要，可禁用该 webhook，改用仓库 GitHub Actions（`on: issues: types: [opened]`）转发到同一 relay URL。
+- **除 issue `closed` 外，所有 issues action 都触发例程**：`opened`、`reopened`、`edited`、`labeled`、`unlabeled`、`assigned`、`unassigned`、`milestoned` 等；只有 `closed` 在 workflow 内 `skip()`。
+- 例程自身仍按 open issue 判定是否属于十机制复现：触发后没有在范围的 open issue 时只输出 `[~]`，不会改文件或训练。
+- GitHub 仓库 webhook 只能按事件类型（`issues`）订阅，无法只订阅某个 action；非 `closed` 的 action 都会 POST 到 relay 并转发；`closed` 记一条 skipped run（默认 run 列表不显示）。
+- 若需要连投递都不要，可禁用该 webhook，改用仓库 GitHub Actions（`on: issues: types: [opened, reopened, edited, labeled, ...]`，排除 closed）转发到同一 relay URL。
