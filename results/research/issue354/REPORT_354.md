@@ -114,7 +114,7 @@
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
 | R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
-| QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks、基码本残差 KMeans 初始化；#668 基础码字先进入仿射/残差块；#669 残差 MLP 两次线性去偏置（仅拼接投影保留偏置）；证据 `.../d5b48392f9d5__41abb9add194__issue669.json` |
+| QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks；#668 基础码字先进入仿射/残差块；#669 残差 MLP 两次线性去偏置；#670 基础码本用传统残差 KMeans 拟合（不经条件网络）；证据 `.../37324044e5d4__41abb9add194__issue670.json` |
 
 ### 2026-12-05 #666：Rotation 重建路径恢复单次旋转
 
@@ -165,5 +165,13 @@
 - #668 基础码字顺序、真实 stack 选码/累计重建（`7.15e-07`）、首层、checkpoint 重载 SID、两段前向与前缀梯度全部回归通过；qinco3 全部 19 测试通过。修复前 `a230045e7`，修复后 `d5b48392f`；证据 `.../d5b48392f9d5__41abb9add194__issue669.json`。
 - 整组审计 ALIGNED；按 #669 要求用该最终版本再跑冻结 Stage2。run `stage2_f92fedfc2…` 在 epoch 49 触发树内塌缩守卫（`per-level unique codes [1, 3, 4]`）而 `exited_incomplete`，无 SID 导出，Stage3 未启动；按失败如实记录，不调参、不重跑（§19g），对齐判定不变。完整记录见 `results/research/issue669/STAGE2_RUN_RECORD.md`。
 - #668 的 `a230045e7` 两阶段数据（SID `14c4c127…`、collision 0.9985 waived、R@10 0.08356、R2 358）保留为历史实验，不替代最终版本。
+
+### 2026-12-05 #670：QINCo 基础码本初始化与条件网络解耦
+
+- 旧初始化在条件层用 `cond.candidate_vectors(residual)` 选码并相减，下一级 KMeans 因此拟合被未训练条件网络改写的残差（#470 只修了码表写入对象）。
+- 修复后每级只用原始基础表做传统 RQ：KMeans → 最近原始码字 → 相减；码表写入 `embed`/`cond.base`，条件网络不参与。
+- 独立传统 RQ 对照：残差与三级码表误差 `0.0`；旧路径在两组条件权重下残差偏差 `3.219e+00`，修复后码表与条件权重无关（误差 0）；真实入口 `init_codebook` 写入的三级表与参考一致（误差 0），且 `candidate_vectors` 被禁用时仍完成。
+- 回归：#668 基础码字顺序、#669 无偏置残差块、post-init 前向/重载 SID/前缀梯度全部通过；qinco3 全部 24 测试通过。修复前 `d5b48392f`，修复后 `37324044e`；证据 `.../37324044e5d4__41abb9add194__issue670.json`。
+- 本 issue 明确禁止完整 Stage2/Stage3，故未实跑；记录仅为机制与回归证据。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
