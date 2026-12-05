@@ -1,0 +1,132 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_guided_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+    "commit": "b2b2c429854ff05983558906a95575656bc8afe7",
+    "source_digest": "e5e962a0b46466f6b80d565b198b7143951509a5a5d4429b47f8cdf05d468a98",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2609.22227v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/05_GuidedSID.md",
+        "sha256": "d4a47ebc2501ce647ac92ec3182f651b0d8f0c36b84850a29691d6088edf18bf"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "trie_merge_matches_the_paper_rule",
+        "input": "300 canonical leaves under three parents, budget 255",
+        "reference": "repeatedly merge the two smallest siblings under the parent whose smallest child has the fewest items, until exactly K buckets remain",
+        "candidate": "buckets=255 equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/guided_alignment/guided_alignment.md",
+        "buckets": 255,
+        "budget": 255,
+        "partition_equal": true
+      },
+      {
+        "name": "bucket_map_has_the_fixed_budget_and_full_coverage",
+        "input": "the frozen 2018 training-side bucket map",
+        "reference": "the guided level uses at most K=256 codes; index 0 is reserved for missing attributes, the fitted trie-merge fills 1..255",
+        "candidate": "items=9922 distinct=256 missing=517",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/guided_alignment/guided_alignment.md",
+        "items": 9922,
+        "distinct_codes": 256,
+        "fitted_buckets": 255,
+        "missing_items": 517,
+        "nonempty_items": 9405
+      },
+      {
+        "name": "forced_first_code_trains_and_keeps_finer_levels_standard",
+        "input": "24 items, forced codes spread over the 256 codebook, real RQVAE",
+        "reference": "paper Sec. 3.2: c_0 = attribute label, the level-0 codebook vector keeps training; levels 1..L-1 remain nearest-codeword RQ",
+        "candidate": "first_match=True level1=True level2=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/guided_alignment/guided_alignment.md",
+        "first_match": true,
+        "finer_level_1_match": true,
+        "finer_level_2_match": true,
+        "forced_grad_sum": 1.9712958335876465,
+        "quantized_is_sum_of_picked": true,
+        "finer_residual_magnitude": 6.503749847412109
+      },
+      {
+        "name": "bucket_means_initialise_the_guided_level",
+        "input": "400 items, eight buckets, 256-codeword first level",
+        "reference": "the guided codebook vector is the training-side encoded mean of its attribute bucket; the finer levels start from the true residual",
+        "candidate": "max error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/guided_alignment/guided_alignment.md",
+        "max_mean_error": 0.0,
+        "buckets": 8
+      },
+      {
+        "name": "export_and_reload_keep_the_guided_first_code",
+        "input": "64 items from the frozen map, real export path",
+        "reference": "get_indices(first_codes=bucket_map) writes the attribute code and a reloaded checkpoint exports the same SID bitwise",
+        "candidate": "first_match=True reload_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/guided_alignment/guided_alignment.md",
+        "first_match": true,
+        "reload_equal": true
+      }
+    ],
+    "adaptations": [
+      "The paper's guided level is a 256-code country attribute with no missing values.  Our 2018 category paths include missing items, so index 0 is reserved for them and the fitted trie uses 255 buckets; the guided code is still the deterministic attribute label, not a nearest-codeword choice.",
+      "The guided level's residual is detached before the finer levels (issue #481): the value is the standard RQ residual, and the level-0 codebook vector receives the reconstruction gradient directly.  This keeps the codebook trainable as the paper requires while avoiding a cancelling STE identity.",
+      "The trie-merge implementation is frozen in results/research/issue601/build_buckets.py and the bucket map is a data artifact; the evidence checks the merge rule, the budget, and the forced-code path, not the file's provenance."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T07:07:21.725322+00:00"
+}
