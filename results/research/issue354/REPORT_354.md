@@ -114,7 +114,7 @@
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
 | R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
-| QINCo | **ALIGNED** | #662 条件网络补 affine+L=4 residual blocks，基码本残差 KMeans 初始化记录为适配；证据 `.../1e4e91c63510__41abb9add194__issue662.json` |
+| QINCo | **ALIGNED** | #662 条件网络补 affine+L=4 residual blocks、基码本残差 KMeans 初始化；#668 基础码字先进入仿射/残差块（作者 `h = c + MLPconcat([c,xhat])` 顺序）；证据 `.../a230045e752a__41abb9add194__issue668.json` |
 
 ### 2026-12-05 #666：Rotation 重建路径恢复单次旋转
 
@@ -141,5 +141,12 @@
 - Stage4 audit：HEAD-trainer generation `20-16-56` 为 `PASS/archive_ready`；冻结 generation `20-44-21` 为 `FAIL`（旧 trainer 的 test_final 缺 `stage3_checkpoint_sha256`、audit 期望 batch 1024 而冻结单卡为 4096、无 `decode_trace_manifest.json` 且独立重放 trace 无 `target_sid`）。
 - 冻结 checkpoint 只读重放 trace：24,772 行、`rank_mismatches=0`、R@10 `0.0785968`；六件套已归档 R2 **356**。完整记录见 `results/research/issue667/STAGE3_RUN_RECORD.md`。
 - 结论：机制对齐 ALIGNED；冻结协议实跑低于 0.0845 线，且 SID 越闸，按 `BELOW_BAR + waived` 记录，不改对齐判定。
+
+### 2026-12-05 #668：QINCo 基础码字进入残差块的顺序
+
+- 作者 `QINCoStep.decode/encode`：`h = c + MLPconcat([c, xhat])`，再跑 4 个 `h = h + MLP(h)`；旧候选先跑块再加 `c`，即 `c + F(P)` 而非 `F(c + P)`。
+- 真实配置、固定权重/输入：旧顺序相对独立作者实现（按 `(c, xhat)` 重排投影权重）最大偏差 `1.695e+00`；修复后逐候选向量误差 `7.15e-07`，真实 stack tokens 完全一致，累计重建 float32 `1.07e-06`（相对量级）、float64 `~1e-15`，选中码梯度误差 0。
+- 首层 base-only、checkpoint 重载 SID、两段前向与前缀梯度回归通过；qinco3 全部 14 个测试通过。修复前 `1e4e91c6`，修复后 `a230045e`；证据 `.../a230045e752a__41abb9add194__issue668.json`。
+- 整组审计 ALIGNED；按 #668 要求随后用该版本跑冻结 Stage2/Stage3，结果另行记录。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

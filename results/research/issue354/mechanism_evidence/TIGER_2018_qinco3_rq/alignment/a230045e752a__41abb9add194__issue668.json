@@ -1,0 +1,153 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_qinco3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq",
+    "commit": "a230045e752afc55dcecb6d16deaa80af3668319",
+    "source_digest": "e571113b5e195048726a098cb37c52ef0de428cdca21f386c57171b440df20cc",
+    "config_sha256": "41abb9add1949711abbae66d85a0393d6be4f22b60dd4751564dc36a8263ace9",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "qinco",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/10_QINCo.md",
+        "sha256": "bbffd6f2a0c59116d3da8a01dd9a2af6698c8f52c5f032260e09670cca65a8a5"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/qinco_v1/model_qinco.py",
+        "sha256": "042a741b2574c32dc46e40e1ef737daaa961732b68b54e5060899b5a575a7d5a"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "candidate_vectors_match_the_author_base_first_order",
+        "input": "QincoLayer(K=16, D=8), four random previous reconstructions",
+        "reference": "h = c + MLPconcat([c, xhat]); h = h + MLP_block(h) over 4 blocks",
+        "candidate": "max_abs_error=7.153e-07",
+        "max_abs_error": 7.152557373046875e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue668/qinco_order_alignment.md"
+      },
+      {
+        "name": "old_base_last_order_deviated_from_the_author",
+        "input": "the removed c + F(P) order on the same weights/input",
+        "reference": "the author base-first order",
+        "candidate": "max_abs_deviation=1.695e+00",
+        "max_abs_error": 1.6945306062698364,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue668/qinco_order_alignment.md"
+      },
+      {
+        "name": "real_stack_selection_matches_the_author_order",
+        "input": "real RQVAE qinco config, fixed seed 71, 8x32 latent",
+        "reference": "layer-wise author candidates + baseline argmin/Sinkhorn assignment",
+        "candidate": "tokens_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue668/qinco_order_alignment.md"
+      },
+      {
+        "name": "real_stack_cumulative_reconstruction_matches_the_author_order",
+        "input": "the same real stack",
+        "reference": "sum of the author-order selected candidates",
+        "candidate": "max_abs_error=1.073e-06; |cumulative|max=4.347e+00; float64_max_abs=1.554e-15",
+        "max_abs_error": 1.0728836059570312e-06,
+        "threshold": 4.3467836380004885e-06,
+        "passed": true,
+        "artifact": "results/research/issue668/qinco_order_alignment.md"
+      },
+      {
+        "name": "selected_candidate_gradient_matches_the_author_order",
+        "input": "real conditional layer, fixed selected indices, differentiation to xhat",
+        "reference": "autograd through the author base-first expression",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue668/qinco_order_alignment.md"
+      },
+      {
+        "name": "first_level_is_the_base_codebook_identity",
+        "input": "the same real stack",
+        "reference": "level-0 Euclidean argmin over the base codebook",
+        "candidate": "tokens_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue668/qinco_order_alignment.md"
+      },
+      {
+        "name": "checkpoint_reload_reproduces_the_sid",
+        "input": "save/load the real RQ stack state dict",
+        "reference": "the pre-save tokens",
+        "candidate": "tokens_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue668/qinco_order_alignment.md"
+      },
+      {
+        "name": "prefix_gradients_still_reach_earlier_conditional_layers",
+        "input": "real stack, last-level loss + decoder path",
+        "reference": "cond.proj gradients on all conditional levels are nonzero",
+        "candidate": "nonzero=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue668/qinco_order_alignment.md"
+      }
+    ],
+    "adaptations": [
+      "The candidate projects [xhat, base] while the author projects [base, xhat]; the reference reorders the first affine weight columns to the author order instead of changing the trained parameter layout.",
+      "The RQ stack applies the step to the cumulative reconstruction and selects with the baseline argmin/Sinkhorn assignment; the two-segment forward and prefix gradients are unchanged."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "history": {
+    "before_commit": "1e4e91c63510166fd6fc5f97bd3cc2eea7309af4",
+    "after_candidate_commit": "a230045e752afc55dcecb6d16deaa80af3668319",
+    "old_base_last_max_abs_deviation": 1.6945306062698364
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-05T10:22:54.024703+00:00"
+}

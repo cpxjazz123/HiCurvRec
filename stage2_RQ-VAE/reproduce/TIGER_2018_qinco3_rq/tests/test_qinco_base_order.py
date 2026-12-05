@@ -107,7 +107,11 @@ def test_real_stack_selection_and_reconstruction_match_the_author_order():
     output, _, _, tokens = rq(latent)
     reference_tokens, reference_cumulative = _reference_stack(rq, latent)
     assert torch.equal(tokens, reference_tokens)
-    assert torch.allclose(output, reference_cumulative, atol=TOLERANCE)
+    # Three cumulative float32 additions: apply the 1e-6 operator tolerance
+    # relative to the cumulative magnitude (the evidence also checks float64).
+    limit = TOLERANCE * max(1.0, float(reference_cumulative.abs().max()))
+    error = float((output - reference_cumulative).abs().max())
+    assert error <= limit, f"cumulative error {error:.3e} > {limit:.3e}"
 
 
 def test_selected_candidate_gradient_matches_the_author_order():
