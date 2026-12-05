@@ -1,10 +1,11 @@
 """Issue #652: only L3 commitment uses the direct encoder residual.
 
-The reconstruction is the admitted #632 scaled hybrid.  L3 (0-indexed level 2)
-uses the numerically identical hard residual with the direct encoder graph
-`e - sg(previous cumulative hard codes)`; L2 restores the #632 per-level
-residual backprop.  The #632 (empty), #649 ({1,2}) and #651 ({1}) paths are
-reproducible from the same code for the short control.
+L3 (0-indexed level 2) uses the numerically identical hard residual with the
+direct encoder graph `e - sg(previous cumulative hard codes)`; L2 restores the
+#632 per-level residual backprop.  The #632 (empty), #649 ({1,2}) and #651 ({1})
+paths are reproducible from the same code for the short control.  The decoder
+reconstruction itself is the single #666 rotation (issue #666), not the #632
+parallel sum.
 """
 from __future__ import annotations
 
@@ -77,7 +78,8 @@ def test_forward_values_and_sid_identical_across_modes():
             assert torch.allclose(bk, ok, atol=1e-6)
 
 
-def test_decoder_value_is_q_and_reconstruction_vjp_is_the_632_parallel_sum():
+def test_decoder_value_is_q_and_the_reconstruction_vjp_is_one_rotation():
+    """Issue #666: the author's single rotation carries the decoder gradient."""
     model, x = _model_and_batch(seed=3)
     with torch.no_grad():
         e = model.encoder(x)
@@ -92,11 +94,15 @@ def test_decoder_value_is_q_and_reconstruction_vjp_is_the_632_parallel_sum():
         assert torch.allclose(captured["d"], q, atol=1e-6)
     g = torch.randn_like(q)
     candidate, e_cap = _decoder_input_vjp(model, x, g)
-    e_chain = e_cap.detach().clone().requires_grad_(True)
-    chain = torch.autograd.grad(model.rq(e_chain)[0], e_chain, g)[0]
     e_rot = e_cap.detach().clone().requires_grad_(True)
     rot = torch.autograd.grad(RotationSTE.apply(e_rot, q.detach()), e_rot, g)[0]
-    assert torch.allclose(candidate, rot + chain, atol=1e-5)
+    assert torch.allclose(candidate, rot, atol=1e-5)
+    # The per-level residual chain still has its own forward graph; it must not
+    # leak a parallel VJP into the decoder reconstruction gradient.
+    e_chain = e_cap.detach().clone().requires_grad_(True)
+    chain = torch.autograd.grad(model.rq(e_chain)[0], e_chain, g)[0]
+    assert float(chain.abs().max()) > 0.0
+    assert not torch.allclose(candidate, rot + chain, atol=1e-4)
 
 
 def test_l3_is_direct_and_l2_matches_the_632_control():

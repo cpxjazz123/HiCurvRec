@@ -34,13 +34,12 @@ class RQVAE(nn.Module):
         """
         encoded = self.encoder(embeddings)
         quantized, quant_parts, unused_codes, tokens = self.rq(encoded)
-        # #632 scaled hybrid, the admitted reconstruction control: the decoder
-        # sees the cumulative hard Q; the reconstruction VJP is the parallel sum
-        # of the author's stop-grad rotation/scale and the per-level residual
-        # chain. Issue #649 keeps this reconstruction path and changes only the
-        # layer-2+ commitment path in RQLayer.
-        single = RotationSTE.apply(encoded, quantized.detach())
-        reconstructed = self.decoder(single + (quantized - quantized.detach()))
+        # Issue #666: the decoder sees the cumulative hard Q and the author's
+        # single stop-gradient rotation + scale carries the reconstruction VJP.
+        # The per-level residual chain keeps its forward role but adds no
+        # parallel reconstruction gradient; the commitment/codebook losses
+        # keep their own graphs, and hard selection/SID are untouched.
+        reconstructed = self.decoder(RotationSTE.apply(encoded, quantized.detach()))
         return reconstructed, quant_parts, int(unused_codes), tokens
 
     @torch.no_grad()
