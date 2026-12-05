@@ -1472,3 +1472,14 @@
   `results/research/issue424/runs/TIGER_2018_rot2_rq/snapshot_manifest.json`
   binds the frozen trainer/source hashes to this SID, checkpoint and export
   manifest.
+
+## 2026-12-05 Rotation STE: frozen Stage3 result (#632)
+
+- Generation `Dec-05-2026_14-28-47` (Amazon_2018_Instruments), frozen trainer
+  `a0780aa6…`, world 1, batch 4096, infer 512, 150 epochs, beam 20; SID
+  `1988603b…` (collision 0.3628), 24,772 test users.
+- test recall@10 **0.0757**, recall@5 0.0637, ndcg@10 0.0591. Below the 0.0845
+  bar: `REPRO_NEGATIVE` (mechanism alignment and checkpoint reload evidence are
+  complete, so the verdict is the readout, not missing evidence).
+- Decode replay: 24,772 rows, 0 `target_rank` mismatches, R@10 reproduced
+  exactly; six-piece archive R2 344 (`key = TIGER_2018_rot2_rq/1988603b5839`).
