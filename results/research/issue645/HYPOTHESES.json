@@ -34,7 +34,6 @@
       "status": "REFUTED",
       "evidence": [
         "results/research/issue645/diagnostic_reverse_300.log",
-        "results/stage2_RQ-VAE/_runs/stage2_4535da88e8b34abb91bed52ee0e2ecfa/TIGER_2018_rot2_rq/result/item_sids.json",
         "results/stage2_RQ-VAE/TIGER_2018_rot2_rq/stage2_metrics/7f88713330b97bfcfe5dd969ef229a74c6ce30e011769dce9221502ce3592284.json"
       ],
       "origin_issue": 645,
@@ -68,7 +67,33 @@
     },
     {
       "id": "H6",
-      "statement": "A mechanism that stabilises the rotation/chain interaction (rather than only changing the connection order) can pass admission and the Stage3 bar.",
+      "statement": "The encoder norm shrinkage and the rotation/chain interaction are the driver; preserving the rotation VJP's radial component outside the residual chain stabilises the serial composition.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue645/ROUND3_DIAGNOSIS.md",
+        "results/research/issue645/round3_metrics.json"
+      ],
+      "origin_issue": 645,
+      "opened_round": "r03",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H7",
+      "statement": "The first mechanism difference at epoch 15 is the serial composition applying the per-level chain to a chain-like rotation VJP (cos ~0.998 early), i.e. a double application of the chain, not the norm scale alone.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue645/ROUND3_DIAGNOSIS.md",
+        "results/research/issue645/round3_metrics.json"
+      ],
+      "origin_issue": 645,
+      "opened_round": "r03",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H8",
+      "statement": "A connection that avoids applying the chain to a chain-like vector (orthogonal/difference decomposition rather than a plain composition) can pass admission.",
       "status": "UNTESTED",
       "evidence": [],
       "origin_issue": 645,

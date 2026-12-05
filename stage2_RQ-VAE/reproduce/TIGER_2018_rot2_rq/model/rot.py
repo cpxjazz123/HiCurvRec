@@ -129,3 +129,34 @@ class ChainThenRotation(torch.autograd.Function):
             q = quantized.detach()
             g_rot = torch.autograd.grad(_CUMULATIVE_ROTATION.apply(e, q), e, g_chain)[0]
         return g_rot.detach(), None
+
+
+class ChainThenRotationRadial(torch.autograd.Function):
+    """Chain-then-rotation with the rotation's radial VJP kept outside the chain.
+
+    The round-3 diagnosis found that the serial composition attenuates the
+    component of the rotation VJP along the encoder vector by ~3.4x at epoch 15
+    (1.33e-6 vs 2.09e-6) while the tangential component stays comparable; the
+    encoder norm then shrinks and ``||Q||/||e||`` runs away.  This variant
+    changes one connection only: split the rotation VJP into its radial and
+    tangential parts, send the tangential part through the per-level chain and
+    keep the radial part as the author's rotation produced it.
+    """
+
+    @staticmethod
+    def forward(ctx, encoded: torch.Tensor, quantized: torch.Tensor) -> torch.Tensor:
+        ctx.save_for_backward(encoded, quantized)
+        return quantized.detach()
+
+    @staticmethod
+    def backward(ctx, grad: torch.Tensor):
+        encoded, quantized = ctx.saved_tensors
+        with torch.enable_grad():
+            e = encoded.detach().requires_grad_(True)
+            q = quantized.detach()
+            g_rot = torch.autograd.grad(_CUMULATIVE_ROTATION.apply(e, q), e, grad)[0]
+            u = e / e.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+            radial = (g_rot * u).sum(-1, keepdim=True) * u
+            tangential = g_rot - radial
+        g_chain = torch.autograd.grad(quantized, encoded, tangential, retain_graph=True)[0]
+        return (g_chain + radial).detach(), None

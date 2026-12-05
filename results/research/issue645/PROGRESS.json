@@ -1,6 +1,6 @@
 {
   "issue": 645,
-  "commit": "1480c4e1e",
+  "commit": "0340a7c98",
   "state": "WORKING",
   "infra_mode": "FROZEN",
   "done": [
@@ -9,25 +9,29 @@
     "unit-scale control measured (qr 5.4, levels 1/10)",
     "round-2 chain-first serial implemented and mechanism-checked (VJP error 0)",
     "round-2 formal Stage2 stage2_4535da88: collision 0.7103, GATE_REJECT",
-    "parallel-minus-identity diagnostic measured (levels 14/35 at 300 epochs)"
+    "parallel-minus-identity diagnostic measured (levels 14/35 at 300 epochs)",
+    "round-3 precise VJP diagnosis: first divergence at epoch 15; e norm 3.52e-2 vs 4.33e-2, qr 1.167 vs 1.021, levels L1/L2 [50,106] vs [51,93]",
+    "round-3 radial-preservation variant tested: delays divergence but levels 8/48 at epoch 50 vs hybrid 34/72 (refuted)"
   ],
   "reused": [
     "issue632 hybrid control (R2 344, R@10 0.0757)",
-    "issue630 chain control (collision 0.292)"
+    "issue630 chain control (collision 0.292)",
+    "round-1/2 serial and unit-scale measurements"
   ],
   "not_run": [],
   "failed": [
     "round-1 serial: mirror collapse",
     "round-2 chain-first serial: Stage2 collision 0.7103 > 0.40",
-    "parallel-minus-identity: mirror L1/L2 14/35"
+    "parallel-minus-identity: mirror L1/L2 14/35",
+    "radial-preserving serial: epoch-50 L1/L2 8/48 vs hybrid 34/72"
   ],
   "infra_faults": [],
   "running": [],
   "next_commands": [
-    "design a stabilised rotation/chain interaction (H6) in stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
-    "run the 50/300-epoch mirror before any formal Stage2",
+    "test H8: a serial connection that avoids applying the chain to a chain-like vector (orthogonal/difference decomposition)",
+    "run the 20/50-epoch VJP diagnosis before any formal Stage2",
     "stage2_start TIGER_2018_rot2_rq; frozen Stage3 only after collision < 0.40"
   ],
   "blocked_by": null,
-  "updated_at": "2026-12-05T15:50:00+11:00"
+  "updated_at": "2026-12-05T16:20:00+11:00"
 }
