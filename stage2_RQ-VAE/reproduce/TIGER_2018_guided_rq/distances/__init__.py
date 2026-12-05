@@ -23,7 +23,7 @@ __all__ = ["DISTANCES", "DistanceError", "build_distance", "distance"]
 #: name -> what the metric is, and the callable that computes it.
 DISTANCES = {
     "euclidean": {
-        "description": "squared Euclidean distance |x|^2 - 2 x.c + |c|^2",
+        "description": "squared Euclidean distance ||x - c||^2 via direct coordinate differences",
         "function": distance.distances,
     },
 }
