@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_drqk_rq")
+TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
 import drqk  # noqa: E402
 from model import RQVAE  # noqa: E402
@@ -49,3 +49,36 @@ def test_residual_kmeans_shrinks_and_reproduces():
         r = r - layer.embed.weight[i]
     for l in range(3):
         assert torch.equal(codes[:, l], manual[l])
+
+
+def test_continuous_stage_bypasses_the_quantizer():
+    """Issue #659: stage 1 is decoder(encoder(x)); the RQ stack gets no gradient."""
+    model = RQVAE(_cfg(), in_dim=32).eval()
+    batch = torch.randn(16, 32)
+    got = drqk.continuous_reconstruction(model, batch)
+    expected = model.decoder(model.encoder(batch))
+    assert torch.allclose(got, expected, atol=1e-6)
+    loss = (got - batch).pow(2).mean()
+    loss.backward()
+    rq_grads = [p.grad for layer in model.rq.vq_layers for p in layer.parameters()]
+    assert all(g is None or float(g.abs().sum()) == 0.0 for g in rq_grads)
+    enc = sum(float(p.grad.abs().sum()) for p in model.encoder.parameters()
+              if p.grad is not None)
+    dec = sum(float(p.grad.abs().sum()) for p in model.decoder.parameters()
+              if p.grad is not None)
+    assert enc > 0.0 and dec > 0.0
+
+
+def test_overlap_rate_matches_eq1_and_inverts_to_keff():
+    """Issue #659: O_pi and K_eff = 1/O_pi follow paper Eq. (1)."""
+    torch.manual_seed(0)
+    codebook = torch.randn(8, 4)
+    prior = torch.softmax(torch.randn(8), dim=0)
+    sigma2 = 0.5
+    got = drqk.overlap_rate(codebook, prior, sigma2)
+    dist2 = (codebook[:, None, :] - codebook[None, :, :]).pow(2).sum(-1)
+    ref = (prior[:, None] * prior[None, :]
+           * torch.exp(-dist2 / (4.0 * sigma2))).sum()
+    assert torch.allclose(got, ref.double(), atol=1e-8)
+    assert torch.allclose(drqk.effective_codebook_size(codebook, prior, sigma2),
+                          1.0 / got, atol=1e-8)

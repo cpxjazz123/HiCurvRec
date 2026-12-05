@@ -11,6 +11,32 @@ import torch
 from sklearn.cluster import KMeans
 
 
+def continuous_reconstruction(model, embeddings: torch.Tensor) -> torch.Tensor:
+    """DRQ stage 1: decoder(encoder(x)) with no quantizer in the graph.
+
+    The paper trains the continuous VAE with L = ||x - D(E(x))||^2 (plus an
+    optional contrastive term, lambda=0 in the base DRQ-VAE).  The RQ stack is
+    only used after training by ``residual_kmeans_refit``.
+    """
+    return model.decoder(model.encoder(embeddings))
+
+
+def overlap_rate(codebook: torch.Tensor, prior: torch.Tensor,
+                 sigma2: float) -> torch.Tensor:
+    """Paper Eq. (1): O_pi = sum_ij pi_i pi_j exp(-||c_i-c_j||^2 / (4 sigma^2))."""
+    c = codebook.detach().double()
+    pi = prior.detach().double()
+    dist2 = (c[:, None, :] - c[None, :, :]).pow(2).sum(-1)
+    kernel = torch.exp(-dist2 / (4.0 * float(sigma2)))
+    return (pi[:, None] * pi[None, :] * kernel).sum()
+
+
+def effective_codebook_size(codebook: torch.Tensor, prior: torch.Tensor,
+                            sigma2: float) -> torch.Tensor:
+    """Paper definition: K_eff = 1 / O_pi."""
+    return 1.0 / overlap_rate(codebook, prior, sigma2)
+
+
 def residual_kmeans_refit(model, embeddings: torch.Tensor, seed: int = 42) -> dict:
     device = next(model.parameters()).device
     embeddings = embeddings.to(device)
