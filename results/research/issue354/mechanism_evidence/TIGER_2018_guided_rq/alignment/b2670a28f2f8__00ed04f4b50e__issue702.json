@@ -1,0 +1,132 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_guided_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+    "commit": "b2670a28f2f86a014b0fdc4af2b5279799add841",
+    "source_digest": "c428c63382c25b26c79bfc6d3284bfe7b1d17411deccbc19cd276ea25f7ea3f5",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2609.22227v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/05_GuidedSID.md",
+        "sha256": "d4a47ebc2501ce647ac92ec3182f651b0d8f0c36b84850a29691d6088edf18bf"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "section 3.3 and Appendix A: normalised full-path frequency trie, bottom-up same-parent low-frequency merge, reserved 0 and longest-prefix fallback"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "independent_full_path_trie_matches_loaded_table",
+        "input": "9,922 frozen item ids; explicit item-field join to category paths; training-side unique target ids for frequencies",
+        "reference": "independent §3.3 same-parent bottom-up trie merge (budget 255, reserved 0), terminal internal nodes, unseen-path longest-prefix frequency fallback and fixed lexicographic ties; never calls the candidate builder",
+        "candidate": "items=9922; mismatched ids=0; first mismatch=None; membership exact=True; representatives exact=True; counts exact=True; nonempty=9405/9922",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue702/REPORT.md",
+        "input_sha256": {
+          "attributes": "00fe09973ffe12e787566050a2fdad2dc8ef0fc6dc257e0d2ef09ae9ce6fd67d",
+          "train": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+          "buckets": "8afbcf7b736c87c65461ae68b95e41b42bf94420cf8d9e7127b71f8b20761f53"
+        }
+      },
+      {
+        "name": "row_order_swap_is_detected_by_explicit_item_join",
+        "input": "three in-memory records; swap two records of different categories",
+        "reference": "a row-order implementation changes item i:0's code, while an explicit item-id join is invariant; frozen data is not modified",
+        "candidate": "row-order i:0 0 -> 1; explicit-join equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue702/REPORT.md"
+      },
+      {
+        "name": "real_training_subset_first_codes_match",
+        "input": "the trainer's actual unique target ids and its bucket_all[train_ids] indexing",
+        "reference": "independent per-item first codes for the same ids",
+        "candidate": "train ids=9892; mismatched=0; first=None",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue702/REPORT.md"
+      },
+      {
+        "name": "real_export_and_reload_first_column_match",
+        "input": "newest Guided checkpoint results/stage2_RQ-VAE/_runs/stage2_004e198c0a4c4269a49c0ee577a99bea/TIGER_2018_guided_rq/result/rqvae_best.pth and the actual get_indices/_extend_collisions export path on all 9,922 embeddings",
+        "reference": "the exported SID first column and the same-weight reloaded first column equal the frozen loaded bucket array item by item",
+        "candidate": "checkpoint=results/stage2_RQ-VAE/_runs/stage2_004e198c0a4c4269a49c0ee577a99bea/TIGER_2018_guided_rq/result/rqvae_best.pth; export first exact=True; extended SID first exact=True; reload exact=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue702/REPORT.md",
+        "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_004e198c0a4c4269a49c0ee577a99bea/TIGER_2018_guided_rq/result/rqvae_best.pth"
+      },
+      {
+        "name": "inherited_696_to_701_suite",
+        "input": "full candidate test suite from the repository root",
+        "reference": "all tests pass",
+        "candidate": "22 passed, 1 warning in 47.01s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue702/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests -q (cwd=repo root)"
+      },
+      {
+        "name": "no_candidate_source_change_required",
+        "input": "diff against the issue base b2670a28f2f8",
+        "reference": "verification-only issue; no candidate source edit if the checks pass",
+        "candidate": "(none)",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue702/REPORT.md",
+        "changed_files": []
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T21:58:38.247905+00:00"
+}
