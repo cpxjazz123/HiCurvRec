@@ -9,6 +9,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .layers import MLP, R3RQLayer as RQLayer
+from r3 import LAMBDA_METRIC, metric_losses
 
 
 class RQVAE(nn.Module):
@@ -25,9 +26,11 @@ class RQVAE(nn.Module):
 
     def forward(self, embeddings: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
         encoded = self.encoder(embeddings)
-        quantized, quant_loss, unused_codes, tokens = self.rq(encoded)
+        quantized, _, unused_codes, tokens = self.rq(encoded)
         reconstructed = self.decoder(quantized)
-        return reconstructed, quant_loss, int(unused_codes), tokens
+        # Paper Eq. (11): L_metric = -SC + PD, weighted by lambda=0.01.
+        metric = LAMBDA_METRIC * metric_losses(quantized, embeddings, tokens[:, 0])
+        return reconstructed, metric, int(unused_codes), tokens
 
     @torch.no_grad()
     def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False) -> torch.Tensor:

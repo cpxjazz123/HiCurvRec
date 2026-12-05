@@ -40,7 +40,6 @@ import sys
 import threading
 import time
 from pathlib import Path
-from itertools import cycle
 from types import SimpleNamespace
 from typing import Any
 
@@ -55,10 +54,6 @@ from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 from tqdm import tqdm
 
 from model import RQVAE
-from curvature_pairs import curvature_guided_pairs
-
-# Issue #290: the pre-registered positive-replacement ratio (the curvature-guided candidates).
-POSITIVE_CURVATURE_RATIO = 0.0
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
@@ -107,13 +102,6 @@ OPTIMIZER           = "AdamW"
 SEED                = 42
 NUM_WORKERS         = 0  # 2026-09-24: 0 防 DDP fork storm (4 rank × 4 worker = 16 子进程在 barrier 后挂死)
 EVAL_INTERVAL       = 50
-# === 唯一新增机制: 历史 Iter48 (348aed182) 行为对比监督 ===
-# 权重上限与温度沿用历史值; ramp 从 epoch RAMP_START_EPOCH 起线性升到
-# BEHAVIOR_WEIGHT_MAX, 对应历史 20k/40k global step 的后半程。
-BEHAVIOR_WEIGHT_MAX     = 0.20
-BEHAVIOR_TEMPERATURE    = 0.07
-RAMP_START_EPOCH        = 500    # half the 1000-epoch budget, same fraction as the 3000-epoch recipe
-PAIR_BATCH_SIZE_PER_RANK = 2048   # Issue #290: the historical per-rank pair pool (the contrastive candidate set; a single global CE over 8192 is NOT the 4-rank average)
 # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
 # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
 # 保留 best-collision checkpoint 仅作为导出用的最后一次快照.
@@ -237,90 +225,6 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
     return result
 
 
-def behavior_weight(epoch: int) -> float:
-    """iter48's delayed ramp, re-expressed in epochs over the 3000-epoch budget."""
-    span = max(EPOCHS - RAMP_START_EPOCH, 1)
-    alpha = min(max((epoch - RAMP_START_EPOCH) / span, 0.0), 1.0)
-    return BEHAVIOR_WEIGHT_MAX * alpha
-
-
-class TransitionPairs(torch.utils.data.Dataset):
-    """The full ``history[-1] -> target`` stream, duplicates kept (iter48)."""
-
-    def __init__(self, train_frame: pd.DataFrame) -> None:
-        pairs: list[tuple[int, int]] = []
-        for history, target in zip(
-            train_frame["seen_history"].to_numpy(),
-            train_frame["target"].to_numpy(dtype=np.int64),
-        ):
-            if history is None or len(history) == 0:
-                continue
-            pairs.append((int(history[-1]), int(target)))
-        if not pairs:
-            raise ValueError("Training parquet contains no history-target pairs")
-        self.pairs = torch.tensor(pairs, dtype=torch.long)
-
-    def __len__(self) -> int:
-        return int(self.pairs.shape[0])
-
-    def __getitem__(self, index: int) -> torch.Tensor:
-        return self.pairs[index]
-
-
-def _residuals_with_trace(
-    raw_module: RQVAE, embeddings: torch.Tensor
-) -> torch.Tensor:
-    """Per-level pre-quantization residuals, matching iter48's ResidualTraceRQLayer.
-
-    ``model/`` stays byte-identical to the baseline, so the trace is produced by
-    walking the unchanged quantizer stack rather than by patching it.
-    """
-    residual = raw_module.encoder(embeddings)
-    traces = [residual]
-    for vq_layer in raw_module.rq.vq_layers:
-        quant, _, _, _ = vq_layer(residual)
-        residual = residual - quant
-        traces.append(residual)
-    # iter48 records the residual *entering* each level; drop the final remainder.
-    return torch.stack(traces[: raw_module.rq.codebook_num], dim=0)
-
-
-def behavior_contrastive_loss(
-    residuals: torch.Tensor,
-    source_ids: torch.Tensor,
-    target_ids: torch.Tensor,
-) -> torch.Tensor:
-    """iter48's three-level contrastive loss over residual vectors.
-
-    ``residuals`` holds the pair batch with sources in the first half and
-    targets in the second half, exactly as iter48 fed
-    ``cat(source_emb, target_emb)`` through the quantizer.
-    """
-    batch_size = int(source_ids.shape[0])
-    losses: list[torch.Tensor] = []
-    for level in range(residuals.shape[0]):
-        source = residuals[level, :batch_size]
-        candidates = residuals[level, batch_size:]
-        # Issue #178: the pair's own curvature replaces the Euclidean cdist; GEOMETRY_OFF restores R48 bit for bit.
-        from model import r48k_geometry as _r48k
-        distances = _r48k.behaviour_distances(
-            source, candidates, _r48k.kappa_of(source_ids), _r48k.kappa_of(target_ids)
-        )
-        logits = -distances / BEHAVIOR_TEMPERATURE
-        # iter48's filter: drop candidates sharing the anchor's own target, then
-        # keep only rows whose source and target differ.
-        duplicate_targets = target_ids[:, None].eq(target_ids[None, :])
-        duplicate_targets.fill_diagonal_(False)
-        logits = logits.masked_fill(duplicate_targets, -torch.inf)
-        valid = source_ids.ne(target_ids)
-        if bool(valid.any()):
-            labels = torch.arange(batch_size, device=source_ids.device)
-            losses.append(F.cross_entropy(logits[valid], labels[valid]))
-    if not losses:
-        return residuals.sum() * 0.0
-    return torch.stack(losses).mean()
-
-
 def _tokenizer_config() -> SimpleNamespace:
     sizes = list(CODEBOOK_SIZE)
     if len(sizes) == 1:
@@ -368,13 +272,6 @@ def main() -> None:
 
     all_embeddings = torch.from_numpy(embeddings)
     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
-    # iter48's full transition stream, drawn by its own sampler so the item
-    # batch above keeps exactly the rows, order and Sinkhorn balancing the
-    # baseline sees.
-    pair_dataset, pair_manifest = curvature_guided_pairs(
-        train_frame, POSITIVE_CURVATURE_RATIO,
-        cache_dir=REPO_ROOT / "results" / "research" / "issue290" / "selection_cache")
-    pair_manifest['arm'] = ARM_NAME
     config = _tokenizer_config()
     model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
     if XAVIER_INIT:
@@ -393,28 +290,6 @@ def main() -> None:
         pin_memory=device.type == "cuda",
         persistent_workers=False,  # 2026-09-24: 关闭避免每个 epoch 都 fork 一次
     )
-
-    # Independent sampler: a different seed offset keeps the pair stream from
-    # being phase-locked to the item stream.
-    pair_sampler = (
-        DistributedSampler(
-            pair_dataset, num_replicas=world_size, rank=rank,
-            shuffle=True, seed=SEED + 1, drop_last=False,
-        )
-        if world_size > 1
-        else None
-    )
-    pair_loader = DataLoader(
-        pair_dataset,
-        batch_size=PAIR_BATCH_SIZE_PER_RANK,
-        shuffle=(pair_sampler is None),
-        sampler=pair_sampler,
-        num_workers=NUM_WORKERS,
-        pin_memory=device.type == "cuda",
-        persistent_workers=False,
-        drop_last=False,
-    )
-    pair_cycle = cycle(pair_loader)
 
     if OPTIMIZER.lower() == "adagrad":
         optimizer = torch.optim.Adagrad(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
@@ -438,8 +313,7 @@ def main() -> None:
     if rank == 0:
         print(f"[RecBole RQ-VAE] device={device} all_items={len(all_embeddings)} train_items={len(train_embeddings)} world_size={world_size}", flush=True)
         print(f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} total_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}", flush=True)
-        _record(rank, "pair_sampling", **pair_manifest)
-        _record(rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, mechanism="iter48_residual_contrastive", behavior_weight_max=BEHAVIOR_WEIGHT_MAX, behavior_temperature=BEHAVIOR_TEMPERATURE, behavior_ramp_start_epoch=RAMP_START_EPOCH, pair_batch_size_per_rank=PAIR_BATCH_SIZE_PER_RANK, transition_pairs=len(pair_dataset), pair_sampler_seed=SEED + 1, source="348aed182")
+        _record(rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, mechanism="r3_reference_projection_rating_scpd", metric_lambda=0.01, source="arXiv:2604.11440v3")
 
     # === codebook init: only rank 0 (codebook 不是 DDP 参数, 全 rank 共享) ===
     if rank == 0:
@@ -459,66 +333,46 @@ def main() -> None:
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
-        if pair_sampler is not None:
-            pair_sampler.set_epoch(epoch - 1)
         model.train()
         losses: list[float] = []
         recons: list[float] = []
-        behaviors: list[float] = []
-        epoch_weight = behavior_weight(epoch)
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
-        behavior_loss = torch.zeros((), device=device)
-        if epoch_weight > 0.0:
-            # one pair batch per epoch: the historical per-rank contrastive pool
-            pairs = next(pair_cycle).to(device, non_blocking=True)
-            source_ids, target_ids = pairs[:, 0], pairs[:, 1]
-            pair_batch = all_embeddings[
-                torch.cat((source_ids, target_ids)).cpu()
-            ].to(device, non_blocking=True)
-            residuals = _residuals_with_trace(raw_module, pair_batch)
-            behavior_loss = behavior_contrastive_loss(
-                residuals, source_ids, target_ids
-            )
         for (batch,) in loader:
             batch = batch.to(device, non_blocking=True)
-            reconstructed, quant_loss, _, _ = model(batch)
-            # === DDP 包装下, 通过 .module 调 compute_loss (避免 DDP all_reduce 干扰) ===
-            loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
+            # R3-VAE: L = L_rec + lambda L_metric; the forward returns the
+            # weighted metric as its scalar quantisation term.
+            reconstructed, metric_loss, _, _ = model(batch)
+            recon_loss = F.mse_loss(reconstructed, batch)
+            loss = recon_loss + metric_loss
             if not torch.isfinite(loss):
-                raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
+                raise RuntimeError(f"R3-VAE loss became non-finite at epoch {epoch}")
             # the four-rank mean = the mean of the per-rank batch means
             (loss / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
-        if epoch_weight > 0.0:
-            (epoch_weight * behavior_loss).backward()
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
         scheduler.step()
-        behaviors.append(float(behavior_loss.detach()))
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
         # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
         local_loss = torch.tensor(float(np.mean(losses)) if losses else 0.0, device=device)
         local_recon = torch.tensor(float(np.mean(recons)) if recons else 0.0, device=device)
-        local_behavior = torch.tensor(float(np.mean(behaviors)) if behaviors else 0.0, device=device)
         if world_size > 1:
             dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
             dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
-            dist.all_reduce(local_behavior, op=dist.ReduceOp.SUM)
         avg_loss = float(local_loss.item()) / max(world_size, 1)
         avg_recon = float(local_recon.item()) / max(world_size, 1)
-        avg_behavior = float(local_behavior.item()) / max(world_size, 1)
         cur_lr = optimizer.param_groups[0]["lr"]
 
         # === 非 eval 间隔: 只 log train 行 ===
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
             if rank == 0:
-                print(f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} beh={avg_behavior:.6f} w={epoch_weight:.3f} lr={cur_lr:.3e} time={epoch_time_s}s", flush=True)
-                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, behavior_contrastive=avg_behavior, behavior_weight=epoch_weight, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
+                print(f"[R3-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} lr={cur_lr:.3e} time={epoch_time_s}s", flush=True)
+                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
             continue
 
         # === eval 间隔: only rank 0 跑 (避免 4 卡 N× 全集评估) ===
@@ -546,7 +400,7 @@ def main() -> None:
                     flush=True,
                 )
                 _record(
-                    rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, behavior_contrastive=avg_behavior, behavior_weight=epoch_weight, lr=cur_lr,
+                    rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr,
                     epoch_time_s=epoch_time_s,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,

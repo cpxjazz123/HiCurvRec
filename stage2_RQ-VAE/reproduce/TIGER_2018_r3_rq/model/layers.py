@@ -297,41 +297,68 @@ class RQLayer(nn.Module):
             residual = vq_layer.init_codebook(residual, device)
         return residual
 
-# Issue #354 group 7 (R3-VAE): reference-vector guided selection with top-K weighted residual updates.
+# Issue #354 group 7 (R3-VAE): reference projection + dot-product rating + SC/PD.
 import torch as _t
 import torch.nn.functional as _F
 
-R3_TOP_K = 4
-R3_TAU = 0.1
+from r3 import reference_projection, rating_weights
 
 
-class R3VQLayer(VQLayer):
-    def __init__(self, codebook_size, codebook_dim, beta=0.25, sk_epsilon=-1.0, sk_iters=-1):
-        super().__init__(codebook_size, codebook_dim, beta, sk_epsilon, sk_iters)
-        self.ref = _t.nn.Parameter(_t.randn(codebook_dim) / (codebook_dim ** 0.5))
+class R3VQLayer(_t.nn.Module):
+    """A single R3 rating codebook: codewords scored by the normalised dot product."""
 
-    def scores(self, latent):
-        emb = self.get_code_embs()
-        return -((latent.unsqueeze(1) - emb.unsqueeze(0)) * self.ref).pow(2).sum(-1)
+    def __init__(self, codebook_size, codebook_dim):
+        super().__init__()
+        self.n_embed = int(codebook_size)
+        self.dim = int(codebook_dim)
+        self.embed = _t.nn.Embedding(self.n_embed, self.dim)
+
+    def get_code_embs(self):
+        return self.embed.weight
+
+
+class R3RQLayer(_t.nn.Module):
+    """Reference-projected residual stack with soft dot-product rating quantisation."""
+
+    def __init__(self, config):
+        super().__init__()
+        self.codebook_num = int(config.codebook_num)
+        self.codebook_dim = int(config.codebook_dim)
+        if isinstance(config.codebook_size, int):
+            sizes = [int(config.codebook_size)] * self.codebook_num
+        else:
+            sizes = [int(size) for size in config.codebook_size]
+        if len(sizes) != self.codebook_num:
+            raise ValueError("codebook_size must have one entry per quantization level")
+        self.vq_layers = _t.nn.ModuleList(
+            [R3VQLayer(size, self.codebook_dim) for size in sizes])
+        # Paper Sec. 3.1: one learnable reference vector r in the latent space.
+        self.ref = _t.nn.Parameter(_t.randn(self.codebook_dim) / (self.codebook_dim ** 0.5))
 
     def forward(self, x, infer_use_sk=False):
-        latent = x.view(-1, self.dim)
-        score = self.scores(latent)
-        embed_ind = _t.argmax(score, dim=-1)
-        k = min(R3_TOP_K, self.n_embed)
-        top = _t.topk(score, k, dim=-1)
-        w = _F.softmax(top.values / R3_TAU, dim=-1)
-        picked = (self.get_code_embs()[top.indices] * w.unsqueeze(-1)).sum(1).view(x.shape)
-        quant_loss = _F.mse_loss(picked, x.detach()) + self.beta * _F.mse_loss(x, picked.detach())
-        x_q = x + (picked - x).detach()
-        return x_q, quant_loss, 0.0, embed_ind.view(*x.shape[:-1])
+        z = x.view(x.shape[0], self.codebook_dim)
+        _, residual, base = reference_projection(z, self.ref)
+        cumulative = base
+        tokens = []
+        for layer in self.vq_layers:
+            _, weights = rating_weights(residual, layer.get_code_embs())
+            picked = weights @ layer.get_code_embs()
+            tokens.append(weights.argmax(-1))
+            cumulative = cumulative + picked
+            residual = residual - picked
+        return cumulative.view(x.shape), _t.zeros((), device=x.device), 0, _t.stack(tokens, 1)
 
-
-class R3RQLayer(RQLayer):
-    def __init__(self, config):
-        super().__init__(config)
-        self.vq_layers = _t.nn.ModuleList([
-            R3VQLayer(layer.n_embed, layer.dim, layer.beta,
-                      layer.sk_epsilon if layer.use_sk else -1.0, layer.sk_iters if layer.use_sk else -1)
-            for layer in self.vq_layers
-        ])
+    def init_codebook(self, x, device):
+        """Sec. 3.2: KMeans on e0, then on the residual after each selected centroid."""
+        from sklearn.cluster import KMeans
+        z = x.view(x.shape[0], self.codebook_dim)
+        _, residual, _ = reference_projection(z, self.ref)
+        for layer in self.vq_layers:
+            centers = KMeans(n_clusters=layer.n_embed, n_init="auto", random_state=42).fit(
+                residual.detach().cpu().numpy()).cluster_centers_
+            layer.embed.weight.data.copy_(
+                _t.tensor(centers, dtype=residual.dtype, device=device))
+            _, weights = rating_weights(residual, layer.get_code_embs())
+            idx = weights.argmax(-1)
+            residual = residual - layer.get_code_embs()[idx]
+        return residual
