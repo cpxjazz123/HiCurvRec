@@ -230,4 +230,11 @@
 - #679 的 `Dec-06-2026_01-15-27`(batch 1024)保留为协议漂移记录(R2 364),不替代本次(冻结快照 R2 362)。完整记录 `results/research/issue680/REPORT.md`。
 
 
+### 2026-12-06 #682：CoST SID 导出恢复唯一三码
+
+- 旧导出在唯一三码后附加第四列伪码(RecBole extend),下游 Stage3 因此读到 4 码。修复删除 `_extend_collisions`;`_sid_rows` 校验行宽/码值/全量唯一后把量化器选中三码原样写入 NPY/JSON,重复即报错不补齐。
+- 真实 checkpoint 全量 9922 商品对照:新导出行宽 3、与 `get_indices` 逐项一致、唯一 9922/9922;旧入口行宽 4。冻结 Stage3 实读 `n_digit=3`,标签为三码+EOS;旧 4 列为四码+EOS。贪心冲突 6715 行、3207 个唯一组,例 item 21 `[27,36,59]`→`[27,36,55]`。
+- CoST 树测试 13/13、#657 对齐检查 ALIGNED、整组审计 10/10。未运行完整 Stage2/Stage3;既有 4 列 SID 的历史 Stage3 结果保留为协议漂移记录。证据 `results/research/issue682/export_evidence.json`。
+
+
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

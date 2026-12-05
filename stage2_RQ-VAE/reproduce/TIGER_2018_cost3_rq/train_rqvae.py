@@ -208,20 +208,25 @@ def initialize_tiger_weights(model: RQVAE) -> None:
                 nn.init.zeros_(module.bias)
 
 
-def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndarray:
-    """Match RecBole3.0's extend path with one fixed extra SID level."""
+def _sid_rows(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndarray:
+    """The unique codes the quantiser selected, written unchanged (issue #682).
+
+    CoST's experiment uses one unique three-code sequence per item.  A fourth
+    synthetic code must never be appended to hide a collision: if the selected
+    triples are not unique, the export fails with the measured reason.
+    """
     if tokens.ndim != 2 or tokens.shape[1] != len(codebook_sizes):
         raise ValueError(f"Token shape {tokens.shape} disagrees with codebook sizes {codebook_sizes}")
-    groups: dict[tuple[int, ...], list[int]] = {}
-    for item_id, row in enumerate(tokens.tolist()):
-        groups.setdefault(tuple(int(value) for value in row), []).append(item_id)
-    offsets = np.cumsum([0, *codebook_sizes], dtype=np.int64)
-    result = np.empty((len(tokens), tokens.shape[1] + 1), dtype=np.int64)
-    for row, item_ids in groups.items():
-        for occurrence, item_id in enumerate(item_ids):
-            result[item_id, :-1] = np.asarray(row, dtype=np.int64)
-            result[item_id, -1] = int(offsets[-1] + occurrence)
-    return result
+    for level, size in enumerate(codebook_sizes):
+        column = tokens[:, level]
+        if (column < 0).any() or (column >= size).any():
+            raise ValueError(f"level {level} code outside the shared table [0, {size})")
+    duplicates = len(tokens) - len(np.unique(tokens, axis=0))
+    if duplicates:
+        raise RuntimeError(
+            f"{duplicates} duplicate three-code rows remain; the quantiser must "
+            "select unique triples and no synthetic code may be appended")
+    return tokens
 
 
 def _tokenizer_config() -> SimpleNamespace:
@@ -509,9 +514,7 @@ def main() -> None:
         finally:
             for layer in raw_module.rq.vq_layers:
                 layer._skip_ddp_reduce = False
-        sid = _extend_collisions(raw_tokens, codebook_sizes)
-        if len(np.unique(sid, axis=0)) != len(sid):
-            raise RuntimeError("RecBole SID extension failed to make item codes unique")
+        sid = _sid_rows(raw_tokens, codebook_sizes)
         OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
         np.save(OUTPUT_SID, sid)
         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}

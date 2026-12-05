@@ -1,0 +1,96 @@
+{
+  "schema": "genrec.issue682.export/1",
+  "arm": "TIGER_2018_cost3_rq",
+  "candidate_commit": "8f668e64990d86a42dec09f2cd62ee5f60214853",
+  "config_sha256": "df0b40f487b8f17813729f52429fe86f20f1846e81eee0e860f00d2539929295",
+  "stage2_run": "stage2_ad0a13ffff0342b48bde4955838d8950",
+  "sid_sha256": "10bc9a0f40cd7735b6bb3360fb32f3397f6fe6e577a2d588da6fa530411ad1fb",
+  "checkpoint_sha256": "9a5b87c98f95de4b4bba2a559280a744b3d5252e5f390dceb840ba802a460b02",
+  "items": 9922,
+  "codebook_sizes": [
+    64,
+    64,
+    64
+  ],
+  "new_sid_sha256": "8c6dc596e92472a7d11b7c04d966b276e8c54dbbe04c937bc19db522a216519c",
+  "old_sid_sha256": "394a86b9d2e6e669347f0b9f5a20df876cde27a30be2e17d7afbffbee1320505",
+  "checks": {
+    "export_width_is_three": {
+      "value": 3,
+      "ok": true
+    },
+    "export_equals_the_selected_codes": {
+      "ok": true,
+      "mismatched_rows": 0
+    },
+    "export_rows_are_unique": {
+      "ok": true,
+      "unique": 9922,
+      "total": 9922
+    },
+    "codes_inside_the_shared_table": {
+      "ok": true
+    },
+    "old_export_appended_a_fourth_column": {
+      "old_width": 4,
+      "new_width": 3,
+      "ok": true
+    },
+    "collision_rows_were_reselected_to_unique_codes": {
+      "greedy_duplicate_groups": 3207,
+      "conflict_rows": 6715,
+      "example": {
+        "item_id": 21,
+        "greedy": [
+          27,
+          36,
+          59
+        ],
+        "unique": [
+          27,
+          36,
+          55
+        ],
+        "greedy_duplicate_count": 15
+      },
+      "ok": true
+    },
+    "stage3_reads_three_codes": {
+      "n_digit": 3,
+      "labels": [
+        28,
+        42,
+        43,
+        66
+      ],
+      "target_codes_plus_one": [
+        28,
+        42,
+        43
+      ],
+      "eos": 66,
+      "ok": true
+    },
+    "stage3_old_four_column_labels_were_four_plus_eos": {
+      "n_digit": 4,
+      "label_length": 5,
+      "ok": true
+    },
+    "three_codes_reverse_lookup_is_unique": {
+      "ok": true
+    },
+    "stored_export_first_three_match_the_quantiser": {
+      "ok": true
+    },
+    "checkpoint_matches_the_manifest": {
+      "ok": true,
+      "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ad0a13ffff0342b48bde4955838d8950/TIGER_2018_cost3_rq/result/rqvae_best.pth"
+    },
+    "frozen_stage3_trainer": {
+      "sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+      "ok": true
+    }
+  },
+  "verdict": "PASS",
+  "checked_at": "2026-12-05T15:59:00"
+}
