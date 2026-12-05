@@ -95,3 +95,49 @@ def test_free_level_ste_forwards_the_exact_hard_codeword():
     assert torch.equal(train_reconstruction, reference_reconstruction)
     assert torch.equal(eval_reconstruction, reference_reconstruction)
     assert torch.equal(no_grad_reconstruction, reference_reconstruction)
+
+
+def test_each_free_layer_forwards_exact_hard_lookup():
+    model = _counterexample_model()
+    inputs = torch.zeros(1, 1, dtype=torch.float32)
+    first_codes = torch.zeros(1, dtype=torch.long)
+    residual = model.encoder(inputs)
+    for level, layer in enumerate(model.rq.vq_layers):
+        if level == 0:
+            output, _, _, indices = layer(residual, forced_indices=first_codes)
+        else:
+            output, _, _, indices = layer(residual)
+        hard = layer.embed_code(indices).view_as(residual)
+        assert torch.equal(output, hard)
+        residual = residual - hard
+
+
+def test_ste_keeps_identity_and_codebook_stop_gradients():
+    model = _counterexample_model()
+    inputs = torch.zeros(1, 1, dtype=torch.float32)
+    layer = model.rq.vq_layers[1]
+    encoder_linears = [module for module in model.encoder.mlp
+                       if isinstance(module, nn.Linear)]
+
+    residual = model.encoder(inputs)
+    output, _, _, _ = layer(residual)
+    model.zero_grad(set_to_none=True)
+    output.backward(torch.tensor([[2.0]]))
+    # Identity edge to the encoder; no direct edge to the looked-up row.
+    assert torch.isclose(encoder_linears[1].weight.grad, torch.tensor(2.0))
+    assert layer.embed.weight.grad is None
+
+    model.zero_grad(set_to_none=True)
+    residual = model.encoder(inputs)
+    _, parts, _, _ = layer(residual)
+    parts[0].backward()
+    assert any(param.grad is not None for param in model.encoder.parameters())
+    assert layer.embed.weight.grad is None
+
+    model.zero_grad(set_to_none=True)
+    residual = model.encoder(inputs)
+    _, parts, _, _ = layer(residual)
+    parts[1].backward()
+    assert layer.embed.weight.grad is not None
+    assert torch.count_nonzero(layer.embed.weight.grad) > 0
+    assert all(param.grad is None for param in model.encoder.parameters())
