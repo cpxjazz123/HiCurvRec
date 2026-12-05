@@ -4,7 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_qinco3_rq")
+TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
 from train_config import load_train_config  # noqa: E402
 from model.model import RQVAE  # noqa: E402

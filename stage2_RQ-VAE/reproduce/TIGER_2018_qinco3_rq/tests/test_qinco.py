@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import torch
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_qinco3_rq")
+TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
 from model.qinco import QincoLayer  # noqa: E402
 from model.layers import RQLayer, commitment_loss, codebook_loss  # noqa: E402
@@ -67,11 +67,11 @@ def test_last_level_loss_reaches_earlier_selected_codewords():
     # last-layer candidate network sees the earlier differentiable reconstruction.
     (out.sum() + 0.25 * sum(parts[-1])).backward()
     cond2 = rq.vq_layers[2].cond
-    assert cond2.net[0].weight.grad is not None and cond2.net[0].weight.grad.abs().sum() > 0
+    assert cond2.proj.weight.grad is not None and cond2.proj.weight.grad.abs().sum() > 0
     # the last layer's gradient flows into the previous cumulative reconstruction,
     # i.e. into the earlier conditional network's parameters.
     cond1 = rq.vq_layers[1].cond
-    assert cond1.net[0].weight.grad is not None and cond1.net[0].weight.grad.abs().sum() > 0
+    assert cond1.proj.weight.grad is not None and cond1.proj.weight.grad.abs().sum() > 0
     assert cond1.base.weight.grad is not None and cond1.base.weight.grad.abs().sum() > 0
 
 
@@ -97,10 +97,35 @@ def test_implicit_codebook_is_base_plus_conditional_residual():
     cand = layer.base.weight
     pairs = torch.cat([r.unsqueeze(1).expand(-1, 16, -1),
                        cand.unsqueeze(0).expand(4, -1, -1)], -1).reshape(-1, 16)
-    expected = cand.unsqueeze(0) + layer.net(pairs).view(4, 16, 8)
+    h = layer.proj(pairs)
+    for block in layer.blocks:
+        h = block(h)
+    expected = cand.unsqueeze(0) + h.view(4, 16, 8)
     v = layer.candidate_vectors(r)
     assert torch.allclose(v, expected, atol=1e-6)
     assert float(v.var(dim=1).mean()) > 0  # different j candidates differ for the same x
+
+
+def test_conditional_network_is_affine_plus_four_residual_blocks():
+    """Issue #662: f = affine 2D->D then L=4 blocks, each x + MLP(x)."""
+    layer = QincoLayer(16, 8)
+    assert layer.proj.in_features == 16 and layer.proj.out_features == 8
+    assert len(layer.blocks) == 4
+    x = torch.randn(3, 8)
+    for block in layer.blocks:
+        out = block(x)
+        assert torch.allclose(out, x + block.mlp(x), atol=1e-6)
+
+
+def test_level_zero_is_the_base_codebook_identity():
+    """Issue #662: f_theta_1 = identity, so level 0 selects from the base codebook."""
+    rq = _stack()
+    assert rq.vq_layers[0].conditional is False and rq.vq_layers[0].cond is None
+    x = torch.randn(6, 8)
+    with torch.no_grad():
+        idx = torch.cdist(x, rq.vq_layers[0].get_code_embs()).argmin(-1)
+        tokens = rq(x)[3]
+    assert torch.equal(tokens[:, 0], idx)
 
 
 def test_init_codebook_targets_the_real_tables():

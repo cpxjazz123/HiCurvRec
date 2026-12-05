@@ -19,27 +19,40 @@ import torch
 import torch.nn as nn
 
 
+class ResidualBlock(nn.Module):
+    """Paper f: x + MLP(x), MLP = Linear(d,h) -> ReLU -> Linear(h,d)."""
+
+    def __init__(self, dim: int, hidden: int):
+        super().__init__()
+        self.mlp = nn.Sequential(
+            nn.Linear(dim, hidden), nn.ReLU(), nn.Linear(hidden, dim))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x + self.mlp(x)
+
+
 class QincoLayer(nn.Module):
-    def __init__(self, size: int, dim: int, hidden: int = 64):
+    def __init__(self, size: int, dim: int, hidden: int = 64, blocks: int = 4):
         super().__init__()
         self.size = int(size)
         self.dim = int(dim)
+        self.blocks_num = int(blocks)
         self.base = nn.Embedding(self.size, self.dim)
-        # The real codewords come from RQLayer.init_codebook (residual KMeans);
-        # the placeholder is zero so an uninitialised base never looks like data.
-        self.net = nn.Sequential(
-            nn.Linear(2 * self.dim, hidden), nn.ReLU(), nn.Linear(hidden, self.dim))
+        # Paper Sec. 3: an affine 2D -> D projection of (base codeword,
+        # partial reconstruction), then L residual blocks.
+        self.proj = nn.Linear(2 * self.dim, self.dim)
+        self.blocks = nn.ModuleList(
+            [ResidualBlock(self.dim, hidden) for _ in range(self.blocks_num)])
 
     def candidate_vectors(self, previous_reconstruction: torch.Tensor) -> torch.Tensor:
-        """The implicit neural codebook (paper Sec. 3): v_j = c_j + f(x_prev, c_j).
-
-        The base codebook c_j and the conditional residual network f are both
-        trained; the residual is added back to the base codeword (issue 468).
-        """
+        """The implicit neural codebook (paper Sec. 3): v_j = c_j + f(x_prev, c_j)."""
         batch = previous_reconstruction.shape[0]
         cand = self.base.weight.unsqueeze(0).expand(batch, -1, -1)
         pairs = torch.cat(
             [previous_reconstruction.unsqueeze(1).expand(batch, self.size, -1), cand], dim=-1)
-        vectors = cand + self.net(pairs)
+        h = self.proj(pairs.reshape(-1, 2 * self.dim)).view(batch, self.size, self.dim)
+        for block in self.blocks:
+            h = block(h)
+        vectors = cand + h
         self.last_variance = float(vectors.var(dim=1).mean().detach()) if vectors.shape[0] else 0.0
         return vectors
