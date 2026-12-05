@@ -26,8 +26,8 @@ from .codebook import codebook_loss
 from .commitment import commitment_loss
 
 NAME = "quantization"
-SPEC = {"form": "composite"}
-DESCRIPTION = "codebook + beta * commitment, averaged over the residual levels"
+SPEC = {"form": "per_item_layer_sum"}
+DESCRIPTION = "per-item squared L2, summed over levels and averaged over the batch"
 
 
 def quantization_loss(
@@ -37,7 +37,7 @@ def quantization_loss(
     *,
     codebook_term: bool = True,
 ) -> torch.Tensor:
-    """One level's codebook objective.
+    """One level's codebook objective, one value per item.
 
     `codebook_term=False` is the EMA/SimVQ shape: the entries move by EMA, so only the
     commitment term is left, weighted by `beta` exactly as the baseline did.
@@ -49,18 +49,16 @@ def quantization_loss(
 
 
 def quantization_total(parts, beta: float):
-    """Average the levels' `(commitment, codebook)` pairs into one scalar.
+    """Sum the levels and average the batch, as QuaSID Eq. (5b).
 
-    `codebook` is None for the EMA variant, which has no gradient term for the entries;
-    adding a zero there would work numerically but would claim a term the variant does
-    not have.
+    Each pair holds per-item squared L2 values (shape `(B,)`); the levels are summed
+    and the items are averaged. `codebook` is None for the EMA variant, which has no
+    gradient term for the entries.
     """
-    total = 0.0
-    levels = 0
+    total = None
     for commitment, codebook in parts:
-        levels += 1
         term = beta * commitment if codebook is None else codebook + beta * commitment
-        total = total + term
-    if levels == 0:
+        total = term if total is None else total + term
+    if total is None:
         raise ValueError("the quantiser returned no levels to score")
-    return total / levels
+    return total.mean()

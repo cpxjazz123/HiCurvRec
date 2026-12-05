@@ -253,4 +253,10 @@
 - QuaSID 测试 12/12,#657 行为复核通过;仅 quasid.py 与新增测试变更;审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue686/REPORT.md`。
 
 
+### 2026-12-06 #687：QuaSID 量化目标恢复式 (5b) 归约
+
+- 旧 `F.mse_loss` 同时平均商品与潜向量维,并按层数平均;式 (5b) 要求逐商品平方 L2、跨残差层求和、按商品平均。修复后两项返回逐商品 squared-L2,`quantization_total` 层求和/商品平均;β、stop-gradient、硬码与导出不变。
+- 真实小模型/真实 criterion:值与独立参考误差 ≤1e-6;新旧缩放差 = L·D(本配置 18,树配置 96×);剪裁前直接梯度误差 ≤1e-6;停止分支仍为零。QuaSID 测试 16/16;#686/#657 回归保持;仅三个 loss 文件与新增测试变更。审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue687/REPORT.md`。
+
+
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
