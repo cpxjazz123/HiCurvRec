@@ -1,0 +1,56 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 645,
+  "inherited_from": "results/research/issue632/trajectory.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The issue's rotation-first serial order J_chain^T (J_rotation^T g) fixes the #632 double-count and is stable.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue645/short_control.json",
+        "results/research/issue645/diagnostic_50.log",
+        "results/research/issue645/trajectory_50.json"
+      ],
+      "origin_issue": 645,
+      "opened_round": "r01",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The stop-grad norm ratio ||Q||/||e|| is the driver of the round-1 runaway.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue645/diagnostic_unit_50.log"
+      ],
+      "origin_issue": 645,
+      "opened_round": "r01",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Chain-first, rotation-second (VJP = J_rotation^T (J_chain^T g)) keeps the chain on the stable chain-control gradient and avoids the ||e||/scale feedback.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue645/diagnostic_reverse_300.log",
+        "results/research/issue645/trajectory_300.json"
+      ],
+      "origin_issue": 645,
+      "opened_round": "r02",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "The chain-first candidate passes the Stage2 collision gate and the frozen Stage3 acceptance line.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 645,
+      "opened_round": "r02",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    }
+  ]
+}

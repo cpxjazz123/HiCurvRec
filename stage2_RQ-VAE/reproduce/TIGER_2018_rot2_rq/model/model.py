@@ -10,7 +10,7 @@ import torch.nn as nn
 from losses import build_loss, reconstruction_loss
 
 from .layers import MLP, RQLayer
-from .rot import RotationSTE
+from .rot import ChainThenRotation
 
 
 class RQVAE(nn.Module):
@@ -34,12 +34,16 @@ class RQVAE(nn.Module):
         """
         encoded = self.encoder(embeddings)
         quantized, quant_parts, unused_codes, tokens = self.rq(encoded)
-        # The decoder sees the cumulative hard Q; the reconstruction gradient
-        # reaches the encoder through one stop-grad rotation plus the per-level
-        # chain carried by the zero-valued (quantized - detached) term (issue
-        # 632: the single rotation alone collapsed the level-2 occupancy).
-        single = RotationSTE.apply(encoded, quantized.detach())
-        reconstructed = self.decoder(single + (quantized - quantized.detach()))
+        # The decoder sees the cumulative hard Q. The reconstruction gradient
+        # enters the existing per-level residual chain first, then the author's
+        # cumulative stop-grad rotation and scale are applied to the result:
+        # VJP = J_rotation^T (J_chain^T g). Issue 645 round 1 composed the
+        # opposite order (rotation first) and collapsed: the stop-grad scale
+        # ||Q||/||e|| ran away from 1.0 to 7.2 while the L1/L2 occupancies fell
+        # to 1/5 by epoch 50. The chain-first order keeps the chain on the same
+        # gradient as the stable chain control and still returns one chain
+        # gradient when the rotation is the identity.
+        reconstructed = self.decoder(ChainThenRotation.apply(encoded, quantized))
         return reconstructed, quant_parts, int(unused_codes), tokens
 
     @torch.no_grad()

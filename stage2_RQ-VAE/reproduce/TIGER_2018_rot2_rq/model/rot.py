@@ -96,3 +96,36 @@ class RotationSTE(torch.autograd.Function):
             # shrinks the encoder gradient; keep the rotation, drop the scale.
             return g.detach(), None, None
         return (scale * g).detach(), None, None
+
+
+_CUMULATIVE_ROTATION = RotationSTE  # patchable seam for the cumulative (not per-level) rotation
+
+
+class ChainThenRotation(torch.autograd.Function):
+    """Reverse-order serial reconstruction: VJP = J_rotation^T (J_chain^T g).
+
+    The decoder value is the hard cumulative Q.  The per-level residual chain is
+    applied to the decoder gradient first (the chain sees the same gradient as
+    the stable chain control), then the author's cumulative rotation and scale
+    are applied to the result.  ``J_chain`` is obtained by differentiating the
+    quantised tensor with respect to the encoder output inside this backward;
+    the forward detaches Q so the decoder graph carries no other path to the
+    encoder.
+    """
+
+    @staticmethod
+    def forward(ctx, encoded: torch.Tensor, quantized: torch.Tensor) -> torch.Tensor:
+        ctx.save_for_backward(encoded, quantized)
+        return quantized.detach()
+
+    @staticmethod
+    def backward(ctx, grad: torch.Tensor):
+        encoded, quantized = ctx.saved_tensors
+        g_chain = torch.autograd.grad(quantized, encoded, grad, retain_graph=True)[0]
+        # A custom Function's backward runs under no_grad; the rotation VJP
+        # needs a fresh differentiable graph.
+        with torch.enable_grad():
+            e = encoded.detach().requires_grad_(True)
+            q = quantized.detach()
+            g_rot = torch.autograd.grad(_CUMULATIVE_ROTATION.apply(e, q), e, g_chain)[0]
+        return g_rot.detach(), None
