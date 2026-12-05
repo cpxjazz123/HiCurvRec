@@ -11,3 +11,6 @@
 - 4 ranks, 1000 epochs, collision `0.0393066`, SID `1d88828e…`.
 - l1_hard_er `20.7474`; L1 pos `0.125464`; L1 neg `0.0060472`; L3 refinement `0.866274 bits`; distinct L2 `6436`; trigrams `9532`.
 - Stage3 started `16:49:11`, pid 1065011.
+- Stage3 `2,442 / 24,772` R@10 `0.0985790`; gate A FAIL (-39).
+- Stage4 `audit_20261205T060016Z` PASS; R2 `r2:genrec/349/`.
+- Issue #650 commented and closed.
