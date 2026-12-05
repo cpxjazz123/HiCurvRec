@@ -1,0 +1,143 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_quasid2_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq",
+    "commit": "e12f05b664203180860a9cc8174066dcb64280c8",
+    "source_digest": "325c5beef7e88069d77f985a1473198ff3e1359a5a32f88f65e206ed1f82021e",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2603.00632v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/03_QuaSID.md",
+        "sha256": "06acb408ad57a6e9b779a6654f3e9869e3fb1a45ddd2c50b2919c12aaad7d9d8"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "section 4.1 equations (5a)-(5b) and section 4.3 equation (14): per-item normalisation across the accumulated update"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "two_plus_one",
+        "input": "three fixed items, weights and codebooks, split 2+1; same single optimizer update; pre-clip encoder/decoder/codebook gradients",
+        "reference": "the single-batch equal-weight reference: every item has weight 1/3",
+        "candidate": "new max gradient error 1.192e-07; old max gradient error 9.797e-02; new parameters=11, reference=11",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue692/REPORT.md",
+        "old_error": 0.09797346591949463,
+        "new_parameters": 11
+      },
+      {
+        "name": "one_plus_two",
+        "input": "three fixed items, weights and codebooks, split 1+2; same single optimizer update; pre-clip encoder/decoder/codebook gradients",
+        "reference": "the single-batch equal-weight reference: every item has weight 1/3",
+        "candidate": "new max gradient error 2.980e-08; old max gradient error 8.133e-03; new parameters=11, reference=11",
+        "max_abs_error": 2.9802322387695312e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue692/REPORT.md",
+        "old_error": 0.00813312828540802,
+        "new_parameters": 11
+      },
+      {
+        "name": "uniform_chunks_unchanged",
+        "input": "three equal 1-item chunks versus the single batch; same weights",
+        "reference": "old 1/n_chunks equals b/N_total, so both paths must match the reference",
+        "candidate": "new error 1.192e-07; old error 1.192e-07; logged recon unchanged=True",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue692/REPORT.md"
+      },
+      {
+        "name": "weighted_reconstruction_and_equation_5b_values",
+        "input": "1+2 chunks, float32 criterion; weighted chunk means recombined by item count",
+        "reference": "single-batch reconstruction, equation (5b) quantization, and total",
+        "candidate": "recon=1.854280829, quant=0.614523232, total=2.468803962; max error 1.589e-07",
+        "max_abs_error": 1.5894571925301193e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue692/REPORT.md"
+      },
+      {
+        "name": "quasid_terms_and_entry_coupling_unchanged",
+        "input": "actual train_rqvae.main source",
+        "reference": "one accumulate_rqvae_chunks call with the loader item total, followed by exactly one unchanged QuaSID backward; no old loss/n_chunks",
+        "candidate": "helper_calls=1, quasid_calls=1, total_items_line=True, old_call_absent=True, ordered=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue692/REPORT.md"
+      },
+      {
+        "name": "inherited_691_690_689_688_687_686_657_regressions",
+        "input": "full candidate test suite, including HaMR reduction/weights/margins and the hard-code, quantization, Swing and CVPM checks",
+        "reference": "all tests pass",
+        "candidate": "46 passed, 1 warning in 5.47s",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue692/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest tests -q (cwd=stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq)"
+      },
+      {
+        "name": "only_the_accumulation_and_its_test_changed",
+        "input": "diff against the issue base 3c9a3a941fb4",
+        "reference": "only train_rqvae.py and tests/test_chunk_weighting.py",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_chunk_weighting.py, stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/train_rqvae.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue692/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_chunk_weighting.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/train_rqvae.py"
+        ]
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T19:23:42.330385+00:00"
+}

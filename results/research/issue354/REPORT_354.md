@@ -110,7 +110,7 @@
 | Rotation | **ALIGNED** | #655 精确反向回退改用真实单位轴;#666 解码器入口只保留作者单次停止梯度旋转/缩放;#667 每层承诺项改用真实递推残差(删除 L3 特判);证据 `.../83088739d872__1a236440215c__issue667.json` |
 | LETTER | **ALIGNED** | #656 协同损失改为论文 raw-dot 批内 InfoNCE（去掉 cosine/0.07 温度、改为批内 CF），多样性改为码字-only 反传；证据 `.../cb35e1ea20cc__00ed04f4b50e__issue656.json` |
 | CoST | **ALIGNED** | 逐式核对 Eq. (3)(4) 与 L_re+L_co 组合、共享码本/唯一三码；证据 `.../8f668e64990d__df0b40f487b8__issue657.json` |
-| QuaSID | **ALIGNED** | #657 同触发假负例掩码、#686 用户级 Swing 正对、#687 式 (5b) 归约、#688 训练/HaMR/评估/导出硬选码统一、#689 恢复论文离线 margin 0.8/0.5、#690 公开参考权重 0.2/0.1、#691 式 (13) 的 N+epsilon 归约；证据 `.../3c9a3a941fb4__00ed04f4b50e__issue691.json` |
+| QuaSID | **ALIGNED** | #657 同触发假负例掩码、#686 用户级 Swing 正对、#687 式 (5b) 归约、#688 训练/HaMR/评估/导出硬选码统一、#689 恢复论文离线 margin 0.8/0.5、#690 公开参考权重 0.2/0.1、#691 式 (13) 的 N+epsilon 归约、#692 跨块按商品数加权；证据 `.../e12f05b66420__00ed04f4b50e__issue692.json` |
 | HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
 | Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；证据 `.../b2b2c429854f__00ed04f4b50e__guided.json` |
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
@@ -281,6 +281,12 @@
 
 - 旧实现 `sum(hinge)/max(N,1)` 对非空组等价于精确除以 N；式 (13) 要求每组除以 `N + epsilon`，且 epsilon>0 由论文留空。修复新增 `HAMR_EPSILON=1e-6`，分母改为 `count.to(dist.dtype)+epsilon`，零 hinge 的合格对仍计入，空组贡献与梯度精确为零。
 - 高精度对照：full N=2 距离 0.6 为 0.03999998（旧 0.04），partial N=2 距离 0.4 为 0.009999995（旧 0.01）；零 hinge 合格对 N=4 为 0.07999998（旧 0.08）；full N=4 + partial N=2 为 0.0399999875（旧 0.04）。真实 RQ float32 路径为 0.18999995，对独立参考与梯度误差 1.16e−8。QuaSID 测试 42/42；#690/#689/#688/#687/#686/#657 回归保持；仅 `quasid.py` 与三个 HaMR 测试文件变更；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue691/REPORT.md`。
+
+
+### 2026-12-06 #692：QuaSID 保持重建与量化的逐商品梯度权重
+
+- 旧累积路径对每块已按商品平均的 criterion 统一除以 `n_chunks`；2+1 分块时商品权重为 1/4、1/4、1/2，短尾块被放大。修复抽出实际入口使用的 `accumulate_rqvae_chunks`，按 `b/N_total` 加权；均匀分块与旧 `1/n_chunks` 一致，Swing/双塔/HaMR 仍在循环后只反传一次。
+- 真实 helper/CRITERION/小型 RQVAE：2+1 对单批梯度误差 1.19e−7（旧 >1e−6），1+2 为 2.98e−8（旧 >1e−6），均匀 1+1+1 新/旧均为 1.19e−7，重建+式 (5b)+总值误差 1.59e−7；encoder/decoder/码本参数覆盖与参考一致。QuaSID 测试 46/46；#691/#690/#689/#688/#687/#686/#657 回归保持；仅 `train_rqvae.py` 与新增测试变更；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue692/REPORT.md`。
 
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
