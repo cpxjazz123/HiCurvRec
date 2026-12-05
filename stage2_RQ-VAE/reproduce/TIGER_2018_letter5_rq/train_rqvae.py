@@ -245,19 +245,6 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-# LETTER's collaborative and diversity terms belong to the tokenizer objective
-# from the first training update (paper trainer.py::_train_epoch calls
-# RqVae.compute_loss immediately). Issue #674 removed the epoch gate and the
-# 500-epoch ramp; the ramp's final non-zero budget is kept as the constant.
-LETTER_AUX_WEIGHT = 0.2
-
-
-def letter_aux_weight(epoch: int) -> float:
-    """The auxiliary gradient budget: active at every epoch, never time-gated."""
-    del epoch
-    return LETTER_AUX_WEIGHT
-
-
 def main() -> None:
     # === DDP 初始化 ===
     if _single_card_mode():
@@ -376,8 +363,9 @@ def main() -> None:
             (loss / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
-        epoch_weight = letter_aux_weight(epoch)
-        letter_stats = letter_aux.step(raw_module, epoch_weight, epoch)
+        # LETTER's collaborative and diversity terms run at every epoch, from the
+        # first update (paper trainer.py::_train_epoch), with their fixed coefficients.
+        letter_aux.step(raw_module, epoch)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()

@@ -29,7 +29,6 @@ COEFF_DIV = 0.01
 BATCH_PER_RANK = 256
 COLLAB = "results/research/issue354/collab_354.npz"
 SEED = 42
-GRAD_CAP = 0.10
 
 CLUSTERS = 10          # reference: 10 clusters over the codebook for the diversity labels
 KMEANS_ITERS = 10
@@ -200,7 +199,7 @@ class LetterAux:
         self.cursor = 0
         self._labels: dict[int, np.ndarray] = {}
         self._labels_epoch: int | None = None
-        self.last = {"collab": 0.0, "div": 0.0, "scale": 0.0}
+        self.last = {"collab": 0.0, "div": 0.0}
 
     def next_batch(self):
         total = self.batch_per_rank * self.world_size
@@ -231,8 +230,8 @@ class LetterAux:
         self._labels = {id(layer): constrained_labels(layer.embed.weight)
                         for layer in raw_module.rq.vq_layers}
 
-    def step(self, raw_module, weight, epoch=None):
-        stats = {"collab": 0.0, "div": 0.0, "scale": 0.0}
+    def step(self, raw_module, epoch=None):
+        stats = {"collab": 0.0, "div": 0.0}
         if epoch is not None and self._labels_epoch != epoch:
             self._refresh_labels(raw_module)
             self._labels_epoch = epoch
@@ -255,25 +254,19 @@ class LetterAux:
                 self._labels[key] = constrained_labels(layer.embed.weight)
             div = div + level_diversity(r, layer, ind, self._labels[key], self.rng)
         div_loss = div / len(residuals)
+        # The author's compute_loss is the fixed-coefficient weighted sum and the
+        # trainer backprops it directly; issue #676 removed the extra scale that
+        # tied these gradients to the existing encoder norm and the extra weight.
         loss = COEFF_COLLAB * collab + COEFF_DIV * div_loss
-        enc_params = [p_ for p_ in raw_module.encoder.parameters() if p_.requires_grad]
-        code_params = [p_ for layer_ in raw_module.rq.vq_layers for p_ in layer_.parameters()
-                       if p_.requires_grad]
-        grads = torch.autograd.grad(loss, enc_params + code_params, allow_unused=True)
-        n_enc = len(enc_params)
-        n_code = len(code_params)
-        native = torch.sqrt(sum((p_.grad.pow(2).sum() for p_ in enc_params if p_.grad is not None),
-                                torch.zeros((), device=self.device)))
-        aux = torch.sqrt(sum((g.pow(2).sum() for g in grads[:n_enc + n_code] if g is not None),
-                             torch.zeros((), device=self.device)))
-        scale = min(1.0, GRAD_CAP * float(native) / (float(aux) + 1e-30)) if float(native) > 1e-12 else 0.0
-        for p_, g in list(zip(enc_params, grads[:n_enc])) + list(zip(code_params, grads[n_enc:n_enc + n_code])):
+        params = [p_ for p_ in raw_module.parameters() if p_.requires_grad]
+        grads = torch.autograd.grad(loss, params, allow_unused=True)
+        for p_, g in zip(params, grads):
             if g is None:
                 continue
             if p_.grad is None:
                 p_.grad = torch.zeros_like(p_)
-            p_.grad.add_(g, alpha=float(weight) * scale)
-        stats = {"collab": float(collab.detach()), "div": float(div_loss.detach()), "scale": float(scale)}
+            p_.grad.add_(g)
+        stats = {"collab": float(collab.detach()), "div": float(div_loss.detach())}
         self.last = stats
         return stats
 
