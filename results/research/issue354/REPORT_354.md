@@ -15,7 +15,7 @@
 | 2 CoST | 量化保真对比（z↔q̂ 批内 InfoNCE） | 0.0450 | ALLOW | **0.0781** | R2 144 |
 | 2b CoST (唯一三码 #684) | 真实批次 Eq.(3)/(4),共享 64 项码本唯一三码导出 | 0.0000 | ALLOW | **0.0922** | R2 368; 1000/150 epoch; SID 5932267f; 过 0.065、低于基线 |
 | 3 QuaSID | 双塔协同 + CVPM + HaMR 冲突 margin | 0.0490 | ALLOW | **0.0780** | R2 146 |
-| 3b QuaSID (对齐版 #694, 2026-12-06) | 逐商品重建 L2、公开权重/margin、式 (13)、跨块计权 | 0.0614 | ALLOW | **0.0962** | SID b710becd…；frozen Stage3 `Dec-06-2026_06-58-13`；batch 4096/infer 512/world 1；记录 `results/research/issue694/REPORT.md` |
+| 3b QuaSID (对齐版 #694, 2026-12-06) | 逐商品重建 L2、公开权重/margin、式 (13)、跨块计权 | 0.0614 | ALLOW | **0.0962** | SID b710becd…；frozen Stage3 `Dec-06-2026_06-58-13`；batch 4096/infer 512/world 1；#695 用 9956a50d 快照只读复测同值；记录 `results/research/issue694/REPORT.md`、`issue695/REPORT.md` |
 | 4 HG-Rec | Poincaré 球双曲量化 | 0.0805（主路径）/0.0471（aux） | ALLOW | **0.0826**（严格协议：基线训练器 batch 4096, R2 181） | 主路径 0.0826; 旧 aux 0.0778 (R2 147); batch-1024 口径 0.0645 已废弃 |
 | 5 Guided SID | 类别桶约束首层（前三段类别 trie 合并，97 桶） | 0.1373 | ALLOW | **0.0636** | R2 172, 内建轨迹 0 失配 |
 | 6 DRQ | 连续表示冻结后逐层残差 k-means | 0.0481 | ALLOW | **0.0799** | R2 148 |
@@ -301,6 +301,12 @@
 - Stage2：`stage2_f70ca377edd8424499b9ff5b2bfe5e57`，固定提交 `14b8b754`、配置 `00ed04f4…`，single-gpu 1000 epochs、batch 4096；最终 SID SHA `b710becd…`，raw 3 码 / final 4 码，9,922/9,922 唯一，L3 collision 0.06138，逐层占用 256/256/256；export gate 从 checkpoint 修正 22 个商品。
 - Stage3：首次 `stage3_start` 的当前 trainer（batch 1024）与 Issue 固定 snapshot 不符，已停止且不作结果；改用 `tools/stage3/frozen_run.py` 的冻结 trainer `a0780aa6…`，generation `Dec-06-2026_06-58-13`，world 1、batch 4096、infer 512、150 epochs、seed 42、beam 20。
 - Test（n=24,772）：R@10 **0.0961973**、R@5 0.0789197、NDCG@10 0.0735108、NDCG@5 0.0679437；高于 0.065 采纳线，低于基线 0.1036。记录 `results/research/issue694/REPORT.md`。
+
+
+### 2026-12-06 #695：QuaSID 指定快照 Stage3 只读测试
+
+- 复用 #694 的 SID `b710becd…` 与 Stage3 checkpoint `9b2efcbd…`，用完整快照 `9956a50d`（trainer `a0780aa6…`、beam `22632b0c…`）只读测试，不重训、不改 checkpoint。新 generation `Dec-06-2026_07-32-13`，world 1、infer 512、beam 20、seed 42。
+- n=24,772：R@10 **0.0961973**、R@5 0.0789197、NDCG@10 0.0735108、NDCG@5 0.0679437；与 #694 的 06223995 快照逐项相同，确认快照差异未改变指标。证据 `results/research/issue695/REPORT.md`。
 
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
