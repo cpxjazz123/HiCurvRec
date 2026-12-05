@@ -1,0 +1,128 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_r3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq",
+    "commit": "e09962af3b99e7056edde76ebe0d0a4bf7c36e9b",
+    "source_digest": "45abcce227515274ad0e1d7b5c73c80127eaed5bed1fb37b07b5cd7eca5d60a1",
+    "config_sha256": null,
+    "config": {},
+    "config_path": ""
+  },
+  "reference": {
+    "id": "arXiv:2604.11440v3",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/07_R3-VAE.md",
+        "sha256": "f6f729b518031d9c8d5efcd2a139dd363c489407f9cf3cbf9aac4fd18449c0a4"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "reference_projection_matches_the_paper",
+        "input": "five random 8-d latents and one reference vector",
+        "reference": "Sec. 3.1: alpha=<z,r>/||r||^2, e0=z-alpha r",
+        "candidate": "tensor([[ 0.1067],\n        [-0.4874],\n        [-0.0821],\n        [ 0.1476],\n        [-0.1887]])",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/r3_alignment/r3_alignment.md",
+        "e0_error": 0.0
+      },
+      {
+        "name": "rating_is_normalised_dot_softmax",
+        "input": "four residuals, sixteen codewords",
+        "reference": "Sec. 3.2: s_k=<e,c_k>/(||e|| ||c_k||), w=softmax_k(s_k), e_hat=sum_k w_k c_k",
+        "candidate": "tensor([[0.1142, 0.0848, 0.0843, 0.0894, 0.0876, 0.0430, 0.0271, 0.0605, 0.0283,\n         0.0672, 0.0521, 0.0763, 0.0498, 0.0751, 0.0259, 0.0347],\n        [0.0736, 0.0628, 0.0641, 0.0347, 0.0368, 0.0327, 0.0663, 0.0448, 0.0768,\n         0.0778, 0.0385, 0.0465, 0.0893, 0.0866, 0.0705, 0.0984],\n        [0.0578, 0.0412, 0.1055, 0.0509, 0.0648, 0.0560, 0.0585, 0.0319, 0.0859,\n         0.1082, 0.0560, 0.0675, 0.0542, 0.0383, 0.0744, 0.0490],\n        [0.0351, 0.0353, 0.1015, 0.0512, 0.0729, 0.0835, 0.0785, 0.0526, 0.0833,\n         0.0505, 0.1082, 0.0440, 0.0278, 0.0388, 0.0778, 0.0589]])",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/r3_alignment/r3_alignment.md",
+        "score_error": 0.0,
+        "weights_sum_error": 1.1920928955078125e-07,
+        "picked": [
+          4,
+          8
+        ]
+      },
+      {
+        "name": "sid_is_the_argmax_and_cumulative_is_alpha_r_plus_sum",
+        "input": "12 random 64-d items through the real R3RQLayer",
+        "reference": "Sec. 3.2: per-level SID=argmax_k w_k; z_hat=alpha r + sum_l e_hat_l",
+        "candidate": "tensor([[174, 252,   5],\n        [174, 252, 129],\n        [174, 252,   5],\n        [210, 252, 129],\n        [174, 252, 168],\n        [166, 252, 129],\n        [174, 252,   5],\n        [166, 252, 129],\n        [174, 252, 168],\n        [101, 133,   5],\n        [174, 133, 129],\n        [174, 252, 129]])",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/r3_alignment/r3_alignment.md",
+        "tokens_equal": true,
+        "cumulative_error": 0.0,
+        "levels": 3
+      },
+      {
+        "name": "sc_pd_match_the_equations",
+        "input": "two clusters of two items",
+        "reference": "Eq. (9)-(10): SC is the mean intra-cluster pairwise cosine of q; PD=log mean exp(-2(1-cos(p_centroid_a,p_centroid_b)))",
+        "candidate": "tensor([ 0.9939, -1.5610])",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/r3_alignment/r3_alignment.md",
+        "sc": 0.9938837289810181,
+        "pd": -1.5609755516052246,
+        "metric": -2.554859161376953,
+        "lambda": 0.01
+      },
+      {
+        "name": "soft_rating_has_no_ste_and_trains_ref_and_codebooks",
+        "input": "forward + MSE + lambda L_metric on 10 items",
+        "reference": "Sec. 3.2: the softmax weights make the codeword mix differentiable; no straight-through estimator is used",
+        "candidate": "ref=3.680e-04 codes=[0.00550567964091897, 0.009511212818324566, 0.014014237560331821]",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/r3_alignment/r3_alignment.md",
+        "ref_grad": 0.0003680114750750363,
+        "code_grads": [
+          0.00550567964091897,
+          0.009511212818324566,
+          0.014014237560331821
+        ],
+        "metric_weighted": -0.02829224057495594
+      },
+      {
+        "name": "init_codebook_is_residual_kmeans",
+        "input": "400 items, three 256-way codebooks",
+        "reference": "Sec. 3.2: C1=KMeans(e0), C_l=KMeans(residual of level l-1)",
+        "candidate": "max_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/r3_alignment/r3_alignment.md",
+        "max_error": 0.0,
+        "levels": 3
+      },
+      {
+        "name": "checkpoint_reload_reproduces_the_sid",
+        "input": "10 items after the real forward",
+        "reference": "the reference vector and rating codebooks are checkpointed; a reload exports the same SID",
+        "candidate": "equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/r3_alignment/r3_alignment.md",
+        "tokens_equal": true
+      }
+    ],
+    "adaptations": [
+      "The paper's reference vector lives in the input embedding space. The candidate applies the same alpha/e0 equations in the tokenizer latent space (32-d), then decodes alpha r + sum e_hat with the frozen MLP decoder; this is a dimension adaptation of the same mechanism.",
+      "The paper does not define the preference vector p used by PD. The candidate uses the input item embedding as p and clusters by the first SID code; recorded as an adaptation.",
+      "lambda=0.01 follows the paper's Sec. 4.2 setting."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T07:41:11.678733+00:00"
+}

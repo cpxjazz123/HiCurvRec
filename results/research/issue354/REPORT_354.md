@@ -112,8 +112,8 @@
 | HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
 | Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；证据 `.../b2b2c429854f__00ed04f4b50e__guided.json` |
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
-| R3-VAE | **MISALIGNED** | 缺参考向量投影 α/e0、rating 用错误评分、SC/PD 未实现；#660 |
-| GRIT | **MISALIGNED** | 集成变换缺低秩 M、行归一化与 W 谱约束；#661（半径代理已对齐） |
-| QINCo | **MISALIGNED** | 条件网络缺 affine+L=4 residual blocks，基码本初始化不同；#662（逐候选条件已具备） |
+| R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
+| GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
+| QINCo | **ALIGNED** | #662 条件网络补 affine+L=4 residual blocks，基码本残差 KMeans 初始化记录为适配；证据 `.../1e4e91c63510__41abb9add194__issue662.json` |
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
