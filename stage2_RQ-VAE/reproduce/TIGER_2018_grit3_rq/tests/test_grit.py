@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_grit3_rq")
+TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
 from model.layers import GritVQLayer, commitment_loss, codebook_loss  # noqa: E402
 from model.grit import grit_surrogate  # noqa: E402
@@ -65,3 +65,28 @@ def test_checkpoint_reload_reproduces_the_sid():
     other.load_state_dict(torch.load(path))
     with torch.no_grad():
         assert torch.equal(other(x)[3], tokens)
+
+
+def test_integrated_transform_is_row_normalised_low_rank_mew():
+    """Issue #661: E' = row_normalise(M E W), M = A B^T of rank r << K."""
+    layer = _layer()
+    with torch.no_grad():
+        layer.embed.weight.copy_(torch.randn_like(layer.embed.weight))
+        layer.mix_a.copy_(torch.randn_like(layer.mix_a))
+        layer.mix_b.copy_(torch.randn_like(layer.mix_b))
+        layer.transform.weight.copy_(torch.eye(8) * 0.5)
+    mix = layer.mix_a @ layer.mix_b.t()
+    raw = mix @ layer.embed.weight @ layer.effective_w().t()
+    ref = raw / raw.norm(dim=-1, keepdim=True)
+    assert torch.allclose(layer.get_code_embs(), ref, atol=1e-6)
+    assert layer.mix_a.shape == (layer.n_embed, layer.rank)
+    assert layer.rank < layer.n_embed
+
+
+def test_spectral_clip_bounds_effective_w():
+    """Issue #661: W is clipped by its spectral norm."""
+    layer = _layer()
+    with torch.no_grad():
+        layer.transform.weight.mul_(20.0)
+    sigma = torch.linalg.matrix_norm(layer.effective_w(), ord=2)
+    assert float(sigma) <= 1.0 + 1e-5

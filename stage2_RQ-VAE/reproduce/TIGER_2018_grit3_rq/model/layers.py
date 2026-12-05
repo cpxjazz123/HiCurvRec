@@ -160,18 +160,35 @@ class GritVQLayer(VQLayer):
     """GRIT-VQ quantizer: hard forward over the integrated transform, radius surrogate backward."""
 
     def __init__(self, codebook_size, codebook_dim, beta=0.25, sk_epsilon=-1.0,
-                 sk_iters=-1, distance=None, alpha=0.5):
+                 sk_iters=-1, distance=None, alpha=0.5, rank: int = 8,
+                 spectral_bound: float = 1.0):
         super().__init__(codebook_size, codebook_dim, beta, sk_epsilon, sk_iters,
                          distance=distance)
         self.alpha = float(alpha)
-        # The linear integrated transform (paper Sec. 4.3, default): one shared
-        # d x d map per level, initialised to identity.
+        self.spectral_bound = float(spectral_bound)
+        # Paper Sec. 4.3 default: E' = row_normalise(M E W), M = A B^T with
+        # A, B in R^{K x r}, r << K; W is shared across codes and clipped by
+        # its spectral norm.
+        self.rank = min(int(rank), self.n_embed)
+        self.mix_a = torch.nn.Parameter(torch.empty(self.n_embed, self.rank))
+        self.mix_b = torch.nn.Parameter(torch.empty(self.n_embed, self.rank))
+        torch.nn.init.normal_(self.mix_a, std=1.0 / (self.rank ** 0.5))
+        torch.nn.init.normal_(self.mix_b, std=1.0 / (self.rank ** 0.5))
         self.transform = torch.nn.Linear(self.dim, self.dim, bias=False)
         with torch.no_grad():
             self.transform.weight.copy_(torch.eye(self.dim))
 
+    def effective_w(self) -> torch.Tensor:
+        """W with the paper's spectral clipping (stop-gradient scale)."""
+        w = self.transform.weight
+        sigma = torch.linalg.matrix_norm(w.detach(), ord=2)
+        scale = torch.clamp(self.spectral_bound / sigma.clamp_min(1e-12), max=1.0)
+        return w * scale
+
     def get_code_embs(self) -> torch.Tensor:
-        return self.transform(self.embed.weight)
+        mix = self.mix_a @ self.mix_b.t()
+        raw = mix @ self.embed.weight @ self.effective_w().t()
+        return raw / raw.norm(dim=-1, keepdim=True).clamp_min(1e-8)
 
     def forward(self, x, infer_use_sk=False):
         from .grit import grit_surrogate
