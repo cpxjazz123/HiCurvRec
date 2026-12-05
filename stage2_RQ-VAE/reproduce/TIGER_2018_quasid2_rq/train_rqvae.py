@@ -245,6 +245,32 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
+def accumulate_rqvae_chunks(model, loader, criterion, device, total_items, epoch):
+    """Backprop one update over all chunks with per-item equal weighting.
+
+    Each chunk's criterion is already a per-item mean (Eq. (5a)-(5b)).  A chunk
+    with ``b`` items therefore contributes ``b / N_total`` so every item has
+    weight ``1 / N_total`` in the accumulated update.  This equals the old
+    ``1 / n_chunks`` when every chunk has the same size, and only shrinks the
+    tail chunk's per-item contribution when it is shorter.
+    """
+    losses: list[float] = []
+    recons: list[float] = []
+    denominator = float(max(1, total_items))
+    for (batch,) in loader:
+        batch = batch.to(device, non_blocking=True)
+        reconstructed, quant_parts, _, _ = model(batch)
+        # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
+        loss, components = criterion(reconstructed, batch, quant_parts)
+        recon_loss = components["reconstruction"]
+        if not torch.isfinite(loss):
+            raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
+        (loss * (float(batch.size(0)) / denominator)).backward()
+        losses.append(float(loss.detach()))
+        recons.append(float(recon_loss.detach()))
+    return losses, recons
+
+
 def main() -> None:
     # === DDP 初始化 ===
     if _single_card_mode():
@@ -344,25 +370,14 @@ def main() -> None:
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
         model.train()
-        losses: list[float] = []
-        recons: list[float] = []
         _epoch_t0 = time.time()
-        # Single-card transcription of the four-rank recipe: each per-rank chunk 4096
-        # contributes its own batch mean, the gradients of the (here len(loader)) chunks
-        # accumulate, and one optimizer step closes the epoch. No assignment floor.
+        # Single-card transcription of the four-rank recipe: each per-rank chunk
+        # is a per-item mean, weighted by its item count over the update total,
+        # so item gradients do not depend on where a short tail falls.
         optimizer.zero_grad(set_to_none=True)
-        n_chunks = max(1, len(loader))
-        for (batch,) in loader:
-            batch = batch.to(device, non_blocking=True)
-            reconstructed, quant_parts, _, _ = model(batch)
-            # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
-            loss, components = CRITERION(reconstructed, batch, quant_parts)
-            recon_loss = components["reconstruction"]
-            if not torch.isfinite(loss):
-                raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            (loss / n_chunks).backward()
-            losses.append(float(loss.detach()))
-            recons.append(float(recon_loss.detach()))
+        total_items = len(train_sampler) if train_sampler is not None else len(train_dataset)
+        losses, recons = accumulate_rqvae_chunks(
+            model, loader, CRITERION, device, total_items, epoch)
         # QuaSID (issue #419): dual-tower contrastive alignment + CVPM/HaMR on the frozen
         # training-side Swing pairs, one pair batch per epoch (paper section 4).
         rng = np.random.default_rng(SEED + epoch)
