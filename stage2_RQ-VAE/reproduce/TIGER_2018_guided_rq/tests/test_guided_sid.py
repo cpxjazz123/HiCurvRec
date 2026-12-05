@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_guided_rq")
+TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
 from model import RQVAE  # noqa: E402
 
