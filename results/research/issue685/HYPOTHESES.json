@@ -1,0 +1,46 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 685,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Adding the missing in-direction singular block and independent product curvature recovers the 13-hit gap of #683",
+      "status": "REFUTED",
+      "evidence": ["results/stage3_T5Train/TIGER_2018_graphffl_bispectral_rq/logs/Amazon_2018_Instruments/Dec-06-2026_03-44-53/test_final.json"],
+      "origin_issue": 685,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "alpha, c_out and c_in all leave zero and the bidirectional product is active",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_2e72be5bf45249cc8195e48c1fb1cdd7: alpha=0.590754, c_out=0.024593, c_in=-0.001396, gradients nonzero"],
+      "origin_issue": 685,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "BiSpectralProductCurvRQ reaches S(ffl) >= 2,334",
+      "status": "REFUTED",
+      "evidence": ["2,264 hits; baseline 2,304; S(ffl) 2,334; #683 2,321"],
+      "origin_issue": 685,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "alpha=0 reproduces T0 bitwise",
+      "status": "SUPPORTED",
+      "evidence": ["tests/test_bispectral.py::test_alpha_zero_is_bitwise_t0", "graphcoord_summary bispectral_curvature.alpha0_target_equal=true"],
+      "origin_issue": 685,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    }
+  ]
+}

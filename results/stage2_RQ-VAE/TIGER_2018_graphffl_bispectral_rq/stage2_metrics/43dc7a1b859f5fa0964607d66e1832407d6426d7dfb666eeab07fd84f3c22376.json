@@ -1,0 +1,65 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_graphffl_bispectral_rq",
+  "run_id": "stage2_2e72be5bf45249cc8195e48c1fb1cdd7",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2e72be5bf45249cc8195e48c1fb1cdd7/TIGER_2018_graphffl_bispectral_rq/result/item_sids.json",
+    "sha256": "43dc7a1b859f5fa0964607d66e1832407d6426d7dfb666eeab07fd84f3c22376"
+  },
+  "stage2_run_id": "stage2_2e72be5bf45249cc8195e48c1fb1cdd7",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2e72be5bf45249cc8195e48c1fb1cdd7/TIGER_2018_graphffl_bispectral_rq/result/item_sids.json",
+  "sid_sha256": "43dc7a1b859f5fa0964607d66e1832407d6426d7dfb666eeab07fd84f3c22376",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 11.31573952147378,
+  "l1_pos_prefix_hit": 0.08844663329565638,
+  "l1_neg_prefix_hit": 0.007816248609099916,
+  "l1_distinct": 227,
+  "distinct_l2_prefixes": 5481,
+  "distinct_trigrams": 9066,
+  "distinct_full": 9922,
+  "l3_collision": 0.08627292884499094,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 1.0928793365755318,
+  "conditional_g3_bits": null,
+  "entropy_bits": {
+    "L1": 7.42657444455313,
+    "L2": 11.966976266286817,
+    "L3": 13.05985560286235
+  },
+  "codebook_occupancy": [
+    227,
+    255,
+    256
+  ],
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue488/motif_tri_coords.npz",
+    "sha256": "25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1",
+    "content_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+    "rule_id": "curvature_gain.triangle_motif_spectral.v1"
+  },
+  "graph_head": {
+    "schema": "genrec.issue498.motif_coordinate_head/1",
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2e72be5bf45249cc8195e48c1fb1cdd7/TIGER_2018_graphffl_bispectral_rq/result/graphcoord_head.pth",
+    "head_sha256": "45f0e1fdfbf171589d37fca1dbf030ba279baa7c7d2429df140d43f31700bf47",
+    "input_dim": 32,
+    "output_dim": 32,
+    "epoch": 1000,
+    "run_id": "stage2_2e72be5bf45249cc8195e48c1fb1cdd7",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue498/motif_ffl_coords.npz",
+    "target_sha256": "35653c7341109bd0fd29c92e6aa0483aa3bc2d81631f216a6ea415b93bfa8126",
+    "target_digest": "930bd7477e973a12d7029298c456998d781c9748a78f5192a4d151d6f486f7df",
+    "target_coverage": 0.7490425317476316,
+    "rqvae_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2e72be5bf45249cc8195e48c1fb1cdd7/TIGER_2018_graphffl_bispectral_rq/result/rqvae_best.pth",
+    "rqvae_checkpoint_sha256": "8d1a506ad8b8991774b43ff8a4da9645ccb751506254ee425aa306a3f10b0dc9",
+    "rqvae_state_dict_sha256": "4a1538109cdb27870db18871d138d9ec47bd19d8368918928bfd4e900abf9ea2",
+    "audit_rows": 9892,
+    "audit_loss": 0.015469033271074295,
+    "audit_swap_delta": 0.03520360216498375
+  },
+  "read_stage3_scores": false,
+  "notes": "issue685 manual record before Stage3"
+}
