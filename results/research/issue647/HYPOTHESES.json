@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 647,
+  "inherited_from": "results/research/issue646/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "#646 dropped the fine-scale spherical term and used a 2x coarse denominator, making the kernel larger than #579.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue647/DIAGNOSIS.md",
+        "results/research/issue647/graphwedge_overlapdamp_v2_identity.json"
+      ],
+      "origin_issue": 646,
+      "opened_round": "v2",
+      "last_update": "2026-12-05",
+      "reopen_reason": "white-box audit of #646"
+    },
+    {
+      "id": "H2",
+      "statement": "_jaccard_phi did not clear self-loops before neighbour-set overlap.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphwedge_overlapdamp_v2_rq/tests/test_overlapdamp.py"
+      ],
+      "origin_issue": 647,
+      "opened_round": "v2",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Restoring the two-scale damped kernel lifts Stage3 back to gate A.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue647/stage3_analysis.json",
+        "results/research/issue647/VERDICT.md"
+      ],
+      "origin_issue": 647,
+      "opened_round": "v2",
+      "last_update": "2026-12-05",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "Overlap damping is not the missing lever on graphwedge.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue646/VERDICT.md"
+      ],
+      "origin_issue": 646,
+      "opened_round": "v1",
+      "last_update": "2026-12-05",
+      "reopen_reason": "v1 kernel was mathematically wrong; the conclusion is reopened for v2"
+    }
+  ]
+}
