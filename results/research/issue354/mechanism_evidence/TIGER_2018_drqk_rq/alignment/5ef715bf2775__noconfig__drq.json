@@ -1,0 +1,109 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_drqk_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq",
+    "commit": "5ef715bf2775a6be6b9692e0354ba3d1a7188a52",
+    "source_digest": "9ae7ee740eaffdbfee17ef60b91cb695302aef497ff62ab76615c031dbd33579",
+    "config_sha256": null,
+    "config": {},
+    "config_path": ""
+  },
+  "reference": {
+    "id": "arXiv:2606.01844v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/06_DRQ.md",
+        "sha256": "aebacf80e56abdda00f52f9b72462a4f36cbf97bf54260409064aac6d3ccd844"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "stage1_is_a_continuous_vae",
+        "input": "32 random 768-d items through the real encoder/decoder",
+        "reference": "paper Sec. 4: L = E||x - D(E(x))||^2, no commitment loss and no STE gradient into the quantizer",
+        "candidate": "tensor([[-0.0224, -0.0212,  0.0162,  ...,  0.0617,  0.0292, -0.0244],\n        [-0.0200, -0.0210,  0.0168,  ...,  0.0604,  0.0310, -0.0242],\n        [-0.0196, -0.0212,  0.0154,  ...,  0.0606,  0.0311, -0.0252],\n        ...,\n        [-0.0220, -0.0215,  0.0159,  ...,  0.0608,  0.0312, -0.0252],\n        [-0.0203, -0.0203,  0.0150,  ...,  0.0601,  0.0321, -0.0242],\n        [-0.0214, -0.0206,  0.0150,  ...,  0.0613,  0.0314, -0.0258]],\n       grad_fn=<AddmmBackward0>)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/drq_alignment/drq_alignment.md",
+        "max_reconstruction_error": 0.0,
+        "encoder_grad": 0.7498855546000414,
+        "decoder_grad": 3.556588899809867,
+        "rq_grad_leak": false
+      },
+      {
+        "name": "posthoc_residual_kmeans_matches_the_paper",
+        "input": "600 frozen encoder outputs, three 256-way levels, seed 42",
+        "reference": "Sec. 4: level-1 K-Means on z, then residual K-Means per level; the centroids replace the codebooks and the SID is exported from them",
+        "candidate": "max_centroid_error=7.451e-09",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/drq_alignment/drq_alignment.md",
+        "max_centroid_error": 7.450580596923828e-09,
+        "residual_norms": [
+          0.06609373539686203,
+          0.023226052522659302,
+          6.623883663792185e-10
+        ],
+        "nonincreasing_residual": true,
+        "tokens_match_manual": true,
+        "report_levels": 3
+      },
+      {
+        "name": "overlap_rate_and_keff_match_eq1",
+        "input": "16 codewords, a simplex prior, sigma^2=0.5",
+        "reference": "Eq. (1): O_pi = sum_ij pi_i pi_j exp(-||c_i-c_j||^2/(4 sigma^2)); K_eff = 1/O_pi",
+        "candidate": "tensor(0.0957, dtype=torch.float64)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-08,
+        "passed": true,
+        "artifact": "results/research/drq_alignment/drq_alignment.md",
+        "o_pi": 0.09570164157040116,
+        "k_eff": 10.449141556933151,
+        "keff_matches_inverse": true
+      },
+      {
+        "name": "fitted_checkpoint_reproduces_the_sid",
+        "input": "128 items after the post-hoc residual K-Means fit",
+        "reference": "the refitted centroids are saved in the codebook parameters; a reload exports the same SID bitwise",
+        "candidate": "equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/drq_alignment/drq_alignment.md",
+        "tokens_equal": true,
+        "unique_triples": 128
+      },
+      {
+        "name": "real_continuous_step_then_refit_export",
+        "input": "64-item VAE step, 300-item refit, 64-item export",
+        "reference": "one real continuous optimisation step, then the paper's post-hoc residual K-Means and the SID export",
+        "candidate": "vae_loss=1.000159 sid=[64, 3]",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/drq_alignment/drq_alignment.md",
+        "vae_loss": 1.0001593828201294,
+        "sid_shape": [
+          64,
+          3
+        ],
+        "unique_triples": 64,
+        "max_code": 252
+      }
+    ],
+    "adaptations": [
+      "The paper's base DRQ-VAE sets the optional contrastive weight lambda=0; the candidate trains the same continuous VAE with lambda=0 and does not build the behaviour-pair stream.",
+      "The paper uses K=4096, L=3; the frozen TIGER recipe uses K=256, L=3, and the post-hoc K-Means follows the same level-wise residual scheme.",
+      "O_pi and K_eff are computed as diagnostics on the fitted codebooks; they are not training losses in the paper."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T07:16:37.520359+00:00"
+}
