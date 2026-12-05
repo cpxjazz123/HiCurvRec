@@ -90,7 +90,8 @@ def behaviour(name, reference, candidate, expected, threshold, description,
     return row
 
 
-def main() -> int:
+def regression_behaviours():
+    """The #656 behaviours, re-run by later LETTER repairs as the regression suite."""
     behaviours = []
 
     # 1. Capacity-constrained k-means against the author solver's labels.
@@ -241,6 +242,11 @@ def main() -> int:
         ok=(enc_delta > 0.0 and code_delta > 0.0
             and all(np.isfinite(v) for v in stats.values()))))
 
+    return behaviours
+
+
+def main() -> int:
+    behaviours = regression_behaviours()
     cfg = audit_ten.load_settings(str(REPO))
     current = audit_ten.candidate_info(str(REPO), ARM, cfg)
     if current is None:

@@ -187,4 +187,13 @@
 - 按 #672 第 3 条,无有效 SID 时不运行 Stage3;本次未启动,无新增 R2 归档。未调参、未重跑、未改守卫。
 - #669 尝试(`d5b48392f`,`stage2_f92fedfc…`)同样在 epoch 49 触发守卫(`[1, 3, 4]`);#668 历史数据不替代本次。完整记录见 `results/research/issue672/STAGE2_RUN_RECORD.md`。
 
+### 2026-12-06 #674：LETTER 正则从首个训练更新启用
+
+- 作者 trainer 从第一个 epoch 起调用 `RqVae.compute_loss`,协同与多样性项以固定系数参与;旧候选 `behavior_weight(epoch)` 在前 500 epoch 为 0,`LetterAux.step` 在权重为 0 时直接返回,首个更新既无两项损失值也无梯度。
+- 修复:删除 epoch 门控与 500-epoch 斜坡,保留斜坡末端非零预算 `0.2` 为常量;`COEFF_COLLAB=0.10`、`COEFF_DIV=0.01`、梯度缩放、批次流程与碰撞守卫不变。修复前 `d8c9eef188f`,修复提交 `f03d24c`,测试 `d474e19`。
+- 修复前代码(`git archive`)首个更新:预算 0、两项值 0、encoder/codebook 梯度增量 0;修复后:预算 0.2,首个更新 collab 4.3741 / div 8.1587,encoder 增量 2.438e-02、codebook 增量 2.451e-02;隔离协同项 encoder 增量 5.049e-02、隔离多样性项 codebook 增量 2.799e-02。
+- #656 六项回归、硬选码 `argmin` 一致、`rq.state_dict` 重载 token 一致、LETTER5 10/10 测试全部通过。证据 `.../d474e19875af__00ed04f4b50e__issue674.json`(12 behaviours,ALIGNED)。
+- 按 #674 限制未运行完整 Stage2/Stage3,完整实跑须另开 issue 授权固定版本与配置。
+
+
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
