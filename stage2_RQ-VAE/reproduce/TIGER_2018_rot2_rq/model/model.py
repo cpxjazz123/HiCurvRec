@@ -10,7 +10,7 @@ import torch.nn as nn
 from losses import build_loss, reconstruction_loss
 
 from .layers import MLP, RQLayer
-from .rot import ChainThenRotation
+from .rot import RotationSTE
 
 
 class RQVAE(nn.Module):
@@ -34,16 +34,13 @@ class RQVAE(nn.Module):
         """
         encoded = self.encoder(embeddings)
         quantized, quant_parts, unused_codes, tokens = self.rq(encoded)
-        # The decoder sees the cumulative hard Q. The reconstruction gradient
-        # enters the existing per-level residual chain first, then the author's
-        # cumulative stop-grad rotation and scale are applied to the result:
-        # VJP = J_rotation^T (J_chain^T g). Issue 645 round 1 composed the
-        # opposite order (rotation first) and collapsed: the stop-grad scale
-        # ||Q||/||e|| ran away from 1.0 to 7.2 while the L1/L2 occupancies fell
-        # to 1/5 by epoch 50. The chain-first order keeps the chain on the same
-        # gradient as the stable chain control and still returns one chain
-        # gradient when the rotation is the identity.
-        reconstructed = self.decoder(ChainThenRotation.apply(encoded, quantized))
+        # #632 scaled hybrid, the admitted reconstruction control: the decoder
+        # sees the cumulative hard Q; the reconstruction VJP is the parallel sum
+        # of the author's stop-grad rotation/scale and the per-level residual
+        # chain. Issue #649 keeps this reconstruction path and changes only the
+        # layer-2+ commitment path in RQLayer.
+        single = RotationSTE.apply(encoded, quantized.detach())
+        reconstructed = self.decoder(single + (quantized - quantized.detach()))
         return reconstructed, quant_parts, int(unused_codes), tokens
 
     @torch.no_grad()
