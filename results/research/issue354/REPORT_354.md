@@ -11,6 +11,7 @@
 | 1d LETTER (#357 终版, 可微 KL) | Sinkhorn 软分配 + 使用率 KL, 编码器梯度已验证 | 0.0453 | ALLOW | **0.0882** | R2 160, 内建轨迹 0 失配 |
 | 1e LETTER (论文式 4) | 容量约束 k-means 码本聚类 + 同簇码字对比 | 0.0457 | ALLOW | **0.0822** | R2 161, 内建轨迹 0 失配 |
 | 1f LETTER (原版求解器) | KMeansConstrained 移植 + 逐 epoch 重聚类 | 0.0536 | ALLOW | **0.0819** | R2 165; 对账逐位一致; 未达 >8.45% 判据 |
+| 1g LETTER (对齐终版 #679) | 每真实批次同量化 Eq.(3)/(4),固定系数无额外门控 | 0.0936 | ALLOW | **0.0698** | R2 362; 单卡 1000/150 epoch; SID 001f90a9; 过 0.065 采纳线、低于基线 |
 | 2 CoST | 量化保真对比（z↔q̂ 批内 InfoNCE） | 0.0450 | ALLOW | **0.0781** | R2 144 |
 | 3 QuaSID | 双塔协同 + CVPM + HaMR 冲突 margin | 0.0490 | ALLOW | **0.0780** | R2 146 |
 | 4 HG-Rec | Poincaré 球双曲量化 | 0.0805（主路径）/0.0471（aux） | ALLOW | **0.0826**（严格协议：基线训练器 batch 4096, R2 181） | 主路径 0.0826; 旧 aux 0.0778 (R2 147); batch-1024 口径 0.0645 已废弃 |
@@ -212,6 +213,14 @@
 - 对照:修复前 Eq.(3) 5.72056,与批次 A 参考 4.35342 差 1.36714、与 B 参考 4.33626 差 1.38431;修复后批次 A 精确等于其参考,B 交叉项差 0.046866;联合反传与独立参考最大梯度误差 0。
 - 真实入口 1 epoch smoke(非完整 Stage2):loss 0.00052522、recon 0.00050410、collision 0.040617、导出 9922 SID,退出码 0。#656 六项、首轮启用、硬选码/重载、LETTER5 8/8 测试全部通过。证据 `.../0f15a6b132d8__00ed04f4b50e__issue677.json`(ALIGNED)。
 - 按 #677 限制未运行完整 Stage2/Stage3。
+
+
+### 2026-12-06 #679：LETTER 对齐终版完整实跑
+
+- 授权固定版本:树源码 `0f15a6b`,配置 `00ed04f4b50e…`。Stage2 `stage2_7aec1b06…`(单卡、1000 epochs、seed 42、global batch 4096)完成 1000/1000,最终 collision `0.093429`,SID SHA-256 `001f90a9…`,checkpoint `7a322a07…`;分层记录 `results/stage2_RQ-VAE/TIGER_2018_letter5_rq/stage2_metrics/001f90a9….json`(L3 collision 0.09363,L1 distinct 96,L2 prefix 3563,L3 trigram 8993)。
+- Stage3 generation `Dec-06-2026_01-15-27`:150/150,seed 42,beam 20,单卡(per-process train batch 1024、infer 512);**test_R@10 0.069756 > 0.065 采纳线**,R@5 0.058816,NDCG@10 0.053760;低于冻结基线 0.1036。
+- R2 六件套归档 `r2:genrec/362/`(源码树、item_sids、rqvae_best、recall、decode_trace、decode_trace_table);台账 `r2_ledger.json`。
+- 完整记录 `results/research/issue679/REPORT.md`。未调参、未换机制、未重跑。
 
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
