@@ -1,0 +1,15 @@
+{
+  "schema": "genrec.module_checks/1",
+  "issue": 673,
+  "checks": [
+    {"module": "2-simplex enumeration", "check": "K4 has four faces; faces are unique and ordered", "status": "PASS", "evidence": "tests/test_simplicial_m3.py::test_face_channel_is_symmetric_nonnegative_and_loop_free"},
+    {"module": "face incidence", "check": "each face column has exactly three nodes; weights non-negative", "status": "PASS", "evidence": "tests/test_simplicial_m3.py::test_face_incidence_matches_the_triangle_enumeration"},
+    {"module": "face channel", "check": "P_T symmetric, non-negative, zero diagonal; empty faces return zero", "status": "PASS", "evidence": "tests/test_simplicial_m3.py; tests/test_simplicial_mutation.py"},
+    {"module": "lambda=0", "check": "all target arrays and digest equal graphm3.build_arrays", "status": "PASS", "evidence": "results/research/issue673/logs/build_target.log; tests/test_target_equivalence.py"},
+    {"module": "topology discrimination", "check": "same-degree K3,3 vs triangular prism differ in faces/lambda", "status": "PASS", "evidence": "tests/test_simplicial_m3.py::test_same_degree_topology_changes_the_face_channel"},
+    {"module": "mutation detection", "check": "5 injected mechanism faults detected", "status": "PASS", "evidence": "tests/test_simplicial_mutation.py; results/research/issue673/MUTATIONS.md"},
+    {"module": "gradient", "check": "real RQ-VAE forward/backward, encoder and readout gradients nonzero", "status": "PASS", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_simplicialcurv_rq/logs/grad_check.log"},
+    {"module": "DDP", "check": "four-rank gloo smoke", "status": "PASS", "evidence": "stage2_RQ-VAE/TIGER_2018_graphm3_simplicialcurv_rq/logs/ddp_smoke.log"},
+    {"module": "Stage2", "check": "real entry and frozen training", "status": "PASS", "evidence": "results/stage2_RQ-VAE/_runs/stage2_a13ee202ab724effbfae024526250d29/TIGER_2018_graphm3_simplicialcurv_rq/result/completion_receipt.json"}
+  ]
+}
