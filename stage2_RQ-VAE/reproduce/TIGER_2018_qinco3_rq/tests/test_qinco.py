@@ -59,17 +59,18 @@ def test_cumulative_reconstruction_changes_the_candidates_end_to_end():
 
 
 def test_last_level_loss_reaches_earlier_selected_codewords():
+    """Issue #671: the prefix sum, not the local codebook term, trains QINCo."""
     torch.manual_seed(0)
     rq = _stack()
     x = torch.randn(6, 8)
     out, parts, _, tokens = rq(x)
-    # only the last level's loss: the decoder path is the cumulative sum, whose
-    # last-layer candidate network sees the earlier differentiable reconstruction.
-    (out.sum() + 0.25 * sum(parts[-1])).backward()
+    prefix = sum(torch.nn.functional.mse_loss(item, rq.qinco_latent)
+                 for item in rq.qinco_prefixes)
+    prefix.backward()
     cond2 = rq.vq_layers[2].cond
     assert cond2.proj.weight.grad is not None and cond2.proj.weight.grad.abs().sum() > 0
-    # the last layer's gradient flows into the previous cumulative reconstruction,
-    # i.e. into the earlier conditional network's parameters.
+    # the last prefix's gradient flows through the accumulated reconstruction
+    # into the earlier conditional network's parameters.
     cond1 = rq.vq_layers[1].cond
     assert cond1.proj.weight.grad is not None and cond1.proj.weight.grad.abs().sum() > 0
     assert cond1.base.weight.grad is not None and cond1.base.weight.grad.abs().sum() > 0

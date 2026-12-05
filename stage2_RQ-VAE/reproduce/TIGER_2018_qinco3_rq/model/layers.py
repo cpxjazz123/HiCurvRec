@@ -413,7 +413,12 @@ class RQLayer(nn.Module):
             else:
                 v = layer.cond.candidate_vectors(cumulative)
                 q = v[torch.arange(latent.shape[0], device=latent.device), idxs[level]]
-            per_level_parts.append((commitment_loss(residual, q), codebook_loss(residual, q)))
+            # Issue #671: the author trains QINCo codebooks/conditional
+            # networks through the prefix reconstruction sum only.  The local
+            # codebook term is still reported as a value, but its codeword-side
+            # gradient is detached so it cannot add a second training signal.
+            per_level_parts.append(
+                (commitment_loss(residual, q), codebook_loss(residual, q.detach())))
             cumulative = cumulative + q
             prefixes.append(cumulative)
             residual = latent - cumulative.detach()

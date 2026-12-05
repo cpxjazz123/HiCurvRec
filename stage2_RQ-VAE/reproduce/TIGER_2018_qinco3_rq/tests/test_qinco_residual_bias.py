@@ -147,7 +147,9 @@ def test_full_stack_regressions():
 
     model2, latent2 = _model_and_latent(seed=93)
     output2, parts2, _, _ = model2.rq(latent2)
-    (output2.sum() + 0.25 * sum(parts2[-1])).backward()
+    prefix = sum(F.mse_loss(item, model2.rq.qinco_latent)
+                 for item in model2.rq.qinco_prefixes)
+    prefix.backward()
     assert all(
         layer.cond.proj.weight.grad is not None
         and float(layer.cond.proj.weight.grad.abs().sum()) > 0
