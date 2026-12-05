@@ -35,7 +35,7 @@ __all__ = [
 #: name -> what the term is, and the callable that computes it.
 LOSSES = {
     "reconstruction": {
-        "description": "MSE(reconstruction, embedding): keeps the SID decodable",
+        "description": "per-item squared L2(reconstruction, embedding): keeps the SID decodable",
         "function": reconstruction_loss,
         "spec": _reconstruction.SPEC,
     },
