@@ -215,6 +215,14 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
     return result
 
 
+def continuous_reconstruction_loss(reconstructed, target):
+    """Paper Eq. (2): per-item squared L2, averaged over the batch."""
+    squared = (reconstructed - target).pow(2)
+    if squared.dim() > 1:
+        squared = squared.flatten(1).sum(dim=-1)
+    return squared.mean()
+
+
 def save_final_checkpoint_and_export(model, embeddings, checkpoint, output_sid,
                                      output_json, codebook_sizes, final_collision,
                                      epoch, seed):
@@ -379,7 +387,7 @@ def main() -> None:
             # DRQ stage 1 (paper Sec. 4): the continuous VAE is trained with
             # L = ||x - D(E(x))||^2; the RQ stack and STE are not in the graph.
             reconstructed = continuous_reconstruction(raw_module, batch)
-            loss = F.mse_loss(reconstructed, batch)
+            loss = continuous_reconstruction_loss(reconstructed, batch)
             recon_loss = loss
             if not torch.isfinite(loss):
                 raise RuntimeError(f"DRQ VAE loss became non-finite at epoch {epoch}")
