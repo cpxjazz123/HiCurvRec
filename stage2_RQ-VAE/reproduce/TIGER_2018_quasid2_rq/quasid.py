@@ -2,7 +2,9 @@
 
 - Collaborative dual-tower contrastive alignment on Swing-style trigger/target pairs from the
   frozen training split (normalized encoder embeddings, scaled batch similarities, diagonal
-  positives).
+  positives).  The InfoNCE denominator masks same-trigger false negatives exactly as the
+  paper's M_{m,n}: column n is excluded for row m when n != m and the two pairs share the
+  trigger item id.
 - CVPM: the valid-pair mask M masks the same item and the constructed positive pairs.
 - HaMR: mask-conditioned hinge margins on the cosine distance, partitioned by the SID Hamming
   distance: full collisions (H=0) and partial collisions (0<H<=R).
@@ -43,10 +45,17 @@ def swing_pairs(train_frame) -> np.ndarray:
     return np.asarray(pairs, dtype=np.int64)
 
 
-def dual_tower_loss(z: torch.Tensor, trigger: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+def dual_tower_loss(z: torch.Tensor, trigger: torch.Tensor, target: torch.Tensor,
+                    trigger_ids: torch.Tensor | None = None) -> torch.Tensor:
     e = F.normalize(z, dim=-1)
     sim = e[trigger] @ e[target].t() / TEMPERATURE
     labels = torch.arange(sim.shape[0], device=sim.device)
+    if trigger_ids is not None:
+        # Paper L_cl: M_{m,n}=0 for n != m when id(e_t^n)=id(e_t^m), i.e. a
+        # repeated trigger item is a false negative for every other column.
+        same = trigger_ids[:, None].eq(trigger_ids[None, :])
+        same = same & ~torch.eye(same.shape[0], dtype=torch.bool, device=same.device)
+        sim = sim.masked_fill(same, float("-inf"))
     return F.cross_entropy(sim, labels)
 
 

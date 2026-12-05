@@ -6,8 +6,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import torch
+import torch.nn.functional as F
 
-TREE = Path("stage2_RQ-VAE/TIGER_2018_quasid2_rq")
+TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
 import quasid  # noqa: E402
 
@@ -93,3 +94,22 @@ def test_real_rqvae_latent_sids_match_content_and_reject_the_double_encode():
         pass
     else:
         raise AssertionError("get_indices must not accept the 32-dim latent")
+
+
+def test_dual_tower_masks_same_trigger_false_negatives():
+    """Issue #657: paper L_cl zeros same-trigger columns n != m in the denominator."""
+    torch.manual_seed(0)
+    z = torch.randn(4, 8)
+    trigger = torch.tensor([0, 2, 1, 3])
+    target = torch.tensor([1, 3, 0, 2])
+    trigger_ids = torch.tensor([10, 10, 20, 30])
+    got = quasid.dual_tower_loss(z, trigger, target, trigger_ids)
+    e = F.normalize(z, dim=-1)
+    sim = e[trigger] @ e[target].t() / quasid.TEMPERATURE
+    same = trigger_ids[:, None].eq(trigger_ids[None, :]) & ~torch.eye(
+        4, dtype=torch.bool)
+    ref = F.cross_entropy(sim.masked_fill(same, float("-inf")),
+                          torch.arange(4))
+    assert torch.allclose(got, ref, atol=1e-6)
+    unmasked = F.cross_entropy(sim, torch.arange(4))
+    assert not torch.allclose(got, unmasked, atol=1e-4)

@@ -372,7 +372,7 @@ def main() -> None:
         z = raw_module.encoder(all_embeddings[flat].to(device))
         trigger = torch.arange(0, flat.numel(), 2, device=device)
         target_idx = torch.arange(1, flat.numel(), 2, device=device)
-        loss_cl = dual_tower_loss(z, trigger, target_idx)
+        loss_cl = dual_tower_loss(z, trigger, target_idx, pair_ids[:, 0].to(device))
         _, _, _, sids = raw_module.rq(z.detach())
         # CVPM needs the real item ids and the constructed positive relations: the pair
         # batch's trigger/target positions are the positives (bidirectional).
