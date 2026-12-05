@@ -272,6 +272,7 @@ def hard_code_and_reload():
         torch.save(model.rq.state_dict(), path)
         other = RQVAE(issue656.fixture_cfg(), in_dim=32)
         other.rq.load_state_dict(torch.load(path))
+        other.eval()
         reloaded = other.rq(latent)[3]
         reload_ok = bool(torch.equal(reloaded, tokens))
         path.unlink()
