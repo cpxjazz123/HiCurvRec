@@ -1,43 +1,56 @@
 #!/usr/bin/env python3
-"""Versioned, evidence-aware status audit (mechanism-agnostic core).
+"""Alignment-first audit for the ten-mechanism reproduction.
 
-Project settings live in ``results/research/issue354/ACCEPTANCE.json``: the
-mechanism→arm mapping, the collision gate, the frozen Stage3 protocol, the
-readout bar, the evidence requirements and any named acceptance exception.
-The module keeps matching defaults so it still runs on a bare checkout.
+Acceptance is whether the paper mechanism is implemented correctly on the
+candidate's actual running path.  Formal Stage2, frozen Stage3, collision and
+Recall@10 are experiment records: they are printed when present but never change
+the verdict.
 
-Each formal Stage2 version is judged independently by ``sid_sha256``:
+Verdicts
+--------
+ALIGNED
+    The reference behaviours (forward, backward, stop-gradient, and code /
+    residual / SID behaviour when the mechanism touches them) were checked on
+    the real path with the same input, weights/codebook and upstream gradient,
+    and every recorded behaviour passed.
+MISALIGNED
+    A concrete deviation exists: the evidence names the paper formula or author
+    function, the candidate file/line, the observed deviation and the check that
+    demonstrates it.  Only this verdict starts a repair.
+UNVERIFIED
+    Evidence is missing, stale (candidate source or config changed), incomplete,
+    or the paper/code gap is not explained.
 
-  REPRO_PASS        mechanism evidence (alignment + real path) AND collision
-                    below the gate AND frozen-protocol Stage3 AND readout above
-                    the bar (and any named exception satisfied)
-  REPRO_NEGATIVE    mechanism evidence present, Stage3 done, readout below bar
-  METRIC_PASS       metrics only (readout above bar, protocol ok) -- NOT a
-                    reproduction pass
-  METRIC_BELOW_BAR  metrics only, below the bar
-  PROTOCOL_FAIL     Stage3 exists but epoch/trainer/world-size mismatch
-  PROTOCOL_UNVERIFIED  Stage3 exists but protocol fields cannot be checked
-  GATE_REJECT       collision at or above the gate
-  STAGE3_PENDING    collision below gate, no Stage3 bound to this SID
+Evidence lookup is by candidate commit + actually enabled mechanism config +
+reference version, not by a formal Stage2 SID.  Evidence files live in
+``<evidence.dir>/<ARM>/alignment/*.json`` and carry:
 
-Group status is REPRO_PASS if any historical version is REPRO_PASS; otherwise
-METRIC_PASS if any version is; otherwise the newest version's status.
+    candidate  {tree, commit, source_digest, config_sha256, config}
+    reference  {id, commit, symbols, equations}
+    verdict    ALIGNED | MISALIGNED | UNVERIFIED
+    alignment  {path: code|paper, behaviors: [{name, ..., passed: true}]}
+    deviation  {candidate_file, candidate_lines, deviation, check}   (MISALIGNED)
+    gap        "what evidence is missing"                            (UNVERIFIED)
+    experiment_records  {sid_sha256, stage2_run, collision, stage3, r10}  (optional)
 
-Evidence file per version:
-  <evidence.dir>/<ARM>/<sid_sha256>.json
+A matching ALIGNED evidence is sticky for the group (the group has finished its
+alignment iteration); otherwise the newest matching evidence decides.  A tree
+that changed without fresh evidence shows UNVERIFIED for the current candidate.
 
-Usage:
-  audit_ten.py [--repo DIR] [--json OUT] [--init-evidence] [--all-versions]
+Usage
+-----
+    audit_ten.py [--repo DIR] [--json OUT] [--all] [--init-evidence]
 """
 
 from __future__ import annotations
 
 import argparse
-import glob
 import hashlib
 import json
 import os
+import subprocess
 import sys
+from pathlib import Path
 
 DEFAULT_ARMS = [
     ("LETTER", "TIGER_2018_letter5_rq"),
@@ -51,274 +64,344 @@ DEFAULT_ARMS = [
     ("Rotation", "TIGER_2018_rot2_rq"),
     ("QINCo", "TIGER_2018_qinco3_rq"),
 ]
-ARMS = DEFAULT_ARMS
-GATE = 0.40
-BAR = 0.0845
-TRAINER_SHA = "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96"
-WORLD = (1, 4)
-EVIDENCE_DIR = "results/research/issue354/mechanism_evidence"
-
-EVIDENCE_TEMPLATE = {
-    "arm": "",
-    "mechanism": "",
-    "version": "",
-    "sid_sha256": "",
-    "alignment": {
-        "path": "code|paper",
-        "reference": "project source entry (repo@commit::symbol | paper:id Eq(n))",
-        "evidence": "<evidence dir>/artifacts/<file>",
-        "checked": False,
-        "max_abs_error": None,
-        "notes": "assumptions the paper leaves open, listed item by item",
-    },
-    "real_path": {
-        "entry": "",
-        "source_digest": "",
-        "export_manifest_sha256": "",
-        "checkpoint_reload_ok": False,
-        "evidence": "",
-    },
-    "admission": {"collision": None, "gate_ok": False, "record": ""},
-    "stage3": {"generation": "", "r10": None, "protocol_ok": False, "binding_ok": False},
+DEFAULT_REFERENCES = {
+    "LETTER": "arXiv:2405.07314v3",
+    "CoST": "arXiv:2404.14774v2",
+    "QuaSID": "arXiv:2603.00632v1",
+    "HG-Rec": "ICML'26 PMLR v306 zhang26ht",
+    "Guided": "arXiv:2609.22227v1",
+    "DRQ": "arXiv:2606.01844v1",
+    "R3-VAE": "arXiv:2604.11440v3",
+    "GRIT": "arXiv:2602.01140",
+    "Rotation": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+    "QINCo": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
 }
+EVIDENCE_DIR = "results/research/issue354/mechanism_evidence"
+VERDICTS = ("ALIGNED", "MISALIGNED", "UNVERIFIED")
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    return sha256_bytes(Path(path).read_bytes())
 
 
 def load_settings(repo: str) -> dict:
-    """Project acceptance settings, falling back to the module defaults."""
     cfg = {
-        "arms": DEFAULT_ARMS,
-        "gate": GATE,
-        "bar": BAR,
-        "trainer_sha": TRAINER_SHA,
-        "world": WORLD,
+        "arms": list(DEFAULT_ARMS),
+        "references": dict(DEFAULT_REFERENCES),
+        "trees": {},
         "evidence_dir": EVIDENCE_DIR,
-        "exceptions": {},
     }
     path = os.path.join(repo, "results/research/issue354/ACCEPTANCE.json")
     try:
         data = json.load(open(path, encoding="utf-8"))
     except Exception:
         return cfg
-    if data.get("mechanisms"):
-        cfg["arms"] = [(m["name"], m["arm"]) for m in data["mechanisms"]]
-    cfg["gate"] = float(data.get("gate", {}).get("collision_max_exclusive", cfg["gate"]))
-    cfg["bar"] = float(data.get("acceptance", {}).get(
-        "test_recall_at_10_strictly_greater", cfg["bar"]))
-    cfg["trainer_sha"] = data.get("stage3", {}).get("trainer_sha256", cfg["trainer_sha"])
-    world = data.get("stage3", {}).get("world_size")
-    if world:
-        cfg["world"] = tuple(world) if isinstance(world, list) else (world,)
-    cfg["evidence_dir"] = data.get("evidence", {}).get("dir", cfg["evidence_dir"])
-    cfg["exceptions"] = data.get("exceptions", {}) or {}
+    alignment = data.get("alignment") or {}
+    evidence = data.get("evidence") or {}
+    cfg["evidence_dir"] = (alignment.get("evidence_dir")
+                           or evidence.get("dir") or cfg["evidence_dir"])
+    cfg["reference_root"] = alignment.get("reference_root", "reprodce_data")
+    cfg["require_reference_artifacts"] = bool(
+        alignment.get("require_reference_artifacts", True))
+    cfg["sources"] = (data.get("reports") or {}).get(
+        "sources", "reprodce_data/SOURCES.md")
+    mechanisms = data.get("mechanisms") or []
+    if mechanisms:
+        cfg["arms"] = [(m["name"], m["arm"]) for m in mechanisms]
+        for m in mechanisms:
+            if m.get("tree"):
+                cfg["trees"][m["arm"]] = m["tree"]
+            if m.get("reference"):
+                cfg["references"][m["name"]] = m["reference"]
     return cfg
 
 
-def sha256_file(path: str) -> str:
+def tree_for(repo: str, arm: str, cfg: dict) -> Path | None:
+    declared = cfg["trees"].get(arm)
+    if declared:
+        candidate = Path(repo) / declared
+        if (candidate / "train_rqvae.py").is_file():
+            return candidate
+    for base in ("stage2_RQ-VAE/reproduce", "stage2_RQ-VAE"):
+        candidate = Path(repo) / base / arm
+        if (candidate / "train_rqvae.py").is_file():
+            return candidate
+    return None
+
+
+def source_digest(tree: Path) -> str:
+    """Hash the candidate mechanism source (all .py outside tests) + config."""
     digest = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for block in iter(lambda: fh.read(1 << 20), b""):
-            digest.update(block)
+    files = sorted(
+        path for path in tree.rglob("*.py")
+        if "__pycache__" not in path.parts and "tests" not in path.parts
+    )
+    config = tree / "config/train_config.json"
+    if config.is_file():
+        files.append(config)
+    for path in files:
+        digest.update(str(path.relative_to(tree)).encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(bytes.fromhex(sha256_file(path)))
     return digest.hexdigest()
 
 
-def collision(sid_path: str) -> float:
-    import numpy as np
-
-    sid = json.load(open(sid_path, encoding="utf-8"))
-    codes = np.array(list(sid.values()), dtype=np.int64)
-    triples = codes[:, :3]
-    return float(1 - len({tuple(t) for t in triples.tolist()}) / len(triples))
-
-
-def protocol_state(d: dict, cfg: dict) -> tuple[str, list[str]]:
-    problems, unknown = [], []
-    if d.get("stage3_completed_epochs") != 150:
-        problems.append(f"epochs={d.get('stage3_completed_epochs')}")
-    trainer = d.get("stage3_trainer_sha256")
-    if trainer is None:
-        unknown.append("trainer_sha missing")
-    elif trainer != cfg["trainer_sha"]:
-        problems.append("trainer_sha=" + str(trainer)[:12])
-    if d.get("stage3_world_size") not in cfg["world"]:
-        problems.append(f"world={d.get('stage3_world_size')}")
-    if problems:
-        return "fail", problems
-    if unknown:
-        return "unknown", unknown
-    return "ok", []
+def config_info(tree: Path) -> tuple[str | None, dict, str]:
+    path = tree / "config/train_config.json"
+    if not path.is_file():
+        return None, {}, ""
+    try:
+        config = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        config = {}
+    return sha256_file(path), config, str(path)
 
 
-def versions_for(repo: str, arm: str) -> list[dict]:
-    runs = glob.glob(os.path.join(repo, "results/stage2_RQ-VAE/_runs/*/", arm, "result/item_sids.json"))
-    runs.sort(key=os.path.getmtime, reverse=True)
-    seen, out = set(), []
-    for sid_path in runs:
-        sha = sha256_file(sid_path)
-        if sha in seen:
-            continue
-        seen.add(sha)
-        run_id = sid_path.split(os.sep)[-4]
-        out.append({
-            "run_id": run_id,
-            "sid_path": sid_path,
-            "sid_sha256": sha,
-            "collision": round(collision(sid_path), 4),
-        })
-    return out
+def candidate_commit(repo: str, tree: Path) -> str:
+    relative = os.path.relpath(tree, repo)
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", repo, "log", "-1", "--format=%H", "--", relative],
+            text=True, stderr=subprocess.DEVNULL).strip()
+        if out:
+            return out
+        return subprocess.check_output(
+            ["git", "-C", repo, "rev-parse", "HEAD"],
+            text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        return ""
 
 
-def best_stage3(repo: str, arm: str, sha: str, cfg: dict) -> dict | None:
-    best = None
-    for f in glob.glob(os.path.join(repo, "results/stage3_T5Train", arm, "logs/*/*/test_final.json")):
+def candidate_info(repo: str, arm: str, cfg: dict) -> dict | None:
+    tree = tree_for(repo, arm, cfg)
+    if tree is None:
+        return None
+    config_sha, config, config_path = config_info(tree)
+    return {
+        "arm": arm,
+        "tree": os.path.relpath(tree, repo),
+        "commit": candidate_commit(repo, tree),
+        "source_digest": source_digest(tree),
+        "config_sha256": config_sha,
+        "config": config,
+        "config_path": config_path,
+    }
+
+
+def evidence_dir(repo: str, arm: str, cfg: dict) -> Path:
+    return Path(repo) / cfg["evidence_dir"] / arm / "alignment"
+
+
+def load_evidence(repo: str, arm: str, cfg: dict) -> list[dict]:
+    base = evidence_dir(repo, arm, cfg)
+    rows = []
+    for path in sorted(base.glob("*.json")) if base.is_dir() else []:
         try:
-            d = json.load(open(f, encoding="utf-8"))
+            payload = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if d.get("sid_sha256") != sha:
-            continue
-        r = d.get("test_recall@10")
-        if r is None:
-            continue
-        state, problems = protocol_state(d, cfg)
-        cand = {
-            "r10": float(r),
-            "generation": f.split(os.sep)[-2],
-            "protocol_state": state,
-            "protocol_problems": problems,
-            "path": f,
-        }
-
-        def rank(c):
-            return (1 if c["protocol_state"] == "ok" else 0, c["r10"])
-
-        if best is None or rank(cand) > rank(best):
-            best = cand
-    return best
+        payload["_path"] = os.path.relpath(path, repo)
+        payload["_mtime"] = path.stat().st_mtime
+        rows.append(payload)
+    return rows
 
 
-def load_evidence(repo: str, arm: str, sha: str, cfg: dict) -> dict | None:
-    p = os.path.join(repo, cfg["evidence_dir"], arm, sha + ".json")
-    if not os.path.isfile(p):
-        return None
-    try:
-        return json.load(open(p, encoding="utf-8"))
-    except Exception:
-        return None
+def _norm(value) -> str:
+    return os.path.normpath(str(value)) if value else ""
 
 
-def mechanism_ok(ev: dict | None) -> tuple[bool, str]:
-    if not ev:
-        return False, "no evidence file"
-    if not (ev.get("alignment") or {}).get("checked"):
-        return False, "alignment not checked"
-    if not (ev.get("real_path") or {}).get("checkpoint_reload_ok"):
-        return False, "checkpoint reload not verified"
-    return True, "evidence complete"
+def evidence_matches(ev: dict, current: dict) -> bool:
+    candidate = ev.get("candidate") or {}
+    if _norm(candidate.get("tree")) and _norm(candidate.get("tree")) != _norm(current["tree"]):
+        return False
+    if candidate.get("source_digest") != current["source_digest"]:
+        return False
+    return (candidate.get("config_sha256") or None) == (current["config_sha256"] or None)
 
 
-def judge_version(repo: str, label: str, arm: str, v: dict, cfg: dict) -> dict:
-    stage3 = best_stage3(repo, arm, v["sid_sha256"], cfg)
-    ev = load_evidence(repo, arm, v["sid_sha256"], cfg)
-    mech_ok, mech_note = mechanism_ok(ev)
-    row = {**v, "stage3": stage3, "evidence": bool(ev), "mech_ok": mech_ok,
-           "mechanism": mech_note, "exception": cfg["exceptions"].get(label)}
-    if v["collision"] >= cfg["gate"]:
-        row["status"] = "GATE_REJECT"
-    elif stage3 is None:
-        row["status"] = "STAGE3_PENDING"
-    elif stage3["protocol_state"] != "ok":
-        row["status"] = "PROTOCOL_FAIL" if stage3["protocol_state"] == "fail" else "PROTOCOL_UNVERIFIED"
-    elif stage3["r10"] > cfg["bar"] and mech_ok:
-        row["status"] = "REPRO_PASS"
-    elif stage3["r10"] > cfg["bar"]:
-        row["status"] = "METRIC_PASS"
-    else:
-        row["status"] = "REPRO_NEGATIVE" if mech_ok else "METRIC_BELOW_BAR"
-    return row
+def reference_ok(repo: str, cfg: dict, reference: dict) -> tuple[bool, str]:
+    """The reference must be derived from reprodce_data.
+
+    The reference id must appear in the project SOURCES.md, and every declared
+    artifact must live under the reprodce_data root with a matching sha256.
+    """
+    if not reference.get("id"):
+        return False, "no reference id"
+    sources = Path(repo) / cfg["sources"]
+    if not sources.is_file():
+        return False, f"reference index missing: {cfg['sources']}"
+    text = sources.read_text(encoding="utf-8", errors="replace")
+    token = str(reference["id"]).split()[0].strip("+,")
+    if token and token not in text:
+        return False, f"reference id not found in {cfg['sources']}: {token}"
+    if not cfg["require_reference_artifacts"]:
+        return True, ""
+    artifacts = reference.get("artifacts") or []
+    if not artifacts:
+        return False, f"no {cfg['reference_root']} reference artifact"
+    root = (Path(repo) / cfg["reference_root"]).resolve()
+    for artifact in artifacts:
+        relative = str(artifact.get("path", ""))
+        path = Path(repo) / relative
+        if not relative or not path.is_file():
+            return False, f"reference artifact missing: {relative}"
+        try:
+            path.resolve().relative_to(root)
+        except ValueError:
+            return False, f"artifact outside {cfg['reference_root']}: {relative}"
+        if artifact.get("sha256") != sha256_file(path):
+            return False, f"reference artifact hash mismatch: {relative}"
+    return True, ""
 
 
-def init_evidence(repo: str, label: str, arm: str, versions: list[dict], cfg: dict) -> int:
-    made = 0
-    base = os.path.join(repo, cfg["evidence_dir"], arm)
-    os.makedirs(base, exist_ok=True)
-    for v in versions:
-        path = os.path.join(base, v["sid_sha256"] + ".json")
-        if os.path.exists(path):
-            continue
-        payload = json.loads(json.dumps(EVIDENCE_TEMPLATE))
-        payload.update({
-            "arm": arm,
-            "mechanism": label,
-            "version": v["run_id"],
-            "sid_sha256": v["sid_sha256"],
-        })
-        payload["admission"]["collision"] = v["collision"]
-        payload["admission"]["gate_ok"] = v["collision"] < cfg["gate"]
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump(payload, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
-        made += 1
-    return made
+def judge_evidence(repo: str, cfg: dict, ev: dict) -> tuple[str, str]:
+    verdict = str(ev.get("verdict", "")).upper()
+    reference = ev.get("reference") or {}
+    alignment = ev.get("alignment") or {}
+    ref_ok, ref_reason = reference_ok(repo, cfg, reference)
+    if verdict == "ALIGNED":
+        behaviors = alignment.get("behaviors") or []
+        if not ref_ok:
+            return "UNVERIFIED", "ALIGNED evidence reference invalid: " + ref_reason
+        if alignment.get("path") not in ("code", "paper"):
+            return "UNVERIFIED", "ALIGNED evidence has no code/paper path"
+        if not behaviors:
+            return "UNVERIFIED", "ALIGNED evidence has no recorded behaviours"
+        failed = [b.get("name", "?") for b in behaviors if not b.get("passed")]
+        if failed:
+            return "UNVERIFIED", "ALIGNED evidence has failing behaviours: " + ", ".join(failed)
+        return "ALIGNED", ""
+    if verdict == "MISALIGNED":
+        deviation = ev.get("deviation") or {}
+        missing = [key for key in ("candidate_file", "deviation", "check")
+                   if not deviation.get(key)]
+        if not ref_ok:
+            return "UNVERIFIED", "MISALIGNED evidence reference invalid: " + ref_reason
+        if missing:
+            return "UNVERIFIED", "MISALIGNED evidence lacks: " + ", ".join(missing)
+        return "MISALIGNED", ""
+    if verdict == "UNVERIFIED":
+        return "UNVERIFIED", ev.get("gap") or "evidence marked unverified"
+    return "UNVERIFIED", f"unknown verdict {verdict!r}"
 
 
 def audit(repo: str) -> list[dict]:
     cfg = load_settings(repo)
     groups = []
     for label, arm in cfg["arms"]:
-        rows = [judge_version(repo, label, arm, v, cfg) for v in versions_for(repo, arm)]
-        statuses = {r["status"] for r in rows}
-        if "REPRO_PASS" in statuses:
-            group = "REPRO_PASS"
-        elif "METRIC_PASS" in statuses:
-            group = "METRIC_PASS"
-        elif rows:
-            group = rows[0]["status"]
+        current = candidate_info(repo, arm, cfg)
+        evidence = load_evidence(repo, arm, cfg)
+        matched = [e for e in evidence if current and evidence_matches(e, current)]
+        matched.sort(key=lambda e: (str(e.get("checked_at") or ""), e.get("_mtime", 0)),
+                     reverse=True)
+        if current is None:
+            status, reason, chosen = "UNVERIFIED", "candidate tree missing", None
+        elif not matched:
+            status, reason, chosen = "UNVERIFIED", "no alignment evidence for this candidate/config", None
         else:
-            group = "NO_STAGE2"
-        groups.append({"mechanism": label, "arm": arm, "group_status": group, "versions": rows})
+            status, reason = judge_evidence(repo, cfg, matched[0])
+            chosen = matched[0]
+        historical = [e for e in evidence if judge_evidence(repo, cfg, e)[0] == "ALIGNED"]
+        group_status = "ALIGNED" if historical else status
+        groups.append({
+            "mechanism": label,
+            "arm": arm,
+            "reference": cfg["references"].get(label, ""),
+            "group_status": group_status,
+            "current": {
+                "status": status,
+                "reason": reason,
+                "evidence": chosen["_path"] if chosen else "",
+                "candidate": current,
+            },
+            "evidence_versions": [
+                {
+                    "path": e["_path"],
+                    "verdict": judge_evidence(repo, cfg, e),
+                    "matches_current": bool(current and evidence_matches(e, current)),
+                    "reference": (e.get("reference") or {}).get("id", ""),
+                    "checked_at": e.get("checked_at", ""),
+                }
+                for e in evidence
+            ],
+            "historical_aligned": [e["_path"] for e in historical],
+        })
     return groups
 
 
+def init_evidence(repo: str, cfg: dict) -> int:
+    made = 0
+    for label, arm in cfg["arms"]:
+        current = candidate_info(repo, arm, cfg)
+        if current is None:
+            continue
+        base = evidence_dir(repo, arm, cfg)
+        base.mkdir(parents=True, exist_ok=True)
+        reference = cfg["references"].get(label, "")
+        slug = "".join(ch if ch.isalnum() else "_" for ch in reference)[:40]
+        name = f"{current['commit'][:12] or 'nocmt'}__{(current['config_sha256'] or 'noconfig')[:12]}__{slug}.json"
+        path = base / name
+        if path.exists():
+            continue
+        payload = {
+            "candidate": current,
+            "reference": {"id": reference},
+            "verdict": "UNVERIFIED",
+            "alignment": {"path": "", "behaviors": []},
+            "gap": "alignment evidence not written yet",
+            "checked_at": "",
+        }
+        path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                        encoding="utf-8")
+        made += 1
+    return made
+
+
 def main() -> int:
-    p = argparse.ArgumentParser()
-    p.add_argument("--repo", default="/home/wlia0047/ar57/wenyu/GeneRec")
-    p.add_argument("--json", default="")
-    p.add_argument("--init-evidence", action="store_true")
-    p.add_argument("--all-versions", action="store_true")
-    args = p.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repo", default="/home/wlia0047/ar57/wenyu/GeneRec")
+    parser.add_argument("--json", default="")
+    parser.add_argument("--all", action="store_true",
+                        help="list every alignment evidence file for each arm")
+    parser.add_argument("--init-evidence", action="store_true")
+    args = parser.parse_args()
 
     cfg = load_settings(args.repo)
     if args.init_evidence:
-        made = 0
-        for label, arm in cfg["arms"]:
-            made += init_evidence(args.repo, label, arm, versions_for(args.repo, arm), cfg)
-        print(f"evidence skeletons written: {made}")
+        print(f"alignment evidence skeletons written: {init_evidence(args.repo, cfg)}")
         return 0
 
     groups = audit(args.repo)
-    for g in groups:
-        print(f"== {g['mechanism']}  [{g['group_status']}]  ({g['arm']})")
-        rows = g["versions"] if args.all_versions else g["versions"][:1]
-        for r in rows:
-            s = r.get("stage3") or {}
-            r10 = "-" if s.get("r10") is None else f"{s['r10']:.5f}"
-            proto = "-" if not s else (s["protocol_state"] if s["protocol_state"] == "ok" else
-                                       s["protocol_state"].upper() + ":" + ",".join(s["protocol_problems"]))
-            print(f"   {r['run_id']}  coll={r['collision']:.4f}  R@10={r10}  proto={proto}  "
-                  f"mech={'ok' if r['mech_ok'] else r['mechanism']}  -> {r['status']}")
-        extra = [r for r in g["versions"][1:] if r["status"] == "REPRO_PASS"]
-        if not args.all_versions and extra:
-            print(f"   historical REPRO_PASS: {', '.join(r['run_id'] for r in extra)}")
+    for group in groups:
+        current = group["current"]
+        candidate = current["candidate"] or {}
+        print(f"== {group['mechanism']}  [{group['group_status']}]  ({group['arm']})")
+        print(f"   candidate: {candidate.get('tree', '-')}  commit={candidate.get('commit', '-')[:12]}  "
+              f"config={candidate.get('config_sha256', '-')[:12] if candidate.get('config_sha256') else '-'}")
+        print(f"   current:   {current['status']}  reference={group['reference']}  "
+              f"evidence={current['evidence'] or '-'}"
+              + (f"  reason: {current['reason']}" if current["reason"] else ""))
+        if group["historical_aligned"]:
+            print(f"   historical ALIGNED: {', '.join(group['historical_aligned'])}")
+        if args.all:
+            for item in group["evidence_versions"]:
+                print(f"     {item['path']}  verdict={item['verdict'][0]}"
+                      f"  match={item['matches_current']}  {item['checked_at']}")
 
-    passed = [g["mechanism"] for g in groups if g["group_status"] == "REPRO_PASS"]
-    metric = [g["mechanism"] for g in groups if g["group_status"] == "METRIC_PASS"]
-    blocked = [(g["mechanism"], g["group_status"]) for g in groups
-               if g["group_status"] not in ("REPRO_PASS", "METRIC_PASS")]
-    print(f"\nREPRO_PASS ({len(passed)}/{len(groups)}): " + (", ".join(passed) or "none"))
-    print(f"METRIC_PASS, mechanism evidence missing ({len(metric)}): " + (", ".join(metric) or "none"))
-    print("blocked: " + (", ".join(f"{m}={st}" for m, st in blocked) or "none"))
+    aligned = [g["mechanism"] for g in groups if g["group_status"] == "ALIGNED"]
+    misaligned = [g["mechanism"] for g in groups if g["group_status"] == "MISALIGNED"]
+    unverified = [g["mechanism"] for g in groups if g["group_status"] == "UNVERIFIED"]
+    print(f"\nALIGNED ({len(aligned)}/{len(groups)}): " + (", ".join(aligned) or "none"))
+    print(f"MISALIGNED ({len(misaligned)}): " + (", ".join(misaligned) or "none"))
+    print(f"UNVERIFIED ({len(unverified)}): " + (", ".join(unverified) or "none"))
+    print("metrics are experiment records only; they do not change these verdicts")
     if args.json:
-        json.dump(groups, open(args.json, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+        Path(args.json).write_text(json.dumps(groups, indent=2, ensure_ascii=False) + "\n",
+                                   encoding="utf-8")
         print("wrote", args.json)
     return 0
 

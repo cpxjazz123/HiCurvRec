@@ -4,32 +4,50 @@
     "stage0": "results/stage0_build_parquet_2018/",
     "stage1": "stage1_GeneEmbedding/output_2018/sentence_t5.npy"
   },
-  "stage2": {
-    "epochs": 1000,
-    "global_batch": 4096,
-    "seed": 42
+  "alignment": {
+    "verdicts": [
+      "ALIGNED",
+      "MISALIGNED",
+      "UNVERIFIED"
+    ],
+    "evidence_dir": "results/research/issue354/mechanism_evidence",
+    "required_fields": [
+      "candidate",
+      "reference",
+      "verdict"
+    ],
+    "note": "Acceptance is whether the paper mechanism is correctly implemented on the candidate's actual running path. Formal Stage2, frozen Stage3 and all metrics are experiment records, not acceptance prerequisites.",
+    "reference_root": "reprodce_data",
+    "require_reference_artifacts": true,
+    "reference_note": "Every alignment evidence must cite reprodce_data files (paper markdown, author code or the source list) by path and sha256; the audit rejects evidence without a matching reprodce_data artifact."
   },
-  "gate": {
-    "collision_max_exclusive": 0.4
-  },
-  "stage3": {
-    "epochs": 150,
-    "eval_start_epoch": 75,
-    "beam": 20,
-    "seed": 42,
-    "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
-    "world_size": [
-      1,
-      4
-    ]
-  },
-  "acceptance": {
-    "test_recall_at_10_strictly_greater": 0.0845
+  "experiment_records": {
+    "stage2": {
+      "epochs": 1000,
+      "global_batch": 4096,
+      "seed": 42
+    },
+    "stage3": {
+      "epochs": 150,
+      "eval_start_epoch": 75,
+      "beam": 20,
+      "seed": 42,
+      "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+      "world_size": [
+        1,
+        4
+      ]
+    },
+    "metrics": {
+      "stage2_collision_max_exclusive": 0.4,
+      "stage3_recall_at_10_bar": 0.0845,
+      "note": "Recorded with the experiments; these numbers never gate the alignment verdict."
+    }
   },
   "evidence": {
     "dir": "results/research/issue354/mechanism_evidence",
-    "require_alignment": true,
-    "require_checkpoint_reload": true
+    "schema": "candidate (tree, commit, source_digest, config_sha256, config) + reference (id + reprodce_data artifacts with sha256) + verdict + alignment/deviation/gap",
+    "lookup": "candidate source digest + enabled config + reference; SID only binds optional experiment records"
   },
   "reports": {
     "table": "results/research/issue354/REPORT_354.md",
@@ -39,46 +57,66 @@
   "mechanisms": [
     {
       "name": "LETTER",
-      "arm": "TIGER_2018_letter5_rq"
+      "arm": "TIGER_2018_letter5_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq",
+      "reference": "arXiv:2405.07314v3"
     },
     {
       "name": "CoST",
-      "arm": "TIGER_2018_cost3_rq"
+      "arm": "TIGER_2018_cost3_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq",
+      "reference": "arXiv:2404.14774v2"
     },
     {
       "name": "QuaSID",
-      "arm": "TIGER_2018_quasid2_rq"
+      "arm": "TIGER_2018_quasid2_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq",
+      "reference": "arXiv:2603.00632v1"
     },
     {
       "name": "HG-Rec",
-      "arm": "TIGER_2018_hgrec3_rq"
+      "arm": "TIGER_2018_hgrec3_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq",
+      "reference": "ICML'26 PMLR v306 zhang26ht"
     },
     {
       "name": "Guided",
-      "arm": "TIGER_2018_guided_rq"
+      "arm": "TIGER_2018_guided_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+      "reference": "arXiv:2609.22227v1"
     },
     {
       "name": "DRQ",
-      "arm": "TIGER_2018_drqk_rq"
+      "arm": "TIGER_2018_drqk_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq",
+      "reference": "arXiv:2606.01844v1"
     },
     {
       "name": "R3-VAE",
-      "arm": "TIGER_2018_r3_rq"
+      "arm": "TIGER_2018_r3_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq",
+      "reference": "arXiv:2604.11440v3"
     },
     {
       "name": "GRIT",
-      "arm": "TIGER_2018_grit3_rq"
+      "arm": "TIGER_2018_grit3_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq",
+      "reference": "arXiv:2602.01140"
     },
     {
       "name": "Rotation",
-      "arm": "TIGER_2018_rot2_rq"
+      "arm": "TIGER_2018_rot2_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
+      "reference": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924"
     },
     {
       "name": "QINCo",
-      "arm": "TIGER_2018_qinco3_rq"
+      "arm": "TIGER_2018_qinco3_rq",
+      "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq",
+      "reference": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954"
     }
   ],
   "exceptions": {
-    "HG-Rec": "issue #436 contract: real manifold constraints, zero/coincident finite gradients, per-level distance and residual reconciliation, checkpoint reload re-export, frozen Stage3; a HG-Rec result that does not satisfy #436 is not a reproduction pass even if the metric clears the bar."
+    "HG-Rec": "issue #436 alignment contract: real manifold constraints, zero/coincident finite gradients, per-level distance and residual reconciliation, and checkpoint reload re-export are part of the alignment behaviours; a HG-Rec implementation that does not satisfy #436 is MISALIGNED even if its metric is high."
   }
 }
