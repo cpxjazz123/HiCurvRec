@@ -316,12 +316,6 @@ class RQLayer(nn.Module):
                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
             layers.append(layer)
         self.vq_layers = nn.ModuleList(layers)
-        # Issue #652: only L3 (0-indexed level 2) uses the direct commitment
-        # encoder graph e - sg(previous cumulative hard codes); L2 restores the
-        # #632 per-level residual backprop.  The set exists so the short control
-        # can reproduce the #632 (empty), #649 (levels 1,2), #651 ({1}) and
-        # #652 ({2}) paths from the same code.
-        self.commitment_direct_levels = {2}
 
     def forward(
         self,
@@ -333,15 +327,12 @@ class RQLayer(nn.Module):
         num_unused_codes = 0.0
         output = torch.empty(x.shape[0], self.codebook_num, dtype=torch.long, device=x.device)
         residual = x
-        hard_sum = torch.zeros_like(x)
         for level, vq_layer in enumerate(self.vq_layers):
+            # Each level's commitment uses the actual residual that enters the
+            # quantiser (issue #667); there is no L3 rewrite on the encoder
+            # output.  Hard selection, the residual forward and the codebook
+            # term are unchanged.
             quant, quant_parts, unused, indices = vq_layer(residual, infer_use_sk)
-            if level in self.commitment_direct_levels:
-                # Same forward value as residual, but its gradient to x is the
-                # identity: x - sg(previous cumulative hard codes).  The current
-                # level's target code stays stop-gradient inside commitment_loss.
-                quant_parts = (commitment_loss(x - hard_sum, quant), quant_parts[1])
-            hard_sum = hard_sum + quant.detach()
             residual = residual - quant
             quantized_x = quantized_x + quant
             per_level_parts.append(quant_parts)
