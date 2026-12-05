@@ -105,7 +105,7 @@
 
 | 组 | 状态 | 本轮处置 |
 |---|---|---|
-| Rotation | **ALIGNED** | #655 精确反向回退改用真实单位轴；证据 `alignment/14f414c64696__1a236440215c__issue655.json` |
+| Rotation | **ALIGNED** | #655 精确反向回退改用真实单位轴;#666 解码器入口只保留作者单次停止梯度旋转/缩放,移除并联逐层残差链 VJP;证据 `.../f795cdcb9095__1a236440215c__issue666.json` |
 | LETTER | **ALIGNED** | #656 协同损失改为论文 raw-dot 批内 InfoNCE（去掉 cosine/0.07 温度、改为批内 CF），多样性改为码字-only 反传；证据 `.../cb35e1ea20cc__00ed04f4b50e__issue656.json` |
 | CoST | **ALIGNED** | 逐式核对 Eq. (3)(4) 与 L_re+L_co 组合、共享码本/唯一三码；证据 `.../8f668e64990d__df0b40f487b8__issue657.json` |
 | QuaSID | **ALIGNED** | #657 补上 L_cl 同触发商品假负例掩码（CVPM/HaMR 已逐式核对）；证据 `.../1f00a9217946__00ed04f4b50e__issue657.json` |
@@ -115,5 +115,13 @@
 | R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
 | QINCo | **ALIGNED** | #662 条件网络补 affine+L=4 residual blocks，基码本残差 KMeans 初始化记录为适配；证据 `.../1e4e91c63510__41abb9add194__issue662.json` |
+
+### 2026-12-05 #666：Rotation 重建路径恢复单次旋转
+
+- 修复前解码器入口为 `RotationSTE.apply(encoded, Q.detach()) + (quantized - quantized.detach())`；反传是作者旋转 VJP 与逐层残差链 VJP 的并联和。
+- 修复后只保留 `decoder(RotationSTE.apply(encoded, Q.detach()))`；硬选码/SID、残差前向、承诺与码本项及其梯度不变。
+- 真实 `RQVAE.forward`（固定权重、输入与解码器上游梯度）：旧路径相对作者单次旋转参考最大偏差 `1.389e+01`；修复后 float32 最大绝对误差 `5.72e-6`（以 |VJP|≈45 取相对 1e-6），同一路径 float64 误差 `1.07e-14`。残差链 VJP 本身非零（最大 `1.389e+01`），证明旧并联项不是空操作。
+- 回归：#655 普通/小范数/精确反向/停止梯度全部通过；解码器前向仍等于 `decoder(Q)`，tokens/SID 与 rq 原生输出逐位一致，重建项对码本梯度为 0。
+- 修复前候选提交 `14f414c64`，修复后 `f795cdcb9`；候选树 20 个测试通过。按 issue 要求未跑正式 Stage2/Stage3。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

@@ -1,0 +1,194 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_rot2_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
+    "commit": "f795cdcb90955b971c67756de27286edb98a89c1",
+    "source_digest": "23c05be3bcabd3d34ee4a687cf07d2ca092c84faaebb6fd18d62ae9004686e8e",
+    "config_sha256": "1a236440215c87051bd920e98bf9828b32e14fec3bbf0919a3f4593e8e35fc19",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "rot",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/09_RotationTrick.md",
+        "sha256": "33d00c8904dc4e32a35fb7498d7f17e1d82c63d730c1cc152d3a35ef4d974a1f"
+      },
+      {
+        "path": "reprodce_data/code/rotation_trick/src/models/vq_vae.py",
+        "sha256": "5ff4a1e76ef73f464a91f2624530d3b9ced210f63c7aabb6d3442cbcc7a2b119"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "real_reconstruction_vjp_matches_author_single_rotation",
+        "input": "RQVAE real config, fixed seed 17, 8x768 input; fixed decoder-input gradient",
+        "reference": "autograd of e - 2(e.w)w + 2(e.u_det)q_hat_det, scaled by ||Q||/(||e||+1e-6)",
+        "candidate": "reconstruction VJP max_abs_error=5.722e-06; |VJP|max=5.525e+01; float64_max_abs=1.066e-14",
+        "max_abs_error": 5.7220458984375e-06,
+        "threshold": 5.5245029449462885e-05,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "float64_reconstruction_vjp_matches_the_author",
+        "input": "the same real RQVAE path cast to float64",
+        "reference": "autograd of the author's single rotation + scale",
+        "candidate": "max_abs_error=1.066e-14",
+        "max_abs_error": 1.0658141036401503e-14,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "old_parallel_chain_term_was_nonzero",
+        "input": "the same encoder output and upstream gradient",
+        "reference": "per-level residual-chain VJP d(sum(quant_l))/de",
+        "candidate": "chain max_abs=1.389e+01",
+        "max_abs_error": 13.890117645263672,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "old_full_path_deviated_from_the_author",
+        "input": "old decoder input single + (quantized - quantized.detach())",
+        "reference": "author single-rotation VJP",
+        "candidate": "deviation max_abs=1.389e+01; |old-(rot+chain)|=7.629e-06",
+        "max_abs_error": 13.890119552612305,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "decoder_forward_is_the_hard_cumulative_q",
+        "input": "the real forward output",
+        "reference": "decoder(Q) with Q the per-level hard code sum",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "hard_tokens_and_sid_are_unchanged",
+        "input": "the same batch",
+        "reference": "model.rq(argmin) tokens and model.get_indices",
+        "candidate": "tokens equal across forward, rq and get_indices",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "reconstruction_sends_no_gradient_to_the_codebooks",
+        "input": "reconstructed.sum() backward",
+        "reference": "codebooks update only through the VQ losses",
+        "candidate": "codebook reconstruction grad=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "commitment_and_codebook_parts_match_the_standalone_rq",
+        "input": "model.forward parts vs model.rq(encoded) parts",
+        "reference": "the RQ stack reports the same commitment/codebook terms",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "regression_normal_branch_matches_the_author",
+        "input": "six random float32 rows",
+        "reference": "analytic author VJP",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "regression_tiny_norm_branch_matches_the_author",
+        "input": "||e||=1e-7, additive 1e-6 denominator",
+        "reference": "analytic author VJP",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "regression_exact_antipodal_plane_rotation",
+        "input": "e=(1,0,0,0), q=-e, g=(0.3,0.7,0.2,0)",
+        "reference": "180-degree plane flip with the true unit axis (#655)",
+        "candidate": "max_abs_error=5.960e-08",
+        "max_abs_error": 5.960464477539063e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      },
+      {
+        "name": "regression_stop_gradient_at_the_code",
+        "input": "RotationSTE.apply(e, q).sum().backward()",
+        "reference": "the code receives no gradient",
+        "candidate": "q.grad is None: True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue666/rotation_alignment.md"
+      }
+    ],
+    "adaptations": [
+      "The author code is single-level; the RQ stack applies one stop-gradient rotation at the decoder boundary with the cumulative hard Q = q0+q1+q2 (paper-unspecified multi-level adaptation).  The per-level residual chain no longer adds a parallel reconstruction VJP (issue #666).",
+      "The exact-antipodal fallback and the additive 1e-6 denominators are the verified #655 operator behaviour."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "history": {
+    "before_candidate_commit": "14f414c64696240ef26e726c7096db6afb844a15",
+    "after_candidate_commit": "f795cdcb90955b971c67756de27286edb98a89c1",
+    "old_reconstruction_vjp_max_abs_error": 13.890119552612305,
+    "chain_vjp_max_abs": 13.890117645263672
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-05T08:55:06.833205+00:00"
+}
