@@ -26,7 +26,6 @@ import torch.nn.functional as F
 
 COEFF_COLLAB = 0.10
 COEFF_DIV = 0.01
-BATCH_PER_RANK = 256
 COLLAB = "results/research/issue354/collab_354.npz"
 SEED = 42
 
@@ -180,11 +179,8 @@ class LetterAux:
     def __init__(self, repo_root, arm, embeddings, device, world_size, rank):
         self.repo_root = Path(repo_root)
         self.device = device
-        self.embeddings = embeddings.to(device)
         self.world_size = int(world_size)
         self.rank = int(rank)
-        self.batch_per_rank = BATCH_PER_RANK
-        self.n_items = int(embeddings.shape[0])
         collab = np.load(self.repo_root / COLLAB)
         self.collab = torch.from_numpy(collab["z"].astype(np.float32)).to(device)
         # Fixed dimension adaptation 32 -> 64 (the frozen teacher is 64-d): a seeded
@@ -200,16 +196,6 @@ class LetterAux:
         self._labels: dict[int, np.ndarray] = {}
         self._labels_epoch: int | None = None
         self.last = {"collab": 0.0, "div": 0.0}
-
-    def next_batch(self):
-        total = self.batch_per_rank * self.world_size
-        if self.cursor + total > self.n_items:
-            self.rng = np.random.default_rng(SEED + self.cursor // max(self.n_items, 1))
-            self.cursor = 0
-        idx = self.rng.permutation(self.n_items)[self.cursor:self.cursor + total]
-        self.cursor += total
-        start = self.rank * self.batch_per_rank
-        return idx[start:start + self.batch_per_rank]
 
     @staticmethod
     def level_residuals(raw_module, z: torch.Tensor):
@@ -230,45 +216,33 @@ class LetterAux:
         self._labels = {id(layer): constrained_labels(layer.embed.weight)
                         for layer in raw_module.rq.vq_layers}
 
-    def step(self, raw_module, epoch=None):
+    def auxiliary_loss(self, raw_module, item_ids, quantized, tokens, epoch=None):
+        """LETTER's two terms for this exact training micro-batch and RQ forward.
+
+        ``quantized`` and ``tokens`` are the inputs' own cumulative quantised
+        vector and per-level hard indices.  Eq. (3) pairs ``quantized`` with the
+        CF rows of ``item_ids``; Eq. (4) scores each level's selected codeword
+        (pre-STE) against a same-cluster codeword.  The returned scalar is the
+        fixed-coefficient weighted sum the trainer adds before its single backward.
+        """
         stats = {"collab": 0.0, "div": 0.0}
         if epoch is not None and self._labels_epoch != epoch:
             self._refresh_labels(raw_module)
             self._labels_epoch = epoch
-        idx = self.next_batch()
-        items = torch.from_numpy(idx.astype(np.int64)).to(self.device)
-        z = raw_module.encoder(self.embeddings[items])
-        q, _, _, _ = raw_module.rq(z)           # quantised representation (LETTER Eq. 3 target)
-        collab = collab_loss(q, self.collab[items], self.proj_weight)
-        # LETTER Eq. (4): same-cluster codeword contrastive loss per level. The cluster labels are
-        # computed once from the initial codebook (the reference clusters at initialisation); the
-        # quantised vector (STE) carries the encoder gradient, the codebook gradient flows through
-        # the logits matmul.
-        residuals = self.level_residuals(raw_module, z)
+        item_ids = item_ids.to(self.device, dtype=torch.long)
+        collab = collab_loss(quantized, self.collab[item_ids], self.proj_weight)
         div = 0.0
-        for layer, r in zip(raw_module.rq.vq_layers, residuals):
-            cost = layer._distances(r)
-            ind = layer._indices(cost, False)
+        for level, layer in enumerate(raw_module.rq.vq_layers):
             key = id(layer)
             if key not in self._labels:
                 self._labels[key] = constrained_labels(layer.embed.weight)
-            div = div + level_diversity(r, layer, ind, self._labels[key], self.rng)
-        div_loss = div / len(residuals)
-        # The author's compute_loss is the fixed-coefficient weighted sum and the
-        # trainer backprops it directly; issue #676 removed the extra scale that
-        # tied these gradients to the existing encoder norm and the extra weight.
+            div = div + level_diversity(None, layer, tokens[:, level],
+                                        self._labels[key], self.rng)
+        div_loss = div / len(raw_module.rq.vq_layers)
         loss = COEFF_COLLAB * collab + COEFF_DIV * div_loss
-        params = [p_ for p_ in raw_module.parameters() if p_.requires_grad]
-        grads = torch.autograd.grad(loss, params, allow_unused=True)
-        for p_, g in zip(params, grads):
-            if g is None:
-                continue
-            if p_.grad is None:
-                p_.grad = torch.zeros_like(p_)
-            p_.grad.add_(g)
         stats = {"collab": float(collab.detach()), "div": float(div_loss.detach())}
         self.last = stats
-        return stats
+        return loss, stats
 
     def checkpoint_state(self):
         return {"letter2_proj": self.proj_weight.detach().cpu()}

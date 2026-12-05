@@ -291,7 +291,7 @@ def main() -> None:
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
 
-    train_dataset = TensorDataset(train_embeddings)
+    train_dataset = TensorDataset(train_embeddings, torch.from_numpy(train_ids))
     train_sampler = DistributedSampler(train_dataset, num_replicas=world_size, rank=rank, shuffle=True, seed=SEED, drop_last=False) if world_size > 1 else None
     loader = DataLoader(
         train_dataset,
@@ -352,20 +352,24 @@ def main() -> None:
         # accumulate, and one optimizer step closes the epoch. No assignment floor.
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
-        for (batch,) in loader:
+        for batch, batch_ids in loader:
             batch = batch.to(device, non_blocking=True)
-            reconstructed, quant_parts, _, _ = model(batch)
+            batch_ids = batch_ids.to(device, non_blocking=True)
+            reconstructed, quant_parts, _, tokens, quantized = model(
+                batch, return_quantized=True)
             # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
             loss, components = CRITERION(reconstructed, batch, quant_parts)
             recon_loss = components["reconstruction"]
-            if not torch.isfinite(loss):
+            # LETTER Eq. (3)/(4) on this batch's own item ids and RQ output,
+            # added before the single accumulated backward (#677).
+            aux_loss, _ = letter_aux.auxiliary_loss(
+                raw_module, batch_ids, quantized, tokens, epoch)
+            total = loss + aux_loss
+            if not torch.isfinite(total):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            (loss / n_chunks).backward()
+            (total / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
-        # LETTER's collaborative and diversity terms run at every epoch, from the
-        # first update (paper trainer.py::_train_epoch), with their fixed coefficients.
-        letter_aux.step(raw_module, epoch)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()

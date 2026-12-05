@@ -1,9 +1,7 @@
-"""Issue #357: LETTER Eq. (4) constrained-clustering contrastive diversity.
+"""LETTER regularisers: paper formulas, batch binding and gradient assembly.
 
-The reference implementation is LETTER's ``vq.py::constrained_km`` + ``diversity_loss_main_entry``:
-capacity-constrained k-means over the codebook, same-cluster positive sampling (never the selected
-codeword), quantised-vector logits with the current codeword masked, cross-entropy against the
-sampled positive.
+#357/#656 fixed Eq. (3)/(4); #676 removed the extra gradient scale; #677 ties
+both terms to the real training batch and its single RQ forward.
 """
 from __future__ import annotations
 
@@ -28,6 +26,32 @@ def _cfg():
                            ema_decay=0.99, fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
 
 
+def _sample():
+    torch.manual_seed(0)
+    model = RQVAE(_cfg(), in_dim=32)
+    model.eval()
+    torch.manual_seed(1)
+    emb = torch.randn(300, 32)
+    ids = torch.arange(17, 81)
+    return model, emb, ids
+
+
+def _fixed_labels(aux, model):
+    labels = np.arange(64) // 8
+    aux._labels = {id(layer): labels.copy() for layer in model.rq.vq_layers}
+    aux._labels_epoch = 1
+
+
+def _aux(model, emb):
+    aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
+    _fixed_labels(aux, model)
+    return aux
+
+
+def _forward(model, emb, ids):
+    return model(emb[ids], return_quantized=True)
+
+
 def test_constrained_labels_match_the_author_solver():
     import json
 
@@ -37,7 +61,6 @@ def test_constrained_labels_match_the_author_solver():
         codebook = torch.from_numpy(rng.normal(size=(256, 32)))
         labels = l2.constrained_labels(codebook, n_clusters=10)
         reference = np.array(item["labels"], dtype=np.int64)
-        # The author solver's labels reproduced exactly (same seeds and configuration).
         assert np.array_equal(labels, reference), key
         counts = np.bincount(labels, minlength=10)
         assert counts.min() >= 10 and counts.max() <= 60
@@ -50,7 +73,6 @@ def test_eq4_masks_self_and_samples_same_cluster():
     indices = torch.tensor([0, 2])
     rng = np.random.default_rng(42)
     loss = l2.eq4_diversity(x_q, indices, codebook, labels, np.random.default_rng(42))
-    # Reference: recompute with the same seeded positives.
     pos = []
     for i in indices.tolist():
         members = np.nonzero(labels == labels[i])[0]
@@ -63,50 +85,6 @@ def test_eq4_masks_self_and_samples_same_cluster():
     mask[torch.arange(2), indices] = 1e12
     ref = F.cross_entropy(logits - mask, torch.tensor(pos))
     assert torch.allclose(loss, ref, atol=1e-6)
-    # The selected codeword contributes no probability mass.
-    probs = (logits - mask).softmax(-1)
-    assert probs[0, 0] < 1e-6 and probs[1, 2] < 1e-6
-
-
-def test_eq4_reaches_encoder_and_codebook_gradients():
-    model = RQVAE(_cfg(), in_dim=32)
-    emb = torch.randn(2000, 32)
-    aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
-    model.encoder(emb[:64]).pow(2).mean().backward()   # the base gradient must stay intact
-    before = {id(p): p.grad.detach().clone() for p in model.parameters() if p.grad is not None}
-    stats = aux.step(model)
-    assert np.isfinite(stats["div"]) and stats["div"] > 0.0
-
-    def delta(params):
-        total = 0.0
-        for p in params:
-            assert p.grad is not None
-            base = before.get(id(p))
-            step = p.grad.detach() - base if base is not None else p.grad.detach()
-            total += float(step.abs().sum())
-        return total
-
-    assert delta(list(model.encoder.parameters())) > 0.0
-    assert delta([p for layer in model.rq.vq_layers for p in layer.parameters()]) > 0.0
-    assert aux.proj_weight.grad_fn is None and aux.proj_weight.shape == (64, 32)
-    assert not aux.proj_weight.requires_grad
-
-
-def test_labels_refresh_at_epoch_entry():
-    model = RQVAE(_cfg(), in_dim=32)
-    emb = torch.randn(2000, 32)
-    aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
-    model.encoder(emb[:64]).pow(2).mean().backward()
-    aux.step(model, epoch=1)
-    first = {k: v.copy() for k, v in aux._labels.items()}
-    assert aux._labels_epoch == 1
-    with torch.no_grad():
-        for layer in model.rq.vq_layers:
-            layer.embed.weight.add_(0.25 * torch.randn_like(layer.embed.weight))
-    aux.step(model, epoch=2)
-    assert aux._labels_epoch == 2
-    refreshed = {k: v.copy() for k, v in aux._labels.items()}
-    assert any(not np.array_equal(first[k], refreshed[k]) for k in first)
 
 
 def test_collab_loss_uses_the_author_raw_inner_product():
@@ -118,7 +96,6 @@ def test_collab_loss_uses_the_author_raw_inner_product():
     got = l2.collab_loss(q, h, proj)
     expected = F.cross_entropy((q @ proj.t()) @ h.t(), torch.arange(4))
     assert torch.allclose(got, expected, atol=1e-6)
-    # The old normalized/temperature-0.07 shape is a different objective.
     legacy = F.cross_entropy(
         F.normalize(q @ proj.t(), dim=-1) @ F.normalize(h, dim=-1).t() / 0.07,
         torch.arange(4))
@@ -141,141 +118,83 @@ def test_level_diversity_gradient_is_codebook_only():
     assert float(layer.embed.weight.grad.abs().sum()) > 0.0
 
 
-def test_collab_uses_the_batch_cf_rows():
-    """Issue #656: author CE is over the in-batch CF embeddings, not the catalogue."""
-    torch.manual_seed(0)
-    model = RQVAE(_cfg(), in_dim=32)
-    model.eval()
-    emb = torch.randn(300, 32)
-    aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
-    items = torch.arange(17, 17 + 64)
-    aux.next_batch = lambda: items.numpy()
-    stats = aux.step(model, epoch=1)
+def test_auxiliary_loss_uses_the_batch_ids_and_its_quantisation():
+    """Issue #677: Eq. (3) reads this micro-batch's CF rows and RQ output."""
+    model, emb, ids = _sample()
+    aux = _aux(model, emb)
+    _, _, _, tokens, quantized = _forward(model, emb, ids)
+    _, stats = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
     with torch.no_grad():
-        q, _, _, _ = model.rq(model.encoder(emb[items]))
-        ref = l2.collab_loss(q, aux.collab[items], aux.proj_weight)
-    assert abs(stats["collab"] - float(ref)) < 1e-5
+        expected = l2.collab_loss(quantized, aux.collab[ids], aux.proj_weight)
+    assert abs(stats["collab"] - float(expected)) < 1e-6
+    # A witness row outside the training micro-batch gives a different Eq. (3).
+    witness = torch.arange(81, 145)
+    with torch.no_grad():
+        other = l2.collab_loss(quantized, aux.collab[witness], aux.proj_weight)
+    assert abs(stats["collab"] - float(other)) > 1e-3
+    # The diversity indices are the tokens from this forward, not a resampled batch.
+    changed = tokens.clone()
+    changed[:, 0] = (changed[:, 0] + 1) % 64
+    _, stats_changed = _aux(model, emb).auxiliary_loss(
+        model, ids, quantized, changed, epoch=1)
+    assert abs(stats["div"] - stats_changed["div"]) > 1e-6
 
 
-def _fixed_aux(model, emb, items, n_codes=64):
-    aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
-    aux.next_batch = lambda: items.numpy()
-    labels = np.arange(n_codes) // (n_codes // 8)
-    aux._labels = {id(layer): labels.copy() for layer in model.rq.vq_layers}
-    aux._labels_epoch = 1
-    return aux
+def test_auxiliary_loss_gradients_reach_encoder_and_codebook():
+    model, emb, ids = _sample()
+    aux = _aux(model, emb)
+    _, _, _, tokens, quantized = _forward(model, emb, ids)
+    loss, stats = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
+    loss.backward()
+    assert stats["collab"] > 0.0 and stats["div"] > 0.0
+    encoder = sum(float(p.grad.abs().sum()) for p in model.encoder.parameters()
+                  if p.grad is not None)
+    codebook = sum(float(p.grad.abs().sum()) for layer in model.rq.vq_layers
+                   for p in layer.parameters() if p.grad is not None)
+    assert encoder > 0.0 and codebook > 0.0
 
 
-def _snapshot(model):
-    return {id(p): (None if p.grad is None else p.grad.detach().clone())
-            for p in model.parameters()}
-
-
-def _grad_delta(params, before):
-    total = 0.0
-    for p in params:
-        if p.grad is None:
-            continue
-        base = before.get(id(p))
-        total += float((p.grad.detach() - (base if base is not None
-                                            else torch.zeros_like(p.grad))).abs().sum())
-    return total
-
-
-def _two_models():
-    torch.manual_seed(0)
-    candidate = RQVAE(_cfg(), in_dim=32)
-    torch.manual_seed(0)
-    reference = RQVAE(_cfg(), in_dim=32)
-    candidate.eval()
-    reference.eval()
-    torch.manual_seed(1)
-    emb = torch.randn(300, 32)
-    items = torch.arange(11, 75)
-    return candidate, reference, emb, items
-
-
-def _base_gradient(model, emb, items):
-    """The real training-loss gradient the optimiser already holds before the aux step."""
+def test_joint_backward_equals_the_author_weighted_sum():
+    """Issue #677: one backward over base + COEFF_COLLAB*Eq.(3) + COEFF_DIV*mean Eq.(4)."""
     import train_rqvae as entry
 
-    batch = emb[items]
-    reconstructed, quant_parts, _, _ = model(batch)
-    loss, _ = entry.CRITERION(reconstructed, batch, quant_parts)
-    loss.backward()
+    model, emb, ids = _sample()
+    aux = _aux(model, emb)
+    reconstructed, parts, _, tokens, quantized = _forward(model, emb, ids)
+    base, _ = entry.CRITERION(reconstructed, emb[ids], parts)
+    aux_loss, stats = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
+    (base + aux_loss).backward()
 
-
-def _reference_weighted_aux_grads(model, aux):
-    """Independent reference: COEFF_COLLAB * Eq.(3) + COEFF_DIV * mean Eq.(4)."""
-    idx = aux.next_batch()
-    items = torch.from_numpy(idx.astype(np.int64)).to(aux.device)
-    z = model.encoder(aux.embeddings[items])
-    q, _, _, _ = model.rq(z)
-    collab = l2.collab_loss(q, aux.collab[items], aux.proj_weight)
-    residuals = aux.level_residuals(model, z)
-    div = 0.0
-    for layer, r in zip(model.rq.vq_layers, residuals):
-        indices = layer._indices(layer._distances(r), False)
-        div = div + l2.level_diversity(r, layer, indices, aux._labels[id(layer)], aux.rng)
-    div = div / len(residuals)
-    loss = l2.COEFF_COLLAB * collab + l2.COEFF_DIV * div
-    params = list(model.parameters())
-    grads = torch.autograd.grad(loss, params, allow_unused=True)
-    return {id(p): g for p, g in zip(params, grads) if g is not None}
-
-
-def _assert_weighted_sum(candidate, reference, reference_aux_grads):
-    for pc, pr in zip(candidate.parameters(), reference.parameters()):
-        extra = reference_aux_grads.get(id(pr))
-        expected = pr.grad if extra is None else pr.grad + extra
-        assert torch.allclose(pc.grad, expected, atol=1e-6, rtol=0), (
-            "candidate gradient is not base + COEFF_COLLAB*collab + COEFF_DIV*div")
-
-
-def test_letter_aux_step_runs_at_the_first_and_later_epochs():
-    """Issue #676 keeps the #674 property: no epoch gate."""
     torch.manual_seed(0)
-    model = RQVAE(_cfg(), in_dim=32)
-    model.eval()
-    emb = torch.randn(300, 32)
-    items = torch.arange(11, 75)
-    aux = _fixed_aux(model, emb, items)
-    model.encoder(emb[items]).pow(2).mean().backward()
-    first = aux.step(model, epoch=1)
-    second = aux.step(model, epoch=2)
-    assert first["collab"] > 0.0 and first["div"] > 0.0
-    assert second["collab"] > 0.0 and second["div"] > 0.0
+    reference = RQVAE(_cfg(), in_dim=32)
+    reference.eval()
+    reconstructed, parts, _, tokens, quantized = _forward(reference, emb, ids)
+    base_ref, _ = entry.CRITERION(reconstructed, emb[ids], parts)
+    ref_aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
+    _fixed_labels(ref_aux, reference)
+    collab = l2.collab_loss(quantized, ref_aux.collab[ids], ref_aux.proj_weight)
+    div = 0.0
+    for level, layer in enumerate(reference.rq.vq_layers):
+        div = div + l2.level_diversity(None, layer, tokens[:, level],
+                                       ref_aux._labels[id(layer)], ref_aux.rng)
+    div = div / len(reference.rq.vq_layers)
+    (base_ref + l2.COEFF_COLLAB * collab + l2.COEFF_DIV * div).backward()
+    for p, q in zip(model.parameters(), reference.parameters()):
+        assert torch.allclose(p.grad, q.grad, atol=1e-6, rtol=0)
 
 
-def test_aux_gradients_are_base_plus_the_weighted_regularisers():
-    """Issue #676: no 10%-of-native scale and no extra weight on top of the coefficients."""
-    candidate, reference, emb, items = _two_models()
-    _base_gradient(candidate, emb, items)
-    _base_gradient(reference, emb, items)
-    aux = _fixed_aux(candidate, emb, items)
-    ref_aux = _fixed_aux(reference, emb, items)
-    stats = aux.step(candidate, epoch=1)
-    assert stats["collab"] > 0.0 and stats["div"] > 0.0
-    _assert_weighted_sum(candidate, reference, _reference_weighted_aux_grads(reference, ref_aux))
-
-
-def test_aux_gradients_survive_a_near_zero_encoder_base_gradient():
-    """Issue #676: a zero native encoder norm must not zero the diversity codebook gradient."""
-    candidate, reference, emb, items = _two_models()
-    _base_gradient(candidate, emb, items)
-    _base_gradient(reference, emb, items)
-    for p in candidate.encoder.parameters():
-        p.grad = torch.zeros_like(p.grad)
-    for p in reference.encoder.parameters():
-        p.grad = torch.zeros_like(p.grad)
-    aux = _fixed_aux(candidate, emb, items)
-    ref_aux = _fixed_aux(reference, emb, items)
-    aux.step(candidate, epoch=1)
-    reference_aux_grads = _reference_weighted_aux_grads(reference, ref_aux)
-    _assert_weighted_sum(candidate, reference, reference_aux_grads)
-    codebook = [p for layer in candidate.rq.vq_layers for p in layer.parameters()]
-    reference_codebook = [p for layer in reference.rq.vq_layers for p in layer.parameters()]
-    assert sum(float(g.abs().sum()) for p, g in ((pr, reference_aux_grads[id(pr)])
-                                                for pr in reference_codebook)
-               if g is not None) > 0.0
-    assert any(float(p.grad.abs().sum()) > 0.0 for p in codebook)
+def test_labels_refresh_at_epoch_entry():
+    model, emb, ids = _sample()
+    aux = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", emb, torch.device("cpu"), 1, 0)
+    _, _, _, tokens, quantized = _forward(model, emb, ids)
+    aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
+    first = {k: v.copy() for k, v in aux._labels.items()}
+    assert aux._labels_epoch == 1
+    with torch.no_grad():
+        for layer in model.rq.vq_layers:
+            layer.embed.weight.add_(0.25 * torch.randn_like(layer.embed.weight))
+    _, _, _, tokens, quantized = _forward(model, emb, ids)
+    aux.auxiliary_loss(model, ids, quantized, tokens, epoch=2)
+    assert aux._labels_epoch == 2
+    refreshed = {k: v.copy() for k, v in aux._labels.items()}
+    assert any(not np.array_equal(first[k], refreshed[k]) for k in first)
