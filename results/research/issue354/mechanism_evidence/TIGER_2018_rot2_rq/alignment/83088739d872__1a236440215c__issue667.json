@@ -189,6 +189,76 @@
     "after_candidate_commit": "83088739d8725900484c2bccd146f2dc044ad711",
     "old_l3_special_case_max_abs_deviation": 0.10711829364299774
   },
-  "experiment_records": {},
+  "experiment_records": {
+    "stage2_run_id": "stage2_f5db440d732a494ca82d08e2cf6d7d05",
+    "stage2_candidate_commit": "83088739d8725900484c2bccd146f2dc044ad711",
+    "sid_sha256": "c3d33c89e1aa70296b9ac2ae7296525bf635c014c7c50537ffe581a4f55a64b9",
+    "sid_collision": 0.42612376536988505,
+    "collision_gate_waived": true,
+    "stage3_frozen": {
+      "generation": "Dec-05-2026_20-44-21",
+      "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+      "world_size": 1,
+      "train_batch_per_process": 4096,
+      "global_train_batch": 4096,
+      "infer_batch_per_process": 512,
+      "epochs": 150,
+      "beam": 20,
+      "seed": 42,
+      "n_eval": 24772,
+      "test_recall@10": 0.07859680284191829,
+      "test_recall@5": 0.06668819635071856,
+      "test_ndcg@10": 0.06185379296685086,
+      "protocol": "ACCEPTANCE.json frozen trainer + hyperparameters; single-card branch"
+    },
+    "stage3_head_trainer_drift_measure": {
+      "generation": "Dec-05-2026_20-16-56",
+      "trainer_sha256": "83618216de761a5d99f59fd7b2b7821758a94dc0519f4be41db31e0d6a7042cf",
+      "world_size": 1,
+      "global_train_batch": 1024,
+      "test_recall@10": 0.058856773776844826,
+      "label": "PROTOCOL_DRIFT (not the frozen trainer); not the issue record"
+    },
+    "stage3_recall_bar": 0.0845,
+    "result": "BELOW_BAR (0.07860 < 0.0845) and collision gate waived",
+    "stage4_audit": {
+      "audit": "results/research/stage4/audits/audit_20261205T100605Z.json",
+      "head_trainer_generation": {
+        "generation": "Dec-05-2026_20-16-56",
+        "trainer_sha256": "83618216de761a5d99f59fd7b2b7821758a94dc0519f4be41db31e0d6a7042cf",
+        "verdict": "PASS",
+        "archive_ready": true
+      },
+      "frozen_trainer_generation": {
+        "generation": "Dec-05-2026_20-44-21",
+        "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+        "verdict": "FAIL",
+        "archive_ready": false,
+        "audit": "results/research/stage4/audits/audit_20261205T101011Z.json",
+        "issues": [
+          "test_final lacks stage3_checkpoint_sha256 (frozen trainer predates the key)",
+          "audit expects batch_size 1024; the frozen trainer uses the documented single-card 4096",
+          "decode_trace_manifest.json is absent (old trainer did not write it)",
+          "decode_trace.npz lacks target_sid (standalone replay format)"
+        ],
+        "trace_replay": "generated read-only; 0 rank mismatches at r10 0.0785968"
+      },
+      "note": "The frozen-trainer run is the issue record; the head-trainer run is a protocol-drift measurement."
+    },
+    "decode_trace": {
+      "path": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-05-2026_20-44-21/decode_trace.npz",
+      "rows": 24772,
+      "r10": 0.07859680284191829,
+      "rank_mismatches": 0,
+      "forced_first_hit_rate": 0.2515339899886969,
+      "sid_in_final_rate": 0.0940981753592766
+    },
+    "r2": {
+      "bucket": "genrec",
+      "number": "356",
+      "key": "r2:genrec/356/",
+      "uploaded": true
+    }
+  },
   "checked_at": "2026-12-05T09:05:04.325087+00:00"
 }

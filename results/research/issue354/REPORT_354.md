@@ -79,7 +79,7 @@
 | Guided | 0.1141 | 0.07367 | 未过线 |
 | DRQ-K | 0.0481 | 0.07993 | 未过线 |
 | R3 | 0.5667（拒） | 0.08397（waived） | 未入场 |
-| Rotation2 | 0.4803（拒） | 0.06927（waived） | 未入场 |
+| Rotation2 | 0.4261（越闸 waived） | **0.07860**（冻结 trainer a0780aa6、global batch 4096、world_size 1） | 未过 0.0845；对齐 ALIGNED |
 | QINCo3 | 0.8513（拒） | — | 未入场 |
 
 即：十机制中 **四组**（LETTER、CoST、QuaSID、GRIT）的忠实复现实现在冻结 Stage3 上高于 0.0845；三组闸门拒；其余三组复现低于线。此前总表里的 CoST 0.0781 / QuaSID 0.0780 / GRIT 0.9998 属旧树或早期变体，被本轮同 SID 复核取代。
@@ -131,5 +131,15 @@
 - 回归：硬选码/SID 不变，承诺项对码本零梯度，码本梯度与独立递推一致，#666 单次重建旋转（float32 `4.77e-6`，float64 `1e-14`）与 #655 普通/小范数/精确反向/停止梯度全部通过。
 - 修复前树提交 `f795cdcb9`，修复后 `83088739d`；候选树 19 个测试通过。证据 `.../83088739d872__1a236440215c__issue667.json`。
 - 按 #667 要求，随后用该已验收版本跑冻结 Stage2，再用同一 SID 跑冻结 Stage3；结果作为实验记录另行写入。
+
+### 2026-12-05 #667 冻结协议实跑记录
+
+- 候选版本：`stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq` @ `83088739d`（单次重建旋转 + 真实递推 L3 承诺项）。
+- Stage2：run `stage2_f5db440d732a494ca82d08e2cf6d7d05`，1000 epoch，world_size 1（单卡分支），global batch 4096，seed 42；SID `c3d33c89…`，三码碰撞 `0.42612`（≥0.40，按既有越闸流程如实标注）。
+- Stage3（冻结）：generation `Dec-05-2026_20-44-21`，trainer `a0780aa6…`（ACCEPTANCE.json 冻结值），150 epoch、beam 20、seed 42、world_size 1、global batch 4096、infer 512；test R@10 **0.07860**、R@5 0.06669、NDCG@10 0.06185（n=24,772）。
+- 另有一次 HEAD trainer `83618216…` 的漂移测量（batch 1024）：R@10 0.05886，标 `PROTOCOL_DRIFT`，不作为本轮记录。
+- Stage4 audit：HEAD-trainer generation `20-16-56` 为 `PASS/archive_ready`；冻结 generation `20-44-21` 为 `FAIL`（旧 trainer 的 test_final 缺 `stage3_checkpoint_sha256`、audit 期望 batch 1024 而冻结单卡为 4096、无 `decode_trace_manifest.json` 且独立重放 trace 无 `target_sid`）。
+- 冻结 checkpoint 只读重放 trace：24,772 行、`rank_mismatches=0`、R@10 `0.0785968`；六件套已归档 R2 **356**。完整记录见 `results/research/issue667/STAGE3_RUN_RECORD.md`。
+- 结论：机制对齐 ALIGNED；冻结协议实跑低于 0.0845 线，且 SID 越闸，按 `BELOW_BAR + waived` 记录，不改对齐判定。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

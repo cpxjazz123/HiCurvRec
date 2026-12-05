@@ -1,0 +1,102 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_rot2_rq",
+  "run_id": "stage2_f5db440d732a494ca82d08e2cf6d7d05",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
+    "commit": "83088739d8725900484c2bccd146f2dc044ad711"
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f5db440d732a494ca82d08e2cf6d7d05/TIGER_2018_rot2_rq/result/item_sids.json",
+    "sha256": "c3d33c89e1aa70296b9ac2ae7296525bf635c014c7c50537ffe581a4f55a64b9"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f5db440d732a494ca82d08e2cf6d7d05/TIGER_2018_rot2_rq/result/item_sids.json",
+  "sid_sha256": "c3d33c89e1aa70296b9ac2ae7296525bf635c014c7c50537ffe581a4f55a64b9",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 4.034405778894052,
+  "l1_distinct": 53,
+  "distinct_l2_prefixes": 1249,
+  "distinct_l3_triples": 5694,
+  "distinct_full": 5694,
+  "l3_collision": 0.42612376536988505,
+  "l1_pos_prefix_hit": 0.15848538672694978,
+  "l1_neg_prefix_hit": 0.03928345223875702,
+  "l3_refinement_gain_bits": 3.2996158873886277,
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 3.0365642998767743,
+  "conditional_prefix_survival_difference": 0.47428317024572697,
+  "entropy_bits": {
+    "l1": 5.048645452114004,
+    "l2": 8.599052744832909,
+    "l3": 11.898668632221536
+  },
+  "codebook_occupancy": [
+    53,
+    113,
+    254
+  ],
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      3926,
+      1496,
+      808
+    ],
+    "expected_negative_mass_by_level": [
+      973.1296788584888,
+      160.8743642858879,
+      10.58935902396473
+    ],
+    "positive_hit_rates_by_level": [
+      0.15848538672694978,
+      0.06039076376554174,
+      0.03261747133860811
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.03928345223875702,
+      0.006494201690856124,
+      0.00042747291393366424
+    ],
+    "l1_positive_hit_rate": 0.15848538672694978,
+    "l1_negative_hit_probability": 0.03928345223875702,
+    "l1_hard_er": 4.034405778894052,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 3.0365642998767743,
+    "conditional_prefix_survival_difference": 0.47428317024572697
+  },
+  "catalogue": {
+    "items": 9922,
+    "l1_distinct": 53,
+    "distinct_l2_prefixes": 1249,
+    "distinct_l3_triples": 5694,
+    "l3_collision": 0.42612376536988505,
+    "l3_refinement_gain_bits": 3.2996158873886277,
+    "prefix_entropy_bits": {
+      "l1": 5.048645452114004,
+      "l2": 8.599052744832909,
+      "l3": 11.898668632221536
+    },
+    "codebook_occupancy": [
+      53,
+      113,
+      254
+    ]
+  },
+  "caliber": "three-code collision = 1 - distinct L3 triples / items; gate is < 0.40"
+}

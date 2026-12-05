@@ -1,0 +1,216 @@
+{
+  "schema": "genrec.stage4.audit/1",
+  "generated_at": "2026-12-05T10:06:05Z",
+  "scanned": 11,
+  "counts": {
+    "PASS": 6,
+    "INCOMPLETE": 0,
+    "FAIL": 5
+  },
+  "archive_ready": 6,
+  "runs": [
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq",
+      "verdict": "FAIL",
+      "archive_ready": false,
+      "issues": [
+        {
+          "check": "test_final_key",
+          "status": "MISSING",
+          "detail": "test_final lacks stage3_checkpoint_sha256"
+        },
+        {
+          "check": "stage3_run_id",
+          "status": "FAIL",
+          "detail": "test_final stage3_run_id does not name this generation"
+        },
+        {
+          "check": "stage3_config_batch_size",
+          "status": "FAIL",
+          "detail": "stage3_input_config batch_size=4096 != 1024"
+        },
+        {
+          "check": "training_log",
+          "status": "MISSING",
+          "detail": "missing HG_Rec.log"
+        },
+        {
+          "check": "predictions",
+          "status": "MISSING",
+          "detail": "no predictions/rank*.jsonl"
+        },
+        {
+          "check": "trace_manifest",
+          "status": "FAIL",
+          "detail": "missing decode_trace_manifest.json"
+        },
+        {
+          "check": "decode_trace.npz",
+          "status": "MISSING",
+          "detail": "missing /fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_rot2_rq/decode_trace.npz"
+        },
+        {
+          "check": "training_metrics",
+          "status": "MISSING",
+          "detail": "missing /fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_rot2_rq/training_metrics.jsonl"
+        }
+      ]
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-01-2026_07-36-08",
+      "verdict": "FAIL",
+      "archive_ready": false,
+      "issues": [
+        {
+          "check": "test_final_key",
+          "status": "MISSING",
+          "detail": "test_final lacks stage3_checkpoint_sha256"
+        },
+        {
+          "check": "stage3_config_batch_size",
+          "status": "FAIL",
+          "detail": "stage3_input_config batch_size=4096 != 1024"
+        },
+        {
+          "check": "trace_manifest",
+          "status": "FAIL",
+          "detail": "missing decode_trace_manifest.json"
+        },
+        {
+          "check": "decode_trace.npz",
+          "status": "MISSING",
+          "detail": "missing /fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-01-2026_07-36-08/decode_trace.npz"
+        }
+      ]
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-02-2026_06-08-12",
+      "verdict": "FAIL",
+      "archive_ready": false,
+      "issues": [
+        {
+          "check": "test_final_key",
+          "status": "MISSING",
+          "detail": "test_final lacks stage3_checkpoint_sha256"
+        },
+        {
+          "check": "stage3_config_batch_size",
+          "status": "FAIL",
+          "detail": "stage3_input_config batch_size=4096 != 1024"
+        },
+        {
+          "check": "trace_manifest",
+          "status": "FAIL",
+          "detail": "missing decode_trace_manifest.json"
+        },
+        {
+          "check": "decode_trace.npz",
+          "status": "MISSING",
+          "detail": "missing /fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-02-2026_06-08-12/decode_trace.npz"
+        }
+      ]
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-04-2026_21-02-00",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": []
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-04-2026_21-43-27",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": []
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-04-2026_22-24-55",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": []
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-04-2026_23-07-01",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": []
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-05-2026_00-40-19",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": []
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-05-2026_14-28-47",
+      "verdict": "FAIL",
+      "archive_ready": false,
+      "issues": [
+        {
+          "check": "test_final_key",
+          "status": "MISSING",
+          "detail": "test_final lacks stage3_checkpoint_sha256"
+        },
+        {
+          "check": "stage3_config_batch_size",
+          "status": "FAIL",
+          "detail": "stage3_input_config batch_size=4096 != 1024"
+        },
+        {
+          "check": "trace_manifest",
+          "status": "FAIL",
+          "detail": "missing decode_trace_manifest.json"
+        },
+        {
+          "check": "trace_arrays",
+          "status": "FAIL",
+          "detail": "decode_trace.npz lacks ['target_sid']"
+        }
+      ]
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-05-2026_20-16-56",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": []
+    },
+    {
+      "arm": "TIGER_2018_rot2_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-05-2026_20-44-21",
+      "verdict": "FAIL",
+      "archive_ready": false,
+      "issues": [
+        {
+          "check": "test_final_key",
+          "status": "MISSING",
+          "detail": "test_final lacks stage3_checkpoint_sha256"
+        },
+        {
+          "check": "stage3_config_batch_size",
+          "status": "FAIL",
+          "detail": "stage3_input_config batch_size=4096 != 1024"
+        },
+        {
+          "check": "trace_manifest",
+          "status": "FAIL",
+          "detail": "missing decode_trace_manifest.json"
+        },
+        {
+          "check": "decode_trace.npz",
+          "status": "MISSING",
+          "detail": "missing /fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_rot2_rq/logs/Amazon_2018_Instruments/Dec-05-2026_20-44-21/decode_trace.npz"
+        }
+      ]
+    }
+  ],
+  "report_path": "/fs04/ar57/wenyu/GeneRec/results/research/stage4/audits/audit_20261205T100605Z.json"
+}
