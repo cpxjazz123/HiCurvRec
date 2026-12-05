@@ -110,7 +110,7 @@
 | Rotation | **ALIGNED** | #655 精确反向回退改用真实单位轴;#666 解码器入口只保留作者单次停止梯度旋转/缩放;#667 每层承诺项改用真实递推残差(删除 L3 特判);证据 `.../83088739d872__1a236440215c__issue667.json` |
 | LETTER | **ALIGNED** | #656 协同损失改为论文 raw-dot 批内 InfoNCE（去掉 cosine/0.07 温度、改为批内 CF），多样性改为码字-only 反传；证据 `.../cb35e1ea20cc__00ed04f4b50e__issue656.json` |
 | CoST | **ALIGNED** | 逐式核对 Eq. (3)(4) 与 L_re+L_co 组合、共享码本/唯一三码；证据 `.../8f668e64990d__df0b40f487b8__issue657.json` |
-| QuaSID | **ALIGNED** | #657 同触发假负例掩码、#686 用户级 Swing 正对、#687 式 (5b) 归约、#688 训练/HaMR/评估/导出硬选码统一、#689 恢复论文离线 margin 0.8/0.5、#690 公开参考权重 0.2/0.1；证据 `.../550932b2b09a__00ed04f4b50e__issue690.json` |
+| QuaSID | **ALIGNED** | #657 同触发假负例掩码、#686 用户级 Swing 正对、#687 式 (5b) 归约、#688 训练/HaMR/评估/导出硬选码统一、#689 恢复论文离线 margin 0.8/0.5、#690 公开参考权重 0.2/0.1、#691 式 (13) 的 N+epsilon 归约；证据 `.../3c9a3a941fb4__00ed04f4b50e__issue691.json` |
 | HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
 | Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；证据 `.../b2b2c429854f__00ed04f4b50e__guided.json` |
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
@@ -275,6 +275,12 @@
 
 - 旧权重 `1.0/0.5`，在边际、掩码、硬码、归约和上游梯度相同时使两项 HaMR 贡献及直接编码器梯度整体大 5 倍；完整碰撞权重还超出附录 A.2 的离线范围 0.05–0.8。修复只把 `LAMBDA_FULL/LAMBDA_PARTIAL` 改为 §5.6 公开参考 `0.2/0.1`，docstring 同步；#689 的 0.8/0.5 边际、R=1、CVPM/Swing、硬选码和归约不变。
 - 单对 full 0.6：0.04（旧 0.20）；partial 0.4：0.01（旧 0.05）；组合 0.04（旧 0.20）；真实 RQ 路径 0.19（旧 0.95）；损失与梯度对显式 0.2/0.1 独立参考 ≤1e−6，旧/新梯度比 5。0.8/0.5 边界和 CVPM/半径外对仍为零。QuaSID 测试 34/34；#689/#688/#687/#686/#657 回归保持；仅 `quasid.py` 与两个测试文件变更；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue690/REPORT.md`。
+
+
+### 2026-12-06 #691：QuaSID 按式 (13) 归约两类 HaMR 碰撞对
+
+- 旧实现 `sum(hinge)/max(N,1)` 对非空组等价于精确除以 N；式 (13) 要求每组除以 `N + epsilon`，且 epsilon>0 由论文留空。修复新增 `HAMR_EPSILON=1e-6`，分母改为 `count.to(dist.dtype)+epsilon`，零 hinge 的合格对仍计入，空组贡献与梯度精确为零。
+- 高精度对照：full N=2 距离 0.6 为 0.03999998（旧 0.04），partial N=2 距离 0.4 为 0.009999995（旧 0.01）；零 hinge 合格对 N=4 为 0.07999998（旧 0.08）；full N=4 + partial N=2 为 0.0399999875（旧 0.04）。真实 RQ float32 路径为 0.18999995，对独立参考与梯度误差 1.16e−8。QuaSID 测试 42/42；#690/#689/#688/#687/#686/#657 回归保持；仅 `quasid.py` 与三个 HaMR 测试文件变更；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue691/REPORT.md`。
 
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
