@@ -48,3 +48,24 @@ curl -X POST https://<host>/hook/<path_secret> -H 'x-github-event: issues' -d '{
 - relay 只监听 127.0.0.1，公网入口只有隧道；`config.json` 含两个密钥，勿入库（已 gitignore）。
 - 本机没有 t3 relay 账号（`relay.t3.codes` 的 hook 由 T3 Connect 账号创建），因此这里用 cloudflared quick tunnel 复刻同样的「公网 relay → 本地触发」结构。
 - 服务只在 omp 会话存活 + `/routine-server start` 后可用；否则 relay 返回 502，GitHub 会重投。
+
+## 2026-12-05 切换：走 relay.t3.codes（T3 Connect）
+
+现有三条 `relay.t3.codes` webhook 由 T3 Connect 环境创建，结构为
+`https://relay.t3.codes/v1/hooks/<endpointKey>/<hook-name>/<secret>`。本机已登录 T3 Connect
+（`t3 connect login`，环境已 link），因此改用同一入口：
+
+1. `~/.t3/workflows/ten-mech-issue-watch.ts`（副本：本目录 `t3_workflow.ts`）定义
+   `webhook("github")` 触发器，`t3 workflow hooks` 给出 `/api/hooks/wf-.../<secret>` 路径；
+2. 公网 URL = `https://relay.t3.codes/v1/hooks/<endpointKey>` + 该路径（去掉 `/api/hooks` 前缀），
+   `endpointKey` 取自托管隧道名 `t3coderelay-managedendpoint-prod-<key>` 的最后 16 位；
+3. GitHub hook `720840687` 已指向该 URL（events=issues，JSON，secret 保留）；
+4. 工作流只做一件事：把事件文本 POST 给 `127.0.0.1:7424/routines/ten-mech-issue-watch/trigger`，
+   实际检查/完成 issue 仍由 omp 例程执行。
+
+已验证：`curl` 带签名 POST 到 relay 返回 `202 {"runId":...}`，工作流运行到 `forward` 步；
+当前唯一缺口是 omp 的 `/routine-server start`（7424 未监听），否则该步报
+`connect ECONNREFUSED 127.0.0.1:7424` 并暂停。
+
+因此 `relay.py` / cloudflared quick tunnel / `update_hook.py` 仅作为无 T3 Connect 时的备用路径，
+现已停用（隧道与本地 relay 进程已停止）；若 T3 服务或 Connect 失效，可改回备用路径。
