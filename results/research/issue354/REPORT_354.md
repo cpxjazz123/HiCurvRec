@@ -98,3 +98,22 @@
 当前仅三个组满足「冻结协议 + R@10 > 0.0845」的**指标过线**（`METRIC_PASS`，尚无机制证据）：LETTER5 0.10225（R2 184）、QuaSID2 0.08994（R2 185）、GRIT3 0.08615（R2 186）。R3-VAE / Rotation2 / QINCo3 闸门拒；Rotation2 新版本（collision 0.3628）待 Stage3。
 
 结论收紧：在补齐机制对齐证据（`mechanism_evidence/`，代码路径或论文公式路径 + 真实入口 + checkpoint 重载导出）之前，任何组都不得标 `REPRO_PASS` 或“复现成功”。第 5 组论文口径更正为 arXiv:2609.22227（Guided SID），CAT-ID2 仅辅助参考。
+
+### 2026-12-05 对齐状态（evidence-first，审计唯一口径）
+
+`python3 .agent/skills/ten-mechanism-repro/scripts/audit_ten.py --repo .` 当前结果：
+
+| 组 | 状态 | 本轮处置 |
+|---|---|---|
+| Rotation | **ALIGNED** | #655 精确反向回退改用真实单位轴；证据 `alignment/14f414c64696__1a236440215c__issue655.json` |
+| LETTER | **ALIGNED** | #656 协同损失改为论文 raw-dot 批内 InfoNCE（去掉 cosine/0.07 温度、改为批内 CF），多样性改为码字-only 反传；证据 `.../cb35e1ea20cc__00ed04f4b50e__issue656.json` |
+| CoST | **ALIGNED** | 逐式核对 Eq. (3)(4) 与 L_re+L_co 组合、共享码本/唯一三码；证据 `.../8f668e64990d__df0b40f487b8__issue657.json` |
+| QuaSID | **ALIGNED** | #657 补上 L_cl 同触发商品假负例掩码（CVPM/HaMR 已逐式核对）；证据 `.../1f00a9217946__00ed04f4b50e__issue657.json` |
+| HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
+| Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；证据 `.../b2b2c429854f__00ed04f4b50e__guided.json` |
+| DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
+| R3-VAE | **MISALIGNED** | 缺参考向量投影 α/e0、rating 用错误评分、SC/PD 未实现；#660 |
+| GRIT | **MISALIGNED** | 集成变换缺低秩 M、行归一化与 W 谱约束；#661（半径代理已对齐） |
+| QINCo | **MISALIGNED** | 条件网络缺 affine+L=4 residual blocks，基码本初始化不同；#662（逐候选条件已具备） |
+
+注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

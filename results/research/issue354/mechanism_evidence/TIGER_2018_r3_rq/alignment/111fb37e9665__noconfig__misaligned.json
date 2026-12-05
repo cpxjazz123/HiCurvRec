@@ -1,0 +1,36 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_r3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq",
+    "commit": "111fb37e966579f82098b05b5fad4a1ee72f2b40",
+    "source_digest": "88e96b9f97d00c91a0d48b508b3988e27cafba0bbf6166f36a7fe214b1f49e4f",
+    "config_sha256": null,
+    "config": {},
+    "config_path": ""
+  },
+  "reference": {
+    "id": "arXiv:2604.11440v3",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/07_R3-VAE.md",
+        "sha256": "f6f729b518031d9c8d5efcd2a139dd363c489407f9cf3cbf9aac4fd18449c0a4"
+      }
+    ]
+  },
+  "verdict": "MISALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [],
+    "findings": [
+      "The paper projects x by the learnable reference vector alpha=<x,r>/||r||^2 and starts from e0=x-alpha r, then scores codewords with the normalised dot product and a full softmax; candidate R3VQLayer uses a per-dimension reference-weighted squared Euclidean score, a top-K softmax with temperature, and has no alpha/e0 projection. The paper's SC/PD metrics and L_metric=-SC+PD are not implemented."
+    ]
+  },
+  "deviation": {
+    "candidate_file": "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/model/layers.py",
+    "candidate_lines": "300-330",
+    "deviation": "The paper projects x by the learnable reference vector alpha=<x,r>/||r||^2 and starts from e0=x-alpha r, then scores codewords with the normalised dot product and a full softmax; candidate R3VQLayer uses a per-dimension reference-weighted squared Euclidean score, a top-K softmax with temperature, and has no alpha/e0 projection. The paper's SC/PD metrics and L_metric=-SC+PD are not implemented.",
+    "check": "On a fixed latent/codebook, compute the paper's e0 and s_k=<e,c>/(||e|| ||c||) and the candidate's score -(latent-emb)^2*ref; the argmax and weights differ. grep for 'SC('/'PD('/'metric' finds no implementation."
+  },
+  "gap": "",
+  "checked_at": "2026-12-05T07:20:27.998736+00:00"
+}

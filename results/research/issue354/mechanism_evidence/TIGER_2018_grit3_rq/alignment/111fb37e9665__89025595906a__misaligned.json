@@ -1,0 +1,66 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_grit3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq",
+    "commit": "111fb37e966579f82098b05b5fad4a1ee72f2b40",
+    "source_digest": "08032fb122ba453af88f16a26d5e82a5dcaf2cb2609cb952bf1be998e8cf3e59",
+    "config_sha256": "89025595906aa434821729af0da39e155bbdaa17894ed1500bb43d71cc0c1daf",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "grit",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2602.01140",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/08_GRIT-VQ.md",
+        "sha256": "12dbbd996e24920228c9ab6d3aef8c683269246dcd411793ef804140f4eb2be6"
+      }
+    ]
+  },
+  "verdict": "MISALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [],
+    "findings": [
+      "The paper's default integrated transform is E'=row_normalise(M E W) with M=A B^T of small rank r and a spectral clipping of W. GritVQLayer implements only E W (M=I) and applies neither the row-wise L2 normalisation nor the spectral constraint."
+    ]
+  },
+  "deviation": {
+    "candidate_file": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/model/layers.py",
+    "candidate_lines": "160-190",
+    "deviation": "The paper's default integrated transform is E'=row_normalise(M E W) with M=A B^T of small rank r and a spectral clipping of W. GritVQLayer implements only E W (M=I) and applies neither the row-wise L2 normalisation nor the spectral constraint.",
+    "check": "Set a nontrivial low-rank M and compare get_code_embs() with row_normalise(M @ E @ W); the candidate returns E @ W. The candidate has no M/row-normalisation/spectral-clip parameters."
+  },
+  "gap": "",
+  "checked_at": "2026-12-05T07:20:29.145125+00:00"
+}

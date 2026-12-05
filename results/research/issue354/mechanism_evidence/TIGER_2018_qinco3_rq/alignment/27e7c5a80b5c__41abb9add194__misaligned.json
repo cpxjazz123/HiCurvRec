@@ -1,0 +1,70 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_qinco3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq",
+    "commit": "27e7c5a80b5c7b76e95e55d4b802cbe6c6931f37",
+    "source_digest": "f3fa82480b383e0f76da7c4ebac1f853a73d3ce95b274dd742dadd7712cac502",
+    "config_sha256": "41abb9add1949711abbae66d85a0393d6be4f22b60dd4751564dc36a8263ace9",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "qinco",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/10_QINCo.md",
+        "sha256": "bbffd6f2a0c59116d3da8a01dd9a2af6698c8f52c5f032260e09670cca65a8a5"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/README.md",
+        "sha256": "a86eff0c8a811131947ae389247a2682d4befd81e37cb9b24bdcffa4dcfbc010"
+      }
+    ]
+  },
+  "verdict": "MISALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [],
+    "findings": [
+      "The paper's f first applies an affine 2D->D projection and then L=4 residual blocks (each D->h->D with an input-output residual connection), with f_1=identity and base codebooks initialised from a pre-trained conventional RQ. QincoLayer uses one 2D->h->D MLP added to the base codeword and initialises the base codebooks by per-level residual KMeans."
+    ]
+  },
+  "deviation": {
+    "candidate_file": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq/model/qinco.py",
+    "candidate_lines": "22-45",
+    "deviation": "The paper's f first applies an affine 2D->D projection and then L=4 residual blocks (each D->h->D with an input-output residual connection), with f_1=identity and base codebooks initialised from a pre-trained conventional RQ. QincoLayer uses one 2D->h->D MLP added to the base codeword and initialises the base codebooks by per-level residual KMeans.",
+    "check": "Inspect candidate_vectors and count the residual blocks (one MLP, no block loop); inspect RQLayer.init_codebook, which runs KMeans per level instead of loading a pre-trained RQ base."
+  },
+  "gap": "",
+  "checked_at": "2026-12-05T07:20:30.445205+00:00"
+}
