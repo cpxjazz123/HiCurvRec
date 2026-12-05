@@ -205,4 +205,13 @@
 - 按 #676 限制未运行完整 Stage2/Stage3。
 
 
+### 2026-12-06 #677：LETTER 正则绑定真实训练批次与量化
+
+- 旧路径数据加载器只返回 embedding,`LetterAux.step` 每 epoch 独立抽 256 个商品自行量化后追加梯度,正则项与实际微批次/量化无逐批绑定。
+- 修复:loader 保留真实 item id;`RQVAE.forward(return_quantized=True)` 返回本次累计量化向量;每个微批次用 `(batch, batch_ids)`、同一前向的 `quantized`/硬 `tokens` 与其 CF 行计算两项正则,与基础损失相加后单次反传;删除独立辅助批。
+- 对照:修复前 Eq.(3) 5.72056,与批次 A 参考 4.35342 差 1.36714、与 B 参考 4.33626 差 1.38431;修复后批次 A 精确等于其参考,B 交叉项差 0.046866;联合反传与独立参考最大梯度误差 0。
+- 真实入口 1 epoch smoke(非完整 Stage2):loss 0.00052522、recon 0.00050410、collision 0.040617、导出 9922 SID,退出码 0。#656 六项、首轮启用、硬选码/重载、LETTER5 8/8 测试全部通过。证据 `.../0f15a6b132d8__00ed04f4b50e__issue677.json`(ALIGNED)。
+- 按 #677 限制未运行完整 Stage2/Stage3。
+
+
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

@@ -187,18 +187,17 @@ def regression_behaviours():
     emb = torch.randn(300, 32)
     aux = l2.LetterAux(REPO, ARM, emb, torch.device("cpu"), 1, 0)
     items = torch.arange(17, 17 + 64)
-    aux.next_batch = lambda: items.numpy()
-    stats = aux.step(model, epoch=1)
+    _, _, _, tokens, quantized = model(emb[items], return_quantized=True)
+    _, stats = aux.auxiliary_loss(model, items, quantized, tokens, epoch=1)
     with torch.no_grad():
-        q_step, _, _, _ = model.rq(model.encoder(emb[items]))
-        ref = l2.collab_loss(q_step, aux.collab[items], aux.proj_weight)
+        ref = l2.collab_loss(quantized, aux.collab[items], aux.proj_weight)
     err = abs(float(stats["collab"]) - float(ref))
     behaviours.append(behaviour(
         "collab_uses_the_batch_cf_rows",
         "author CF_loss(dense_out, cf_embedding[emb_idx]) with arange(B) targets",
         torch.tensor(float(stats["collab"])),
         ref, 1e-5,
-        "fixed 64-item batch through LetterAux.step on a small RQVAE",
+        "fixed 64-item batch through LetterAux.auxiliary_loss on a small RQVAE",
         extra={"step_value": float(stats["collab"]), "reference_value": float(ref)}))
 
     # 6. Real training path: both encoder and codebooks receive the auxiliary grads.
@@ -209,13 +208,12 @@ def regression_behaviours():
     emb = torch.randn(600, 768)
     aux = l2.LetterAux(REPO, ARM, emb, torch.device("cpu"), 1, 0)
     items = torch.arange(11, 11 + 128)
-    aux.next_batch = lambda: items.numpy()
-    model.encoder(emb[items]).pow(2).mean().backward()
-    enc_before = [p.grad.detach().clone() if p.grad is not None else None
-                  for p in model.encoder.parameters()]
-    code_before = [p.grad.detach().clone() if p.grad is not None else None
-                   for layer in model.rq.vq_layers for p in layer.parameters()]
-    stats = aux.step(model, epoch=1)
+    reconstructed, parts, _, tokens, quantized = model(emb[items], return_quantized=True)
+    base, _ = entry.CRITERION(reconstructed, emb[items], parts)
+    aux_loss, stats = aux.auxiliary_loss(model, items, quantized, tokens, epoch=1)
+    (base + aux_loss).backward()
+    enc_before = None
+    code_before = None
 
     def delta(params, before):
         total = 0.0
@@ -226,13 +224,14 @@ def regression_behaviours():
             total += float((p.grad - base).abs().sum())
         return total
 
-    enc_delta = delta(model.encoder.parameters(), enc_before)
-    code_delta = delta((q for layer in model.rq.vq_layers for q in layer.parameters()),
-                       code_before)
+    enc_delta = sum(float(p.grad.abs().sum()) for p in model.encoder.parameters()
+                    if p.grad is not None)
+    code_delta = sum(float(p.grad.abs().sum()) for layer in model.rq.vq_layers
+                     for p in layer.parameters() if p.grad is not None)
     behaviours.append(behaviour(
         "real_path_updates_encoder_and_codebooks",
-        "the real RQVAE forward plus LetterAux.step (native encoder grad seeds "
-        "the 10% budget; collab reaches encoder/codebook, diversity codebook)",
+        "the real RQVAE forward plus LetterAux.auxiliary_loss on the same batch "
+        "and quantisation (collab reaches the encoder, diversity the codebook)",
         f"enc_delta={enc_delta:.3e} code_delta={code_delta:.3e} "
         f"losses={stats}",
         None, 0.0,

@@ -1,0 +1,315 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_letter5_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq",
+    "commit": "0f15a6b132d890ce6c62005133274e704be55b4a",
+    "source_digest": "bc852651fed991e2885e3d91fa832c7c39a232b9b328369cee35e7efd5c0d1d3",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2405.07314v3",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/01_LETTER.md",
+        "sha256": "5c46af07f436ea1a1a2368f62ee08ebfa48eb8822e7dda6ca0d5b9459957676b"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/models/vq.py",
+        "sha256": "ebb0d92623abc38a3cd4952255e2d8ded098ac1472f13a62e234591040010516"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/models/rqvae.py",
+        "sha256": "797b61e5c9037b8649d90c746f41f51bd60c0c922b46d7233374e4da65f45c00"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/trainer.py",
+        "sha256": "e9554af6530187376e1dfed9b3462e9817552fe53a7c326b8e5e2fe31451fea2"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "constrained_kmeans_labels_match_the_author_solver",
+        "input": "three seed-fixed 256x32 codebooks; the fixture holds the author package's labels and the candidate must reproduce them exactly",
+        "reference": "author trainer.py::constrained_km / k_means_constrained 0.7.3, size_min=min(N/2k,10), size_max=6k, max_iter=10, n_init=10",
+        "candidate": "candidate labels for 3 fixed codebooks",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "fixtures": 3,
+        "mismatched": []
+      },
+      {
+        "name": "diversity_loss_matches_the_author_equation",
+        "input": "16 codewords in four same-cluster groups, seeded positive sampling",
+        "reference": "Eq. (4): masked self codeword, same-cluster positive, raw-dot CE (author vq.py::diversity_loss, temp=1)",
+        "candidate": "tensor(2.9558)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "positives": [
+          1,
+          7,
+          9,
+          13
+        ]
+      },
+      {
+        "name": "diversity_gradient_is_codebook_only",
+        "input": "level_diversity(residual, layer, indices, labels, rng) then backward",
+        "reference": "author vq.py: diversity is computed from embedding(indices) before x_q = x + (x_q - x).detach(), so the encoder residual gets no gradient",
+        "candidate": "residual_grad=0.000e+00 codebook_grad=1.983e+01",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "residual_grad_sum": 0.0,
+        "codebook_grad_sum": 19.827163696289062
+      },
+      {
+        "name": "collab_loss_matches_the_author_raw_inner_product",
+        "input": "six 32-d queries, six 64-d CF vectors, fixed isometric 32->64 map",
+        "reference": "Eq. (3) and rqvae.py::CF_loss: cross_entropy(q_hat @ cf.T, arange(B)); no cosine normalisation and no temperature",
+        "candidate": "tensor(7.2346)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "legacy_cosine_temp_value": 3.0605576038360596,
+        "legacy_difference": 4.174059152603149
+      },
+      {
+        "name": "collab_uses_the_batch_cf_rows",
+        "input": "fixed 64-item batch through LetterAux.auxiliary_loss on a small RQVAE",
+        "reference": "author CF_loss(dense_out, cf_embedding[emb_idx]) with arange(B) targets",
+        "candidate": "tensor(4.5009)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "step_value": 4.500850677490234,
+        "reference_value": 4.500850677490234
+      },
+      {
+        "name": "real_path_updates_encoder_and_codebooks",
+        "input": "full 768-d tokenizer config, 128-item seeded batch, eval mode",
+        "reference": "the real RQVAE forward plus LetterAux.auxiliary_loss on the same batch and quantisation (collab reaches the encoder, diversity the codebook)",
+        "candidate": "enc_delta=1.193e+01 code_delta=1.700e+00 losses={'collab': 5.058167934417725, 'div': 10.149140357971191}",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "encoder_delta": 11.927419896237552,
+        "codebook_delta": 1.6999841332435608,
+        "stats": {
+          "collab": 5.058167934417725,
+          "div": 10.149140357971191
+        },
+        "vq_type": "vq"
+      },
+      {
+        "name": "each_micro_batch_uses_its_own_ids_and_quantisation",
+        "input": "two disjoint 64-item micro-batches through one model; the batch's own quantised vector is scored against its own CF rows and against the other batch",
+        "reference": "author Eq. (3): quantised batch against cf_embedding[emb_idx] of the same batch",
+        "candidate": "A=4.353420 ref_A=4.353420 B=4.336256 ref_B=4.336256",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "batch_A": {
+          "stats": {
+            "collab": 4.353419780731201,
+            "div": 8.14211654663086
+          },
+          "reference": 4.353419780731201,
+          "cross_reference": 4.306554317474365
+        },
+        "batch_B": {
+          "stats": {
+            "collab": 4.33625602722168,
+            "div": 8.171883583068848
+          },
+          "reference": 4.33625602722168,
+          "cross_reference": 4.360255718231201
+        }
+      },
+      {
+        "name": "diversity_uses_this_forward_selected_codewords",
+        "input": "same ids and quantisation, first-level codes shifted",
+        "reference": "author Eq. (4): embedding(indices) of the forward's hard codes",
+        "candidate": "div_forward=8.142117 div_other_codes=11.603967",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "forward": 8.14211654663086,
+        "shifted": 11.60396671295166
+      },
+      {
+        "name": "single_backward_equals_base_plus_the_batch_terms",
+        "input": "same parameters, micro-batch and RQ forward; independent reference sum",
+        "reference": "author _train_epoch: one backward over base + COEFF_COLLAB*Eq.(3) + COEFF_DIV*mean Eq.(4)",
+        "candidate": "max_abs_gradient_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "max_abs_gradient_error": 0.0,
+        "stats": {
+          "collab": 4.353419780731201,
+          "div": 8.14211654663086
+        }
+      },
+      {
+        "name": "regularisers_run_at_first_and_later_epochs",
+        "input": "auxiliary_loss at epochs 1 and 2 on the same ids",
+        "reference": "#674 keeps both terms active from the first update; no epoch gate",
+        "candidate": "epoch_1={'collab': 4.353419780731201, 'div': 8.14211654663086} epoch_2={'collab': 4.353419780731201, 'div': 6.926533222198486}",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "measurement": {
+          "1": {
+            "collab": 4.353419780731201,
+            "div": 8.14211654663086
+          },
+          "2": {
+            "collab": 4.353419780731201,
+            "div": 6.926533222198486
+          }
+        }
+      },
+      {
+        "name": "pre_fix_regulariser_batch_was_not_the_training_batch",
+        "input": "the pre-fix tree extracted from git: the aux draw overlaps but is not either training micro-batch, and its Eq. (3) matches neither reference",
+        "reference": "a1e0ddfc4ff1 LetterAux.step drew its own item batch once per epoch",
+        "candidate": "before={'step_signature': '(self, raw_module, epoch=None)', 'sampled_size': 256, 'overlap_A': 51, 'overlap_B': 52, 'stats_collab': 5.7205610275268555, 'ref_A': 4.353419780731201, 'ref_B': 4.33625602722168, 'diff_A': 1.3671412467956543, 'diff_B': 1.3843050003051758}",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "before": {
+          "step_signature": "(self, raw_module, epoch=None)",
+          "sampled_size": 256,
+          "overlap_A": 51,
+          "overlap_B": 52,
+          "stats_collab": 5.7205610275268555,
+          "ref_A": 4.353419780731201,
+          "ref_B": 4.33625602722168,
+          "diff_A": 1.3671412467956543,
+          "diff_B": 1.3843050003051758
+        }
+      },
+      {
+        "name": "hard_code_selection_and_reload_still_hold",
+        "input": "layer._indices(distances, False) equals argmin; rq.state_dict save/load reproduces the token matrix on the same latent",
+        "reference": "#656 keeps the author hard assignment and the exported SID",
+        "candidate": "hard=True reload=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "measurement": {
+          "hard_equals_argmin": true,
+          "reload_tokens_equal": true
+        }
+      },
+      {
+        "name": "real_entry_one_epoch_smoke",
+        "input": "one full epoch at the frozen hyper-parameters in a dedicated output dir",
+        "reference": "the modified trainer with its real loader and exported SID",
+        "candidate": "smoke={'present': True, 'exit_code': 0, 'epoch': ['0.00052522', '0.00050410', '0.040617'], 'exported_items': 9922}",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue656/letter_alignment.md",
+        "smoke": {
+          "present": true,
+          "exit_code": 0,
+          "epoch": [
+            "0.00052522",
+            "0.00050410",
+            "0.040617"
+          ],
+          "exported_items": 9922
+        }
+      }
+    ],
+    "adaptations": [
+      "The frozen CF teacher is 64-d while the codebook is 32-d; the candidate embeds the quantised vector with a fixed seeded orthonormal map (64x32), as in #656.",
+      "Eq. (4) is computed from embedding(indices) before the STE, so its gradient is codebook-only, as in #656.",
+      "Issue #674 keeps both terms active from the first update; #676 uses their fixed coefficients; #677 binds them to each real training micro-batch and its single RQ forward. The optimizer accumulation, global clipping and protocol are unchanged."
+    ]
+  },
+  "repair": {
+    "issue": 677,
+    "before_commit": "a1e0ddfc4ff157d7b74c2e6e128ece94b0b908b6",
+    "before_source_sha256": {
+      "train_rqvae.py": "a00288de00dd64af22906f9ad5c6fa649462c29503640db4b2af219ad61e3dfa",
+      "letter2.py": "c1d6cf47d452c10825eeb8f88b219427a48b75ccd84cff9246009ede3c246f4b",
+      "model/model.py": "f00683ecbc87888890b587cd34eb496c779360ea7c724f6f0e53cd8aaa4d23c1",
+      "tests/test_letter5.py": "a309a066c1bc522fddb803268fd1408429fb786e9885f6a1496e89cfb19621cd",
+      "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64"
+    },
+    "after_source_sha256": {
+      "train_rqvae.py": "371404c1c3a456264c121342a3abd997a865e16e8a53e257a4190c689c525500",
+      "letter2.py": "af24dd0500ee78f486e6125ade4b566ff056e1b0c3ab53ca03fafe987d1b123f",
+      "model/model.py": "1e8cc4bd5baf20c4606a3086adfad4cb2e8cb4dae972384927b720dc28df4bd7",
+      "tests/test_letter5.py": "22e94e0845fd54641d42047be2767f412fe40f6e06fcc0115623c7d450c723fb",
+      "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64"
+    },
+    "config_changed": false,
+    "real_entry_smoke": {
+      "present": true,
+      "exit_code": 0,
+      "epoch": [
+        "0.00052522",
+        "0.00050410",
+        "0.040617"
+      ],
+      "exported_items": 9922
+    },
+    "full_stage2_or_stage3_run": false
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T13:49:36.341800+00:00"
+}
