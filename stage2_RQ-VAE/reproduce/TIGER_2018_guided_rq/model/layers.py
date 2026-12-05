@@ -337,7 +337,10 @@ class RQLayer(nn.Module):
             num_unused_codes += unused
             output[:, level] = indices
         if torch.is_grad_enabled():
-            quantized_x = quantized_x + codebook_direct - codebook_direct.detach()
+            # Compute the zero-forward difference before adding it: the
+            # left-to-right form (quantized_x + direct) - direct rounds the hard
+            # sum against the larger fine-level partial sum and can cancel it.
+            quantized_x = quantized_x + (codebook_direct - codebook_direct.detach())
         # The levels are reported, not summed: the scalar belongs to the loss module.
         return quantized_x, per_level_parts, num_unused_codes, output
 
