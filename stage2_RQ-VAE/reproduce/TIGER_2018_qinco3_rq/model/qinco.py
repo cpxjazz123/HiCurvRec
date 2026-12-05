@@ -20,12 +20,17 @@ import torch.nn as nn
 
 
 class ResidualBlock(nn.Module):
-    """Paper f: x + MLP(x), MLP = Linear(d,h) -> ReLU -> Linear(h,d)."""
+    """Paper f: x + MLP(x), MLP = Linear(d,h,bias=False) -> ReLU -> Linear(h,d,bias=False).
+
+    The author keeps the bias only in the concatenation projection
+    (issue #669); the residual MLP itself is bias-free.
+    """
 
     def __init__(self, dim: int, hidden: int):
         super().__init__()
         self.mlp = nn.Sequential(
-            nn.Linear(dim, hidden), nn.ReLU(), nn.Linear(hidden, dim))
+            nn.Linear(dim, hidden, bias=False), nn.ReLU(),
+            nn.Linear(hidden, dim, bias=False))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return x + self.mlp(x)
