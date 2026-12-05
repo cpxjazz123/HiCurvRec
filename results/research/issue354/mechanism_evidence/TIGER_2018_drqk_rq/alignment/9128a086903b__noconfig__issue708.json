@@ -1,0 +1,101 @@
+{
+ "candidate": {
+  "arm": "TIGER_2018_drqk_rq",
+  "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq",
+  "commit": "9128a086903b58f502249729f2d83adb3419e09c",
+  "source_digest": "26153e941d770667a51dcb64560ef114f5d0dfe9430bd1e6cce5bd8be04bb58a",
+  "config_sha256": null,
+  "config": {},
+  "config_path": ""
+ },
+ "reference": {
+  "id": "arXiv:2606.01844v1",
+  "artifacts": [
+   {
+    "path": "reprodce_data/md/06_DRQ.md",
+    "sha256": "aebacf80e56abdda00f52f9b72462a4f36cbf97bf54260409064aac6d3ccd844"
+   },
+   {
+    "path": "reprodce_data/SOURCES.md",
+    "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+   }
+  ],
+  "equations": "section 4 Eq. (2): E||x - D(E(x))||_2^2; base lambda=0"
+ },
+ "verdict": "ALIGNED",
+ "alignment": {
+  "path": "paper",
+  "behaviors": [
+   {
+    "name": "equation2_per_item_squared_l2",
+    "input": "the 3-D counterexample (errors [1,2,2] and [0,0,0]), a 5x7 pair, and a zero-error control",
+    "reference": "paper Eq. (2): mean over items of ||x-D(E(x))||_2^2 = 4.5 for the counterexample, 0 for identical",
+    "candidate": "new=4.5; old_mse=1.5; old*3=4.5; 5x7 error=0.000e+00; zero=0.000e+00",
+    "max_abs_error": 0.0,
+    "threshold": 1e-12,
+    "passed": true,
+    "example_new": 4.5,
+    "example_old_mse": 1.5,
+    "dimension": 3
+   },
+   {
+    "name": "equation2_direct_gradient_not_scaled_by_dimension",
+    "input": "5x7 float64 reconstruction leaf and target, fixed seed 2",
+    "reference": "d/dy mean_i sum_j (y_ij - x_ij)^2; the old MSE gradient is exactly 1/d of it",
+    "candidate": "gradient error=0.000e+00; old_gradient*7 error=2.220e-16; old_gradient gap=9.966e-01",
+    "max_abs_error": 2.220446049250313e-16,
+    "threshold": 1e-12,
+    "passed": true,
+    "dimension": 7
+   },
+   {
+    "name": "real_continuous_path_uses_equation2",
+    "input": "16 random 8-D items through decoder(encoder(x)) from the candidate model",
+    "reference": "per-item squared L2 mean; encoder/decoder gradients nonzero, RQ stack none",
+    "candidate": "loss error=0.000e+00; encoder grad=4.471249; decoder grad=10.924077; RQ leak=False",
+    "max_abs_error": 0.0,
+    "threshold": 1e-06,
+    "passed": true,
+    "encoder_grad": 4.471249297261238,
+    "decoder_grad": 10.924077033996582,
+    "rq_grad_leak": false
+   },
+   {
+    "name": "equal_sized_chunks_match_single_batch",
+    "input": "4 items split into two equal 2-item chunks",
+    "reference": "the real loop's loss/n_chunks accumulation equals the single-batch gradient",
+    "candidate": "max parameter-gradient difference=1.192e-07",
+    "max_abs_error": 1.1920928955078125e-07,
+    "threshold": 1e-06,
+    "passed": true
+   },
+   {
+    "name": "candidate_drq_suite",
+    "input": "full candidate test suite from the repository root",
+    "reference": "all tests pass",
+    "candidate": "8 passed, 1 warning in 5.03s",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true,
+    "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests -q (cwd=repo root)"
+   },
+   {
+    "name": "endpoint_checkpoint_export_regression",
+    "input": "Issue #707 binding test: 32 random 8-D items, three 4-way residual KMeans levels, seed 42",
+    "reference": "checkpoint equals the fitted memory codebooks and reload reproduces exported SID",
+    "candidate": "1 passed, 1 warning in 4.71s",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true,
+    "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests/test_drq_checkpoint_binding.py -q (cwd=repo root)"
+   }
+  ]
+ },
+ "deviation": {},
+ "gap": "",
+ "changed_files": [
+  "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests/test_continuous_l2.py",
+  "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/train_rqvae.py"
+ ],
+ "checked_at": "2026-12-05T23:14:57.799725+00:00"
+}
