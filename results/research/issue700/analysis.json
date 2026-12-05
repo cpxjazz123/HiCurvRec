@@ -1,0 +1,82 @@
+{
+  "schema": "genrec.issue700.baseline_range/1",
+  "arm": "TIGER_2018_graphffl_rq",
+  "runs": {
+    "R1": {
+      "hits": 2307,
+      "rows": 24772,
+      "recall_at_10": 0.09312933957694171,
+      "generation": "Dec-06-2026_08-42-58"
+    },
+    "R2": {
+      "hits": 2206,
+      "rows": 24772,
+      "recall_at_10": 0.08905215565961569,
+      "generation": "Dec-06-2026_08-57-46"
+    },
+    "R3": {
+      "hits": 2324,
+      "rows": 24772,
+      "recall_at_10": 0.09381559825609559,
+      "generation": "Dec-06-2026_09-10-38"
+    }
+  },
+  "paired_vs_498": {
+    "R1": {
+      "reference_hits": 2304,
+      "candidate_hits": 2307,
+      "delta_hits": 3,
+      "delta_pp": 0.01211044727918581,
+      "gained_rows": 396,
+      "lost_rows": 393
+    },
+    "R2": {
+      "reference_hits": 2304,
+      "candidate_hits": 2206,
+      "delta_hits": -98,
+      "delta_pp": -0.39560794445341607,
+      "gained_rows": 360,
+      "lost_rows": 458
+    },
+    "R3": {
+      "reference_hits": 2304,
+      "candidate_hits": 2324,
+      "delta_hits": 20,
+      "delta_pp": 0.08073631519457392,
+      "gained_rows": 405,
+      "lost_rows": 385
+    }
+  },
+  "original_498_excluded_from_range": {
+    "hits": 2304,
+    "rows": 24772,
+    "recall_at_10": 0.09300823510414985,
+    "generation": "Dec-02-2026_21-47-21"
+  },
+  "range": {
+    "min": 2206,
+    "median": 2307.0,
+    "max": 2324,
+    "span": 118,
+    "source": "three reruns only; original 2,304 excluded"
+  },
+  "calibrated": {
+    "baseline_ref_ffl": 2324,
+    "s_ffl": 2354,
+    "rule": "baseline_ref = max(three reruns); S = baseline_ref + 30"
+  },
+  "reevaluation": {
+    "#683": {
+      "hits": 2321,
+      "passes": false
+    },
+    "#685": {
+      "hits": 2264,
+      "passes": false
+    },
+    "#665": {
+      "hits": 2253,
+      "passes": false
+    }
+  }
+}
