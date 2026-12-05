@@ -12,3 +12,6 @@
 - Layer metrics: l1_hard_er `20.1473`, l1_pos_prefix_hit `0.127886`, l1_neg_prefix_hit `0.0063476`, l3_collision `0.0351744`, l3_refinement_gain `0.855530 bits`, distinct L2 `6483`, distinct trigrams `9573`.
 - Smoke PASS; behavior graph NOT_APPLICABLE.
 - Stage3 started `15:45:14`, pid 4151058.
+- Stage3 `2,578 / 24,772` R@10 `0.1040691`; gate A PASS.
+- Stage4 `audit_20261205T045831Z` PASS; R2 `r2:genrec/347/`.
+- Issue #647 commented and closed; commit `f9663b105`.
