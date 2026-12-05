@@ -245,15 +245,17 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-BEHAVIOR_WEIGHT_MAX = 0.2
-RAMP_START_EPOCH = 500
+# LETTER's collaborative and diversity terms belong to the tokenizer objective
+# from the first training update (paper trainer.py::_train_epoch calls
+# RqVae.compute_loss immediately). Issue #674 removed the epoch gate and the
+# 500-epoch ramp; the ramp's final non-zero budget is kept as the constant.
+LETTER_AUX_WEIGHT = 0.2
 
 
-def behavior_weight(epoch: int) -> float:
-    """The verified LETTER auxiliary weight ramp (0 until epoch 500, up to 0.2)."""
-    span = max(EPOCHS - RAMP_START_EPOCH, 1)
-    alpha = min(max((epoch - RAMP_START_EPOCH) / span, 0.0), 1.0)
-    return BEHAVIOR_WEIGHT_MAX * alpha
+def letter_aux_weight(epoch: int) -> float:
+    """The auxiliary gradient budget: active at every epoch, never time-gated."""
+    del epoch
+    return LETTER_AUX_WEIGHT
 
 
 def main() -> None:
@@ -374,7 +376,7 @@ def main() -> None:
             (loss / n_chunks).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
-        epoch_weight = behavior_weight(epoch)
+        epoch_weight = letter_aux_weight(epoch)
         letter_stats = letter_aux.step(raw_module, epoch_weight, epoch)
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)

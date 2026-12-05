@@ -233,9 +233,6 @@ class LetterAux:
 
     def step(self, raw_module, weight, epoch=None):
         stats = {"collab": 0.0, "div": 0.0, "scale": 0.0}
-        if weight <= 0.0:
-            self.last = stats
-            return stats
         if epoch is not None and self._labels_epoch != epoch:
             self._refresh_labels(raw_module)
             self._labels_epoch = epoch
