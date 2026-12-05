@@ -1,0 +1,156 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_guided_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+    "commit": "bba98ac72c778ee521ca41fbd11ecef90e5cc0e3",
+    "source_digest": "e55a7b75cf30b9951bd77a6312c9fe99bc24265211d2a040fa25cb5945f5ea51",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2609.22227v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/05_GuidedSID.md",
+        "sha256": "d4a47ebc2501ce647ac92ec3182f651b0d8f0c36b84850a29691d6088edf18bf"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+      }
+    ],
+    "equations": "sections 3.1-3.2 equation (1): free levels hard-select by per-item squared Euclidean distance; direct coordinate differences are the reference"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "expanded_distance_false_tie_is_removed",
+        "input": "real 32-D RQVAE, encoder latent (1,0,...), layer-1 codewords c0=(1,2^-13), c1=(1,0), other rows far; forced first code 0",
+        "reference": "direct per-coordinate squared differences give [2^-26, 0], so the hard argmin is c1; the old expansion gives [0, 0] and the false tie c0",
+        "candidate": "old distances row=[0.0, 0.0, 9801.0, 39601.0]; new distances row=[1.4901161193847656e-08, 0.0, 9801.0, 39601.0]; old index=0; expected=1; tokens equal=True; export equal=True; decoder input equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue703/REPORT.md",
+        "dtype": "float32",
+        "old_distances": [
+          0.0,
+          0.0,
+          9801.0,
+          39601.0
+        ],
+        "new_distances": [
+          1.4901161193847656e-08,
+          0.0,
+          9801.0,
+          39601.0
+        ]
+      },
+      {
+        "name": "codeword_swap_and_true_tie_keep_the_direct_order",
+        "input": "same counterexample with c0/c1 swapped; then c1 forced equal to c0",
+        "reference": "direct distances select the lower index at an exact tie and follow the codeword position when distinct codes are swapped",
+        "candidate": "swap tokens/export match=True; true-tie distances exact=True; tie index=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue703/REPORT.md",
+        "dtype": "float32"
+      },
+      {
+        "name": "random_distances_and_both_free_levels_match_direct_reference",
+        "input": "64 random 32-D latents against 256 random codewords; random RQVAE with 64 inputs and random forced first codes",
+        "reference": "direct coordinate squared differences and their hard argmin agree exactly; both free levels' forward and export indices agree",
+        "candidate": "distance max error=0.000e+00; argmin equal=True; both-free-level tokens/export equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue703/REPORT.md",
+        "dtype": "float32"
+      },
+      {
+        "name": "codebook_initialization_residual_uses_direct_argmin",
+        "input": "12 random vectors; four-codeword VQLayer.master KMeans initialization",
+        "reference": "the returned residual is x minus the direct-nearest codeword",
+        "candidate": "max residual error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue703/REPORT.md",
+        "dtype": "float32"
+      },
+      {
+        "name": "export_and_reload_keep_direct_hard_sid",
+        "input": "counterexample model; get_indices; state_dict reload into a fresh model",
+        "reference": "the exported SID and the same-weight reloaded SID are identical and keep the forced first code",
+        "candidate": "reload equal=True; first forced=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue703/REPORT.md"
+      },
+      {
+        "name": "inherited_696_to_702_suite",
+        "input": "full candidate test suite from the repository root, including the new exact-distance test and #696-#702 regressions",
+        "reference": "all tests pass",
+        "candidate": "25 passed, 1 warning in 34.48s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue703/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests -q (cwd=repo root)"
+      },
+      {
+        "name": "only_distance_and_new_test_changed",
+        "input": "diff against the issue base b2670a28f2f8",
+        "reference": "only the Euclidean distance registry/module and the new test",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/distances/__init__.py, stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/distances/distance.py, stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_distance_exactness.py",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue703/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/distances/__init__.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/distances/distance.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/tests/test_distance_exactness.py"
+        ]
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-05T22:09:35.450820+00:00"
+}
