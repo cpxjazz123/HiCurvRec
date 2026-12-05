@@ -4,24 +4,24 @@
   "version": "stage2_5a7e66398f554540b323ecbac507ceea",
   "sid_sha256": "1988603b5839fc725d512dcf44b06ef04af847b073b1ef246b0a7dcabd49cb11",
   "alignment": {
-    "path": "code|paper",
-    "reference": "SOURCES.md entry (repo@commit::symbol | arXiv:id Eq(n))",
-    "evidence": "results/research/issue354/mechanism_evidence/artifacts/<file>",
-    "checked": false,
-    "max_abs_error": null,
-    "notes": "论文未指定处的适配假设逐条列出"
+    "path": "paper",
+    "reference": "arXiv:2410.06424v2 Algorithm 1/\u00a74.1 + cfifty/rotation_trick@99104924::VQVAE.get_very_efficient_rotation / forward(rot=True)",
+    "evidence": "results/research/issue354/mechanism_evidence/artifacts/rot2_alignment.md",
+    "checked": true,
+    "max_abs_error": 0.0,
+    "notes": "multi-level adaptation (decoder-side single rotation over the cumulative hard Q plus a zero-valued per-level chain term) is a paper-unspecified assumption, checked by the alignment artifact"
   },
   "real_path": {
-    "entry": "",
-    "source_digest": "",
-    "export_manifest_sha256": "",
-    "checkpoint_reload_ok": false,
-    "evidence": ""
+    "entry": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq/train_rqvae.py",
+    "source_digest": "f6cb7b89ad889e4a8f3cd7e9356ae7a429cad042bbc293dfe44ef1dc56bde6cd",
+    "export_manifest_sha256": "3b5252396c3bea71f0e721cd025b6e75dae1587751a6c283198477881e194c71",
+    "checkpoint_reload_ok": true,
+    "evidence": "results/research/issue354/mechanism_evidence/artifacts/rot2_reload_export.md"
   },
   "admission": {
-    "collision": 0.3628,
+    "collision": 0.36283007458173755,
     "gate_ok": true,
-    "record": ""
+    "record": "results/stage2_RQ-VAE/TIGER_2018_rot2_rq/stage2_metrics/1988603b5839fc725d512dcf44b06ef04af847b073b1ef246b0a7dcabd49cb11.json"
   },
   "stage3": {
     "generation": "",
