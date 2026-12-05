@@ -1,0 +1,58 @@
+"""Check docling markdown quality for the ten papers.
+
+Reports structural counts and whether the key LaTeX tokens of each paper's
+central equations survived conversion (formula-enrichment sanity), so a silent
+formula drop is visible instead of assumed.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+PAPERS = ROOT / "papers"
+
+# Central-equation tokens that must appear if the formulas converted correctly.
+EXPECT = {
+    "01_LETTER": ["L_{", "quant", "\\mathcal{L}", "\\sum"],
+    "02_CoST": ["\\mathcal{L}", "\\sum", "q", "z"],
+    "03_QuaSID": ["\\mathcal{L}", "\\sum", "collision", "\\alpha"],
+    "04_HG-Rec": ["\\tanh", "\\|", "\\sum", "c^"],
+    "05_GuidedSID_CAT-ID2": ["\\mathcal{L}", "\\sum", "category", "ID"],
+    "06_DRQ": ["\\mathcal{L}", "\\sum", "residual", "\\|"],
+    "07_R3-VAE": ["\\mathcal{L}", "\\sum", "r^", "\\alpha"],
+    "08_GRIT-VQ": ["\\mathcal{L}", "\\sum", "r", "\\sigma"],
+    "09_RotationTrick": ["R", "\\|", "q", "\\nabla"],
+    "10_QINCo": ["\\sum", "W", "\\|", "softmax"],
+}
+
+
+def main() -> int:
+    rows = []
+    for md in sorted(PAPERS.glob("*.md")):
+        text = md.read_text(encoding="utf-8")
+        disp = len(re.findall(r"\$\$", text)) // 2
+        inline = len(re.findall(r"(?<!\$)\$(?!\$)", text)) // 2
+        headers = len(re.findall(r"^#{1,3} ", text, flags=re.M))
+        tables = len(re.findall(r"^\|.*\|.*$", text, flags=re.M))
+        want = EXPECT.get(md.stem, [])
+        missing = [t for t in want if t not in text]
+        rows.append({
+            "paper": md.stem,
+            "lines": text.count("\n"),
+            "headers": headers,
+            "table_rows": tables,
+            "display_formulas": disp,
+            "inline_formulas": inline,
+            "missing_key_tokens": missing,
+        })
+    print(json.dumps(rows, indent=2, ensure_ascii=False))
+    bad = [r["paper"] for r in rows if r["display_formulas"] < 5 or r["missing_key_tokens"]]
+    print("SUSPECT:", bad)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
