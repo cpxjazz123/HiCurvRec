@@ -49,6 +49,25 @@ class MLP(nn.Module):
         return self.mlp(x)
 
 
+class _HardStraightThrough(torch.autograd.Function):
+    """Forward the exact hard codeword; pass the gradient to the latent only.
+
+    The old expression ``x + (x_q - x).detach()`` has an identity backward edge
+    but its forward value is the rounded sum, not the looked-up codeword.  This
+    function returns the codeword unchanged, gives the encoder the identity
+    gradient, and stops the codebook gradient, which is the same local Jacobian
+    the old expression implemented.
+    """
+
+    @staticmethod
+    def forward(ctx, quantized: torch.Tensor, latent: torch.Tensor) -> torch.Tensor:
+        return quantized.detach()
+
+    @staticmethod
+    def backward(ctx, grad_output: torch.Tensor):
+        return None, grad_output
+
+
 class VQLayer(nn.Module):
     """Trainable vector quantizer from RecBole3.0."""
 
@@ -142,7 +161,15 @@ class VQLayer(nn.Module):
         # two mean squared errors the term is made of.
         quant_parts = (commitment_loss(latent, x_q), codebook_loss(latent, x_q))
         if forced_indices is None:
-            x_q = x + (x_q - x).detach()
+            # Issue #701: the previous x + (x_q - x).detach() could round the
+            # forward value away from the looked-up code vector (x=1,
+            # x_q=2^-26 returned 0).  Keep the hard lookup value exactly and
+            # preserve the old local Jacobian: identity to the latent, stop to
+            # the code vector.  Other VQ variants keep their existing path.
+            if type(self) is VQLayer:
+                x_q = _HardStraightThrough.apply(x_q, x)
+            else:
+                x_q = x + (x_q - x).detach()
         # Issue 481: a forced first layer feeds its code vector straight into the
         # decoder, so the reconstruction gradient trains that code vector; the
         # index came from the frozen attribute bucket, not from an argmin, so no
