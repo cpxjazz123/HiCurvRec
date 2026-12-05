@@ -1442,3 +1442,10 @@
   fails the gate: run `stage2_a21d2c28`, 1000 epochs, raw_unique 5152/9922
   (collision 0.480), levels [72, 127, 255, 101]. All three reconstruction-branch
   variants (0.451, 0.447, 0.480) are above 0.40; the mechanism is rejected.
+
+## 2026-12-05 Reconstruction STE: out-of-gate Stage3 measurement (#632)
+
+- The hybrid SID (collision 0.4803) was measured in the frozen Stage3 with the
+  owner waiver (out-of-gate, not a pass): generation Dec-05-2026_00-40-19,
+  test recall@10 **0.0693**, recall@5 0.0580, ndcg@10 0.0538.
+  Below the bar 0.0845; the mechanism is rejected on the readout as well.
