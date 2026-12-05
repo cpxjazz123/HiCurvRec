@@ -1,0 +1,84 @@
+{
+  "dataset": "Amazon-2018 Instruments",
+  "inputs": {
+    "stage0": "results/stage0_build_parquet_2018/",
+    "stage1": "stage1_GeneEmbedding/output_2018/sentence_t5.npy"
+  },
+  "stage2": {
+    "epochs": 1000,
+    "global_batch": 4096,
+    "seed": 42
+  },
+  "gate": {
+    "collision_max_exclusive": 0.4
+  },
+  "stage3": {
+    "epochs": 150,
+    "eval_start_epoch": 75,
+    "beam": 20,
+    "seed": 42,
+    "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+    "world_size": [
+      1,
+      4
+    ]
+  },
+  "acceptance": {
+    "test_recall_at_10_strictly_greater": 0.0845
+  },
+  "evidence": {
+    "dir": "results/research/issue354/mechanism_evidence",
+    "require_alignment": true,
+    "require_checkpoint_reload": true
+  },
+  "reports": {
+    "table": "results/research/issue354/REPORT_354.md",
+    "log": "results/research/issue354/V1_PROTOCOL_RUNS.md",
+    "sources": "reprodce_data/SOURCES.md"
+  },
+  "mechanisms": [
+    {
+      "name": "LETTER",
+      "arm": "TIGER_2018_letter5_rq"
+    },
+    {
+      "name": "CoST",
+      "arm": "TIGER_2018_cost3_rq"
+    },
+    {
+      "name": "QuaSID",
+      "arm": "TIGER_2018_quasid2_rq"
+    },
+    {
+      "name": "HG-Rec",
+      "arm": "TIGER_2018_hgrec3_rq"
+    },
+    {
+      "name": "Guided",
+      "arm": "TIGER_2018_guided_rq"
+    },
+    {
+      "name": "DRQ",
+      "arm": "TIGER_2018_drqk_rq"
+    },
+    {
+      "name": "R3-VAE",
+      "arm": "TIGER_2018_r3_rq"
+    },
+    {
+      "name": "GRIT",
+      "arm": "TIGER_2018_grit3_rq"
+    },
+    {
+      "name": "Rotation",
+      "arm": "TIGER_2018_rot2_rq"
+    },
+    {
+      "name": "QINCo",
+      "arm": "TIGER_2018_qinco3_rq"
+    }
+  ],
+  "exceptions": {
+    "HG-Rec": "issue #436 contract: real manifold constraints, zero/coincident finite gradients, per-level distance and residual reconciliation, checkpoint reload re-export, frozen Stage3; a HG-Rec result that does not satisfy #436 is not a reproduction pass even if the metric clears the bar."
+  }
+}
