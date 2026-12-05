@@ -130,7 +130,9 @@ class VQLayer(nn.Module):
 
         x_q = F.embedding(embed_ind, self.get_code_embs()).view(x.shape)
         quant_loss = F.mse_loss(x_q, x.detach()) + self.beta * F.mse_loss(x, x_q.detach())
-        x_q = x + (x_q - x).detach()
+        if self.training:
+            # Straight-through value for the continuous Stage2 objective.
+            x_q = x + (x_q - x).detach()
         return x_q, quant_loss, unused_codes, embed_ind.view(*x.shape[:-1])
 
     def embed_code(self, embed_id: torch.Tensor) -> torch.Tensor:
