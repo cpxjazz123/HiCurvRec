@@ -316,11 +316,12 @@ class RQLayer(nn.Module):
                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
             layers.append(layer)
         self.vq_layers = nn.ModuleList(layers)
-        # Issue #649: the layer-2+ commitment gradient reaches the encoder
-        # directly as e - sg(sum of previous hard codes), instead of travelling
-        # through the previous layers' RotationSTE (I - J_rotation) paths.  The
-        # flag exists only so the short control can reproduce the #632 path.
-        self.commitment_direct = True
+        # Issue #651: only L2 (0-indexed level 1) keeps the direct commitment
+        # encoder graph e - sg(previous cumulative hard codes); L3+ uses the
+        # #632 per-level residual backprop.  The set exists so the short control
+        # can reproduce the #632 (empty), #649 (levels 1,2) and #651 ({1})
+        # paths from the same code.
+        self.commitment_direct_levels = {1}
 
     def forward(
         self,
@@ -335,7 +336,7 @@ class RQLayer(nn.Module):
         hard_sum = torch.zeros_like(x)
         for level, vq_layer in enumerate(self.vq_layers):
             quant, quant_parts, unused, indices = vq_layer(residual, infer_use_sk)
-            if self.commitment_direct and level >= 1:
+            if level in self.commitment_direct_levels:
                 # Same forward value as residual, but its gradient to x is the
                 # identity: x - sg(previous cumulative hard codes).  The current
                 # level's target code stays stop-gradient inside commitment_loss.

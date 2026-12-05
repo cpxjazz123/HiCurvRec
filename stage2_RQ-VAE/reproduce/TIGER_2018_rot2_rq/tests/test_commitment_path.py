@@ -1,11 +1,10 @@
-"""Issue #649: the layer-2+ commitment gradient reaches the encoder directly.
+"""Issue #651: only L2 commitment keeps the direct encoder residual.
 
-The reconstruction path is the admitted #632 scaled hybrid, unchanged.  For
-levels 2 and later, the commitment term must use the numerically identical hard
-residual but with gradient `d residual / d e = I`, i.e. `e - sg(sum previous
-hard codes)`, instead of travelling through the previous layers' RotationSTE
-(`I - J_rotation`).  The current level's target code stays stop-gradient and no
-commitment gradient reaches the codebooks.
+The reconstruction is the admitted #632 scaled hybrid.  The commitment term of
+L2 (0-indexed level 1) uses the numerically identical hard residual with the
+direct encoder graph `e - sg(previous cumulative hard codes)`; L3 (level 2)
+restores the #632 per-level residual backprop.  The #632 (empty set) and #649
+(levels {1,2}) paths are reproducible from the same code for the short control.
 """
 from __future__ import annotations
 
@@ -52,19 +51,30 @@ def _codes(model, e):
     return tokens, codes
 
 
-def test_forward_values_and_sid_are_identical_to_the_control():
+def _commit_grads(model, e0, levels):
+    e = e0.detach().clone().requires_grad_(True)
+    model.rq.commitment_direct_levels = set(levels)
+    parts = model.rq(e)[1]
+    g2 = torch.autograd.grad(parts[1][0], e, retain_graph=True)[0]
+    g3 = torch.autograd.grad(parts[2][0], e)[0]
+    return g2, g3
+
+
+def test_forward_values_and_sid_identical_across_modes():
     model, x = _model_and_batch()
     with torch.no_grad():
         e = model.encoder(x)
-        model.rq.commitment_direct = True
-        direct = model.rq(e)
-        model.rq.commitment_direct = False
-        control = model.rq(e)
-        model.rq.commitment_direct = True
-    assert torch.equal(direct[3], control[3])
-    for (dc, dk), (cc, ck) in zip(direct[1], control[1]):
-        assert torch.allclose(dc, cc, atol=1e-6)
-        assert torch.allclose(dk, ck, atol=1e-6)
+        outputs = []
+        for levels in (set(), {1}, {1, 2}):
+            model.rq.commitment_direct_levels = set(levels)
+            outputs.append(model.rq(e))
+        model.rq.commitment_direct_levels = {1}
+    base = outputs[0]
+    for other in outputs[1:]:
+        assert torch.equal(base[3], other[3])
+        for (bc, bk), (oc, ok) in zip(base[1], other[1]):
+            assert torch.allclose(bc, oc, atol=1e-6)
+            assert torch.allclose(bk, ok, atol=1e-6)
 
 
 def test_decoder_value_is_q_and_reconstruction_vjp_is_the_632_parallel_sum():
@@ -86,52 +96,25 @@ def test_decoder_value_is_q_and_reconstruction_vjp_is_the_632_parallel_sum():
     chain = torch.autograd.grad(model.rq(e_chain)[0], e_chain, g)[0]
     e_rot = e_cap.detach().clone().requires_grad_(True)
     rot = torch.autograd.grad(RotationSTE.apply(e_rot, q.detach()), e_rot, g)[0]
-    reference = rot + chain
-    assert torch.allclose(candidate, reference, atol=1e-5), (
-        (candidate - reference).abs().max().item())
+    assert torch.allclose(candidate, rot + chain, atol=1e-5)
 
 
-def test_layer2_commitment_gradient_uses_the_direct_residual():
+def test_l2_is_direct_and_l3_matches_the_632_control():
     model, x = _model_and_batch(seed=5)
     with torch.no_grad():
         e0 = model.encoder(x)
         tokens, codes = _codes(model, e0)
-    e = e0.detach().clone().requires_grad_(True)
-    model.rq.commitment_direct = True
-    parts = model.rq(e)[1]
-    commit = sum(p[0] for p in parts[1:])  # levels 2 and 3
-    grad = torch.autograd.grad(commit, e)[0]
-    n = e.numel()
-    expected = torch.zeros_like(e)
-    previous = codes[0]
-    for level in range(1, len(parts)):
-        expected = expected + 2.0 * (e.detach() - previous - codes[level]) / n
-        previous = previous + codes[level]
-    assert torch.allclose(grad, expected, atol=1e-6), (
-        (grad - expected).abs().max().item())
-
-
-def test_control_flag_restores_the_previous_path_and_it_differs():
-    model, x = _model_and_batch(seed=7)
-    with torch.no_grad():
-        e0 = model.encoder(x)
-        tokens, codes = _codes(model, e0)
-    def grad_for(flag):
-        e = e0.detach().clone().requires_grad_(True)
-        model.rq.commitment_direct = flag
-        parts = model.rq(e)[1]
-        return torch.autograd.grad(sum(p[0] for p in parts[1:]), e)[0]
-    direct = grad_for(True)
-    control = grad_for(False)
-    model.rq.commitment_direct = True
+    g2_direct, g3_control = _commit_grads(model, e0, set())
+    g2_l2, g3_l2 = _commit_grads(model, e0, {1})
+    g2_both, g3_both = _commit_grads(model, e0, {1, 2})
     n = e0.numel()
-    expected = torch.zeros_like(e0)
-    previous = codes[0]
-    for level in range(1, len(codes)):
-        expected = expected + 2.0 * (e0.detach() - previous - codes[level]) / n
-        previous = previous + codes[level]
-    assert torch.allclose(direct, expected, atol=1e-6)
-    assert not torch.allclose(control, expected, atol=1e-5)
+    expected_l2 = 2.0 * (e0.detach() - codes[0] - codes[1]) / n
+    assert torch.allclose(g2_l2, expected_l2, atol=1e-6)
+    assert torch.allclose(g2_both, expected_l2, atol=1e-6)
+    assert not torch.allclose(g2_direct, expected_l2, atol=1e-5)
+    # L3 in the L2-only mode must be exactly the #632 per-level path.
+    assert torch.allclose(g3_l2, g3_control, atol=1e-6)
+    assert not torch.allclose(g3_both, g3_control, atol=1e-5)
 
 
 def test_commitment_sends_no_gradient_to_the_codebooks():
@@ -139,9 +122,9 @@ def test_commitment_sends_no_gradient_to_the_codebooks():
     with torch.no_grad():
         e0 = model.encoder(x)
     e = e0.detach().clone().requires_grad_(True)
-    model.rq.commitment_direct = True
+    model.rq.commitment_direct_levels = {1}
     parts = model.rq(e)[1]
-    sum(p[0] for p in parts[1:]).backward()
+    (parts[1][0] + parts[2][0]).backward()
     for layer in model.rq.vq_layers:
         grad = layer.get_code_embs().grad
         assert grad is None or float(grad.abs().sum()) == 0.0
