@@ -148,6 +148,59 @@
     "after_candidate_commit": "a230045e752afc55dcecb6d16deaa80af3668319",
     "old_base_last_max_abs_deviation": 1.6945306062698364
   },
-  "experiment_records": {},
+  "experiment_records": {
+    "stage2_run_id": "stage2_3b241c6710744926998313a428cead99",
+    "stage2_candidate_commit": "a230045e752afc55dcecb6d16deaa80af3668319",
+    "sid_sha256": "14c4c127a2769a0bd5795e97b59c7e41b68f9c51d5593f96db94cc16dab7594c",
+    "sid_collision": 0.9984882080225761,
+    "collision_gate_waived": true,
+    "quant_error": 7.46846476737301,
+    "effective_rank": 1.078740063757617,
+    "stage3_frozen": {
+      "generation": "Dec-05-2026_21-35-59",
+      "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+      "world_size": 1,
+      "global_train_batch": 4096,
+      "infer_batch_per_process": 512,
+      "epochs": 150,
+      "beam": 20,
+      "seed": 42,
+      "n_eval": 24772,
+      "test_recall@10": 0.08356208622638463,
+      "test_recall@5": 0.07246084288713063,
+      "test_ndcg@10": 0.0685127367717927,
+      "protocol": "ACCEPTANCE.json frozen trainer + hyperparameters; single-card branch",
+      "checkpoint_sha256": "302cb226dc1ead2a8771e819aad11fca6320f42361ba7ce88fde34ca7851738e"
+    },
+    "stage3_recall_bar": 0.0845,
+    "result": "BELOW_BAR (0.08356 < 0.0845) and collision gate waived; SID severely collapsed",
+    "decode_trace": {
+      "path": "results/stage3_T5Train/TIGER_2018_qinco3_rq/logs/Amazon_2018_Instruments/Dec-05-2026_21-35-59/decode_trace.npz",
+      "rows": 24772,
+      "r10": 0.08356208622638463,
+      "rank_mismatches": 0,
+      "forced_first_hit_rate": 0.10842887130631358,
+      "sid_in_final_rate": 0.09865977716777007,
+      "final20_share": 0.9009769094138543
+    },
+    "r2": {
+      "bucket": "genrec",
+      "number": "358",
+      "key": "r2:genrec/358/",
+      "uploaded": true
+    },
+    "stage4_audit": {
+      "audit": "results/research/stage4/audits/audit_20261205T110247Z.json",
+      "verdict": "FAIL",
+      "archive_ready": false,
+      "issues": [
+        "test_final lacks stage3_checkpoint_sha256 (frozen trainer predates the key)",
+        "audit expects batch_size 1024; the frozen trainer uses the documented single-card 4096",
+        "decode_trace_manifest.json is absent (old trainer did not write it)",
+        "decode_trace.npz lacks target_sid (standalone replay format)"
+      ],
+      "trace_replay": "generated read-only; 0 rank mismatches at r10 0.0835621"
+    }
+  },
   "checked_at": "2026-12-05T10:22:54.024703+00:00"
 }

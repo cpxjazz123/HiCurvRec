@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Issue #667: layered Stage2 metrics for the accepted rot2 SID (#63).
+"""Issue #667/#668: layered Stage2 metrics for an accepted SID run (#63).
 
 Definitions follow tools/issue252/layer_metrics.py: exact legal uniform
 catalogue negatives, no sampled assets, and the removed legacy G3 is marked
@@ -122,10 +122,11 @@ def validation_metrics(rows, examples):
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--arm", default=ARM)
     parser.add_argument("--run-id", default=RUN_ID)
     args = parser.parse_args()
     repo = _repo_root()
-    result = repo / "results/stage2_RQ-VAE/_runs" / args.run_id / ARM / "result"
+    result = repo / "results/stage2_RQ-VAE/_runs" / args.run_id / args.arm / "result"
     sid_path = result / "item_sids.json"
     payload = json.loads(sid_path.read_text(encoding="utf-8"))
     ordered = [payload[str(item)] for item in range(len(payload))]
@@ -140,10 +141,10 @@ def main() -> int:
     sid_sha = _sha(sid_path)
     commit = subprocess.check_output(
         ["git", "-C", str(repo), "log", "-1", "--format=%H", "--",
-         "stage2_RQ-VAE/reproduce/" + ARM], text=True).strip()
+         "stage2_RQ-VAE/reproduce/" + args.arm], text=True).strip()
     record = {
         "schema": "genrec.sid_layers/1",
-        "arm": ARM,
+        "arm": args.arm,
         "run_id": args.run_id,
         "candidate": {"tree": "stage2_RQ-VAE/reproduce/" + ARM, "commit": commit},
         "sid": {"path": str(sid_path), "sha256": sid_sha},
@@ -173,7 +174,7 @@ def main() -> int:
         "catalogue": catalogue,
         "caliber": "three-code collision = 1 - distinct L3 triples / items; gate is < 0.40",
     }
-    output = (repo / "results/stage2_RQ-VAE" / ARM / "stage2_metrics"
+    output = (repo / "results/stage2_RQ-VAE" / args.arm / "stage2_metrics"
               / (sid_sha + ".json"))
     output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
