@@ -114,7 +114,7 @@
 | DRQ | **ALIGNED** | #659 训练改为连续 VAE（无 STE/commitment）+ post-hoc 残差 K-Means，补 Eq. (1) O_π/K_eff；证据 `.../5ef715bf2775__noconfig__drq.json` |
 | R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；证据 `.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
-| QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks；#668 基础码字先进入仿射/残差块；#669 残差 MLP 两次线性去偏置；#670 基础码本用传统残差 KMeans 拟合（不经条件网络）；证据 `.../37324044e5d4__41abb9add194__issue670.json` |
+| QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks；#668 基础码字先进入仿射/残差块；#669 残差 MLP 全去偏置；#670 传统残差 KMeans 初始化；#671 码本/条件网络只从前缀重建和取梯度；证据 `.../ec5d9833315d__41abb9add194__issue671.json` |
 
 ### 2026-12-05 #666：Rotation 重建路径恢复单次旋转
 
@@ -172,6 +172,13 @@
 - 修复后每级只用原始基础表做传统 RQ：KMeans → 最近原始码字 → 相减；码表写入 `embed`/`cond.base`，条件网络不参与。
 - 独立传统 RQ 对照：残差与三级码表误差 `0.0`；旧路径在两组条件权重下残差偏差 `3.219e+00`，修复后码表与条件权重无关（误差 0）；真实入口 `init_codebook` 写入的三级表与参考一致（误差 0），且 `candidate_vectors` 被禁用时仍完成。
 - 回归：#668 基础码字顺序、#669 无偏置残差块、post-init 前向/重载 SID/前缀梯度全部通过；qinco3 全部 24 测试通过。修复前 `d5b48392f`，修复后 `37324044e`；证据 `.../37324044e5d4__41abb9add194__issue670.json`。
+- 本 issue 明确禁止完整 Stage2/Stage3，故未实跑；记录仅为机制与回归证据。
+
+### 2026-12-05 #671：QINCo 码本与条件网络仅接收前缀重建梯度
+
+- 作者训练入口只反传各累计前缀重建误差之和；旧 trainer 同时把逐层局部 `codebook_loss(residual, q)` 接入同一次反传，QINCo 码本与条件网络因此多收到一份局部码本梯度。
+- 修复后局部码本项仍作为记录值保留，但其码字侧图被 detach；真实完整损失下 QINCo 参数的梯度与独立前缀参考完全一致（小配置与真实配置误差均 0），局部码本项对 QINCo 参数梯度为 0。
+- 晚层前缀仍经累计重建传到早层（level-1 proj 梯度 `6.18e-01`）；encoder/decoder 保留 reconstruction+β·commitment+prefix 梯度；#668 顺序、#669 无偏置块、#670 初始化隔离、前向硬码与重载 SID 全部回归；qinco3 全部 28 测试通过。修复前 `37324044e`，修复后 `ec5d98333`；证据 `.../ec5d9833315d__41abb9add194__issue671.json`。
 - 本 issue 明确禁止完整 Stage2/Stage3，故未实跑；记录仅为机制与回归证据。
 
 注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。

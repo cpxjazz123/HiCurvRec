@@ -1,0 +1,138 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_qinco3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq",
+    "commit": "ec5d9833315d88069e850d6eebe9131159a85f7a",
+    "source_digest": "a060405ed2639561738a2da6016670add3b36383efc043883e791d5d835d9e71",
+    "config_sha256": "41abb9add1949711abbae66d85a0393d6be4f22b60dd4751564dc36a8263ace9",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "qinco",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/10_QINCo.md",
+        "sha256": "bbffd6f2a0c59116d3da8a01dd9a2af6698c8f52c5f032260e09670cca65a8a5"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/qinco_v1/model_qinco.py",
+        "sha256": "042a741b2574c32dc46e40e1ef737daaa961732b68b54e5060899b5a575a7d5a"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/qinco_v1/train_qinco.py",
+        "sha256": "29062f5981d4b89bc583d6babc554c0cbefacbb8a08acb0bfe4a5a84912f1fb6"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "full_training_gradient_matches_the_prefix_reference",
+        "input": "three-level QINCo stack, 32x8 input, full trainer loss",
+        "reference": "prefix reconstruction sum gradients per QINCo parameter",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue671/qinco_gradient_alignment.md"
+      },
+      {
+        "name": "local_codebook_term_has_no_qinco_parameter_gradient",
+        "input": "the same stack with an input that requires grad",
+        "reference": "the local codebook value has no codeword-side graph",
+        "candidate": "graph_free=True; param_grad_max=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue671/qinco_gradient_alignment.md"
+      },
+      {
+        "name": "later_prefix_still_reaches_earlier_levels",
+        "input": "prefix-only loss on a fresh stack",
+        "reference": "level-1 conditional projection receives a nonzero gradient",
+        "candidate": "level1_proj_grad_max=6.184e-01",
+        "max_abs_error": 0.618398904800415,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue671/qinco_gradient_alignment.md"
+      },
+      {
+        "name": "real_config_full_gradient_matches_the_prefix_reference",
+        "input": "real RQVAE qinco config, 8x32 latent",
+        "reference": "prefix reconstruction sum gradients",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue671/qinco_gradient_alignment.md"
+      },
+      {
+        "name": "encoder_decoder_keep_framework_gradients",
+        "input": "real RQVAE, reconstruction + beta*commitment + prefix",
+        "reference": "the same full loss without the local codebook term",
+        "candidate": "max_abs_error=0.000e+00",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue671/qinco_gradient_alignment.md"
+      },
+      {
+        "name": "base_first_bias_free_and_reload_still_hold",
+        "input": "real model after the fix",
+        "reference": "#668 order + #669 bias-free blocks + reload SID",
+        "candidate": "order_error=1.431e-06; |vectors|max=8.240e+00; bias_free=True; reload=True",
+        "max_abs_error": 1.430511474609375e-06,
+        "threshold": 8.239632606506347e-06,
+        "passed": true,
+        "artifact": "results/research/issue671/qinco_gradient_alignment.md"
+      }
+    ],
+    "adaptations": [
+      "The author has fixed embeddings and trains the quantizer through the prefix sum; the project's local codebook term is kept as a reported value but its codeword-side graph is detached so QINCo parameters see only the prefix objective.",
+      "Reconstruction and beta*commitment keep their framework gradients to the encoder/decoder; the #668 order, #669 bias-free blocks and #670 init isolation are unchanged."
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "history": {
+    "before_commit": "37324044e5d480cbea2df22a267ae7808b1bb304",
+    "after_candidate_commit": "ec5d9833315d88069e850d6eebe9131159a85f7a"
+  },
+  "experiment_records": {
+    "note": "Issue #671 explicitly forbids full Stage2/Stage3 runs; this record contains mechanism and regression evidence only."
+  },
+  "checked_at": "2026-12-05T11:36:11.143988+00:00"
+}
