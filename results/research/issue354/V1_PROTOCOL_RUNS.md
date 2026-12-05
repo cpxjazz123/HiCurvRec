@@ -1449,3 +1449,12 @@
   owner waiver (out-of-gate, not a pass): generation Dec-05-2026_00-40-19,
   test recall@10 **0.0693**, recall@5 0.0580, ndcg@10 0.0538.
   Below the bar 0.0845; the mechanism is rejected on the readout as well.
+
+## 2026-12-05 Reconstruction STE: scaled hybrid passes the gate (#632)
+
+- Decoder value stays Q; the encoder receives the author-scaled single rotation
+  plus the zero-valued per-level chain term. The 300-epoch mirror kept the L2
+  occupancy above the chain control (101 vs 87), and the formal Stage2
+  (`stage2_5a7e6639`, 1000 epochs) exports raw_unique 6322/9922 with
+  **collision 0.3628 < 0.40**: the first #632 variant to pass admission, with
+  levels [74, 118, 256, 55].
