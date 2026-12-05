@@ -1,0 +1,56 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 681,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Keeping the frozen Euclidean VQ and moving the learned signed curvature into the supervision geodesic avoids the #678 codebook negative transfer",
+      "status": "REFUTED",
+      "evidence": [
+        "results/stage3_T5Train/TIGER_2018_graphm3_geodesicloss_rq/logs/Amazon_2018_Instruments/Dec-06-2026_02-29-33/test_final.json",
+        "2,178 hits; baseline_ref 2,367; S(m3) 2,397"
+      ],
+      "origin_issue": 681,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The signed c is optimizable and stays away from zero, so the non-Euclidean branch is actually used",
+      "status": "SUPPORTED",
+      "evidence": [
+        "stage2_e7af85ccc15b4029a08baa0bcb3a820d graphcoord_summary: c=0.0712234, c_grad_last=0.0077444, R=3.74704"
+      ],
+      "origin_issue": 681,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "GeodesicLossCurvRQ reaches S(m3) >= 2,397 hits",
+      "status": "REFUTED",
+      "evidence": [
+        "results/stage3_T5Train/TIGER_2018_graphm3_geodesicloss_rq/logs/Amazon_2018_Instruments/Dec-06-2026_02-29-33/test_final.json",
+        "2,178 hits; baseline_ref 2,367; S(m3) 2,397"
+      ],
+      "origin_issue": 681,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "The c=0 geodesic loss is bitwise identical to the frozen baseline loss",
+      "status": "SUPPORTED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphm3_geodesicloss_rq/tests/test_geodesic.py::test_c_zero_loss_is_bitwise_the_frozen_baseline"
+      ],
+      "origin_issue": 681,
+      "opened_round": "r01",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    }
+  ]
+}
