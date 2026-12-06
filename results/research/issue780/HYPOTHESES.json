@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 780,
+  "inherited_from": "results/research/issue777/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H5",
+      "statement": "The v9 analytic tanh kernel plus stable SVD can replace the wedge v5 257-knot lookup kernel without changing the zero-curvature graphwedge target, while preserving mixed-sign continuity and positive bounded edges.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue777/PYTEST.log", "results/research/issue777/PROVENANCE.json"],
+      "origin_issue": 777,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "The wedge curvature calibration (#572) yields an active, bounded v9 kernel on the real wedge graph, so the transfer is not a degenerate all-ones kernel.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue777/graphwedge_geokernel_v9_identity.json"],
+      "origin_issue": 777,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H7",
+      "statement": "The v9 126-hit regression against v5 on graphwedge (2,415 vs 2,541) is caused by the kernel field: v9 dropped the joint D_full term that damps 51,840 far Block-0 wedges (v5 mean K 0.2522 vs v9 1.0077) and its symmetric exp(g*tanh z) cannot damp below exp(-g)=0.667, leaving L2|L1 at 0.3493 vs v5 0.3728.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue780/DIAGNOSIS_V9_VS_V5.json", "results/research/issue780/DIAGNOSIS.md"],
+      "origin_issue": 780,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H8",
+      "statement": "Restoring the joint absolute scale and replacing the symmetric tanh range with a bounded asymmetric analytic logistic (P=0.5, Q=4.0, tau=3.0) reproduces the v5-style wide damping range on the real wedge graph without any lookup table: kernel min ~0.206, mean 0.753, 77.9% damped, far wedges below 0.30.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue780/V10_COMPARISON.json", "results/research/issue780/graphwedge_geokernel_v10_identity.json", "results/research/issue780/PYTEST.log"],
+      "origin_issue": 780,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H9",
+      "statement": "Whether the v10 kernel recovers the 126 missing hits (target 2,541+) is only decidable by the second-segment Stage2/Stage3 run issue; this issue forbids training, so H9 is UNTESTED.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 780,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+...F..F....F.......................................                      [100%]
+=================================== FAILURES ===================================
+______________ test_amplitude_map_is_asymmetric_and_zero_at_zero _______________
+
+    def test_amplitude_map_is_asymmetric_and_zero_at_zero():
+        m = K.amplitude(np.array([-1e6, -10.0, 0.0, 10.0, 1e6]))
+>       assert m[2] == 0.0
+E       assert np.float64(-1.1102230246251565e-16) == 0.0
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq/tests/test_geokernel_v10_wedge.py:54: AssertionError
+___________________ test_far_edges_are_damped_below_v9_floor ___________________
+
+    def test_far_edges_are_damped_below_v9_floor():
+        s = np.array([1., 1., 1., 1.])
+        c = np.array([-.2, .3, .07, .5])
+        far = np.full((50, 4), 3.0)          # D_full = 6.0 -> strong joint damping
+        k = K.kernel_value(far, s, c, .405)
+>       assert np.all(k < 0.30) and np.all(k > 0.15)
+E       assert (np.False_)
+E        +  where np.False_ = <function all at 0x7fd074b3f0b0>(array([0.33219691, 0.33219691, 0.33219691, 0.33219691, 0.33219691,\n       0.33219691, 0.33219691, 0.33219691, 0.332196...91, 0.33219691, 0.33219691, 0.33219691, 0.33219691,\n       0.33219691, 0.33219691, 0.33219691, 0.33219691, 0.33219691]) < 0.3)
+E        +    where <function all at 0x7fd074b3f0b0> = np.all
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq/tests/test_geokernel_v10_wedge.py:81: AssertionError
+____________________ test_real_target_active_and_hash_bound ____________________
+
+    def test_real_target_active_and_hash_bound():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq/tests/test_geokernel_v10_wedge.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq/geokernel_v10_wedge.py:183: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue780/graphwedge_geokernel_v10_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue780/graphwedge_geokernel_v10_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue780/graphwedge_geokernel_v10_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq/tests/test_geokernel_v10_wedge.py::test_amplitude_map_is_asymmetric_and_zero_at_zero - assert np.float64(-1.1102230246251565e-16) == 0.0
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq/tests/test_geokernel_v10_wedge.py::test_far_edges_are_damped_below_v9_floor - assert (np.False_)
+ +  where np.False_ = <function all at 0x7fd074b3f0b0>(array([0.33219691, 0.33219691, 0.33219691, 0.33219691, 0.33219691,\n       0.33219691, 0.33219691, 0.33219691, 0.332196...91, 0.33219691, 0.33219691, 0.33219691, 0.33219691,\n       0.33219691, 0.33219691, 0.33219691, 0.33219691, 0.33219691]) < 0.3)
+ +    where <function all at 0x7fd074b3f0b0> = np.all
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq/tests/test_geokernel_v10_wedge.py::test_real_target_active_and_hash_bound - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue780/graphwedge_geokernel_v10_identity.json'
+3 failed, 48 passed in 60.98s (0:01:00)

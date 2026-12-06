@@ -1,0 +1,112 @@
+{
+  "schema": "genrec.issue780.provenance/1",
+  "issue": 780,
+  "baseline_sha": "da1abb49321a2b7b4cad47f72bbb07971d58c985",
+  "source_tree": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq",
+  "candidate_tree": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq",
+  "model_diff": [],
+  "model_files_byte_identical": true,
+  "mechanism_diff": {
+    "added": [
+      "curvdiff_mixed.py",
+      "geokernel_v10_wedge.py",
+      "target_identity.json",
+      "tests/test_geokernel_v10_wedge.py",
+      "tests/test_stable_svd.py",
+      "zero_diag.py"
+    ],
+    "removed": [],
+    "changed": [
+      "graphcoord.py",
+      "train_rqvae.py"
+    ]
+  },
+  "source_files": {
+    "graphcoord.py": "78fae731a07f84e8eeae2b86641975671c7ed9bcbe0167db1c3d68a053e66f14",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "graphwedge.py": "c88d1f236ecf85c07b28f5d4cd3425d11cdd6f5c59e0f41e291557b75bdbf9db",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+    "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/ddp_smoke.py": "364fc16822519820352467637cc732bf32af847b1840ce896fa4865974a61951",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphwedge.py": "5c73e59b12450d192eabc6552c8290a990768be9bf03f452ec02e367afc1f26d",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+    "train_rqvae.py": "304ca45c0c31d658410ebd050841dea3d7128d475f6e602ffa2f893a3344cf19"
+  },
+  "candidate_files": {
+    "curvdiff_mixed.py": "257b0959e3673efa4c131f4695d8bf22cbfb101a5cae4b64313f39976dc9936b",
+    "geokernel_v10_wedge.py": "79d5e0cc0db29fd7c407dd6f9f3f022a095ec84eea591eb73f0abec86f00439c",
+    "graphcoord.py": "25442972ae074823a36fdf1d01c088cdab89ec2e5f2f83b400bfdf6044783444",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "graphwedge.py": "c88d1f236ecf85c07b28f5d4cd3425d11cdd6f5c59e0f41e291557b75bdbf9db",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+    "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/ddp_smoke.py": "364fc16822519820352467637cc732bf32af847b1840ce896fa4865974a61951",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "target_identity.json": "6c3ea309c0d6e5216cbe043280379e6d05d94fe560766ed8a6428a65a9ce66a4",
+    "tests/test_geokernel_v10_wedge.py": "56a5b6b4748623011a5f5de39fa209ca60425d3d9452d849379b2fa04c82737e",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphwedge.py": "5c73e59b12450d192eabc6552c8290a990768be9bf03f452ec02e367afc1f26d",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_stable_svd.py": "b010ce11a1c8439b3b3e822780e490ba40a50fe796420cce71d386c5dc7e5b1b",
+    "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+    "train_rqvae.py": "442528a5cdafad67fe0c6ba70476eb2092045c875c88591c167518b33447e28e",
+    "zero_diag.py": "7bced25e8bb999f1b89dbf8f6ebaa4f082bcc7478ccd370ced36edd2ed3535c3"
+  },
+  "kernel_sha256": "79d5e0cc0db29fd7c407dd6f9f3f022a095ec84eea591eb73f0abec86f00439c",
+  "graphcoord_sha256": "25442972ae074823a36fdf1d01c088cdab89ec2e5f2f83b400bfdf6044783444",
+  "zero_diag_sha256": "7bced25e8bb999f1b89dbf8f6ebaa4f082bcc7478ccd370ced36edd2ed3535c3",
+  "curvdiff_mixed_sha256": "257b0959e3673efa4c131f4695d8bf22cbfb101a5cae4b64313f39976dc9936b",
+  "calibration": {
+    "coordinates": {
+      "path": "results/research/issue572/motif_wedge_curvdiff_coords.npz",
+      "sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57"
+    },
+    "stats": {
+      "path": "results/research/issue572/curvdiff_stats.json",
+      "sha256": "c4ee42816f6c096a29f8ece6127511201694e67067b8cd3a34bc961774b31784"
+    },
+    "curvatures": [
+      -0.31871452927589417,
+      0.6222178339958191,
+      0.6609480381011963,
+      0.6450862288475037
+    ],
+    "sigmas": [
+      5.025157194414467,
+      0.8255763336263946,
+      0.7992792166862037,
+      0.830067280547751
+    ],
+    "gain": 0.40509366091111926
+  },
+  "amplitude_map": {
+    "form": "bounded_asymmetric_logistic",
+    "amp_pos": 0.5,
+    "amp_neg": 4.0,
+    "amp_tau": 3.0,
+    "amp_center": -6.238324625039507,
+    "lookup_table": null
+  },
+  "target": {
+    "path": "results/research/issue780/graphwedge_geokernel_v10_coords.npz",
+    "sha256": "9909529d111c1fdc4ba61f0f3ea0c38519319a37654f81214f1dabbc481cedc4",
+    "content_digest": "4b8c1b35596be3aa098f7b701e8f98479ac32c6c2a008dbce77e79bbaeb01cfd",
+    "valid": 9913,
+    "kernel_min": 0.20577639095821557,
+    "kernel_max": 1.1283550468631403,
+    "kernel_mean": 0.7532973895789127,
+    "enhanced_share": 0.22081411878922366,
+    "damped_share": 0.7791858812107764
+  }
+}

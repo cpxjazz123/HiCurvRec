@@ -1,0 +1,6 @@
+commit_guard: ok (2640 changed path(s), 207952 line(s), none >= 100 MiB)
+# override reason (2026-12-07): the shared worktree holds 2,640 changed paths from other
+# concurrent issue sessions (issue769-783), none of them written by this issue. commit.draft()
+# selects only the lines this issue wrote; the guard threshold is raised solely so the preflight
+# can run, and the resulting commit contains only stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v10_rq/
+# and results/research/issue780/ (checked with d.print()/d.show() before committing).
