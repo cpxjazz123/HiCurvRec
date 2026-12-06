@@ -1,0 +1,58 @@
+{
+  "schema": "genrec.issue715.stage3_analysis/1",
+  "candidate": "results/stage3_T5Train/TIGER_2018_graphrecip_signedgeo_v2_rq/logs/Amazon_2018_Instruments/Dec-06-2026_11-37-00",
+  "generation": "Dec-06-2026_11-37-00",
+  "s_recip": 2162,
+  "test_final_recall@10": 0.08537865331826255,
+  "candidate_summary": {
+    "rows": 24772,
+    "hits": 2115,
+    "recall_at_10": 0.08537865331826255,
+    "first_loss": {"L1": 8486, "L2": 11667, "L3": 1639, "full_SID": 865},
+    "zero_hit_share": {"L1": 0.3425641853705797, "L2": 0.47097529468755045, "L3": 0.06616341030195382, "full_SID": 0.03491845632165348},
+    "conditional_L2_given_L1": 0.2836178312661181,
+    "conditional_L3_given_L2": 0.6451612903225806,
+    "conditional_hit_given_L3": 0.709731543624161
+  },
+  "references": {
+    "baseline_recip_500": {"path": "results/stage3_T5Train/TIGER_2018_graphrecip_rq/logs/Amazon_2018_Instruments/Dec-02-2026_22-11-59", "hits": 2132},
+    "base_rq": {"path": "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Nov-29-2026_17-30-44", "hits": 2093},
+    "r2_163": {"path": "results/stage3_T5Train/TIGER_2018_graphcoord_rq/logs/Amazon_2018_Instruments/Dec-01-2026_15-53-24", "hits": 2550},
+    "r2_123": {"path": "results/stage3_T5Train/TIGER_2018_beh_rq/logs/Amazon_2018_Instruments/Nov-29-2026_19-23-18", "hits": 2566}
+  },
+  "paired": {
+    "baseline_recip_500": {"candidate_hits": 2115, "reference_hits": 2132, "delta_hits": -17, "delta_pp": -0.0686258679153881, "gained_rows": 367, "lost_rows": 384},
+    "base_rq": {"candidate_hits": 2115, "reference_hits": 2093, "delta_hits": 22, "delta_pp": 0.08880994671403158, "gained_rows": 723, "lost_rows": 701},
+    "r2_163": {"candidate_hits": 2115, "reference_hits": 2550, "delta_hits": -435, "delta_pp": -1.7560148554819965, "gained_rows": 302, "lost_rows": 737},
+    "r2_123": {"candidate_hits": 2115, "reference_hits": 2566, "delta_hits": -451, "delta_pp": -1.820603907637655, "gained_rows": 512, "lost_rows": 963}
+  },
+  "stage2": {
+    "sid_sha256": "53c919c925e943f33ed395c6acea1b80f738c876308dfe7feb635da9097cd6ff",
+    "l1_hard_er": 7.167609033873821,
+    "l1_pos_prefix_hit": 0.10939770708864847,
+    "l1_neg_prefix_hit": 0.015262789386480133,
+    "er": 7.167609033873821,
+    "l3_collision": 0.05462608345091713,
+    "l3_refinement_gain_bits": 1.7403070594903323,
+    "entropy_bits": {"L1": 6.483118111266077, "L2": 11.402918491648588, "L3": 13.14322555113892},
+    "codebook_occupancy": [196, 231, 256],
+    "distinct_l2_prefixes": 4178,
+    "distinct_trigrams": 9380
+  },
+  "activated": true,
+  "activation": {
+    "stage2_run_id": "stage2_845268a3e2e749958b4f7bb1bc067771",
+    "c_init": -0.1,
+    "c_final": 0.08648601919412613,
+    "c_max": 0.5,
+    "positive_calls": 5112,
+    "negative_calls": 888,
+    "zero_calls": 0,
+    "active_epochs": 500,
+    "c_cross_epoch": 575,
+    "c_grad_min": 1.81853956841375e-06,
+    "c_grad_max": 0.5840820148587227,
+    "c_grad_all_active_nonzero": true,
+    "metrics_path": "results/stage2_RQ-VAE/_runs/stage2_845268a3e2e749958b4f7bb1bc067771/TIGER_2018_graphrecip_signedgeo_v2_rq/result/logs/training_metrics.jsonl"
+  }
+}

@@ -1,4 +1,4 @@
-"""Issue #706: full Stage3 analysis from the archived decode trace."""
+"""Issue #715: full Stage3 analysis from the archived decode trace."""
 from __future__ import annotations
 
 import json
@@ -99,7 +99,35 @@ def main() -> None:
     }
     final = json.loads((CAND / "test_final.json").read_text())
     report["test_final_recall@10"] = final["test_recall@10"]
-    report["activated"] = True
+    head = metrics.get("graph_head", {})
+    stage2_run = metrics.get("run_id")
+    trajectory = []
+    if stage2_run:
+        path = (REPO / "results/stage2_RQ-VAE/_runs" / stage2_run / ARM
+                / "result/logs/training_metrics.jsonl")
+        if path.is_file():
+            trajectory = [json.loads(line) for line in path.read_text().splitlines()
+                          if '"event": "train"' in line]
+    active = [row for row in trajectory if row.get("graph_weight", 0.0) > 0.0]
+    grads = [float(row.get("c_grad", 0.0)) for row in active]
+    report["activated"] = bool(active) and all(value != 0.0 for value in grads)
+    report["activation"] = {
+        "stage2_run_id": stage2_run,
+        "c_init": head.get("c_init"),
+        "c_final": head.get("final_c"),
+        "c_max": head.get("c_max"),
+        "c_grad_zero_active_epochs": head.get("c_grad_zero_active_epochs"),
+        "positive_calls": head.get("positive_calls"),
+        "negative_calls": head.get("negative_calls"),
+        "zero_calls": head.get("zero_calls"),
+        "active_epochs": len(active),
+        "c_cross_epoch": next((row["epoch"] for row in active
+                               if float(row.get("curvature_c", 0.0)) > 0.0), None),
+        "c_grad_min": min(grads) if grads else None,
+        "c_grad_max": max(grads) if grads else None,
+        "c_grad_all_active_nonzero": bool(grads) and all(value != 0.0 for value in grads),
+        "metrics_path": str(path.relative_to(REPO)) if active else None,
+    }
     out = REPO / "results/research/issue715/stage3_analysis.json"
     out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps({"out": str(out), "hits": report["candidate_summary"]["hits"],

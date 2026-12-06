@@ -1,18 +1,27 @@
 {
   "issue": 715,
-  "commit": "7db15627a9668e677cd4ef71f888eee66b6f0a10",
-  "state": "WORKING",
+  "commit": "e4208b1a6e43cf42b55535aad786200e8a7d5bca",
+  "state": "COMPLETED_NEGATIVE",
   "infra_mode": "FROZEN",
-  "done": ["diagnosis", "contract", "candidate_copy", "geodesic_v2", "trainer_wiring", "tests_written", "provenance", "infra_start"],
+  "done": ["diagnosis", "contract", "candidate_copy", "geodesic_v2", "trainer_wiring", "tests", "mutation", "ddp_smoke", "provenance", "infra_start", "stage2", "stage2_metrics", "stage3", "stage4", "r2", "analysis", "verdict", "infra_end"],
   "reused": [],
-  "not_run": ["tests", "mutation", "ddp_smoke", "stage2", "stage3", "stage4", "r2"],
+  "not_run": [],
   "failed": [],
   "infra_faults": [],
   "running": [],
-  "next_commands": [
-    "python3.9 -m pytest tests/test_geodesic_v2.py tests/test_mutation.py tests/test_trainer_wiring.py -q",
-    "torchrun --nproc_per_node=4 scripts/ddp_geodesic_smoke_v2.py"
-  ],
+  "next_commands": [],
   "blocked_by": null,
-  "updated_at": "2026-12-06T00:40:00Z"
+  "results": {
+    "stage2_run_id": "stage2_845268a3e2e749958b4f7bb1bc067771",
+    "sid_sha256": "53c919c925e943f33ed395c6acea1b80f738c876308dfe7feb635da9097cd6ff",
+    "stage3_generation": "Dec-06-2026_11-37-00",
+    "hits": 2115,
+    "recall_at_10": 0.08537865331826255,
+    "s_recip": 2162,
+    "delta_vs_s": -47,
+    "delta_vs_baseline": -17,
+    "stage4": "PASS",
+    "r2": "r2:genrec/375/"
+  },
+  "updated_at": "2026-12-06T00:55:00Z"
 }
