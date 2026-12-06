@@ -1,0 +1,50 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 715,
+  "inherited_from": "results/research/issue710/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Signed learnable curvature with a geodesic Huber exceeds S(recip)=2162 and the learned c leaves zero.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 710,
+      "opened_round": "r1",
+      "last_update": "2026-12-06",
+      "reopen_reason": "Reopened for v2 only because #710 never called the negative branch; the mechanism was reparameterised with c_init=-0.1, a squared-geodesic loss and a non-detached c gradient, so this is a substantive mechanism change, not a rerun."
+    },
+    {
+      "id": "H0",
+      "statement": "recip remains Euclidean/does not benefit; c stays near zero or the result stays below 2162.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 710,
+      "opened_round": "r1",
+      "last_update": "2026-12-06",
+      "reopen_reason": "The #710 run never activated the negative branch and its curvature gradient was zero after epoch 501; its Stage3 number is not evidence for H0."
+    },
+    {
+      "id": "H2",
+      "statement": "The #710 implementation detached c after it left zero, so the sustained zero c_grad is an implementation defect rather than a property of the manifold.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/stage2_RQ-VAE/_runs/stage2_46454e760b994e9895366ad28236ea7d/TIGER_2018_graphrecip_signedgeo_rq/result/logs/training_metrics.jsonl",
+        "results/research/issue715/DIAGNOSIS.md"
+      ],
+      "origin_issue": 715,
+      "opened_round": "r1",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "A squared geodesic distance with c_init=-0.1 keeps a nonzero curvature gradient on every active epoch and calls the hyperbolic branch.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 715,
+      "opened_round": "r1",
+      "last_update": "2026-12-06",
+      "reopen_reason": null
+    }
+  ]
+}

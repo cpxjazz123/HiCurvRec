@@ -1,0 +1,18 @@
+{
+  "issue": 715,
+  "commit": "7db15627a9668e677cd4ef71f888eee66b6f0a10",
+  "state": "WORKING",
+  "infra_mode": "FROZEN",
+  "done": ["diagnosis", "contract", "candidate_copy", "geodesic_v2", "trainer_wiring", "tests_written", "provenance", "infra_start"],
+  "reused": [],
+  "not_run": ["tests", "mutation", "ddp_smoke", "stage2", "stage3", "stage4", "r2"],
+  "failed": [],
+  "infra_faults": [],
+  "running": [],
+  "next_commands": [
+    "python3.9 -m pytest tests/test_geodesic_v2.py tests/test_mutation.py tests/test_trainer_wiring.py -q",
+    "torchrun --nproc_per_node=4 scripts/ddp_geodesic_smoke_v2.py"
+  ],
+  "blocked_by": null,
+  "updated_at": "2026-12-06T00:40:00Z"
+}
