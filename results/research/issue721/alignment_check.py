@@ -91,7 +91,12 @@ def maxdiff(a, b):
 def chunk_behavior():
     torch.manual_seed(8)
     base = RQVAE(cfg(), in_dim=4).eval()
-    batch = torch.randn(3, 4)
+    batch = torch.tensor([[0.05, -0.10, 0.00, 0.02],
+                          [1.00, -2.00, 0.50, 0.30],
+                          [4.00, 3.00, -5.00, 2.00]])
+    with torch.no_grad():
+        item_mse = F.mse_loss(reconstructed(base, batch), batch,
+                              reduction="none").mean(1).tolist()
     ref_loss, ref = single(base, batch)
     rows, max_err, old_err = [], 0.0, 0.0
     for sizes in ((2, 1), (1, 2)):
@@ -106,7 +111,9 @@ def chunk_behavior():
     share_err = max(abs(full - 4096 / 9892), abs(tail - 1700 / 9892))
     return {
         "name": "unequal_chunk_reconstruction_share",
-        "input": "3 random 4-D items, 2+1 and 1+2 chunks through real R3 enc/RQ/dec",
+        "input": "3 non-uniform 4-D items (item MSE " +
+                 ", ".join(f"{v:.3e}" for v in item_mse) +
+                 "), 2+1 and 1+2 chunks through real R3 enc/RQ/dec",
         "reference": "one-batch F.mse_loss, all pre-clip parameter gradients, exact 4096/1700 of 9892 shares",
         "candidate": "; ".join(rows) + f"; full_share={full:.9f}, tail_share={tail:.9f}",
         "max_abs_error": max(max_err, share_err),
@@ -203,6 +210,50 @@ def metric_path():
     }
 
 
+def metric_gradient():
+    torch.manual_seed(11)
+    model = RQVAE(cfg(), in_dim=4).eval()
+    ref_model = copy.deepcopy(model)
+    batch = torch.tensor([[0.05, -0.10, 0.00, 0.02],
+                          [1.00, -2.00, 0.50, 0.30],
+                          [4.00, 3.00, -5.00, 2.00],
+                          [2.00, 1.00, -1.00, 0.50]])
+    sizes = (2, 2)
+    loss = None
+    start = 0
+    for size in sizes:
+        chunk = batch[start:start + size]
+        start += size
+        metric = model(chunk)[1]
+        loss = metric if loss is None else loss + metric
+    (loss / len(sizes)).backward()
+    got = {n: p.grad.clone() for n, p in model.named_parameters() if p.grad is not None}
+
+    ref_loss = None
+    start = 0
+    for size in sizes:
+        chunk = batch[start:start + size]
+        start += size
+        quantized, _, _, tokens = ref_model.rq(ref_model.encoder(chunk))
+        metric = r3.LAMBDA_METRIC * r3.metric_losses(quantized, chunk, tokens)
+        ref_loss = metric if ref_loss is None else ref_loss + metric
+    (ref_loss / len(sizes)).backward()
+    ref = {n: p.grad.clone() for n, p in ref_model.named_parameters()
+           if p.grad is not None}
+    err = maxdiff(got, ref)
+    return {
+        "name": "same_split_sc_pd_gradient_contribution",
+        "input": "4 non-uniform items split 2+2; real RQVAE.forward metric per chunk",
+        "reference": "independent metric_losses(q,p,full-SID) per chunk, equal chunk mean",
+        "candidate": f"gradient error={err:.3e}; params={len(got)}; "
+                     f"encoder={sum(n.startswith('encoder.') for n in got)}, "
+                     f"rq={sum(n.startswith('rq.') for n in got)}",
+        "max_abs_error": err,
+        "threshold": 1e-6,
+        "passed": err <= 1e-6 and len(got) > 0,
+    }
+
+
 def suite():
     proc = subprocess.run([PY, "-m", "pytest", str(TEST_DIR.relative_to(REPO)), "-q"],
                           cwd=REPO, text=True, capture_output=True)
@@ -221,7 +272,8 @@ def suite():
 def main() -> None:
     changed = sorted(git("diff", "--name-only", BASE, "HEAD", "--",
                          "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq").splitlines())
-    behaviors = [chunk_behavior(), equal_behavior(), metric_path(), suite()]
+    behaviors = [chunk_behavior(), equal_behavior(), metric_path(),
+                 metric_gradient(), suite()]
     commit = git("log", "-1", "--format=%H", "--", "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq")
     payload = {
         "candidate": {

@@ -28,13 +28,13 @@
   "behaviors": [
    {
     "name": "unequal_chunk_reconstruction_share",
-    "input": "3 random 4-D items, 2+1 and 1+2 chunks through real R3 enc/RQ/dec",
+    "input": "3 non-uniform 4-D items (item MSE 5.635e-02, 1.260e+00, 1.269e+01), 2+1 and 1+2 chunks through real R3 enc/RQ/dec",
     "reference": "one-batch F.mse_loss, all pre-clip parameter gradients, exact 4096/1700 of 9892 shares",
-    "candidate": "2+1: new=5.960e-08, old=1.098e-01; 1+2: new=5.960e-08, old=1.188e-01; full_share=0.414071977, tail_share=0.171856045",
-    "max_abs_error": 5.960464477539063e-08,
+    "candidate": "2+1: new=4.768e-07, old=2.005e+00; 1+2: new=4.768e-07, old=1.153e+00; full_share=0.414071977, tail_share=0.171856045",
+    "max_abs_error": 4.76837158203125e-07,
     "threshold": 1e-06,
     "passed": true,
-    "old_rule_max_error": 0.11881551146507263
+    "old_rule_max_error": 2.005403518676758
    },
    {
     "name": "equal_chunks_unchanged",
@@ -55,10 +55,19 @@
     "passed": true
    },
    {
+    "name": "same_split_sc_pd_gradient_contribution",
+    "input": "4 non-uniform items split 2+2; real RQVAE.forward metric per chunk",
+    "reference": "independent metric_losses(q,p,full-SID) per chunk, equal chunk mean",
+    "candidate": "gradient error=0.000e+00; params=8; encoder=4, rq=4",
+    "max_abs_error": 0.0,
+    "threshold": 1e-06,
+    "passed": true
+   },
+   {
     "name": "candidate_r3_suite",
     "input": "full candidate suite including #717-#720 regressions",
     "reference": "all tests pass",
-    "candidate": "21 passed, 1 warning in 5.76s",
+    "candidate": "21 passed, 1 warning in 5.11s",
     "max_abs_error": 0.0,
     "threshold": 0.0,
     "passed": true
@@ -71,5 +80,5 @@
   "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/tests/test_r3_chunk_weighting.py",
   "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/train_rqvae.py"
  ],
- "checked_at": "2026-12-06T01:18:40.917438+00:00"
+ "checked_at": "2026-12-06T01:24:55.240571+00:00"
 }
