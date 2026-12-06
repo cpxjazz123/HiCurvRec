@@ -82,7 +82,7 @@
 | HG-Rec3 | 0.1905 | **0.08376** | 未过 0.0845；对齐 ALIGNED；Issue #726 |
 | Guided | 0.1141 | 0.07367 | 未过线 |
 | DRQ-K | 0.0481 | 0.07993 | 未过线 |
-| R3 | 0.5667（拒） | 0.08397（waived） | 未入场 |
+| R3 | 0.8729（拒，越闸 waived） | **0.07759**（Issue #728；冻结 trainer a0780aa6、global batch 4096、world_size 1） | 未入场；坍缩退化测量 |
 | Rotation2 | 0.4261（越闸 waived） | **0.07860**（冻结 trainer a0780aa6、global batch 4096、world_size 1） | 未过 0.0845；对齐 ALIGNED |
 | QINCo3 | 0.9985（越闸 waived） | **0.08356**（冻结 trainer a0780aa6、global batch 4096、world_size 1） | 未过 0.0845；对齐 ALIGNED |
 
