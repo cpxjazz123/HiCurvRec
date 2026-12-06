@@ -23,6 +23,16 @@
 | 11 | HypRQ-VAE | arXiv:2609.03369v1 · `papers/11_HypRQ-VAE.pdf` · `src/2609.03369/` · `md/11_HypRQ-VAE.md` | https://github.com/wulongfeng/HypRQ-VAE @ `1774564fe89e816e0de56efd9a495b9541a85793` | 双曲 Poincaré 球上的语义 ID 索引；论文中的 exp/log、Möbius 残差与 RQ 码本目标 | 双曲/曲率向量量化参考；未进入十机制候选树 |
 | 12 | Geometry-Aware Hyperbolic RQ-VAE（GHRQ-VAE） | arXiv:2609.26342v2 · `papers/12_GeometryAwareHyperbolicRQVAE.pdf` · `src/2609.26342/` · `md/12_GeometryAwareHyperbolicRQVAE.md` | https://github.com/Sland0r/GHRQ-VAE @ `58b7d1ca018d97ac7cf75febb8c10c3a4e4cc7aa`（论文/LaTeX 未内嵌仓库链接，公开检索确认） | HRA 的 Möbius 残差重组、d-HSTE 与 block-level gradient routing | 双曲/曲率向量量化参考；未进入十机制候选树 |
 
+## 补充论文（#760，2026-12-06）
+
+| # | 机制 | 论文（版本/文件） | 官方代码（URL @ commit） | 参考函数 / 公式 | 与十机制的关系 |
+|---|---|---|---|---|---|
+| 13 | SDQ-VAE | arXiv:2612.01219 · `papers/13_SDQ-VAE.pdf` · `src/2612.01219/` · `md/13_SDQ-VAE.md` | https://github.com/MTandHJ/SDQ @ `7c1eff47dd398beb2061d56236104bed382adad1` | 图扩散前向/反向、残差周期与 SDQ-KMeans/SDQ-VAE 量化目标 | RQ-VAE / SID 结构扩散参考；未进入十机制候选树 |
+| 14 | SimVQ / SimRQ | arXiv:2411.02038（ICCV 2025）· `papers/14_SimVQ.pdf` · `src/2411.02038/` · `md/14_SimVQ.md` | https://github.com/youngsheen/SimVQ @ `d8bd94d9ca30273c8bab1b4194d8e1dc0b9d3f70` | 单线性层码本变换、SimVQ 表示坍缩修复 | 通用 VQ 参考；未进入十机制候选树 |
+| 15 | DIGER | arXiv:2601.19711（SIGIR 2026）· `papers/15_DIGER.pdf` · `src/2601.19711/` · `md/15_DIGER.md` | https://github.com/junchen-fu/DIGER @ `263487334a2cec5f5570048b0499a3722d089841` | 可微 semantic IDs、端到端 SID 生成与推荐目标 | 可微 SID 参考；未进入十机制候选树 |
+| 16 | RQ-OPQ (OneSearch) | arXiv:2509.03236 · `papers/16_RQ-OPQ.pdf` · `src/2509.03236/` · `md/16_RQ-OPQ.md` | https://github.com/benchen4395/onesearch-family @ `1fbb444bad60d0548d022089981ebc4629a1afe9`（`rq-opq/`） | RQ-OPQ 码本/残差量化与统一搜索框架 | RQ / OPQ 参考；未进入十机制候选树 |
+| 17 | HyperVQ | arXiv:2403.13015（TMLR）· `papers/17_HyperVQ.pdf` · `src/2403.13015/source.html`（arXiv HTML；e-print 仅 PDF）· `md/17_HyperVQ.md` | **无官方仓库**（论文与 arXiv 元数据未给出；已检索 GitHub/论文正文） | MLR-based vector quantization in hyperbolic space；Poincaré 切空间/指数映射与码本 | 双曲 VQ 参考；未进入十机制候选树 |
+
 ## 读取与校验
 
 - 论文 Markdown：`md/NN_*.md`；公式审计：`FORMULA_AUDIT.md`（块数、平衡性、关键公式抽样）。

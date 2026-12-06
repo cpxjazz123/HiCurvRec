@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PAPERS = ROOT / "papers"
+PAPERS = ROOT / "md"
 
 # Central-equation tokens that must appear if the formulas converted correctly.
 EXPECT = {
@@ -26,6 +26,13 @@ EXPECT = {
     "08_GRIT-VQ": ["\\mathcal{L}", "\\sum", "r", "\\sigma"],
     "09_RotationTrick": ["R", "\\|", "q", "\\nabla"],
     "10_QINCo": ["\\sum", "W", "\\|", "softmax"],
+    "11_HypRQ-VAE": ["\\sum", "\\mathcal{L}", "exp", "codebook"],
+    "12_GeometryAwareHyperbolicRQVAE": ["\\sum", "\\mathcal{L}", "exp", "codebook"],
+    "13_SDQ-VAE": ["\\sum", "\\mathcal{L}", "\\Phi", "codebook"],
+    "14_SimVQ": ["\\mathcal{L}", "linear", "codebook"],
+    "15_DIGER": ["\\sum", "\\mathcal{L}", "differentiable", "codebook"],
+    "16_RQ-OPQ": ["\\sum", "\\mathcal{L}", "residual", "code"],
+    "17_HyperVQ": ["\\exp", "\\oplus", "codebook"],
 }
 
 
