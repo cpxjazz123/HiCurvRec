@@ -47,13 +47,13 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 import torch.distributed as dist
 from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 from tqdm import tqdm
 
 from model import RQVAE
+from r3 import reconstruction_loss
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
@@ -350,7 +350,8 @@ def main() -> None:
             # R3-VAE: L = L_rec + lambda L_metric; the forward returns the
             # weighted metric as its scalar quantisation term.
             reconstructed, metric_loss, _, _ = model(batch)
-            recon_loss = F.mse_loss(reconstructed, batch)
+            # Paper Eq. (11): squared L2 norm per item, then item mean.
+            recon_loss = reconstruction_loss(reconstructed, batch)
             recon_share = r3_reconstruction_share(recon_loss, batch.shape[0], epoch_items)
             metric_share = metric_loss / n_chunks
             loss = recon_share + metric_share

@@ -11,7 +11,8 @@ import torch.nn.functional as F
 TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
 from r3 import (LAMBDA_METRIC, metric_losses, preference_discrimination,
-                rating_weights, reference_projection, semantic_cohesion)  # noqa: E402
+                rating_weights, reconstruction_loss, reference_projection,
+                semantic_cohesion)  # noqa: E402
 from model import RQVAE  # noqa: E402
 
 
@@ -68,7 +69,7 @@ def test_real_forward_gradients_and_reload():
     recon, metric, _, tokens = model(batch)
     assert tokens.shape == (12, 3)
     assert torch.isfinite(metric)
-    loss = F.mse_loss(recon, batch) + metric
+    loss = reconstruction_loss(recon, batch) + metric
     loss.backward()
     assert model.rq.ref.grad is not None and model.rq.ref.grad.abs().sum() > 0
     assert all(layer.embed.weight.grad is not None

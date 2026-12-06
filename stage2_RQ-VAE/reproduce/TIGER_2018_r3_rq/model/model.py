@@ -6,10 +6,9 @@ from typing import Any
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 from .layers import MLP, R3RQLayer as RQLayer
-from r3 import LAMBDA_METRIC, metric_losses
+from r3 import LAMBDA_METRIC, metric_losses, reconstruction_loss
 
 
 class RQVAE(nn.Module):
@@ -49,5 +48,5 @@ class RQVAE(nn.Module):
         reconstructed: torch.Tensor,
         quant_loss: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        recon_loss = F.mse_loss(reconstructed, embeddings)
+        recon_loss = reconstruction_loss(reconstructed, embeddings)
         return recon_loss + quant_loss, recon_loss

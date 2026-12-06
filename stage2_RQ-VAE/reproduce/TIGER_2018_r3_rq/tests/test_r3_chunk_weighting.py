@@ -1,9 +1,9 @@
 """Issue #721: R3 reconstruction gradients use exact per-item chunk shares.
 
-Each chunk's F.mse_loss is a mean over its items (and coordinates).  The
-single-card loop performs one optimizer step per epoch, so the chunk share must
-be chunk_items / epoch_items; dividing by n_chunks gives a short tail a larger
-per-item weight.
+Each chunk's reconstruction loss is Eq. (11): a squared L2 sum per item, then an
+item mean.  The single-card loop performs one optimizer step per epoch, so the
+chunk share must be chunk_items / epoch_items; dividing by n_chunks gives a
+short tail a larger per-item weight.
 """
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import torch
-import torch.nn.functional as F
 
 TREE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TREE))
@@ -35,7 +34,7 @@ def _reconstructed(model, batch):
 
 def _single(base, batch):
     model = copy.deepcopy(base)
-    loss = F.mse_loss(_reconstructed(model, batch), batch)
+    loss = train_rqvae.reconstruction_loss(_reconstructed(model, batch), batch)
     loss.backward()
     grads = {name: p.grad.clone() for name, p in model.named_parameters()
              if p.grad is not None}
@@ -50,7 +49,7 @@ def _chunks(base, batch, sizes, old_rule=False):
     for size in sizes:
         chunk = batch[start:start + size]
         start += size
-        loss = F.mse_loss(_reconstructed(model, chunk), chunk)
+        loss = train_rqvae.reconstruction_loss(_reconstructed(model, chunk), chunk)
         if old_rule:
             share = loss / len(sizes)
         else:

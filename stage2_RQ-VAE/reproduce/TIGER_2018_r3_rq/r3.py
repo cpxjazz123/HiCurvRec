@@ -24,6 +24,16 @@ LAMBDA_METRIC = 0.01
 TOP_K = 4
 
 
+def reconstruction_loss(reconstructed: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """Eq. (11): per-item squared L2 norm, averaged over items only.
+
+    The paper's display equation writes the squared norm; its prose calls it
+    MSE.  Summing the last dimension and then averaging over items follows the
+    equation without the extra 1/D factor introduced by F.mse_loss.
+    """
+    return (reconstructed - target).square().sum(dim=-1).mean()
+
+
 def mix_topk(weights: torch.Tensor, codes: torch.Tensor,
              top_k: int = TOP_K) -> torch.Tensor:
     """Eq. (5): mix the K largest softmax weights with their original values.
