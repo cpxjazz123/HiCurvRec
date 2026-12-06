@@ -1,0 +1,164 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_hyprq_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq",
+    "commit": "38e66a6cde4bad34d46376822cf2da73f08f9e73",
+    "source_digest": "45c0d1573c0a50ebf8f379caadce9d7d9c87cb6f0e9d45ac5cd219b11b08d7b8",
+    "config_sha256": "b0d712f4991be4f9851e6dfdf9ae432a5e5b2b6914dbcff6652dac3dab7628c6",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "hyprq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2609.03369v1 + wulongfeng/HypRQ-VAE@1774564fe89e816e0de56efd9a495b9541a85793",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/11_HypRQ-VAE.md",
+        "sha256": "ec1a6d7fed72333620a3631cf594eda132b4bcb3f0be8389de8832fa49e839d2"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/models/hyper_vq.py",
+        "sha256": "46994ef49566327ec4a7c203724bf29c8ce8aec659204c40f0db84a4ec88f4a8"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/models/hyper_rq.py",
+        "sha256": "da0f54b680390651271763ce3f3e7bbad6e83675fb717e876632328df6496a8d"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/hypmath/poincareball.py",
+        "sha256": "51e6497b5c047c31062e011cb0aee4189633d7e26847edcb08fb27b6d0723d9e"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/hypmath/mobius.py",
+        "sha256": "1b68d1fdfe7c53c72c7c5941f0dce47bb6bd9325cfc73783cdbb062e2abc863b"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "poincare_expmap0_logmap0",
+        "input": "16x4 tangent points, c=1, seed 0",
+        "reference": "geoopt PoincareBall.expmap0/logmap0",
+        "candidate": "max_abs_error=1.49e-8",
+        "max_abs_error": 1.49e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/tests/test_hyprq.py"
+      },
+      {
+        "name": "mobius_add_and_subtraction",
+        "input": "16x4 points, c=1, seed 0",
+        "reference": "geoopt PoincareBall.mobius_add/mobius_sub",
+        "candidate": "max_abs_error=0.0",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/model/hyperbolic.py"
+      },
+      {
+        "name": "poincare_distance",
+        "input": "16x4 points, c=1, seed 0",
+        "reference": "geoopt PoincareBall.dist",
+        "candidate": "max_abs_error=2.24e-7",
+        "max_abs_error": 2.24e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/model/hyperbolic.py"
+      },
+      {
+        "name": "hyperbolic_vq_forward_and_loss",
+        "input": "fixed 8-code codebook, 9x4 points, use_sk=False",
+        "reference": "author HypVectorQuantizer @1774564f",
+        "candidate": "indices exact; x_q=0.0; loss=0.0; grad_x=0.0",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/model/hyper_rq.py"
+      },
+      {
+        "name": "hyperbolic_residual_recursion",
+        "input": "two 8-code levels, same weights, use_sk=False",
+        "reference": "author HypResidualVectorQuantizer @1774564f",
+        "candidate": "aggregate=0.0; indices exact; mean loss=0.0",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/model/hyper_rq.py"
+      },
+      {
+        "name": "sinkhorn_assignment_deterministic",
+        "input": "8 codes, 8 points, epsilon=0.003, 20 iterations",
+        "reference": "author sinkhorn_algorithm",
+        "candidate": "same indices on repeat",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/tests/test_hyprq.py"
+      },
+      {
+        "name": "real_entry_one_epoch",
+        "input": "real train_rqvae.py, EPOCHS=1, 9,922 items",
+        "reference": "one epoch exports SID",
+        "candidate": "PASS collision=0.032957",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/stage2_RQ-VAE/_conformance/TIGER_2018_hyprq_rq/smoke_run.log"
+      },
+      {
+        "name": "checkpoint_reload_full_sid",
+        "input": "checkpoint reload, 9,922 items, deterministic CUDA",
+        "reference": "same SID as export",
+        "candidate": "differing_items=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue745/reload_check.json"
+      },
+      {
+        "name": "pytest_suite",
+        "input": "candidate tests",
+        "reference": "all tests pass",
+        "candidate": "12 passed",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/tests"
+      }
+    ]
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-06T00:00:00+00:00"
+}
