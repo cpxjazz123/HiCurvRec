@@ -87,7 +87,7 @@ def verify_baseline() -> dict:
 
 
 def main() -> int:
-    if len(sys.argv) != 2 or sys.argv[1] not in {"r1", "r2", "r3"}:
+    if len(sys.argv) != 2 or sys.argv[1] not in {"r1", "r2", "r3", "r3b"}:
         raise SystemExit("usage: run_baseline.py r1|r2|r3")
     label = sys.argv[1]
     verified = verify_baseline()
