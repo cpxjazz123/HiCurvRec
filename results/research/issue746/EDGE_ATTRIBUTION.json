@@ -1,0 +1,68 @@
+{
+  "schema": "genrec.issue746.edge_attribution/1",
+  "edges": 230728,
+  "pearson": 0.7056359557117267,
+  "spearman": 0.694429238305639,
+  "k2": {
+    "min": 0.19828139433365813,
+    "q05": 0.24293259153563554,
+    "q25": 0.4352966355615404,
+    "mean": 0.7668079015153516,
+    "q75": 1.1054422598374636,
+    "max": 1.392500283864934
+  },
+  "k579": {
+    "min": 0.16064349794351607,
+    "q05": 0.18923218236434525,
+    "q25": 0.4528258586037161,
+    "mean": 0.6718922083154647,
+    "q75": 0.8991851878461177,
+    "max": 1.2270492187595805
+  },
+  "divergence": {
+    "A_579_enhances_744_decays": {
+      "count": 34,
+      "share": 0.00014735966159287126
+    },
+    "B_579_decays_744_enhances": {
+      "count": 3402,
+      "share": 0.014744634374674942
+    },
+    "both_enhance": {
+      "count": 14532,
+      "share": 0.06298325300787073
+    },
+    "both_decay": {
+      "count": 145446,
+      "share": 0.6303786276481398
+    },
+    "sign_agreement": 0.6933618806560106
+  },
+  "block_medians": {
+    "v2": [
+      5.025157194414467,
+      0.8255763336263946,
+      0.7992792166862037,
+      0.830067280547751
+    ],
+    "579": [
+      5.025157194414467,
+      0.8255763336263946,
+      0.7992792166862037,
+      0.830067280547751
+    ]
+  },
+  "attention": {
+    "A_block0_abs_median": 1.3079143606691543,
+    "A_block123_abs_median": 1.1144759943203597,
+    "B_block0_abs_median": 8.207518883620128,
+    "B_block123_abs_median": 0.40800166914005304
+  },
+  "saturation": {
+    "v2_sorted_step_zero_share": 0.5000368400750671,
+    "579_sorted_step_zero_share": 0.5000628448339379
+  },
+  "v2_formula": "S=(1-mean(r^2))+0.2*sum(w(1-r^2)); K=exp(g*tanh(S)*(2.5-1.5*tanh(4S)))",
+  "v2_identity": "/fs04/ar57/wenyu/GeneRec/results/research/issue744/graphwedge_geokernel_v2_identity.json",
+  "579_identity": "/fs04/ar57/wenyu/GeneRec/results/research/issue579/graphwedge_target_identity.json"
+}
