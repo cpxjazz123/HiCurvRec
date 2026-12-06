@@ -246,6 +246,11 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
+def r3_reconstruction_share(loss, chunk_items, epoch_items):
+    """Weight a per-chunk per-item MSE mean by its exact epoch share."""
+    return loss * (float(chunk_items) / float(epoch_items))
+
+
 def main() -> None:
     # === DDP 初始化 ===
     if os.environ.get(SINGLE_GPU_ENV) == "1":
@@ -339,28 +344,31 @@ def main() -> None:
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
+        epoch_items = len(train_sampler) if train_sampler is not None else len(loader.dataset)
         for (batch,) in loader:
             batch = batch.to(device, non_blocking=True)
             # R3-VAE: L = L_rec + lambda L_metric; the forward returns the
             # weighted metric as its scalar quantisation term.
             reconstructed, metric_loss, _, _ = model(batch)
             recon_loss = F.mse_loss(reconstructed, batch)
-            loss = recon_loss + metric_loss
+            recon_share = r3_reconstruction_share(recon_loss, batch.shape[0], epoch_items)
+            metric_share = metric_loss / n_chunks
+            loss = recon_share + metric_share
             if not torch.isfinite(loss):
                 raise RuntimeError(f"R3-VAE loss became non-finite at epoch {epoch}")
-            # the four-rank mean = the mean of the per-rank batch means
-            (loss / n_chunks).backward()
+            loss.backward()
             losses.append(float(loss.detach()))
-            recons.append(float(recon_loss.detach()))
+            recons.append(float(recon_share.detach()))
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
         scheduler.step()
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
-        # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
-        local_loss = torch.tensor(float(np.mean(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.mean(recons)) if recons else 0.0, device=device)
+        # Each rank now sums to its exact per-rank reconstruction mean plus the
+        # n_chunks-averaged SC/PD term; DDP averages the rank totals.
+        local_loss = torch.tensor(float(np.sum(losses)) if losses else 0.0, device=device)
+        local_recon = torch.tensor(float(np.sum(recons)) if recons else 0.0, device=device)
         if world_size > 1:
             dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
             dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
