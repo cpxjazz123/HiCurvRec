@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 784,
+  "inherited_from": "results/research/issue780/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H7",
+      "statement": "The v9 126-hit regression against v5 on graphwedge is caused by the dropped joint D_full term and the symmetric exp(g*tanh z) floor.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue780/DIAGNOSIS_V9_VS_V5.json"],
+      "origin_issue": 780,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H8",
+      "statement": "Restoring the joint absolute scale plus a bounded asymmetric analytic logistic reproduces the v5-style wide damping range without a lookup table.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue784/stage2_metrics.json", "results/research/issue784/REPORT.md"],
+      "origin_issue": 780,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H9",
+      "statement": "Whether the v10 kernel recovers the 126 hits v9 lost versus v5 is decidable only by the second-segment Stage2/Stage3 run.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue784/STAGE3_ANALYSIS.json"],
+      "origin_issue": 780,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H10",
+      "statement": "v5's +126 advantage over v9 is fully explained by the joint D_full far-edge suppression and the released damping floor, so restoring both should reach the 2,541 level.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue784/STAGE3_ANALYSIS.json", "results/research/issue784/REPORT.md"],
+      "origin_issue": 784,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H11",
+      "statement": "The training-time kernel gain is real at L1->L2 (v10 0.3658 vs v9 0.3493, v5 0.3728) but the remaining deficit is concentrated at the L2->L3 transition (1,278 L3 first-losses vs v9 1,033), so the next mechanism must act on the second-to-third code quantisation rather than on far-edge damping.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue784/STAGE3_ANALYSIS.json"],
+      "origin_issue": 784,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    }
+  ]
+}

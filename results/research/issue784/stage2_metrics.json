@@ -1,0 +1,162 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 784,
+  "label": "graphwedge_geokernel_v10_r1",
+  "arm": "TIGER_2018_graphwedge_geokernel_v10_rq",
+  "run_id": "stage2_f19e67d73dc544268e5c8d21bd1ccecc",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f19e67d73dc544268e5c8d21bd1ccecc/TIGER_2018_graphwedge_geokernel_v10_rq/result/item_sids.json",
+    "sha256": "488b4ece0d0c1263f5b8a2a338d2ee7769f35d3acc1d07d1a7d702f2bec902c1"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f19e67d73dc544268e5c8d21bd1ccecc/TIGER_2018_graphwedge_geokernel_v10_rq/result/item_sids.json",
+  "sid_sha256": "488b4ece0d0c1263f5b8a2a338d2ee7769f35d3acc1d07d1a7d702f2bec902c1",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 1024,
+    "global_batch_size": 4096,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "0a48587e351780951768632594230f9120071a428b830133ac8f16aa08c46ee0"
+  },
+  "l1_hard_er": 18.889043750861113,
+  "l1_positive_hit_rate": 0.10794445341514614,
+  "l1_negative_hit_probability": 0.005714659505207889,
+  "positive_hit_rates_by_level": [
+    0.10794445341514614,
+    0.015218795414177297,
+    0.007548845470692718
+  ],
+  "negative_hit_probabilities_by_level": [
+    0.005714659505207889,
+    0.0002014884352861835,
+    1.33959078561527e-05
+  ],
+  "positive_hits_by_level": [
+    2674,
+    377,
+    187
+  ],
+  "expected_negative_mass_by_level": [
+    141.56354526300981,
+    4.991271518909338,
+    0.3318434294126147
+  ],
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 2.899306519509493,
+  "conditional_prefix_survival_difference": 0.4295364721033838,
+  "validation_rows": {
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0
+  },
+  "l1_collision": 0.9754081838339045,
+  "l2_collision": 0.34811529933481156,
+  "l3_collision": 0.037290868776456376,
+  "l3_refinement_gain_bits": 0.8541171230926246,
+  "l1_distinct": 244,
+  "distinct_l2_prefixes": 6468,
+  "distinct_trigrams": 9552,
+  "distinct_full": 9922,
+  "codebook_occupancy": [
+    244,
+    256,
+    256
+  ],
+  "entropy_bits": {
+    "L1": 7.58147454772421,
+    "L2": 12.335567911043546,
+    "L3": 13.18968503413617
+  },
+  "graph_head": {
+    "schema": "genrec.issue780.graphwedge_geokernel_v10_head/1",
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f19e67d73dc544268e5c8d21bd1ccecc/TIGER_2018_graphwedge_geokernel_v10_rq/result/graphcoord_head.pth",
+    "head_sha256": "7800a026aa26ce4c78e4725fe5adf22a696bb5570b66ffb2bccd8d154a2a8bc0",
+    "input_dim": 32,
+    "output_dim": 32,
+    "epoch": 1000,
+    "run_id": "stage2_f19e67d73dc544268e5c8d21bd1ccecc",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue780/graphwedge_geokernel_v10_coords.npz",
+    "target_sha256": "9909529d111c1fdc4ba61f0f3ea0c38519319a37654f81214f1dabbc481cedc4",
+    "target_digest": "4b8c1b35596be3aa098f7b701e8f98479ac32c6c2a008dbce77e79bbaeb01cfd",
+    "target_coverage": 0.9990929248135456,
+    "rqvae_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f19e67d73dc544268e5c8d21bd1ccecc/TIGER_2018_graphwedge_geokernel_v10_rq/result/rqvae_best.pth",
+    "rqvae_checkpoint_sha256": "a96a8e015ff3a19048d74aabcc2a95b59576b5c09200a2e14a1bd9ab78a6a7d7",
+    "rqvae_state_dict_sha256": "02ac86e3999d5c1c73acc8861d341169ec3aa3404da6b2e8361d6b76135b4d05",
+    "audit_rows": 9892,
+    "audit_loss": 0.23724952340126038,
+    "audit_swap_delta": 2.6538968086242676e-05
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue780/graphwedge_geokernel_v10_coords.npz",
+    "sha256": "9909529d111c1fdc4ba61f0f3ea0c38519319a37654f81214f1dabbc481cedc4",
+    "content_digest": "4b8c1b35596be3aa098f7b701e8f98479ac32c6c2a008dbce77e79bbaeb01cfd",
+    "rule_id": "curvature_gain.geo_kernel.asymmetric_logistic_analytic.v10.wedge"
+  },
+  "kernel": {
+    "directed": false,
+    "curvatures": [
+      -0.31871452927589417,
+      0.6222178339958191,
+      0.6609480381011963,
+      0.6450862288475037
+    ],
+    "sigmas": [
+      5.025157194414467,
+      0.8255763336263946,
+      0.7992792166862037,
+      0.830067280547751
+    ],
+    "gain": 0.40509366091111926,
+    "abs_weight": 2.0,
+    "norm_weight": 0.5,
+    "block_weight": 1.0,
+    "amp_pos": 0.5,
+    "amp_neg": 4.0,
+    "amp_tau": 3.0,
+    "kernel_min": 0.20577639095821557,
+    "kernel_q25": 0.5168383924594956,
+    "kernel_q50": 0.8768838795652202,
+    "kernel_q75": 0.9910659972023088,
+    "kernel_max": 1.1283550468631403,
+    "kernel_mean": 0.7532973895789127,
+    "enhanced_share": 0.22081411878922366,
+    "damped_share": 0.7791858812107764,
+    "audit": {
+      "edges": 230728,
+      "calibration_sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57",
+      "weights_c_over_abs_sum": [
+        -0.14184212840073654,
+        0.2769145859254632,
+        0.29415124782532326,
+        0.287092037848477
+      ],
+      "abs_drift_vs_issue780_identity": {
+        "kernel_min": 0.0,
+        "kernel_q25": 0.0,
+        "kernel_q50": 0.0,
+        "kernel_q75": 0.0,
+        "kernel_max": 0.0,
+        "kernel_mean": 0.0,
+        "enhanced_share": 0.0,
+        "damped_share": 0.0
+      },
+      "max_abs_drift": 0.0
+    }
+  },
+  "stored_identity": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue780/graphwedge_geokernel_v10_identity.json",
+    "sha256": "d02e6deaab553c487f427ffb0d81df304bbc6b937af215cdfde19ec9be33a932",
+    "target_sha256": "9909529d111c1fdc4ba61f0f3ea0c38519319a37654f81214f1dabbc481cedc4"
+  },
+  "read_stage3_scores": false,
+  "notes": "issue784 Stage2 record before Stage3; kernel weights recomputed from the frozen #572 calibration"
+}

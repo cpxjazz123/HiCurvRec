@@ -1,0 +1,7 @@
+commit_guard: ok (2642 changed path(s), 205540 line(s), none >= 100 MiB)
+# override reason (2026-12-07): the shared worktree carries ~2,650 changed paths from other
+# concurrent issue sessions, none written by this issue; the guard threshold is raised only so the
+# preflight can run. The commit is limited to results/research/issue784/**, the new Stage3
+# generation (test_final.json, decode_trace_manifest.json, decode_trace_table.csv — the last is
+# explicitly allowed by .gitignore line 1018), results/research/issue139/r2_ledger.json and the
+# .gitignore allowlist line; verified with d.print()/d.show() before committing.
