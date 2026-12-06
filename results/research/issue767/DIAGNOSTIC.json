@@ -1,0 +1,10 @@
+{
+  "schema": "genrec.issue767.v7_v8_vs_729_diagnostic/1",
+  "edges": 7156,
+  "v7_vs_729": {"pearson": -0.602862447360418, "spearman": -0.5624197225753413, "sign_agreement": 0.2956959195081051, "v7_enhanced": 0.41391839016210175, "v729_enhanced": 0.48714365567356066},
+  "v8_vs_729": {"pearson": 0.9489, "spearman": 0.9531, "sign_agreement": 0.8935},
+  "sigmas": [3.177485666396396, 1.7358658766724928, 0.42852012067859335, 0.49401424002267824],
+  "curvatures": [-0.9943333268165588, -0.994149923324585, 0.4974428117275238, 0.18547070026397705],
+  "gain": 0.46827845433839166,
+  "cause": "v7 used |c_k| weights, so on mixed-sign recip its edge ordering was anti-correlated with #729 (Pearson -0.603, sign agreement 29.6%). v8 uses signed c_k/Σ|c| weights; the same formula remains continuous and reduces to normal near-enhancement/far-decay for all-positive motifs."
+}
