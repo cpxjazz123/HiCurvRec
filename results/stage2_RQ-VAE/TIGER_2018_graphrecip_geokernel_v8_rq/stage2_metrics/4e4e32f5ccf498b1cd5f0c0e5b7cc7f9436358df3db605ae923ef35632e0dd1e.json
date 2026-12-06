@@ -1,0 +1,91 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 744,
+  "label": "recipv8",
+  "arm": "TIGER_2018_graphrecip_geokernel_v8_rq",
+  "run_id": "stage2_eb06441ec89b42f69a83c87909337480",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_eb06441ec89b42f69a83c87909337480/TIGER_2018_graphrecip_geokernel_v8_rq/result/item_sids.json",
+    "sha256": "4e4e32f5ccf498b1cd5f0c0e5b7cc7f9436358df3db605ae923ef35632e0dd1e"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_eb06441ec89b42f69a83c87909337480/TIGER_2018_graphrecip_geokernel_v8_rq/result/item_sids.json",
+  "sid_sha256": "4e4e32f5ccf498b1cd5f0c0e5b7cc7f9436358df3db605ae923ef35632e0dd1e",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 17.98462218529201,
+  "l1_pos_prefix_hit": 0.10471500080736315,
+  "l1_neg_prefix_hit": 0.005822474318809991,
+  "l1_distinct": 244,
+  "distinct_l2_prefixes": 6309,
+  "distinct_trigrams": 9476,
+  "distinct_full": 9922,
+  "l3_collision": 0.04495061479540419,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 0.8504455363289445,
+  "conditional_g3_bits": null,
+  "entropy_bits": {
+    "L1": 7.578254953563898,
+    "L2": 12.325259734691475,
+    "L3": 13.17570527102042
+  },
+  "codebook_occupancy": [
+    244,
+    256,
+    256
+  ],
+  "graph_head": {
+    "schema": "genrec.issue767.graphrecip_geokernel_v8_head/1",
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_eb06441ec89b42f69a83c87909337480/TIGER_2018_graphrecip_geokernel_v8_rq/result/graphcoord_head.pth",
+    "head_sha256": "0911e554666833f52bdd2542990191c7fd4487d9f621e30bd549f962855453b1",
+    "input_dim": 32,
+    "output_dim": 32,
+    "epoch": 1000,
+    "run_id": "stage2_eb06441ec89b42f69a83c87909337480",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue767/graphrecip_geokernel_v8_coords.npz",
+    "target_sha256": "6ab2305a0ecb595d7f0764a94df09b4c96a38a7b711b4fce982fef815d4cccc1",
+    "target_digest": "ee1b87f7e087243ab22855453f780b9945e2e9ce19f2726bb4db71f517651ff8",
+    "target_coverage": 0.20681314251159041,
+    "rqvae_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_eb06441ec89b42f69a83c87909337480/TIGER_2018_graphrecip_geokernel_v8_rq/result/rqvae_best.pth",
+    "rqvae_checkpoint_sha256": "924a341030364e9ef9111200cc6aa13da1fe3a743be57d6e1fd2d9493c94e78a",
+    "rqvae_state_dict_sha256": "8fc8db5f75d22abd8964f26355c87cd310de59c136a6d15f490dbb32bf69119c",
+    "audit_rows": 9892,
+    "audit_loss": 0.05442124605178833,
+    "audit_swap_delta": 0.00025872886180877686
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue767/graphrecip_geokernel_v8_coords.npz",
+    "sha256": "6ab2305a0ecb595d7f0764a94df09b4c96a38a7b711b4fce982fef815d4cccc1",
+    "content_digest": "ee1b87f7e087243ab22855453f780b9945e2e9ce19f2726bb4db71f517651ff8",
+    "rule_id": "curvature_gain.geo_kernel.signed_curvature_balanced.v8.recip"
+  },
+  "kernel": {
+    "curvatures": [
+      -0.9943333268165588,
+      -0.994149923324585,
+      0.4974428117275238,
+      0.18547070026397705
+    ],
+    "sigmas": [
+      3.177485666396396,
+      1.7358658766724928,
+      0.42852012067859335,
+      0.49401424002267824
+    ],
+    "gain": 0.46827845433839166,
+    "kernel_min": 0.6587239273350446,
+    "kernel_q25": 0.8516705440354553,
+    "kernel_q50": 0.9781091363828467,
+    "kernel_q75": 1.2408565807699001,
+    "kernel_max": 1.4538854849243745,
+    "kernel_mean": 1.0403165518548452,
+    "enhanced_share": 0.47792062604807156,
+    "damped_share": 0.5220793739519285,
+    "kernel_active": true,
+    "kernel_weight_all_one": false
+  },
+  "read_stage3_scores": false,
+  "notes": "issue768 Stage2 record before Stage3"
+}
