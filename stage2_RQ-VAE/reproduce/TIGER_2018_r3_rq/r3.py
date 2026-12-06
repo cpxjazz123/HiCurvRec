@@ -20,6 +20,20 @@ import torch
 import torch.nn.functional as F
 
 LAMBDA_METRIC = 0.01
+#: Repository baseline for the number of weighted codewords in Eq. (5).
+TOP_K = 4
+
+
+def mix_topk(weights: torch.Tensor, codes: torch.Tensor,
+             top_k: int = TOP_K) -> torch.Tensor:
+    """Eq. (5): mix the K largest softmax weights with their original values.
+
+    The softmax denominator still spans all M codewords.  Only the selected K
+    rows enter the vector sum; discarded rows keep their denominator gradient.
+    """
+    k = min(int(top_k), int(codes.shape[0]))
+    top_weights, top_indices = torch.topk(weights, k, dim=-1)
+    return (top_weights.unsqueeze(-1) * codes[top_indices]).sum(dim=1)
 
 
 def reference_projection(z: torch.Tensor, ref: torch.Tensor):

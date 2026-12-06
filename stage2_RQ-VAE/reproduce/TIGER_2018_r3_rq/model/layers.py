@@ -301,7 +301,7 @@ class RQLayer(nn.Module):
 import torch as _t
 import torch.nn.functional as _F
 
-from r3 import reference_projection, rating_weights
+from r3 import mix_topk, reference_projection, rating_weights
 
 
 class R3VQLayer(_t.nn.Module):
@@ -342,7 +342,7 @@ class R3RQLayer(_t.nn.Module):
         tokens = []
         for layer in self.vq_layers:
             _, weights = rating_weights(residual, layer.get_code_embs())
-            picked = weights @ layer.get_code_embs()
+            picked = mix_topk(weights, layer.get_code_embs())
             tokens.append(weights.argmax(-1))
             cumulative = cumulative + picked
             residual = residual - picked
