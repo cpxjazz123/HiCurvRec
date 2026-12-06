@@ -148,8 +148,39 @@ def _projected(table, projection):
     return table @ projection.t()
 
 
-def measure_vectors(embeddings, layers, tables, tokens) -> tuple:
-    """Return (quantisation error, effective rank) of the encoder output."""
+def _opq_state(state: dict):
+    """The RQ-OPQ rotation/center/sub-codebooks, or None for the legacy layouts.
+
+    RQ-OPQ exposes three SID codes from one coarse RQ table plus two 16-d OPQ
+    sub-codebooks.  The generic level walker sees only the coarse table, so the
+    vector measurement needs this explicit descriptor to reconstruct the same
+    hard code the forward returns.
+    """
+    rotation = state.get("rq.opq.R")
+    if rotation is None:
+        return None
+    prefix = "rq.opq.codebooks."
+    sub = {}
+    for key, value in state.items():
+        if key.startswith(prefix) and key.endswith(".weight"):
+            try:
+                index = int(key[len(prefix):-len(".weight")])
+            except ValueError:
+                continue
+            sub[index] = value
+    ordered = [sub[index] for index in sorted(sub)]
+    if not ordered:
+        return None
+    return {"R": rotation, "center": state.get("rq.opq.center"), "subs": ordered}
+
+
+def measure_vectors(embeddings, layers, tables, tokens, opq=None) -> tuple:
+    """Return (quantisation error, effective rank) of the encoder output.
+
+    ``opq`` is the explicit RQ-OPQ descriptor from :func:`_opq_state`; when it is
+    present the hard reconstruction is ``coarse + inverse(OPQ codes + center)``
+    exactly as ``OPQ2Layer._code_level`` computes it.
+    """
     import torch
 
     depth = int(tokens.shape[1])
@@ -159,7 +190,15 @@ def measure_vectors(embeddings, layers, tables, tokens) -> tuple:
     if weights[0].shape[1] != embeddings.shape[1]:
         raise ValueError("encoder input width %d disagrees with embeddings width %d"
                          % (weights[0].shape[1], embeddings.shape[1]))
-    if len(tables) < depth:
+    if opq is not None:
+        if depth != 3 or len(tables) != 1 or len(opq["subs"]) != 2:
+            raise ValueError("RQ-OPQ state does not describe a 3-code SID")
+        coarse_width = int(tables[0].shape[1])
+        if sum(int(table.shape[1]) for table in opq["subs"]) != coarse_width:
+            raise ValueError("OPQ sub-codebook widths do not add up to the coarse width")
+        if tuple(opq["R"].shape) != (coarse_width, coarse_width):
+            raise ValueError("OPQ rotation width disagrees with the coarse codebook")
+    elif len(tables) < depth:
         raise ValueError("%d codebook levels cannot encode a %d-code SID" % (len(tables), depth))
     if tables[0].shape[1] != weights[-1].shape[0]:
         raise ValueError("codebook width %d disagrees with encoder output width %d"
@@ -178,10 +217,24 @@ def measure_vectors(embeddings, layers, tables, tokens) -> tuple:
                     x = x + bias
                 if index < len(layers) - 1:
                     x = torch.relu(x)
-            quantised = None
-            for level in range(depth):
-                picked = tables[level][torch.as_tensor(tokens[start:start + CHUNK, level])]
-                quantised = picked if quantised is None else quantised + picked
+            codes = torch.as_tensor(tokens[start:start + CHUNK])
+            if opq is None:
+                quantised = None
+                for level in range(depth):
+                    picked = tables[level][codes[:, level]]
+                    quantised = picked if quantised is None else quantised + picked
+            else:
+                coarse = tables[0][codes[:, 0]]
+                residual = x - coarse
+                rotated = residual @ opq["R"].t()
+                if opq["center"] is not None:
+                    rotated = rotated - opq["center"]
+                picked = torch.cat([
+                    table[codes[:, level + 1]]
+                    for level, table in enumerate(opq["subs"])
+                ], dim=-1)
+                recombined = picked + (opq["center"] if opq["center"] is not None else 0.0)
+                quantised = coarse + recombined @ opq["R"]
             error += float(torch.linalg.vector_norm(x - quantised, dim=1).sum())
             count += x.shape[0]
             wide = x.double()
@@ -254,6 +307,7 @@ def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
         state = state.get("state_dict", state)
         layers = _encoder_layers(state)
         tables = _codebook_tables(state)
+        opq = _opq_state(state)
     except Exception as exc:  # noqa: BLE001 - the reason is reported, never hidden
         verdict["reason"] = "checkpoint unreadable: " + repr(exc)
         return verdict
@@ -270,7 +324,7 @@ def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
                              % (embeddings.shape[0], len(tokens)))
         return verdict
     try:
-        error, effective_rank = measure_vectors(embeddings, layers, tables, tokens)
+        error, effective_rank = measure_vectors(embeddings, layers, tables, tokens, opq=opq)
     except Exception as exc:  # noqa: BLE001
         verdict["reason"] = "vector measurement unavailable: " + repr(exc)
         return verdict
