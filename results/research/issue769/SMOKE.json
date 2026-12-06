@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.simrq.smoke/1",
+  "arm": "TIGER_2018_simrq_rq",
+  "entry": "train_rqvae.py via tools/research/stage2/checks.py::check_entry",
+  "epochs": 1,
+  "result": "PASS",
+  "collision": 0.999496,
+  "items": 9922,
+  "levels": {
+    "l1": 3,
+    "l2": 4,
+    "l3": 5,
+    "l4": 9887
+  },
+  "checkpoint_sha256": "d8f1cede557d4fc18e78065bfc2894a37c6d672bb8366bc2b1c8b3052f9fd85b",
+  "sid_sha256": "54e7e638d7d1b99c72039eeed6bb0ef584cabe45e64d6690a9aeda21b69d72c3",
+  "sids_npy_sha256": "807b47115b5a0aacf98f150f6e7e7da94f19bd17206bb532fe571be7db312997",
+  "reload": {
+    "differing_entries": 0,
+    "differing_items": 0,
+    "raw_unique": 5
+  },
+  "base_frozen": true,
+  "projection_trainable": true,
+  "artifacts": {
+    "checkpoint": "results/stage2_RQ-VAE/_conformance/TIGER_2018_simrq_rq/rqvae_best.pth",
+    "item_sids": "results/stage2_RQ-VAE/_conformance/TIGER_2018_simrq_rq/item_sids.json",
+    "npy": "results/stage2_RQ-VAE/_conformance/TIGER_2018_simrq_rq/sids_for_hgrec.npy",
+    "metrics": "results/stage2_RQ-VAE/_conformance/TIGER_2018_simrq_rq/logs/training_metrics.jsonl"
+  },
+  "smoke_update_check": {
+    "base_unchanged": true,
+    "projection_weight_max_delta": [
+      0.906272292137146,
+      0.9263871908187866,
+      0.8058470487594604
+    ],
+    "projection_bias_max_delta": 6.666656190645881e-06
+  }
+}

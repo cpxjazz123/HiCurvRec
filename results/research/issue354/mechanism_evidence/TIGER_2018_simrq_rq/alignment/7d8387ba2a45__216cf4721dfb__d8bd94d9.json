@@ -1,0 +1,207 @@
+{
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_simrq_rq",
+    "commit": "7d8387ba2a457f419d0308da1ebfa415816d729e",
+    "source_digest": "18f4b77982076166374975f980feaa07a247b5547d913d1734ce30dcecc3374a",
+    "config_sha256": "216cf4721dfb0bbad3c5cbde63d69e2ec835bac13a8d762678c0d195401c5ee4",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "simrq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2411.02038 / youngsheen/SimVQ@d8bd94d9::taming/modules/vqvae/quantize.py::SimVQ",
+    "commit": "d8bd94d9ca30273c8bab1b4194d8e1dc0b9d3f70",
+    "symbols": [
+      "SimVQ",
+      "embedding",
+      "embedding_proj",
+      "forward"
+    ],
+    "artifacts": [
+      {
+        "path": "reprodce_data/code/SimVQ/taming/modules/vqvae/quantize.py",
+        "sha256": "c218f1cca9b15c27610ea95617c6dbe1db4c1d62bef87aedd5f08f24537fc55b"
+      },
+      {
+        "path": "reprodce_data/md/14_SimVQ.md",
+        "sha256": "c38445102200bf64a2ccccf085d1f9799859a5b22b261967d08bab3bf267c2c7"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "effective_codebook",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "SimVQ.embedding_proj(embedding.weight)",
+        "candidate": "SimVQLayer.get_code_embs",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "ste_output",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "SimVQ.forward z_q",
+        "candidate": "SimVQLayer.forward z_q",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "selected_indices",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "SimVQ.forward indices",
+        "candidate": "SimVQLayer.forward indices",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "quantisation_loss_legacy_false",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "SimVQ LossBreakdown.commitment",
+        "candidate": "losses.quantization_total",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "input_vjp",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "SimVQ backward",
+        "candidate": "SimVQLayer backward",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "projection_weight_grad",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "SimVQ embedding_proj.weight.grad",
+        "candidate": "SimVQLayer embed_proj.weight.grad",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "projection_bias_grad",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "SimVQ embedding_proj.bias.grad",
+        "candidate": "SimVQLayer embed_proj.bias.grad",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "frozen_base_grad_absent",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "SimVQ frozen embedding",
+        "candidate": "SimVQLayer frozen embed",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "three_layer_residual_forward",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "3x SimVQ residual loop",
+        "candidate": "RQLayer simrq",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "three_layer_indices",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "3x SimVQ indices",
+        "candidate": "RQLayer simrq",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "three_layer_input_vjp",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "3x SimVQ backward",
+        "candidate": "RQLayer simrq backward",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "three_layer_frozen_base",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "frozen base remains unchanged",
+        "candidate": "RQLayer simrq",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "real_model_forward_backward",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "RQVAE decoder + SimVQ",
+        "candidate": "model/model.py",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      },
+      {
+        "name": "real_reload_indices_identical",
+        "input": "same tensors, base, projection and upstream gradient",
+        "reference": "state_dict reload -> get_indices",
+        "candidate": "candidate get_indices",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue769/alignment.npz"
+      }
+    ]
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-06T11:57:00.219070+00:00"
+}
