@@ -1,0 +1,83 @@
+{
+  "baseline": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphrecip_rq",
+  "baseline_files": {
+    "graphcoord.py": "1bed2b3fffa91a84096566ed0a0bc78c271867849dc912d29b80120d434b3b47",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "graphrecip.py": "b1b539d802ee9ac10e6e2615566e5a5abcc46b14e8160613aa360790a20621ad",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+    "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/ddp_smoke.py": "81baf29889c80ae1acd973384f1849c6f48bcd556455d9052b9fec1b4c82d4ee",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphrecip.py": "ea5a79666a13a2178b0f577648c98730fd6c512692a45445ffe0a3102800d470",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+    "train_rqvae.py": "1d8f53d60e0de272100ec48a002b50c762798e580ed38d9edd3df42d1eb1b62b"
+  },
+  "baseline_git_sha": "06a0cc920e1b0c3d2f6ddc9e830a4dc31f7988b6",
+  "candidate": "stage2_RQ-VAE/TIGER_2018_graphrecip_signedgeo_rq",
+  "candidate_files": {
+    "graphcoord.py": "1bed2b3fffa91a84096566ed0a0bc78c271867849dc912d29b80120d434b3b47",
+    "graphcoord_reference.py": "d54ac147f30fd44a335bc8a3abae3be8da112d81563ce44eee62956d6b4c3608",
+    "graphrecip.py": "b1b539d802ee9ac10e6e2615566e5a5abcc46b14e8160613aa360790a20621ad",
+    "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "model/geodesic.py": "a218f1287e4a0cfee69d163c00d2ffbf1304935b035b200342d875b2b7656809",
+    "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+    "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c",
+    "scripts/ddp_geodesic_smoke.py": "b04f81791ceb6d9e62ab4f4771340ee97829e5e27d9f929769dbe00fc4edd346",
+    "scripts/ddp_smoke.py": "81baf29889c80ae1acd973384f1849c6f48bcd556455d9052b9fec1b4c82d4ee",
+    "scripts/grad_check.py": "727ba602076ec9d15b27af898e3a8fc8c2f87e18789c918ff8ed494c4b482664",
+    "tests/test_geodesic.py": "0065c9fc2dd8a40919466ec7c28f0de6bd73861728d5268e7283eef383763d03",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphrecip.py": "ea5a79666a13a2178b0f577648c98730fd6c512692a45445ffe0a3102800d470",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "87c6e78a2a87a50dbdb37ab4d5d118425e4c7b76865892f3da8c47f842c8f92f",
+    "train_rqvae.py": "2714b0d2775c84687b21e7f7e22eb0b9ac5040896a98a3c5065d47d146759fa5"
+  },
+  "changed": {
+    "model/geodesic.py": [
+      null,
+      "a218f1287e4a0cfee69d163c00d2ffbf1304935b035b200342d875b2b7656809"
+    ],
+    "scripts/ddp_geodesic_smoke.py": [
+      null,
+      "b04f81791ceb6d9e62ab4f4771340ee97829e5e27d9f929769dbe00fc4edd346"
+    ],
+    "tests/test_geodesic.py": [
+      null,
+      "0065c9fc2dd8a40919466ec7c28f0de6bd73861728d5268e7283eef383763d03"
+    ],
+    "tests/test_trainer_wiring.py": [
+      "5eec0bdac157a4852254258bd45ad301ecb52caba9d9056f929e7d5178abc110",
+      "87c6e78a2a87a50dbdb37ab4d5d118425e4c7b76865892f3da8c47f842c8f92f"
+    ],
+    "train_rqvae.py": [
+      "1d8f53d60e0de272100ec48a002b50c762798e580ed38d9edd3df42d1eb1b62b",
+      "2714b0d2775c84687b21e7f7e22eb0b9ac5040896a98a3c5065d47d146759fa5"
+    ]
+  },
+  "copied_unchanged": [
+    "graphcoord.py",
+    "graphcoord_reference.py",
+    "graphrecip.py",
+    "model/__init__.py",
+    "model/layers.py",
+    "model/model.py",
+    "model/utils.py",
+    "scripts/ddp_smoke.py",
+    "scripts/grad_check.py",
+    "tests/test_graphcoord_grad.py",
+    "tests/test_graphcoord_known.py",
+    "tests/test_graphcoord_mutation.py",
+    "tests/test_graphrecip.py",
+    "tests/test_reference.py"
+  ],
+  "schema": "genrec.issue710.provenance/1"
+}
