@@ -116,7 +116,7 @@
 | HG-Rec | **ALIGNED** | #658 重建改双曲距离、量化层求和、残差改切空间减法、两项同尺度、零点梯度有限；证据 `.../cc17e6a710f3__00ed04f4b50e__issue658.json` |
 | Guided SID | **ALIGNED** | trie-merge/预算/强制首码/桶均值/重载导出逐项核对；#696 重建改逐商品平方 L2，恢复强制首码选中行 1/D 梯度；#697 自由层选中码向量补直接重建边，三层梯度与硬索引求和参考逐位一致；#698 零前向码本边先求差再相加，grad/no-grad/硬和前向逐位一致；#699 跨块按实际商品数加权，2+1/1+2/均匀均与单批等权参考一致；#701 自由层 STE 前向返回精确硬查表码字，局部恒等/停止梯度与全参数梯度误差 0；#702 独立全路径 trie 与真实加载表逐 ID 一致（9,922/9,922），训练子集 9,892/9,892 及导出/重载首列一致；#703 平方欧氏距离改直接逐坐标差，反例假并列消除，随机/并列/交换/初始化/导出重载均与直接参考一致；#704 完整 Stage2 `stage2_5bc6c48c…` + 冻结 Stage3 `Dec-06-2026_09-31-38`，SID `89b86fe0…`、R@10 0.0861860；证据 `.../bba98ac72c77__00ed04f4b50e__issue703.json`，前序 `.../b2670a28f2f8__00ed04f4b50e__issue701.json`，前序 `.../5fb9f6cc8963__00ed04f4b50e__issue699.json`、`.../24f01316dca2__00ed04f4b50e__issue698.json`、`.../72c13cc37a08__00ed04f4b50e__issue697.json`、`.../0d200216dacf__00ed04f4b50e__issue696.json`、`.../b2b2c429854f__00ed04f4b50e__guided.json` |
 | DRQ | **ALIGNED** | #659 连续 VAE + post-hoc 残差 K-Means；#707 终点先拟合再保存；#708 逐商品平方 L2；#709 跨块按商品数计权；#711 直接平方差最近邻；#712 导出用硬查表质心递推；#713 终点把 CPU 目录嵌入迁到模型设备，CUDA 单卡导出/重载与独立参考一致；证据 `.../38a04b05b4a6__noconfig__issue713.json`，前序 `.../badbabc45b4f__noconfig__issue712.json`、`.../db782d186f5f__noconfig__issue711.json`、`.../e38ad98a33c2__noconfig__issue709.json`、`.../9128a086903b__noconfig__issue708.json`、`.../c8bc2dd6adb9__noconfig__issue707.json`、`.../5ef715bf2775__noconfig__drq.json` |
-| R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；#717 式 (5) 只取 K=4 最大原权重混合码字，全码本分母与硬 SID argmax 保持，五码反例差 `w5·c5`=0.059639 修为 0；证据 `.../407ede4782ac__noconfig__issue717.json`，前序 `.../e09962af3b99__noconfig__issue660.json` |
+| R3-VAE | **ALIGNED** | #660 参考投影 α/e0、归一化点积全 softmax、SC/PD(λ=0.01) 与残差 KMeans 初始化；#717 式 (5) 只取 K=4 最大原权重混合码字；#718 后续层 KMeans 输入改用式 (5) 残差而非硬 argmax，三层初始化输入/最终残差与独立递推误差 0；证据 `.../a3734ebbebcf__noconfig__issue718.json`，前序 `.../407ede4782ac__noconfig__issue717.json`、`.../e09962af3b99__noconfig__issue660.json` |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；证据 `.../ed062526a4a3__89025595906a__issue661.json` |
 | QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks；#668 基础码字先进入仿射/残差块；#669 残差 MLP 全去偏置；#670 传统残差 KMeans 初始化；#671 码本/条件网络只从前缀重建和取梯度；证据 `.../ec5d9833315d__41abb9add194__issue671.json` |
 
@@ -389,3 +389,8 @@
 
 - 旧 `R3RQLayer.forward` 的 `weights @ codebook` 把全部 M 个码字加入混合，第五个低权重码字仍改变首层残差。修复新增 `mix_topk`：全 softmax 分母不变，仅取 K=4 个最大权重并以原值混合；K>M 时退化为全码本。真实 `RQVAE.forward`/`get_indices` 共用该路径。
 - 五码反例旧/新差 0.059639、独立参考误差 0；三层累计向量与硬 SID、`ref`/码本梯度、落选行分母梯度、K=M、真正并列、保存重载全部通过；R3 全量 10/10；隔离 diff 仅评分混合与新增测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue717/REPORT.md`。
+
+### 2026-12-06 #718：R3-VAE 初始化使用式 (5) 评分残差
+
+- 旧 `init_codebook` 在每层 KMeans 后减硬 argmax 质心；首层质心等于输入码字时第二层输入全 0，而真实前向应减 Top-K 原权重混合。修复改为 `residual -= mix_topk(weights, centers)`；KMeans 设置、首层投影输入与配置不变。
+- spy 记录真实 `RQVAE.init_codebook` 传给 `KMeans.fit` 的张量：第二/三层输入误差 0、最终残差误差 0；真实前向/重载 SID 与 #717 回归通过；R3 全量 13/13；隔离 diff 仅初始化与新增测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue718/REPORT.md`。

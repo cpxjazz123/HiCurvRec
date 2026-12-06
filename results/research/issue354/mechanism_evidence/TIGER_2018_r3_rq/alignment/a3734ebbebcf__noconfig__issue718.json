@@ -1,0 +1,65 @@
+{
+ "candidate": {
+  "arm": "TIGER_2018_r3_rq",
+  "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq",
+  "commit": "a3734ebbebcff0a72c9d944bd073c9ce41b8051f",
+  "source_digest": "b3f30d0d3e13c382d86088f513c4700f336df2178bcc086ac701467117eda716",
+  "config_sha256": null,
+  "config": {},
+  "config_path": ""
+ },
+ "reference": {
+  "id": "arXiv:2604.11440v3",
+  "artifacts": [
+   {
+    "path": "reprodce_data/md/07_R3-VAE.md",
+    "sha256": "f6f729b518031d9c8d5efcd2a139dd363c489407f9cf3cbf9aac4fd18449c0a4"
+   },
+   {
+    "path": "reprodce_data/SOURCES.md",
+    "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+   }
+  ],
+  "equations": "section 3.3.1-3.3.3 equations (3)-(7): later KMeans sees the Eq5 residual"
+ },
+ "verdict": "ALIGNED",
+ "alignment": {
+  "path": "paper",
+  "behaviors": [
+   {
+    "name": "actual_init_inputs_use_topk_residual",
+    "input": "five 3-D points equal to the first KMeans centers, three levels",
+    "reference": "KMeans.fit inputs: e0 first, then e - TopK original-weight mixture",
+    "candidate": "layer2/3 input errors=[0.0, 0.0]; final residual error=0.000e+00; first centers match code set=True; hard residual all zero=True",
+    "max_abs_error": 0.0,
+    "threshold": 1e-06,
+    "passed": true
+   },
+   {
+    "name": "forward_and_reload_regression",
+    "input": "two 3-D residuals, three levels, K=4",
+    "reference": "independent Eq. (5) recursion and exact reload SID",
+    "candidate": "cumulative error=0.000e+00; tokens=[[0, 2, 1], [0, 1, 0]]; reload_equal=True",
+    "max_abs_error": 0.0,
+    "threshold": 1e-07,
+    "passed": true
+   },
+   {
+    "name": "candidate_r3_suite",
+    "input": "full candidate suite including #717 regression",
+    "reference": "all tests pass",
+    "candidate": "13 passed in 6.25s",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   }
+  ]
+ },
+ "deviation": {},
+ "gap": "",
+ "changed_files": [
+  "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/model/layers.py",
+  "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/tests/test_r3_init_topk.py"
+ ],
+ "checked_at": "2026-12-06T01:00:07.719355+00:00"
+}
