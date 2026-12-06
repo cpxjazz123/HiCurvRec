@@ -1,0 +1,27 @@
+{
+  "issue": 719,
+  "state": "WORKING",
+  "infra_mode": "FROZEN",
+  "baseline_verification": "critical source files and target match R2 206; tests/test_graphrecip.py differs from the R2 archive and is recorded, but no trainer/model/target byte differs",
+  "done": [
+    "contract",
+    "diagnosis",
+    "baseline_verify_r1",
+    "stage2_r1",
+    "stage2_metrics_r1",
+    "stage3_r1",
+    "stage2_r2",
+    "stage2_metrics_r2"
+  ],
+  "runs": {
+    "r1": "stage3_done_r2_376",
+    "r2": "stage3_interrupted_30of150_gpu_lost",
+    "r3": "pending"
+  },
+  "blocker": "Slurm job 63798460 exposes one A100; r2 Stage3 and r3 Stage2 require four cards for the frozen global train batch 4096; no single-card substitute accepted",
+  "invalid": {
+    "r3_singlecard_probe": "results/research/issue719/invalid_r3_singlecard_workspace_20261206",
+    "reason": "train_start reported world_size=1 global_batch_size=1024; stopped before first optimizer step"
+  },
+  "updated_at": "2026-12-06T01:35:00Z"
+}
