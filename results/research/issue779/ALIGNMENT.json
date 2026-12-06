@@ -1,0 +1,159 @@
+{
+  "candidate_tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rqopq_rq",
+  "reference": "arXiv:2509.03236 / onesearch-family@1fbb444b::rq-opq/rq_opq.py::FullDataOPQEncoder",
+  "behaviors": [
+    {
+      "name": "opq.forward.q_total",
+      "input": "fixed z, R, coarse codebook, two 16-d PQ codebooks",
+      "reference": "issue equations / reference_forward",
+      "candidate": "OPQ2Layer + RQOPQ",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.forward.tokens",
+      "input": "same fixed parameters",
+      "reference": "[c0,c1,c2] indices",
+      "candidate": "candidate tokens",
+      "max_abs_error": 0.0,
+      "threshold": 0.0,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.loss.commitment0",
+      "input": "same forward",
+      "reference": "MSE(x, sg[q])",
+      "candidate": "commitment_loss",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.loss.codebook0",
+      "input": "same forward",
+      "reference": "MSE(q, sg[x])",
+      "candidate": "codebook_loss",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.loss.commitment1",
+      "input": "same forward",
+      "reference": "MSE(x, sg[q])",
+      "candidate": "commitment_loss",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.loss.codebook1",
+      "input": "same forward",
+      "reference": "MSE(q, sg[x])",
+      "candidate": "codebook_loss",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.loss.commitment2",
+      "input": "same forward",
+      "reference": "MSE(x, sg[q])",
+      "candidate": "commitment_loss",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.loss.codebook2",
+      "input": "same forward",
+      "reference": "MSE(q, sg[x])",
+      "candidate": "codebook_loss",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.rotation.orthogonality",
+      "input": "fixed R",
+      "reference": "R^T R = I",
+      "candidate": "opq.R",
+      "max_abs_error": 7.152557373046875e-07,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.backward.input",
+      "input": "fixed upstream 9x32 + VQ loss",
+      "reference": "reference VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 7.450580596923828e-09,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.backward.coarse_codebook",
+      "input": "same loss",
+      "reference": "reference VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 0.0,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.backward.rotation",
+      "input": "same loss",
+      "reference": "reference VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 0.0,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.backward.sub0_codebook",
+      "input": "same loss",
+      "reference": "reference VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 0.0,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.backward.sub1_codebook",
+      "input": "same loss",
+      "reference": "reference VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 0.0,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    },
+    {
+      "name": "opq.subspace.rotation_roundtrip",
+      "input": "R @ r then R^T",
+      "reference": "identity",
+      "candidate": "rotate/inverse",
+      "max_abs_error": 9.5367431640625e-07,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue779/ALIGNMENT.json"
+    }
+  ],
+  "all_passed": true,
+  "behavior_count": 15,
+  "max_abs_error": 9.5367431640625e-07
+}
