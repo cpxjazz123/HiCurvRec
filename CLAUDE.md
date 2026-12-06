@@ -351,6 +351,27 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     `results/research/issue257/replay/<run>/`，收据 `results/research/issue257/receipts/`；
     R2 编号与逐文件校验仍在 `results/research/issue139/r2_ledger.json`。
 
+## 17. Stage3 归档契约保护(2026-12-06)
+
+100. **`stage3_T5Train/train_HG-Rec.py` 与 `stage3_T5Train/sid_beam_search.py` 是受保护的生产面。**
+    禁止用旧提交或旧备份整文件覆盖它们；issue734 的回归就是把两者覆盖成 #469 之前的版本，导致
+    batch 回退到 4096、in-test trace 消失、`stage3_checkpoint_sha256` 缺失，并在 rank0 写完
+    checkpoint 前让其他 rank 进入测试。任何修改必须同时保留以下四条归档契约，缺一即不得提交、
+    不得启动归档用 Stage3：
+    (a) `BATCH_SIZE = 1024`（每 rank；四卡 global 4096，Stage4 manifest 只接受该口径）；
+    (b) `RECORD_DECODE_TRACE = True`，测试同轮写出 `decode_trace_shards/rank*.npz`、
+        逐 rank identity、`decode_trace.npz`、`decode_trace_manifest.json` 与派生表；
+    (c) `test_final.json` 写入 `stage3_checkpoint_sha256`；
+    (d) rank0 保存 checkpoint 后、每个 rank 执行 `load_state_dict` 前必须有 `dist.barrier()`。
+    归档用途的 Stage3 必须经 `stage3_start` 启动仓库规范 `stage3_T5Train`；私有副本只允许做诊断，
+    不得作为 Stage4/R2 证据。
+101. **修改受保护面的提交门**：每次改动上述两个文件后必须运行
+    `python3.10 -m pytest stage3_T5Train/tests results/research/issue420/tests results/research/issue139/test_decode_trace_shards.py tools/stage4/tests -q`
+    （用 `genrec_env` 解释器），并把 passed 数量写入当次收据或报告。Stage4 因
+    `batch_size`、checkpoint SHA、trace manifest 任一缺失而 FAIL 时，该 Issue 不得标记完成、
+    不得上传 R2；先修契约并补回归测试，再重新运行正式 Stage3。回归测试至少覆盖：barrier 必须先于
+    `load_state_dict`、`stage3_checkpoint_sha256` 必须存在、`BATCH_SIZE=1024`、trace/manifest 接线。
+
 ---
 
 ## 附录 A:已废止条款
