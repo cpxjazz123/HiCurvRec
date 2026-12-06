@@ -90,8 +90,9 @@ def kernel_value(blocks,sigmas,curvatures,gain:float,lam:float=LAMBDA)->np.ndarr
     positive=np.maximum(np.logaddexp(0.0, z)-log2,0.0)
     negative=np.logaddexp(0.0,-z)-log2
     negative_mass=float(np.maximum(0.0,-c).sum()/(np.abs(c).sum()+1e-30))
-    decay=1.0 if negative_mass>0.0 else 0.0
-    f=POS_CAP*np.tanh(positive/POS_CAP)-decay*NEG_CAP*np.tanh(negative/NEG_CAP)
+    # Continuous, sign-independent decay: every motif has both near enhancement
+    # and gentle far-edge decay.  negative_mass is diagnostic only, never a gate.
+    f=POS_CAP*np.tanh(positive/POS_CAP)-NEG_CAP*np.tanh(negative/NEG_CAP)
     return np.exp(np.clip(float(gain)*f,-50.0,50.0))
 
 def build_target(graph,item_ids,*,calibration:dict,seed:int=SEED,rank:int=RANK,gain:float|None=None):
