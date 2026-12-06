@@ -1,0 +1,35 @@
+{
+  "schema": "genrec.sdq.smoke/1",
+  "arm": "TIGER_2018_sdq_rq",
+  "entry": "train_rqvae.py via tools/research/stage2/checks.py::check_entry",
+  "epochs": 1,
+  "result": "PASS",
+  "collision": 0.042834,
+  "items": 9922,
+  "levels": {
+    "l1": 256,
+    "l2": 256,
+    "l3": 256,
+    "l4": 6
+  },
+  "checkpoint_sha256": "989142797b4dcab93d25c5a8b8ca2963799003f99bdd3fad0e1bedc839f1b8f9",
+  "sid_sha256": "8b1b77b30b61196fc3f8251790e224881ec6d6b1607f1d67483b69ac029f6356",
+  "sids_npy_sha256": "ff5b0083336df89102db90cb771a1fc5d350d471a3083487a62f81637990b07d",
+  "reload": {
+    "differing_entries": 0,
+    "differing_items": 0,
+    "raw_unique": 9497,
+    "precision": "torch.set_float32_matmul_precision('high')"
+  },
+  "artifacts": {
+    "checkpoint": "results/stage2_RQ-VAE/_conformance/TIGER_2018_sdq_rq/rqvae_best.pth",
+    "item_sids": "results/stage2_RQ-VAE/_conformance/TIGER_2018_sdq_rq/item_sids.json",
+    "npy": "results/stage2_RQ-VAE/_conformance/TIGER_2018_sdq_rq/sids_for_hgrec.npy",
+    "metrics": "results/stage2_RQ-VAE/_conformance/TIGER_2018_sdq_rq/logs/training_metrics.jsonl"
+  },
+  "graph": {
+    "source": "Stage-1 sentence_t5 features",
+    "method": "symmetric k-NN top-5 + self loops",
+    "test_split_used": false
+  }
+}
