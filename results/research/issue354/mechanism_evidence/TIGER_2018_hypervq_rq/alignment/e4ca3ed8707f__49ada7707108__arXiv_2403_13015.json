@@ -71,6 +71,16 @@
         "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
       },
       {
+        "name": "poincare.representative_q",
+        "input": "fixed (a_k, r_k): q_k = exp_0(r_k [a_k])",
+        "reference": "Eq. (4) scalar implementation",
+        "candidate": "exp_map_zero(r * unit(a))",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
         "name": "mlr.known_hyperplane_distance",
         "input": "p=0, a=e1, z=±0.3/0.4 e1",
         "reference": "d_c = 2/√c atanh(√c |z|)",
@@ -182,5 +192,5 @@
     "r10": null
   },
   "runtime_note": "The paper publishes the temperature schedule symbolically but not its values; this tree uses fixed tau=1.0, so no temperature is tuned. v_k uses the closed-form Poincare distance to the unidirectional hyperplane; the c->0 limit is the Euclidean distance. KMeans centres initialise (a_k,r_k) by r_k=||centre_k|| and a_k=centre_k/||centre_k||.",
-  "checked_at": "2026-12-06T16:07:11.414545+00:00"
+  "checked_at": "2026-12-06T16:09:53.421066+00:00"
 }

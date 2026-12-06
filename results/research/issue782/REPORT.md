@@ -42,6 +42,7 @@ comparison is reproducible.
 | Behaviour | Max abs error | Threshold |
 |---|---:|---:|
 | Poincaré exp / safe projection | `4.60e-8` | `1e-6` |
+| Representative `q_k = exp_0(r_k[a_k])` | `0.0` | `1e-9` |
 | Known hyperplane distance (`p=0`, `a=e1`) | `1.11e-16` | `1e-12` |
 | MLR logits | `0.0` | `1e-9` |
 | Representative point on its hyperplane | `0.0` | `1e-12` |

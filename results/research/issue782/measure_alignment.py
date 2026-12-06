@@ -58,6 +58,7 @@ def main() -> int:
     z_h_actual = exp_map_zero(x)
     q_actual = exp_map_zero(layer.r.unsqueeze(-1) * unit)
     q_ref = ref.ref_exp0(layer.r.unsqueeze(-1) * unit)
+    q_error = float((q_actual - q_ref).abs().max())
     logits_actual = unidirectional_mlr_logits(z_h_actual, layer.a, layer.r)
     logits_ref = ref.ref_logits(z_h_actual, layer.a, layer.r)
 
@@ -113,6 +114,16 @@ def main() -> int:
             "max_abs_error": max(safe_margin, float((z_h_actual - ref.ref_exp0(x)).abs().max())),
             "threshold": 1e-6,
             "passed": safe_margin <= 1e-6 and float((z_h_actual - ref.ref_exp0(x)).abs().max()) <= 1e-6,
+            "artifact": str(TEST.relative_to(REPO)),
+        },
+        {
+            "name": "poincare.representative_q",
+            "input": "fixed (a_k, r_k): q_k = exp_0(r_k [a_k])",
+            "reference": "Eq. (4) scalar implementation",
+            "candidate": "exp_map_zero(r * unit(a))",
+            "max_abs_error": q_error,
+            "threshold": 1e-9,
+            "passed": q_error <= 1e-9,
             "artifact": str(TEST.relative_to(REPO)),
         },
         {
