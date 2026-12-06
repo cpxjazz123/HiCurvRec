@@ -1,0 +1,99 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 727,
+  "label": "r1",
+  "arm": "TIGER_2018_graphrecip_unifiedcurv_v3_rq",
+  "run_id": "stage2_aa26299df6b946cf979c79462b924005",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_aa26299df6b946cf979c79462b924005/TIGER_2018_graphrecip_unifiedcurv_v3_rq/result/item_sids.json",
+    "sha256": "21dae88f6a2fb5a3974c7e75551f2d34aff31e998d0e1e9f07be257d72d39b40"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_aa26299df6b946cf979c79462b924005/TIGER_2018_graphrecip_unifiedcurv_v3_rq/result/item_sids.json",
+  "sid_sha256": "21dae88f6a2fb5a3974c7e75551f2d34aff31e998d0e1e9f07be257d72d39b40",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 19.178527587588572,
+  "l1_pos_prefix_hit": 0.11226384627805587,
+  "l1_neg_prefix_hit": 0.005853621753043632,
+  "l1_distinct": 242,
+  "distinct_l2_prefixes": 6483,
+  "distinct_trigrams": 9515,
+  "distinct_full": 9922,
+  "l3_collision": 0.04101995565410199,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 0.8096880766398797,
+  "conditional_g3_bits": null,
+  "entropy_bits": {
+    "L1": 7.609783997381732,
+    "L2": 12.374864353488192,
+    "L3": 13.184552430128072
+  },
+  "codebook_occupancy": [
+    242,
+    256,
+    256
+  ],
+  "graph_head": {
+    "schema": "genrec.issue732.recip_unifiedcurv_v3_head/1",
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_aa26299df6b946cf979c79462b924005/TIGER_2018_graphrecip_unifiedcurv_v3_rq/result/graphcoord_head.pth",
+    "head_sha256": "6adf391fb0e76c414b76ea4a908e477166ccf24d894a0b82a9d3a693c8487af3",
+    "input_dim": 32,
+    "output_dim": 32,
+    "epoch": 1000,
+    "run_id": "stage2_aa26299df6b946cf979c79462b924005",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue732/recip_unifiedcurv_v3_coords.npz",
+    "target_sha256": "b0ad114901a273019d969e1b60353693f21d4168274ab9c8f2e18da460c85010",
+    "target_digest": "0b15577588a80b3e343d5437fc242e0b30a833ae43f0423ca612f13f8c81b5f5",
+    "target_coverage": 0.20681314251159041,
+    "rqvae_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_aa26299df6b946cf979c79462b924005/TIGER_2018_graphrecip_unifiedcurv_v3_rq/result/rqvae_best.pth",
+    "rqvae_checkpoint_sha256": "6c321f0bae091e790df7c44ab48c8c52177cfbb0adb414b3f32d1f7167dbf9db",
+    "rqvae_state_dict_sha256": "07ae9630d7924c217f8efa8c60fa8bdcb7cc5c5979859bdd6e68849ff20b587c",
+    "audit_rows": 9892,
+    "audit_loss": 0.05708184465765953,
+    "audit_swap_delta": 0.0002557225525379181
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue732/recip_unifiedcurv_v3_coords.npz",
+    "sha256": "b0ad114901a273019d969e1b60353693f21d4168274ab9c8f2e18da460c85010",
+    "content_digest": "0b15577588a80b3e343d5437fc242e0b30a833ae43f0423ca612f13f8c81b5f5",
+    "rule_id": "curvature_gain.unified_adaptive_kernel.v3.recip"
+  },
+  "kernel": {
+    "curvatures": [
+      -0.9943333268165588,
+      -0.994149923324585,
+      0.4974428117275238,
+      0.18547070026397705
+    ],
+    "negative_curvatures": [
+      -0.9943333268165588,
+      -0.994149923324585
+    ],
+    "positive_curvatures": [
+      0.4974428117275238,
+      0.18547070026397705
+    ],
+    "gain": 0.9878168407565368,
+    "gain_baseline": "svd32",
+    "alpha": 0.5,
+    "sigma_negative_fine": 3.284268078511375,
+    "sigma_negative_coarse": 3.86511070474474,
+    "sigma_positive_fine": 0.5302565287662415,
+    "sigma_positive_coarse": 0.7036328768976978,
+    "kernel_min": 0.6102366657782651,
+    "kernel_q25": 0.6780219922694257,
+    "kernel_q50": 0.9028196688016856,
+    "kernel_q75": 1.442036727721082,
+    "kernel_max": 1.6386698518714802,
+    "kernel_mean": 1.0358842524146032,
+    "enhanced_share": 0.44074902179988823,
+    "damped_share": 0.5592509782001118,
+    "kernel_active": true,
+    "kernel_weight_all_one": false
+  },
+  "read_stage3_scores": false,
+  "notes": "issue732 Stage2 record before Stage3"
+}
