@@ -1,0 +1,97 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 727,
+  "label": "r1",
+  "arm": "TIGER_2018_graphrecip_unifiedcurv_rq",
+  "run_id": "stage2_fc34ce375de54e479826b638545d3d36",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fc34ce375de54e479826b638545d3d36/TIGER_2018_graphrecip_unifiedcurv_rq/result/item_sids.json",
+    "sha256": "970f2448330ad124405ab2bf5b081d23946851ff9d88f6c8f55a52c052cce36d"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fc34ce375de54e479826b638545d3d36/TIGER_2018_graphrecip_unifiedcurv_rq/result/item_sids.json",
+  "sid_sha256": "970f2448330ad124405ab2bf5b081d23946851ff9d88f6c8f55a52c052cce36d",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 18.437708153103337,
+  "l1_pos_prefix_hit": 0.11226384627805587,
+  "l1_neg_prefix_hit": 0.006088817837110639,
+  "l1_distinct": 246,
+  "distinct_l2_prefixes": 6249,
+  "distinct_trigrams": 9504,
+  "distinct_full": 9922,
+  "l3_collision": 0.04212860310421285,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 0.881753994145539,
+  "conditional_g3_bits": null,
+  "entropy_bits": {
+    "L1": 7.575391166968313,
+    "L2": 12.2971704263739,
+    "L3": 13.178924420519438
+  },
+  "codebook_occupancy": [
+    246,
+    255,
+    256
+  ],
+  "graph_head": {
+    "schema": "genrec.issue729.recip_unifiedcurv_head/1",
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fc34ce375de54e479826b638545d3d36/TIGER_2018_graphrecip_unifiedcurv_rq/result/graphcoord_head.pth",
+    "head_sha256": "ba52ddc57b4edb945f5c4eb1bed7f90b075dc3327388e7b6279b642f442f366a",
+    "input_dim": 32,
+    "output_dim": 32,
+    "epoch": 1000,
+    "run_id": "stage2_fc34ce375de54e479826b638545d3d36",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue729/recip_unifiedcurv_coords.npz",
+    "target_sha256": "3b572c28a39143216e6b6631964c22329d54bfecec40ff48bcdaa71a73d001c9",
+    "target_digest": "8a417eff9236aa710c691dd5f26d696b0820ec6a8fe45e1c08a12f2536292b15",
+    "target_coverage": 0.20681314251159041,
+    "rqvae_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fc34ce375de54e479826b638545d3d36/TIGER_2018_graphrecip_unifiedcurv_rq/result/rqvae_best.pth",
+    "rqvae_checkpoint_sha256": "e45454a4f676f230a0d7a4e9eff8f623981a837949a1996369e960fc71732625",
+    "rqvae_state_dict_sha256": "d6d8862f6e8bc282d046814459e710cd51b89f1f302d627b199081048c2b74a2",
+    "audit_rows": 9892,
+    "audit_loss": 0.05618409439921379,
+    "audit_swap_delta": 0.00024762004613876343
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue729/recip_unifiedcurv_coords.npz",
+    "sha256": "3b572c28a39143216e6b6631964c22329d54bfecec40ff48bcdaa71a73d001c9",
+    "content_digest": "8a417eff9236aa710c691dd5f26d696b0820ec6a8fe45e1c08a12f2536292b15",
+    "rule_id": "curvature_gain.unified_adaptive_kernel.v1.recip"
+  },
+  "kernel": {
+    "curvatures": [
+      -0.9943333268165588,
+      -0.994149923324585,
+      0.4974428117275238,
+      0.18547070026397705
+    ],
+    "negative_curvatures": [
+      -0.9943333268165588,
+      -0.994149923324585
+    ],
+    "positive_curvatures": [
+      0.4974428117275238,
+      0.18547070026397705
+    ],
+    "gain": 0.9878168407565368,
+    "gain_baseline": "svd32",
+    "alpha": 0.5,
+    "sigma_negative": 3.86511070474474,
+    "sigma_positive": 0.7036328768976978,
+    "kernel_min": 0.6102366657817285,
+    "kernel_q25": 0.7258933609886209,
+    "kernel_q50": 0.982792463032127,
+    "kernel_q75": 1.419794819260741,
+    "kernel_max": 1.6386328860507127,
+    "kernel_mean": 1.0640124038963719,
+    "enhanced_share": 0.48714365567356066,
+    "damped_share": 0.5128563443264393,
+    "kernel_active": true,
+    "kernel_weight_all_one": false
+  },
+  "read_stage3_scores": false,
+  "notes": "issue729 Stage2 record before Stage3"
+}
