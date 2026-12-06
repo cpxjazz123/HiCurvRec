@@ -1,0 +1,250 @@
+{
+  "candidate_tree": "stage2_RQ-VAE/reproduce/TIGER_2018_diger_rq",
+  "reference": "repo@commit::263487334a2cec5f5570048b0499a3722d089841::vq.py::AutoSigmaGumbel",
+  "tau": 2.0,
+  "behaviors": [
+    {
+      "name": "single.train.hard.forward",
+      "input": "9x17 logits, sigma fixed, same RNG seed (same Gumbel tensor)",
+      "reference": "author AutoSigmaGumbel.forward",
+      "candidate": "model.auto_sigma.AutoSigmaGumbel.forward",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.train.hard.sigma",
+      "input": "same learned sigma parameter",
+      "reference": "author sigma return",
+      "candidate": "candidate sigma return",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.train.hard.logits_grad",
+      "input": "fixed upstream 9x17 gradient",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.train.hard.sigma_grad",
+      "input": "same upstream gradient",
+      "reference": "author d/dsigma",
+      "candidate": "candidate d/dsigma",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.train.soft.forward",
+      "input": "9x17 logits, sigma fixed, same RNG seed (same Gumbel tensor)",
+      "reference": "author AutoSigmaGumbel.forward",
+      "candidate": "model.auto_sigma.AutoSigmaGumbel.forward",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.train.soft.sigma",
+      "input": "same learned sigma parameter",
+      "reference": "author sigma return",
+      "candidate": "candidate sigma return",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.train.soft.logits_grad",
+      "input": "fixed upstream 9x17 gradient",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.train.soft.sigma_grad",
+      "input": "same upstream gradient",
+      "reference": "author d/dsigma",
+      "candidate": "candidate d/dsigma",
+      "max_abs_error": 0.0,
+      "threshold": 1e-06,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.eval.deterministic",
+      "input": "eval logits (no noise)",
+      "reference": "author argmax one-hot",
+      "candidate": "candidate argmax one-hot",
+      "max_abs_error": 0.0,
+      "threshold": 0.0,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "single.eval.sigma",
+      "input": "eval mode",
+      "reference": "author sigma",
+      "candidate": "candidate sigma",
+      "max_abs_error": 0.0,
+      "threshold": 0.0,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "uncertainty.dual_segment.loss",
+      "input": "task_loss in {0.5,1.999,2.0,5.0} x sigma in {-1,0,1}",
+      "reference": "author compute_uncertainty_loss",
+      "candidate": "model.auto_sigma.compute_uncertainty_loss",
+      "max_abs_error": 0.0,
+      "threshold": 1e-07,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "uncertainty.dual_segment.sigma_grad",
+      "input": "same grid, d/dsigma",
+      "reference": "author compute_uncertainty_loss",
+      "candidate": "candidate",
+      "max_abs_error": 0.0,
+      "threshold": 1e-07,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.forward.x_q",
+      "input": "same x, 3 codebooks, sigmas [1,.5,-.25], same RNG seed",
+      "reference": "author ResidualVectorQuantizer",
+      "candidate": "model.layers.RQLayer(diger)",
+      "max_abs_error": 0.0,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.forward.loss",
+      "input": "same VQ loss path",
+      "reference": "author codebook+beta*commitment",
+      "candidate": "candidate parts registry",
+      "max_abs_error": 0.0,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.forward.sigma",
+      "input": "mean of the three learned sigmas",
+      "reference": "author mean_sigma",
+      "candidate": "candidate mean_sigma()",
+      "max_abs_error": 0.0,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.forward.indices",
+      "input": "same stack forward",
+      "reference": "author sampled hard indices",
+      "candidate": "candidate indices",
+      "max_abs_error": 0,
+      "threshold": 0.0,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.backward.input_grad",
+      "input": "fixed upstream 6x8 gradient + VQ loss",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 8.046627044677734e-07,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.backward.codebook0_grad",
+      "input": "same codebook and upstream",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 8.344650268554688e-07,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.backward.sigma0_grad",
+      "input": "same sigma and upstream",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 2.384185791015625e-07,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.backward.codebook1_grad",
+      "input": "same codebook and upstream",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 8.344650268554688e-07,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.backward.sigma1_grad",
+      "input": "same sigma and upstream",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 2.980232238769531e-07,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.backward.codebook2_grad",
+      "input": "same codebook and upstream",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 2.384185791015625e-07,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "stack.backward.sigma2_grad",
+      "input": "same sigma and upstream",
+      "reference": "author VJP",
+      "candidate": "candidate VJP",
+      "max_abs_error": 1.1920928955078125e-07,
+      "threshold": 1e-05,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    },
+    {
+      "name": "real_path.rqvae_sigma_grad",
+      "input": "RQVAE encoder -> 3 DIGER levels -> task loss + uncertainty loss",
+      "reference": "issue #775 section 3.2 real forward/backward",
+      "candidate": "model.RQVAE.forward + uncertainty_loss",
+      "max_abs_error": 0.0,
+      "threshold": 0.0,
+      "passed": true,
+      "artifact": "results/research/issue775/ALIGNMENT.json"
+    }
+  ],
+  "all_passed": true,
+  "max_abs_error": 8.344650268554688e-07,
+  "behavior_count": 24
+}
