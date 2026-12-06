@@ -1,28 +1,14 @@
 {
   "issue": 719,
-  "state": "WORKING",
+  "state": "COMPLETED",
   "infra_mode": "FROZEN",
-  "baseline_verification": "critical source files and target match R2 206; tests/test_graphrecip.py differs from the R2 archive and is recorded, but no trainer/model/target byte differs",
-  "done": [
-    "contract",
-    "diagnosis",
-    "baseline_verify_r1",
-    "stage2_r1",
-    "stage2_metrics_r1",
-    "stage3_r1",
-    "stage2_r2",
-    "stage2_metrics_r2",
-    "stage3_r2"
-  ],
-  "runs": {
-    "r1": "stage3_done_r2_376",
-    "r2": "stage3_done_r2_377",
-    "r3": "pending"
-  },
-  "blocker": "Slurm job 63798460 exposes one A100; r3 Stage2 requires four cards for the frozen global train batch 4096; no single-card substitute accepted",
-  "invalid": {
-    "r3_singlecard_probe": "removed after stopping before first optimizer step (world_size=1, global_batch_size=1024)",
-    "r3b_empty_workspace": "results/stage2_RQ-VAE/_runs/issue719_baseline_r3b created at 12:35 but no training output"
-  },
-  "updated_at": "2026-12-06T01:37:00Z"
+  "done": ["contract", "diagnosis", "baseline_verify", "stage2_r1", "stage3_r1", "stage4_r1", "r2_r1", "stage2_r2", "stage3_r2", "stage4_r2", "r2_r2", "stage2_r3b", "stage3_r3b", "stage4_r3b", "r2_r3b", "calibration", "recheck"],
+  "runs": {"r1": "2104", "r2": "2227", "r3b": "2372"},
+  "range": {"min": 2104, "median": 2227, "max": 2372, "span": 268},
+  "baseline_ref": 2372,
+  "s_recip": 2402,
+  "issue716_hits": 2115,
+  "issue716_passes": false,
+  "next": "next_recip_expert_mechanism_issue",
+  "updated_at": "2026-12-06T01:55:00Z"
 }
