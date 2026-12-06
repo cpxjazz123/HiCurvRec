@@ -17,6 +17,14 @@ SID tokens must match ``generate()`` row for row on real eval batches.
 """
 from __future__ import annotations
 
+
+def normalized_gap(parent_score, token_lp, cut, step):
+    return cut - parent_score / float(step) - token_lp / float(step)
+
+
+def sibling_count(slot_beams, fill, best):
+    return ((slot_beams == best.unsqueeze(1)) & fill).sum(dim=1)
+
 import torch
 
 
@@ -207,7 +215,12 @@ def sid_beam_search(
         target_rows = target_tokens.to(device).long().repeat_interleave(beam, dim=0)
         trace = {key: torch.full((batch,), -1, dtype=torch.long, device=device) for key in
                  ("L1_rank", "L2_rank", "L3_rank", "L1_beam", "L2_beam", "L3_beam",
-                  "L1_survived", "L2_survived", "L3_survived")}
+                  "L1_survived", "L2_survived", "L3_survived",
+                  "L1_parent_score", "L2_parent_score", "L3_parent_score",
+                  "L1_token_lp", "L2_token_lp", "L3_token_lp",
+                  "L1_cut", "L2_cut", "L3_cut",
+                  "L1_sib", "L2_sib", "L3_sib",
+                  "L1_gap", "L2_gap", "L3_gap")}
 
     past_key_values = None
     cur_len = 1
@@ -238,6 +251,13 @@ def sid_beam_search(
             rank = (lp[torch.arange(batch, device=device), best] > chosen.unsqueeze(1)).sum(dim=1)
             trace[f"L{step}_rank"] = torch.where(has, rank, torch.full_like(rank, -1))
             trace[f"L{step}_beam"] = torch.where(has, best, torch.full_like(best, -1))
+            parent_score = scores_view[torch.arange(batch, device=device), best]
+            trace[f"L{step}_parent_score"] = torch.where(
+                has, torch.round(parent_score * 1000.0).long(),
+                torch.full_like(parent_score, -1, dtype=torch.long))
+            trace[f"L{step}_token_lp"] = torch.where(
+                has, torch.round(chosen * 1000.0).long(),
+                torch.full_like(chosen, -1, dtype=torch.long))
         cand = (logprobs + beam_scores.unsqueeze(-1)).view(batch, beam * vocab)
         _sorted, _idx = torch.sort(cand, dim=-1, descending=True, stable=True)
         top_scores, top_tokens = _sorted[:, :2 * beam], _idx[:, :2 * beam]
@@ -274,6 +294,8 @@ def sid_beam_search(
         slot_scores[bidx[fill], slot[fill]] = top_scores[fill]
         slot_tokens[bidx[fill], slot[fill]] = top_tokens[fill]
         slot_beams[bidx[fill], slot[fill]] = top_beams[fill]
+        slot_fill = torch.zeros_like(slot_beams, dtype=torch.bool)
+        slot_fill[bidx[fill], slot[fill]] = True
 
         src = (example_rows + slot_beams).reshape(-1)
         generated = generated.index_select(0, src)
@@ -282,6 +304,18 @@ def sid_beam_search(
         past_key_values = tuple(
             tuple(t.index_select(0, src) for t in layer) for layer in past_key_values
         )
+        if target_rows is not None and cur_len <= 3:
+            cut = slot_scores[:, -1] / cur_len
+            sib = sibling_count(slot_beams, slot_fill, best)
+            gap = normalized_gap(parent_score, chosen, cut, cur_len)
+            trace[f"L{cur_len}_cut"] = torch.where(
+                has, torch.round(cut * 1000.0).long(),
+                torch.full_like(cut, -1, dtype=torch.long))
+            trace[f"L{cur_len}_sib"] = torch.where(
+                has, sib.long(), torch.full_like(sib, -1, dtype=torch.long))
+            trace[f"L{cur_len}_gap"] = torch.where(
+                has, torch.round(gap * 1000.0).long(),
+                torch.full_like(gap, -1, dtype=torch.long))
         cur_len += 1
         if target_rows is not None and cur_len - 1 <= 3:
             step = cur_len - 1

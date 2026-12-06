@@ -60,15 +60,17 @@ class StubModel:
 
 class StubDataset:
     n_digit = 3
+    max_sid_token = 10
     code_to_item = {(1, 2, 3): 7, (4, 5, 6): 9, (7, 8, 9): 11}
     item_to_code = {item: code for code, item in code_to_item.items()}
-    fallback_item_ids = tuple(range(20, 40))
+    fallback_item_ids = (1, 2, 3, 4, 5, 6, 8, 10)
 
 
 @unittest.skipIf(torch is None, "torch is not installed in this interpreter")
 class EvaluateDumpSmokeTest(unittest.TestCase):
     def test_evaluate_writes_one_line_per_row_with_sids(self):
         trainer = load_trainer()
+        trainer.USE_SID_BEAM_SEARCH = False
         # two rows, four beams each; the last tuple duplicates the first and must be dropped
         beams = [
             [0, 1, 2, 3], [0, 4, 5, 6], [0, 7, 8, 9], [0, 1, 2, 3], [0, 4, 5, 6],   # row 0

@@ -29,12 +29,29 @@ import json
 import logging
 import math
 import os
+from trace_identity import trace_identity, validate_frozen_batch, trace_manifest
+import subprocess
+import sys
 import random
 import time
 import re
 import tempfile
 import threading
 from pathlib import Path
+
+# --- the persistent torch.compile caches (owner instruction 2026-11-30) -------------------------
+# The inductor's codecache resolves TORCHINDUCTOR_CACHE_DIR at its FIRST import and then pins it;
+# the project imports below pull torch._inductor in, so a later setdefault is a no-op and every run
+# silently fell back to $TMPDIR/torchinductor_<user>. Pinning the caches here (before numpy/torch and
+# the project imports) makes the traced/lowered graphs and the triton kernels actually persist in
+# results/research/torch_compile_cache and be reused across launches.
+COMPILE_CACHE_DIR = Path(__file__).resolve().parents[1] / "results" / "research" / "torch_compile_cache"
+os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(COMPILE_CACHE_DIR / "inductor"))
+os.environ.setdefault("TRITON_CACHE_DIR", str(COMPILE_CACHE_DIR / "triton"))
+# Kernel-only caching still re-runs dynamo tracing + lowering every process; the FX graph cache
+# persists the traced/lowered graph across processes.
+os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
+# ----------------------------------------------------------------------------------------------
 
 import numpy as np
 import torch
@@ -64,9 +81,10 @@ torch.set_float32_matmul_precision("high")
 # 训练 / 吞吐
 # BATCH_SIZE / INFER_SIZE 都是「每个进程」的 batch: main() 把它们原样传给
 # GenRecDataLoader, 代码里没有按 world_size 缩放的地方 (DistributedSampler 只分样本,
-# 不缩 batch)。所以 4 卡 DDP 下每步的全局 train batch = BATCH_SIZE * 4 = 16384,
+# 不缩 batch)。issue #380: 4 卡 DDP 下每步的全局 train batch = 1024 * 4 = 4096,
 # test/valid 的 infer batch 是每 rank INFER_SIZE。
-BATCH_SIZE       = 4096   # 每 rank micro-batch (8192 OOM @ 46GB L40S, 4096 安全)
+BATCH_SIZE       = 1024   # issue #380: 1024 x 4 ranks = frozen global train batch 4096
+RECORD_DECODE_TRACE = True   # record decode_trace.npz inside the test (owner request)
 INFER_SIZE       = 1024   # 每 rank beam 生成 batch (4 卡时在 46GB 卡上跑通过 test)
 NUM_EPOCHS       = 150      # 2026-09-22 恢复 post-R53 短训练设定
 
@@ -77,10 +95,8 @@ NUM_EPOCHS       = 150      # 2026-09-22 恢复 post-R53 短训练设定
 # 约定与 stage2 的单卡路径完全一致 (同名 env、同一个 marker), 所以 genrec MCP 能用
 # 同一个 SINGLE_GPU_MARKER 判定入口是否支持单卡。
 #
-# batch 语义 (不要拿单卡数字与 4 卡基线直接比):
-#   train  BATCH_SIZE 原样不动。单卡每步的全局 batch 是 4096, 4 卡是 16384, 单卡每
-#          epoch 的 optimizer 步数是 4 倍。这是为了保住超参与显存峰值 (单卡 peak
-#          = 今天 4 卡里每张卡的 peak), 代价是优化轨迹不同。
+# batch 语义:
+#   train  BATCH_SIZE 是每 rank 值; 4 卡每步全局 4096 (issue #380), 单卡每步全局 1024。
 #   infer  INFER_SIZE 是每 rank 值且随 beam=20 的生成峰值线性涨, 4 卡时在 46GB 卡上
 #          才装得下; 单卡 (40GB) 用 SINGLE_GPU_INFER_SIZE。infer batch 只影响吞吐,
 #          不影响指标: 每行独立 beam search, 按行 reduce, 所以缩小它不改 test 数字。
@@ -94,9 +110,6 @@ EVAL_START_EPOCH = 75     # 200/400=50% 比例 → 150x0.5=75, 保持 50% 比例
 EARLY_EVAL_EPOCHS = (25, 50, 75, 100, 125)  # 早期诊断点, 仅记录走势; 不影响训练长度
 FAST             = True   # A100 吞吐向: 关 deterministic, 开 cuDNN benchmark
 BF16             = True   # BF16 autocast (require CUDA+bf16-supported)
-COMPILE_CACHE_DIR = Path(__file__).resolve().parents[1] / "results" / "research" / "torch_compile_cache"
-os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(COMPILE_CACHE_DIR / "inductor"))
-os.environ.setdefault("TRITON_CACHE_DIR", str(COMPILE_CACHE_DIR / "triton"))
 COMPILE          = True   # 2026-11-29: owner requested compile for the short 2018 epochs (single-GPU trainer)
 COMPILE_MODE     = "default"  # torch.compile 模式: default / reduce-overhead / max-autotune
 
@@ -234,7 +247,8 @@ def global_row_index(rank, local_row_index, world_size):
 TOPK_LIST                = [5, 10]   # 必须包含 10 (RecBole 监控 ndcg@10)
 BEAM_SIZE                = 20        # >= max(TOPK_LIST)
 NO_EVAL                  = True      # 2026-09-22: 150 epoch 短训练关闭评估, 仅 train_loss 监控
-SKIP_TEST                = False     # True 时训练后跳过 final test
+SKIP_TEST                = False
+TEST_ONLY_CKPT           = ""       # non-empty: skip training and test this checkpoint directly
 SCREEN_BASELINE_LOG      = ""        # 早期对照旧 run Recall/NDCG 曲线; 空串 = 不启用
 SCREEN_START_EPOCH       = 40
 SCREEN_WINDOW            = 5
@@ -451,7 +465,7 @@ def train(model, train_loader, optimizer, device, epoch, *, use_bf16=False):
 
 
 def sid_prediction_line(global_row, target_item, target_sid, target_rank, selected,
-                        generated_sids, canonical_sids):
+                        generated_sids, canonical_sids, checkpoint_sha256=None):
     """One JSON-serialisable dump line for a single test row.
 
     Kept as a plain function so the format can be checked without a GPU: the evaluator hands it the
@@ -465,7 +479,9 @@ def sid_prediction_line(global_row, target_item, target_sid, target_rank, select
         "global_row": int(global_row),
         "target_item": int(target_item),
         "target_sid": as_list(target_sid),
+        "sid_namespace": "token(raw+1)",
         "target_rank": None if target_rank is None else int(target_rank),
+        "checkpoint_sha256": checkpoint_sha256,
         "topk": [
             {"item": int(item),
              "sid_generated": as_list(generated),
@@ -473,6 +489,19 @@ def sid_prediction_line(global_row, target_item, target_sid, target_rank, select
             for item, generated in zip(selected, generated_sids)
         ],
     }
+
+
+def resolve_test_checkpoint(best_checkpoint, ckpt_path):
+    """The test weights must be the same file on every rank.
+
+    ``best_checkpoint`` was assigned only inside the rank-0 save block, so ranks 1-3
+    silently evaluated their final-epoch weights while rank 0 loaded the best-loss
+    checkpoint. This helper resolves the shared path on every rank (issue #369).
+    """
+    if best_checkpoint is not None:
+        return best_checkpoint
+    candidate = os.path.join(ckpt_path, "HG_Rec_best.pth")
+    return candidate if os.path.exists(candidate) else None
 
 
 def evaluate(
@@ -488,6 +517,8 @@ def evaluate(
     sid_dump_path=None,
     sid_dump_rank=0,
     sid_dump_world=1,
+    trace_dump_path=None,
+    checkpoint_sha256=None,
 ):
     """Evaluate with RecBole's full item-level TIGER semantics.
 
@@ -514,6 +545,7 @@ def evaluate(
     ndcg_sums = {k: 0.0 for k in topk_list}
     per_user = [] if PER_USER_DUMP else None
     sid_dump = None
+    _trace_rows = [] if trace_dump_path else None
     if sid_dump_path:
         from pathlib import Path as _Path
         _Path(sid_dump_path).parent.mkdir(parents=True, exist_ok=True)
@@ -570,7 +602,13 @@ def evaluate(
                         eos_token_id=_t5.config.eos_token_id,
                         pad_token_id=_t5.config.pad_token_id,
                         decoder_start_token_id=_t5.config.decoder_start_token_id,
+                        target_tokens=batch["labels"][:, : eval_dataset.n_digit],
                     )
+                    _step_trace = None
+                    if isinstance(_custom, tuple):
+                        _custom, _step_trace = _custom
+                    if trace_dump_path is not None and _step_trace is None:
+                        raise RuntimeError("decode trace requested without the SID beam search")
                     _t_custom = 0.0
                     if SID_BEAM_PARITY:
                         torch.cuda.synchronize()
@@ -655,6 +693,26 @@ def evaluate(
             has_hit = hits.any(dim=1)
             ranks_gpu = torch.where(has_hit, hits.float().argmax(dim=1), torch.full_like(targets_gpu, -1))
             ranks_cpu = ranks_gpu.cpu().tolist()
+            if _trace_rows is not None:
+                _target_tokens = batch["labels"][:, : eval_dataset.n_digit].to(device)
+                _match = (sid_tokens == _target_tokens.unsqueeze(1)).all(dim=-1)
+                _in_final = _match.any(dim=1)
+                _sid_rank = torch.where(_in_final, _match.float().argmax(dim=1),
+                                        torch.full_like(targets_gpu, -1))
+                _rows = np.arange(batch_size) + n_eval
+                _trace_rows.append({
+                    "global_row": np.asarray([global_row_index(sid_dump_rank, int(r), sid_dump_world)
+                                              for r in _rows], dtype=np.int64),
+                    "target_item": targets_gpu.cpu().numpy(),
+                    "target_sid": np.asarray([
+                        eval_dataset.item_to_code.get(int(item), [-1, -1, -1, -1])[:4]
+                        for item in target_items_cpu], dtype=np.int64),
+                    "hit": has_hit.cpu().numpy(),
+                    "item_rank": ranks_gpu.cpu().numpy(),
+                    "sid_in_final": _in_final.cpu().numpy(),
+                    "sid_final_rank": _sid_rank.cpu().numpy(),
+                    **{key: _step_trace[key].cpu().numpy() for key in _step_trace},
+                })
             for row_index in range(batch_size):
                 rank_value = int(ranks_cpu[row_index])
                 if rank_value < 0:
@@ -681,6 +739,7 @@ def evaluate(
                         selected,
                         generated_for_row,
                         eval_dataset.item_to_code,
+                        checkpoint_sha256,
                     )) + "\n")
                 if rank_value is not None:
                     for k in topk_list:
@@ -692,6 +751,13 @@ def evaluate(
     if sid_dump is not None:
         sid_dump.flush()
         sid_dump.close()
+    if _trace_rows is not None:
+        merged = {key: np.concatenate([row[key] for row in _trace_rows]) for key in _trace_rows[0]}
+        if "forced_hit" not in merged:
+            merged["forced_hit"] = np.full(len(merged["hit"]), -1, dtype=np.int64)
+        for key in ("target_item", "hit", "item_rank", "sid_in_final", "sid_final_rank", "forced_hit"):
+            merged[key] = merged[key].astype(np.int64)
+        np.savez(trace_dump_path, **merged)
     if n_eval == 0:
         raise ValueError("Cannot evaluate an empty split")
     if PER_USER_DUMP:
@@ -898,6 +964,7 @@ def main():
     # train 的 BATCH_SIZE 一律不动: 单卡 peak 等于今天 4 卡里每张卡的 peak。world_size=4
     # 时本段不生效, 4 卡路径逐值不变。
     launch_mode = "single-gpu" if world_size == 1 else f"ddp{world_size}"
+    validate_frozen_batch(config, world_size)
     if world_size < REFERENCE_WORLD_SIZE:
         config["infer_size"] = SINGLE_GPU_INFER_SIZE
     if rank == 0:
@@ -1441,8 +1508,19 @@ def main():
         **loader_options,
     )
     raw_model = model.module if hasattr(model, "module") else model
-    if best_checkpoint is not None and os.path.exists(best_checkpoint):
+    if is_ddp:
+        # rank 0 saves the best checkpoint during training; every rank must see that
+        # file before resolving the test weights (issue #369 infra fix).
+        dist.barrier()
+    if TEST_ONLY_CKPT:
+        if not os.path.exists(TEST_ONLY_CKPT):
+            raise FileNotFoundError("TEST_ONLY_CKPT does not exist: " + TEST_ONLY_CKPT)
+        best_checkpoint = TEST_ONLY_CKPT
+    best_checkpoint = resolve_test_checkpoint(best_checkpoint, ckpt_path)
+    if best_checkpoint is not None:
         raw_model.load_state_dict(torch.load(best_checkpoint, map_location=device))
+    _checkpoint_sha256 = (hashlib.sha256(Path(best_checkpoint).read_bytes()).hexdigest()
+                          if best_checkpoint is not None else None)
     _t_test_start = time.time()
     # 逐行 SID 预测落盘：每个 rank 一个文件，目录与 _test_shards 同级，避免跨 rank 写同一文件
     _prediction_path = None
@@ -1452,6 +1530,13 @@ def main():
         )
         os.makedirs(_prediction_dir, exist_ok=True)
         _prediction_path = os.path.join(_prediction_dir, f"rank{rank}.jsonl")
+    _trace_path = None
+    if RECORD_DECODE_TRACE:
+        _trace_dir = os.path.join(
+            config["log_path"], config["dataset_name"], cur_time, "decode_trace_shards"
+        )
+        os.makedirs(_trace_dir, exist_ok=True)
+        _trace_path = os.path.join(_trace_dir, f"rank{rank}.npz")
     _test_eval = evaluate(
         raw_model,
         test_loader,
@@ -1464,12 +1549,24 @@ def main():
         sid_dump_path=_prediction_path,
         sid_dump_rank=rank,
         sid_dump_world=world_size,
+        trace_dump_path=_trace_path,
+        checkpoint_sha256=_checkpoint_sha256,
     )
     if PER_USER_DUMP:
         shard_recalls, shard_ndcgs, shard_n, shard_per_user = _test_eval
     else:
         shard_recalls, shard_ndcgs, shard_n = _test_eval
     _test_elapsed = time.time() - _t_test_start
+    if RECORD_DECODE_TRACE and _trace_path is not None:
+        _identity_path = os.path.join(os.path.dirname(_trace_path), f"rank{rank}.identity.json")
+        _identity = trace_identity(
+            config, rank, world_size, cur_time, _checkpoint_sha256,
+            input_provenance["sid_sha256"],
+            hashlib.sha256(Path(_trace_path).read_bytes()).hexdigest(),
+            int(config.get("gradient_accumulation_steps", 1)))
+        with open(_identity_path + ".partial", "w", encoding="utf-8") as _fh:
+            json.dump(_identity, _fh, indent=2); _fh.flush(); os.fsync(_fh.fileno())
+        os.replace(_identity_path + ".partial", _identity_path)
     # Every rank can resolve `cur_time` (rank 0 publishes it, the others read it
     # back), so the shard directory is built from the rank-independent prefix.
     # `log_path` must not be used here: it is rank-0 only and is None elsewhere,
@@ -1491,6 +1588,7 @@ def main():
         "ndcg_sums": {str(k): float(v) for k, v in shard_ndcgs.items()},
         "n_eval": int(shard_n),
         "elapsed_s": round(_test_elapsed, 3),
+        "checkpoint_sha256": _checkpoint_sha256,
     }
     if PER_USER_DUMP:
         _shard_payload["per_user"] = shard_per_user
@@ -1538,8 +1636,18 @@ def main():
                 for s in _shards
             ]
         )
-        if (_stage2_input_provenance(code_file) != input_provenance
-                or _sha256_file(Path(__file__).resolve()) != trainer_sha256):
+        _end_input_provenance = _stage2_input_provenance(code_file)
+        _end_trainer_sha256 = _sha256_file(Path(__file__).resolve())
+        if (_end_input_provenance != input_provenance
+                or _end_trainer_sha256 != trainer_sha256):
+            _start_view = {k: input_provenance.get(k) for k in _end_input_provenance}
+            _drift = {k: (_start_view.get(k), _end_input_provenance.get(k))
+                      for k in _end_input_provenance if _start_view.get(k) != _end_input_provenance.get(k)}
+            print(f"[provenance] start={json.dumps(_start_view, sort_keys=True)}",
+                  f"[provenance] end={json.dumps(_end_input_provenance, sort_keys=True)}",
+                  f"[provenance] drift={json.dumps(_drift, sort_keys=True)}",
+                  f"[provenance] trainer={trainer_sha256} vs {_end_trainer_sha256}",
+                  flush=True)
             raise ValueError("Stage2 input or Stage3 trainer provenance changed during execution")
         test_result = {
             "best_checkpoint": best_checkpoint,
@@ -1553,11 +1661,15 @@ def main():
             "stage3_world_size": world_size,
             "stage3_completed_epochs": config["num_epochs"],
             "stage3_trainer_sha256": trainer_sha256,
+            "stage3_checkpoint_sha256": _checkpoint_sha256,
         }
         logging.info("Test=%s", test_result)
         with open(os.path.join(log_path, "test_final.json"), "w", encoding="utf-8") as handle:
             json.dump(test_result, handle, indent=2)
         print(f"[RecBole-aligned] test={test_result}", flush=True)
+        # Owner request: record the decode history inside the test instead of a separate replay.
+        # All ranks wrote their trace shards before the test_final block, so rank 0 can
+        # merge them without a rank0-only barrier (that barrier deadlocked issue #369).
         _record(
             "test",
             epoch=config["num_epochs"],
@@ -1571,6 +1683,29 @@ def main():
             test_shard_world_size=world_size,
         )
         _record("train_end", total_wall_time_s=round(time.time() - _T0, 3))
+        if RECORD_DECODE_TRACE and rank == 0:
+            import importlib.util as _ilu
+            _trace_path = Path(__file__).resolve().parents[1] / "results" / "research" / "issue139" / "decode_trace.py"
+            _spec = _ilu.spec_from_file_location("genrec_decode_trace", str(_trace_path))
+            _mod = _ilu.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            _generation = Path(config["log_path"]) / config["dataset_name"] / cur_time
+            _manifest = trace_manifest(
+                config, world_size, _generation, test_result.get("sid_sha256"),
+                _checkpoint_sha256,
+                {f"rank{other}.npz": hashlib.sha256(
+                    Path(_generation / "decode_trace_shards" / f"rank{other}.npz").read_bytes()
+                ).hexdigest() for other in range(world_size)})
+            (_generation / "decode_trace_manifest.json").write_text(
+                json.dumps(_manifest, indent=2), encoding="utf-8")
+            _merge_entry = (Path(__file__).resolve().parents[1] / "results" /
+                            "research" / "issue415" / "merge_existing_trace.py")
+            _merge = subprocess.run(
+                [sys.executable, str(_merge_entry), Path(log_path).resolve().parents[2].name,
+                 "--generation", str(_generation)],
+                capture_output=True, text=True, check=False)
+            if _merge.returncode != 0:
+                raise RuntimeError("merge-only decode trace failed: " + (_merge.stderr or _merge.stdout))
         with open(_shutdown_file, "w", encoding="utf-8") as _fh:
             _fh.write("test_done\n")
     else:
@@ -1599,20 +1734,29 @@ _LAUNCHER = {
 
 
 def resolve_single_gpu() -> bool:
-    """True -> 单进程单卡跑 (不 fork torchrun), main() 走非 DDP 分支。
+    """Probe the actual device count at startup and choose the layout from it (owner request).
 
-    优先级: 常量 (None/True/False) > MCP 写入的 ``GENREC_SINGLE_GPU`` > torchrun 的
-    rank 子进程 (一定是多卡) > 本进程可见 CUDA 卡数 <= 1。与 stage2 的同名函数同一套
-    约定, 于是 genrec MCP 用同一个 marker 就能判定本入口支持单卡。
+    Four or more visible cards -> 4-rank DDP; 1-3 -> the trainer's own single-card
+    branch; zero -> fail closed. A torchrun rank child is always the multi-card path.
+    ``SINGLE_GPU_MODE`` remains an explicit code constant for diagnosis; the
+    dispatch environment is checked for consistency, not used to hide a 4-card host.
     """
     if SINGLE_GPU_MODE is not None:
         return bool(SINGLE_GPU_MODE)
+    visible = int(torch.cuda.device_count())
     forced = os.environ.get(SINGLE_GPU_ENV)
     if forced is not None and forced.strip() != "":
-        return forced.strip() not in ("0", "false", "False")
+        single = forced.strip() not in ("0", "false", "False")
+        if single and visible < 1:
+            raise RuntimeError("single-card Stage3 requested but no CUDA device is visible")
+        return single
     if int(os.environ.get("RANK", -1)) >= 0:
-        return False          # torchrun 拉起的 rank 子进程: 一定是多卡路径
-    return torch.cuda.device_count() <= 1
+        return False
+    if visible >= 4:
+        return False
+    if visible >= 1:
+        return True
+    raise RuntimeError("Stage3 needs at least one visible CUDA device; none was found")
 
 
 def _launch_via_torchrun():

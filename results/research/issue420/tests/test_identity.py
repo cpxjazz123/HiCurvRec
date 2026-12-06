@@ -44,3 +44,13 @@ def test_trainer_wiring_references_production_helpers():
     assert "merge_existing_trace.py" in text
     assert "_identity = trace_identity(" in text
     assert "_manifest = trace_manifest(" in text
+
+
+def test_barrier_precedes_test_checkpoint_load_and_sha_is_recorded():
+    text = (REPO / "stage3_T5Train" / "train_HG-Rec.py").read_text()
+    raw_model = text.index("raw_model = model.module if hasattr(model, \"module\") else model",
+                           text.index("test_dataset = _build_dataset"))
+    barrier = text.index("dist.barrier()", raw_model)
+    load = text.index("raw_model.load_state_dict", barrier)
+    assert barrier < load, "ranks must wait for rank 0's best-checkpoint write"
+    assert '"stage3_checkpoint_sha256": _checkpoint_sha256' in text
