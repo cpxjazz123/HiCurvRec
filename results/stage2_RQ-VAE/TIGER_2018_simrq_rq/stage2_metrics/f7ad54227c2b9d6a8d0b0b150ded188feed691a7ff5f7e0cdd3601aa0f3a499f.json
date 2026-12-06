@@ -1,0 +1,76 @@
+{
+ "schema": "genrec.sid_layers/1",
+ "arm": "TIGER_2018_simrq_rq",
+ "run_id": "stage2_2a9cf964c9ec4e8cab4da18d2de34f0a",
+ "sid": {
+  "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2a9cf964c9ec4e8cab4da18d2de34f0a/TIGER_2018_simrq_rq/result/item_sids.json",
+  "sha256": "f7ad54227c2b9d6a8d0b0b150ded188feed691a7ff5f7e0cdd3601aa0f3a499f"
+ },
+ "stage2_run_id": "stage2_2a9cf964c9ec4e8cab4da18d2de34f0a",
+ "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2a9cf964c9ec4e8cab4da18d2de34f0a/TIGER_2018_simrq_rq/result/item_sids.json",
+ "sid_sha256": "f7ad54227c2b9d6a8d0b0b150ded188feed691a7ff5f7e0cdd3601aa0f3a499f",
+ "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+ "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+ "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+ "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+ "candidate": {
+  "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_simrq_rq",
+  "commit": "926d13cfe5794bd28e82950be4e1780ef4202831",
+  "source_digest": "977387d9df5069f565c3cd5522343983121a0024d357d07cc6e4a06fc3d72ca3",
+  "config_sha256": "216cf4721dfb0bbad3c5cbde63d69e2ec835bac13a8d762678c0d195401c5ee4"
+ },
+ "items": 9922,
+ "pairs": 24772,
+ "l1_hard_er": 1.0,
+ "l1_distinct": 1,
+ "distinct_l2_prefixes": 1,
+ "distinct_trigrams": 190,
+ "distinct_full": 190,
+ "l3_collision": 0.9808506349526305,
+ "l4_collision": 0.0,
+ "l1_pos_prefix_hit": 1.0,
+ "l1_neg_prefix_hit": 1.0,
+ "l3_refinement_gain_bits": 5.865784432491764,
+ "conditional_g3_bits": 1.7262197394745482,
+ "conditional_prefix_survival_difference": 0.08098061194691442,
+ "entropy_bits": {
+  "l1": -0.0,
+  "l2": -0.0,
+  "l3": 5.865784432491764
+ },
+ "occupancy": {
+  "l1": {
+   "distinct": 1,
+   "max_usage": 9922,
+   "min_usage": 9922,
+   "codes": 256
+  },
+  "l2": {
+   "distinct": 1,
+   "max_usage": 9922,
+   "min_usage": 9922,
+   "codes": 256
+  },
+  "l3": {
+   "distinct": 190,
+   "max_usage": 1388,
+   "min_usage": 1,
+   "codes": 256
+  },
+  "full": {
+   "distinct": 190,
+   "max_usage": 1388,
+   "min_usage": 1,
+   "codes": 190
+  }
+ },
+ "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2a9cf964c9ec4e8cab4da18d2de34f0a/TIGER_2018_simrq_rq/result/rqvae_best.pth",
+ "checkpoint_sha256": "7246270d6e0643414934f4be609fdc6d2fc739a4602a710fce8e0202cb8de8b6",
+ "effective_rows": 24772,
+ "output": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_simrq_rq/stage2_metrics/f7ad54227c2b9d6a8d0b0b150ded188feed691a7ff5f7e0cdd3601aa0f3a499f.json",
+ "read_stage3_scores": false,
+ "evaluator": {
+  "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue771/stage2_metrics.py",
+  "sha256": "4de99d78b2dee9aa6a89fa95ba25ea571e8299bc2e67cf9223a28382c371de7d"
+ }
+}
