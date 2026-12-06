@@ -30,7 +30,7 @@ REFS = {
 EXPECTED = {
     "baseline_ref_719_r3b": 2372, "graphrecip_500": 2132, "graphrecip_710": 2105,
     "graphrecip_716": 2115, "graphrecip_725": 2093, "graphrecip_727": 2183,
-    "base_rq": 2093, "r2_163": 2550, "r2_123": 2566,
+    "graphrecip_729": 2282, "base_rq": 2093, "r2_163": 2550, "r2_123": 2566,
 }
 
 

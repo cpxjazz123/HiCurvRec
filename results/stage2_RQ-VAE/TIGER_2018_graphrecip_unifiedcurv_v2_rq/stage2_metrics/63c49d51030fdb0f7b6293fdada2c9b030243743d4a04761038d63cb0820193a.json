@@ -1,0 +1,97 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 727,
+  "label": "r1",
+  "arm": "TIGER_2018_graphrecip_unifiedcurv_v2_rq",
+  "run_id": "stage2_52be5334294a4bc8a679f44706347e1c",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_52be5334294a4bc8a679f44706347e1c/TIGER_2018_graphrecip_unifiedcurv_v2_rq/result/item_sids.json",
+    "sha256": "63c49d51030fdb0f7b6293fdada2c9b030243743d4a04761038d63cb0820193a"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_52be5334294a4bc8a679f44706347e1c/TIGER_2018_graphrecip_unifiedcurv_v2_rq/result/item_sids.json",
+  "sid_sha256": "63c49d51030fdb0f7b6293fdada2c9b030243743d4a04761038d63cb0820193a",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 19.89596933754138,
+  "l1_pos_prefix_hit": 0.10947844340384305,
+  "l1_neg_prefix_hit": 0.005502543834206156,
+  "l1_distinct": 250,
+  "distinct_l2_prefixes": 6504,
+  "distinct_trigrams": 9502,
+  "distinct_full": 9922,
+  "l3_collision": 0.04233017536786943,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 0.7856900208131741,
+  "conditional_g3_bits": null,
+  "entropy_bits": {
+    "L1": 7.637270606215007,
+    "L2": 12.394719756316736,
+    "L3": 13.18040977712991
+  },
+  "codebook_occupancy": [
+    250,
+    256,
+    256
+  ],
+  "graph_head": {
+    "schema": "genrec.issue730.recip_unifiedcurv_v2_head/1",
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_52be5334294a4bc8a679f44706347e1c/TIGER_2018_graphrecip_unifiedcurv_v2_rq/result/graphcoord_head.pth",
+    "head_sha256": "ddf5a2532c7048caf165ce1027526a86b246d1812968248bd0804d54d133a6c1",
+    "input_dim": 32,
+    "output_dim": 32,
+    "epoch": 1000,
+    "run_id": "stage2_52be5334294a4bc8a679f44706347e1c",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue730/recip_unifiedcurv_v2_coords.npz",
+    "target_sha256": "155358086fee231abbd366b648c15fcb6dddd3b63b1a57b083ff316e8e36fe73",
+    "target_digest": "ae9198554a84c85e8d0f134a35bd46a43c825384d2978f897e8952c32878e921",
+    "target_coverage": 0.20681314251159041,
+    "rqvae_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_52be5334294a4bc8a679f44706347e1c/TIGER_2018_graphrecip_unifiedcurv_v2_rq/result/rqvae_best.pth",
+    "rqvae_checkpoint_sha256": "9a90350971ea8e253fc9e1645d074ebcdcc1feb69141d92c43c17bfad6be5c5e",
+    "rqvae_state_dict_sha256": "4c90390d498bfc9b87b7a26221d31f2cbffa12eb54f39eb847cc6a46a180dd83",
+    "audit_rows": 9892,
+    "audit_loss": 0.05696571618318558,
+    "audit_swap_delta": 0.00024937838315963745
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue730/recip_unifiedcurv_v2_coords.npz",
+    "sha256": "155358086fee231abbd366b648c15fcb6dddd3b63b1a57b083ff316e8e36fe73",
+    "content_digest": "ae9198554a84c85e8d0f134a35bd46a43c825384d2978f897e8952c32878e921",
+    "rule_id": "curvature_gain.unified_adaptive_kernel.v2.recip"
+  },
+  "kernel": {
+    "curvatures": [
+      -0.9943333268165588,
+      -0.994149923324585,
+      0.4974428117275238,
+      0.18547070026397705
+    ],
+    "negative_curvatures": [
+      -0.9943333268165588,
+      -0.994149923324585
+    ],
+    "positive_curvatures": [
+      0.4974428117275238,
+      0.18547070026397705
+    ],
+    "gain": 0.9878168407565368,
+    "gain_baseline": "svd32",
+    "alpha": 0.5,
+    "sigma_negative": 3.86511070474474,
+    "sigma_positive": 0.7036328768976978,
+    "kernel_min": 0.6102366657748044,
+    "kernel_q25": 0.714283437401722,
+    "kernel_q50": 1.0040546107491062,
+    "kernel_q75": 1.4285534121306422,
+    "kernel_max": 1.6383620705457136,
+    "kernel_mean": 1.0668765688995263,
+    "enhanced_share": 0.5036333147009503,
+    "damped_share": 0.49636668529904976,
+    "kernel_active": true,
+    "kernel_weight_all_one": false
+  },
+  "read_stage3_scores": false,
+  "notes": "issue730 Stage2 record before Stage3"
+}
