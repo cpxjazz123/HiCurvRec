@@ -349,7 +349,7 @@ class R3RQLayer(_t.nn.Module):
         return cumulative.view(x.shape), _t.zeros((), device=x.device), 0, _t.stack(tokens, 1)
 
     def init_codebook(self, x, device):
-        """Sec. 3.2: KMeans on e0, then on the residual after each selected centroid."""
+        """Sec. 3.2: KMeans on e0, then on the Eq. (5) residual of each level."""
         from sklearn.cluster import KMeans
         z = x.view(x.shape[0], self.codebook_dim)
         _, residual, _ = reference_projection(z, self.ref)
@@ -359,6 +359,6 @@ class R3RQLayer(_t.nn.Module):
             layer.embed.weight.data.copy_(
                 _t.tensor(centers, dtype=residual.dtype, device=device))
             _, weights = rating_weights(residual, layer.get_code_embs())
-            idx = weights.argmax(-1)
-            residual = residual - layer.get_code_embs()[idx]
+            picked = mix_topk(weights, layer.get_code_embs())
+            residual = residual - picked
         return residual
