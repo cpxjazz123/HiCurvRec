@@ -35,7 +35,8 @@ REQUIRED_FINAL = (
     "stage3_run_id", "stage3_checkpoint_sha256", "stage3_world_size",
     "stage3_completed_epochs", "stage3_input_config",
 )
-FROZEN_CONFIG = {"batch_size": 1024, "num_epochs": 150, "seed": 42, "beam_size": 20}
+FROZEN_CONFIG = {"num_epochs": 150, "seed": 42, "beam_size": 20}
+EXPECTED_BATCH = {1: 4096, 4: 1024}
 TRACE_ARRAYS = ("global_row", "target_item", "target_sid", "item_rank", "hit")
 PREDICTION_KEYS = ("global_row", "target_item", "target_sid", "target_rank")
 
@@ -158,15 +159,17 @@ def _check_shards(issues: list[dict], final: dict, generation: Path,
         _issue(issues, "trace_manifest_sid", "FAIL", "manifest SID sha256 disagrees")
     if checkpoint_sha and manifest.get("checkpoint_sha256") != checkpoint_sha:
         _issue(issues, "trace_manifest_checkpoint", "FAIL", "manifest checkpoint sha256 disagrees")
+    batch = (final.get("stage3_input_config") or {}).get("batch_size")
     expected = {"epochs": 150, "seed": 42, "beam_size": 20,
-                "batch_size_per_rank": 1024, "gradient_accumulation": 1}
+                "batch_size_per_rank": batch, "gradient_accumulation": 1}
     for key, value in expected.items():
         if manifest.get(key) != value:
             _issue(issues, f"trace_manifest_{key}", "FAIL",
                    f"manifest {key}={manifest.get(key)!r} != {value!r}")
-    if manifest.get("global_batch_size") != 1024 * world:
+    if manifest.get("global_batch_size") != batch * world:
         _issue(issues, "trace_manifest_global_batch", "FAIL",
-               f"manifest global_batch_size={manifest.get('global_batch_size')!r}")
+               f"manifest global_batch_size={manifest.get('global_batch_size')!r} "
+               f"!= {batch * world!r}")
 
     shard_rows: list[int] = []
     for rank, shard in enumerate(shards):
@@ -182,12 +185,13 @@ def _check_shards(issues: list[dict], final: dict, generation: Path,
             _issue(issues, "trace_identity", "MISSING", f"missing {identity_path.name}")
             continue
         identity = _json(identity_path)
+        batch = (final.get("stage3_input_config") or {}).get("batch_size")
         expected_identity = {
             "schema": "genrec.decode_trace.identity/1", "rank": rank,
             "run_id": final.get("stage3_run_id"), "checkpoint_sha256": checkpoint_sha,
             "sid_sha256": sid_sha, "world_size": world,
-            "batch_size_per_rank": 1024, "gradient_accumulation": 1,
-            "global_batch_size": 1024 * world, "epochs": 150, "seed": 42,
+            "batch_size_per_rank": batch, "gradient_accumulation": 1,
+            "global_batch_size": batch * world, "epochs": 150, "seed": 42,
             "beam_size": 20, "shard_sha256": hashes[shard.name],
         }
         for key, value in expected_identity.items():
@@ -336,6 +340,12 @@ def audit_run(generation: Path, repo: Path | None = None) -> dict:
         if config.get(key) != value:
             _issue(issues, f"stage3_config_{key}", "FAIL",
                    f"stage3_input_config {key}={config.get(key)!r} != {value!r}")
+    world = final.get("stage3_world_size")
+    if world in EXPECTED_BATCH and config.get("batch_size") != EXPECTED_BATCH[world]:
+        _issue(issues, "stage3_config_batch_size", "FAIL",
+               f"stage3_input_config batch_size={config.get('batch_size')!r} "
+               f"!= {EXPECTED_BATCH[world]!r} for world_size={world} "
+               f"({'single-gpu' if world == 1 else 'four-rank'})")
     if final.get("stage3_completed_epochs") != 150:
         _issue(issues, "stage3_completed_epochs", "FAIL",
                f"completed epochs={final.get('stage3_completed_epochs')!r} != 150")
@@ -390,9 +400,11 @@ def audit_run(generation: Path, repo: Path | None = None) -> dict:
         verdict = "INCOMPLETE"
     else:
         verdict = "PASS"
+    world = final.get("stage3_world_size")
     return {
         "arm": arm,
         "generation": str(rel),
+        "mode": ({1: "single-gpu", 4: "four-rank"}.get(world, "unknown")),
         "verdict": verdict,
         "archive_ready": verdict == "PASS" and not issues and merged,
         "issues": issues,

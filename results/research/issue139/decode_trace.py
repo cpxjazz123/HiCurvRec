@@ -428,7 +428,7 @@ def main() -> int:
                                      "L1_cut", "L2_cut", "L3_cut",
                                      "L1_sib", "L2_sib", "L3_sib",
                                      "L1_gap", "L2_gap", "L3_gap")}
-    arrays = {key: [] for key in ("global_row", "target_item", "hit", "item_rank",
+    arrays = {key: [] for key in ("global_row", "target_item", "target_sid", "hit", "item_rank",
                                   "sid_in_final", "sid_final_rank", "forced_hit")}
     for batch in loader:
         input_ids = batch["input_ids"].to(device, non_blocking=True)
@@ -468,6 +468,7 @@ def main() -> int:
                                     np.arange(len(hit_any)) + len(np.concatenate(arrays["hit"]))
                                     if arrays["hit"] else np.arange(len(hit_any)))
         arrays["target_item"].append(target_items.cpu().numpy())
+        arrays["target_sid"].append(target_tokens.detach().cpu().numpy().astype(np.int64))
         arrays["hit"].append(hit_any.cpu().numpy())
         arrays["item_rank"].append(rank.cpu().numpy())
         arrays["sid_in_final"].append(in_final)
@@ -479,6 +480,7 @@ def main() -> int:
     npz = {key: np.concatenate(values)[order]
            for key, values in {**collected, **arrays}.items()}
     npz["target_item"] = npz["target_item"].astype(np.int64)
+    npz["target_sid"] = npz["target_sid"].astype(np.int64)
     npz["hit"] = npz["hit"].astype(np.int64)
     npz["item_rank"] = npz["item_rank"].astype(np.int64)
     npz["sid_in_final"] = npz["sid_in_final"].astype(np.int64)
@@ -652,7 +654,7 @@ def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, load
                                      "L1_cut", "L2_cut", "L3_cut",
                                      "L1_sib", "L2_sib", "L3_sib",
                                      "L1_gap", "L2_gap", "L3_gap")}
-    arrays = {key: [] for key in ("global_row", "target_item", "hit", "item_rank",
+    arrays = {key: [] for key in ("global_row", "target_item", "target_sid", "hit", "item_rank",
                                   "sid_in_final", "sid_final_rank", "forced_hit")}
     for batch in loader:
         input_ids = batch["input_ids"].to(device, non_blocking=True)
@@ -688,6 +690,7 @@ def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, load
         arrays["global_row"].append(batch["global_row"].numpy() if "global_row" in batch else
                                     np.arange(len(hit_any)) + (len(np.concatenate(arrays["hit"])) if arrays["hit"] else 0))
         arrays["target_item"].append(target_items.cpu().numpy())
+        arrays["target_sid"].append(target_tokens.detach().cpu().numpy().astype(np.int64))
         arrays["hit"].append(hit_any.cpu().numpy())
         arrays["item_rank"].append(rank.cpu().numpy())
         arrays["sid_in_final"].append(in_final)
@@ -697,7 +700,7 @@ def record_with_model(generation: Path, *, arm: str, t5, dataset, collator, load
             collected[key].append(trace[key])
     order = np.argsort(np.concatenate(arrays["global_row"]).astype(np.int64), kind="stable")
     npz = {key: np.concatenate(values)[order] for key, values in {**collected, **arrays}.items()}
-    for key in ("target_item", "hit", "item_rank", "sid_in_final", "sid_final_rank", "forced_hit"):
+    for key in ("target_item", "target_sid", "hit", "item_rank", "sid_in_final", "sid_final_rank", "forced_hit"):
         npz[key] = npz[key].astype(np.int64)
     if not np.array_equal(npz["global_row"].astype(np.int64), archived_global):
         raise SystemExit("in-test rows do not align with the archived predictions")

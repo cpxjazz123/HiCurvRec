@@ -102,7 +102,7 @@ def make_run(tmp_path: Path) -> tuple[Path, Path]:
         "stage3_run_id": str(gen), "stage3_trainer_sha256": "0" * 64,
         "stage3_world_size": 1, "stage3_completed_epochs": 150,
         "stage3_checkpoint_sha256": sha(ckpt),
-        "stage3_input_config": {"batch_size": 1024, "infer_size": 512, "num_epochs": 150,
+        "stage3_input_config": {"batch_size": 4096, "infer_size": 512, "num_epochs": 150,
                                 "seed": 42, "beam_size": 20},
     }
     _write(gen / "test_final.json", final)
@@ -113,15 +113,15 @@ def make_run(tmp_path: Path) -> tuple[Path, Path]:
     identity = {
         "schema": "genrec.decode_trace.identity/1", "rank": 0, "run_id": str(gen),
         "generation": str(gen), "checkpoint_sha256": sha(ckpt), "sid_sha256": sha(sid),
-        "world_size": 1, "batch_size_per_rank": 1024, "gradient_accumulation": 1,
-        "global_batch_size": 1024, "epochs": 150, "seed": 42, "beam_size": 20,
+        "world_size": 1, "batch_size_per_rank": 4096, "gradient_accumulation": 1,
+        "global_batch_size": 4096, "epochs": 150, "seed": 42, "beam_size": 20,
         "shard_sha256": sha(trace_dir / "rank0.npz"),
     }
     _write(trace_dir / "rank0.identity.json", identity)
     _write(gen / "decode_trace_manifest.json", {
         "schema": "genrec.decode_trace.manifest/1", "run_id": str(gen), "generation": str(gen),
         "sid_sha256": sha(sid), "checkpoint_sha256": sha(ckpt), "world_size": 1,
-        "batch_size_per_rank": 1024, "gradient_accumulation": 1, "global_batch_size": 1024,
+        "batch_size_per_rank": 4096, "gradient_accumulation": 1, "global_batch_size": 4096,
         "epochs": 150, "seed": 42, "beam_size": 20,
         "shards": {"rank0.npz": sha(trace_dir / "rank0.npz")},
     })
@@ -141,6 +141,7 @@ def test_valid_run_passes(tmp_path):
     result = A.audit(repo_root=tmp_path, include_passing=True)
     assert result["counts"] == {"PASS": 1, "INCOMPLETE": 0, "FAIL": 0}
     assert result["runs"][0]["verdict"] == "PASS"
+    assert result["runs"][0]["mode"] == "single-gpu"
     # Missing train_end/test is WARN-level in the verdict but still blocks archive.
     assert result["runs"][0]["archive_ready"] is False
     assert any(issue["check"] == "metrics_final_event" and issue["status"] == "WARN"
@@ -239,3 +240,27 @@ def test_missing_trace_manifest_is_blocking(tmp_path):
     assert result["runs"][0]["archive_ready"] is False
     assert any(issue["check"] == "trace_manifest" and issue["status"] == "FAIL"
                for issue in result["runs"][0]["issues"])
+
+
+def test_single_gpu_requires_4096(tmp_path):
+    gen, _ = make_run(tmp_path)
+    final_path = gen / "test_final.json"
+    final = json.loads(final_path.read_text())
+    final["stage3_input_config"]["batch_size"] = 1024
+    final_path.write_text(json.dumps(final), encoding="utf-8")
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["counts"]["FAIL"] == 1
+    assert any(issue["check"] == "stage3_config_batch_size" for issue in result["runs"][0]["issues"])
+
+
+def test_four_rank_is_not_judged_as_single_gpu(tmp_path):
+    gen, _ = make_run(tmp_path)
+    final_path = gen / "test_final.json"
+    final = json.loads(final_path.read_text())
+    final["stage3_world_size"] = 4
+    final["stage3_input_config"]["batch_size"] = 4096
+    final_path.write_text(json.dumps(final), encoding="utf-8")
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["runs"][0]["mode"] == "four-rank"
+    assert result["counts"]["FAIL"] == 1
+    assert any(issue["check"] == "stage3_config_batch_size" for issue in result["runs"][0]["issues"])

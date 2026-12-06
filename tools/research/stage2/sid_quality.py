@@ -124,8 +124,8 @@ def _codebook_tables(state: dict) -> list:
     for key, value in state.items():
         if key.endswith("embed_proj.weight"):
             projections[key.rsplit(".", 1)[0].replace("embed_proj", "embed")] = value
-        elif key.endswith(".embed.weight"):
-            levels[key.rsplit(".", 1)[0]] = value
+        elif key.endswith(".embed.weight") or key.endswith(".embedding.weight"):
+            levels[key.rsplit(".", 1)[0].replace("embedding", "embed")] = value
         elif key.endswith(".embed") and value.ndim == 2:
             levels[key] = value
     if not levels:
