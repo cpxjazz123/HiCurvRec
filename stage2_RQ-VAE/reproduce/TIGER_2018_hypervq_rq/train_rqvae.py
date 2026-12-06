@@ -223,6 +223,11 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
     return result
 
 
+def chunk_loss_share(loss: torch.Tensor, chunk_items: int, epoch_items: int) -> torch.Tensor:
+    """Weight a chunk's mean loss by its exact share of the epoch items."""
+    return loss * (float(chunk_items) / float(epoch_items))
+
+
 def _tokenizer_config() -> SimpleNamespace:
     sizes = list(CODEBOOK_SIZE)
     if len(sizes) == 1:
@@ -345,11 +350,11 @@ def main() -> None:
         losses: list[float] = []
         recons: list[float] = []
         _epoch_t0 = time.time()
-        # Single-card transcription of the four-rank recipe: each per-rank chunk 4096
-        # contributes its own batch mean, the gradients of the (here len(loader)) chunks
-        # accumulate, and one optimizer step closes the epoch. No assignment floor.
+        # Single-card transcription: each chunk's batch mean is weighted by its
+        # exact share of the rank's epoch items, so unequal tail chunks do not
+        # get the old equal-chunk weight.
         optimizer.zero_grad(set_to_none=True)
-        n_chunks = max(1, len(loader))
+        epoch_items = len(train_sampler) if train_sampler is not None else len(train_dataset)
         for (batch,) in loader:
             batch = batch.to(device, non_blocking=True)
             reconstructed, quant_parts, _, _ = model(batch)
@@ -358,9 +363,10 @@ def main() -> None:
             recon_loss = components["reconstruction"]
             if not torch.isfinite(loss):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            (loss / n_chunks).backward()
-            losses.append(float(loss.detach()))
-            recons.append(float(recon_loss.detach()))
+            share = chunk_loss_share(loss, batch.shape[0], epoch_items)
+            share.backward()
+            losses.append(float(share.detach()))
+            recons.append(float(chunk_loss_share(recon_loss, batch.shape[0], epoch_items).detach()))
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
