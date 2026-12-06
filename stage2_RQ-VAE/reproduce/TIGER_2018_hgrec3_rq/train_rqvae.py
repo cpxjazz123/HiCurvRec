@@ -224,6 +224,11 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
     return result
 
 
+def chunk_loss_share(loss: torch.Tensor, chunk_items: int, epoch_items: int) -> torch.Tensor:
+    """Weight a chunk's mean loss by its exact share of the epoch items."""
+    return loss * (float(chunk_items) / float(epoch_items))
+
+
 def _tokenizer_config() -> SimpleNamespace:
     sizes = list(CODEBOOK_SIZE)
     if len(sizes) == 1:
@@ -346,11 +351,11 @@ def main() -> None:
         losses: list[float] = []
         recons: list[float] = []
         _epoch_t0 = time.time()
-        # Single-card transcription of the four-rank recipe: each per-rank chunk 4096
-        # contributes its own batch mean, the gradients of the (here len(loader)) chunks
-        # accumulate, and one optimizer step closes the epoch. No assignment floor.
+        # Single-card transcription of the four-rank recipe: each chunk is a
+        # per-item mean, weighted by its exact share of the epoch items before
+        # accumulation, and one optimizer step closes the epoch. No assignment floor.
         optimizer.zero_grad(set_to_none=True)
-        n_chunks = max(1, len(loader))
+        epoch_items = len(train_sampler) if train_sampler is not None else len(train_dataset)
         commit_gn = 0.0
         book_gn = 0.0
         for chunk_index, (batch,) in enumerate(loader):
@@ -376,18 +381,21 @@ def main() -> None:
             recon_loss = components["reconstruction"]
             if not torch.isfinite(loss):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            (loss / n_chunks).backward()
-            losses.append(float(loss.detach()))
-            recons.append(float(recon_loss.detach()))
+            share = chunk_loss_share(loss, batch.shape[0], epoch_items)
+            recon_share = chunk_loss_share(recon_loss, batch.shape[0], epoch_items)
+            share.backward()
+            losses.append(float(share.detach()))
+            recons.append(float(recon_share.detach()))
         if GRADIENT_CLIP_NORM > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
         optimizer.step()
         scheduler.step()
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
-        # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
-        local_loss = torch.tensor(float(np.mean(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.mean(recons)) if recons else 0.0, device=device)
+        # Each rank's shares sum to its exact per-rank epoch mean; DDP averages
+        # the rank totals.
+        local_loss = torch.tensor(float(np.sum(losses)) if losses else 0.0, device=device)
+        local_recon = torch.tensor(float(np.sum(recons)) if recons else 0.0, device=device)
         if world_size > 1:
             dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
             dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)

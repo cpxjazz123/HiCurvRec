@@ -50,7 +50,7 @@ LOSSES = {
         "spec": _codebook.SPEC,
     },
     "quantization": {
-        "description": "codebook + beta * commitment, averaged over the levels",
+        "description": "codebook + beta * commitment, summed over the levels",
         "function": quantization_total,
         "spec": _quantization.SPEC,
     },

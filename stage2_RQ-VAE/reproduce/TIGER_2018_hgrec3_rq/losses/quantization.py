@@ -1,4 +1,4 @@
-"""The quantisation term: the codebook's own objective, per level and averaged.
+"""The quantisation term: the codebook's own objective, summed over levels.
 
 `VQLayer` reports one pair per residual level, `(commitment, codebook)`, where
 commitment is the term whose gradient reaches the encoder and codebook the one whose
