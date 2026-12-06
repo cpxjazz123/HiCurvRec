@@ -226,7 +226,7 @@ def ste_adaptation():
     author_q = author_quantized(x2)
     author_q.sum().backward()
     author_grad = x2.grad.detach().clone()
-    forward_error = float((candidate_q - author_q).abs().max())
+    forward_error = float((candidate_q - author_q).abs().max().detach())
     candidate_mean = float(candidate_grad.mean())
     author_mean = float(author_grad.mean())
     passed = (forward_error <= 1e-6 and torch.isfinite(candidate_grad).all()
