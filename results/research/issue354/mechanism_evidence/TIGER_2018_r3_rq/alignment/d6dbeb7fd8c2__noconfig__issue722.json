@@ -1,0 +1,114 @@
+{
+ "candidate": {
+  "arm": "TIGER_2018_r3_rq",
+  "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq",
+  "commit": "d6dbeb7fd8c26f06c39101cff403f6cb282d2ef3",
+  "source_digest": "8db817e20d20a85c1d9107680484104af62c964027b269dd7202a77858cb06b7",
+  "config_sha256": null,
+  "config": {},
+  "config_path": ""
+ },
+ "reference": {
+  "id": "arXiv:2604.11440v3",
+  "artifacts": [
+   {
+    "path": "reprodce_data/md/07_R3-VAE.md",
+    "sha256": "f6f729b518031d9c8d5efcd2a139dd363c489407f9cf3cbf9aac4fd18449c0a4"
+   },
+   {
+    "path": "reprodce_data/SOURCES.md",
+    "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
+   }
+  ],
+  "equations": "Sec. 3.5.1-3.5.3 Eq. (11)-(13): squared L2 reconstruction plus lambda*(-SC+PD)"
+ },
+ "verdict": "ALIGNED",
+ "alignment": {
+  "path": "paper",
+  "behaviors": [
+   {
+    "name": "eq11_two_item_scalar",
+    "input": "predicted=(1,2),(0,3), target=0; D=2, N=2",
+    "reference": "sum over coordinates, then mean over items = 7.0",
+    "candidate": "candidate=7.000000000; old_mse=3.500000000",
+    "max_abs_error": 0.0,
+    "threshold": 1e-07,
+    "passed": true
+   },
+   {
+    "name": "eq11_dL_dxhat",
+    "input": "same two-item counterexample; autograd through candidate loss",
+    "reference": "2*(x_hat-x)/N",
+    "candidate": "gradient max error=0.000e+00; grad=[[1.0, 2.0], [0.0, 3.0]]",
+    "max_abs_error": 0.0,
+    "threshold": 1e-07,
+    "passed": true
+   },
+   {
+    "name": "d1_matches_mse",
+    "input": "3 items with D=1; candidate loss vs F.mse_loss",
+    "reference": "D=1 makes coordinate sum and coordinate mean equal",
+    "candidate": "error=0.000e+00",
+    "max_abs_error": 0.0,
+    "threshold": 1e-07,
+    "passed": true
+   },
+   {
+    "name": "real_model_compute_loss",
+    "input": "real RQVAE D=32 forward, 6 items; RQVAE.compute_loss",
+    "reference": "per-item squared coordinate sum, item mean; total=rec+metric",
+    "candidate": "recon=38.558067322; metric=-0.031444665; total=38.526622772; error=0.000e+00",
+    "max_abs_error": 0.0,
+    "threshold": 1e-06,
+    "passed": true
+   },
+   {
+    "name": "real_model_parameter_gradients",
+    "input": "same D=32 model/batch through compute_loss and independent column reference",
+    "reference": "independent squared-sum reference plus the same lambda metric",
+    "candidate": "max parameter gradient error=0.000e+00; tensors=12",
+    "max_abs_error": 0.0,
+    "threshold": 1e-06,
+    "passed": true
+   },
+   {
+    "name": "chunk_shares_with_eq11_loss",
+    "input": "3 non-uniform items for 2+1 and 1+2; 4 items for equal 2+2; single-batch reference",
+    "reference": "#721 chunk_items/epoch_items shares around Eq. (11)",
+    "candidate": "2+1: 5.960e-08; 1+2: 5.960e-08; 3: 0.000e+00; 2+2: 5.960e-08; 4: 0.000e+00; worst=5.960e-08",
+    "max_abs_error": 5.960464477539063e-08,
+    "threshold": 1e-06,
+    "passed": true
+   },
+   {
+    "name": "same_split_sc_pd_unchanged",
+    "input": "4 items split 2+2; per-chunk SC/PD, hard SID, gradients",
+    "reference": "independent metric_losses(q,p,full-SID), equal chunk mean",
+    "candidate": "metric error=5.821e-11; labels_equal=True; gradient error=0.000e+00",
+    "max_abs_error": 5.820766091346741e-11,
+    "threshold": 1e-07,
+    "passed": true
+   },
+   {
+    "name": "candidate_r3_suite",
+    "input": "full R3 suite including #717-#721",
+    "reference": "all tests pass",
+    "candidate": "28 passed, 1 warning in 5.47s",
+    "max_abs_error": 0.0,
+    "threshold": 0.0,
+    "passed": true
+   }
+  ]
+ },
+ "deviation": {},
+ "gap": "",
+ "changed_files": [
+  "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/model/model.py",
+  "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/r3.py",
+  "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/tests/test_r3.py",
+  "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/tests/test_r3_chunk_weighting.py",
+  "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/tests/test_r3_reconstruction_norm.py",
+  "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq/train_rqvae.py"
+ ],
+ "checked_at": "2026-12-06T01:49:27.215687+00:00"
+}
