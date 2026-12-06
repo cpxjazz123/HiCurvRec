@@ -1,0 +1,74 @@
+{
+ "schema": "genrec.issue252.layer_metrics/1",
+ "arm": "TIGER_2018_drqk_rq",
+ "run_id": "stage2_2b076ac083b941cb9c31e6a1a3baa3fa",
+ "sid": {
+  "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/result/item_sids.json",
+  "sha256": "e0841cc277b5890f141d16af02099652ad00f0edeb1365d2f156bdcc52d0fb7a"
+ },
+ "stage2_run_id": "stage2_2b076ac083b941cb9c31e6a1a3baa3fa",
+ "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/result/item_sids.json",
+ "sid_sha256": "e0841cc277b5890f141d16af02099652ad00f0edeb1365d2f156bdcc52d0fb7a",
+ "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+ "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+ "catalogue": {
+  "items": 9922,
+  "distinct_l2_prefixes": 6029,
+  "distinct_l3_triples": 9024,
+  "l3_collision": 0.09050594638177789,
+  "l3_refinement_gain_bits": 0.8844831344437178,
+  "prefix_entropy_bits": [
+   7.403372276164658,
+   12.172274932701482,
+   13.0567580671452
+  ],
+  "codebook_occupancy": [
+   256,
+   256,
+   256
+  ]
+ },
+ "validation": {
+  "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+  "rows": 24772,
+  "effective_rows": 24772,
+  "excluded_empty_history": 0,
+  "excluded_empty_negative_population": 0,
+  "positive_hits_by_level": [
+   1920,
+   591,
+   224
+  ],
+  "expected_negative_mass_by_level": [
+   189.055268864777,
+   6.875377203260238,
+   1.0065077418720474
+  ],
+  "positive_hit_rates_by_level": [
+   0.07750686258679154,
+   0.02385758113999677,
+   0.009042467301792347
+  ],
+  "negative_hit_probabilities_by_level": [
+   0.007631812888130833,
+   0.00027754631048200544,
+   4.063086314678053e-05
+  ],
+  "l1_positive_hit_rate": 0.07750686258679154,
+  "l1_negative_hit_probability": 0.007631812888130833,
+  "l1_hard_er": 10.155760331510743,
+  "negative_sampling": false,
+  "conditional_g3": {
+   "status": "MISSING",
+   "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 1.3724211987904071,
+  "conditional_prefix_survival_difference": 0.23262551842374296
+ },
+ "read_stage3_scores": false,
+ "conditional_g3": {
+  "status": "MISSING",
+  "reason": "legacy defining implementation removed; not invented"
+ },
+ "notes": "catalogue and validation computed from the checkpoint-reproducible item_sids.json; conditional_g3 unavailable"
+}

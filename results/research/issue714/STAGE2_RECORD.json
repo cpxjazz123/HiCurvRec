@@ -1,0 +1,84 @@
+{
+ "issue": 714,
+ "arm": "TIGER_2018_drqk_rq",
+ "run_id": "stage2_2b076ac083b941cb9c31e6a1a3baa3fa",
+ "source_tree": "results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/src",
+ "source_commit": "38a04b05b4a6f29e3d949d4f875011109e9f64eb",
+ "source_digest_issue": "d67d71af1554995ed4f84410e24139525019d53a51fedcbfb67044e438382e90",
+ "trainer_sha256": "c331d28e48181f4bb51c51de7d50aa18653c89b2b3dad28b7f1cf73b98c65030",
+ "config": {
+  "dataset": "Amazon-2018 Instruments",
+  "embedding": "Sentence-T5",
+  "epochs": 1000,
+  "batch_size_per_rank": 4096,
+  "global_batch": 4096,
+  "seed": 42,
+  "levels": [
+   256,
+   256,
+   256
+  ],
+  "latent_dim": 32,
+  "lambda": 0,
+  "optimizer": "AdamW",
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "warmup": 50,
+  "clip": 1.0,
+  "device": "cuda:0"
+ },
+ "checkpoint": {
+  "path": "results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/result/rqvae_best.pth",
+  "sha256": "6cc745bbdbc7b84fc3207fe5325863f1e9ebf0b073bc9ff53278ffe866e2194c",
+  "bytes": 4608885
+ },
+ "sid": {
+  "path": "results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/result/item_sids.json",
+  "sha256": "e0841cc277b5890f141d16af02099652ad00f0edeb1365d2f156bdcc52d0fb7a",
+  "bytes": 499081,
+  "shape": [
+   9922,
+   4
+  ],
+  "items": 9922
+ },
+ "export_manifest": {
+  "path": "results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/result/export_manifest.json",
+  "sha256": "dc99a8f36ca0b837bb811fe2373a34b818ea2bdb932c832bfe31c7a29d0c1e81",
+  "tokens_match": true,
+  "same_l1": 1.0,
+  "same_l3": 1.0,
+  "differing_items": 0,
+  "rewritten_from_checkpoint": false,
+  "original_differing_items": 0
+ },
+ "sid_metrics": {
+  "distinct_l2_prefixes": 6029,
+  "distinct_l3_triples": 9024,
+  "l3_collision": 0.09050594638177789,
+  "codebook_occupancy": [
+   256,
+   256,
+   256
+  ],
+  "sid_unique_after_extend": 9922
+ },
+ "quality_gate": {
+  "sid": "results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/result/item_sids.json",
+  "allow": true,
+  "reason": "collision 0.0905 < 0.40; measured quantisation error 0.079 (band 0.035-0.100) and effective rank 4.76 (limit 8.0)",
+  "collision": 0.09050594638177789,
+  "quant_error": 0.07919935285264122,
+  "effective_rank": 4.76385111046732,
+  "warnings": [],
+  "limits": {
+   "collision": 0.4,
+   "quant_error": [
+    0.035,
+    0.1
+   ],
+   "effective_rank": 8.0
+  }
+ },
+ "completion_receipt": "results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/result/completion_receipt.json"
+}
