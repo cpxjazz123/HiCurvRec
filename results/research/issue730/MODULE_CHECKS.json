@@ -1,0 +1,29 @@
+{
+  "issue": 730,
+  "tests": 46,
+  "test_file": "stage2_RQ-VAE/TIGER_2018_graphrecip_unifiedcurv_v2_rq/tests/test_unifiedcurv_v2.py",
+  "checks": {
+    "g0_and_zero_curvature_unity": "PASS",
+    "zero_curvature_end_to_end_equals_graphrecip": "PASS",
+    "median_point_is_one": "PASS",
+    "both_near_enhanced": "PASS",
+    "both_far_damped": "PASS",
+    "bounded": "PASS",
+    "edge_symmetry": "PASS",
+    "entry_self_loop_removal": "PASS",
+    "same_degree_topology": "PASS",
+    "curvdiff_mixed_gradcheck": "PASS",
+    "real_target_activation": "PASS",
+    "four_rank_ddp": "PASS world=4"
+  },
+  "calibration": {
+    "curvatures": [-0.9943333268165588, -0.994149923324585, 0.4974428117275238, 0.18547070026397705],
+    "gain": 0.9878168407565368,
+    "sigma_negative": 3.86511070474474,
+    "sigma_positive": 0.7036328768976978,
+    "kernel_range": [0.6102366657748044, 1.6383620705457136],
+    "kernel_mean": 1.0668765688995263,
+    "enhanced_share": 0.5036333147009503,
+    "damped_share": 0.49636668529904976
+  }
+}
