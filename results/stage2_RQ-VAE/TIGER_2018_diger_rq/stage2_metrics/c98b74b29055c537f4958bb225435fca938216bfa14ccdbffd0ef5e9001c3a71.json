@@ -1,0 +1,50 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_diger_rq",
+  "run_id": "stage2_f26fe808ac8b42ee85cf02e2450f4fb2",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f26fe808ac8b42ee85cf02e2450f4fb2/TIGER_2018_diger_rq/result/item_sids.json",
+    "sha256": "c98b74b29055c537f4958bb225435fca938216bfa14ccdbffd0ef5e9001c3a71"
+  },
+  "stage2_run_id": "stage2_f26fe808ac8b42ee85cf02e2450f4fb2",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f26fe808ac8b42ee85cf02e2450f4fb2/TIGER_2018_diger_rq/result/item_sids.json",
+  "sid_sha256": "c98b74b29055c537f4958bb225435fca938216bfa14ccdbffd0ef5e9001c3a71",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": null,
+  "l1_distinct": 10,
+  "distinct_l2_prefixes": 554,
+  "distinct_trigrams": 4018,
+  "distinct_full": 9922,
+  "l3_collision": 0.5950413223140496,
+  "l4_collision": 0.0,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l3_refinement_gain_bits": null,
+  "conditional_g3_bits": null,
+  "entropy_bits": {},
+  "sid_quality": null,
+  "occupancy": {
+    "l1": 10,
+    "l2": 205,
+    "l3": 175
+  },
+  "sigma_final": 0.20194005966186523,
+  "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f26fe808ac8b42ee85cf02e2450f4fb2/TIGER_2018_diger_rq/result/rqvae_best.pth",
+  "checkpoint_sha256": "b8ba67bdae3d599052ae7c6dbf820d962d2291d23d884e2841e26c7d1d84ace1",
+  "export_manifest": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f26fe808ac8b42ee85cf02e2450f4fb2/TIGER_2018_diger_rq/result/export_manifest.json",
+  "export_manifest_sha256": "10403415c83ca8a5d1e92029867b0a0c9f3691404420c6779155e0d7f74eaad7",
+  "reload_differing_items": 0,
+  "collision_gate": {
+    "threshold": 0.4,
+    "collision": 0.5950413223140496,
+    "waived": true,
+    "authorized_by": 776
+  },
+  "read_stage3_scores": false,
+  "notes": "issue776 formal Stage2; 1000 epochs; one visible card (single-GPU transcription, global batch 4096); DIGER L1 collapsed to 10 codes; collision 0.595 > 0.4; Stage3 waiver authorized by issue #776."
+}

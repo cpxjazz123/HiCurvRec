@@ -1,0 +1,60 @@
+{
+  "issue": 776,
+  "arm": "TIGER_2018_diger_rq",
+  "candidate_source_commit": "3867097baee97b3f7c784488ce4df5a23ddeb7ab",
+  "candidate_evidence_commit": "9831bd7c834418015fa8112145bef780c6f4d739",
+  "config_sha256": "0279bc86ba5398b0e43d838ab66f2ff821220f87cb2fbde57cff6be76e87514c",
+  "stage2": {
+    "run_id": "stage2_f26fe808ac8b42ee85cf02e2450f4fb2",
+    "mode": "single-gpu",
+    "epochs": 1000,
+    "batch_size_per_rank": 4096,
+    "global_batch": 4096,
+    "seed": 42,
+    "final_loss": 0.007871078327298164,
+    "final_recon": 0.000208396595553495,
+    "sigma_final": 0.20194005966186523,
+    "collision": 0.5950413223140496,
+    "occupancy": {"l1": 10, "l2": 205, "l3": 175},
+    "distinct_trigrams": 4018,
+    "distinct_full": 9922,
+    "sid_sha256": "c98b74b29055c537f4958bb225435fca938216bfa14ccdbffd0ef5e9001c3a71",
+    "checkpoint_sha256": "b8ba67bdae3d599052ae7c6dbf820d962d2291d23d884e2841e26c7d1d84ace1",
+    "export_manifest_sha256": "10403415c83ca8a5d1e92029867b0a0c9f3691404420c6779155e0d7f74eaad7",
+    "reload_differing_items": 0,
+    "collapsed": true,
+    "notes": "DIGER L1 collapsed to 10 codes; issue #776 authorizes a Stage3 collision waiver."
+  },
+  "stage3": {
+    "generation": "Dec-07-2026_00-42-46",
+    "generation_path": "results/stage3_T5Train/TIGER_2018_diger_rq/logs/Amazon_2018_Instruments/Dec-07-2026_00-42-46",
+    "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+    "frozen_commit": "06223995cf812874905126f63330a48afaa2933d",
+    "world_size": 1,
+    "batch_size": 4096,
+    "infer_size": 512,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "n_eval": 24772,
+    "test_recall@10": 0.07229937025674148,
+    "test_recall@5": 0.06422573873728403,
+    "test_ndcg@10": 0.06066190490458288,
+    "test_ndcg@5": 0.05808218262248335,
+    "checkpoint_sha256": "e31719b1e4b7b03771e5bcf80cae637854ce5f61178b8fe4e26e40fc750d702d",
+    "collision_gate": {"collision": 0.5950413223140496, "threshold": 0.4, "waived": true},
+    "decode_trace_rank_mismatches": 0,
+    "github_issue": 776
+  },
+  "stage4": {
+    "verdict": "PASS",
+    "archive_ready": true,
+    "report": "results/research/stage4/audits/audit_20261206T140851Z.json"
+  },
+  "archive": {
+    "r2": "r2:genrec/403/",
+    "files": 51,
+    "read_stage3_scores": true
+  },
+  "notes": "One formal Stage2 and one frozen Stage3 (a0780aa6, 150/4096/512/seed42/beam20). No retrain, no seed change. The frozen trainer does not emit archive_binding or stage3_checkpoint_sha256; the official stage3_archive_binding helper created the binding and the checkpoint hash was attached after the run. The standalone decode-trace replay was packaged as the rank0 shard/manifest required by the Stage4 audit; training/test numbers were not changed."
+}
