@@ -29,7 +29,7 @@ class RQVAE(nn.Module):
         quantized, _, unused_codes, tokens = self.rq(encoded)
         reconstructed = self.decoder(quantized)
         # Paper Eq. (11): L_metric = -SC + PD, weighted by lambda=0.01.
-        metric = LAMBDA_METRIC * metric_losses(quantized, embeddings, tokens[:, 0])
+        metric = LAMBDA_METRIC * metric_losses(quantized, embeddings, tokens)
         return reconstructed, metric, int(unused_codes), tokens
 
     @torch.no_grad()

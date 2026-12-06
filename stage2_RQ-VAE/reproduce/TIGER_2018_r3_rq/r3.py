@@ -52,12 +52,20 @@ def rating_weights(residual: torch.Tensor, codes: torch.Tensor):
     return scores, torch.softmax(scores, dim=-1)
 
 
+def _cluster_masks(cluster: torch.Tensor) -> list[torch.Tensor]:
+    """Boolean masks for one-code legacy or full multi-code SID tuples."""
+    if cluster.dim() == 1:
+        return [cluster == value for value in torch.unique(cluster).tolist()]
+    if cluster.dim() != 2:
+        raise ValueError("cluster key must be a 1-D code or a 2-D SID tuple table")
+    return [((cluster == value).all(dim=1)) for value in torch.unique(cluster, dim=0)]
+
+
 def semantic_cohesion(q: torch.Tensor, cluster: torch.Tensor) -> torch.Tensor:
     """Eq. (9): mean over clusters of the mean pairwise cosine of q."""
     total = q.new_zeros(())
     used = 0
-    for value in torch.unique(cluster).tolist():
-        members = cluster == value
+    for members in _cluster_masks(cluster):
         count = int(members.sum())
         if count < 2:
             continue
@@ -71,8 +79,7 @@ def semantic_cohesion(q: torch.Tensor, cluster: torch.Tensor) -> torch.Tensor:
 def preference_discrimination(p: torch.Tensor, cluster: torch.Tensor) -> torch.Tensor:
     """Eq. (10): log of the mean exponential cosine distance between cluster centroids."""
     centroids = []
-    for value in torch.unique(cluster).tolist():
-        members = cluster == value
+    for members in _cluster_masks(cluster):
         if int(members.sum()) == 0:
             continue
         centroids.append(F.normalize(p[members].mean(0), dim=-1))
