@@ -34,7 +34,7 @@ Stage2 产物：`results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3ba
 | NDCG@5 / NDCG@10 | **0.058822 / 0.063277** |
 | 采纳 | **通过** 0.065；低于基线 0.1036 |
 
-Stage3 使用 `results/research/issue695/snapshot/stage3_T5Train` 中已物化并逐文件校验的 `9956a50d` 快照；运行入口 `results/research/issue714/run_stage3_frozen.py` 在导入前校验 trainer 与 beam 的 SHA-256，不修改快照源码。产物在 `results/stage3_T5Train/TIGER_2018_drqk_rq/logs/Amazon_2018_Instruments/Dec-06-2026_11-08-21/`。
+Stage3 使用 `results/research/issue695/snapshot/stage3_T5Train` 中已物化并逐文件校验的 `9956a50d` 快照；运行入口 `results/research/issue714/run_stage3_frozen.py` 在导入前校验 trainer 与 beam 的 SHA-256，不修改快照源码。产物在 `results/stage3_T5Train/TIGER_2018_drqk_rq/logs/Amazon_2018_Instruments/Dec-06-2026_11-08-21/`。只读 `decode_trace` 重放 24,772 行，`rank_mismatches=0`，R@10 与归档一致。
 
 ## 证据与边界
 
