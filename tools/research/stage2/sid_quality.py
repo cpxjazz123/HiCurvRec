@@ -174,6 +174,38 @@ def _opq_state(state: dict):
     return {"R": rotation, "center": state.get("rq.opq.center"), "subs": ordered}
 
 
+def _hypervq_tables(state: dict) -> list:
+    """The per-level ``r_k [a_k]`` code vectors of a HyperVQ checkpoint.
+
+    HyperVQ stores no embedding matrix: the Euclidean code vector is Eq. 9,
+    ``r_k * a_k / ||a_k||``.  The generic level walker sees no table, so the
+    diagnostic measurement reconstructs one table per residual level from the
+    two learned tensors.
+    """
+    import torch
+
+    levels: dict[int, dict] = {}
+    for key, value in state.items():
+        parts = key.split(".")
+        if len(parts) != 4 or parts[:2] != ["rq", "vq_layers"]:
+            continue
+        try:
+            index = int(parts[2])
+        except ValueError:
+            continue
+        if parts[3] not in {"a", "r"}:
+            continue
+        levels.setdefault(index, {})[parts[3]] = value
+    tables = []
+    for index in sorted(levels):
+        item = levels[index]
+        if "a" not in item or "r" not in item:
+            continue
+        norm = torch.linalg.vector_norm(item["a"], dim=-1, keepdim=True).clamp_min(1e-8)
+        tables.append(item["r"].unsqueeze(-1) * item["a"] / norm)
+    return tables
+
+
 def measure_vectors(embeddings, layers, tables, tokens, opq=None) -> tuple:
     """Return (quantisation error, effective rank) of the encoder output.
 
@@ -307,6 +339,8 @@ def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
         state = state.get("state_dict", state)
         layers = _encoder_layers(state)
         tables = _codebook_tables(state)
+        if not tables:
+            tables = _hypervq_tables(state)
         opq = _opq_state(state)
     except Exception as exc:  # noqa: BLE001 - the reason is reported, never hidden
         verdict["reason"] = "checkpoint unreadable: " + repr(exc)
