@@ -1,0 +1,12 @@
+{
+  "schema": "genrec.issue761.v5_v6_v7_diagnostic/1",
+  "stage3_hits": {"graphm3_baseline_488_single": 2468, "graphm3_threshold_653_mean": 2301.33, "graphm3_579_expert": 2366, "v5_756": 2296, "v6_759": 2273},
+  "kernel": {
+    "v5": {"min": 0.4836515749303579, "mean": 0.8912055918402089, "max": 1.0846760094592374, "enhanced_share": 0.09894209429929064, "damped_share": 0.9010579057007093},
+    "v6": {"min": 0.4847377515892856, "mean": 0.9651761915559356, "max": 1.1975423941058252, "enhanced_share": 0.4760575653192098, "damped_share": 0.5239424346807903},
+    "v7": {"min": 0.8551685021449921, "mean": 0.9908094744361808, "max": 1.1238607541144618, "enhanced_share": 0.4760575653192098, "damped_share": 0.5239424346807903},
+    "579": {"min": 1.000063136063149, "mean": 1.050063753698689, "max": 1.0940654094777422, "enhanced_share": 1.0, "damped_share": 0.0}
+  },
+  "stage2_l3_collision": {"graphm3_baseline": 0.07518645434388227, "graphm3_baseline_alt": 0.07438016528925617, "v5": 0.07901632735335617, "v6": 0.07407780689377141},
+  "conclusion": "graphm3 L3 collision 0.074-0.079 is already the motif baseline (0.0744-0.0752), not a kernel anomaly. The v5/v6 failure is dominated by over-decay of a sparse 146,894-edge graph: v5 damps 90.1%, v6 still cuts far edges to 0.4847. v7 uses a balanced continuous map (min 0.8552, mean 0.9908, max 1.1239) with the same 47.6/52.4 branch shares but no 9x asymmetric tail."
+}
