@@ -19,6 +19,7 @@
 | 4 HG-Rec | Poincaré 球双曲量化 | 0.0805（主路径）/0.0471（aux） | ALLOW | **0.0826**（严格协议：基线训练器 batch 4096, R2 181） | 主路径 0.0826; 旧 aux 0.0778 (R2 147); batch-1024 口径 0.0645 已废弃 |
 | 5 Guided SID | 类别桶约束首层（前三段类别 trie 合并，97 桶） | 0.1373 | ALLOW | **0.0636** | R2 172, 内建轨迹 0 失配 |
 | 6 DRQ | 连续表示冻结后逐层残差 k-means | 0.0481 | ALLOW | **0.0799** | R2 148 |
+| 6b DRQ (对齐版 #714, 2026-12-06) | 逐商品平方 L2、跨块计权、直接平方差、硬质心残差、设备适配 | 0.0905 | ALLOW | **0.0817** | Stage2 `stage2_2b076ac0…`、SID `e0841ccd…`；冻结快照 9956a50d，generation `Dec-06-2026_11-08-21`；过 0.065、低于基线；记录 `results/research/issue714/REPORT.md` |
 | 7 R3-VAE | 参考向量 + top-K 加权残差 | 0.5667 | REJECT (<0.40 门槛) | 未入场 | 负结果 |
 | 8 GRIT-VQ | 硬前向 + 半径代理 + 共享变换 | 0.9998 | REJECT | 未入场 | 负结果（半径无界） |
 | 9 Rotation Trick | 旋转/缩放反传代理 | 0.9999 | REJECT | 未入场 | 负结果（缩放放大） |
@@ -379,4 +380,7 @@
 - 单卡 CUDA 入口把 CPU 目录嵌入交给终点 helper；拟合内部只移动局部变量，导出 `get_indices` 随即因 encoder 输入/参数设备不一致失败。修复在 helper 开头把嵌入迁到模型设备，拟合与导出共用该张量。
 - CUDA 模型 + CPU 输入：旧路径报设备错误；新路径原始三码、完整 SID、重载质心/索引与独立 CUDA 直接参考逐项相等。CPU fallback 同样通过；#707 binding 1 passed；DRQ 全量 20/20；隔离 diff 仅 helper 迁移与新增设备测试；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue713/REPORT.md`。
 
-注意：本轮对齐修复只改机制实现，不重训；此前 Stage2/Stage3 数字仍绑定修复前源码，继续只作 `experiment_records`，不得据此声称 `REPRO_PASS`。
+### 2026-12-06 #714：DRQ 对齐版完整 Stage2/Stage3
+
+- Stage2 `stage2_2b076ac083b941cb9c31e6a1a3baa3fa`：固定提交 `38a04b05b4a6`、trainer `c331d28e…`，单卡 CUDA、1000 epoch、global batch 4096、seed 42；checkpoint `6cc745bb…`，SID `e0841cc2…`，9,922×4 且扩展后唯一；三码 9,024、collision 0.0905、逐层占用 256/256/256；checkpoint 重载 0 差异；闸门 ALLOW。
+- Stage3 快照 `9956a50d`（trainer `a0780aa6…`、beam `22632b0c…`），generation `Dec-06-2026_11-08-21`，world 1 / train 4096 / infer 512 / 150 epoch / seed 42 / beam 20。Test n=24,772：R@10 **0.081705**、R@5 0.067899、NDCG@10 0.063277、NDCG@5 0.058822；过 0.065 采纳线，低于基线 0.1036。记录 `results/research/issue714/REPORT.md`。

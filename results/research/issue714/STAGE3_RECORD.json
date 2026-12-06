@@ -1,0 +1,135 @@
+{
+ "issue": 714,
+ "arm": "TIGER_2018_drqk_rq",
+ "variant": "TIGER_2018_drqk_rq",
+ "stage2": {
+  "run_id": "stage2_2b076ac083b941cb9c31e6a1a3baa3fa",
+  "sid_sha256": "e0841cc277b5890f141d16af02099652ad00f0edeb1365d2f156bdcc52d0fb7a",
+  "checkpoint_sha256": "6cc745bbdbc7b84fc3207fe5325863f1e9ebf0b073bc9ff53278ffe866e2194c",
+  "export_manifest_sha256": "dc99a8f36ca0b837bb811fe2373a34b818ea2bdb932c832bfe31c7a29d0c1e81"
+ },
+ "stage3": {
+  "generation": "Dec-06-2026_11-08-21",
+  "run_id": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_drqk_rq/logs/Amazon_2018_Instruments/Dec-06-2026_11-08-21",
+  "snapshot_commit": "9956a50d6d8dc8f9af4ec979250c6e892f02f33e",
+  "snapshot_root": "results/research/issue695/snapshot/stage3_T5Train",
+  "trainer_sha256": "a0780aa6892b694538de2265172e0691fe48cb425c2f2757d4d21c1b1f9ecd96",
+  "beam_sha256": "22632b0cf42d4cd4c43ca089ab4b5a77e5472aaf00c308d4e87c8449106a8df6",
+  "runner": "results/research/issue714/run_stage3_frozen.py",
+  "runner_sha256": "506f4dbe10785d3dedc0d1545a4af5c6a2397a419e417c27fef463e0fcad60ca"
+ },
+ "protocol": {
+  "batch_size": 4096,
+  "infer_size": 512,
+  "num_epochs": 150,
+  "eval_interval": 5,
+  "eval_start_epoch": 75,
+  "early_eval_epochs": [
+   25,
+   50,
+   75,
+   100,
+   125
+  ],
+  "fast": true,
+  "bf16": true,
+  "use_lr_scheduler": true,
+  "lr_warmup_pct": 0.1,
+  "lr_min_factor": 0.2,
+  "compile": true,
+  "compile_mode": "default",
+  "num_layers": 6,
+  "num_decoder_layers": 4,
+  "d_model": 128,
+  "d_ff": 1024,
+  "num_heads": 6,
+  "d_kv": 64,
+  "dropout_rate": 0.1,
+  "activation_function": "relu",
+  "feed_forward_proj": "relu",
+  "device": "cuda",
+  "lr": 0.003,
+  "weight_decay": 0.05,
+  "vocab_size": 789,
+  "eos_token_id": 788,
+  "pad_token_id": 0,
+  "n_user_tokens": 1,
+  "max_len": 20,
+  "dataset_name": "Amazon_2018_Instruments",
+  "dataset_path": "/home/wlia0047/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/",
+  "codebook_size": [
+   256,
+   256,
+   256,
+   1
+  ],
+  "code_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2b076ac083b941cb9c31e6a1a3baa3fa/TIGER_2018_drqk_rq/result/item_sids.json",
+  "train_file": "train.parquet",
+  "valid_file": "valid.parquet",
+  "test_file": "test.parquet",
+  "log_path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_drqk_rq/logs/",
+  "save_path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_drqk_rq/ckpt/",
+  "seed": 42,
+  "topk_list": [
+   5,
+   10
+  ],
+  "beam_size": 20,
+  "no_eval": true,
+  "skip_test": false,
+  "screen_baseline_log": "",
+  "screen_start_epoch": 40,
+  "screen_window": 5,
+  "screen_min_ndcg_gain": 0.001,
+  "screen_min_recall_gain": 0.001,
+  "num_workers": 4,
+  "prefetch_factor": 8,
+  "exclude_history": true,
+  "no_exclude_history": false,
+  "pin_memory": true,
+  "no_pin_memory": false,
+  "sid_length": 4,
+  "max_token_seq_len": 82,
+  "decoder_start_token_id": 0,
+  "world_size": 1,
+  "completed_epochs": 150
+ },
+ "test": {
+  "n_eval": 24772,
+  "recall@5": 0.06789924107863717,
+  "recall@10": 0.08170515097690942,
+  "ndcg@5": 0.05882244042192651,
+  "ndcg@10": 0.06327682115669274,
+  "adoption_threshold": 0.065,
+  "adopted": true,
+  "baseline_recall@10": 0.1036
+ },
+ "artifacts": {
+  "test_final.json": {
+   "path": "results/stage3_T5Train/TIGER_2018_drqk_rq/logs/Amazon_2018_Instruments/Dec-06-2026_11-08-21/test_final.json",
+   "sha256": "fd0183b33380b100ee845e99b41c3bac74c0f0e100d04855ef72219529b748cb",
+   "bytes": 3542
+  },
+  "HG_Rec.log": {
+   "path": "results/stage3_T5Train/TIGER_2018_drqk_rq/logs/Amazon_2018_Instruments/Dec-06-2026_11-08-21/HG_Rec.log",
+   "sha256": "9011fa361c49ca37792592828fea33b5f56761748c2d8b8cc319649ca66fdf00",
+   "bytes": 47691
+  },
+  "training_metrics.jsonl": {
+   "path": "results/stage3_T5Train/TIGER_2018_drqk_rq/logs/Amazon_2018_Instruments/Dec-06-2026_11-08-21/training_metrics.jsonl",
+   "sha256": "876ce3a2b7699fe3cde4235bea67dc024a1dd6a7b61c0a570387f473fb9b2233",
+   "bytes": 88254
+  },
+  "rank0.jsonl": {
+   "path": "results/stage3_T5Train/TIGER_2018_drqk_rq/logs/Amazon_2018_Instruments/Dec-06-2026_11-08-21/predictions/rank0.jsonl",
+   "sha256": "a8d420b3229a347f744a2c1eb27f99cdd14d20cb17c2b990f79f2651d8ff0bd2",
+   "bytes": 25010981
+  },
+  "HG_Rec_best.pth": {
+   "path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_drqk_rq/ckpt/Amazon_2018_Instruments/Dec-06-2026_11-08-21/HG_Rec_best.pth",
+   "sha256": "9db8e4efe4da184b9b8dfb4017ced7b4a3f7eef7d191db1a3c86afd4203905c5",
+   "bytes": 21966249
+  }
+ },
+ "exit": "test_final present; no live process"
+}
