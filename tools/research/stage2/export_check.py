@@ -69,7 +69,7 @@ def _load_trainer(tree: Path):
     return module
 
 
-def _build_model(tree: Path, trainer, n_items: int):
+def _build_model(tree: Path, trainer, n_items: int, features=None):
     import importlib
 
     import numpy as np
@@ -89,7 +89,10 @@ def _build_model(tree: Path, trainer, n_items: int):
             kwargs["role_weights"] = weights
             kwargs["geometry_scales"] = tuple(getattr(trainer, "GEOMETRY_SCALES", (1.0, 1.0, 1.0)))
         return package.MixedRQVAE(config, **kwargs)
-    return package.RQVAE(config, in_dim=768)
+    kwargs = {"in_dim": 768}
+    if features is not None and "graph_features" in inspect.signature(package.RQVAE.__init__).parameters:
+        kwargs["graph_features"] = features
+    return package.RQVAE(config, **kwargs)
 
 
 def _sid_payload(rows) -> dict:
@@ -129,7 +132,7 @@ def check(tree: Path, checkpoint: Path, sid: Path,
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     vectors = torch.from_numpy(np.load(embeddings).astype(np.float32))
     trainer = _load_trainer(tree)
-    model = _build_model(tree, trainer, len(vectors))
+    model = _build_model(tree, trainer, len(vectors), features=vectors)
     payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
     state = payload["state_dict"] if "state_dict" in payload else payload
     missing, unexpected = model.load_state_dict(state, strict=False)
