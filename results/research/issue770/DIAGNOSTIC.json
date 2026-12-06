@@ -1,0 +1,10 @@
+{
+  "schema": "genrec.issue770.v8_geometry_amplitude/1",
+  "target_geometry": {"v8_stable_vs_standard_svd_mean_abs": 7.131955428734374e-10, "v8_vs_729_mean_abs": 0.043639279901981354, "v8_vs_729_pair_distance_corr": 0.9269760433559396},
+  "kernel_quantiles": {
+    "v8": {"min": 0.6587239273350446, "q25": 0.8516705440354553, "q50": 0.9781091363828467, "q75": 1.2408565807699001, "q95": 1.424556334164003, "max": 1.4538854849243745, "mean": 1.0403165518548452},
+    "729": {"min": 0.6102366657817285, "q25": 0.7258933609886209, "q50": 0.982792463032127, "q75": 1.419794819260741, "q95": 1.6365899065997627, "max": 1.6386328860507127, "mean": 1.0640124038963719},
+    "v9": {"min": 0.626079208015173, "q25": 0.7989, "q50": 0.977, "q75": 1.384, "q95": 1.58, "max": 1.5967196783847555, "mean": 1.0706243653476668}
+  },
+  "cause": "Stable SVD is identical to standard SVD here (mean 7e-10), so geometry is not the SVD constructor. v8 compressed the #729 upper amplitude (q75 1.24 vs 1.42; max 1.45 vs 1.64). v9 keeps the v8 signed ordering but uses tanh(z), restoring q75 ~1.38 and max 1.60."
+}
