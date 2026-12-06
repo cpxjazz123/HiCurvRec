@@ -1,0 +1,90 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 727,
+  "label": "r1",
+  "arm": "TIGER_2018_graphrecip_overlapdamp_v2_rq",
+  "run_id": "stage2_4bd76c8df1f745689de7e3b784a1f5ad",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4bd76c8df1f745689de7e3b784a1f5ad/TIGER_2018_graphrecip_overlapdamp_v2_rq/result/item_sids.json",
+    "sha256": "bd12d55ea7da494b87c83bd3ceb573e28e6614725f0186750dd91d12907ff86b"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4bd76c8df1f745689de7e3b784a1f5ad/TIGER_2018_graphrecip_overlapdamp_v2_rq/result/item_sids.json",
+  "sid_sha256": "bd12d55ea7da494b87c83bd3ceb573e28e6614725f0186750dd91d12907ff86b",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 18.62390119677954,
+  "l1_pos_prefix_hit": 0.11004359761020507,
+  "l1_neg_prefix_hit": 0.005908729672021344,
+  "l1_distinct": 252,
+  "distinct_l2_prefixes": 6347,
+  "distinct_trigrams": 9479,
+  "distinct_full": 9922,
+  "l3_collision": 0.04464825639991932,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 0.8385034717244615,
+  "conditional_g3_bits": null,
+  "entropy_bits": {
+    "L1": 7.607309901430098,
+    "L2": 12.334623726043388,
+    "L3": 13.17312719776785
+  },
+  "codebook_occupancy": [
+    252,
+    255,
+    256
+  ],
+  "graph_head": {
+    "schema": "genrec.issue727.recip_overlapdamp_v2_head/1",
+    "head": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4bd76c8df1f745689de7e3b784a1f5ad/TIGER_2018_graphrecip_overlapdamp_v2_rq/result/graphcoord_head.pth",
+    "head_sha256": "533ff748cf274a51319b5d88419c71ac3114489ba4ef2f78f518990a4dfe697b",
+    "input_dim": 32,
+    "output_dim": 32,
+    "epoch": 1000,
+    "run_id": "stage2_4bd76c8df1f745689de7e3b784a1f5ad",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue727/recip_overlapdamp_v2_coords.npz",
+    "target_sha256": "4ee34e26f7f741769095882c238eede679687911888d5709f1fef33aa5787e0b",
+    "target_digest": "79d4e57c2e0c8c745e8c847874f58202a299db9ad1fff7feca2d77c291662e29",
+    "target_coverage": 0.20681314251159041,
+    "rqvae_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4bd76c8df1f745689de7e3b784a1f5ad/TIGER_2018_graphrecip_overlapdamp_v2_rq/result/rqvae_best.pth",
+    "rqvae_checkpoint_sha256": "0e3e2712d640a093d4e6bb6b42cd06823f0e46b2d99e5d612a999cdc1c4282f3",
+    "rqvae_state_dict_sha256": "27808aa1832df3e88ed078088ad62c8776d1d042679642543fd4b9d00282e893",
+    "audit_rows": 9892,
+    "audit_loss": 0.054551705718040466,
+    "audit_swap_delta": 0.00024830177426338196
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue727/recip_overlapdamp_v2_coords.npz",
+    "sha256": "4ee34e26f7f741769095882c238eede679687911888d5709f1fef33aa5787e0b",
+    "content_digest": "79d4e57c2e0c8c745e8c847874f58202a299db9ad1fff7feca2d77c291662e29",
+    "rule_id": "curvature_gain.overlapdamped_double_kernel.v2.recip"
+  },
+  "kernel": {
+    "curvatures": [
+      0.5781573057174683,
+      0.42347756028175354,
+      0.6730452179908752,
+      0.5042406916618347
+    ],
+    "gain": 0.9744000861312623,
+    "gain_baseline": "svd32",
+    "beta_minus": 0.0,
+    "beta_plus": 0.6558153183805431,
+    "kernel_active": true,
+    "kernel_weight_all_one": false,
+    "kernel_sph_min": 1.031031327963589,
+    "kernel_sph_max": 1.5789253756092625,
+    "kernel_sph_mean": 1.3251719782995302,
+    "kernel_weight_min": 1.031031327963589,
+    "kernel_weight_max": 1.5789253756092625,
+    "kernel_weight_mean": 1.3251719782995302,
+    "jaccard_q10": 0.0,
+    "jaccard_q50": 0.0,
+    "jaccard_q90": 0.153189479802383,
+    "jaccard_mean": 0.04550709984681854
+  },
+  "read_stage3_scores": false,
+  "notes": "issue727 Stage2 record before Stage3"
+}

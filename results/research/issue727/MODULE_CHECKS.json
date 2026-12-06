@@ -1,0 +1,23 @@
+{
+  "issue": 727,
+  "tests": 44,
+  "test_file": "stage2_RQ-VAE/TIGER_2018_graphrecip_overlapdamp_v2_rq/tests/test_overlapdamp_recip.py",
+  "checks": {
+    "c0_kernel_equals_one": "PASS",
+    "c0_end_to_end_equals_graphrecip": "PASS",
+    "phi0_restores_two_scale_kernel": "PASS",
+    "phi_positive_monotone_damping": "PASS",
+    "jaccard_self_loop_removal": "PASS",
+    "curvdiff_gradcheck": "PASS",
+    "real_kernel_audit": "PASS",
+    "four_rank_ddp": "PASS world=4"
+  },
+  "kernel": {
+    "curvatures": [0.5781573057174683, 0.42347756028175354, 0.6730452179908752, 0.5042406916618347],
+    "gain": 0.9744000861312623,
+    "gain_baseline": "svd32",
+    "beta_minus": 0.0,
+    "beta_plus": 0.6558153183805431,
+    "weight_mean": 1.3251719782995302
+  }
+}
