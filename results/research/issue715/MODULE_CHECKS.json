@@ -1,0 +1,56 @@
+{
+  "schema": "genrec.issue715.module_checks/1",
+  "issue": 715,
+  "arm": "TIGER_2018_graphrecip_signedgeo_v2_rq",
+  "module": {
+    "path": "model/geodesic.py",
+    "sha256": "2ea1bc1789c4c3515614d03101437f1adf8e73ea7d7539379e9091b9ec57e604"
+  },
+  "trainer": {
+    "path": "train_rqvae.py",
+    "sha256": "a08d7f163f3d88cdbe7d841f9e2adf80ee324ecdfcc606b67557e5b6486f1360"
+  },
+  "tests": {
+    "tests/test_geodesic_v2.py": "39a2cef86122ee5e0155e8231c085930c2744f1f651229672594a573669440ab",
+    "tests/test_graphcoord_grad.py": "074a2cd351ad13359b7d000e844a7fd6906a71dc0a8d366f06ddcfb1fbd65c4f",
+    "tests/test_graphcoord_known.py": "c89b43f3fb8d30cdd225b68a7269e3fab67d7655b1fa999ecc66aaacecc01168",
+    "tests/test_graphcoord_mutation.py": "bdcba807ca7484acbd30bd86cbbe713b47ecdba98c98fd889f16363a8208e679",
+    "tests/test_graphrecip.py": "ea5a79666a13a2178b0f577648c98730fd6c512692a45445ffe0a3102800d470",
+    "tests/test_mutation.py": "f00d28fd71366ec694df449f1377436d12589871572616f8c651e96bee77fb84",
+    "tests/test_reference.py": "ba89e62a095d9583c9d897536e2fbd7d8b5958c2e72b4264398c86e501d1e170",
+    "tests/test_trainer_wiring.py": "ab6084356230fa2bfd3c1d1ff2963b0366529fc426e191a6bd58b92d88381eee"
+  },
+  "commands": [
+    {
+      "name": "v2_tests",
+      "cmd": "python3.9 -m pytest tests/test_geodesic_v2.py tests/test_mutation.py tests/test_trainer_wiring.py -q",
+      "exit": 0,
+      "passed": 20,
+      "log": "results/research/issue715/logs/tests_v2_rerun.log"
+    },
+    {
+      "name": "all_tests",
+      "cmd": "python3.9 -m pytest tests -q",
+      "exit": 0,
+      "passed": 52,
+      "log": "results/research/issue715/logs/tests_all.log"
+    },
+    {
+      "name": "ddp_smoke",
+      "cmd": "python3.9 -m torch.distributed.run --nproc_per_node=4 --master_port=29517 scripts/ddp_geodesic_smoke_v2.py",
+      "exit": 0,
+      "world_size": 4,
+      "c_after": -0.099519,
+      "log": "results/research/issue715/logs/ddp_smoke_v2.log"
+    }
+  ],
+  "properties": {
+    "c_zero_bitwise_baseline": true,
+    "c_zero_distance_derivative_nonzero": true,
+    "c_init": -0.1,
+    "c_max": 0.5,
+    "squared_geodesic_loss": true,
+    "negative_branch_called_in_ddp": true,
+    "mutants_detected": 7
+  }
+}
