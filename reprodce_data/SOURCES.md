@@ -16,6 +16,13 @@
 | 9 | Rotation Trick | arXiv:2410.06424v2 · `md/09_RotationTrick.md` | https://github.com/cfifty/rotation_trick @ `99104924a2a61d393be30567ee8a47b350050622` | `VQVAE.get_very_efficient_rotation` 与 `forward(rot=True)`（该 commit 的 `src/models/vq_vae.py` L104-L156） | `reproduce/TIGER_2018_rot2_rq`；反传必须与作者式 `e − 2(e·w)w + 2(e·u)qn` 的 VJP 一致（#623/#625/#628/#630 已逐项对齐并测试） |
 | 10 | QINCo | arXiv:2401.14732 · `md/10_QINCo.md` | https://github.com/facebookresearch/Qinco @ `5a324954d5c9b3700d4407d6cc24c3db6e52890e` | 式 (2)-(3)：`min_k ‖r^m − f_{θ_m}(x̂^m, c̄_k^m)‖²`，逐候选条件码本 | `reproduce/TIGER_2018_qinco3_rq`；注意 #385 曾指出共享 Linear 平移不满足逐候选非线性，**候选必须是逐候选独立网络** |
 
+## 补充论文（#743，2026-12-06）
+
+| # | 机制 | 论文（版本/文件） | 官方代码（URL @ commit） | 参考函数 / 公式 | 与十机制的关系 |
+|---|---|---|---|---|---|
+| 11 | HypRQ-VAE | arXiv:2609.03369v1 · `papers/11_HypRQ-VAE.pdf` · `src/2609.03369/` · `md/11_HypRQ-VAE.md` | https://github.com/wulongfeng/HypRQ-VAE @ `1774564fe89e816e0de56efd9a495b9541a85793` | 双曲 Poincaré 球上的语义 ID 索引；论文中的 exp/log、Möbius 残差与 RQ 码本目标 | 双曲/曲率向量量化参考；未进入十机制候选树 |
+| 12 | Geometry-Aware Hyperbolic RQ-VAE（GHRQ-VAE） | arXiv:2609.26342v2 · `papers/12_GeometryAwareHyperbolicRQVAE.pdf` · `src/2609.26342/` · `md/12_GeometryAwareHyperbolicRQVAE.md` | https://github.com/Sland0r/GHRQ-VAE @ `58b7d1ca018d97ac7cf75febb8c10c3a4e4cc7aa`（论文/LaTeX 未内嵌仓库链接，公开检索确认） | HRA 的 Möbius 残差重组、d-HSTE 与 block-level gradient routing | 双曲/曲率向量量化参考；未进入十机制候选树 |
+
 ## 读取与校验
 
 - 论文 Markdown：`md/NN_*.md`；公式审计：`FORMULA_AUDIT.md`（块数、平衡性、关键公式抽样）。
