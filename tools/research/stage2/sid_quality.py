@@ -206,6 +206,69 @@ def _hypervq_tables(state: dict) -> list:
     return tables
 
 
+def _gaoq_state(state: dict):
+    """The offline GAOQ checkpoint (Issue #842), or None for gradient tokenizers.
+
+    GAOQ has no encoder: the checkpoint stores the balanced Level-1 centers,
+    the per-bucket Level-2 centers and their global-id maps, and the fitted
+    (transductive) token table.  The vector diagnostics therefore compare the
+    frozen input content with the assigned Level-2 centers.
+    """
+    if "level1_centers" not in state or "tokens" not in state:
+        return None
+    level2 = []
+    maps = []
+    index = 0
+    while f"level2_centers_{index}" in state:
+        level2.append(state[f"level2_centers_{index}"])
+        maps.append(state[f"level2_maps_{index}"])
+        index += 1
+    if not level2:
+        return None
+    return {"level1": state["level1_centers"], "level2": level2,
+            "maps": maps, "tokens": state["tokens"]}
+
+
+def measure_gaoq(embeddings, gaoq) -> tuple:
+    """Quantisation error and effective rank for an offline GAOQ tokenizer."""
+    import numpy as np
+    import torch
+
+    x = torch.as_tensor(np.asarray(embeddings, dtype=np.float64))
+    tokens = np.asarray(gaoq["tokens"].detach().cpu() if hasattr(gaoq["tokens"], "detach")
+                        else gaoq["tokens"], dtype=np.int64)
+    if len(tokens) != len(x):
+        raise ValueError("%d GAOQ tokens cannot describe %d embeddings" % (len(tokens), len(x)))
+    level1 = np.asarray(gaoq["level1"].detach().cpu() if hasattr(gaoq["level1"], "detach")
+                        else gaoq["level1"], dtype=np.float64)
+    labels = tokens[:, 0] - 1
+    if labels.min() < 0 or labels.max() >= len(level1):
+        raise ValueError("GAOQ Level-1 code outside the stored center table")
+    residual = x - torch.as_tensor(level1[labels])
+    reconstruction = np.zeros((len(x), x.shape[1]), dtype=np.float64)
+    for bucket in np.unique(labels):
+        mask = labels == bucket
+        centers = np.asarray(gaoq["level2"][int(bucket)].detach().cpu()
+                             if hasattr(gaoq["level2"][int(bucket)], "detach")
+                             else gaoq["level2"][int(bucket)], dtype=np.float64)
+        mapping = np.asarray(gaoq["maps"][int(bucket)].detach().cpu()
+                             if hasattr(gaoq["maps"][int(bucket)], "detach")
+                             else gaoq["maps"][int(bucket)], dtype=np.int64)
+        inverse = {int(global_id): local for local, global_id in enumerate(mapping)}
+        local = np.array([inverse.get(int(global_id), -1)
+                          for global_id in tokens[mask, 1] - 1], dtype=np.int64)
+        if (local < 0).any():
+            distance = ((x[mask].numpy()[:, None, :] - centers[None, :, :]) ** 2).sum(-1)
+            local = distance.argmin(axis=1)
+        reconstruction[mask] = centers[local]
+    error = float(torch.linalg.vector_norm(x - torch.as_tensor(reconstruction), dim=1).mean())
+    wide = residual.double()
+    covariance = wide.t() @ wide / len(wide) - torch.outer(wide.mean(0), wide.mean(0))
+    eigenvalues = torch.linalg.eigvalsh(covariance).clamp(min=1e-12)
+    effective_rank = float(eigenvalues.sum() ** 2 / (eigenvalues ** 2).sum())
+    return error, effective_rank
+
+
 def measure_vectors(embeddings, layers, tables, tokens, opq=None) -> tuple:
     """Return (quantisation error, effective rank) of the encoder output.
 
@@ -337,11 +400,15 @@ def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
     try:
         state = torch.load(checkpoint, map_location="cpu", weights_only=False)
         state = state.get("state_dict", state)
-        layers = _encoder_layers(state)
-        tables = _codebook_tables(state)
-        if not tables:
-            tables = _hypervq_tables(state)
-        opq = _opq_state(state)
+        gaoq = _gaoq_state(state)
+        if gaoq is None:
+            layers = _encoder_layers(state)
+            tables = _codebook_tables(state)
+            if not tables:
+                tables = _hypervq_tables(state)
+            opq = _opq_state(state)
+        else:
+            layers = tables = opq = None
     except Exception as exc:  # noqa: BLE001 - the reason is reported, never hidden
         verdict["reason"] = "checkpoint unreadable: " + repr(exc)
         return verdict
@@ -358,7 +425,10 @@ def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
                              % (embeddings.shape[0], len(tokens)))
         return verdict
     try:
-        error, effective_rank = measure_vectors(embeddings, layers, tables, tokens, opq=opq)
+        if gaoq is not None:
+            error, effective_rank = measure_gaoq(embeddings, gaoq)
+        else:
+            error, effective_rank = measure_vectors(embeddings, layers, tables, tokens, opq=opq)
     except Exception as exc:  # noqa: BLE001
         verdict["reason"] = "vector measurement unavailable: " + repr(exc)
         return verdict

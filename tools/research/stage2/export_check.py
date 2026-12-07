@@ -116,6 +116,28 @@ def agreement(tokens, expected):
     return same_l1, same_l3, int(round((1 - same_l3) * tokens.shape[0]))
 
 
+def infer_tokens(model, vectors, kwargs: dict, device) -> "np.ndarray":
+    """Token inference that tolerates host-index ``item_ids`` surfaces.
+
+    The GPU arange is the project convention, but an offline tokenizer (the
+    GAOQ checkpoint of Issue #842) reads item ids as host indices.  The typed
+    fallback keeps the GPU path for gradient models and never hides a real
+    inference failure: only ``TypeError`` triggers the host retry.
+    """
+    import numpy as np
+    import torch
+
+    with torch.no_grad():
+        try:
+            return model.get_indices(vectors.to(device), **kwargs).cpu().numpy().astype(np.int64)
+        except TypeError:
+            if "item_ids" not in kwargs:
+                raise
+            kwargs = dict(kwargs)
+            kwargs["item_ids"] = kwargs["item_ids"].cpu()
+            return model.get_indices(vectors.to(device), **kwargs).cpu().numpy().astype(np.int64)
+
+
 def check(tree: Path, checkpoint: Path, sid: Path,
           embeddings: Path = EMBEDDINGS, rewrite: bool = False) -> dict:
     """Re-export and compare; returns the manifest that goes beside the SID.
@@ -143,8 +165,7 @@ def check(tree: Path, checkpoint: Path, sid: Path,
     kwargs = {}
     if "item_ids" in inspect.signature(model.get_indices).parameters:
         kwargs["item_ids"] = torch.arange(len(vectors), dtype=torch.long, device=device)
-    with torch.no_grad():
-        tokens = model.get_indices(vectors.to(device), **kwargs).cpu().numpy().astype(np.int64)
+    tokens = infer_tokens(model, vectors, kwargs, device)
 
     exported = json.loads(Path(sid).read_text(encoding="utf-8"))
     expected = np.array([[int(v) for v in exported[str(i)][:3]] for i in range(len(exported))])
