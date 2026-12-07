@@ -456,3 +456,11 @@
 - 分层记录：L1 Hard ER 10.04，L3 Collision 0.02308，Refinement 0.724 bits，L2 前缀 6,767，三码 9,693。
 - Stage3 generation `Dec-07-2026_20-39-08`（trainer `83618216`，batch 1024/infer 512，150 epoch，seed 42，beam 20）：R@5 0.073753、R@10 **0.088326**、NDCG@5 0.064356、NDCG@10 0.069016；对 v1 0.078153 **+0.010173（+13.02%）**。in-test trace 24,772 行、`rank_mismatches=0`。
 - Stage4 **PASS**、`archive_ready=true`；R2 **`r2:genrec/423/`**（六件套 + 源码，43 文件）；账本已更新。记录 `results/research/issue821/REPORT.md`。
+
+### 2026-12-07 #824：LETTER v2 重对齐（官方 RQ-VAE per-batch、α/β 与量级审计）
+
+- 对照官方 `LETTER@8d0154e28de37d`：batch 1024、AdamW lr 1e-3 无 scheduler、per-batch step、MSE recon、μ=0.25、`--alpha 0.01`、`--beta 0.0001`；CF 为原始内积 CE（无归一化/温度）；diversity 为约束 KMeans 同簇码字对比。
+- 原地修改 `stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq`：SINGLE_CARD_BATCH 4096→1024、COEFF_COLLAB 0.10→0.01、COEFF_DIV 0.01→0.0001、per-batch 10 步/epoch、常数 LR（禁用模板 scheduler）、新增动力学诊断；测试 `12 passed`（新增 4 个）。
+- 1-epoch 审计：recon 3.42e-4、quant 3.95e-4、CF 6.898、div 5.540；加权核心梯度占比 recon 0.8907、quant 0.3292、CF 0.2314、div 0.0004（CF<0.9；原始 CE/MSE 比值口径已写 `imbalance_note`）。
+- 100-epoch 哨兵：collision 0.533→0.106；活跃码 57/256/256；`K_eff` 10.19/1.154/1.043 → L3 触发过平滑 warning；重载 `differing_items=0`。正式全链前需先排查。
+- 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/189143ec0e68__065134ee8433__issue824.json`（v2，code path，8/8 behaviors），`audit_ten.py` **20/20 ALIGNED**。未启动 1000-epoch 正式 Stage2/Stage3。
