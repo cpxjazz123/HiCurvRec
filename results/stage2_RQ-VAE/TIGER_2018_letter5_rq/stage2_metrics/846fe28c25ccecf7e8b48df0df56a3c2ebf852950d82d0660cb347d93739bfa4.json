@@ -1,0 +1,111 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_letter5_rq",
+  "run_id": "stage2_fd14d9d6ce26442da666ebaae04c32dd",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fd14d9d6ce26442da666ebaae04c32dd/TIGER_2018_letter5_rq/result/item_sids.json",
+    "sha256": "846fe28c25ccecf7e8b48df0df56a3c2ebf852950d82d0660cb347d93739bfa4"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fd14d9d6ce26442da666ebaae04c32dd/TIGER_2018_letter5_rq/result/item_sids.json",
+  "sid_sha256": "846fe28c25ccecf7e8b48df0df56a3c2ebf852950d82d0660cb347d93739bfa4",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 4.469127576992212,
+  "l1_pos_prefix_hit": 0.3660180849346036,
+  "l1_neg_prefix_hit": 0.0818992249894417,
+  "l1_distinct": 55,
+  "distinct_l2_prefixes": 3297,
+  "distinct_trigrams": 9441,
+  "distinct_full": 9922,
+  "l3_collision": 0.04847812940939322,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 2.35864969982331,
+  "conditional_g3_bits": null,
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 3.738811548193121,
+  "entropy_bits": {
+    "L1": 4.245564218170289,
+    "L2": 10.805096254630202,
+    "L3": 13.163745954453512
+  },
+  "codebook_occupancy": [
+    55,
+    256,
+    256
+  ],
+  "trainer_final_collision": 0.04857891554122151,
+  "trainer_unique_after_extend": 9922,
+  "train_start": {
+    "epochs": 1000,
+    "schedule_epochs": 1000,
+    "lr_schedule": "none",
+    "batch_size_per_rank": 1024,
+    "total_batch_size": 1024,
+    "lr": 0.001,
+    "steps_per_epoch": 10,
+    "per_batch_optimizer_step": true,
+    "beta": 0.25,
+    "optimizer": "AdamW",
+    "world_size": 1,
+    "config_sha256": "065134ee84335be4b4e73aa1b127a0b341add6f13f93078c7bda58a7f0be18ae"
+  },
+  "dynamics": {
+    "sigma2": 1.0,
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 55,
+        "perplexity": 18.968901360817934,
+        "O_pi": 0.07610402118227773,
+        "K_eff": 13.139910144890859
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 237.95489468474665,
+        "O_pi": 0.7975604128886598,
+        "K_eff": 1.2538235146076653
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 247.74377352684115,
+        "O_pi": 0.9097835793176166,
+        "K_eff": 1.099162507142688
+      }
+    ]
+  },
+  "last_train": {
+    "epoch": 1000,
+    "loss": 0.08646317571401596,
+    "recon": 0.00011753672151826322,
+    "quant": 0.0298329945653677,
+    "collab": 5.575567722320557,
+    "div": 7.569739818572998,
+    "lr": 0.001,
+    "collision": 0.04857891554122151,
+    "raw_unique": 9440
+  },
+  "graph_target": null,
+  "source_commit": "189143ec0e682ece167ef401e21407140da9377a",
+  "source_digest": "f5ee7d9ef89c324b2925fc0f9bd9dab80d027643384331c6c750d81195c10038",
+  "frozen_workspace": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fd14d9d6ce26442da666ebaae04c32dd/TIGER_2018_letter5_rq/workspace.json",
+  "reload": {
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fd14d9d6ce26442da666ebaae04c32dd/TIGER_2018_letter5_rq/result/rqvae_best.pth",
+    "exported_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fd14d9d6ce26442da666ebaae04c32dd/TIGER_2018_letter5_rq/result/sids_for_hgrec.npy",
+    "items": 9922,
+    "differing_items": 0,
+    "raw_collision": 0.04857891554122151,
+    "reported_raw_collision": 0.04857891554122151,
+    "letter_identity": 0.01
+  },
+  "read_stage3_scores": false,
+  "notes": "issue825 v2 LETTER record written before reading Stage3 scores; no graph target"
+}

@@ -464,3 +464,11 @@
 - 1-epoch 审计：recon 3.42e-4、quant 3.95e-4、CF 6.898、div 5.540；加权核心梯度占比 recon 0.8907、quant 0.3292、CF 0.2314、div 0.0004（CF<0.9；原始 CE/MSE 比值口径已写 `imbalance_note`）。
 - 100-epoch 哨兵：collision 0.533→0.106；活跃码 57/256/256；`K_eff` 10.19/1.154/1.043 → L3 触发过平滑 warning；重载 `differing_items=0`。正式全链前需先排查。
 - 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/189143ec0e68__065134ee8433__issue824.json`（v2，code path，8/8 behaviors），`audit_ten.py` **20/20 ALIGNED**。未启动 1000-epoch 正式 Stage2/Stage3。
+
+### 2026-12-07 #825：LETTER v2 对齐版完整 Stage2/Stage3
+
+- 固定候选 `189143ec0e`（config `065134ee`，SID `846fe28c`）；单卡 A100-40GB（world_size=1，如实记录）。
+- Stage2 `stage2_fd14d9d6…`：batch 1024 / 常数 LR 1e-3 / per-batch 10 步/epoch / 1000 epoch / 1,215.8 s；collision **0.048579**，占用 **55/256/256**，`O_pi` 0.076/0.798/0.910，`K_eff` 13.14/1.254/1.099；重载 0。导出闸门把 trainer SID 重写为 checkpoint SID（64 项差异）。
+- 分层记录：L1 Hard ER 4.469，L3 Collision 0.04848，Refinement 2.359 bits，L2 前缀 3,297，三码 9,441。
+- Stage3 generation `Dec-07-2026_21-58-25`（trainer `83618216`，batch 1024/infer 512，150 epoch，seed 42，beam 20）：R@5 0.059341、R@10 **0.068787**、NDCG@5 0.050596、NDCG@10 0.053650；对 #680 0.078233 **−12.07%**、对 #679 0.069756 **−1.39%**（过 0.065 线，负结果如实记录）。in-test trace 24,772 行、`rank_mismatches=0`。
+- Stage4 **PASS**、`archive_ready=true`；R2 **`r2:genrec/424/`**（六件套 + 源码，51 文件）；账本已更新。记录 `results/research/issue825/REPORT.md`。
