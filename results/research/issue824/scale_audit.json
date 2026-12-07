@@ -1,0 +1,63 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 1024,
+  "world_size": 1,
+  "total_batch_size": 1024,
+  "lr": 0.001,
+  "lr_schedule": "none",
+  "optimizer": "AdamW",
+  "per_batch_optimizer_step": true,
+  "steps_per_epoch": 10,
+  "schedule_epochs": 1000,
+  "losses": {
+    "reconstruction": 0.0003422678273636848,
+    "quantization": 0.00039456808008253574,
+    "collab": 6.898150444030762,
+    "div": 5.540409564971924,
+    "total": 0.07027237862348557
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.8907107823907147,
+    "quantization": 0.3291850030535187,
+    "collab": 0.2314495623207419,
+    "div": 0.0004018787051072053
+  },
+  "grad_norm_mean": {
+    "reconstruction": 0.0013227339365118411,
+    "quantization": 0.0004837197939190475,
+    "collab": 0.0003386467494440689,
+    "div": 5.942446283643487e-07
+  },
+  "grad_norm_total_mean": 0.0014879913419509761,
+  "grad_norm_scope": "encoder.rq.decoder",
+  "weights": {
+    "reconstruction": 1.0,
+    "quantization": 1.0,
+    "commitment_mu": 0.25,
+    "collab_alpha": 0.01,
+    "diversity_beta": 0.0001
+  },
+  "audit_batches": 5,
+  "input": {
+    "main": {
+      "path": "stage1_GeneEmbedding/output_2018/sentence_t5.npy",
+      "shape": [
+        9922,
+        768
+      ],
+      "mean_squared_l2_norm": 0.383814082730021,
+      "mean_l2_norm": 0.5992818426116844
+    },
+    "collab": {
+      "path": "results/research/issue354/collab_354.npz",
+      "shape": [
+        9922,
+        64
+      ],
+      "mean_squared_l2_norm": 0.9990929246921684,
+      "mean_l2_norm": 0.999092924752857
+    }
+  },
+  "collision_after_1_epoch": 0.7715178391453336,
+  "metrics": "results/research/issue824/run/training_metrics.jsonl"
+}

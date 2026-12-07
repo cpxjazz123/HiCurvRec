@@ -24,8 +24,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-COEFF_COLLAB = 0.10
-COEFF_DIV = 0.01
+COEFF_COLLAB = 0.01
+COEFF_DIV = 0.0001
 COLLAB = "results/research/issue354/collab_354.npz"
 SEED = 42
 
@@ -175,6 +175,59 @@ def level_diversity(residual: torch.Tensor, layer, indices: torch.Tensor,
     return eq4_diversity(codeword, indices, layer.embed.weight, labels, rng)
 
 
+def overlap_rate(
+    codebook: torch.Tensor, prior: torch.Tensor, sigma2: float
+) -> torch.Tensor:
+    """Codebook overlap O_pi = sum_ij pi_i pi_j exp(-||c_i-c_j||^2/(4 sigma^2)).
+
+    Same project-wide diagnostic definition used by the DRQ-family evidence;
+    LETTER does not define a codebook-overlap metric, so the sentinel records
+    the definition and sigma2 explicitly.
+    """
+    centers = codebook.detach().to("cpu").double()
+    probabilities = prior.detach().to("cpu").double()
+    distances = (centers[:, None, :] - centers[None, :, :]).pow(2).sum(-1)
+    kernel = torch.exp(-distances / (4.0 * float(sigma2)))
+    return (probabilities[:, None] * probabilities[None, :] * kernel).sum()
+
+
+def effective_codebook_size(
+    codebook: torch.Tensor, prior: torch.Tensor, sigma2: float
+) -> torch.Tensor:
+    """K_eff = 1 / O_pi."""
+    return 1.0 / overlap_rate(codebook, prior, sigma2)
+
+
+def codebook_diagnostics(
+    tokens: torch.Tensor,
+    codebooks,
+    sigma2: float = 1.0,
+) -> dict:
+    """Per-level occupancy, perplexity and O_pi / K_eff for the sentinel."""
+    if tokens.dim() != 2:
+        raise ValueError("tokens must be a (items, levels) integer matrix")
+    codebooks = list(codebooks)
+    if tokens.shape[1] != len(codebooks):
+        raise ValueError("one codebook per token level is required")
+    levels = []
+    for level, codebook in enumerate(codebooks):
+        row = tokens[:, level].detach().to("cpu")
+        if row.numel() == 0:
+            raise ValueError("codebook diagnostics need at least one token")
+        counts = torch.bincount(row, minlength=int(codebook.shape[0])).double()
+        prior = counts / counts.sum()
+        entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+        overlap = overlap_rate(codebook, prior, sigma2)
+        levels.append({
+            "level": level,
+            "used_codes": int((counts > 0).sum()),
+            "perplexity": float(entropy.exp()),
+            "O_pi": float(overlap),
+            "K_eff": float(effective_codebook_size(codebook, prior, sigma2)),
+        })
+    return {"sigma2": float(sigma2), "levels": levels}
+
+
 class LetterAux:
     def __init__(self, repo_root, arm, embeddings, device, world_size, rank):
         self.repo_root = Path(repo_root)
@@ -223,7 +276,8 @@ class LetterAux:
         vector and per-level hard indices.  Eq. (3) pairs ``quantized`` with the
         CF rows of ``item_ids``; Eq. (4) scores each level's selected codeword
         (pre-STE) against a same-cluster codeword.  The returned scalar is the
-        fixed-coefficient weighted sum the trainer adds before its single backward.
+        official weighted sum (alpha=0.01 CF, beta=0.0001 diversity); ``terms``
+        carries the weighted addends used by the scale audit.
         """
         stats = {"collab": 0.0, "div": 0.0}
         if epoch is not None and self._labels_epoch != epoch:
@@ -239,10 +293,11 @@ class LetterAux:
             div = div + level_diversity(None, layer, tokens[:, level],
                                         self._labels[key], self.rng)
         div_loss = div / len(raw_module.rq.vq_layers)
-        loss = COEFF_COLLAB * collab + COEFF_DIV * div_loss
+        terms = {"collab": COEFF_COLLAB * collab, "div": COEFF_DIV * div_loss}
+        loss = terms["collab"] + terms["div"]
         stats = {"collab": float(collab.detach()), "div": float(div_loss.detach())}
         self.last = stats
-        return loss, stats
+        return loss, stats, terms
 
     def checkpoint_state(self):
         return {"letter2_proj": self.proj_weight.detach().cpu()}

@@ -123,7 +123,7 @@ def test_auxiliary_loss_uses_the_batch_ids_and_its_quantisation():
     model, emb, ids = _sample()
     aux = _aux(model, emb)
     _, _, _, tokens, quantized = _forward(model, emb, ids)
-    _, stats = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
+    _, stats, _ = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
     with torch.no_grad():
         expected = l2.collab_loss(quantized, aux.collab[ids], aux.proj_weight)
     assert abs(stats["collab"] - float(expected)) < 1e-6
@@ -135,7 +135,7 @@ def test_auxiliary_loss_uses_the_batch_ids_and_its_quantisation():
     # The diversity indices are the tokens from this forward, not a resampled batch.
     changed = tokens.clone()
     changed[:, 0] = (changed[:, 0] + 1) % 64
-    _, stats_changed = _aux(model, emb).auxiliary_loss(
+    _, stats_changed, _ = _aux(model, emb).auxiliary_loss(
         model, ids, quantized, changed, epoch=1)
     assert abs(stats["div"] - stats_changed["div"]) > 1e-6
 
@@ -144,7 +144,7 @@ def test_auxiliary_loss_gradients_reach_encoder_and_codebook():
     model, emb, ids = _sample()
     aux = _aux(model, emb)
     _, _, _, tokens, quantized = _forward(model, emb, ids)
-    loss, stats = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
+    loss, stats, _ = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
     loss.backward()
     assert stats["collab"] > 0.0 and stats["div"] > 0.0
     encoder = sum(float(p.grad.abs().sum()) for p in model.encoder.parameters()
@@ -162,7 +162,7 @@ def test_joint_backward_equals_the_author_weighted_sum():
     aux = _aux(model, emb)
     reconstructed, parts, _, tokens, quantized = _forward(model, emb, ids)
     base, _ = entry.CRITERION(reconstructed, emb[ids], parts)
-    aux_loss, stats = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
+    aux_loss, stats, _ = aux.auxiliary_loss(model, ids, quantized, tokens, epoch=1)
     (base + aux_loss).backward()
 
     torch.manual_seed(0)
@@ -198,3 +198,105 @@ def test_labels_refresh_at_epoch_entry():
     assert aux._labels_epoch == 2
     refreshed = {k: v.copy() for k, v in aux._labels.items()}
     assert any(not np.array_equal(first[k], refreshed[k]) for k in first)
+
+
+# --------------------------------------------------------------------------- #
+# Issue #824: align LETTER to the official RQ-VAE script and add the v2
+# per-batch / scale-audit / dynamics contracts.
+# --------------------------------------------------------------------------- #
+def test_config_matches_the_official_letter_training_script():
+    from train_config import load_train_config
+
+    config = load_train_config(TREE / "config/train_config.json")
+    assert config.BATCH_SIZE_PER_RANK == 1024
+    assert config.LR == 1e-3
+    assert config.WEIGHT_DECAY == 1e-4
+    assert config.BETA == 0.25
+    assert config.WARMUP_EPOCHS == 0
+    assert config.LR_SCHEDULE == "none"
+    assert config.SCHEDULE_EPOCHS == 1000
+
+
+def test_aux_coefficients_match_the_official_alpha_beta():
+    # train_tokenizer.sh: --alpha 0.01 (CF) and --beta 0.0001 (diversity);
+    # RQ-VAE's commitment mu stays at the code default 0.25.
+    assert l2.COEFF_COLLAB == 0.01
+    assert l2.COEFF_DIV == 0.0001
+    identity = l2.LetterAux(REPO, "TIGER_2018_letter5_rq", torch.randn(20, 32),
+                            torch.device("cpu"), 1, 0).identity()
+    assert identity["temperature"] == 1.0
+    assert identity["coeff_collab"] == 0.01
+    assert identity["coeff_div"] == 0.0001
+
+
+def test_train_epoch_steps_optimizer_once_per_batch():
+    import train_rqvae as trainer
+
+    class CountingOptimizer(torch.optim.SGD):
+        def __init__(self, parameters, lr):
+            super().__init__(parameters, lr=lr)
+            self.step_calls = 0
+
+        def step(self, *args, **kwargs):
+            self.step_calls += 1
+            return super().step(*args, **kwargs)
+
+    class CountingScheduler:
+        def __init__(self):
+            self.step_calls = 0
+
+        def step(self):
+            self.step_calls += 1
+
+    class FakeModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.tensor(1.0))
+
+        def forward(self, batch, return_quantized=True):
+            zero = self.weight * 0.0
+            out = batch * self.weight
+            return (out, [(zero, zero)], 0,
+                    torch.zeros(batch.shape[0], 3, dtype=torch.long), out)
+
+    def criterion(reconstructed, target, quant_parts):
+        recon = (reconstructed - target).pow(2).mean()
+        quant = quant_parts[0][0] + quant_parts[0][1]
+        return recon + quant, {"reconstruction": recon, "quantization": quant}
+
+    class FakeAux:
+        def auxiliary_loss(self, model, ids, quantized, tokens, epoch=None):
+            zero = quantized.sum() * 0.0
+            return zero, {"collab": 0.0, "div": 0.0}, {"collab": zero, "div": zero}
+
+    loader = [(torch.ones(4, 2), torch.arange(4)) for _ in range(3)]
+    model = FakeModel()
+    optimizer = CountingOptimizer(model.parameters(), lr=0.1)
+    scheduler = CountingScheduler()
+    _, steps = trainer.train_epoch(
+        model, criterion, FakeAux(), loader, optimizer, scheduler,
+        torch.device("cpu"), epoch_items=12, grad_clip=0.0, epoch=1)
+    assert steps == 3
+    assert optimizer.step_calls == 3
+    assert scheduler.step_calls == 3
+
+
+def test_codebook_diagnostics_match_an_independent_reference():
+    torch.manual_seed(4)
+    codebook = torch.randn(8, 4)
+    tokens = torch.tensor([[0], [0], [1], [2], [2], [2], [7], [3]])
+    diagnostics = l2.codebook_diagnostics(tokens, [codebook], sigma2=0.5)
+    level = diagnostics["levels"][0]
+
+    counts = torch.bincount(tokens[:, 0], minlength=codebook.shape[0]).double()
+    prior = counts / counts.sum()
+    centers = codebook.double()
+    distances = (centers[:, None, :] - centers[None, :, :]).pow(2).sum(-1)
+    overlap = (prior[:, None] * prior[None, :]
+               * torch.exp(-distances / (4.0 * 0.5))).sum()
+    entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+
+    assert level["used_codes"] == 5
+    assert abs(level["O_pi"] - float(overlap)) < 1e-12
+    assert abs(level["K_eff"] - float(1.0 / overlap)) < 1e-9
+    assert abs(level["perplexity"] - float(entropy.exp())) < 1e-9

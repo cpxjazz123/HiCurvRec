@@ -1,9 +1,10 @@
 """The trainer's constants, read from `config/train_config.json` and nowhere else.
 
-The budget is frozen: 3000 epochs, per-rank batch 1024, seed 42. Keeping those as
-literals inside `train_rqvae.py` meant the only way to see them was to read the
-trainer, and the only way to change them was to edit the file that also holds the
-training loop. They now live in one JSON file beside the trainer.
+The budget is frozen: 1000 epochs, per-rank batch 1024 (the official
+LETTER RQ-VAE launch), seed 42. Keeping those as literals inside
+`train_rqvae.py` meant the only way to see them was to read the trainer, and
+the only way to change them was to edit the file that also holds the training
+loop. They now live in one JSON file beside the trainer.
 
 The file is validated here, not in the loop: a missing key, an unknown key, a wrong
 type or an out-of-range value raises before any GPU is touched. A config that
@@ -22,6 +23,8 @@ from types import SimpleNamespace
 #: key -> (kind, extra) with `extra` the allowed set for a string or None.
 FIELDS = {
     "EPOCHS": ("int", None),
+    "SCHEDULE_EPOCHS": ("int", None),
+    "LR_SCHEDULE": ("str", {"none", "linear"}),
     "BATCH_SIZE_PER_RANK": ("int", None),
     "LR": ("float", None),
     "WEIGHT_DECAY": ("float", None),
@@ -48,6 +51,7 @@ FIELDS = {
 #: decay factors stay inside (0, 1) and the clip norm is not negative.
 RANGES = {
     "EPOCHS": (1, None),
+    "SCHEDULE_EPOCHS": (1, None),
     "BATCH_SIZE_PER_RANK": (1, None),
     "LR": (0.0, None),
     "WEIGHT_DECAY": (0.0, None),
