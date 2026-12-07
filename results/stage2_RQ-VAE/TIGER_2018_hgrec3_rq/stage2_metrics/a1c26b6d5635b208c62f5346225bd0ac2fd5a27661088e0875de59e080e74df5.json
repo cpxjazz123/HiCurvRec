@@ -1,0 +1,180 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_hgrec3_rq",
+  "run_id": "stage2_51a1206368a04070a095530ab73fb560",
+  "candidate": {
+    "commit": "f92f176746f4122b2ef5a19c4635814fe0c8e09a",
+    "source_digest": "22881323ab09d1cb4799ef8a0239a87e53eacd60932cf4be49c2653a963d9a12",
+    "config_sha256": "ccf6e4c5f203b8bf8cda0914d37bb7208e4d9d337f081282fd2b14bcd332ac88"
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_51a1206368a04070a095530ab73fb560/TIGER_2018_hgrec3_rq/result/item_sids.json",
+    "sha256": "a1c26b6d5635b208c62f5346225bd0ac2fd5a27661088e0875de59e080e74df5"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_51a1206368a04070a095530ab73fb560/TIGER_2018_hgrec3_rq/result/item_sids.json",
+  "sid_sha256": "a1c26b6d5635b208c62f5346225bd0ac2fd5a27661088e0875de59e080e74df5",
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_51a1206368a04070a095530ab73fb560/TIGER_2018_hgrec3_rq/result/rqvae_best.pth",
+    "sha256": "82aac264f84fda866c3ab927e5d5742a1a96f7297aaeccd8a46067448422ffaa"
+  },
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 6.164404107497092,
+  "l1_pos_prefix_hit": 0.14593088971419343,
+  "l1_neg_prefix_hit": 0.023673154317821833,
+  "l1_distinct": 64,
+  "distinct_l2_prefixes": 2751,
+  "distinct_trigrams": 8049,
+  "distinct_full": 9922,
+  "l3_collision": 0.18877242491433177,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 2.201513424953962,
+  "conditional_g3_bits": null,
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 2.6594992312542955,
+  "entropy_bits": {
+    "L1": 5.62958804567013,
+    "L2": 10.574164267392751,
+    "L3": 12.775677692346713
+  },
+  "codebook_occupancy": [
+    64,
+    128,
+    256
+  ],
+  "trainer_final_collision": 0.18867163878250348,
+  "trainer_unique_after_extend": 9922,
+  "trainer_final_epoch": 1000,
+  "trainer_final_dynamics": {
+    "collision": 0.18867163878250348,
+    "level_unique": [
+      64,
+      128,
+      256
+    ]
+  },
+  "checkpoint_dynamics": {
+    "active_codes": [
+      64,
+      128,
+      256
+    ],
+    "perplexity": [
+      49.73750436469327,
+      75.65036550818195,
+      247.71561108934273
+    ],
+    "O_pi_per_level": [
+      0.024164438215550647,
+      0.01909396555844938,
+      0.004953648299701767
+    ],
+    "K_eff_per_level": [
+      41.38312635617019,
+      52.37256749724701,
+      201.8714166809551
+    ],
+    "O_pi": 0.024164438215550647,
+    "K_eff": 41.38312635617019,
+    "sigma2": "per-level tangent residual variance",
+    "metric": "squared Poincare distance (paper Eq. 4-5)",
+    "level_metrics": [
+      {
+        "level": 0,
+        "used_codes": 64,
+        "perplexity": 49.73750436469327,
+        "O_pi": 0.024164438215550647,
+        "K_eff": 41.38312635617019,
+        "sigma2": 0.0007664412260055542,
+        "radius": 0.29758185148239136
+      },
+      {
+        "level": 1,
+        "used_codes": 128,
+        "perplexity": 75.65036550818195,
+        "O_pi": 0.01909396555844938,
+        "K_eff": 52.37256749724701,
+        "sigma2": 0.000315183395287022,
+        "radius": 0.3272733688354492
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 247.71561108934273,
+        "O_pi": 0.004953648299701767,
+        "K_eff": 201.8714166809551,
+        "sigma2": 0.00020967118325643241,
+        "radius": 0.07176752388477325
+      }
+    ]
+  },
+  "reload": {
+    "differing_items": 0,
+    "raw_collision": 0.18867163878250348,
+    "checkpoint_collision": 0.18867163878250348
+  },
+  "train_start": {
+    "epochs": 1000,
+    "batch_size_per_rank": 4096,
+    "total_batch_size": 4096,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "beta": 0.5,
+    "optimizer": "AdamW",
+    "warmup_epochs": 50,
+    "gradient_clip_norm": 1.0,
+    "codebook_size": [
+      64,
+      128,
+      256
+    ],
+    "world_size": 1
+  },
+  "train_start_details": {
+    "event": "train_start_details",
+    "timestamp": 1796664952.3749754,
+    "wall_time_s": 2.146,
+    "steps_per_epoch": 3,
+    "per_batch_optimizer_step": true,
+    "optimizer_steps_per_epoch": 3,
+    "scheduler": "warmup_linear_per_batch",
+    "scheduler_step": "per_batch",
+    "warmup_epochs": 50,
+    "paper_beta_instruments": 0.5,
+    "curvature": 1.0,
+    "paper_batch_disclosed": false,
+    "paper_scheduler_disclosed": false
+  },
+  "export_manifest": {
+    "checked_at": "2026-12-07T17:38:32+00:00",
+    "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_51a1206368a04070a095530ab73fb560/TIGER_2018_hgrec3_rq/result/rqvae_best.pth",
+    "checkpoint_sha256": "82aac264f84fda866c3ab927e5d5742a1a96f7297aaeccd8a46067448422ffaa",
+    "differing_items": 0,
+    "items": 9922,
+    "original_differing_items": 29,
+    "original_sid_sha256": "8c2d3804bfbecbbb83e46cf51c17ce75f22100ae88371636a6fe50168cca5ed8",
+    "rewritten_from_checkpoint": true,
+    "same_l1": 1.0,
+    "same_l3": 1.0,
+    "schema": "genrec.stage2.export_manifest/1",
+    "sid": "results/stage2_RQ-VAE/_runs/stage2_51a1206368a04070a095530ab73fb560/TIGER_2018_hgrec3_rq/result/item_sids.json",
+    "sid_sha256": "a1c26b6d5635b208c62f5346225bd0ac2fd5a27661088e0875de59e080e74df5",
+    "tokens_match": true,
+    "tokens_sha256": "d86eb9e9fb081797b5a3d84e3ab60e9cee6dfccfbc72e05953b2a888eaf557ac",
+    "tree": "results/stage2_RQ-VAE/_runs/stage2_51a1206368a04070a095530ab73fb560/TIGER_2018_hgrec3_rq/src"
+  },
+  "wall_time_s": 158.117,
+  "gpu_probe": {
+    "mode": "single-gpu",
+    "visible_count": 1,
+    "required": 4
+  },
+  "recorded_before_stage3": true
+}

@@ -559,3 +559,11 @@
 - 100-epoch 哨兵:collision **0.123665**(8,695/9,922),active **63/123/256**,perplexity 51.53/94.61/247.59,Poincaré `O_π` 0.02293/0.01261/0.004257,`K_eff` **43.615/79.286/234.917**;重载 0 差异;无退化 warning。
 - 独立参考:ball/log 1.19e-7、Poincaré 距离 0、Q+βC 0、零点/重合梯度有限、参数全 0、步数 3/3;`pytest` **33 passed**;v2 证据(paper path,9/9)→ `audit_ten.py` HG-Rec **ALIGNED**,全仓 **21/21**。
 - 未启动正式 Stage2/Stage3;未调参、未重跑。
+
+### 2026-12-08 #856:HG-Rec v2 完整 Stage2/Stage3(单次冻结协议)
+
+- Stage2 `stage2_51a1206368a04070a095530ab73fb560`(commit `f92f1767`,config `ccf6e4c5f203`):单卡、per-rank batch 4096、3 步/epoch、1000 epoch、158.1 s;trainer collision **0.188672**,SID 口径 **0.188772**(checkpoint 重导出,29 项差异后 0);active **64/128/256**、perplexity 49.74/75.65/247.72、`O_π` 0.02416/0.01909/0.004954、`K_eff` **41.383/52.373/201.871**;重载 0。
+- 分层指标:L1 Hard ER **6.16440**、L1 正/负前缀 0.14593/0.02367、不同 L2 前缀 2,751、不同三码 8,049、L3 Refinement Gain **2.20151 bit**;熵 5.63/10.57/12.78。
+- Stage3 `Dec-08-2026_04-41-36`:单卡、batch 1024、150 epoch、seed 42、beam 20、trainer SHA `83618216…`;**test_R@10 = 0.068061**、R@5 0.056354、NDCG@5 0.049228、NDCG@10 0.052978。
+- 旧版 R@10 0.0826/0.08376;本次低 0.0145,但仍高于 0.065。in-test trace 24,772 行、`rank_mismatches=0`、`sid_in_final=0.083804`;Stage4 **PASS**;R2 **`r2:genrec/436/`**(53 文件,六件套齐全)。
+- 未重跑、未调参、未换种子。
