@@ -43,10 +43,12 @@ F_MIN = 1.0
 F_MAX = 2.0
 D_MAX = 16.0
 ALPHA = 1.0
-# The paper only requires a non-zero collision floor and an increasing cf
-# weight; 0.1 is the collaborative coefficient used by the released baselines.
-LAMBDA_COL_MIN = 0.1
-LAMBDA_CF_MAX = 0.1
+# Paper implementation details: lambda_col_min in {0.05, 0.02} and
+# lambda_cf_max in {0.25, 0.35}; the exact validation choice is not printed.
+# The recorded values are the first candidate of each pair (0.05, 0.25); the
+# previous 0.1 / 0.1 were outside the paper's grid.
+LAMBDA_COL_MIN = 0.05
+LAMBDA_CF_MAX = 0.25
 # T_start/T_end are step indices.  The paper's candidate grids are for much
 # longer budgets; the trainer scales the schedule to its actual step budget.
 # A one-based step index starts at 1, so tau is exactly 0 in the first epoch
@@ -186,6 +188,59 @@ def info_nce(quantized: torch.Tensor, teacher: torch.Tensor, projection: torch.T
     return F.cross_entropy(logits, labels)
 
 
+def overlap_rate(
+    codebook: torch.Tensor, prior: torch.Tensor, sigma2: float
+) -> torch.Tensor:
+    """Codebook overlap O_pi = sum_ij pi_i pi_j exp(-||c_i-c_j||^2/(4 sigma^2)).
+
+    Same project-wide diagnostic definition used by the DRQ-family evidence;
+    AdaSID does not define a codebook-overlap metric, so the sentinel records
+    the definition and sigma2 explicitly.
+    """
+    centers = codebook.detach().to("cpu").double()
+    probabilities = prior.detach().to("cpu").double()
+    distances = (centers[:, None, :] - centers[None, :, :]).pow(2).sum(-1)
+    kernel = torch.exp(-distances / (4.0 * float(sigma2)))
+    return (probabilities[:, None] * probabilities[None, :] * kernel).sum()
+
+
+def effective_codebook_size(
+    codebook: torch.Tensor, prior: torch.Tensor, sigma2: float
+) -> torch.Tensor:
+    """K_eff = 1 / O_pi."""
+    return 1.0 / overlap_rate(codebook, prior, sigma2)
+
+
+def codebook_diagnostics(
+    tokens: torch.Tensor,
+    codebooks,
+    sigma2: float = 1.0,
+) -> dict:
+    """Per-level occupancy, perplexity and O_pi / K_eff for the sentinel."""
+    if tokens.dim() != 2:
+        raise ValueError("tokens must be a (items, levels) integer matrix")
+    codebooks = list(codebooks)
+    if tokens.shape[1] != len(codebooks):
+        raise ValueError("one codebook per token level is required")
+    levels = []
+    for level, codebook in enumerate(codebooks):
+        row = tokens[:, level].detach().to("cpu")
+        if row.numel() == 0:
+            raise ValueError("codebook diagnostics need at least one token")
+        counts = torch.bincount(row, minlength=int(codebook.shape[0])).double()
+        prior = counts / counts.sum()
+        entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+        overlap = overlap_rate(codebook, prior, sigma2)
+        levels.append({
+            "level": level,
+            "used_codes": int((counts > 0).sum()),
+            "perplexity": float(entropy.exp()),
+            "O_pi": float(overlap),
+            "K_eff": float(effective_codebook_size(codebook, prior, sigma2)),
+        })
+    return {"sigma2": float(sigma2), "levels": levels}
+
+
 class AdaSID:
     """Fixed teacher + projection and the AdaSID auxiliary loss."""
 
@@ -207,13 +262,14 @@ class AdaSID:
         quantized: torch.Tensor,
         item_ids: torch.Tensor,
         tau: float,
-    ) -> tuple[torch.Tensor, dict[str, float]]:
+    ) -> tuple[torch.Tensor, dict[str, float], dict[str, torch.Tensor]]:
         l_col, stats = collision_loss(z, sids)
         teacher = self.collab[item_ids.to(self.device, dtype=torch.long)]
         l_cf = info_nce(quantized, teacher, self.projection)
         w_col = lambda_col(tau)
         w_cf = lambda_cf(tau)
-        total = w_col * l_col + w_cf * l_cf
+        terms = {"collision": w_col * l_col, "cf": w_cf * l_cf}
+        total = terms["collision"] + terms["cf"]
         stats = {
             **stats,
             "l_cf": float(l_cf.detach()),
@@ -222,7 +278,7 @@ class AdaSID:
             "tau": float(tau),
         }
         self.last = stats
-        return total, stats
+        return total, stats, terms
 
     def identity(self) -> dict[str, object]:
         return {

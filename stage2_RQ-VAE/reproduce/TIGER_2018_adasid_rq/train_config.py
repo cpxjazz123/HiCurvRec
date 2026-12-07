@@ -22,6 +22,7 @@ from types import SimpleNamespace
 #: key -> (kind, extra) with `extra` the allowed set for a string or None.
 FIELDS = {
     "EPOCHS": ("int", None),
+    "SCHEDULE_EPOCHS": ("int", None),
     "BATCH_SIZE_PER_RANK": ("int", None),
     "LR": ("float", None),
     "WEIGHT_DECAY": ("float", None),
@@ -48,6 +49,7 @@ FIELDS = {
 #: decay factors stay inside (0, 1) and the clip norm is not negative.
 RANGES = {
     "EPOCHS": (1, None),
+    "SCHEDULE_EPOCHS": (1, None),
     "BATCH_SIZE_PER_RANK": (1, None),
     "LR": (0.0, None),
     "WEIGHT_DECAY": (0.0, None),
