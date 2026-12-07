@@ -20,6 +20,7 @@ def _tree(root: Path, body: str) -> Path:
 def test_declared_marker_is_accepted(tmp_path):
     tree = _tree(tmp_path, 'SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"\n')
     assert server.tree_supports_single_gpu(tree)
+    assert server.stage2_supports_single_gpu(tree / "train_rqvae.py")
 
 
 def test_never_forking_launcher_is_accepted(tmp_path):
@@ -32,6 +33,7 @@ if __name__ == "__main__":
     _launch_via_torchrun()
 ''')
     assert server.tree_supports_single_gpu(tree)
+    assert server.stage2_supports_single_gpu(tree / "train_rqvae.py")
 
 
 def test_forking_launcher_without_marker_is_refused(tmp_path):
@@ -42,3 +44,4 @@ if __name__ == "__main__":
     _launch_via_torchrun()
 ''')
     assert not server.tree_supports_single_gpu(tree)
+    assert not server.stage2_supports_single_gpu(tree / "train_rqvae.py")
