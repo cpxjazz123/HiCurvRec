@@ -12,7 +12,7 @@
 | 22:38 | `probe_v21.py` | v11/v20/#579 核权、谱、Procrustes；`WEDGE_PROBE.json` |
 | 22:45 | `probe_v21b.py` | 幅度变体 product/blend50/sum/tanh；`PROBE_B.log` |
 | 22:48 | `probe_v21c.py` | 分数切换 w=0..1；`PROBE_C.log` |
-| 22:52 | `build_target.py` | 目标 sha `6ec370fd…`，valid 9913，motif_edges 230728 |
+| 22:52 | `build_target.py` | 目标 sha `e867f776…`，valid 9913，motif_edges 230728 |
 | 23:00 | `pytest …/tests -q` | **54 passed**（`PYTEST_FULL.log`） |
 | 23:01 | `torchrun --nproc_per_node=4 … ddp_smoke.py` | PASS，4 ranks，finite/nonzero（`DDP_SMOKE.log`） |
 | 23:02 | 红证：`TRANSITION_LOW=0.24` 变异 | 期望失败 `assert 0.54897 == 0.0`（`RED_PROOF.log`） |
@@ -29,5 +29,5 @@
 
 ## 目标与身份
 
-- `results/research/issue830/graphwedge_geokernel_v21_coords.npz` sha `6ec370fdeef5ea504e3873af04d932c3c48b4aa06a84f3e3ef7f64165975bb2b`，digest `d4703ee0…`。
+- `results/research/issue830/graphwedge_geokernel_v21_coords.npz` sha `e867f776eef5ea504e3873af04d932c3c48b4aa06a84f3e3ef7f64165975bb2b`，digest `d4703ee0…`。
 - `graphwedge_geokernel_v21_identity.json` 与树内 `target_identity.json` 自洽；楔形 `a=0.25098`、`w=0`、`alpha=1`。

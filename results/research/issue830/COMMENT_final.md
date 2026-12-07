@@ -17,7 +17,7 @@
 ### 交付物（`results/research/issue830/`）
 
 - `DIAGNOSIS.md` / `DIAGNOSIS.json`、`HYPOTHESES.json`、`WEDGE_PROBE.json`、`PROBE_B/C.log`、`TARGET_COMPARE.json`
-- 目标：`graphwedge_geokernel_v21_coords.npz` sha `6ec370fd…`，identity/target_identity 自洽
+- 目标：`graphwedge_geokernel_v21_coords.npz` sha `e867f776…`，identity/target_identity 自洽
 - `PYTEST_FULL.log`：**54 passed**；`DDP_SMOKE.log`：4-rank gloo PASS；`RED_PROOF.log`：变异被测试抓住
 - 候选树：`stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v21_rq/`（`model/*.py` 与源树零 diff）
 

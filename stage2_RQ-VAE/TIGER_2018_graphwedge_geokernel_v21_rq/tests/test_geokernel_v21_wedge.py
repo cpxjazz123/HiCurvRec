@@ -187,7 +187,7 @@ def test_curvature_gradient_is_nonzero_and_gradcheck_passes():
 
 def test_real_target_active_and_hash_bound():
     i = K.load_identity()
-    t = GC.GraphTarget(i['target_path'])
+    t = GW.WedgeTarget(i['target_path'])
     assert int(t.valid.sum()) == int(i['valid'])
     assert K._sha256(Path(i['target_path'])) == i['target_sha256']
     assert i['kernel_active'] and not i['kernel_weight_all_one']
