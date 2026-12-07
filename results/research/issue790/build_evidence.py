@@ -90,7 +90,7 @@ def main() -> None:
 
     smoke = json.loads((REPO / "results" / "research" / "issue790" / "SMOKE.json").read_text())
     pytest_log = (REPO / "results" / "research" / "issue790" / "PYTEST.log").read_text()
-    assert "11 passed" in pytest_log
+    assert "12 passed" in pytest_log
 
     reference_md = REPO / "reprodce_data" / "md" / "18_AdaSID.md"
     sources = REPO / "reprodce_data" / "SOURCES.md"

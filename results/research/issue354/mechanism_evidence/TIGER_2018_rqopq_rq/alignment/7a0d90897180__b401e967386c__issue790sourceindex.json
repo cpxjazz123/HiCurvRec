@@ -1,0 +1,288 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_rqopq_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rqopq_rq",
+    "commit": "7a0d9089718026533caa0dc57c2f94873e20c7d8",
+    "source_digest": "d63afefcb46947a8befbbdff0fcb07ed5edb6f87bc9bb2baa6e41de2a677decf",
+    "config_sha256": "b401e967386cdd1768c927137e0018fe2870121d8f87454c2327b49533b3de5a",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "rqopq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_rqopq_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2509.03236 / onesearch-family@1fbb444bad60d0548d022089981ebc4629a1afe9::rq-opq/rq_opq.py::FullDataOPQEncoder",
+    "commit": "1fbb444bad60d0548d022089981ebc4629a1afe9",
+    "symbols": [
+      "FullDataOPQEncoder",
+      "OPQ2,IVF1,PQ2x8"
+    ],
+    "equations": [
+      "r = z - q0",
+      "u = R r",
+      "c_i = argmin_k ||u_i - PQ_i[k]||^2",
+      "q_opq = R^T [PQ_1[c1]; PQ_2[c2]]",
+      "q_total = q0 + q_opq"
+    ],
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/16_RQ-OPQ.md",
+        "sha256": "f153514a7377725cbafeb8ed6b975430cdfdfbc34ec5ab819e9164f28961bbb5"
+      },
+      {
+        "path": "reprodce_data/code/onesearch-family/rq-opq/rq_opq.py",
+        "sha256": "ce9d0d361fa9b115257ae8bc47eb9dd2983d43e0a46325608802a3ca43ee9fa9"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "opq.forward.q_total",
+        "input": "fixed z, R, coarse codebook, two 16-d PQ codebooks",
+        "reference": "issue equations / reference_forward",
+        "candidate": "OPQ2Layer + RQOPQ",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.forward.tokens",
+        "input": "same fixed parameters",
+        "reference": "[c0,c1,c2] indices",
+        "candidate": "candidate tokens",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.commitment0",
+        "input": "same forward",
+        "reference": "MSE(x, sg[q])",
+        "candidate": "commitment_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.codebook0",
+        "input": "same forward",
+        "reference": "MSE(q, sg[x])",
+        "candidate": "codebook_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.commitment1",
+        "input": "same forward",
+        "reference": "MSE(x, sg[q])",
+        "candidate": "commitment_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.codebook1",
+        "input": "same forward",
+        "reference": "MSE(q, sg[x])",
+        "candidate": "codebook_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.commitment2",
+        "input": "same forward",
+        "reference": "MSE(x, sg[q])",
+        "candidate": "commitment_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.codebook2",
+        "input": "same forward",
+        "reference": "MSE(q, sg[x])",
+        "candidate": "codebook_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.rotation.orthogonality",
+        "input": "fixed R",
+        "reference": "R^T R = I",
+        "candidate": "opq.R",
+        "max_abs_error": 7.152557373046875e-07,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.input",
+        "input": "fixed upstream 9x32 + VQ loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 7.450580596923828e-09,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.coarse_codebook",
+        "input": "same loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.rotation",
+        "input": "same loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.sub0_codebook",
+        "input": "same loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.sub1_codebook",
+        "input": "same loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.subspace.rotation_roundtrip",
+        "input": "R @ r then R^T",
+        "reference": "identity",
+        "candidate": "rotate/inverse",
+        "max_abs_error": 9.5367431640625e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "author.faiss_opq_codes",
+        "input": "12,000 fixed random 32-d vectors trained with the author FullDataOPQEncoder (OPQ2,IVF1,PQ2x8); 1,000 query codes",
+        "reference": "onesearch-family@1fbb444b::rq_opq.py::FullDataOPQEncoder",
+        "candidate": "OPQ2Layer with the author R/PQ and IVF1 center",
+        "max_abs_error": 0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/AUTHOR_CODES.json"
+      },
+      {
+        "name": "real_entry.one_epoch",
+        "input": "real train_rqvae.py entry, EPOCHS=1, 9,922-item export",
+        "reference": "issue #779 section 3.2",
+        "candidate": "check_entry smoke",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/SMOKE.json"
+      },
+      {
+        "name": "sid.reload_differing_items",
+        "input": "checkpoint reload into a fresh model, eval over all 9,922 items",
+        "reference": "trainer item_sids.json and a second fresh reload",
+        "candidate": "reload_check.py",
+        "max_abs_error": 0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/SMOKE.json"
+      },
+      {
+        "name": "opq.rotation.orthogonality_smoke",
+        "input": "checkpoint rq.opq.R after one optimizer step",
+        "reference": "R^T R = I",
+        "candidate": "R",
+        "max_abs_error": 4.677905673933225e-07,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/SMOKE.json"
+      },
+      {
+        "name": "sid.three_codes_and_occupancy",
+        "input": "9,922-item raw SID first three codes",
+        "reference": "three codes from RQ + OPQ2",
+        "candidate": "checkpoint export",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/SMOKE.json"
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "experiment_records": {
+    "sid_sha256": "84a98d148f3af72af2a081dd185d34937d4e5a2ad999d1ded49cf1349e7c6740",
+    "checkpoint_sha256": "ca8d21a782dcf87a717463df18f81ca71005f4dae992c58c44744805433097e8",
+    "collision": 0.0417254585768998,
+    "stage2_run": "one-epoch real-entry smoke (issue #779 forbids formal Stage2/Stage3)",
+    "r10": null
+  },
+  "runtime_note": "The author FAISS OPQ2,IVF1,PQ2x8 subtracts its single IVF1 centroid before PQ; the paper's RQ-OPQ formula has no centroid, so the Stage 2 candidate keeps center=0 and the author comparison sets the extracted centroid only to reproduce the author's individual codes. The author transform is x @ M with M built from apply_py(e_i); the candidate uses R=M^T. The FAISS comparison is code-only (FAISS is non-differentiable); gradients are compared against the independent reference implementation.",
+  "checked_at": "2026-12-07T01:43:56Z",
+  "refresh": "SOURCES.md index hash refreshed after the additive #789 entry; candidate source/config and paper equations are unchanged; the prior evidence file remains as history."
+}

@@ -1,0 +1,197 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_hypervq_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq",
+    "commit": "e4ca3ed8707fc7d204c5a621d8c1470e40b7cfd4",
+    "source_digest": "830bce0a9ea2fd9418b3b8d4ec997b5bd3ddf77b0c943e6c97b74e2b11df6cee",
+    "config_sha256": "49ada7707108bab0981d5821db66e6a70ed766cc89e9319f12f2d64fdd98420d",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "hypervq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2403.13015 (TMLR; no official repository)",
+    "symbols": [
+      "sec.4.1 Eq.1-8",
+      "sec.4.2 Eq.4-6,9",
+      "Algorithm 1"
+    ],
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/17_HyperVQ.md",
+        "sha256": "9ce021231b89a84d0f6c630f1039b1371990eceb2b75bda1064564098c67d8c7"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "poincare.exp_log_safe_projection",
+        "input": "z_e = [100, -3] and a small in-ball point",
+        "reference": "Eq. (1), Eq. (2), Eq. (8)",
+        "candidate": "model/hypervq.py::exp_map_zero, log_map_zero, safe_project",
+        "max_abs_error": 4.602432246425536e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "poincare.representative_q",
+        "input": "fixed (a_k, r_k): q_k = exp_0(r_k [a_k])",
+        "reference": "Eq. (4) scalar implementation",
+        "candidate": "exp_map_zero(r * unit(a))",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "mlr.known_hyperplane_distance",
+        "input": "p=0, a=e1, z=±0.3/0.4 e1",
+        "reference": "d_c = 2/√c atanh(√c |z|)",
+        "candidate": "unidirectional_mlr_logits",
+        "max_abs_error": 1.1102230246251565e-16,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "mlr.logits",
+        "input": "fixed (a_k, r_k), z_h from the fixed input and noise",
+        "reference": "Eq. (4)-(6) scalar implementation",
+        "candidate": "unidirectional_mlr_logits",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "mlr.representative_on_hyperplane",
+        "input": "x = q_k for fixed a_k, r_k",
+        "reference": "Eq. (5): < -q_k ⊕ q_k, a_k > = 0",
+        "candidate": "unidirectional_mlr_logits",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "gumbel.zq_forward_same_noise",
+        "input": "same x, (a_k, r_k), fixed Gumbel noise",
+        "reference": "Eq. (9) with y_hard - y_soft.detach() + y_soft",
+        "candidate": "HyperVQLayer.forward",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "gumbel.total_loss_same_noise",
+        "input": "same forward plus the same projection scalar",
+        "reference": "codebook + beta*commitment from the scalar formulas",
+        "candidate": "losses/codebook.py + losses/commitment.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "gumbel.gradients",
+        "input": "same fixed noise, loss and upstream projection",
+        "reference": "autograd through the independent scalar implementation",
+        "candidate": "autograd through model/hypervq.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-08,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "rq3.forward",
+        "input": "3 independent HyperVQ levels, eval argmax",
+        "reference": "manual residual loop using the scalar implementation",
+        "candidate": "RQLayer with vq_type=hypervq",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "init.codebook_eq9",
+        "input": "KMeans centres from four fixed points",
+        "reference": "z_q = r_k [a_k] = centre_k",
+        "candidate": "HyperVQLayer.init_codebook",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "real_entry.one_epoch",
+        "input": "real train_rqvae.py, EPOCHS=1, 9,922-item export",
+        "reference": "issue #782 section 3.2",
+        "candidate": "checks.check_entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue782/SMOKE.json"
+      },
+      {
+        "name": "sid.checkpoint_reload",
+        "input": "checkpoint re-export and a fresh reload over all 9,922 items",
+        "reference": "official export_check rewritten table",
+        "candidate": "run_smoke.py",
+        "max_abs_error": 0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue782/SMOKE.json"
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "experiment_records": {
+    "sid_sha256": "a460d3c6522deeaebbe66390ab6fc028543d02c69c77559d28ade5472224f12f",
+    "checkpoint_sha256": "d45f959ee8095cdc9e7a048d5d25ac097f35352b9fc1fb98a6a092f00b89d38d",
+    "collision": 0.731404958677686,
+    "stage2_run": "one-epoch real-entry smoke only; issue #782 forbids formal Stage2/Stage3",
+    "r10": null
+  },
+  "runtime_note": "The paper publishes the temperature schedule symbolically but not its values; this tree uses fixed tau=1.0, so no temperature is tuned. v_k uses the closed-form Poincare distance to the unidirectional hyperplane; the c->0 limit is the Euclidean distance. KMeans centres initialise (a_k,r_k) by r_k=||centre_k|| and a_k=centre_k/||centre_k||.",
+  "checked_at": "2026-12-07T01:43:56Z",
+  "refresh": "SOURCES.md index hash refreshed after the additive #789 entry; candidate source/config and paper equations are unchanged; the prior evidence file remains as history."
+}
