@@ -106,6 +106,19 @@ def test_semantic_gate_makes_an_admissible_pair_strictly_zero():
     assert torch.count_nonzero(z.grad) == 0
 
 
+def test_nonzero_collision_penalty_in_the_retained_band():
+    # Full overlap: margin 0.8, eta_3 0.30. cos=0.25 is semantically below
+    # the gate but inside the hinge, so the pair is retained with ell=0.05.
+    z = torch.tensor([[1.0, 0.0], [0.25, math.sqrt(1.0 - 0.25 ** 2)]],
+                     dtype=torch.float64, requires_grad=True)
+    sids = torch.tensor([[1, 2, 3], [1, 2, 3]], dtype=torch.long)
+    loss, stats = adasid.collision_loss(z, sids)
+    assert stats["pairs"] == 1.0 and stats["g_mean"] == 0.0
+    assert abs(float(loss) - 0.05 * float(adasid.strengthen(torch.tensor([1.0]))) / 2.0) < 1e-12
+    loss.backward()
+    assert torch.count_nonzero(z.grad) > 0
+
+
 def test_load_strengthening_is_bounded_and_monotone():
     c = torch.tensor([1.0, 2.0, 4.0, 16.0, 64.0])
     a = adasid.strengthen(c)
