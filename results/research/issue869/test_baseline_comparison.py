@@ -19,7 +19,7 @@ def tex_rows():
 
 def test_rows_match_artifacts():
     rows = tex_rows()
-    assert len(rows) == len(DATA["entries"]) == 16
+    assert len(rows) == len(DATA["entries"]) == 27
     by_arm = {e["arm"]: e for e in DATA["entries"]}
     for c in rows:
         arm = c[1].replace("\\texttt{", "").replace("}", "")
@@ -57,3 +57,38 @@ def test_v23_rows_match_paper_tables():
     base = next(e for e in DATA["entries"] if e["method"] == "base_rq")
     assert base["hits"] == 2093
     assert DATA["v23_best_hits"] == max(V23_ARMS.values())
+
+
+def completed_generations(arm):
+    root = REPO / "results/stage3_T5Train" / arm / "logs/Amazon_2018_Instruments"
+    out = []
+    for tf in sorted(root.glob("*/test_final.json")):
+        d = json.loads(tf.read_text())
+        cfg = d.get("stage3_input_config", {})
+        if (d.get("n_eval") == 24772 and cfg.get("num_epochs") == 150
+                and d.get("stage3_completed_epochs") == 150):
+            out.append(tf)
+    return out
+
+
+def test_roster_is_every_completed_external_arm():
+    """Every canonical external reproduction tree with a completed protocol run must be a row."""
+    expected = set()
+    excluded = {e["arm"]: e["reason"] for e in DATA["roster"]["excluded"]}
+    for tree in sorted((REPO / "stage2_RQ-VAE/reproduce").iterdir()):
+        if not tree.is_dir():
+            continue
+        if completed_generations(tree.name):
+            expected.add(tree.name)
+        else:
+            assert tree.name in excluded, f"silently dropped reproduction arm {tree.name}"
+    table_arms = {e["arm"] for e in DATA["entries"]}
+    external = {e["arm"] for e in DATA["entries"] if e["group"] == "external"}
+    assert external == expected
+    assert "TIGER_2018_base_rq" in table_arms
+    assert {e["arm"] for e in DATA["entries"] if e["group"] == "k_geo_v23"} == set(V23_ARMS)
+    assert len(table_arms) == len(DATA["entries"])  # one row per arm
+    assert DATA["roster"]["external_arms"] == len(expected)
+    assert excluded == {a: r for a, r in excluded.items()}  # reason recorded, non-empty
+    for reason in excluded.values():
+        assert reason

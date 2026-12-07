@@ -8,24 +8,39 @@ REPO = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
 LEDGER = json.loads((REPO / "results/research/issue139/r2_ledger.json").read_text())
 
-METHODS = [
-    ("base_rq", "TIGER_2018_base_rq"),
-    ("LETTER (letter5)", "TIGER_2018_letter5_rq"),
-    ("CoST (cost3)", "TIGER_2018_cost3_rq"),
-    ("QuaSID (quasid2)", "TIGER_2018_quasid2_rq"),
-    ("HG-Rec (hgrec3)", "TIGER_2018_hgrec3_rq"),
-    ("Guided", "TIGER_2018_guided_rq"),
-    ("DRQ (drqk)", "TIGER_2018_drqk_rq"),
-    ("R3-VAE", "TIGER_2018_r3_rq"),
-    ("GRIT (grit3)", "TIGER_2018_grit3_rq"),
-    ("Rotation Trick (rot2)", "TIGER_2018_rot2_rq"),
-    ("QINCo (qinco3)", "TIGER_2018_qinco3_rq"),
+BASE_ARM = "TIGER_2018_base_rq"
+V23_ARMS = [
     ("K_geo v23 (wedge)", "TIGER_2018_graphwedge_geokernel_v22_rq"),
     ("K_geo v23 (m4)", "TIGER_2018_graphm4_geokernel_v20_rq"),
     ("K_geo v23 (m3)", "TIGER_2018_graphm3_geokernel_v23_rq"),
     ("K_geo v23 (recip)", "TIGER_2018_graphrecip_geokernel_v23_rq"),
     ("K_geo v23 (ffl)", "TIGER_2018_graphffl_geokernel_v23_rq"),
 ]
+# One label per canonical external-method tree under stage2_RQ-VAE/reproduce/.
+# SOURCES.md item n -> reproduce/<ARM> is the canonical reproduction of that external mechanism.
+REPRO_LABELS = {
+    "TIGER_2018_letter5_rq": "LETTER",
+    "TIGER_2018_cost3_rq": "CoST",
+    "TIGER_2018_quasid2_rq": "QuaSID",
+    "TIGER_2018_hgrec3_rq": "HG-Rec",
+    "TIGER_2018_guided_rq": "Guided SID",
+    "TIGER_2018_drqk_rq": "DRQ",
+    "TIGER_2018_drqcl_rq": "DRQ+CL",
+    "TIGER_2018_r3_rq": "R3-VAE",
+    "TIGER_2018_grit3_rq": "GRIT-VQ",
+    "TIGER_2018_rot2_rq": "Rotation Trick",
+    "TIGER_2018_qinco3_rq": "QINCo",
+    "TIGER_2018_adasid_rq": "AdaSID",
+    "TIGER_2018_diger_rq": "DIGER",
+    "TIGER_2018_geohrq_rq": "GHRQ-VAE",
+    "TIGER_2018_hypervq_rq": "HyperVQ",
+    "TIGER_2018_hyprq_rq": "HypRQ-VAE",
+    "TIGER_2018_mmesid_rq": "MME-SID",
+    "TIGER_2018_resid_rq": "ReSID",
+    "TIGER_2018_rqopq_rq": "RQ-OPQ",
+    "TIGER_2018_sdq_rq": "SDQ-VAE",
+    "TIGER_2018_simrq_rq": "SimVQ",
+}
 
 
 def archived_sids(arm):
@@ -68,15 +83,45 @@ def archived(arm):
     return None
 
 
+def completed_repro_arms():
+    root = REPO / "stage2_RQ-VAE/reproduce"
+    arms = []
+    for tree in sorted(root.iterdir()):
+        if tree.is_dir() and generations(tree.name):
+            arms.append(tree.name)
+    return arms
+
+
+def roster():
+    """base_rq + every canonical external reproduction tree with a completed protocol run + the v23 arms."""
+    arms = completed_repro_arms()
+    missing_labels = [a for a in arms if a not in REPRO_LABELS]
+    if missing_labels:
+        raise SystemExit(f"unlabelled completed reproduction arms: {missing_labels}")
+    methods = [("baseline", "base_rq", BASE_ARM)]
+    methods += [("external", REPRO_LABELS[a], a) for a in arms]
+    methods += [("k_geo_v23", m, a) for m, a in V23_ARMS]
+    return methods
+
+
+def excluded_repro_arms():
+    root = REPO / "stage2_RQ-VAE/reproduce"
+    out = []
+    for tree in sorted(root.iterdir()):
+        if tree.is_dir() and not generations(tree.name):
+            out.append({"arm": tree.name, "reason": "no completed protocol-matching test_final.json"})
+    return out
+
+
 def main():
     entries = []
-    for method, arm in METHODS:
+    for group, method, arm in roster():
         got = select(arm)
         if got is None:
             raise SystemExit(f"no completed protocol-matching generation for {arm}")
         path, d = got
         entries.append({
-            "method": method, "arm": arm, "generation": path.parent.name,
+            "group": group, "method": method, "arm": arm, "generation": path.parent.name,
             "test_final": str(path.relative_to(REPO)),
             "hits": round(d["test_recall@10"] * d["n_eval"]),
             "recall_at_10": float(d["test_recall@10"]),
@@ -111,14 +156,23 @@ def main():
                "protocol": {"n_eval": 24772, "num_epochs": 150, "beam_size": 20, "seed": 42,
                             "beam_size_source": "stage3_T5Train/train_HG-Rec.py BEAM_SIZE=20 (frozen constant)",
                             "seed_source": "stage3_T5Train/train_HG-Rec.py SEED=42 (frozen constant)"},
+               "roster": {"rule": "base_rq + every canonical external reproduction tree under "
+                          "stage2_RQ-VAE/reproduce/ with a completed protocol-matching Stage3 generation "
+                          "+ the five K_geo v23 arms",
+                          "external_arms": len([e for e in entries if e["group"] == "external"]),
+                          "excluded": excluded_repro_arms()},
                "base_rq_hits": base["hits"], "v23_best_hits": v23_best,
                "v23_mean_hits": round(v23_mean, 2), "entries": entries}
     (OUT / "BASELINE_COMPARISON_V23.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     lines = ["# BASELINE_COMPARISON_V23 — external tokenizers vs K_geo v23 (frozen 2018 protocol)\n",
              "Protocol filter: `n_eval = 24,772`, `num_epochs = 150`, completed epochs = 150; beam 20 and seed 42 are the "
-             "frozen Stage3 constants. The table uses each arm's latest completed generation at the recorded HEAD; the "
-             "`archived_in_ledger` flag in the JSON records whether that exact SID is in the R2 ledger.\n",
+             "frozen Stage3 constants. Roster: `base_rq`, every canonical external-method tree under "
+             "`stage2_RQ-VAE/reproduce/` with a completed protocol-matching generation (21 arms; `TIGER_2018_hidvae_rq` "
+             "has no completed `test_final.json` and is recorded as excluded), and the five K_geo v23 arms. One row per "
+             "arm; `DRQ` and `DRQ+CL` are two separately completed arms of arXiv:2606.01844. The table uses each arm's "
+             "latest completed generation at the recorded HEAD; the `archived_in_ledger` flag in the JSON records "
+             "whether that exact SID is in the R2 ledger.\n",
              "| method | arm | generation | hits@10 | R@10 | R@5 | NDCG@10 | NDCG@5 | Δ vs base_rq | Δ vs v23 best | Δ vs v23 mean |",
              "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for e in entries:
