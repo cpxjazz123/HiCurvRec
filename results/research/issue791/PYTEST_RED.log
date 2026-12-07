@@ -1,0 +1,74 @@
+..........F.FF..........................................                 [100%]
+=================================== FAILURES ===================================
+_____________ test_same_degree_topologies_produce_different_motifs _____________
+
+    def test_same_degree_topologies_produce_different_motifs():
+        two = _two_triangles()      # 2-regular within each triangle: every edge is in a triangle
+        ring = _hexagon()          # 2-regular: no triangle at all
+        assert np.array_equal(np.asarray(two.sum(axis=1)).ravel(),
+                              np.asarray(ring.sum(axis=1)).ravel())
+>       assert GM3.triangle_adjacency(two).nnz == 6
+E       AssertionError: assert 12 == 6
+E        +  where 12 = <6x6 sparse matrix of type '<class 'numpy.float64'>'\n	with 12 stored elements in Compressed Sparse Row format>.nnz
+E        +    where <6x6 sparse matrix of type '<class 'numpy.float64'>'\n	with 12 stored elements in Compressed Sparse Row format> = <function triangle_adjacency at 0x7fba14b86040>(<6x6 sparse matrix of type '<class 'numpy.float64'>'\n	with 12 stored elements in Compressed Sparse Row format>)
+E        +      where <function triangle_adjacency at 0x7fba14b86040> = GM3.triangle_adjacency
+
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v11_rq/tests/test_geokernel_v11_m3.py:148: AssertionError
+____________________ test_real_target_active_and_hash_bound ____________________
+
+    def test_real_target_active_and_hash_bound():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v11_rq/tests/test_geokernel_v11_m3.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v11_rq/geokernel_v11_m3.py:196: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue791/graphm3_geokernel_v11_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue791/graphm3_geokernel_v11_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue791/graphm3_geokernel_v11_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+_________________ test_kernel_field_recomputes_with_zero_drift _________________
+
+    def test_kernel_field_recomputes_with_zero_drift():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v11_rq/tests/test_geokernel_v11_m3.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v11_rq/geokernel_v11_m3.py:196: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue791/graphm3_geokernel_v11_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue791/graphm3_geokernel_v11_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue791/graphm3_geokernel_v11_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v11_rq/tests/test_geokernel_v11_m3.py::test_same_degree_topologies_produce_different_motifs - AssertionError: assert 12 == 6
+ +  where 12 = <6x6 sparse matrix of type '<class 'numpy.float64'>'\n	with 12 stored elements in Compressed Sparse Row format>.nnz
+ +    where <6x6 sparse matrix of type '<class 'numpy.float64'>'\n	with 12 stored elements in Compressed Sparse Row format> = <function triangle_adjacency at 0x7fba14b86040>(<6x6 sparse matrix of type '<class 'numpy.float64'>'\n	with 12 stored elements in Compressed Sparse Row format>)
+ +      where <function triangle_adjacency at 0x7fba14b86040> = GM3.triangle_adjacency
+FAILED stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v11_rq/tests/test_geokernel_v11_m3.py::test_real_target_active_and_hash_bound - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue791/graphm3_geokernel_v11_identity.json'
+FAILED stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v11_rq/tests/test_geokernel_v11_m3.py::test_kernel_field_recomputes_with_zero_drift - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue791/graphm3_geokernel_v11_identity.json'
+3 failed, 53 passed in 111.35s (0:01:51)
