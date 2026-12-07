@@ -514,3 +514,12 @@
 - 离线非梯度:`scale_audit` 如实登记单一 distortion 项;v2 证据(code path,9/9 behaviors)→ `audit_ten.py` **21/21 ALIGNED**(ACCEPTANCE 新增第 21 机制)。
 - 另修复 #841 追加 SOURCES.md 引起的 14 份旧证据哈希漂移:`*__issue841-refresh.json` 仅刷新引用哈希,原文件保留;全仓审计恢复 21/21。
 - 未启动正式 Stage2/Stage3。
+
+### 2026-12-08 #845:ReSID GAOQ 完整 Stage2/Stage3(单次冻结协议)
+
+- Stage2 `stage2_9da6884491a44f538ec2f9cec28a1276`(commit `d4f26d8a1385`,config `10a410e1de5a`):离线 GAOQ 单次拟合,总墙钟 80.3 s;三码 **collision 0.0**(9922/9922);占用 **32/64/5**;perplexity 32.00/63.99/5.00;`K_eff` **32.00/63.98/5.00**;量化畸变 0.057069;export_check `differing_items=0`,重载 vs npy/JSON 0。
+- 分层指标:L1 Hard ER 4.95900,不同 L2 前缀 2048,不同三码 9922,L3 Refinement Gain 2.28066 bit。
+- Stage3 `Dec-08-2026_02-23-27`(单卡 world_size=1、batch 1024、150 epoch、seed 42、beam 20):**test_R@10 = 0.097772**、R@5 0.083239、NDCG@5 0.072542、NDCG@10 0.077205;显著高于 0.065 门槛,为当前最高。
+- in-test trace:24772 行、`rank_mismatches=0`、`sid_in_final` 0.11929、manifest rank0 shard sha `6f0e80d3…`;Stage4 **PASS**;R2 `r2:genrec/434/`(35 文件,六件套齐全)。
+- 基础设施修复:GAOQ 依赖 numpy2 重建、单卡 launcher 判定、run 快照 EMBEDDING_FILE/REPO_ROOT 绑定、sid_quality/export_check 的离线检查点分支(均带回归测试)。
+- 未重跑、未调参、未换种子。
