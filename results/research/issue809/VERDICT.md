@@ -1,4 +1,4 @@
-# Issue #810 verdict — K_geo v16 graphrecip full run: **FAIL** (2,234 vs gate 2,234.33, −0.33)
+# Issue #809 verdict — K_geo v16 graphrecip full run: **FAIL** (2,234 vs gate 2,234.33, −0.33)
 
 **INFRA_MODE = FROZEN.** Implemented at locked `fe6a06c261`; tree diff 0 files, `model/*.py` zero diff,
 frozen target sha `b70ebfa1…` matches the sidecar. No tuning, no second seed, no ablation;

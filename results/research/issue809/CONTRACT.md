@@ -1,4 +1,4 @@
-# Issue #810 contract — K_geo v16 graphrecip full Stage2/3/4 run (locked SHA `fe6a06c261`)
+# Issue #809 contract — K_geo v16 graphrecip full Stage2/3/4 run (locked SHA `fe6a06c261`)
 
 **INFRA_MODE = FROZEN.** Locked implementation `fe6a06c261`; the tree
 `stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v16_rq/`, `geokernel_v16_recip.py`, `model/*.py` and the

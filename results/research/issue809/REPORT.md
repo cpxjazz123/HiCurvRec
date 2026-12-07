@@ -1,4 +1,4 @@
-# Issue #810 report — K_geo v16 graphrecip full Stage2/3/4 run (locked `fe6a06c261`)
+# Issue #809 report — K_geo v16 graphrecip full Stage2/3/4 run (locked `fe6a06c261`)
 
 Generation: `results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_v16_rq/logs/Amazon_2018_Instruments/Dec-07-2026_16-59-08`
 Stage2 run: `stage2_b8ff9245354641f2871dd5df26d3ac67` (exit 0, 4-rank, per-rank 1024, global 4096, 1000 epochs)

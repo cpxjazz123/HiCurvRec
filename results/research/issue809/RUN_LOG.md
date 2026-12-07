@@ -1,4 +1,4 @@
-# Issue #810 run log — v16 graphrecip full Stage2/3/4 (locked `fe6a06c261`)
+# Issue #809 run log — v16 graphrecip full Stage2/3/4 (locked `fe6a06c261`)
 
 | time (local) | step | outcome |
 |---|---|---|
@@ -20,11 +20,11 @@ Commands:
 ```
 mcp stage2_start {"source_dir": "TIGER_2018_graphrecip_geokernel_v16_rq"}
 mcp stage3_start {"item_sids": "results/stage2_RQ-VAE/_runs/stage2_b8ff9245354641f2871dd5df26d3ac67/TIGER_2018_graphrecip_geokernel_v16_rq/result/item_sids.json"}
-$PY results/research/issue810/stage2_metrics.py stage2_b8ff9245354641f2871dd5df26d3ac67
+$PY results/research/issue809/stage2_metrics.py stage2_b8ff9245354641f2871dd5df26d3ac67
 $PY tools/research/stage2/sid_quality.py <run>/result/item_sids.json
-$PY results/research/issue810/analyze_stage3.py
-$PY results/research/issue810/replay_reduction.py
-$PY results/research/issue139/upload_stage3.py TIGER_2018_graphrecip_geokernel_v16_rq --note "issue810 K_geo v16 graphrecip, 2234 hits, gate 2234.33 FAIL(-0.33)"
+$PY results/research/issue809/analyze_stage3.py
+$PY results/research/issue809/replay_reduction.py
+$PY results/research/issue139/upload_stage3.py TIGER_2018_graphrecip_geokernel_v16_rq --note "issue809 K_geo v16 graphrecip, 2234 hits, gate 2234.33 FAIL(-0.33)"
 mcp stage4_audit {"arm": "TIGER_2018_graphrecip_geokernel_v16_rq", "include_passing": true}
 ```
 

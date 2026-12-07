@@ -82,7 +82,7 @@ items = len(rows)
 occupancy = cat["codebook_occupancy"]
 receipt = json.loads((RUN / "completion_receipt.json").read_text())
 report = {
-    "schema": "genrec.sid_layers/1", "issue": 810, "label": "graphrecip_geokernel_v16_r1",
+    "schema": "genrec.sid_layers/1", "issue": 809, "label": "graphrecip_geokernel_v16_r1",
     "arm": ARM, "run_id": RUN_ID, "sid": {"path": str(SID), "sha256": digest},
     "sid_path": str(SID), "sid_sha256": digest,
     "train_input": str(train), "train_input_sha256": sha256(train),
@@ -154,9 +154,9 @@ report = {
     "stored_identity": {"path": str(IDENTITY), "sha256": sha256(IDENTITY),
                         "target_sha256": stored["target_sha256"]},
     "read_stage3_scores": False,
-    "notes": "issue810 Stage2 record before Stage3; kernel weights recomputed from the frozen #729 recip calibration",
+    "notes": "issue809 Stage2 record before Stage3; kernel weights recomputed from the frozen #729 recip calibration",
 }
-out = REPO / "results/research/issue810" / "stage2_metrics.json"
+out = REPO / "results/research/issue809" / "stage2_metrics.json"
 out.write_text(json.dumps(report, indent=2) + "\n")
 canonical = REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (digest + ".json")
 canonical.parent.mkdir(parents=True, exist_ok=True)

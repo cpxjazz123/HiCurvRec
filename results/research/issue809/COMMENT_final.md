@@ -37,6 +37,6 @@ remaining gap is Stage2/Stage3 run variance at a v9-equivalent target (the same 
 between #795/#797). Per §19g the single frozen run is the verdict: no rerun, no tuning, no seed
 change; graphffl (5/5) is not authorised by this issue.
 
-Evidence: `results/research/issue810/` (`CONTRACT.md`, `REPORT.md`, `VERDICT.md`, `RUN_LOG.md`,
+Evidence: `results/research/issue809/` (`CONTRACT.md`, `REPORT.md`, `VERDICT.md`, `RUN_LOG.md`,
 `stage2_metrics.json`, `C3_SID_QUALITY.json`, `STAGE3_ANALYSIS.json`, `REPLAY_REDUCTION.json`,
 `SID_CHAIN_CHECK.json`, `R2_UPLOAD.log`, `PROGRESS.json`).

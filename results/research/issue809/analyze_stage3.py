@@ -1,4 +1,4 @@
-"""Issue #810 Stage3 analysis — graphrecip v16 vs the reciprocal references.
+"""Issue #809 Stage3 analysis — graphrecip v16 vs the reciprocal references.
 
 All numbers recomputed from each generation's own decode trace; the frozen threshold is the
 #719 reciprocal baseline three-run mean 2,234.33 hits (strictly greater to pass).
@@ -63,9 +63,9 @@ def summary(t: dict) -> dict:
 
 c = trace(CAND)
 final = json.loads((CAND / "test_final.json").read_text())
-metrics = json.loads((ROOT / "results/research/issue810/stage2_metrics.json").read_text())
+metrics = json.loads((ROOT / "results/research/issue809/stage2_metrics.json").read_text())
 out = {
-    "schema": "genrec.issue810.stage3_analysis/1",
+    "schema": "genrec.issue809.stage3_analysis/1",
     "candidate": {
         "arm": ARM, "generation": GEN,
         "test_final_recall@10": final["test_recall@10"],
@@ -111,7 +111,7 @@ for name, (arm, gen, hits) in REFS.items():
             "gained_rows": int((base_hit & ~h).sum()), "lost_rows": int((~base_hit & h).sum()),
         }
 out["verdict"] = "PASS" if out["candidate"]["hits"] > 2234.33 else "FAIL"
-(ROOT / "results/research/issue810/STAGE3_ANALYSIS.json").write_text(
+(ROOT / "results/research/issue809/STAGE3_ANALYSIS.json").write_text(
     json.dumps(out, indent=2) + "\n")
 print(json.dumps(out["candidate"], indent=2))
 print(json.dumps(out["paired"], indent=2))
