@@ -126,8 +126,16 @@
     (至少 `stage3_checkpoint_sha256`、`stage3_world_size`、`stage3_completed_epochs`、
     `stage3_input_config`)与 R2 六件套的生成/归档契约(包括 `item_sids.json`、`rqvae_best.pth`、
     `recall.json`、`decode_trace.npz`、`decode_trace_table.csv`、Stage2 源码归档,以及 trace shard/
-    manifest 的身份字段)。冻结 trainer 不产出当前 schema 字段时,必须在启动前确定并验证运行后的
-    finalize 步骤;不得等 150 epochs 跑完再发现 `MISSING` 或 schema 不匹配。
+    manifest 的身份字段)。正式 Stage3 必须由当前 trainer 在同一次 final test 内直接产出全部字段；
+    缺少字段即阻断启动或修复 trainer,不得等 150 epochs 跑完再发现 `MISSING` 或用运行后 finalize/
+    重放补齐。
+23c. **Stage3 使用当前新版 trainer,禁止解码重放**:正式 Stage3 只能使用当前仓库的
+    `stage3_T5Train/train_HG-Rec.py`(`RECORD_DECODE_TRACE=True`,在 final test 内写
+    `decode_trace.npz`、`decode_trace_shards/`、`decode_trace_manifest.json` 与
+    `decode_trace_table.csv`);不得使用旧冻结 trainer 或 `tools/stage3/frozen_run.py` 作为正式入口。
+    Stage3 完成后禁止运行 `results/research/issue139/decode_trace.py` 或任何其他独立解码重放来补 trace;
+    R2 归档与 Stage4 审计必须直接使用 Stage3 内生成的 trace。缺少 trace/identity/`rank_mismatches=0`
+    凭据时判 INCOMPLETE,修复 trainer 或重新运行,不得用重放补齐。
 24. Stage2 的端口基数为 `50202`(逐臂叠加确定性偏移 `crc32(ARM)%1000`,保证并行臂互不抢绑定),Stage3 使用端口 `50201`。
 25. 当前实验的最终采纳标准为 Stage3 的 `test_R@10 > 0.065`,不得自动套用已关闭研究 Issue 的旧指标门槛。
     (原 §19 的第二条"Stage3 启动不作任何准入检查"已并入 §89:现在只有一个硬门槛,即三码碰撞率。)
@@ -148,23 +156,27 @@
 每次 Stage3 跑完,必须把该次结果所需的一切上传到 Cloudflare R2,缺一不可:①该次 Stage3 所用的 Stage2 源码
 (`train_rqvae.py`、`model/`,打包为 `stage2_source.tar.gz`);②`item_sids.json`;③导出该 SID 的
 `rqvae_best.pth`;④完整 Stage3 recall 记录(`test_final.json` 全部键值 + `HG_Rec.log` + `training_metrics.jsonl`);
-⑤**解码过程历史记录** `decode_trace.npz`:用该次 checkpoint 只读重放同一测试总体得到的逐样本解码轨迹
-(每步真实前缀的 vocab 排名、按步的 beam 存活/掉出、真实 SID 是否在最终 beam 内及其名次、商品命中名次、
-强制真实 L1 的诊断命中),内嵌 `identity_json`(SID/checkpoint sha256、generation、beam、batch、行数、R@10)
-与 `summary_json`(分阶段统计)。轨迹必须逐样本复现归档 `target_rank`(0 不匹配)才允许入档。
+⑤**解码过程历史记录** `decode_trace.npz`:由当前 Stage3 trainer 在同一次 final test 内直接记录同一测试总体的
+逐样本解码轨迹(每步真实前缀的 vocab 排名、按步的 beam 存活/掉出、真实 SID 是否在最终 beam 内及其名次、
+商品命中名次、强制真实 L1 的诊断命中),内嵌 `identity_json`(SID/checkpoint sha256、generation、beam、batch、
+行数、R@10)与 `summary_json`(分阶段统计)。轨迹必须逐样本复现归档 `target_rank`(0 不匹配)才允许入档;
+**禁止事后运行 `decode_trace.py` 或其他独立重放补齐**。缺少 in-test trace 时该次结果判 INCOMPLETE,重新运行
+Stage3,不得用重放轨迹替代。
 ⑥**派生表** `decode_trace_table.csv`(或等价的小 CSV/npz):至少含
 `global_row, hit, item_rank, L1_rank, L2_rank, L3_rank, L1_survived, L2_survived,
 L3_survived, sid_in_final, sid_final_rank`,并附 `identity_json` 中的 checkpoint/SID SHA;
 必须与同一 `decode_trace.npz` 同源生成。
 
-实现:`results/research/issue139/decode_trace.py <ARM> --generation <run>` 生成轨迹,
-`results/research/issue139/upload_stage3.py <ARM>` 归档;凭证从仓库根 `r2_apikey` 读取(已 gitignore,禁止入库);
-rclone 通过环境变量配置。目标桶 `genrec`,第一层是 `01`、`02`……编号,每个编号目录下只有五项:
-`<机制名>/`(Stage2 源码)、`item_sids.json`、`rqvae_best.pth`、`recall.json`、`decode_trace.npz`、`decode_trace_table.csv`。编号与每个文件的
+实现:正式 Stage3 使用当前 `stage3_T5Train/train_HG-Rec.py`,在 final test 内生成 `decode_trace.npz`、
+shard/manifest 与派生表;`results/research/issue139/upload_stage3.py <ARM>` 只负责归档,不生成轨迹;凭证从
+仓库根 `r2_apikey` 读取(已 gitignore,禁止入库);rclone 通过环境变量配置。目标桶 `genrec`,第一层是 `01`、`02`……
+编号,每个编号目录下只有五项:`<机制名>/`(Stage2 源码)、`item_sids.json`、`rqvae_best.pth`、`recall.json`、
+`decode_trace.npz`、`decode_trace_table.csv`。编号与每个文件的
 SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐全的**,缺任一件不上传并在缺口统计里注明
 原因;`upload_stage3.py` 默认要求 `test_final.json` 与 `decode_trace.npz` 同时存在,缺件即拒绝上传;`--generation` 用于
 多代际臂指定确切 run,`--allow-binding-drift` 仅在基础设施源码在运行后漂移时重新认证并把逐文件漂移写入归档。
-`r2_apikey` 的内容不得出现在任何日志、manifest 或提交中。
+`r2_apikey` 的内容不得出现在任何日志、manifest 或提交中。缺少 in-test `decode_trace.npz` 时不得调用重放脚本补齐,
+必须重新运行正式 Stage3。
 
 ## 7. Git 与交付
 
@@ -370,7 +382,8 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     不得启动归档用 Stage3：
     (a) `BATCH_SIZE = 1024`（每 rank；四卡 global 4096，Stage4 manifest 只接受该口径）；
     (b) `RECORD_DECODE_TRACE = True`，测试同轮写出 `decode_trace_shards/rank*.npz`、
-        逐 rank identity、`decode_trace.npz`、`decode_trace_manifest.json` 与派生表；
+        逐 rank identity、`decode_trace.npz`、`decode_trace_manifest.json` 与派生表；这些必须是
+        final test 同轮产物，禁止事后运行 `decode_trace.py` 或其他独立重放补齐；
     (c) `test_final.json` 写入 `stage3_checkpoint_sha256`；
     (d) rank0 保存 checkpoint 后、每个 rank 执行 `load_state_dict` 前必须有 `dist.barrier()`。
     归档用途的 Stage3 必须经 `stage3_start` 启动仓库规范 `stage3_T5Train`；私有副本只允许做诊断，
