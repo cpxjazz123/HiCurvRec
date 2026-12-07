@@ -1,0 +1,24 @@
+diff --git a/stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/geokernel_v23_ffl.py b/stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/geokernel_v23_ffl.py
+index 835c24f45..3c5a7441e 100644
+--- a/stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/geokernel_v23_ffl.py
++++ b/stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/geokernel_v23_ffl.py
+@@ -200,7 +200,9 @@ def score(blocks,sigmas,curvatures,lam:float=LAMBDA)->np.ndarray:
+     if not np.isfinite(scale) or scale<=0.0: raise ValueError("invalid joint scale")
+     s_abs=1.0-(d_full/(scale+1e-12))**2
+     s_global=1.0-r.mean(axis=1)
+-    w=signed_block_weights(c)
++    w_signed=signed_block_weights(c)
++    w_unsigned=np.abs(c)/(np.abs(c).sum()+1e-30)
++    w=(1.0-alpha)*w_signed+alpha*w_unsigned
+     s_local=(w.reshape(1,-1)*(1.0-r)).sum(axis=1)
+     return effective_abs_weight(c)*s_abs+effective_norm_weight(c)*s_global+effective_local_weight(c)*s_local
+ 
+@@ -304,7 +306,7 @@ def build_target(graph,item_ids,*,calibration:dict,seed:int=SEED,rank:int=RANK,g
+               "wedge_gain_ref":WEDGE_GAIN_REF,
+               "robust_scale_quantile":ROBUST_SCALE_QUANTILE,
+               "amplitude_map":"curvature_adaptive_gaussian_regime_tanh_v20",
+-              "amplitude_gate_rule":"amp_bal=(1-gate)*f_blend+gate*tanh(z)","centering_rule":"z_bal=z-alpha*q50(z)","amplitude_balanced_blend":"w*tanh(z)+(1-w)*f_bal",
++              "amplitude_gate_rule":"amp_bal=(1-gate)*f_blend+gate*tanh(z)","centering_rule":"z_bal=z-alpha*q50(z)","local_weight_rule":"w=(1-alpha)*c/Σ|c|+alpha*|c|/Σ|c|","amplitude_balanced_blend":"w*tanh(z)+(1-w)*f_bal",
+               "affine_intercept":AFFINE_INTERCEPT,"affine_slope":AFFINE_SLOPE,
+               "envelope_lo":ENVELOPE_LO,"envelope_hi":ENVELOPE_HI,
+               "directed":True,"asymmetric_edges":int(asym),"motif_edges":int(out.nnz),

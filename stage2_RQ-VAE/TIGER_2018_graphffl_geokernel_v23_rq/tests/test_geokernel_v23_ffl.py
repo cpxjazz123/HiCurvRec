@@ -297,3 +297,33 @@ def test_model_files_byte_identical_to_copy_source():
     source = ROOT / 'stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq'
     for rel in ('__init__.py', 'layers.py', 'model.py', 'utils.py'):
         assert (TREE / 'model' / rel).read_bytes() == (source / 'model' / rel).read_bytes(), rel
+
+
+def test_mixed_curvature_matches_v23_m3_kernel():
+    """Regression for #847: alpha>0 must use the v23 blended local block weights.
+
+    With the same blocks/sigmas/curvatures/gain, the fixed ffl score/amplitude must agree with
+    geokernel_v23_m3 to <1e-12.
+    """
+    import sys as _sys
+    from pathlib import Path as _Path
+    m3_tree = _Path(__file__).resolve().parents[2] / "TIGER_2018_graphm3_geokernel_v23_rq"
+    _sys.path.insert(0, str(m3_tree))
+    import geokernel_v23_m3 as M3K  # noqa: E402
+    rng = np.random.default_rng(11)
+    b = rng.uniform(.01, 2, (128, 4))
+    s = np.array([1., 1.1, .9, 1.2])
+    c = np.array([-.12, .55, .48, .37])  # 0 < alpha < 1
+    assert 0.0 < K.asymmetry(c) < 1.0
+    gain = 0.23
+    # The score (and therefore the alpha-blended local block weights) is identical.
+    assert np.max(np.abs(K.score(b, s, c) - M3K.score(b, s, c))) == 0.0
+    # kernel_value also carries the per-motif curvature reference norm binding; compare the
+    # formula under one common reference (the binding itself is part of the calibration contract).
+    original = K.CURVATURE_REFERENCE_NORM
+    try:
+        K.CURVATURE_REFERENCE_NORM = M3K.CURVATURE_REFERENCE_NORM
+        assert np.max(np.abs(K.kernel_value(b, s, c, gain) -
+                             M3K.kernel_value(b, s, c, gain))) < 1e-12
+    finally:
+        K.CURVATURE_REFERENCE_NORM = original
