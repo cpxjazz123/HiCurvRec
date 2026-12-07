@@ -118,6 +118,16 @@
     `check_assignment_rule`/`check_reference_agreement` 等)在 §87/§88 之后只作独立诊断。
 22. Stage3 固定使用 `NUM_EPOCHS=150`、`EVAL_INTERVAL=5`、`EVAL_START_EPOCH=75`、`EARLY_EVAL_EPOCHS=(25,50,75,100,125)`、`SEED=42`、`BEAM_SIZE=20`、`NO_EVAL=True` 和 `SKIP_TEST=False`。评估路径使用向量化 SID beam search(与 `generate()` token 级一致,禁止更改语义)与 GPU 商品映射;训练启用 `torch.compile`。
 23. Stage3 只能更换合法的 SID 输入路径、结果路径和变体标识,禁止修改冻结训练超参数或恢复 early-stop。
+23a. **Stage3 启动前冻结 Stage2 结果目录**:`stage3_start` 前一次性完成 `archive_binding.json`、
+    `stage2_metrics/<sid_sha256>.json` 及其他归档所需文件的生成;Stage3 运行期间禁止向 Stage2 结果的
+    任何目录写入、改名或删除文件。Stage3 的 provenance 校验覆盖 Stage2 目录状态,运行中变更会在
+    final test 阶段失败并作废整轮 150 epochs。
+23b. **Stage3 启动前先做 Stage4/R2 前置检查**:正式 Stage3 前必须核对 Stage4 audit 的必需字段
+    (至少 `stage3_checkpoint_sha256`、`stage3_world_size`、`stage3_completed_epochs`、
+    `stage3_input_config`)与 R2 六件套的生成/归档契约(包括 `item_sids.json`、`rqvae_best.pth`、
+    `recall.json`、`decode_trace.npz`、`decode_trace_table.csv`、Stage2 源码归档,以及 trace shard/
+    manifest 的身份字段)。冻结 trainer 不产出当前 schema 字段时,必须在启动前确定并验证运行后的
+    finalize 步骤;不得等 150 epochs 跑完再发现 `MISSING` 或 schema 不匹配。
 24. Stage2 的端口基数为 `50202`(逐臂叠加确定性偏移 `crc32(ARM)%1000`,保证并行臂互不抢绑定),Stage3 使用端口 `50201`。
 25. 当前实验的最终采纳标准为 Stage3 的 `test_R@10 > 0.065`,不得自动套用已关闭研究 Issue 的旧指标门槛。
     (原 §19 的第二条"Stage3 启动不作任何准入检查"已并入 §89:现在只有一个硬门槛,即三码碰撞率。)
