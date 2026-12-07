@@ -1,22 +1,28 @@
 {
   "schema": "genrec.stage4.audit/1",
-  "generated_at": "2026-12-07T03:00:52Z",
+  "generated_at": "2026-12-07T04:36:10Z",
   "scanned": 1,
   "counts": {
-    "PASS": 1,
+    "PASS": 0,
     "INCOMPLETE": 0,
-    "FAIL": 0
+    "FAIL": 1
   },
-  "archive_ready": 1,
+  "archive_ready": 0,
   "runs": [
     {
-      "arm": "TIGER_2018_adasid_rq",
-      "generation": "results/stage3_T5Train/TIGER_2018_adasid_rq/logs/Amazon_2018_Instruments/Dec-07-2026_13-28-25",
+      "arm": "TIGER_2018_mmesid_rq",
+      "generation": "results/stage3_T5Train/TIGER_2018_mmesid_rq/logs/Amazon_2018_Instruments/Dec-07-2026_15-10-14",
       "mode": "single-gpu",
-      "verdict": "PASS",
-      "archive_ready": true,
-      "issues": []
+      "verdict": "FAIL",
+      "archive_ready": false,
+      "issues": [
+        {
+          "check": "stage3_config_batch_size",
+          "status": "FAIL",
+          "detail": "stage3_input_config batch_size=1024 != 4096 for world_size=1 (single-gpu)"
+        }
+      ]
     }
   ],
-  "report_path": "/fs04/ar57/wenyu/GeneRec/results/research/stage4/audits/audit_20261207T030052Z.json"
+  "report_path": "/fs04/ar57/wenyu/GeneRec/results/research/stage4/audits/audit_20261207T043610Z.json"
 }
