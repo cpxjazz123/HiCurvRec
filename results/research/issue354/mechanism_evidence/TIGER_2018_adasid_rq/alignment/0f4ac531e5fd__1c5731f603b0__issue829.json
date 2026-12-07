@@ -1,0 +1,249 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_adasid_rq",
+    "commit": "0f4ac531e5fd2f4012542ee914b3ad4489a2c73c",
+    "source_digest": "da5780f157d43a1eb5ad8d0a88a370bb6e58d7eb05162602064dcabc7d2e78fa",
+    "config_sha256": "1c5731f603b07a40a7991d724ce64c231d1c306723d9610b9db6fc983e2a3fd4",
+    "config": {
+      "EPOCHS": 1000,
+      "SCHEDULE_EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "WARMUP_EPOCHS": 50,
+      "OPTIMIZER": "AdamW",
+      "STEPS_PER_EPOCH": 3,
+      "PER_BATCH_OPTIMIZER_STEP": true,
+      "BETA": 0.25,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "SEED": 42
+    }
+  },
+  "reference": {
+    "id": "arXiv:2604.23522v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/18_AdaSID.md",
+        "sha256": "b48e5acb2145d82983b7c2fd813a7245bf4ee6b724442fa80f534c612f86df8a"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+      }
+    ],
+    "equations": "Sections 3.1-3.5: o_ij/P, d_ij/ell_ij, eta/g_ij, kappa/c_ij/a_ij, lambda_col/lambda_cf, L_col^ada and L_cf"
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "No official repository exists, so the formulas come from the paper. The paper's L_cf aligns quantized embeddings of collaborative trigger/target item pairs; this project does not carry the trigger-target pair table, so the alignment uses the frozen 64-d collaborative feature (collab_354) as the teacher and maps the 32-d quantized vector through a fixed seeded orthonormal 32->64 projection with a raw inner-product CE (temperature 1, not printed by the paper). The paper does not print the overlap margins m_ij; the values 0.8/0.5 come from the cited overlap regularizer. The paper writes an unnormalised sum over candidate pairs, while this implementation divides by the batch size N so the term is on the same per-item scale as L_rec/L_rq. The paper's rebalancing start/end steps are absolute step indices for a much longer budget; the schedule is normalized to this run's optimizer-step budget. d_max=16 is derived from the frozen batch 4096 and codebook size 256. The paper does not disclose batch size, learning rate, optimizer or scheduler; the frozen project recipe (4096/1e-3/AdamW/warmup 50) is retained and recorded in parameter_alignment.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed (paper says the same downstream TIGER configuration)",
+        "candidate": 4096,
+        "reason": "frozen Stage2 recipe; the paper's implementation section does not print a batch size"
+      },
+      "lr": {
+        "paper": "not disclosed",
+        "candidate": "AdamW 1e-3 with 50-epoch warmup + linear decay",
+        "reason": "frozen project recipe; the paper only states the optimizer family is AdamW in the cited TIGER configuration, not its lr"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch back-propagation (Section 3.5)",
+        "candidate": "per batch: 3 optimizer/scheduler steps per epoch over 9,892 train items",
+        "reason": "Issue #829 removed the old epoch-level accumulated update; epoch-level zero_grad/step no longer exist"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "paper Eq. (10) adds L_rec with coefficient 1"
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "paper Eq. (10) adds L_rq with coefficient 1"
+        },
+        "collision": {
+          "paper": "lambda_col(tau)=1-(1-lambda_col_min)tau, lambda_col_min in {0.05,0.02}",
+          "candidate": "lambda_col(tau) with lambda_col_min=0.05",
+          "reason": "paper candidate grid; the exact validation choice is not printed, the first candidate is recorded"
+        },
+        "collaborative": {
+          "paper": "lambda_cf(tau)=lambda_cf_max*tau, lambda_cf_max in {0.25,0.35}",
+          "candidate": "lambda_cf(tau) with lambda_cf_max=0.25",
+          "reason": "paper candidate grid; the exact validation choice is not printed, the first candidate is recorded"
+        }
+      }
+    },
+    "scheduler": "frozen 50-epoch warmup + linear decay, applied per optimizer step (paper does not disclose a scheduler)",
+    "optimizer": "AdamW weight_decay 1e-4, gradient clip 1.0, seed 42",
+    "epochs": "project budget 1000 epochs with no early stop; the paper does not print its training length",
+    "schedule": "tau = clip((step-1)/(SCHEDULE_EPOCHS*steps_per_epoch-1), 0, 1), advanced on global optimizer steps; the paper's absolute step pairs are normalized to the run budget",
+    "collaborative": "frozen 64-d collaborative teacher + fixed seeded orthonormal 32->64 projection; raw inner-product InfoNCE (temperature 1)",
+    "collision": "paper's overlap depth, cosine hinge, semantic gate, load-adaptive strengthening and lambda_col/lambda_cf schedules; candidate pairs per micro-batch; sum over P divided by batch size"
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "overlap_depth_and_candidate_set",
+        "input": "5-item batch with shared first/second codes and two distinct items",
+        "reference": "paper Sec 3.2: o_ij=sum_l I[s_i^l=s_j^l]; P={i<j, o_ij>0}",
+        "candidate": "adasid.overlap_depth / candidate_pairs",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue829/alignment_metrics.json"
+      },
+      {
+        "name": "collision_loss_gate_and_strengthening",
+        "input": "same batch; independent loop reference for cosine hinge, gate, load and a(c)",
+        "reference": "paper Sec 3.2-3.4: ell=max(0,m-d), g=I[sim>=eta_o], a=f_min+(f_max-f_min)(1-exp(-alpha c/d_max)), L_col=sum a(1-g)ell/N",
+        "candidate": "adasid.collision_loss / semantic_gate / strengthen",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue829/alignment_metrics.json"
+      },
+      {
+        "name": "progress_adaptive_schedules",
+        "input": "tau grid 0/0.25/0.5/1 and step endpoints",
+        "reference": "paper Sec 3.3: lambda_col=1-(1-lambda_col_min)tau; lambda_cf=lambda_cf_max tau; tau clipped [0,1]",
+        "candidate": "adasid.lambda_col / lambda_cf / progress with lambda_col_min=0.05, lambda_cf_max=0.25",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue829/alignment_metrics.json"
+      },
+      {
+        "name": "collaborative_info_nce",
+        "input": "same quantized batch and teacher rows with an orthonormal projection",
+        "reference": "paper Sec 3.5: InfoNCE-style CE over quantized embeddings; raw inner product (no temperature printed)",
+        "candidate": "adasid.info_nce",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue829/alignment_metrics.json"
+      },
+      {
+        "name": "joint_weighted_auxiliary",
+        "input": "same model tensors and tau=0.4",
+        "reference": "paper Eq. (10): L = L_rec + L_rq + lambda_col(tau)L_col^ada + lambda_cf(tau)L_cf",
+        "candidate": "adavsid.lambda_col*L_col + lambda_cf*L_cf through AdaSID.loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue829/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_step_and_paper_constants",
+        "input": "3-batch unit test and the real train_start record",
+        "reference": "paper Sec 3.5 trains each mini-batch by back-propagation; lambda_col_min in {0.05,0.02}, lambda_cf_max in {0.25,0.35}",
+        "candidate": "3 batches -> 3 optimizer/scheduler steps; steps_per_epoch=3, per_batch_optimizer_step=true, lambda_col_min=0.05, lambda_cf_max=0.25",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue829/run/training_metrics.jsonl"
+      },
+      {
+        "name": "real_entry_1epoch_smoke_and_reload",
+        "input": "real train_rqvae.main, 1 epoch at batch 4096",
+        "reference": "finite L_rec/L_rq/L_col/L_cf, 9,922-item SID export, checkpoint reload differing_items=0",
+        "candidate": "losses recon=0.000471 quant=0.000617 collision=0.000000 cf=0.000645; reload=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue829/scale_audit.json"
+      },
+      {
+        "name": "codebook_occupancy_diagnostics",
+        "input": "8-code codebook and known token counts",
+        "reference": "empirical prior, O_pi = sum pi_i pi_j exp(-d^2/(4 sigma^2)), K_eff=1/O_pi, entropy perplexity",
+        "candidate": "adasid.codebook_diagnostics",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue829/alignment_metrics.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0004708814958576113,
+      "quantization": 0.0006171373825054616,
+      "collision": 0.0,
+      "cf": 0.0006445012210557858,
+      "total": 0.0012206124374642968
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.8011215390573124,
+      "quantization": 0.47358450980202055,
+      "collision": 0.0,
+      "cf": 0.0006684016094615627
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "grad_norm_definition": "share = ||grad (weighted addend)|| / ||grad total|| on encoder/rq/decoder; collision is lambda_col*L_col, cf is lambda_cf*L_cf",
+    "normalization_checked": true,
+    "imbalance_note": "Checked at the first optimizer steps: reconstruction 4.709e-4, quantization 6.171e-4, lambda_col*L_col 0.0 and lambda_cf*L_cf 6.445e-4 (raw L_cf 8.167). The collision term is exactly zero because every candidate pair passes the paper's semantic gate (sim >= eta_o), which is the paper's intended relaxation when semantically compatible items collide; the gate is not a normalization bug. The collaborative term is weighted by lambda_cf(tau) ≈ 6.3e-5 at the first steps, not by 1. Weighted gradient shares: reconstruction 0.801, quantization 0.474, collision 0.0, cf 0.00067 against a total gradient norm of 1.908e-3, so no auxiliary term dominates (max 0.474 < 0.9) and the raw auxiliary/primary loss ratio is 6.445e-4/6.171e-4 = 1.04 < 10. L_rec is the F.mse_loss of the decoded and input features (the paper does not print the norm); the input is used as loaded (mean squared L2 0.3838)."
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "metrics": {
+      "active_codes": [
+        57,
+        180,
+        256
+      ],
+      "perplexity": [
+        20.830449468587943,
+        122.91318724050632,
+        239.65932006655504
+      ],
+      "collision": 0.32029832695021165,
+      "O_pi": 0.8921410075023346,
+      "K_eff": 1.1208990412845508,
+      "O_pi_per_level": [
+        0.33359038846660105,
+        0.7213018370372233,
+        0.8921410075023346
+      ],
+      "K_eff_per_level": [
+        2.997688286514045,
+        1.3863821616031657,
+        1.1208990412845508
+      ],
+      "raw_unique": 6744,
+      "items": 9922,
+      "sigma2": 1.0
+    },
+    "trend_artifact": "results/research/issue829/dynamics_sentinel.json",
+    "risk": "tau advanced correctly on global optimizer steps (0.004 at epoch 5 -> 0.099 at epoch 100, lambda_cf 0.001 -> 0.025), but the collision term L_col^ada is exactly 0 at every eval because all candidate pairs pass the semantic gate; the adaptive collision mechanism therefore contributes no gradient during these 100 epochs. Collision falls from 0.231 to 0.320 (still <0.40) and K_eff [2.998,1.386,1.121] stays above 1.1, so the audit emits no breakdown warning, but the inactive collision branch and the L1/L2 occupancy (57/180/256) must be diagnosed before an authorized full run."
+  },
+  "checked_at": "2026-12-07T12:05:00+00:00",
+  "experiment_records": {
+    "formal_stage2": "not_run_per_issue",
+    "formal_stage3": "not_run_per_issue",
+    "one_epoch_smoke": {
+      "reconstruction": 0.0004708814958576113,
+      "quantization": 0.0006171373825054616,
+      "collision": 0.0,
+      "cf": 0.0006445012210557858,
+      "total": 0.0012206124374642968
+    },
+    "one_epoch_collision": 0.9281394880064503,
+    "reload_differing_items": 0,
+    "dynamics_sentinel_epochs": 100,
+    "dynamics_sentinel_collision": 0.32029832695021165,
+    "tests": "16 passed (Issue #829 added 4 tests; prior baseline 12)"
+  }
+}

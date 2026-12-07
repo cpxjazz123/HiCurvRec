@@ -472,3 +472,11 @@
 - 分层记录：L1 Hard ER 4.469，L3 Collision 0.04848，Refinement 2.359 bits，L2 前缀 3,297，三码 9,441。
 - Stage3 generation `Dec-07-2026_21-58-25`（trainer `83618216`，batch 1024/infer 512，150 epoch，seed 42，beam 20）：R@5 0.059341、R@10 **0.068787**、NDCG@5 0.050596、NDCG@10 0.053650；对 #680 0.078233 **−12.07%**、对 #679 0.069756 **−1.39%**（过 0.065 线，负结果如实记录）。in-test trace 24,772 行、`rank_mismatches=0`。
 - Stage4 **PASS**、`archive_ready=true`；R2 **`r2:genrec/424/`**（六件套 + 源码，51 文件）；账本已更新。记录 `results/research/issue825/REPORT.md`。
+
+### 2026-12-07 #829：AdaSID v2 重对齐（论文候选参数、per-batch 与量级审计）
+
+- 论文无官方仓库；实现细节的候选网格：`λ_col^min∈{0.05,0.02}`、`λ_cf^max∈{0.25,0.35}`、`η`/`f_max`/step 网格均未给最终值。旧树用了网格外的 0.1/0.1。
+- 原地修改 `stage2_RQ-VAE/reproduce/TIGER_2018_adasid_rq`：λ_col_min 0.1→0.05、λ_cf_max 0.1→0.25；per-batch 3 步/epoch；τ 改为按全局优化步推进（修复了重构后 τ 恒 0.0003 的缺陷）；新增量级审计与动力学诊断；测试 `16 passed`（新增 4 个）。
+- 1-epoch 审计：recon 4.709e-4、quant 6.171e-4、collision 0.0（语义门）、cf 加权 6.445e-4；梯度占比 recon 0.801、quant 0.474、cf 0.00067，无辅助项主导。
+- 100-epoch 哨兵：τ 0.004→0.099、λ_cf 0.001→0.025；`L_col^ada` 恒 0（碰撞分支未激活）；collision 0.231→0.320、活跃码 57/180/256、`K_eff` 3.00/1.39/1.12；重载 0。正式全链前需诊断碰撞分支。
+- 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_adasid_rq/alignment/0f4ac531e5fd__1c5731f603b0__issue829.json`（v2，paper path，8/8 behaviors），`audit_ten.py` **20/20 ALIGNED**。未启动 1000-epoch 正式 Stage2/Stage3。
