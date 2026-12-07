@@ -205,3 +205,99 @@ def test_real_rqvae_aux_reaches_encoder_and_quantizer():
     encoder_grad = sum(p.grad.abs().sum().item() for p in model.encoder.parameters())
     codebook_grad = sum(p.grad.abs().sum().item() for p in model.rq.vq_layers.parameters())
     assert encoder_grad > 0.0 and codebook_grad > 0.0
+
+
+# --------------------------------------------------------------------------- #
+# Issue #829: paper-native schedule coefficients, per-batch updates and the
+# v2 scale-audit / dynamics contracts.
+# --------------------------------------------------------------------------- #
+def test_lambda_constants_are_the_paper_candidate_values():
+    # Paper implementation details: lambda_col_min in {0.05, 0.02} and
+    # lambda_cf_max in {0.25, 0.35}; 0.05/0.25 are the recorded choices.
+    assert adasid.LAMBDA_COL_MIN in (0.05, 0.02)
+    assert adasid.LAMBDA_CF_MAX in (0.25, 0.35)
+    assert adasid.LAMBDA_COL_MIN == 0.05
+    assert adasid.LAMBDA_CF_MAX == 0.25
+
+
+def test_config_has_the_frozen_schedule_budget():
+    from train_config import load_train_config
+
+    tree = Path(__file__).resolve().parents[1]
+    config = load_train_config(tree / "config/train_config.json")
+    assert config.SCHEDULE_EPOCHS == 1000
+    assert config.EPOCHS == 1000
+
+
+def test_train_epoch_steps_optimizer_once_per_batch():
+    import train_rqvae as trainer
+
+    class CountingOptimizer(torch.optim.SGD):
+        def __init__(self, parameters, lr):
+            super().__init__(parameters, lr=lr)
+            self.step_calls = 0
+
+        def step(self, *args, **kwargs):
+            self.step_calls += 1
+            return super().step(*args, **kwargs)
+
+    class CountingScheduler:
+        def __init__(self):
+            self.step_calls = 0
+
+        def step(self):
+            self.step_calls += 1
+
+    class FakeModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.tensor(1.0))
+
+        def forward(self, batch, return_latent=True):
+            zero = self.weight * 0.0
+            out = batch * self.weight
+            return (out, zero, 0,
+                    torch.zeros(batch.shape[0], 3, dtype=torch.long), out, out)
+
+        def compute_loss(self, embeddings, reconstructed, quant_loss):
+            recon = (reconstructed - embeddings).pow(2).mean()
+            return recon + quant_loss, recon
+
+    class FakeAux:
+        def loss(self, z, sids, quantized, item_ids, tau):
+            zero = z.sum() * 0.0
+            return zero, {"l_col": 0.0, "l_cf": 0.0, "pairs": 0.0,
+                          "g_mean": 0.0, "a_mean": 0.0, "lambda_col": 1.0,
+                          "lambda_cf": 0.0, "tau": tau}, {"collision": zero, "cf": zero}
+
+    loader = [(torch.ones(4, 2), torch.arange(4)) for _ in range(3)]
+    model = FakeModel()
+    optimizer = CountingOptimizer(model.parameters(), lr=0.1)
+    scheduler = CountingScheduler()
+    _, steps = trainer.train_epoch(
+        model, FakeAux(), loader, optimizer, scheduler, torch.device("cpu"),
+        epoch_items=12, grad_clip=0.0, total_steps=3)
+    assert steps == 3
+    assert optimizer.step_calls == 3
+    assert scheduler.step_calls == 3
+
+
+def test_codebook_diagnostics_match_an_independent_reference():
+    torch.manual_seed(4)
+    codebook = torch.randn(8, 4)
+    tokens = torch.tensor([[0], [0], [1], [2], [2], [2], [7], [3]])
+    diagnostics = adasid.codebook_diagnostics(tokens, [codebook], sigma2=0.5)
+    level = diagnostics["levels"][0]
+
+    counts = torch.bincount(tokens[:, 0], minlength=codebook.shape[0]).double()
+    prior = counts / counts.sum()
+    centers = codebook.double()
+    distances = (centers[:, None, :] - centers[None, :, :]).pow(2).sum(-1)
+    overlap = (prior[:, None] * prior[None, :]
+               * torch.exp(-distances / (4.0 * 0.5))).sum()
+    entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+
+    assert level["used_codes"] == 5
+    assert abs(level["O_pi"] - float(overlap)) < 1e-12
+    assert abs(level["K_eff"] - float(1.0 / overlap)) < 1e-9
+    assert abs(level["perplexity"] - float(entropy.exp())) < 1e-9
