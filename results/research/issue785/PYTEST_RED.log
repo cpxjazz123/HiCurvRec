@@ -1,0 +1,133 @@
+..FF...F....FF.F.......................................                  [100%]
+=================================== FAILURES ===================================
+________ test_curvature_gain_is_continuous_and_vanishes_with_curvature _________
+
+    def test_curvature_gain_is_continuous_and_vanishes_with_curvature():
+        c = np.array([-.3187145, .6222178, .6609480, .6450862])
+        g = 0.40509366091111926
+>       assert K.curvature_gain(c, g) == pytest.approx(g, rel=1e-15)
+E       assert 0.40509363848581764 == 0.40509366091111926 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 0.40509363848581764
+E         Expected: 0.40509366091111926 ± 1.0e-12
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py:46: AssertionError
+_____________ test_amplitude_map_is_affine_and_clipped_to_envelope _____________
+
+    def test_amplitude_map_is_affine_and_clipped_to_envelope():
+        u = np.linspace(-20, 20, 2001)
+        m = K.amplitude(u)
+        assert np.all(m <= K.ENVELOPE_HI + 1e-12) and np.all(m >= K.ENVELOPE_LO - 1e-12)
+        core = (u > -8) & (u < 8)
+        diff = np.diff(m[core]) / np.diff(u[core])
+>       assert np.allclose(diff, K.AFFINE_SLOPE, atol=1e-12)
+E       assert False
+E        +  where False = <function allclose at 0x7fc050c97fb0>(array([0.2699538 , 0.2699538 , 0.2699538 , 0.2699538 , 0.2699538 ,\n       0.2699538 , 0.2699538 , 0.2699538 , 0.269953...       ,\n       0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        ]), 0.26995379986688933, atol=1e-12)
+E        +    where <function allclose at 0x7fc050c97fb0> = np.allclose
+E        +    and   0.26995379986688933 = K.AFFINE_SLOPE
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py:60: AssertionError
+_____________________ test_far_edges_are_damped_below_half _____________________
+
+    def test_far_edges_are_damped_below_half():
+        s = np.array([1., 1., 1., 1.])
+        c = np.array([-.2, .3, .07, .5])
+        far = np.full((50, 4), 3.0)          # D_full = 6.0 -> joint damping
+        k = K.kernel_value(far, s, c, .405)
+>       assert np.all(k < 0.50) and np.all(k > 0.10)
+E       assert (np.False_)
+E        +  where np.False_ = <function all at 0x7fc050ca1e30>(array([0.678238, 0.678238, 0.678238, 0.678238, 0.678238, 0.678238,\n       0.678238, 0.678238, 0.678238, 0.678238, 0.67...238, 0.678238, 0.678238,\n       0.678238, 0.678238, 0.678238, 0.678238, 0.678238, 0.678238,\n       0.678238, 0.678238]) < 0.5)
+E        +    where <function all at 0x7fc050ca1e30> = np.all
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py:99: AssertionError
+____________________ test_real_target_active_and_hash_bound ____________________
+
+    def test_real_target_active_and_hash_bound():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/geokernel_v11_wedge.py:198: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue785/graphwedge_geokernel_v11_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue785/graphwedge_geokernel_v11_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue785/graphwedge_geokernel_v11_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+_____________ test_real_target_hits_the_issue_785_marginal_targets _____________
+
+    def test_real_target_hits_the_issue_785_marginal_targets():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/geokernel_v11_wedge.py:198: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue785/graphwedge_geokernel_v11_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue785/graphwedge_geokernel_v11_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue785/graphwedge_geokernel_v11_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+____________ test_target_procrustes_is_well_below_the_v10_reference ____________
+
+    def test_target_procrustes_is_well_below_the_v10_reference():
+>       cmp = json.loads((ROOT / 'results/research/issue785/TARGET_COMPARE.json').read_text())
+
+stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue785/TARGET_COMPARE.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue785/TARGET_COMPARE.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue785/TARGET_COMPARE.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py::test_curvature_gain_is_continuous_and_vanishes_with_curvature - assert 0.40509363848581764 == 0.40509366091111926 ± 1.0e-12
+  
+  comparison failed
+  Obtained: 0.40509363848581764
+  Expected: 0.40509366091111926 ± 1.0e-12
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py::test_amplitude_map_is_affine_and_clipped_to_envelope - assert False
+ +  where False = <function allclose at 0x7fc050c97fb0>(array([0.2699538 , 0.2699538 , 0.2699538 , 0.2699538 , 0.2699538 ,\n       0.2699538 , 0.2699538 , 0.2699538 , 0.269953...       ,\n       0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        ]), 0.26995379986688933, atol=1e-12)
+ +    where <function allclose at 0x7fc050c97fb0> = np.allclose
+ +    and   0.26995379986688933 = K.AFFINE_SLOPE
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py::test_far_edges_are_damped_below_half - assert (np.False_)
+ +  where np.False_ = <function all at 0x7fc050ca1e30>(array([0.678238, 0.678238, 0.678238, 0.678238, 0.678238, 0.678238,\n       0.678238, 0.678238, 0.678238, 0.678238, 0.67...238, 0.678238, 0.678238,\n       0.678238, 0.678238, 0.678238, 0.678238, 0.678238, 0.678238,\n       0.678238, 0.678238]) < 0.5)
+ +    where <function all at 0x7fc050ca1e30> = np.all
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py::test_real_target_active_and_hash_bound - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue785/graphwedge_geokernel_v11_identity.json'
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py::test_real_target_hits_the_issue_785_marginal_targets - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue785/graphwedge_geokernel_v11_identity.json'
+FAILED stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v11_rq/tests/test_geokernel_v11_wedge.py::test_target_procrustes_is_well_below_the_v10_reference - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue785/TARGET_COMPARE.json'
+6 failed, 49 passed in 132.97s (0:02:12)

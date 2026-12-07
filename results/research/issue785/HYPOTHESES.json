@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 785,
+  "inherited_from": "results/research/issue784/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H10",
+      "statement": "v5's +126 advantage over v9 is fully explained by the joint D_full far-edge suppression and the released damping floor, so restoring both should reach the 2,541 level.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue784/STAGE3_ANALYSIS.json"],
+      "origin_issue": 784,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H11",
+      "statement": "The remaining recall deficit after v10 sits at the L2->L3 transition rather than at far-edge damping.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue784/STAGE3_ANALYSIS.json"],
+      "origin_issue": 784,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H12",
+      "statement": "v10's field/target mismatch comes from its signed 1.0 block weight and the forced m(0)=0 with tau=3; the v5 score composition (unsigned |c| weight 0.2) plus an affine transfer clipped to the calibrated envelope reproduces the v5 target coordinates far better than any logistic.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue785/FIT.json", "results/research/issue785/CANDIDATES.json", "results/research/issue785/TARGET_COMPARE.json"],
+      "origin_issue": 785,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H13",
+      "statement": "Matching the v5 marginal enhanced_share (7-10%) requires moving the neutral crossing to the calibrated 92.7 percentile, which raises the target Procrustes residual above the v10 reference (0.385); the marginal band and the coordinate-fidelity criterion are in conflict for this kernel family.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue785/CANDIDATES.json", "results/research/issue785/CUBIC.json"],
+      "origin_issue": 785,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H14",
+      "statement": "Whether the v11 target (Procrustes 0.0634 vs v5) recovers the 2,451 recall gate is only decidable by a second-segment Stage2/Stage3 run issue; this issue forbids training.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 785,
+      "opened_round": "r1",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    }
+  ]
+}
