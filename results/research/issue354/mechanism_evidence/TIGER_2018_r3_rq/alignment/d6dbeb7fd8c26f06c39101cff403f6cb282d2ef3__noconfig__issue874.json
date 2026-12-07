@@ -1,0 +1,262 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-07T19:28:59+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq",
+    "commit": "d6dbeb7fd8c26f06c39101cff403f6cb282d2ef3",
+    "source_digest": "b2b6f940d54ead534540b83f154ffdf7384416c38af6d307f71719c5e92b099d",
+    "config_sha256": null,
+    "config": {}
+  },
+  "reference": {
+    "id": "arXiv:2604.11440v3",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/07_R3-VAE.md",
+        "sha256": "f6f729b518031d9c8d5efcd2a139dd363c489407f9cf3cbf9aac4fd18449c0a4"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": [
+      "Eq. (3): reference projection alpha, e0",
+      "Eq. (5)-(7): rating softmax and Top-K weighted codeword sum",
+      "Eq. (9)-(11): SC, PD, L_metric = -SC + PD, L = L_rec + lambda L_metric"
+    ],
+    "note": "no official repository in SOURCES.md"
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The paper discloses AdamW lr 5e-4, weight decay 1e-5, lambda 0.01 and L=3/K=256, but not the tokenizer batch size, scheduler, warmup or the preference vector p used by PD; the candidate uses the input item embedding as p and applies the reference projection in the 32-d tokenizer latent (the r3.py dimension adaptation). The project keeps its frozen batch 4096, 50-epoch warmup + linear decay, clip 1.0 and the repository Top-K=4 mixture. These do not change the mechanism: reference projection, rating softmax + Top-K mix, SC/PD regulariser and squared-L2 reconstruction are the paper equations.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed",
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card 4096"
+      },
+      "lr": {
+        "paper": 0.0005,
+        "candidate": 0.0005,
+        "reason": "paper Sec. 4 optimization paragraph"
+      },
+      "step_per_epoch": {
+        "paper": "not disclosed",
+        "candidate": "one optimizer and scheduler step per mini-batch (3 steps/epoch); total_steps=1000*3",
+        "reason": "v2 per-batch update; the old epoch-accumulated step and its 1000-step schedule mismatch are removed"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "Eq. (11) squared L2 reconstruction"
+        },
+        "metric": {
+          "paper": 0.01,
+          "candidate": 0.01,
+          "reason": "lambda for -SC + PD"
+        }
+      },
+      "weight_decay": {
+        "paper": 1e-05,
+        "candidate": 1e-05
+      },
+      "optimizer": {
+        "paper": "AdamW",
+        "candidate": "AdamW"
+      },
+      "top_k": {
+        "paper": 4,
+        "candidate": 4
+      },
+      "codebook_size": {
+        "paper": 256,
+        "candidate": 256
+      },
+      "levels": {
+        "paper": 3,
+        "candidate": 3
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "reference_projection_matches_paper",
+        "reference": "paper Sec. 3: alpha = <z,r>/||r||^2 and e0 = z - alpha*r",
+        "candidate": "r3.reference_projection",
+        "input": "4x8 random vectors",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue874/alignment_metrics.json"
+      },
+      {
+        "name": "rating_weights_and_mix_topk",
+        "reference": "paper Eq. (5)-(7): normalised dot rating + softmax, weighted sum of the Top-K=4 codewords",
+        "candidate": "r3.rating_weights + r3.mix_topk",
+        "input": "4x8 latent, 16 codewords",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue874/alignment_metrics.json"
+      },
+      {
+        "name": "sc_pd_metric_matches_paper",
+        "reference": "paper Eq. (9)-(11): SC = mean intra-cluster pairwise cosine, PD = log mean exp(-2(1-cosine)) between cluster centroids",
+        "candidate": "r3.semantic_cohesion + preference_discrimination",
+        "input": "two clusters of two points",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue874/alignment_metrics.json"
+      },
+      {
+        "name": "squared_l2_reconstruction",
+        "reference": "paper Eq. (11): ||x - xhat||^2 summed over dimensions, averaged over items",
+        "candidate": "r3.reconstruction_loss",
+        "input": "12 items",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue874/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64 items",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue874/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "v2 per-batch update requirement; schedule horizon 1000*steps_per_epoch",
+        "candidate": "train_rqvae.train_epoch with counting AdamW / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue874/alignment_metrics.json"
+      },
+      {
+        "name": "paper_parameter_alignment",
+        "reference": "paper: AdamW lr 5e-4, weight decay 1e-5, lambda 0.01, Top-K=4, K=256, L=3; batch/scheduler/warmup undisclosed",
+        "candidate": "train_rqvae constants + r3 constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue874/alignment_metrics.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "the saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue874/sentinel/reload.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch per-batch and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue874/scale_audit.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.38465145230293274,
+      "metric": -0.014077313244342804
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.9285939470275069,
+      "metric": 0.3737463770486517
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "Reconstruction is the primary term (weight 1.0); the metric row is the weighted lambda*L_metric term (lambda 0.01, L_metric = -SC + PD). Measured losses: reconstruction 0.384651, metric -0.0140773; gradient shares on encoder/rq/decoder are reconstruction 0.929, metric 0.374. The auxiliary/primary scalar ratio is 0.037 (<10) and the metric gradient share is <0.9, so no imbalance correction is required.",
+    "artifact": "results/research/issue874/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 12,
+          "perplexity": 6.334512969585572,
+          "O_pi": 0.20806687661276224,
+          "K_eff": 4.806147024839142,
+          "sigma2": 0.000990220345556736
+        },
+        {
+          "level": 1,
+          "used_codes": 20,
+          "perplexity": 10.466307527855516,
+          "O_pi": 0.18012252394570127,
+          "K_eff": 5.551776524636388,
+          "sigma2": 0.000990220345556736
+        },
+        {
+          "level": 2,
+          "used_codes": 13,
+          "perplexity": 7.123387498650552,
+          "O_pi": 0.25901559680747155,
+          "K_eff": 3.860771367923872,
+          "sigma2": 0.000990220345556736
+        }
+      ],
+      "sigma2": 0.000990220345556736,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        12,
+        20,
+        13
+      ],
+      "perplexity": [
+        6.334512969585572,
+        10.466307527855516,
+        7.123387498650552
+      ],
+      "O_pi_per_level": [
+        0.20806687661276224,
+        0.18012252394570127,
+        0.25901559680747155
+      ],
+      "K_eff_per_level": [
+        4.806147024839142,
+        5.551776524636388,
+        3.860771367923872
+      ],
+      "O_pi": 0.25901559680747155,
+      "K_eff": 3.860771367923872,
+      "collision": 0.983370288248337,
+      "raw_unique": 165,
+      "items": 9922
+    },
+    "trend_artifact": "results/research/issue874/dynamics_sentinel.json",
+    "risk": "Per-batch updates at the paper lr 5e-4 / wd 1e-5 still collapse: at 100 epochs collision is 0.9834 (only 165 unique SIDs), active codes [12, 20, 13], K_eff [4.806147024839142, 5.551776524636388, 3.860771367923872] under Var(Z). The v2 audit emits the collision warning; the K_eff values stay above 1.1 but the three-code usage is concentrated. This is recorded as a negative dynamics result; no formal Stage2/Stage3 was started."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #874 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "note": "acceptance is mechanism alignment, not recall"
+  }
+}
