@@ -1,0 +1,242 @@
+{
+  "schema": "genrec.issue892.idempotency_seal/1",
+  "generated_at": "2026-12-07T21:10:01.059624+00:00",
+  "repo_sha": "c13d64b4e52bd8fc186317d2b0681c93f81d8ae5",
+  "constraints": {
+    "training_started": false,
+    "modified_existing_files": false
+  },
+  "scope": {
+    "issues": "855..891",
+    "snapshot_excludes": [
+      ".pytest_cache",
+      "__pycache__"
+    ]
+  },
+  "snapshot": {
+    "files_snapshotted": 678,
+    "tree_digest_before": "d4a86749e68c8da010cca7218b355b3ff7c9a7e1ff9e8c08db8eed9c1426c196",
+    "tree_digest_after": "d4a86749e68c8da010cca7218b355b3ff7c9a7e1ff9e8c08db8eed9c1426c196",
+    "changed_paths": []
+  },
+  "issue891_reverify": {
+    "command": "python3 -m pytest -q -p no:cacheprovider results/research/issue891/test_ae_master_runner.py",
+    "exit_code": 0,
+    "passed_4": true,
+    "output_tail": [
+      "....                                                                     [100%]",
+      "4 passed in 1.36s"
+    ],
+    "log": "results/research/issue892/PYTEST_891_REVERIFY.log",
+    "report": {
+      "path": "results/research/issue891/AE_MASTER_RUNNER_V23.json",
+      "sha256": "f773e95b18e65add1e800543a0bfa248579ce168c1f3fbfe01c11980f61d09cd",
+      "ae_master_ready": true,
+      "totals": {
+        "suites": 30,
+        "tests": 120,
+        "passed": 120,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "wall_time_s": 64.534
+      }
+    }
+  },
+  "builders": {
+    "issue880_release_manifest": {
+      "artifact": "results/research/issue880/RELEASE_MANIFEST_V23.json",
+      "recompute_path": "results/research/issue892/_recompute/issue880/RELEASE_MANIFEST_V23.json",
+      "builder": "results/research/issue880/build_release_manifest.py",
+      "builder_exit_code": 0,
+      "committed_sha256": "08026859899f36c5b0c7df17ed04a42b2039f4549c456f88825c88123614a9d3",
+      "recomputed_sha256": "ba4fbef58ca299cc5876c6e9efd08a477cfd7656ec74cdd12df195089f6c6f20",
+      "normalized_sha256": "08026859899f36c5b0c7df17ed04a42b2039f4549c456f88825c88123614a9d3",
+      "volatile_paths": [
+        [
+          "repo_sha"
+        ]
+      ],
+      "byte_identical": true,
+      "non_volatile_differences": [],
+      "identity": {
+        "files": 379,
+        "bytes": 6510070,
+        "release_tree_digest": "b09723bb3402dc5e8f55312f2dc9edd0ecce6b1b800cb40107eb0155e624e01b"
+      }
+    },
+    "issue884_final_index": {
+      "artifact": "results/research/issue884/RELEASE_MANIFEST_V23_FINAL.json",
+      "recompute_path": "results/research/issue892/_recompute/issue884/RELEASE_MANIFEST_V23_FINAL.json",
+      "builder": "results/research/issue884/build_final_index.py",
+      "builder_exit_code": 0,
+      "committed_sha256": "8c298dc551c05a0fe4493b3cf5709000d8b25547b0738f0844f58844a3f9f359",
+      "recomputed_sha256": "ea92c7787761afbfba6eff48f0cb766b904651231dbb0a1dddaab56d9c51ce1c",
+      "normalized_sha256": "8c298dc551c05a0fe4493b3cf5709000d8b25547b0738f0844f58844a3f9f359",
+      "volatile_paths": [
+        [
+          "repo_sha"
+        ]
+      ],
+      "byte_identical": true,
+      "non_volatile_differences": [],
+      "identity": {
+        "files": 422,
+        "bytes": 6718682,
+        "final_release_tree_digest": "6bc8d2852f65143a5c73780d497c52671d2ec57a217cc8b633ad100f80159543",
+        "subset_consistent": true
+      }
+    },
+    "issue885_archive_stream": {
+      "artifact": "results/research/issue885/RELEASE_TARBALL_CHECK_FINAL.json",
+      "recompute_path": "results/research/issue892/_recompute/issue885/RELEASE_TARBALL_CHECK_FINAL.json",
+      "builder": "results/research/issue885/verify_release_tarball_final.py",
+      "builder_exit_code": 0,
+      "committed_sha256": "f78100d049c07ea89fc7438e5df4030ee01247aa0e0c9bb4b214c5c529ac32a1",
+      "recomputed_sha256": "f78100d049c07ea89fc7438e5df4030ee01247aa0e0c9bb4b214c5c529ac32a1",
+      "normalized_sha256": "f78100d049c07ea89fc7438e5df4030ee01247aa0e0c9bb4b214c5c529ac32a1",
+      "volatile_paths": [],
+      "byte_identical": true,
+      "non_volatile_differences": [],
+      "identity": {
+        "archive_sha256": "84a396265cabcc5ae82b09ba54d25fa57a747eb5935028451ca933c9ea294f91",
+        "bytes": 2522123,
+        "files": 422,
+        "final_release_tree_digest": "6bc8d2852f65143a5c73780d497c52671d2ec57a217cc8b633ad100f80159543",
+        "verdict": "DETERMINISTIC_MATCH"
+      }
+    },
+    "issue889_env_spec": {
+      "artifact": "results/research/issue889/ENV_REPRO_SPEC_V23.json",
+      "recompute_path": "results/research/issue892/_recompute/issue889/ENV_REPRO_SPEC_V23.json",
+      "builder": "results/research/issue889/build_env_spec.py",
+      "builder_exit_code": 0,
+      "committed_sha256": "0815a890a5049c2fe64de02e0e579bb64eac7ee04d8a5cac685be6520d793f6c",
+      "recomputed_sha256": "2bd78c15e4acd9d0f0cf1e2faeec5e38c84f9ef2f03e713302badc96225d2099",
+      "normalized_sha256": "0815a890a5049c2fe64de02e0e579bb64eac7ee04d8a5cac685be6520d793f6c",
+      "volatile_paths": [
+        [
+          "generated_at"
+        ],
+        [
+          "repo_sha"
+        ],
+        [
+          "issue888_selfcheck",
+          "output_tail"
+        ]
+      ],
+      "byte_identical": true,
+      "non_volatile_differences": [],
+      "identity": {
+        "env_spec_ready": true,
+        "files_snapshotted": 576,
+        "changed_paths": [],
+        "file_counts": {
+          "training": 104,
+          "test_scripts": 28,
+          "reproduction_scripts": 42
+        }
+      }
+    },
+    "issue890_suite_catalog": {
+      "artifact": "results/research/issue890/AE_SUITE_CATALOG_V23.json",
+      "recompute_path": "results/research/issue892/_recompute/issue890/AE_SUITE_CATALOG_V23.json",
+      "builder": "results/research/issue890/build_ae_catalog.py",
+      "builder_exit_code": 0,
+      "committed_sha256": "723b81e8bfd0eb8d576cb337b6e51b9f180551f740b1acdcaff7735e2e520ff7",
+      "recomputed_sha256": "3e2b02095c688a3aa0cfae47ba10b59b07fd398c8358528c4fb0170798fc156e",
+      "normalized_sha256": "723b81e8bfd0eb8d576cb337b6e51b9f180551f740b1acdcaff7735e2e520ff7",
+      "volatile_paths": [
+        [
+          "generated_at"
+        ],
+        [
+          "repo_sha"
+        ],
+        [
+          "chain",
+          "*",
+          "output_tail"
+        ]
+      ],
+      "byte_identical": true,
+      "non_volatile_differences": [],
+      "identity": {
+        "catalog_ready": true,
+        "suites": 29,
+        "tests": 116,
+        "files_snapshotted": 590,
+        "changed_paths": []
+      }
+    }
+  },
+  "invariants": {
+    "pdf_sha256": "4c129a50779fcd4d764d42d130b8aa2e156c7cb3f89d2d0c8badbc104b9cc8d3",
+    "final_release_tree_digest": "6bc8d2852f65143a5c73780d497c52671d2ec57a217cc8b633ad100f80159543",
+    "archive_sha256": "84a396265cabcc5ae82b09ba54d25fa57a747eb5935028451ca933c9ea294f91",
+    "match": true
+  },
+  "leak_scan": {
+    "patterns": {
+      "absolute_path": "/(?:home|root|Users|mnt|tmp|fs04|scratch|var|opt|etc)/[A-Za-z0-9._-]+",
+      "secret": [
+        "AKIA[0-9A-Z]{16}",
+        "-----BEGIN [A-Z ]*PRIVATE KEY-----",
+        "(?i)(api[_-]?key|secret|token|password)\\s*[:=]\\s*['\\\"]?[A-Za-z0-9_\\-]{16,}"
+      ],
+      "private_ip": "\\b(?:10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|192\\.168\\.\\d{1,3}\\.\\d{1,3}|172\\.(?:1[6-9]|2[0-9]|3[01])\\.\\d{1,3}\\.\\d{1,3})\\b",
+      "ipv4": "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b"
+    },
+    "targets": [
+      "results/research/issue880/RELEASE_MANIFEST_V23.json",
+      "results/research/issue892/_recompute/issue880/RELEASE_MANIFEST_V23.json",
+      "results/research/issue880/RELEASE_MANIFEST_V23.md",
+      "results/research/issue884/RELEASE_MANIFEST_V23_FINAL.json",
+      "results/research/issue892/_recompute/issue884/RELEASE_MANIFEST_V23_FINAL.json",
+      "results/research/issue884/ARTIFACT_FINAL_INDEX.md",
+      "results/research/issue885/RELEASE_TARBALL_CHECK_FINAL.json",
+      "results/research/issue892/_recompute/issue885/RELEASE_TARBALL_CHECK_FINAL.json",
+      "results/research/issue889/ENV_REPRO_SPEC_V23.json",
+      "results/research/issue892/_recompute/issue889/ENV_REPRO_SPEC_V23.json",
+      "results/research/issue889/REPRO_PLAYBOOK_V23.md",
+      "results/research/issue890/AE_SUITE_CATALOG_V23.json",
+      "results/research/issue892/_recompute/issue890/AE_SUITE_CATALOG_V23.json",
+      "results/research/issue890/AE_ONE_CLICK_HANDOFF_V23.md"
+    ],
+    "findings": [],
+    "clean": true
+  },
+  "release_content_audit": {
+    "archive_members": 422,
+    "archive_sha256": "84a396265cabcc5ae82b09ba54d25fa57a747eb5935028451ca933c9ea294f91",
+    "archive_bytes": 2522123,
+    "member_name_violations": [],
+    "mtime_zero": true,
+    "uid_gid_zero": true,
+    "uname_gname_empty": true,
+    "text_scope": "members with suffix .py/.md/.json/.tex",
+    "secrets_hits": 0,
+    "private_ip_hits": 0,
+    "preexisting_absolute_paths": [
+      {
+        "path": "results/research/issue856/stage2_metrics.py",
+        "occurrences": 1
+      },
+      {
+        "path": "results/research/issue857/REPRODUCIBILITY_MANIFEST.json",
+        "occurrences": 5
+      },
+      {
+        "path": "results/research/issue866/stage2_metrics.py",
+        "occurrences": 1
+      },
+      {
+        "path": "results/research/issue868/REFERENCE_PROVENANCE_V23.json",
+        "occurrences": 60
+      }
+    ],
+    "note": "Absolute-path strings are pre-existing in the frozen release corpus; this issue forbids modifying results/research/issue855..891. They are not produced by the builders and do not affect the deterministic build outputs."
+  },
+  "idempotency_seal_pass": true
+}
