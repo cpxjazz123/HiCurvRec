@@ -1,0 +1,25 @@
+{
+  "schema": "genrec.issue861.hypotheses/1",
+  "issue": 861,
+  "H1_scale_mismatch": {
+    "result": "REFUTED",
+    "evidence": "kernel uses q50 per block; scale substitution is a retune (Pearson 0.14-0.99)"
+  },
+  "H2_block_variance_collapse": {
+    "result": "REFUTED",
+    "evidence": "variance 0.47-0.99, effective rank 5.4-8.0"
+  },
+  "H3_perblock_standardization": {
+    "result": "REFUTED_NO_OP",
+    "evidence": "identical k-NN recall; coords already per-dim standardised"
+  },
+  "H4_low_knn_vs_motif": {
+    "result": "REFUTED",
+    "evidence": "calibration target is graph distance; Spearman 0.956-0.981, distortion <=0.007"
+  },
+  "H5_legal_calibration_fix": {
+    "result": "REFUTED",
+    "evidence": "only identities or retunes remain"
+  },
+  "decision": "no_v26_candidate"
+}
