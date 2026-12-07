@@ -151,3 +151,114 @@ def test_unknown_verdict_is_unverified(tmp_path):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+# --------------------------------------------------------------------------- #
+# Issue #814: alignment v2 (parameter policy, scale audit, dynamics sentinel)
+# --------------------------------------------------------------------------- #
+def v2_common(**overrides) -> dict:
+    payload = {
+        "schema": "genrec.alignment/2",
+        "adaptation": {
+            "adaptation_level": "exact",
+            "parameter_alignment": {"batch_size": "paper=128", "lr": "paper=3e-4"},
+        },
+        "scale_audit": {
+            "losses": {"recon": 1.0, "align": 0.1, "pred": 0.1, "unique": 0.05},
+            "grad_norm_share": {"recon": 0.85, "align": 0.10, "pred": 0.03, "unique": 0.02},
+        },
+        "dynamics_sentinel": {
+            "epochs": 50,
+            "metrics": {"collision": 0.2, "active_codes": [256, 256, 256]},
+        },
+    }
+    for key, value in overrides.items():
+        if isinstance(value, dict) and isinstance(payload.get(key), dict):
+            payload[key] = {**payload[key], **value}
+        else:
+            payload[key] = value
+    return payload
+
+
+def group_for(root: Path) -> dict:
+    return audit_ten.audit(str(root))[0]
+
+
+def test_v2_exact_alignment_with_balanced_scale_audit_is_aligned(tmp_path):
+    root = make_repo(tmp_path)
+    write_evidence(root, "ALIGNED", **v2_common())
+    group = group_for(root)
+    assert group["current"]["status"] == "ALIGNED"
+    assert group["warnings"] == []
+
+
+def test_v2_approximate_adaptation_requires_information_loss(tmp_path):
+    root = make_repo(tmp_path)
+    common = v2_common()
+    common["adaptation"]["adaptation_level"] = "approximate_adaptation"
+    write_evidence(root, "ALIGNED", **common)
+    assert status(root) == ("UNVERIFIED", "UNVERIFIED")
+    common["adaptation"]["information_loss"] = "categories replaced by nested KMeans pseudo-tags"
+    write_evidence(root, "ALIGNED", name="evidence2", checked_at="2026-12-06T00:00:00Z", **common)
+    assert status(root) == ("ALIGNED", "ALIGNED")
+
+
+def test_v2_code_path_requires_parameter_alignment(tmp_path):
+    root = make_repo(tmp_path)
+    common = v2_common()
+    common["alignment"] = {"path": "code", "behaviors": [{"name": "vjp", "passed": True}]}
+    common["adaptation"].pop("parameter_alignment")
+    write_evidence(root, "ALIGNED", **common)
+    assert status(root) == ("UNVERIFIED", "UNVERIFIED")
+    common["adaptation"]["parameter_alignment"] = {"batch_size": "author=4096"}
+    write_evidence(root, "ALIGNED", name="evidence2", checked_at="2026-12-06T00:00:00Z", **common)
+    assert status(root) == ("ALIGNED", "ALIGNED")
+
+
+def test_v2_auxiliary_gradient_dominance_requires_review(tmp_path):
+    root = make_repo(tmp_path)
+    common = v2_common()
+    common["scale_audit"] = {
+        "losses": {"recon": 0.01, "align": 25.0, "pred": 15.0},
+        "grad_norm_share": {"recon": 0.01, "align": 0.98, "pred": 0.01},
+    }
+    write_evidence(root, "ALIGNED", **common)
+    assert status(root) == ("UNVERIFIED", "UNVERIFIED")
+    common["scale_audit"]["reviewed"] = True
+    common["scale_audit"]["imbalance_note"] = "InfoNCE over batch 4096 is expected to dominate; MSE口径 checked"
+    write_evidence(root, "ALIGNED", name="evidence2", checked_at="2026-12-06T00:00:00Z", **common)
+    assert status(root) == ("ALIGNED", "ALIGNED")
+
+
+def test_v2_missing_scale_audit_is_unverified(tmp_path):
+    root = make_repo(tmp_path)
+    common = v2_common()
+    common.pop("scale_audit")
+    write_evidence(root, "ALIGNED", **common)
+    assert status(root) == ("UNVERIFIED", "UNVERIFIED")
+
+
+def test_v2_missing_dynamics_sentinel_only_warns(tmp_path):
+    root = make_repo(tmp_path)
+    common = v2_common()
+    common.pop("dynamics_sentinel")
+    write_evidence(root, "ALIGNED", **common)
+    group = group_for(root)
+    assert group["current"]["status"] == "ALIGNED"
+    assert any("dynamics_sentinel" in warning for warning in group["warnings"])
+
+
+def test_v2_short_dynamics_sentinel_warns(tmp_path):
+    root = make_repo(tmp_path)
+    common = v2_common()
+    common["dynamics_sentinel"] = {"epochs": 10, "metrics": {"collision": 0.2}}
+    write_evidence(root, "ALIGNED", **common)
+    group = group_for(root)
+    assert group["current"]["status"] == "ALIGNED"
+    assert any("50-100" in warning for warning in group["warnings"])
+
+
+def test_v1_legacy_evidence_remains_aligned(tmp_path):
+    root = make_repo(tmp_path)
+    write_evidence(root, "ALIGNED", adaptation={"note": "legacy evidence without v2 fields"})
+    assert status(root) == ("ALIGNED", "ALIGNED")

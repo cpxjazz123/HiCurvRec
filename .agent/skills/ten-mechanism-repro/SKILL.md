@@ -15,7 +15,7 @@ description: 判定论文机制是否在现有框架中正确实现的验收流�
 
 | 资料 | 内容 |
 |---|---|
-| `results/research/issue354/ACCEPTANCE.json` | `alignment` 验收口径、证据目录、机制→ARM→候选树、参考版本、具名例外；`experiment_records` 只记录 Stage2/Stage3/指标 |
+| `results/research/issue354/ACCEPTANCE.json` | `alignment` 验收口径、证据目录、机制→ARM→候选树、参考版本、具名例外；`alignment_policy` 冻结评测边界与可放松的机制耦合参数；`experiment_records` 只记录 Stage2/Stage3/指标 |
 | `reprodce_data/SOURCES.md` | 每个机制的论文版本、官方代码 commit、参考函数/公式 |
 | `reprodce_data/md/` | 论文 Markdown（公式逐字来源） |
 | `reprodce_data/code/` | 官方代码浅克隆（有代码的机制） |
@@ -62,6 +62,43 @@ description: 判定论文机制是否在现有框架中正确实现的验收流�
 - 记录源摘要与运行命令；涉及选码/残差/SID 时再验证对应行为；
 - 正式训练、Stage3、完整归档**不是**前置条件。
 
+### 5.1 冻结评测边界 vs 可放松的机制耦合参数（Issue #814）
+
+**必须冻结的公平评测边界**：
+
+- 数据集划分：Amazon-2018 Instruments 的 train/valid/test；
+- 输出码本规格：`CODEBOOK_NUM=3`、`CODEBOOK_SIZE=(256,256,256)`、`CODEBOOK_DIM=32`（具名例外除外）；
+- Stage3 评测协议：150 epoch、seed 42、beam 20、`NO_EVAL=True`、`SKIP_TEST=False` 及冻结评估路径。
+
+**允许按原论文/作者代码放松并对齐的机制耦合参数**：
+
+- `batch_size`、`lr`/scheduler/warmup、每个 batch 执行 `optimizer.step()`（不强制每 epoch 仅更新一次）；
+- 输入/特征归一化方式；
+- loss 权重与温度 `τ`。
+
+对齐证据必须显式记录：
+
+1. `adaptation.parameter_alignment`：逐项列出论文/作者值与本地值；有官方仓库（`alignment.path="code"`）时**必填**，并给出作者函数/参数位置；
+2. `adaptation.adaptation_level`：`exact` 或 `approximate_adaptation`；后者必须写明 `information_loss`（如伪标签、模态替换、隐参数无法核对）；
+3. 受单卡显存等硬约束的调整单独列出，并与论文/作者数值逐项对照。
+
+### 5.2 1-epoch Loss 与梯度范数占比审计
+
+仅"loss 有限、可导出、可重载"不足以放行。1-epoch 冒烟后必须记录：
+
+- 各 loss 分项值（`scale_audit.losses`）；
+- 各分项对核心可训练模块（如 encoder/rq/decoder）的梯度范数占比 `||∇L_i||₂ / ||∇L_total||₂`（`scale_audit.grad_norm_share`）。
+
+判定规则：当辅助项梯度占比 >0.9，或辅助项/主重建项比值 >10 时，必须核查归一化/MSE 口径；证据需写 `scale_audit.reviewed=true` 或 `imbalance_note`，否则 v2 证据判 `UNVERIFIED`。不能仅凭"loss 有限"放行。
+
+### 5.3 短程动力学哨兵（建议/闸门）
+
+正式 1000-epoch 全链前建议先跑 50–100 epoch 诊断并写入 `dynamics_sentinel`：
+
+- 各层活跃码数/占用率、perplexity、三码碰撞率趋势；
+- 适用时的 `O_pi` / `K_eff`、有效秩或量化误差；
+- `dynamics_sentinel.epochs` 应 ≥50；缺失或过短只产生 warning（不改变对齐判定），但必须在正式运行前人工确认。
+
 ## 6. 三种结论
 
 | 结论 | 条件 | 动作 |
@@ -80,10 +117,11 @@ description: 判定论文机制是否在现有框架中正确实现的验收流�
 results/research/issue354/mechanism_evidence/<ARM>/alignment/<candidate>__<config>__<reference>.json
 ```
 
-必备字段：
+必备字段（v2；旧 v1 证据无 `schema` 时仍按原规则审计）：
 
 ```json
 {
+  "schema": "genrec.alignment/2",
   "candidate": {
     "tree": "stage2_RQ-VAE/reproduce/<ARM>",
     "commit": "<git commit touching the tree>",
@@ -98,12 +136,30 @@ results/research/issue354/mechanism_evidence/<ARM>/alignment/<candidate>__<confi
     ]
   },
   "verdict": "ALIGNED | MISALIGNED | UNVERIFIED",
+  "adaptation": {
+    "adaptation_level": "exact | approximate_adaptation",
+    "information_loss": "approximate_adaptation 必填：伪标签/模态替换等造成的信息损失",
+    "parameter_alignment": {
+      "batch_size": {"paper": 128, "candidate": 4096, "reason": "single-card frozen protocol"},
+      "lr": {"paper": 0.0003, "candidate": 0.001, "reason": "frozen protocol"}
+    }
+  },
   "alignment": {
     "path": "code | paper",
     "behaviors": [
       {"name": "...", "input": "...", "reference": "...", "candidate": "...",
        "max_abs_error": 0.0, "threshold": 1e-6, "passed": true, "artifact": "..."}
     ]
+  },
+  "scale_audit": {
+    "losses": {"recon": 0.388, "align": 24.84, "pred": 14.60, "unique": 0.093},
+    "grad_norm_share": {"recon": 0.02, "align": 0.90, "pred": 0.07, "unique": 0.01},
+    "reviewed": true,
+    "imbalance_note": "辅助项主导时的归一化/MSE 口径核查结论"
+  },
+  "dynamics_sentinel": {
+    "epochs": 50,
+    "metrics": {"active_codes": [256, 256, 256], "collision": 0.2, "O_pi": 0.99, "K_eff": 1.01}
   },
   "deviation": {"candidate_file": "...", "candidate_lines": "...",
                 "deviation": "...", "check": "..."},
@@ -112,6 +168,13 @@ results/research/issue354/mechanism_evidence/<ARM>/alignment/<candidate>__<confi
   "checked_at": "ISO-8601"
 }
 ```
+
+v2 额外审计规则（v1 证据不适用，保持历史判定）：
+
+- `adaptation.adaptation_level` 必须存在且为 `exact` / `approximate_adaptation`；后者必须有非空 `information_loss`；
+- `alignment.path="code"` 时 `adaptation.parameter_alignment` 必填；
+- 必须有 `scale_audit.losses` 与 `scale_audit.grad_norm_share`；辅助项梯度占比 >0.9 或辅助/主项比值 >10 时，必须有 `reviewed=true` 或 `imbalance_note`，否则 `UNVERIFIED`；
+- `dynamics_sentinel` 缺失或 `<50` epoch 只在审计输出中给 warning，不改变 verdict，但正式运行前必须人工确认。
 
 审计查找规则：
 
@@ -123,21 +186,24 @@ results/research/issue354/mechanism_evidence/<ARM>/alignment/<candidate>__<confi
 
 SID 只用于绑定可选的实验记录，**不参与验收查找**。旧的按 SID 命名的证据文件保留为历史，不作为新判定依据。
 
-审计规则由三个用例锁定：
+审计规则由以下用例锁定：
 
-- 对齐但低分 → `ALIGNED`；
-- 高分但有机制偏差 → `MISALIGNED`；
-- 对齐证据不足/过期 → `UNVERIFIED`。
+- v1：对齐但低分 → `ALIGNED`；高分但有机制偏差 → `MISALIGNED`；对齐证据不足/过期 → `UNVERIFIED`；
+- v2：缺少 `adaptation_level`、`approximate_adaptation` 缺 `information_loss`、code 路径缺 `parameter_alignment`、缺 `scale_audit`、辅助项梯度主导且未核查 → `UNVERIFIED`；
+- v2：`dynamics_sentinel` 缺失/过短只产生 warning，不改变 verdict；
+- 旧 v1 证据（无 `schema`）保持原判定，全部历史归档不被改写。
 
 ## 8. 实施流程
 
 1. 读 `SOURCES.md`、`reprodce_data/md/`，有代码的读 `reprodce_data/code/`；
 2. 写机制对齐测试（路径 A/B），红→绿；
 3. 在真实路径上执行前向/反向/停止梯度对照，记录行为与误差；
-4. 写 `alignment/*.json` 证据（含 `reprodce_data` 文件哈希）；
-5. 运行 `python3 scripts/audit_ten.py`；`ALIGNED` 即完成该组；
-6. `commit_guard` → `commit.draft()` → push；每阶段提交；
-7. 需要实验记录时再跑正式 Stage2/Stage3，结果写入 `experiment_records`，不改变对齐判定。
+4. 1-epoch 冒烟同时做 loss / 梯度范数占比审计（`scale_audit`）；辅助项主导时写归一化核查结论；
+5. 需要正式 1000-epoch 全链时，先跑 50–100 epoch 动力学哨兵（活跃码/碰撞趋势/`O_pi`/`K_eff`）；
+6. 写 `alignment/*.json` 证据（v2：`adaptation_level`、`parameter_alignment`、`scale_audit`、`dynamics_sentinel`，含 `reprodce_data` 文件哈希）；
+7. 运行 `python3 scripts/audit_ten.py`；`ALIGNED` 即完成该组；
+8. `commit_guard` → `commit.draft()` → push；每阶段提交；
+9. 需要实验记录时再跑正式 Stage2/Stage3，结果写入 `experiment_records`，不改变对齐判定。
 
 ## 9. 运行政策
 
@@ -152,4 +218,7 @@ SID 只用于绑定可选的实验记录，**不参与验收查找**。旧的按
 - 证据不引用 `reprodce_data`、哈希不符或路径越界 → `UNVERIFIED`。
 - 候选源码/配置改了却复用旧证据 → `UNVERIFIED`（当前候选）；已完成的组仍保留 `ALIGNED`。
 - 把“指标低”当机制缺陷，或把“指标高”当对齐 → 违反本流程。
+- 仅凭“1-epoch loss 有限”放行 → 必须看 `scale_audit`；辅助项梯度占比 >0.9 或比值 >10 时未核查归一化 → v2 `UNVERIFIED`。
+- 放松 batch/lr/每 batch 更新等机制耦合参数却不写 `parameter_alignment` → v2 `UNVERIFIED`（code 路径必填）。
+- 用伪标签/模态替换却标成 `exact`，或不写 `information_loss` → v2 `UNVERIFIED`。
 - 在 `/tmp` 写文件；临时脚本放 `results/research/`。

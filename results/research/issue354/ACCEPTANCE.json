@@ -16,7 +16,7 @@
       "reference",
       "verdict"
     ],
-    "note": "Acceptance is whether the paper mechanism is correctly implemented on the candidate's actual running path. Formal Stage2, frozen Stage3 and all metrics are experiment records, not acceptance prerequisites.",
+    "note": "Acceptance is whether the paper mechanism is correctly implemented on the candidate's actual running path. Formal Stage2, frozen Stage3 and all metrics are experiment records, not acceptance prerequisites. Issue #814 adds the frozen-boundary/relaxable-coupling policy and the v2 scale/dynamics audits; v1 evidence keeps its historical verdict.",
     "reference_root": "reprodce_data",
     "require_reference_artifacts": true,
     "reference_note": "Every alignment evidence must cite reprodce_data files (paper markdown, author code or the source list) by path and sha256; the audit rejects evidence without a matching reprodce_data artifact."
@@ -178,5 +178,61 @@
   ],
   "exceptions": {
     "HG-Rec": "issue #436 alignment contract: real manifold constraints, zero/coincident finite gradients, per-level distance and residual reconciliation, and checkpoint reload re-export are part of the alignment behaviours; a HG-Rec implementation that does not satisfy #436 is MISALIGNED even if its metric is high."
+  },
+  "alignment_policy": {
+    "schema": "genrec.alignment_policy/2",
+    "frozen_boundary": {
+      "dataset": "Amazon-2018 Instruments train/valid/test",
+      "codebook": {
+        "CODEBOOK_NUM": 3,
+        "CODEBOOK_SIZE": [
+          256,
+          256,
+          256
+        ],
+        "CODEBOOK_DIM": 32
+      },
+      "stage3_protocol": {
+        "epochs": 150,
+        "seed": 42,
+        "beam_size": 20,
+        "no_eval": true,
+        "skip_test": false
+      }
+    },
+    "relaxable_coupling": [
+      "batch_size",
+      "lr",
+      "scheduler",
+      "warmup",
+      "per_batch_optimizer_step",
+      "input_normalization",
+      "loss_weights",
+      "temperature"
+    ],
+    "adaptation_levels": [
+      "exact",
+      "approximate_adaptation"
+    ],
+    "scale_audit": {
+      "schema": "genrec.alignment/2",
+      "auxiliary_grad_share_limit": 0.9,
+      "auxiliary_ratio_limit": 10.0
+    },
+    "dynamics_sentinel": {
+      "required": false,
+      "recommended_epochs": [
+        50,
+        100
+      ],
+      "metrics": [
+        "active_codes",
+        "perplexity",
+        "collision",
+        "O_pi",
+        "K_eff"
+      ]
+    },
+    "note": "Issue #814: keep the evaluation boundary frozen, align paper-coupled optimisation parameters explicitly, audit 1-epoch loss/gradient shares, and record a 50-100 epoch dynamics sentinel before the full run."
   }
 }

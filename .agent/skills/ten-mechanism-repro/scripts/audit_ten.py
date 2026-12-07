@@ -30,8 +30,19 @@ reference version, not by a formal Stage2 SID.  Evidence files live in
     verdict    ALIGNED | MISALIGNED | UNVERIFIED
     alignment  {path: code|paper, behaviors: [{name, ..., passed: true}]}
     deviation  {candidate_file, candidate_lines, deviation, check}   (MISALIGNED)
-    gap        "what evidence is missing"                            (UNVERIFIED)
+    gap        "what evidence is missing"                           (UNVERIFIED)
     experiment_records  {sid_sha256, stage2_run, collision, stage3, r10}  (optional)
+
+Schema ``genrec.alignment/2`` (Issue #814) additionally requires:
+
+    adaptation  {adaptation_level: exact|approximate_adaptation,
+                 information_loss (approximate only),
+                 parameter_alignment (required when alignment.path=code)}
+    scale_audit {losses, grad_norm_share, reviewed/imbalance_note}
+    dynamics_sentinel {epochs>=50, metrics}   (recommended, warning only)
+
+Evidence without a ``schema`` field is audited with the original v1 rules, so
+every archived verdict keeps its historical meaning.
 
 A matching ALIGNED evidence is sticky for the group (the group has finished its
 alignment iteration); otherwise the newest matching evidence decides.  A tree
@@ -78,6 +89,20 @@ DEFAULT_REFERENCES = {
 }
 EVIDENCE_DIR = "results/research/issue354/mechanism_evidence"
 VERDICTS = ("ALIGNED", "MISALIGNED", "UNVERIFIED")
+
+# Issue #814: v2 evidence keeps the fair-evaluation boundary frozen but makes
+# the paper-coupled optimisation parameters explicit, and adds the 1-epoch
+# scale audit plus the short-run dynamics sentinel.  v1 evidence (no schema)
+# keeps the original behaviour byte-for-byte.
+SCHEMA_V2 = "genrec.alignment/2"
+ADAPTATION_LEVELS = ("exact", "approximate_adaptation")
+PRIMARY_LOSS_KEYS = {
+    "recon", "reconstruction", "codebook", "commit", "commitment",
+    "quant", "quantization",
+}
+AUXILIARY_GRAD_SHARE_LIMIT = 0.9
+AUXILIARY_RATIO_LIMIT = 10.0
+DYNAMICS_MIN_EPOCHS = 50
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -258,6 +283,105 @@ def reference_ok(repo: str, cfg: dict, reference: dict) -> tuple[bool, str]:
     return True, ""
 
 
+def _scale_audit(ev: dict) -> dict | None:
+    """1-epoch loss / gradient-norm audit, top-level or under alignment."""
+    scale = ev.get("scale_audit")
+    if scale is None:
+        scale = (ev.get("alignment") or {}).get("scale_audit")
+    return scale if isinstance(scale, dict) else None
+
+
+def _dynamics_sentinel(ev: dict) -> dict | None:
+    """50-100 epoch dynamics sentinel, top-level or under alignment."""
+    sentinel = ev.get("dynamics_sentinel")
+    if sentinel is None:
+        sentinel = (ev.get("alignment") or {}).get("dynamics_sentinel")
+    return sentinel if isinstance(sentinel, dict) else None
+
+
+def _v2_alignment_problems(ev: dict) -> list[str]:
+    """Checks that apply only to ``genrec.alignment/2`` evidence.
+
+    v1 evidence is deliberately exempt so every archived verdict keeps its
+    historical meaning.  New evidence must name its adaptation level, disclose
+    information loss for approximate adaptations, compare optimisation
+    parameters when an author repository exists, and carry a scale audit that
+    either shows balanced terms or records a normalization review.
+    """
+    problems: list[str] = []
+    adaptation = ev.get("adaptation") or {}
+    level = adaptation.get("adaptation_level") or ev.get("adaptation_level")
+    if not level:
+        problems.append("v2 evidence lacks adaptation.adaptation_level")
+    elif level not in ADAPTATION_LEVELS:
+        problems.append(
+            "unknown adaptation_level %r (expected one of %s)"
+            % (level, ", ".join(ADAPTATION_LEVELS)))
+    elif level == "approximate_adaptation":
+        information_loss = adaptation.get("information_loss") or ev.get("information_loss")
+        if not information_loss:
+            problems.append("approximate_adaptation lacks information_loss")
+
+    alignment = ev.get("alignment") or {}
+    if alignment.get("path") == "code":
+        table = adaptation.get("parameter_alignment") or ev.get("parameter_alignment")
+        if not table:
+            problems.append("code-path evidence lacks parameter_alignment")
+
+    scale = _scale_audit(ev)
+    if scale is None:
+        problems.append("v2 evidence lacks scale_audit")
+        return problems
+    losses = scale.get("losses")
+    shares = scale.get("grad_norm_share")
+    if not isinstance(losses, dict) or not losses:
+        problems.append("scale_audit lacks losses")
+    if not isinstance(shares, dict) or not shares:
+        problems.append("scale_audit lacks grad_norm_share")
+        return problems
+    try:
+        numeric = {str(key): float(value) for key, value in shares.items()}
+    except (TypeError, ValueError):
+        problems.append("scale_audit grad_norm_share must be numeric")
+        return problems
+    auxiliary = {key: value for key, value in numeric.items() if key not in PRIMARY_LOSS_KEYS}
+    primary = {key: value for key, value in numeric.items() if key in PRIMARY_LOSS_KEYS}
+    auxiliary_share, auxiliary_name = 0.0, ""
+    if auxiliary:
+        auxiliary_name, auxiliary_share = max(auxiliary.items(), key=lambda item: item[1])
+    primary_share = max(primary.values(), default=0.0)
+    dominated = auxiliary_share > AUXILIARY_GRAD_SHARE_LIMIT or (
+        primary_share > 0 and auxiliary_share / primary_share > AUXILIARY_RATIO_LIMIT)
+    if dominated and not (scale.get("reviewed") is True or scale.get("imbalance_note")):
+        problems.append(
+            "auxiliary loss %s carries %.3f of the gradient norm (primary %.3f); "
+            "record reviewed=true or an imbalance_note after checking the normalization/MSE口径"
+            % (auxiliary_name, auxiliary_share, primary_share))
+    return problems
+
+
+def evidence_warnings(ev: dict) -> list[str]:
+    """Non-blocking warnings attached to the audit output (v2 only)."""
+    warnings: list[str] = []
+    if ev.get("schema") != SCHEMA_V2:
+        return warnings
+    sentinel = _dynamics_sentinel(ev)
+    if sentinel is None:
+        warnings.append(
+            "v2 evidence has no dynamics_sentinel; recommend a 50-100 epoch "
+            "active-code/collision trend before the full run")
+        return warnings
+    epochs = sentinel.get("epochs")
+    if not isinstance(epochs, int) or epochs < DYNAMICS_MIN_EPOCHS:
+        warnings.append(
+            "dynamics_sentinel covers %r epoch(s); recommend %d-100"
+            % (epochs, DYNAMICS_MIN_EPOCHS))
+    metrics = sentinel.get("metrics")
+    if not isinstance(metrics, dict) or not metrics:
+        warnings.append("dynamics_sentinel lacks metrics")
+    return warnings
+
+
 def judge_evidence(repo: str, cfg: dict, ev: dict) -> tuple[str, str]:
     verdict = str(ev.get("verdict", "")).upper()
     reference = ev.get("reference") or {}
@@ -274,6 +398,10 @@ def judge_evidence(repo: str, cfg: dict, ev: dict) -> tuple[str, str]:
         failed = [b.get("name", "?") for b in behaviors if not b.get("passed")]
         if failed:
             return "UNVERIFIED", "ALIGNED evidence has failing behaviours: " + ", ".join(failed)
+        if ev.get("schema") == SCHEMA_V2:
+            problems = _v2_alignment_problems(ev)
+            if problems:
+                return "UNVERIFIED", "; ".join(problems)
         return "ALIGNED", ""
     if verdict == "MISALIGNED":
         deviation = ev.get("deviation") or {}
@@ -329,6 +457,7 @@ def audit(repo: str) -> list[dict]:
                 for e in evidence
             ],
             "historical_aligned": [e["_path"] for e in historical],
+            "warnings": evidence_warnings(chosen) if chosen else [],
         })
     return groups
 
@@ -387,6 +516,8 @@ def main() -> int:
               + (f"  reason: {current['reason']}" if current["reason"] else ""))
         if group["historical_aligned"]:
             print(f"   historical ALIGNED: {', '.join(group['historical_aligned'])}")
+        if group["warnings"]:
+            print("   warnings: " + "; ".join(group["warnings"]))
         if args.all:
             for item in group["evidence_versions"]:
                 print(f"     {item['path']}  verdict={item['verdict'][0]}"
