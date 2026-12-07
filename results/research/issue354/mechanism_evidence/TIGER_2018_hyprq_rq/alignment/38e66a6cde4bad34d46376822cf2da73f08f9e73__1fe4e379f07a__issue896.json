@@ -1,0 +1,363 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-07T21:49:17+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq",
+    "commit": "38e66a6cde4bad34d46376822cf2da73f08f9e73",
+    "source_digest": "d25ce437825a1d52283c63640e52811811b28c219eed81672353c68517fe1e83",
+    "config_sha256": "1fe4e379f07aa843d15be75e16cac39df775e36d3bcd4947360f65dcfef70a1d",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "hyprq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "Adam",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2609.03369v1 + wulongfeng/HypRQ-VAE@1774564fe89e816e0de56efd9a495b9541a85793",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/11_HypRQ-VAE.md",
+        "sha256": "ec1a6d7fed72333620a3631cf594eda132b4bcb3f0be8389de8832fa49e839d2"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/models/hyper_vq.py",
+        "sha256": "46994ef49566327ec4a7c203724bf29c8ce8aec659204c40f0db84a4ec88f4a8"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/models/hyper_rq.py",
+        "sha256": "da0f54b680390651271763ce3f3e7bbad6e83675fb717e876632328df6496a8d"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/models/hyper_rqvae.py",
+        "sha256": "4e2dfa9d6939f0138e5a513b6b83d3d43ec315e1c1669e33d3fba3ac6ef56598"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/hyp_trainer.py",
+        "sha256": "fee0240d09677624bff90b4835bdda1e5c67e6aebf3036f6e184f24f978ed50c"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/hyp_main.py",
+        "sha256": "29fc88ee1bb2fff54009c698a9e82912dd5b23341aaff4cff49b9fc70a093391"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/hypmath/poincareball.py",
+        "sha256": "51e6497b5c047c31062e011cb0aee4189633d7e26847edcb08fb27b6d0723d9e"
+      },
+      {
+        "path": "reprodce_data/code/HypRQ-VAE/hypmath/mobius.py",
+        "sha256": "1b68d1fdfe7c53c72c7c5941f0dce47bb6bd9325cfc73783cdbb062e2abc863b"
+      }
+    ],
+    "equations": [
+      "hyp_trainer.py L105-115: optimizer.step() and scheduler.step() per batch",
+      "hyp_main.py L60-66: Adam/RiemannianAdam, lr 1e-3, weight_decay 0.0, grad_clip 1.0",
+      "hyper_rqvae.py L83-94: MSE reconstruction + quant_loss_weight * quant loss"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The paper/official code uses a 6-layer 2048-64 encoder/decoder and llama item embeddings; the project freezes the 512/256/128 MLP and its stage1 sentence-T5 embeddings. Batch 4096 and 1000 epochs are the project-frozen protocol (official batch 2048, epochs 5000); the scheduler is the project's 50-epoch warmup + linear decay (the author default is StepLR). The last-level Sinkhorn assignment is inherited from the project baseline and was already accepted in the v1 code path. None of these changes the Poincare exp/log, Mobius residual, hyperbolic nearest-code rule, or the reconstruction/quantisation objective being checked.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 2048,
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card global 4096"
+      },
+      "lr": {
+        "paper": 0.001,
+        "candidate": 0.001,
+        "reason": "hyp_main.py default"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch (Hyp_Trainer._train_epoch)",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=1000*3, warmup_steps=50*3",
+        "reason": "v2 per-batch update; the old epoch-accumulated step and 1000-step schedule mismatch are removed"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "hyp_trainer/hyper_rqvae.py"
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "quant_loss_weight=1.0; beta=0.25 inside the term"
+        }
+      },
+      "optimizer": {
+        "paper": "Adam/RiemannianAdam",
+        "candidate": "Adam"
+      },
+      "weight_decay": {
+        "paper": 0.0,
+        "candidate": 0.0
+      },
+      "gradient_clip_norm": {
+        "paper": 1.0,
+        "candidate": 1.0
+      },
+      "beta": {
+        "paper": 0.25,
+        "candidate": 0.25
+      },
+      "epochs": {
+        "paper": 5000,
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      },
+      "hidden_sizes": {
+        "paper": [
+          2048,
+          1024,
+          512,
+          256,
+          128,
+          64
+        ],
+        "candidate": [
+          512,
+          256,
+          128
+        ],
+        "reason": "project-frozen tokenizer width"
+      },
+      "codebook_size": {
+        "paper": 256,
+        "candidate": 256
+      },
+      "levels": {
+        "paper": 3,
+        "candidate": 3
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "poincare_expmap0_logmap0_add_sub_distance",
+        "reference": "author hypmath/poincareball.py: expmap0/logmap0, Mobius add/sub and distance",
+        "candidate": "model/hyperbolic.py PoincareBall",
+        "input": "16x4 tangent points, c=1",
+        "max_abs_error": 2.9802322387695312e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue896/alignment_metrics.json"
+      },
+      {
+        "name": "hyperbolic_quantizer_forward_and_loss",
+        "reference": "author models/hyper_vq.py: nearest hyperbolic code, commitment/codebook MSE, STE",
+        "candidate": "model/hyper_rq.py HypVectorQuantizer",
+        "input": "5x4 hyperbolic points, 8 codewords",
+        "max_abs_error": 7.450580596923828e-09,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue896/alignment_metrics.json"
+      },
+      {
+        "name": "hyperbolic_quantizer_backward_finite",
+        "reference": "author models/hyper_vq.py: commitment + beta*codebook reaches input and codebook",
+        "candidate": "model/hyper_rq.py HypVectorQuantizer",
+        "input": "5x4 hyperbolic points, beta=0.25",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue896/alignment_metrics.json"
+      },
+      {
+        "name": "hyperbolic_residual_recursion",
+        "reference": "author models/hyper_rq.py: r <- r -minus code; q <- q +plus code",
+        "candidate": "model/hyper_rq.py HypResidualVectorQuantizer",
+        "input": "6x4 points, two levels",
+        "max_abs_error": 7.450580596923828e-09,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue896/alignment_metrics.json"
+      },
+      {
+        "name": "loss_weights_match_author",
+        "reference": "author models/hyper_rqvae.py: L_rec + quant_loss_weight * L_quant, L_quant = mean(codebook + beta*commitment), weight 1.0, beta 0.25",
+        "candidate": "losses/ + train_rqvae.CRITERION",
+        "input": "12x8 batch",
+        "max_abs_error": 1.6661942936480045e-09,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue896/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64x8 latent",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue896/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "author hyp_trainer.py L105-115: optimizer.step() and scheduler.step() per batch",
+        "candidate": "train_rqvae.train_epoch with counting Adam / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue896/alignment_metrics.json"
+      },
+      {
+        "name": "official_parameter_alignment",
+        "reference": "author defaults: lr 1e-3, weight_decay 0.0, Adam/RiemannianAdam, grad_clip 1.0, beta 0.25, quant_loss_weight 1.0",
+        "candidate": "config/train_config.json + train_rqvae constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue896/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue896/scale_audit.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue896/sentinel/reload.json"
+      },
+      {
+        "name": "pytest_suite",
+        "reference": "the candidate's issue 896 regression suite",
+        "candidate": "16 tests",
+        "input": "pytest tests -q",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/tests/test_per_batch_and_audit.py"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0005049118772149086,
+      "quantization": 2.1251305952318944e-05
+    },
+    "grad_norm_share": {
+      "reconstruction": 1.000285153366893,
+      "quantization": 0.018389328659426777
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "Reconstruction is the primary term (weight 1.0); quantization is the author's auxiliary term L_quant = mean(codebook + 0.25*commitment) with quant_loss_weight 1.0. Measured losses: reconstruction 0.000504912, quantization 2.12513e-05; gradient shares on encoder/rq/decoder are reconstruction 1.000, quantization 0.018. The auxiliary/primary scalar ratio is 0.042 (<10) and the quantization gradient share is <0.9; no normalization correction is needed.",
+    "artifact": "results/research/issue896/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 125,
+          "perplexity": 86.20880208417876,
+          "O_pi": 0.014425833082430915,
+          "K_eff": 69.32008670042705,
+          "sigma2": 0.0001553759939270094
+        },
+        {
+          "level": 1,
+          "used_codes": 177,
+          "perplexity": 105.86992977923228,
+          "O_pi": 0.05007304899674221,
+          "K_eff": 19.97082302827337,
+          "sigma2": 0.0001553759939270094
+        },
+        {
+          "level": 2,
+          "used_codes": 256,
+          "perplexity": 248.19832206977804,
+          "O_pi": 0.1689101580272513,
+          "K_eff": 5.9203070536389175,
+          "sigma2": 0.0001553759939270094
+        }
+      ],
+      "sigma2": 0.0001553759939270094,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        125,
+        177,
+        256
+      ],
+      "perplexity": [
+        86.20880208417876,
+        105.86992977923228,
+        248.19832206977804
+      ],
+      "O_pi_per_level": [
+        0.014425833082430915,
+        0.05007304899674221,
+        0.1689101580272513
+      ],
+      "K_eff_per_level": [
+        69.32008670042705,
+        19.97082302827337,
+        5.9203070536389175
+      ],
+      "O_pi": 0.1689101580272513,
+      "K_eff": 5.9203070536389175,
+      "collision": 0.0703487200161258,
+      "raw_unique": 9224,
+      "items": 9922
+    },
+    "trend_artifact": "results/research/issue896/dynamics_sentinel.json",
+    "risk": "Collision peaks at 0.8709 at epoch 10 and falls to 0.0703 with 9,224 unique three-code SIDs at epoch 100; active codes are 125/177/256 and K_eff 69.3/20.0/5.9 under Var(Z). No audit degeneration warning is triggered (collision <=0.40, K_eff >1.1), but the first two levels remain partially used and are recorded for the formal-run decision. No formal Stage2/Stage3 was started."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #896 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "metrics": {
+      "one_epoch_collision": 0.030235839548478083,
+      "sentinel_collision": 0.0703487200161258
+    }
+  }
+}
