@@ -1,0 +1,61 @@
+{
+  "schema": "genrec.issue843.diagnosis/1",
+  "issue": 843,
+  "choice": "V23_RECIP_ALPHA_EPS_PORT",
+  "arm": "TIGER_2018_graphrecip_geokernel_v23_rq",
+  "recip": {
+    "alpha": 7.64905230436034e-08,
+    "score_transition": 1.0,
+    "gate": 0.9999999854243031,
+    "anisotropy": 0.5158732669996157,
+    "target": {
+      "sha256": "e662d6d174a637cca3f18421db79c760fbf0fdedd56b32c33b7100abc4da3fca",
+      "content_digest": "a55c0c1a6314af44c5843d74affc1a4700e71254584f4f37a1e4d067d6e3f523",
+      "valid": 2052,
+      "motif_edges": 7156
+    },
+    "kernel_v23": {
+      "min": 0.6260791744829406,
+      "q25": 0.7990515475241587,
+      "q50": 0.9770542301170859,
+      "q75": 1.3837107240054476,
+      "max": 1.5967196492790272,
+      "mean": 1.070624342168408,
+      "enhanced_share": 0.47792062604807156
+    }
+  },
+  "comparison": {
+    "procrustes_v23_vs_v18": 1.9259273426085248e-08,
+    "procrustes_v23_vs_v729": 0.8250321824155641
+  },
+  "five_motif": {
+    "wedge": 0.0,
+    "graphm3": 0.0,
+    "graphm4": 0.0,
+    "graphffl": 0.0,
+    "basis": "v23 differs from v22 only by alpha-gated centering; wedge alpha=1 unchanged, m3 alpha=0 equals v13, m4/ffl take w=1 tanh(z), recip alpha=7.6e-8 -> target Procrustes 1.9e-8 vs v18"
+  },
+  "spectrum": {
+    "v23": {
+      "top5": [
+        1.3837434250673073,
+        1.2904567596509227,
+        1.277574541094779,
+        1.2768498618589808,
+        1.2520227208862567
+      ],
+      "effective_rank": 31.953485512382386
+    },
+    "v18": {
+      "top5": [
+        1.383743424764199,
+        1.2904567643441534,
+        1.277574541094779,
+        1.2768498637741514,
+        1.2520227208862569
+      ],
+      "effective_rank": 31.953485512155968
+    }
+  },
+  "verdict": "alpha=7.649e-8, w=1, gate=1: recip runs the v18 tanh branch with the tiny alpha-blend; target numerically v18 (Procrustes 1.93e-8, raw delta 3e-8, effrank 31.9534855124 vs 31.9534855122). vs #729 Stage-1 target 0.825. No constants tuned; no training."
+}
