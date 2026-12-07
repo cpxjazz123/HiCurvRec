@@ -1,0 +1,75 @@
+{
+  "schema": "genrec.issue839.diagnosis/1",
+  "issue": 839,
+  "choice": "V23_M3_ALPHA_GATED_CENTERING",
+  "arm": "TIGER_2018_graphm3_geokernel_v23_rq",
+  "m3": {
+    "asymmetry": 0.0,
+    "score_transition": 0.0,
+    "anisotropy": 0.15379900578708344,
+    "target": {
+      "sha256": "d9ae32121a5c3a216bda28270c1bbbc49ea0c654538dfc9850db1929f480b861",
+      "content_digest": "48e437346e0ae745dd79880a0db2ab551988720cf421042ddc5b1ce1cb9acdfe",
+      "valid": 7852,
+      "motif_edges": 146894
+    },
+    "kernel_v23": {
+      "min": 0.6974893152287491,
+      "q25": 0.901232975722179,
+      "q50": 0.9909263362097543,
+      "q75": 1.0669734247696396,
+      "max": 1.1652670980327784,
+      "mean": 0.9811804774914958,
+      "enhanced_share": 0.4760575653192098
+    }
+  },
+  "premise_correction": {
+    "v13_l2_collision": 0.43771417053013506,
+    "v22_l2_collision": 0.4382181011892764,
+    "v13_l2_first_loss": 8279,
+    "v22_l2_first_loss": 8270,
+    "v13_l1_first_loss": 12305,
+    "v22_l1_first_loss": 12092,
+    "v13_l3_first_loss": 979,
+    "v22_l3_first_loss": 1177,
+    "v13_full_first_loss": 865,
+    "v22_full_first_loss": 979,
+    "note": "v22 did not regress at L2 (collision +0.0005, first-loss -9). The regression is L3 (+198) and full (+114) vs v13."
+  },
+  "comparison": {
+    "procrustes_v23_vs_v13": 2.1983475632915316e-15,
+    "procrustes_v23_vs_579": 0.40517195875340234,
+    "procrustes_v23_vs_v7": 0.1407544037754928
+  },
+  "five_motif": {
+    "m3": 0.0,
+    "wedge": 0.0,
+    "m4": 0.0,
+    "recip": 0.0,
+    "ffl": 0.0,
+    "basis": "m3 target bitwise v13; wedge alpha=1 keeps z-q50 (v22 unchanged); m4/recip/ffl take the w=1/gate=1 tanh branch (ffl kernel max delta 0.0, rebuilt target delta 1.7e-15)"
+  },
+  "spectrum": {
+    "v23": {
+      "top5": [
+        1.4847710856118934,
+        1.27224082048703,
+        1.2499848002850291,
+        1.2499657452367603,
+        1.2499229508797973
+      ],
+      "effective_rank": 31.342616612930048
+    },
+    "v13": {
+      "top5": [
+        1.4847710856118934,
+        1.27224082048703,
+        1.2499848002850291,
+        1.2499657452367603,
+        1.2499229508797973
+      ],
+      "effective_rank": 31.342616612930048
+    }
+  },
+  "verdict": "v23 = v22 with z_bal = z - alpha*q50(z). At graphm3 alpha=0 -> exactly v13 (target sha d9ae3212..., arrays bitwise equal); the wedge alpha=1 is unchanged; m4/recip/ffl take tanh branches independent of centering. The measured v22 regression was L3/full, not L2."
+}

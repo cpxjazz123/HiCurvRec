@@ -1,0 +1,36 @@
+{
+  "schema": "genrec.issue839.five_motif/1",
+  "ffl": {
+    "alpha": 0.0,
+    "score_transition": 1.0,
+    "kernel_v20": {
+      "min": 0.8203449261891588,
+      "max": 1.196316027400575,
+      "mean": 0.965809873656187,
+      "enhanced_share": 0.41221561125709694
+    },
+    "kernel_v23": {
+      "min": 0.8203449261891588,
+      "max": 1.196316027400575,
+      "mean": 0.965809873656187,
+      "enhanced_share": 0.41221561125709694
+    },
+    "kernel_max_abs_delta": 0.0,
+    "procrustes_v23_vs_v20_target": 0.9172784875739824,
+    "procrustes_rebuild_v20_vs_frozen": 0.9172784875739824,
+    "procrustes_v23_vs_v20_rebuild": 1.7003779767339608e-15
+  },
+  "m4_recip_centering_invariance": {
+    "m4": {
+      "score_transition": 1.0,
+      "gate": 0.0,
+      "amplitude_uses_tanh": true
+    },
+    "recip": {
+      "score_transition": 1.0,
+      "gate": 1.0,
+      "amplitude_uses_tanh": true
+    },
+    "basis": "f_blend=(1-w)f_bal+w*tanh(z); amp_bal=(1-gate)f_blend+gate*tanh(z) -> w=1 or gate=1 makes z_bal irrelevant"
+  }
+}
