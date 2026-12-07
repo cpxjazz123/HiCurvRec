@@ -1,0 +1,19 @@
+{
+  "schema": "genrec.issue808.red_proof/1",
+  "checks": {
+    "effective_abs_weight_exists": false,
+    "abs_weight_zero_at_recip": false,
+    "tanh_amplitude_gate": false,
+    "gated_sabs_identity": false
+  },
+  "failed": [
+    "effective_abs_weight_exists",
+    "abs_weight_zero_at_recip",
+    "tanh_amplitude_gate",
+    "gated_sabs_identity"
+  ]
+}
+Traceback (most recent call last):
+  File "/fs04/ar57/wenyu/GeneRec/results/research/issue808/red_proof.py", line 23, in <module>
+    assert not failed, "expected failures against v15: " + ", ".join(failed)
+AssertionError: expected failures against v15: effective_abs_weight_exists, abs_weight_zero_at_recip, tanh_amplitude_gate, gated_sabs_identity

@@ -1,0 +1,47 @@
+{
+  "schema": "genrec.issue808.hypotheses/1",
+  "issue": 808,
+  "mechanism": "graphrecip_geokernel_v16",
+  "frozen_calibration": {
+    "path": "results/research/issue729/motif_recip_mixed_coords.npz",
+    "sha256": "901f4a83b759075e5d3d4e03dfd20d2b7292e23cadc6d69f859eec600d970c2e",
+    "curvatures": [-0.9943333268165588, -0.994149923324585, 0.4974428117275238, 0.18547070026397705],
+    "gain": 0.46827845433839166,
+    "rho": 5.247812
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "The residual s_abs term hedges the signed far-edge enhancement on graphrecip; gating its weight to 0 restores the v9 score.",
+      "prediction": "abs_weight(rho)=2(1-gate) is 0 at recip and the field correlation with v9 exceeds 0.90.",
+      "measurement": "abs_weight_effective 2.9e-8; Pearson 0.9999, Spearman 1.0.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H2",
+      "claim": "With the gate-selected tanh amplitude the v16 target aligns with v9.",
+      "prediction": "Procrustes vs v9 < 0.15.",
+      "measurement": "0.00748 on 2,052 shared valid items.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H3",
+      "claim": "The three reference motifs are untouched because the gate is exactly 0 at rho<=1.",
+      "prediction": "wedge < 0.05 vs v11, m3 < 0.05 vs v13, m4 < 0.05 vs v11.",
+      "measurement": "0.04347, 0.00814, 0.04252.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H4",
+      "claim": "Reproducing the v9 field through the unified kernel recovers the reciprocal Stage3 gate.",
+      "prediction": "Direction open: v9 itself scored 2,266, +31.67 over the #719 mean; the v16 target is v9-like (Procrustes 0.0075) but a fresh Stage2 SID remains a new run.",
+      "measurement": "NOT RUN: this issue forbids Stage2/Stage3/Stage4.",
+      "status": "OPEN"
+    }
+  ],
+  "falsifiers": [
+    "gate not 0 at rho=0/1 -> reference motifs change.",
+    "Pearson with v9 <= 0.90 or Procrustes >= 0.15 -> the v9 limit is not reached.",
+    "zero-curvature target not bit-identical to GR.build_arrays -> strict degeneration fails."
+  ]
+}
