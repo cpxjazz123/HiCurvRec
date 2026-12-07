@@ -1,4 +1,8 @@
-"""Verify the Issue #811 smoke checkpoint reload reproduces the exported SID."""
+"""Verify a HiD-VAE smoke checkpoint reload reproduces the exported SID.
+
+``python3.9 scripts/verify_reload.py [run_dir]`` defaults to the Issue #811
+smoke directory; Issue #817 points it at ``results/research/issue817/run``.
+"""
 from __future__ import annotations
 
 import json
@@ -16,7 +20,8 @@ if str(TREE) not in sys.path:
 import train_rqvae as trainer  # noqa: E402
 from hidvae import HiDVAEStack  # noqa: E402
 
-SMOKE = REPO / "results" / "research" / "issue811" / "smoke"
+SMOKE = (Path(sys.argv[1]).resolve() if len(sys.argv) > 1
+         else REPO / "results" / "research" / "issue811" / "smoke")
 
 
 def main() -> None:

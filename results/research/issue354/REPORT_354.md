@@ -432,3 +432,11 @@
 - Amazon-2018 无类别列：仅用 `sentence_t5.npy` 内容向量做确定性嵌套 K-Means 32/128/512（seed 42），类质心作为标签嵌入；不读取任何交互或评估数据，已在证据 `adaptation` 记录。
 - 机制测试 `14 passed`；真实 1-epoch 入口冒烟 loss 40.0213、SID 导出、checkpoint 重载 `differing_items=0`；独立参考检查 9/9 通过。
 - 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/f9036ad40de3__noconfig__issue811.json`，`ALIGNED`；`audit_ten.py` **20/20 ALIGNED**。按 Issue #811 未启动 1000-epoch 正式 Stage2 或 Stage3。
+
+### 2026-12-07 #817：HiD-VAE v2 重对齐（per-batch 更新、参数耦合与量级审计）
+
+- 原地修正 `stage2_RQ-VAE/reproduce/TIGER_2018_hidvae_rq`：`optimizer.step()` 移入 batch 循环（78 步/epoch），常量改为论文 Stage 1 的 batch 128 / LR 3e-4（AdamW），warmup/decay 按优化步计；`SCHEDULE_EPOCHS=1000` 与哨兵实际 epoch 解耦。
+- 新增红→绿测试 3 个（批/LR 常量、per-batch step 计数、码本诊断独立公式），全量 `17 passed`。
+- 1-epoch 量级审计：`recon=0.1867`、`align=11.03`、`pred=13.53`、`unique=0.0565`；核心梯度占比 `align=0.997`、`recon=0.067`、`pred=0.061` → 按 v2 §5.2 写 `normalization_checked=true` 与口径核查（论文 768 维平方 L2 与 InfoNCE/focal 对数似然量级差异，非 MSE 口径 bug）。
+- 100-epoch 动力学哨兵：collision 0.976→0.653（仍 >0.40，触发码本退化 warning）；L1/L2/L3 活跃码 10/45/256；`K_eff` 8.51/6.83/3.06（未触发 ≤1.1）；checkpoint 重载 `differing_items=0`。正式全链前需先排查 L1/L2 塌缩。
+- 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/8e68110ddb6a50abc2b57249615817f8e748f2d0__noconfig__issue817.json`（v2，paper path，10/10 behaviors），`audit_ten.py` **20/20 ALIGNED**。未启动 1000-epoch 正式 Stage2/Stage3。
