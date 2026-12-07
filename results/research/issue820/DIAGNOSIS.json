@@ -1,0 +1,162 @@
+{
+  "schema": "genrec.issue820.diagnosis/1",
+  "issue": 820,
+  "arm": "TIGER_2018_graphffl_geokernel_v18_rq",
+  "choice": "UNIFIED_V18_ON_DIRECTED_FFL",
+  "directed": true,
+  "calibration": {
+    "path": "results/research/issue600/motif_ffl_curvdiff_coords.npz",
+    "sha256": "ca2eca4b7bb30e6fe732bec9b7560235a65c1d7c4c3c418e03444538ba44d494",
+    "content_digest": "398bd4daa086d9bcf963dd9634e6e3c6be7eda13886b7b3fba25009a601c15e0",
+    "curvatures": [
+      0.6000089049339294,
+      0.37523549795150757,
+      0.6017548441886902,
+      0.2941867411136627
+    ],
+    "block_scales": [
+      0.9740740656852722,
+      0.9788562655448914,
+      0.986369252204895,
+      0.9712395071983337
+    ],
+    "gain": 0.19803038547465807
+  },
+  "graph": {
+    "forward_sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc",
+    "ffl_binary_edges": 136034,
+    "ffl_directed_edges": 71310,
+    "asymmetric_edges": 134936
+  },
+  "kernel_v18": {
+    "min": 0.6872845216524087,
+    "q25": 0.8917987445775923,
+    "q50": 1.0000000000140898,
+    "q75": 1.088667653696875,
+    "max": 1.1789282987247633,
+    "mean": 0.9869890000627904,
+    "std": 0.1120932912497569,
+    "enhanced_share": 0.5,
+    "damped_share": 0.5
+  },
+  "kernel_v9_773": {
+    "min": 0.8203449261891588,
+    "q25": 0.8425445259715768,
+    "q50": 0.9498395818616834,
+    "q75": 1.0804266598172425,
+    "max": 1.195005428035119,
+    "mean": 0.9656942057802127,
+    "std": 0.12022874217426921,
+    "enhanced_share": 0.41062964521105033,
+    "damped_share": 0.5893703547889496
+  },
+  "v9_reference_kernel": {
+    "kernel_min": 0.8203449261891588,
+    "kernel_q25": 0.8425445259715768,
+    "kernel_q50": 0.9498395818616834,
+    "kernel_q75": 1.0804266598172425,
+    "kernel_max": 1.195005428035119,
+    "kernel_mean": 0.9656942057802127,
+    "enhanced_share": 0.41062964521105033,
+    "damped_share": 0.5893703547889496
+  },
+  "v9_reference_max_abs_drift": 0.0,
+  "v9_reference_drift": {
+    "kernel_min": 0.0,
+    "kernel_q25": 0.0,
+    "kernel_q50": 0.0,
+    "kernel_q75": 0.0,
+    "kernel_max": 0.0,
+    "kernel_mean": 0.0,
+    "enhanced_share": 0.0,
+    "damped_share": 0.0
+  },
+  "field_pearson_v18_vs_v9": 0.9649520058294648,
+  "field_spearman_v18_vs_v9": 0.9973155848034989,
+  "field_max_abs_vs_v9": 0.13306040453675005,
+  "z_v9_stats": {
+    "min": -29.223751348655664,
+    "max": 1.4701868614260576,
+    "mean": -0.6648237321679683
+  },
+  "procrustes_v18_vs_v9_773": {
+    "scale": 0.9982970050763134,
+    "residual_frobenius": 0.058336025304491244
+  },
+  "procrustes_v18_vs_euclidean_498": {
+    "scale": 0.0677043180902628,
+    "residual_frobenius": 0.9974607184754407
+  },
+  "shared_valid": {
+    "vs_v9_773": 6883,
+    "vs_euclidean_498": 6883
+  },
+  "five_motif_regimes": {
+    "graphwedge_v11": {
+      "rho": 1.0,
+      "alpha": 1.0,
+      "gate": 0.0,
+      "abs_weight_effective": 2.0,
+      "norm_weight_effective": 0.5,
+      "local_weight_effective": 0.2,
+      "branch": "asymmetric_envelope",
+      "gain": 0.40509366091111926,
+      "rule": "v11 asymmetric envelope",
+      "formula_reduction": "v11 affine envelope on the raw score"
+    },
+    "graphm4_v11": {
+      "rho": 0.0,
+      "alpha": 0.0,
+      "gate": 0.0,
+      "abs_weight_effective": 2.0,
+      "norm_weight_effective": 0.5,
+      "local_weight_effective": 0.2,
+      "branch": "balanced_all_positive",
+      "gain": 0.11637523745540235,
+      "rule": "v11 balanced",
+      "formula_reduction": "v13 f_bal(z-q50) with cap=WEDGE_GAIN_REF/g"
+    },
+    "graphm3_v13": {
+      "rho": 0.0,
+      "alpha": 0.0,
+      "gate": 0.0,
+      "abs_weight_effective": 2.0,
+      "norm_weight_effective": 0.5,
+      "local_weight_effective": 0.2,
+      "branch": "balanced_all_positive",
+      "gain": 0.16092168717454267,
+      "rule": "v13 balanced",
+      "formula_reduction": "v13 f_bal(z-q50) with cap=WEDGE_GAIN_REF/g"
+    },
+    "graphrecip_v18": {
+      "rho": 5.247812412525932,
+      "alpha": 7.64905230436034e-08,
+      "gate": 0.9999999854243031,
+      "abs_weight_effective": 2.9151393743376275e-08,
+      "norm_weight_effective": 0.5,
+      "local_weight_effective": 0.9999999883394426,
+      "branch": "signed_tanh",
+      "gain": 0.46827845433839166,
+      "rule": "v18 restored v9 field",
+      "formula_reduction": "v9 tanh(0.5 s_global + s_local_signed)"
+    },
+    "graphffl_v18": {
+      "rho": 0.0,
+      "alpha": 0.0,
+      "gate": 0.0,
+      "abs_weight_effective": 2.0,
+      "norm_weight_effective": 0.5,
+      "local_weight_effective": 0.2,
+      "branch": "balanced_all_positive",
+      "gain": 0.19803038547465807,
+      "rule": "v18 balanced all-positive (this issue)",
+      "formula_reduction": "v13 f_bal(z-q50) with cap=WEDGE_GAIN_REF/g"
+    }
+  },
+  "target": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue820/graphffl_geokernel_v18_coords.npz",
+    "sha256": "218fe7c174a8ebb25594153c1e18b17837a1b8e3b9970bba93b51bc9bf267677",
+    "content_digest": "a5aab89c2c2b1c6a011ecc5667d562318ee9650327c69352e0a02e53c2ffde12",
+    "valid": 6883
+  }
+}

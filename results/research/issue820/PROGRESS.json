@@ -1,0 +1,45 @@
+{
+  "issue": 820,
+  "arm": "TIGER_2018_graphffl_geokernel_v18_rq",
+  "mode": "FROZEN",
+  "baseline_head_sha": "cc2d1a5a780f18de839420adea9a8572f4c03155",
+  "status": "COMPLETED",
+  "done": ["C1", "C2", "C3"],
+  "target": {
+    "path": "results/research/issue820/graphffl_geokernel_v18_coords.npz",
+    "sha256": "218fe7c174a8ebb25594153c1e18b17837a1b8e3b9970bba93b51bc9bf267677",
+    "content_digest": "a5aab89c2c2b1c6a011ecc5667d562318ee9650327c69352e0a02e53c2ffde12",
+    "valid": 6883,
+    "motif_edges": 71310,
+    "asymmetric_edges": 135128,
+    "kernel": {
+      "min": 0.6872845216524087,
+      "q50": 1.0000000000140898,
+      "max": 1.1789282987247633,
+      "mean": 0.9869890000627904,
+      "enhanced_share": 0.5
+    }
+  },
+  "five_motif_regimes": {
+    "graphwedge_v11": "asymmetric_envelope",
+    "graphm4_v11": "balanced_all_positive",
+    "graphm3_v13": "balanced_all_positive",
+    "graphrecip_v18": "signed_tanh",
+    "graphffl_v18": "balanced_all_positive"
+  },
+  "comparison": {
+    "v9_reference_max_abs_drift": 0.0,
+    "field_pearson_v18_vs_v9": 0.9649520058294648,
+    "field_spearman_v18_vs_v9": 0.9973155848034989,
+    "procrustes_v18_vs_v9": 0.058336025304491244,
+    "procrustes_v18_vs_euclidean_498": 0.9974607184754407
+  },
+  "tests": {"passed": 61, "log": "PYTEST.log"},
+  "ddp": {"world_size": 4, "loss": 30.431882567997853, "log": "DDP_SMOKE.log"},
+  "not_run": ["Stage2", "SID export/admission", "Stage3", "Stage4", "R2"],
+  "failed": [],
+  "infra_faults": [],
+  "running": [],
+  "blocked_by": null,
+  "updated_at": "2026-12-07T20:30:00+11:00"
+}
