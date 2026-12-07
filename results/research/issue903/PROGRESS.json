@@ -5,15 +5,103 @@
   "infra_mode": "FROZEN",
   "verdict": "FAIL",
   "phases": [
-    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"], "at": "2026-12-08T10:04:00+11:00"},
-    {"phase": "target_build", "status": "done", "target_sha256": "e01c8b9bb65660663999988e470e27b9f18c6ba968304c68d8574fed529c1b1a", "content_digest": "476ad89612bd4cfeb1e969a2b4d8863049ee7ec1ec720b2e21aeffe751c16f7f", "kernel": {"min": 0.46242944834660143, "q50": 1.0000000000048124, "max": 2.2722977917525657, "mean": 1.0284593107927402}, "evidence": ["BUILD_TARGET.log", "TARGET_AUDIT.json"], "at": "2026-12-08T10:05:06+11:00"},
-    {"phase": "stage2", "status": "done", "run_id": "stage2_27fcb23a43a942c9bc511ce07b433a7a", "sid_sha256": "896ee09632078bd8b93b1a9df6db81374b862939a2482b17ef146a0c201cec40", "l3_collision": 0.03809715783108247, "l1_hard_er": 17.710427415402282, "wall_time_s": 47.758, "evidence": ["STAGE2_METRICS.json", "STAGE2_METRICS.log"], "at": "2026-12-08T10:07:00+11:00"},
-    {"phase": "admission", "status": "done", "allow": true, "collision": 0.03809715783108247, "quant_error": 0.10866357164742413, "effective_rank": 9.130525519701157, "evidence": ["SID_ADMISSION.json", "SID_ADMISSION.log"], "at": "2026-12-08T10:07:30+11:00"},
-    {"phase": "stage3", "status": "done", "generation": "Dec-08-2026_10-12-42", "hits": 2402, "recall_at_10": 0.096964314548684, "checkpoint_sha256": "b87e611e27895d2b88b1c54bbae76e34fae61faebfe153a81a1ffe16e017fa2a", "rank_mismatches": 0, "evidence": ["ANALYSIS.log", "STAGE3_ANALYSIS.json"], "at": "2026-12-08T10:21:30+11:00"},
-    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "report": "results/research/stage4/audits/audit_20261207T233112Z.json", "at": "2026-12-08T10:31:12+11:00"},
-    {"phase": "r2", "status": "done", "key": "r2:genrec/441/", "files": 52, "at": "2026-12-08T10:33:03+11:00"},
-    {"phase": "compare", "status": "done", "evidence": ["STAGE4_COMPARE.json", "COMPARE.log"], "at": "2026-12-08T10:33:07+11:00"},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "freeze",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ],
+      "at": "2026-12-08T10:04:00+11:00"
+    },
+    {
+      "phase": "target_build",
+      "status": "done",
+      "target_sha256": "e01c8b9bb65660663999988e470e27b9f18c6ba968304c68d8574fed529c1b1a",
+      "content_digest": "476ad89612bd4cfeb1e969a2b4d8863049ee7ec1ec720b2e21aeffe751c16f7f",
+      "kernel": {
+        "min": 0.46242944834660143,
+        "q50": 1.0000000000048124,
+        "max": 2.2722977917525657,
+        "mean": 1.0284593107927402
+      },
+      "evidence": [
+        "BUILD_TARGET.log",
+        "TARGET_AUDIT.json"
+      ],
+      "at": "2026-12-08T10:05:06+11:00"
+    },
+    {
+      "phase": "stage2",
+      "status": "done",
+      "run_id": "stage2_27fcb23a43a942c9bc511ce07b433a7a",
+      "sid_sha256": "896ee09632078bd8b93b1a9df6db81374b862939a2482b17ef146a0c201cec40",
+      "l3_collision": 0.03809715783108247,
+      "l1_hard_er": 17.710427415402282,
+      "wall_time_s": 47.758,
+      "evidence": [
+        "STAGE2_METRICS.json",
+        "STAGE2_METRICS.log"
+      ],
+      "at": "2026-12-08T10:07:00+11:00"
+    },
+    {
+      "phase": "admission",
+      "status": "done",
+      "allow": true,
+      "collision": 0.03809715783108247,
+      "quant_error": 0.10866357164742413,
+      "effective_rank": 9.130525519701157,
+      "evidence": [
+        "SID_ADMISSION.json",
+        "SID_ADMISSION.log"
+      ],
+      "at": "2026-12-08T10:07:30+11:00"
+    },
+    {
+      "phase": "stage3",
+      "status": "done",
+      "generation": "Dec-08-2026_10-12-42",
+      "hits": 2402,
+      "recall_at_10": 0.096964314548684,
+      "checkpoint_sha256": "b87e611e27895d2b88b1c54bbae76e34fae61faebfe153a81a1ffe16e017fa2a",
+      "rank_mismatches": 0,
+      "evidence": [
+        "ANALYSIS.log",
+        "STAGE3_ANALYSIS.json"
+      ],
+      "at": "2026-12-08T10:21:30+11:00"
+    },
+    {
+      "phase": "stage4",
+      "status": "done",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": [],
+      "report": "results/research/stage4/audits/audit_20261207T233112Z.json",
+      "at": "2026-12-08T10:31:12+11:00"
+    },
+    {
+      "phase": "r2",
+      "status": "done",
+      "key": "r2:genrec/441/",
+      "files": 52,
+      "at": "2026-12-08T10:33:03+11:00"
+    },
+    {
+      "phase": "compare",
+      "status": "done",
+      "evidence": [
+        "STAGE4_COMPARE.json",
+        "COMPARE.log"
+      ],
+      "at": "2026-12-08T10:33:07+11:00"
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "sha": "86e7e71afabf8fabe5564d45615a3a0034b3113c"
+    }
   ],
-  "next": "commit evidence, push, comment, close #903"
+  "next": "none; issue #903 closed"
 }
