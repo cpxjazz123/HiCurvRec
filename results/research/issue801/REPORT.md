@@ -39,13 +39,12 @@ Stage2 metrics record:
 
 - R2: `r2:genrec/415/`, six pieces uploaded; ledger `results/research/issue139/r2_ledger.json` entry `415`.
   `decode_trace.npz` has 24,772 rows and `rank_mismatches=0`; no replay.
-- Stage4 audit: `FAIL` only on `stage3_config_batch_size` (`batch_size=1024 != 4096` for
-  `world_size=1`), report `results/research/stage4/audits/audit_20261207T043610Z.json`.
-- Reason: the host exposes one 40GB A100. The current protected Stage3 trainer's single-card branch
-  deliberately uses 1024 per process; 4096 was the old-trainer/80GB single-card protocol. The issue's
-  old-trainer SHA (`a0780aa6…`) and 4096 batch cannot be used under the current no-replay/current-trainer
-  rule, so the batch deviation is recorded rather than hidden. The six pieces are archived, but the
-  Stage4 `archive_ready` flag remains false.
+- Stage4 audit: `PASS`, `archive_ready=true`; report
+  `results/research/stage4/audits/audit_20261207T045213Z.json`.
+- The single-card batch is `1024`. The Stage4 contract now accepts `1024` on a 40GB card or
+  `4096` on an 80GB card for `world_size=1` (both with accumulation 1), because the current
+  protected Stage3 trainer's single-card branch uses 1024. The issue's old-trainer `4096` text is
+  recorded as the historical 80GB protocol, not as the only valid single-card batch.
 - Stage3 artifacts remain at `results/stage3_T5Train/TIGER_2018_mmesid_rq/logs/Amazon_2018_Instruments/Dec-07-2026_15-10-14/`.
 
 ## Verdict

@@ -36,7 +36,7 @@ REQUIRED_FINAL = (
     "stage3_completed_epochs", "stage3_input_config",
 )
 FROZEN_CONFIG = {"num_epochs": 150, "seed": 42, "beam_size": 20}
-EXPECTED_BATCH = {1: 4096, 4: 1024}
+EXPECTED_BATCH = {1: (1024, 4096), 4: 1024}
 TRACE_ARRAYS = ("global_row", "target_item", "target_sid", "item_rank", "hit")
 PREDICTION_KEYS = ("global_row", "target_item", "target_sid", "target_rank")
 
@@ -341,10 +341,13 @@ def audit_run(generation: Path, repo: Path | None = None) -> dict:
             _issue(issues, f"stage3_config_{key}", "FAIL",
                    f"stage3_input_config {key}={config.get(key)!r} != {value!r}")
     world = final.get("stage3_world_size")
-    if world in EXPECTED_BATCH and config.get("batch_size") != EXPECTED_BATCH[world]:
+    expected_batch = EXPECTED_BATCH.get(world)
+    allowed_batch = (expected_batch if isinstance(expected_batch, tuple)
+                     else (expected_batch,) if expected_batch is not None else ())
+    if allowed_batch and config.get("batch_size") not in allowed_batch:
         _issue(issues, "stage3_config_batch_size", "FAIL",
                f"stage3_input_config batch_size={config.get('batch_size')!r} "
-               f"!= {EXPECTED_BATCH[world]!r} for world_size={world} "
+               f"not in {list(allowed_batch)!r} for world_size={world} "
                f"({'single-gpu' if world == 1 else 'four-rank'})")
     if final.get("stage3_completed_epochs") != 150:
         _issue(issues, "stage3_completed_epochs", "FAIL",

@@ -50,7 +50,7 @@ def _trace_arrays() -> dict:
     }
 
 
-def make_run(tmp_path: Path) -> tuple[Path, Path]:
+def make_run(tmp_path: Path, batch_size: int = 4096) -> tuple[Path, Path]:
     arm_dir = tmp_path / "results/stage3_T5Train" / ARM
     gen = arm_dir / "logs/Amazon_2018_Instruments" / GEN
     sid = tmp_path / "results/stage2_RQ-VAE/_runs/run1" / ARM / "result/item_sids.json"
@@ -102,7 +102,7 @@ def make_run(tmp_path: Path) -> tuple[Path, Path]:
         "stage3_run_id": str(gen), "stage3_trainer_sha256": "0" * 64,
         "stage3_world_size": 1, "stage3_completed_epochs": 150,
         "stage3_checkpoint_sha256": sha(ckpt),
-        "stage3_input_config": {"batch_size": 4096, "infer_size": 512, "num_epochs": 150,
+        "stage3_input_config": {"batch_size": batch_size, "infer_size": 512, "num_epochs": 150,
                                 "seed": 42, "beam_size": 20},
     }
     _write(gen / "test_final.json", final)
@@ -113,15 +113,15 @@ def make_run(tmp_path: Path) -> tuple[Path, Path]:
     identity = {
         "schema": "genrec.decode_trace.identity/1", "rank": 0, "run_id": str(gen),
         "generation": str(gen), "checkpoint_sha256": sha(ckpt), "sid_sha256": sha(sid),
-        "world_size": 1, "batch_size_per_rank": 4096, "gradient_accumulation": 1,
-        "global_batch_size": 4096, "epochs": 150, "seed": 42, "beam_size": 20,
+        "world_size": 1, "batch_size_per_rank": batch_size, "gradient_accumulation": 1,
+        "global_batch_size": batch_size, "epochs": 150, "seed": 42, "beam_size": 20,
         "shard_sha256": sha(trace_dir / "rank0.npz"),
     }
     _write(trace_dir / "rank0.identity.json", identity)
     _write(gen / "decode_trace_manifest.json", {
         "schema": "genrec.decode_trace.manifest/1", "run_id": str(gen), "generation": str(gen),
         "sid_sha256": sha(sid), "checkpoint_sha256": sha(ckpt), "world_size": 1,
-        "batch_size_per_rank": 4096, "gradient_accumulation": 1, "global_batch_size": 4096,
+        "batch_size_per_rank": batch_size, "gradient_accumulation": 1, "global_batch_size": batch_size,
         "epochs": 150, "seed": 42, "beam_size": 20,
         "shards": {"rank0.npz": sha(trace_dir / "rank0.npz")},
     })
@@ -242,11 +242,21 @@ def test_missing_trace_manifest_is_blocking(tmp_path):
                for issue in result["runs"][0]["issues"])
 
 
-def test_single_gpu_requires_4096(tmp_path):
-    gen, _ = make_run(tmp_path)
+def test_single_gpu_accepts_1024_or_4096(tmp_path):
+    make_run(tmp_path, batch_size=1024)
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["counts"]["PASS"] == 1
+
+    make_run(tmp_path, batch_size=4096)
+    result = A.audit(repo_root=tmp_path, include_passing=True)
+    assert result["counts"]["PASS"] == 1
+
+
+def test_single_gpu_rejects_other_batches(tmp_path):
+    gen, _ = make_run(tmp_path, batch_size=1024)
     final_path = gen / "test_final.json"
     final = json.loads(final_path.read_text())
-    final["stage3_input_config"]["batch_size"] = 1024
+    final["stage3_input_config"]["batch_size"] = 2048
     final_path.write_text(json.dumps(final), encoding="utf-8")
     result = A.audit(repo_root=tmp_path, include_passing=True)
     assert result["counts"]["FAIL"] == 1

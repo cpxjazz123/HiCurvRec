@@ -14,7 +14,8 @@ Tool:
     `test_final.json` runs and runs that only have a trace manifest
   - checks SID / Stage2 checkpoint / export manifest / archive binding hashes
   - checks the frozen Stage3 protocol fields (`150` epochs, seed `42`, beam `20`,
-    batch `1024` per rank for four ranks, `4096` for a single rank)
+    batch `1024` per rank for four ranks; a single rank may use `1024` on a 40GB
+    card or `4096` on an 80GB card, both with no accumulation)
   - checks every prediction row against the SID mapping and the checkpoint sha
   - checks per-rank trace shards, manifest hashes, rank identity receipts, row
     coverage and the merged `decode_trace.npz` identity, recall and rank

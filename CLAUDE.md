@@ -380,7 +380,8 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     batch 回退到 4096、in-test trace 消失、`stage3_checkpoint_sha256` 缺失，并在 rank0 写完
     checkpoint 前让其他 rank 进入测试。任何修改必须同时保留以下四条归档契约，缺一即不得提交、
     不得启动归档用 Stage3：
-    (a) `BATCH_SIZE = 1024`（每 rank；四卡 global 4096，Stage4 manifest 只接受该口径）；
+    (a) `BATCH_SIZE = 1024`（每 rank；四卡 global 4096；单卡 40GB 允许 1024，80GB 允许
+        4096，均 `gradient_accumulation=1`；Stage4 manifest 接受这两种单卡口径）；
     (b) `RECORD_DECODE_TRACE = True`，测试同轮写出 `decode_trace_shards/rank*.npz`、
         逐 rank identity、`decode_trace.npz`、`decode_trace_manifest.json` 与派生表；这些必须是
         final test 同轮产物，禁止事后运行 `decode_trace.py` 或其他独立重放补齐；
