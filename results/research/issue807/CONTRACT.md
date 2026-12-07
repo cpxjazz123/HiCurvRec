@@ -3,9 +3,12 @@
 ## 固定身份
 
 - ARM: `stage2_RQ-VAE/reproduce/TIGER_2018_drqcl_rq`
-- Candidate commit: `8a60a46b0dfbd337ca69360e30fdbb611d32d968`
-- Source digest: `a678170c1c98a466e0c74c1b0f355033a68f2f7a6a0b8bc0690dce4697ec93dd`
-- Alignment evidence: `results/research/issue354/mechanism_evidence/TIGER_2018_drqcl_rq/alignment/8a60a46b0dfbd337ca69360e30fdbb611d32d968__noconfig__issue804.json` (`ALIGNED`, 7/7)
+- Issue 原始固定提交: `8a60a46b0dfbd337ca69360e30fdbb611d32d968`（source digest `a678170c...`）
+- 运行提交: `ed665fdb8b277fa973be446042460c59a8f3a35c`（source digest `287c6927...`）
+  - 仅把 `drqcl.info_nce` 的 4096×4096 逐元素 `.item()` 掩码改成一次稠密成员表 gather；
+    loss、权重、温度、pair 集、量化器与训练调度未变。见 `PERF.md`。
+  - 新对齐证据: `results/research/issue354/mechanism_evidence/TIGER_2018_drqcl_rq/alignment/ed665fdb8b277fa973be446042460c59a8f3a35c__noconfig__issue804.json`（`ALIGNED`, 7/7）
+  - `audit_ten.py`: `ALIGNED (19/19)`。
 - Reference: `arXiv:2606.01844v1`
 
 ## Issue 要求

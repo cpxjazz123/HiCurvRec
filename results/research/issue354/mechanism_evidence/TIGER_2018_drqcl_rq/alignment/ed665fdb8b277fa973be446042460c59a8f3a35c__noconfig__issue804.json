@@ -1,0 +1,139 @@
+{
+  "adaptation": {
+    "infonce": "L2-normalized continuous z, diagonal positives, self and known-positive negatives masked, tau=0.1",
+    "paper": "no official repository; independent implementation from md/06_DRQ.md",
+    "positive_pairs": "train split only: seen_history[-1] -> target",
+    "sigma2": "1.0 for Eq. (1) diagnostics; paper does not state the perturbation variance",
+    "stage1_rq": "RQ stack is absent from the Stage1 graph; zero grad/update"
+  },
+  "alignment": {
+    "behaviors": [
+      {
+        "artifact": "results/research/issue804/alignment_metrics.json",
+        "candidate": "train_rqvae.continuous_reconstruction_loss",
+        "input": "2x2 target/reconstruction",
+        "max_abs_error": 0.0,
+        "name": "squared_l2_reconstruction",
+        "passed": true,
+        "reference": "paper Eq. (2): mean per-item flattened squared L2",
+        "threshold": 1e-08
+      },
+      {
+        "artifact": "results/research/issue804/alignment_metrics.json",
+        "candidate": "drqcl.info_nce",
+        "input": "3x4 anchors/positives, known-positive mask",
+        "max_abs_error": 0.0,
+        "name": "behavior_infonce_lambda_masks",
+        "passed": true,
+        "reference": "paper L = recon + lambda*InfoNCE, lambda=0.3; diagonal positive, self/known-positive masked",
+        "threshold": 1e-07
+      },
+      {
+        "artifact": "results/research/issue804/alignment_metrics.json",
+        "candidate": "drqcl.build_positive_pairs",
+        "input": "frozen 2018 train.parquet",
+        "max_abs_error": 0.0,
+        "name": "train_only_positive_pairs",
+        "passed": true,
+        "reference": "history[-1] -> target; no valid/test",
+        "threshold": 0.0
+      },
+      {
+        "artifact": "results/research/issue804/alignment_metrics.json",
+        "candidate": "model.forward(..., continuous=True)",
+        "input": "real encoder/decoder step on synthetic batch",
+        "max_abs_error": 0.0,
+        "name": "stage1_rq_zero_grad_and_update",
+        "passed": true,
+        "reference": "RQ stack absent from Stage 1 graph; parameters unchanged",
+        "threshold": 0.0
+      },
+      {
+        "artifact": "results/research/issue804/alignment_metrics.json",
+        "candidate": "drqk.overlap_rate / effective_codebook_size",
+        "input": "8 codewords, softmax prior, sigma2=0.5",
+        "max_abs_error": 1.380769258929604e-07,
+        "name": "overlap_rate_and_keff",
+        "passed": true,
+        "reference": "paper Eq. (1): O_pi and K_eff=1/O_pi",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue804/smoke/reload.json",
+        "candidate": "drqk.residual_kmeans_refit + save_final_checkpoint_and_export",
+        "input": "real 1-epoch smoke, 9,922 items",
+        "max_abs_error": 0.0,
+        "name": "offline_residual_kmeans_and_reload",
+        "passed": true,
+        "reference": "frozen encoder, three-level residual K-Means, checkpoint-exported SID",
+        "threshold": 0.0
+      },
+      {
+        "artifact": "results/research/issue804/smoke.log",
+        "candidate": "loss=2.8565834522247315, infonce=8.228246688842773",
+        "input": "real train_rqvae.main with EPOCHS=1",
+        "max_abs_error": 0.0,
+        "name": "real_entry_1epoch_smoke",
+        "passed": true,
+        "reference": "finite recon+InfoNCE, K-Means, SID export",
+        "threshold": 0.0
+      }
+    ],
+    "path": "paper"
+  },
+  "candidate": {
+    "commit": "ed665fdb8b277fa973be446042460c59a8f3a35c",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 4096,
+      "BETA": 0.25,
+      "CODEBOOK_DIM": 32,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "EPOCHS": 1000,
+      "LAMBDA": 0.3,
+      "LR": 0.001,
+      "SEED": 42,
+      "TEMPERATURE": 0.1
+    },
+    "config_sha256": null,
+    "source_digest": "287c692736829cc7be409e4f063170fc7b94c4eff888f5cbadac823657e1202a",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqcl_rq"
+  },
+  "checked_at": "2026-12-07T06:08:48.507290+00:00",
+  "experiment_records": {
+    "formal_stage2": "not_run_per_issue",
+    "formal_stage3": "not_run_per_issue",
+    "one_epoch_smoke": {
+      "collision": 0.4860915138077001,
+      "contrastive": 8.228246688842773,
+      "loss": 2.8565834522247315,
+      "max_abs_error": 0.0,
+      "passed": true,
+      "raw_unique": 5099,
+      "recon": 0.3881094455718994,
+      "threshold": 0.0
+    }
+  },
+  "reference": {
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/06_DRQ.md",
+        "sha256": "aebacf80e56abdda00f52f9b72462a4f36cbf97bf54260409064aac6d3ccd844"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+      }
+    ],
+    "id": "arXiv:2606.01844v1",
+    "symbols": [
+      "Eq. (1) O_pi/K_eff",
+      "Eq. (2) L_recon + lambda L_contrastive"
+    ]
+  },
+  "verdict": "ALIGNED"
+}
