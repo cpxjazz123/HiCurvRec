@@ -13,9 +13,8 @@ Adaptation recorded in the alignment evidence:
     built deterministically from ``sentence_t5.npy`` by nested K-Means
     (32 / 128 / 512 classes, seed 42); level tag embeddings are the class
     centroids in the same 768-d sentence space;
-  * the paper's batch size for Stage 1 is 128 with an LR of 3e-4, while the
-    frozen project protocol fixes per-rank 4096 / LR 1e-3; the frozen protocol
-    wins and the deviation is recorded;
+  * Issue #817 aligns Stage 1 to the paper's batch size 128 / LR 3e-4 with one
+    ``optimizer.step()`` per batch instead of the old epoch-level update;
   * the commitment term is the sum over layers of the RQ-VAE residual
     commitment, matching the paper's "summed over all L quantization stages".
 """
@@ -215,6 +214,64 @@ def collision_rate(tokens: torch.Tensor) -> float:
     """Diagnostic: 1 - distinct three-code rows / rows (Stage3 gate metric)."""
     rows = tokens.detach().to("cpu").numpy()
     return float(1.0 - len({tuple(row) for row in rows.tolist()}) / len(rows))
+
+
+def overlap_rate(
+    codebook: torch.Tensor, prior: torch.Tensor, sigma2: float
+) -> torch.Tensor:
+    """Codebook overlap O_pi = sum_ij pi_i pi_j exp(-||c_i-c_j||^2/(4 sigma^2)).
+
+    Same diagnostic definition as the DRQ-family evidence (Eq. 1 there); the
+    HiD-VAE paper does not define a codebook-overlap metric, so the short-run
+    sentinel reuses the project-wide definition and records ``sigma2``.
+    """
+    centers = codebook.detach().to("cpu").double()
+    probabilities = prior.detach().to("cpu").double()
+    distances = (centers[:, None, :] - centers[None, :, :]).pow(2).sum(-1)
+    kernel = torch.exp(-distances / (4.0 * float(sigma2)))
+    return (probabilities[:, None] * probabilities[None, :] * kernel).sum()
+
+
+def effective_codebook_size(
+    codebook: torch.Tensor, prior: torch.Tensor, sigma2: float
+) -> torch.Tensor:
+    """K_eff = 1 / O_pi."""
+    return 1.0 / overlap_rate(codebook, prior, sigma2)
+
+
+def codebook_diagnostics(
+    tokens: torch.Tensor,
+    codebooks: Iterable[torch.Tensor],
+    sigma2: float = 1.0,
+) -> dict:
+    """Per-level occupancy, perplexity and O_pi / K_eff for the sentinel.
+
+    ``prior`` is the empirical assignment frequency over the passed items and
+    ``sigma2=1.0`` follows the DRQ-family diagnostic convention; both are
+    recorded so the numbers are reproducible.
+    """
+    if tokens.dim() != 2:
+        raise ValueError("tokens must be a (items, levels) integer matrix")
+    codebooks = list(codebooks)
+    if tokens.shape[1] != len(codebooks):
+        raise ValueError("one codebook per token level is required")
+    levels = []
+    for level, codebook in enumerate(codebooks):
+        row = tokens[:, level].detach().to("cpu")
+        if row.numel() == 0:
+            raise ValueError("codebook diagnostics need at least one token")
+        counts = torch.bincount(row, minlength=int(codebook.shape[0])).double()
+        prior = counts / counts.sum()
+        entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+        overlap = overlap_rate(codebook, prior, sigma2)
+        levels.append({
+            "level": level,
+            "used_codes": int((counts > 0).sum()),
+            "perplexity": float(entropy.exp()),
+            "O_pi": float(overlap),
+            "K_eff": float(effective_codebook_size(codebook, prior, sigma2)),
+        })
+    return {"sigma2": float(sigma2), "levels": levels}
 
 
 # --------------------------------------------------------------------------- #

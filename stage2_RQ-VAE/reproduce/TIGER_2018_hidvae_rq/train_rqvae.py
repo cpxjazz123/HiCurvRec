@@ -21,14 +21,17 @@ and cached in the ARM's result directory; the tag embeddings are the class
 centroids in the same 768-d sentence space.  This is the only adaptation of
 the paper's LLM tag-generation stage and is recorded in the alignment evidence.
 
-Frozen protocol constants follow CLAUDE.md and Issue #811: EPOCHS=1000,
-BATCH_SIZE_PER_RANK=4096, LR=1e-3, AdamW, seed 42, codebooks 3 x 256 x 32,
-BETA=0.25.  No early stopping and no CLI/environment hyperparameter overrides.
+Frozen protocol constants follow CLAUDE.md and Issue #817: EPOCHS=1000, the
+paper's Stage-1 BATCH_SIZE_PER_RANK=128 / LR=3e-4 / AdamW with one
+``optimizer.step()`` per batch (Issue #817 removed the old epoch-level step),
+seed 42, codebooks 3 x 256 x 32, BETA=0.25.  No early stopping and no
+CLI/environment hyperparameter overrides.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import subprocess
@@ -77,10 +80,13 @@ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 TAG_CACHE_NAME = "hierarchical_tags.npz"
 
 
-# === Frozen protocol hyperparameters (Issue #811 / CLAUDE.md) ===
+# === Frozen protocol hyperparameters (Issue #817 / CLAUDE.md) ===
+# Issue #817: paper Stage 1 uses batch 128 / LR 3e-4 and one optimizer.step()
+# per batch; the old per-rank 4096 / LR 1e-3 epoch-level update is gone.
 EPOCHS              = 1000
-BATCH_SIZE_PER_RANK = 4096
-LR                  = 1e-3
+SCHEDULE_EPOCHS     = 1000
+BATCH_SIZE_PER_RANK = 128
+LR                  = 3e-4
 WEIGHT_DECAY        = 1e-4
 HIDDEN_SIZES        = (512, 256, 128)
 CODEBOOK_NUM        = 3
@@ -290,12 +296,103 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-def main() -> None:
+# Issue #817: the 1-epoch scale audit measures per-term gradients on the core
+# tokenizer modules only; the supervision heads are auxiliary by construction.
+LOSS_TERMS = ("recon", "commit", "codebook", "align", "pred", "unique")
+CORE_MODULE_PREFIXES = ("tokenizer.encoder.", "tokenizer.rq.", "tokenizer.decoder.")
+SCALE_AUDIT_BATCHES = 5
+
+
+def _core_parameters(model: nn.Module) -> list[nn.Parameter]:
+    raw = model.module if isinstance(model, DDP) else model
+    return [
+        parameter for name, parameter in raw.named_parameters()
+        if parameter.requires_grad and name.startswith(CORE_MODULE_PREFIXES)
+    ]
+
+
+def _gradient_norm(loss: torch.Tensor, parameters: list[nn.Parameter]) -> float:
+    grads = torch.autograd.grad(
+        loss, parameters, retain_graph=True, allow_unused=True)
+    total = 0.0
+    for grad in grads:
+        if grad is not None:
+            total += float(grad.detach().pow(2).sum())
+    return math.sqrt(total)
+
+
+def train_epoch(
+    model: nn.Module,
+    loader,
+    optimizer: torch.optim.Optimizer,
+    scheduler,
+    device: torch.device,
+    tag_centroids: list[torch.Tensor],
+    epoch_items: int,
+    grad_clip: float,
+    audit: dict | None = None,
+    audit_batches: int = SCALE_AUDIT_BATCHES,
+) -> tuple[dict[str, float], list[float], list[int], int]:
+    """One epoch with one ``optimizer.step()`` and scheduler step per batch.
+
+    Returns the share-weighted loss totals, per-batch collisions, per-batch
+    unused-code counts and the number of optimizer steps.  ``audit`` (used by
+    the Issue #817 1-epoch smoke) collects per-term gradient norms on the
+    encoder/rq/decoder and their share of the total gradient norm for the first
+    ``audit_batches`` batches.
+    """
+    model.train()
+    totals = {name: 0.0 for name in ("total", *LOSS_TERMS)}
+    collisions: list[float] = []
+    unused_codes: list[int] = []
+    core_parameters = _core_parameters(model) if audit is not None else []
+    if audit is not None:
+        audit.setdefault("batches", [])
+    audit_left = int(audit_batches) if audit is not None else 0
+    steps = 0
+    for batch, labels in loader:
+        batch = batch.to(device, non_blocking=True)
+        labels = labels.to(device, non_blocking=True)
+        outputs = model(batch, labels, tag_centroids)
+        if audit_left > 0:
+            term_norms = {
+                name: _gradient_norm(outputs[name], core_parameters)
+                for name in LOSS_TERMS
+            }
+            total_norm = _gradient_norm(outputs["total"], core_parameters)
+            audit["batches"].append({
+                "step": steps,
+                "losses": {name: float(outputs[name].detach())
+                           for name in ("total", *LOSS_TERMS)},
+                "grad_norm": term_norms,
+                "grad_norm_total": total_norm,
+                "grad_norm_share": {
+                    name: (term_norms[name] / total_norm if total_norm > 0 else 0.0)
+                    for name in LOSS_TERMS
+                },
+            })
+            audit_left -= 1
+        share = float(batch.shape[0]) / float(max(epoch_items, 1))
+        optimizer.zero_grad(set_to_none=True)
+        outputs["total"].backward()
+        if grad_clip > 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+        optimizer.step()
+        scheduler.step()
+        steps += 1
+        for name in totals:
+            totals[name] += float(outputs[name].detach()) * share
+        collisions.append(float(outputs["collision"]))
+        unused_codes.append(int(outputs["unused"]))
+    return totals, collisions, unused_codes, steps
+
+
+def main(scale_audit: dict | None = None) -> None:
     # === DDP initialization ===
     if os.environ.get(SINGLE_GPU_ENV) == "1":
         rank, world_size, local_rank = 0, 1, 0
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-        print("[single card] one process, one rank, the historical global batches", flush=True)
+        print("[single card] one process, one rank, paper batch 128", flush=True)
     elif "RANK" in os.environ and int(os.environ.get("RANK", -1)) >= 0:
         dist.init_process_group(backend="nccl")
         rank = dist.get_rank()
@@ -368,8 +465,9 @@ def main() -> None:
         optimizer = torch.optim.Adagrad(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
-    total_steps = max(1, EPOCHS)
-    warmup_steps = max(0, WARMUP_EPOCHS)
+    steps_per_epoch = max(1, len(loader))
+    total_steps = max(1, SCHEDULE_EPOCHS * steps_per_epoch)
+    warmup_steps = max(0, WARMUP_EPOCHS * steps_per_epoch)
 
     def lr_lambda(step: int) -> float:
         if warmup_steps > 0 and step < warmup_steps:
@@ -386,6 +484,8 @@ def main() -> None:
         _record(
             rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK,
             total_batch_size=BATCH_SIZE_PER_RANK * world_size, lr=LR, weight_decay=WEIGHT_DECAY,
+            steps_per_epoch=steps_per_epoch, total_steps=total_steps,
+            schedule_epochs=SCHEDULE_EPOCHS, per_batch_optimizer_step=True,
             hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM,
             codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA,
             vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS,
@@ -416,29 +516,14 @@ def main() -> None:
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
-        model.train()
         epoch_t0 = time.time()
-        optimizer.zero_grad(set_to_none=True)
         epoch_items = len(train_sampler) if train_sampler is not None else len(loader.dataset)
-        totals = {name: 0.0 for name in ("total", "recon", "commit", "codebook", "align", "pred", "unique")}
-        collisions: list[float] = []
-        unused_codes: list[int] = []
-        for batch, labels in loader:
-            batch = batch.to(device, non_blocking=True)
-            labels = labels.to(device, non_blocking=True)
-            outputs = model(batch, labels, tag_centroids)
-            share = float(batch.shape[0]) / float(max(epoch_items, 1))
-            (outputs["total"] * share).backward()
-            for name in totals:
-                totals[name] += float(outputs[name].detach()) * share
-            collisions.append(float(outputs["collision"]))
-            unused_codes.append(int(outputs["unused"]))
+        totals, collisions, unused_codes, epoch_steps = train_epoch(
+            model, loader, optimizer, scheduler, device, tag_centroids,
+            epoch_items, GRADIENT_CLIP_NORM,
+            audit=scale_audit if epoch == 1 else None)
         if not all(np.isfinite(value) for value in totals.values()):
             raise RuntimeError(f"HiD-VAE loss became non-finite at epoch {epoch}")
-        if GRADIENT_CLIP_NORM > 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
-        optimizer.step()
-        scheduler.step()
         epoch_time_s = round(time.time() - epoch_t0, 3)
 
         local = torch.tensor([totals[name] for name in totals], device=device)
@@ -458,6 +543,7 @@ def main() -> None:
                         recon=averaged["recon"], commit=averaged["commit"], codebook=averaged["codebook"],
                         align=averaged["align"], pred=averaged["pred"],
                         unique=averaged["unique"], lr=cur_lr, epoch_time_s=epoch_time_s,
+                        steps=epoch_steps,
                         cumulative_time_s=round(time.time() - _T0, 3),
                         unused_codes=int(np.mean(unused_codes)) if unused_codes else 0)
             continue
@@ -475,18 +561,27 @@ def main() -> None:
                 collision_v = 1.0 - raw_unique / len(raw_tokens)
                 final_collision = collision_v
                 final_raw_unique = raw_unique
+                dynamics = hidvae.codebook_diagnostics(
+                    torch.from_numpy(raw_tokens),
+                    [layer.embed.weight for layer in raw_module.tokenizer.rq.vq_layers],
+                )
                 print(f"[HiD-VAE] epoch={epoch} loss={averaged['total']:.8f} "
                       f"recon={averaged['recon']:.8f} align={averaged['align']:.6f} "
                       f"pred={averaged['pred']:.6f} unique={averaged['unique']:.6f} "
                       f"lr={cur_lr:.3e} raw_unique={raw_unique}/{len(raw_tokens)} "
-                      f"collision={collision_v:.6f} time={epoch_time_s}s", flush=True)
+                      f"collision={collision_v:.6f} "
+                      f"used={[row['used_codes'] for row in dynamics['levels']]} "
+                      f"K_eff={[round(row['K_eff'], 3) for row in dynamics['levels']]} "
+                      f"time={epoch_time_s}s", flush=True)
                 _record(rank, "train", epoch=epoch, loss=averaged["total"],
                         recon=averaged["recon"], commit=averaged["commit"], codebook=averaged["codebook"],
                         align=averaged["align"], pred=averaged["pred"],
                         unique=averaged["unique"], lr=cur_lr, epoch_time_s=epoch_time_s,
+                        steps=epoch_steps,
                         cumulative_time_s=round(time.time() - _T0, 3),
                         unused_codes=int(np.mean(unused_codes)) if unused_codes else 0,
-                        raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v)
+                        raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+                        dynamics=dynamics)
         finally:
             for layer in raw_module.tokenizer.rq.vq_layers:
                 layer._skip_ddp_reduce = False

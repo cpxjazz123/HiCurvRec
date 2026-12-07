@@ -1,0 +1,50 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 128,
+  "world_size": 1,
+  "total_batch_size": 128,
+  "lr": 0.0003,
+  "optimizer": "AdamW",
+  "per_batch_optimizer_step": true,
+  "steps_per_epoch": 78,
+  "schedule_epochs": 1000,
+  "losses": {
+    "recon": 0.18669246137142181,
+    "commit": 5.598208427429199,
+    "codebook": 5.598208427429199,
+    "align": 11.028520584106445,
+    "pred": 13.526629447937012,
+    "unique": 0.05652622878551483
+  },
+  "grad_norm_share": {
+    "recon": 0.06683336542078977,
+    "commit": 0.003453649817449255,
+    "codebook": 0.0008409184326886915,
+    "align": 0.9971641845955814,
+    "pred": 0.060888371671638554,
+    "unique": 0.0
+  },
+  "grad_norm_mean": {
+    "recon": 1.1157248827063695,
+    "commit": 0.06979264987970266,
+    "codebook": 0.016910587445761675,
+    "align": 19.277495322843237,
+    "pred": 0.9864335101924409,
+    "unique": 0.0
+  },
+  "grad_norm_total_mean": 19.301653154948326,
+  "grad_norm_scope": "tokenizer.encoder + tokenizer.rq + tokenizer.decoder",
+  "audit_batches": 5,
+  "input": {
+    "path": "stage1_GeneEmbedding/output_2018/sentence_t5.npy",
+    "shape": [
+      9922,
+      768
+    ],
+    "mean_squared_l2_norm": 0.383814082730021,
+    "mean_l2_norm": 0.5992818426116844
+  },
+  "collision_after_1_epoch": 0.9710743801652892,
+  "tag_cache_sha256": "b17156631999ff39151288f94cecefbb95920392401940dc54acbcd32229a331",
+  "metrics": "results/research/issue817/run/training_metrics.jsonl"
+}

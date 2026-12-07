@@ -257,3 +257,90 @@ def test_codebook_loss_matches_reference_and_trains_only_the_codeword():
     loss.backward()
     assert codewords[0].grad is not None and codewords[0].grad.abs().sum() > 0
     assert residuals[0].grad is None
+
+
+# --------------------------------------------------------------------------- #
+# Issue #817: paper-native optimisation frequency, parameter coupling, and
+# short-run dynamics diagnostics.
+# --------------------------------------------------------------------------- #
+def test_trainer_uses_the_paper_batch_and_learning_rate():
+    import train_rqvae as trainer
+
+    assert trainer.BATCH_SIZE_PER_RANK == 128
+    assert trainer.LR == 3e-4
+
+
+def test_train_epoch_steps_optimizer_once_per_batch():
+    import train_rqvae as trainer
+
+    class CountingOptimizer(torch.optim.SGD):
+        def __init__(self, parameters, lr):
+            super().__init__(parameters, lr=lr)
+            self.step_calls = 0
+
+        def step(self, *args, **kwargs):
+            self.step_calls += 1
+            return super().step(*args, **kwargs)
+
+    class CountingScheduler:
+        def __init__(self):
+            self.step_calls = 0
+
+        def step(self):
+            self.step_calls += 1
+
+    class FakeStack(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.tensor(1.0))
+
+        def forward(self, batch, labels, tag_centroids):
+            total = self.weight.pow(2) * batch.sum()
+            zero = total * 0.0
+            return {
+                "total": total,
+                "recon": total,
+                "commit": zero,
+                "codebook": zero,
+                "align": zero,
+                "pred": zero,
+                "unique": zero,
+                "tokens": torch.zeros(batch.shape[0], 3, dtype=torch.long),
+                "unused": 0,
+                "collision": 0.0,
+            }
+
+    loader = [
+        (torch.ones(4, 2), torch.zeros(4, 3, dtype=torch.long))
+        for _ in range(3)
+    ]
+    model = FakeStack()
+    optimizer = CountingOptimizer(model.parameters(), lr=0.1)
+    scheduler = CountingScheduler()
+    _, _, _, steps = trainer.train_epoch(
+        model, loader, optimizer, scheduler, torch.device("cpu"),
+        tag_centroids=[], epoch_items=12, grad_clip=0.0)
+    assert steps == 3
+    assert optimizer.step_calls == 3
+    assert scheduler.step_calls == 3
+
+
+def test_codebook_diagnostics_match_an_independent_reference():
+    torch.manual_seed(4)
+    codebook = torch.randn(8, 4)
+    tokens = torch.tensor([[0], [0], [1], [2], [2], [2], [7], [3]])
+    diagnostics = hidvae.codebook_diagnostics(tokens, [codebook], sigma2=0.5)
+    level = diagnostics["levels"][0]
+
+    counts = torch.bincount(tokens[:, 0], minlength=codebook.shape[0]).double()
+    prior = counts / counts.sum()
+    centers = codebook.double()
+    distances = (centers[:, None, :] - centers[None, :, :]).pow(2).sum(-1)
+    overlap = (prior[:, None] * prior[None, :]
+               * torch.exp(-distances / (4.0 * 0.5))).sum()
+    entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+
+    assert level["used_codes"] == 5
+    assert math.isclose(level["O_pi"], float(overlap), rel_tol=1e-9)
+    assert math.isclose(level["K_eff"], float(1.0 / overlap), rel_tol=1e-9)
+    assert math.isclose(level["perplexity"], float(entropy.exp()), rel_tol=1e-9)
