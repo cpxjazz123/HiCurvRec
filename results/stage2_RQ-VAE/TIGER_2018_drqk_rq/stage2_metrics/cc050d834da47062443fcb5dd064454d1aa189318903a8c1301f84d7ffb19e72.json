@@ -1,0 +1,225 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_drqk_rq",
+  "run_id": "stage2_6e76ef9265a94c0c92a41f36f2c98000",
+  "candidate": {
+    "commit": "9d372b450b7fc854327b63b0c46a88afcb332df2",
+    "source_digest": "04980ed0bc7952c63b7735aa90004b9713bdca35a42ca5753a9d6dfbcad825df",
+    "config_sha256": null
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6e76ef9265a94c0c92a41f36f2c98000/TIGER_2018_drqk_rq/result/item_sids.json",
+    "sha256": "cc050d834da47062443fcb5dd064454d1aa189318903a8c1301f84d7ffb19e72"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6e76ef9265a94c0c92a41f36f2c98000/TIGER_2018_drqk_rq/result/item_sids.json",
+  "sid_sha256": "cc050d834da47062443fcb5dd064454d1aa189318903a8c1301f84d7ffb19e72",
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6e76ef9265a94c0c92a41f36f2c98000/TIGER_2018_drqk_rq/result/rqvae_best.pth",
+    "sha256": "aa2ca559bad38daa56f596cd6212b9bbd0868ab90a242b08eea2552c81e448ac"
+  },
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 9.874797844797571,
+  "l1_pos_prefix_hit": 0.07738575811399968,
+  "l1_neg_prefix_hit": 0.007836692895416539,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 5793,
+  "distinct_trigrams": 8922,
+  "distinct_full": 9922,
+  "l3_collision": 0.10078613182826046,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 0.9392106772191298,
+  "conditional_g3_bits": null,
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 1.418319731293337,
+  "entropy_bits": {
+    "L1": 7.4008916579404245,
+    "L2": 12.084815493349684,
+    "L3": 13.024026170568813
+  },
+  "codebook_occupancy": [
+    256,
+    256,
+    256
+  ],
+  "trainer_pre_refit_collision": 0.9844789356984479,
+  "trainer_unique_after_extend": 9922,
+  "trainer_final_epoch": 1000,
+  "checkpoint_dynamics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 169.00143167400788,
+        "O_pi": 0.04506906849125816,
+        "K_eff": 22.18816659576546,
+        "sigma2": 0.004632087890058756
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 135.71033374607327,
+        "O_pi": 0.3518550999979283,
+        "K_eff": 2.842079026297723,
+        "sigma2": 0.004632087890058756
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 147.75587309230795,
+        "O_pi": 0.5397876235750171,
+        "K_eff": 1.85258045261763,
+        "sigma2": 0.004632087890058756
+      }
+    ],
+    "sigma2": 0.004632087890058756,
+    "sigma2_mode": "1.0*Var(Z)",
+    "active_codes": [
+      256,
+      256,
+      256
+    ],
+    "perplexity": [
+      169.00143167400788,
+      135.71033374607327,
+      147.75587309230795
+    ],
+    "O_pi_per_level": [
+      0.04506906849125816,
+      0.3518550999979283,
+      0.5397876235750171
+    ],
+    "K_eff_per_level": [
+      22.18816659576546,
+      2.842079026297723,
+      1.85258045261763
+    ],
+    "O_pi": 0.5397876235750171,
+    "K_eff": 1.85258045261763,
+    "collision": 0.10078613182826046,
+    "raw_unique": 8922,
+    "items": 9922,
+    "level_metrics": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 169.00143167400788,
+        "O_pi": 0.04506906849125816,
+        "K_eff": 22.18816659576546,
+        "sigma2": 0.004632087890058756
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 135.71033374607327,
+        "O_pi": 0.3518550999979283,
+        "K_eff": 2.842079026297723,
+        "sigma2": 0.004632087890058756
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 147.75587309230795,
+        "O_pi": 0.5397876235750171,
+        "K_eff": 1.85258045261763,
+        "sigma2": 0.004632087890058756
+      }
+    ]
+  },
+  "reload": {
+    "differing_items": 0,
+    "differing_items_vs_trainer_npy": 8,
+    "raw_collision": 0.10078613182826046,
+    "checkpoint_collision": 0.9844789356984479,
+    "drq": {
+      "levels": [
+        {
+          "level": 0,
+          "centroids": 256,
+          "residual_norm_mean": 0.17225506901741028
+        },
+        {
+          "level": 1,
+          "centroids": 256,
+          "residual_norm_mean": 0.1364010125398636
+        },
+        {
+          "level": 2,
+          "centroids": 256,
+          "residual_norm_mean": 0.1136506050825119
+        }
+      ],
+      "seed": 42
+    }
+  },
+  "train_start": {
+    "epochs": 1000,
+    "batch_size_per_rank": 4096,
+    "total_batch_size": 4096,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "beta": 0.25,
+    "optimizer": "AdamW",
+    "warmup_epochs": 50,
+    "gradient_clip_norm": 1.0,
+    "codebook_size": [
+      256,
+      256,
+      256
+    ],
+    "world_size": 1
+  },
+  "train_start_details": {
+    "event": "train_start_details",
+    "timestamp": 1796667950.2888155,
+    "wall_time_s": 2.043,
+    "steps_per_epoch": 3,
+    "per_batch_optimizer_step": true,
+    "optimizer_steps_per_epoch": 3,
+    "schedule_epochs": 1000,
+    "total_steps": 3000,
+    "warmup_steps": 150,
+    "scheduler": "warmup_linear_per_batch",
+    "scheduler_step": "per_batch",
+    "stage1_rq_in_graph": false,
+    "sigma2_mode": "1.0*Var(Z)",
+    "paper_codebook_size": 4096,
+    "local_codebook_size": [
+      256,
+      256,
+      256
+    ]
+  },
+  "export_manifest": {
+    "checked_at": "2026-12-07T18:27:15+00:00",
+    "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_6e76ef9265a94c0c92a41f36f2c98000/TIGER_2018_drqk_rq/result/rqvae_best.pth",
+    "checkpoint_sha256": "aa2ca559bad38daa56f596cd6212b9bbd0868ab90a242b08eea2552c81e448ac",
+    "differing_items": 0,
+    "items": 9922,
+    "original_differing_items": 8,
+    "original_sid_sha256": "ce200a7237359b3f457adc8488fd3ced7132044261b46f4cc5535558579b6e33",
+    "rewritten_from_checkpoint": true,
+    "same_l1": 1.0,
+    "same_l3": 1.0,
+    "schema": "genrec.stage2.export_manifest/1",
+    "sid": "results/stage2_RQ-VAE/_runs/stage2_6e76ef9265a94c0c92a41f36f2c98000/TIGER_2018_drqk_rq/result/item_sids.json",
+    "sid_sha256": "cc050d834da47062443fcb5dd064454d1aa189318903a8c1301f84d7ffb19e72",
+    "tokens_match": true,
+    "tokens_sha256": "a77cca6b687b6ee084ca33fb1631359ac16dd4632e860bec17aaf339aeece021",
+    "tree": "results/stage2_RQ-VAE/_runs/stage2_6e76ef9265a94c0c92a41f36f2c98000/TIGER_2018_drqk_rq/src"
+  },
+  "wall_time_s": 82.454,
+  "gpu_probe": {
+    "mode": "single-gpu",
+    "visible_count": 1,
+    "required": 4
+  },
+  "recorded_before_stage3": true
+}

@@ -576,3 +576,12 @@
 - 100-epoch 哨兵:pre-refit collision **0.977122**(227/9,922) → post-refit **0.081435**(9,114/9,922),active **256/256/256**,perplexity 175.19/171.86/174.89,`O_π` 0.0328/0.3133/0.5267,`K_eff` **30.47/3.19/1.90**;`σ²=0.0022307`;重载 0 差异;无退化 warning。
 - 独立参考:重建 0、refit 0、O_π 1.97e-9、K_eff 1.46e-8、σ² 0、步数 3/3、参数全 0;`pytest` **25 passed**;v2 证据(paper path,9/9)→ `audit_ten.py` DRQ **ALIGNED**,全仓 **21/21**。
 - 未启动正式 Stage2/Stage3;未调参、未重跑。
+
+### 2026-12-08 #866:DRQ base v2 完整 Stage2/Stage3(单次冻结协议)
+
+- Stage2 `stage2_6e76ef9265a94c0c92a41f36f2c98000`(digest `04980ed0`):单卡、batch 4096、3 步/epoch、1000 epoch、82.45 s;Stage 1 连续重建,终点 refit。
+- pre-refit collision **0.984479** → post-refit **0.100786**(SID 口径);active **256/256/256**,perplexity 169.00/135.71/147.76,`O_π` 0.04507/0.35186/0.53979,`K_eff` **22.188/2.842/1.853**,`σ²=0.00463209`;重载 0(trainer npy 8 项差异已由 export-check 修正)。
+- 分层指标:L1 Hard ER **9.87480**、不同 L2 前缀 5,793、不同三码 8,922、L3 Refinement Gain **0.93921 bit**。
+- Stage3 `Dec-08-2026_05-31-21`:单卡、batch 1024、150 epoch、seed 42、beam 20、trainer SHA `83618216…`;**test_R@10 = 0.081180**、R@5 0.066083、NDCG@5 0.056808、NDCG@10 0.061642;旧版 #714 0.081705,本次基本持平(-0.000525)。
+- in-test trace 24,772 行、`rank_mismatches=0`、`sid_in_final=0.096238`;Stage4 **PASS**;R2 **`r2:genrec/437/`**(48 文件,六件套齐全)。
+- 未重跑、未调参、未换种子。
