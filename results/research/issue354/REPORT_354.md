@@ -532,3 +532,12 @@
 - 100-epoch 哨兵:collision **0.31949**、active **14/127/254**、perplexity 8.92/84.88/137.84、`O_π` 0.1492/0.0250/0.0352、`K_eff` **6.702/39.936/28.373**;`differing_items=0`。Level-1 使用集中为风险警告(非 K_eff 塌缩)。
 - 独立参考 8 项误差全 0(旋转 VJP/硬前向/单分支/步数/参数/重载/`K_eff`);`pytest` **24 passed**;v2 证据(code path,8/8 behaviors)→ `audit_ten.py` **21/21 ALIGNED**。
 - 未启动 1000-epoch 正式 Stage2/Stage3。
+
+### 2026-12-08 #851:Rotation Trick v2 完整 Stage2/Stage3(单次冻结协议)
+
+- Stage2 `stage2_3d0016530a984374a27972f7a3c02183`(commit `781c0cf9`,config `c3a17a03`):单卡分支(host 仅 1 卡)、per-rank batch 256、39 步/epoch、1000 epoch、519.9 s;trainer collision **0.450615**(5451/9922),SID 口径 **0.451018**;active **22/172/255**、perplexity 9.36/56.50/173.97、`O_π` 0.2694/0.0981/0.0854、`K_eff` **3.711/10.193/11.707**;重载 `differing_items=0`,export manifest `original_differing_items=0`。
+- 分层指标:L1 Hard ER **1.93912**、L1 正/负前缀 0.32052/0.16529、不同 L2 前缀 1,086、不同三码 5,447、L3 Refinement Gain **3.65963 bit**;quant_error 0.004、effective_rank 9.48(均为诊断越界)。
+- Stage3 质量闸门在 0.451018 处拒绝;按 Issue #851 的完整运行授权以 `waive_collision` 启动并记录 `collision_gate_waived=true`。生成 `Dec-08-2026_03-30-54`:单卡、batch 1024、150 epoch、seed 42、beam 20、trainer SHA `83618216…`。
+- **test_R@10 = 0.070039**、R@5 0.058534、NDCG@5 0.051304、NDCG@10 0.054974;旧同臂 Dec-06 generation R@10 0.075771,Issue #851 记录的旧参照 0.07860/0.0757。本次高于 0.065 采纳线但低于旧版。
+- in-test trace:24,772 行、`rank_mismatches=0`、`sid_in_final=0.083441`;Stage4 **PASS**;R2 **`r2:genrec/435/`**(54 文件,六件套齐全)。
+- 未重跑、未调参、未换种子。

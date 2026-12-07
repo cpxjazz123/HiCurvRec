@@ -1,0 +1,196 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_rot2_rq",
+  "run_id": "stage2_3d0016530a984374a27972f7a3c02183",
+  "candidate": {
+    "commit": "781c0cf9d9c8960112dcb1775f1a98f2d7095ac4",
+    "source_digest": "76a7466a9e7c1778d4054eaab5966358ce9e0475cbf7c7f16f2ed44d1025fe28",
+    "config_sha256": "c3a17a03d7c7082e60430697f9e3c64d54491e24f3209ee64992cc557c2be6ba"
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_3d0016530a984374a27972f7a3c02183/TIGER_2018_rot2_rq/result/item_sids.json",
+    "sha256": "293b1e982d7ac50e9b3b10ede62aea93653f8a76a96d687920d9ebeb79c1ff42"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_3d0016530a984374a27972f7a3c02183/TIGER_2018_rot2_rq/result/item_sids.json",
+  "sid_sha256": "293b1e982d7ac50e9b3b10ede62aea93653f8a76a96d687920d9ebeb79c1ff42",
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_3d0016530a984374a27972f7a3c02183/TIGER_2018_rot2_rq/result/rqvae_best.pth",
+    "sha256": "eef84d1979991a00ff6da6f725b37351145c91b4e642cf5622c1ee6144bf8302"
+  },
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 1.9391216475518904,
+  "l1_pos_prefix_hit": 0.32052317132246083,
+  "l1_neg_prefix_hit": 0.16529296742528563,
+  "l1_distinct": 22,
+  "distinct_l2_prefixes": 1086,
+  "distinct_trigrams": 5447,
+  "distinct_full": 9922,
+  "l3_collision": 0.45101793993146544,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 3.6596322196699314,
+  "conditional_g3_bits": null,
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 2.5641675738994483,
+  "entropy_bits": {
+    "L1": 3.2261398708211475,
+    "L2": 7.970378423962255,
+    "L3": 11.630010643632186
+  },
+  "codebook_occupancy": [
+    22,
+    172,
+    255
+  ],
+  "trainer_final_collision": 0.4506147954041524,
+  "trainer_unique_after_extend": 9922,
+  "trainer_final_epoch": 1000,
+  "trainer_final_dynamics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 22,
+        "perplexity": 9.35760849855133,
+        "O_pi": 0.26944912203656235,
+        "K_eff": 3.711275777934459,
+        "sigma2": 4.237658686179202e-06
+      },
+      {
+        "level": 1,
+        "used_codes": 172,
+        "perplexity": 56.50267957130074,
+        "O_pi": 0.09810509517278213,
+        "K_eff": 10.193150500886889,
+        "sigma2": 2.662206952663837e-06
+      },
+      {
+        "level": 2,
+        "used_codes": 255,
+        "perplexity": 173.96614735339534,
+        "O_pi": 0.0854210367355124,
+        "K_eff": 11.706718136614072,
+        "sigma2": 1.1366790886313538e-06
+      }
+    ],
+    "sigma2": "per-level residual variance"
+  },
+  "checkpoint_dynamics": {
+    "active_codes": [
+      22,
+      172,
+      255
+    ],
+    "perplexity": [
+      9.35760849855133,
+      56.50267957130074,
+      173.96614735339534
+    ],
+    "O_pi_per_level": [
+      0.26944912203656235,
+      0.09810509517278213,
+      0.0854210367355124
+    ],
+    "K_eff_per_level": [
+      3.711275777934459,
+      10.193150500886889,
+      11.706718136614072
+    ],
+    "O_pi": 0.26944912203656235,
+    "K_eff": 3.711275777934459,
+    "sigma2": "per-level residual variance",
+    "level_metrics": [
+      {
+        "level": 0,
+        "used_codes": 22,
+        "perplexity": 9.35760849855133,
+        "O_pi": 0.26944912203656235,
+        "K_eff": 3.711275777934459,
+        "sigma2": 4.237658686179202e-06
+      },
+      {
+        "level": 1,
+        "used_codes": 172,
+        "perplexity": 56.50267957130074,
+        "O_pi": 0.09810509517278213,
+        "K_eff": 10.193150500886889,
+        "sigma2": 2.662206952663837e-06
+      },
+      {
+        "level": 2,
+        "used_codes": 255,
+        "perplexity": 173.96614735339534,
+        "O_pi": 0.0854210367355124,
+        "K_eff": 11.706718136614072,
+        "sigma2": 1.1366790886313538e-06
+      }
+    ]
+  },
+  "reload": {
+    "differing_items": 0,
+    "raw_collision": 0.4506147954041524,
+    "checkpoint_collision": 0.4506147954041524
+  },
+  "train_start": {
+    "epochs": 1000,
+    "schedule_epochs": null,
+    "batch_size_per_rank": 256,
+    "total_batch_size": 256,
+    "lr": 0.0001,
+    "steps_per_epoch": null,
+    "per_batch_optimizer_step": null,
+    "beta": 1.0,
+    "optimizer": "AdamW",
+    "adam_betas": null,
+    "weight_decay": 0.0001,
+    "warmup_steps": null,
+    "decay_steps": null,
+    "min_lr_factor": null,
+    "world_size": 1
+  },
+  "train_start_details": {
+    "event": "train_start_details",
+    "timestamp": 1796660194.3688583,
+    "wall_time_s": 2.077,
+    "per_batch_optimizer_step": true,
+    "steps_per_epoch": 39,
+    "warmup_steps": 3000,
+    "decay_steps": 50000,
+    "min_lr_factor": 0.5,
+    "adam_betas": [
+      0.9,
+      0.99
+    ]
+  },
+  "export_manifest": {
+    "checked_at": "2026-12-07T16:27:02+00:00",
+    "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_3d0016530a984374a27972f7a3c02183/TIGER_2018_rot2_rq/result/rqvae_best.pth",
+    "checkpoint_sha256": "eef84d1979991a00ff6da6f725b37351145c91b4e642cf5622c1ee6144bf8302",
+    "differing_items": 0,
+    "items": 9922,
+    "original_differing_items": 0,
+    "original_sid_sha256": "293b1e982d7ac50e9b3b10ede62aea93653f8a76a96d687920d9ebeb79c1ff42",
+    "rewritten_from_checkpoint": false,
+    "same_l1": 1.0,
+    "same_l3": 1.0,
+    "schema": "genrec.stage2.export_manifest/1",
+    "sid": "results/stage2_RQ-VAE/_runs/stage2_3d0016530a984374a27972f7a3c02183/TIGER_2018_rot2_rq/result/item_sids.json",
+    "sid_sha256": "293b1e982d7ac50e9b3b10ede62aea93653f8a76a96d687920d9ebeb79c1ff42",
+    "tokens_match": true,
+    "tokens_sha256": "fc4ddfc8bb36cef79d21778fef8089b851795dfc1f98380679cfa15efd5175c5",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq"
+  },
+  "wall_time_s": 519.849,
+  "gpu_probe": {
+    "mode": "single-gpu",
+    "visible_count": 1,
+    "required": 4
+  },
+  "recorded_before_stage3": true
+}

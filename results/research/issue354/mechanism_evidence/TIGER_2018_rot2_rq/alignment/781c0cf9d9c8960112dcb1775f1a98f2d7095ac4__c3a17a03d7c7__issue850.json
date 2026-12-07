@@ -308,8 +308,34 @@
     "risk": "Per-batch updates and author parameters cut the 1-epoch collision to 0.0368, but at 100 epochs the Level-1 codebook concentrates on 14 active codes and the three-code collision reaches 0.319 (below the 0.40 hard gate, above the earlier 0.36-0.43 v1 range only slightly better). K_eff stays at 6.70/39.94/28.37 (> 1.1), so this is a usage concentration warning, not a collapse; diagnose before a full run."
   },
   "experiment_records": {
-    "formal_stage2": "NOT RUN (Issue #850 forbids it)",
-    "formal_stage3": "NOT RUN",
-    "note": "acceptance is mechanism alignment, not recall"
+    "issue": 851,
+    "formal_stage2": {
+      "run_id": "stage2_3d0016530a984374a27972f7a3c02183",
+      "epochs": 1000,
+      "single_gpu": true,
+      "batch_size_per_rank": 256,
+      "wall_time_s": 519.849,
+      "collision": 0.4506147954041524,
+      "sid_sha256": "293b1e982d7ac50e9b3b10ede62aea93653f8a76a96d687920d9ebeb79c1ff42",
+      "checkpoint_sha256": "eef84d1979991a00ff6da6f725b37351145c91b4e642cf5622c1ee6144bf8302",
+      "active_codes": [22, 172, 255],
+      "K_eff": [3.711275777934459, 10.193150500886889, 11.706718136614072],
+      "reload_differing_items": 0
+    },
+    "formal_stage3": {
+      "generation": "Dec-08-2026_03-30-54",
+      "world_size": 1,
+      "batch_size": 1024,
+      "epochs": 150,
+      "test_recall_at_5": 0.058533828516066526,
+      "test_recall_at_10": 0.0700387534312934,
+      "test_ndcg_at_5": 0.05130387342358489,
+      "test_ndcg_at_10": 0.05497351454608161,
+      "collision_gate_waived": true,
+      "rank_mismatches": 0,
+      "stage4": "PASS",
+      "r2": "r2:genrec/435/"
+    },
+    "note": "Issue #851 owner-authorized single formal Stage2/Stage3; acceptance remains mechanism alignment, not recall"
   }
 }
