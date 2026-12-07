@@ -93,3 +93,12 @@ tmux new-session -d -s t3 'cd ~ && exec t3 --mode web --no-browser > ~/.t3/t3-se
 - 例程自身仍按 open issue 判定是否属于十机制复现：触发后没有在范围的 open issue 时只输出 `[~]`，不会改文件或训练。
 - GitHub 仓库 webhook 只能按事件类型（`issues`）订阅，无法只订阅某个 action；非 `closed` 的 action 都会 POST 到 relay 并转发；`closed` 记一条 skipped run（默认 run 列表不显示）。
 - 若需要连投递都不要，可禁用该 webhook，改用仓库 GitHub Actions（`on: issues: types: [opened, reopened, edited, labeled, ...]`，排除 closed）转发到同一 relay URL。
+
+## 2026-12-07 新增 `graph-issue-watch`
+
+- 新例程 `graph-issue-watch`（id `iTswJrs4m1b9ux3i-nYvU`）：只处理与十机制复现无关、且属于【图结构监督迭代】的 open issue；无此类 issue 时只输出 `[~]`。
+- 触发：`api`（webhook 事件）+ `pulse`（每 1 小时自检）；`maxRunsPerDay=12`。
+- `ten-mech-issue-watch` id 现为 `zWyeMEAfF9MQllLCIVOyE`；两者 token 均按 **routine id** 存在
+  `~/.pi/agent/extensions/routines/tokens.json`（不是按名字）。
+- T3 workflow `ten-mech-issue-watch.ts` 的 `forward` 已 fan-out 到两个 id；任一返回非 202 即该步失败。
+- 仍需交互会话执行 `/routine-server start`（7424）；否则两个 API 触发都不可达。`graph-issue-watch` 的 pulse 触发不依赖该 server。
