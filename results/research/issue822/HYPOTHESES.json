@@ -1,0 +1,127 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 822,
+  "inherited_from": "results/research/issue820/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The v16 residual wedge-envelope leak (alpha=0.0750 at rho=5.248) damps the reciprocal kernel and is removable without touching the reference motifs.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue810/DIAGNOSIS.json", "results/research/issue810/VERDICT.md"],
+      "origin_issue": 810,
+      "opened_round": "v17",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The constant 0.5 s_global weight is an unsigned dilution on graphrecip; gating it to zero restores the pure signed contrast and moves the target toward #729.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue812/STAGE3_ANALYSIS.json"],
+      "origin_issue": 810,
+      "opened_round": "v17",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "The remaining v16-vs-v9 gap is Stage2/Stage3 run variance at a v9-equivalent kernel target, not a kernel defect.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue809/REPORT.md", "results/research/issue808/DIAGNOSIS.json"],
+      "origin_issue": 809,
+      "opened_round": "v16",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "The v17 target should improve Stage3 hits over v16 2,234 and approach the #719 gate.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue812/STAGE3_ANALYSIS.json"],
+      "origin_issue": 812,
+      "opened_round": "v17-run",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "The v17 114-hit drop coincides with a lower SID conditional enrichment and prefix survival; causality is not separable in this single authorized run.",
+      "status": "INCONCLUSIVE",
+      "evidence": ["results/research/issue812/stage2_metrics.json", "results/research/issue812/STAGE3_ANALYSIS.json"],
+      "origin_issue": 812,
+      "opened_round": "v17-run",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "Restoring the constant 0.5 s_global weight while keeping the v17 Gaussian alpha re-creates the v9 reciprocal kernel target.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue815/DIAGNOSIS.json"],
+      "origin_issue": 815,
+      "opened_round": "v18",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H7",
+      "statement": "With the v9-equivalent target restored and the v16 blend removed, v18 Stage3 should recover the v17 loss and approach v16/v9.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue818/STAGE3_ANALYSIS.json"],
+      "origin_issue": 818,
+      "opened_round": "v18-run",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H8",
+      "statement": "Removing the v16 residual 7.5% asymmetric blend on top of the restored v9 field gains a further +79 hits over v16 and +47 over v9 at the same frozen protocol (single authorized run; not separable from run variance).",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue818/STAGE3_ANALYSIS.json"],
+      "origin_issue": 818,
+      "opened_round": "v18-run",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H9",
+      "statement": "The remaining gap to the R2 163/123 graphcoord arms is attributable to the reciprocal-only target family rather than the K_geo weight schedule.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 818,
+      "opened_round": "v18-run",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H10",
+      "statement": "The zero-hand-tuned v18 formula applies to the directed all-positive FFL calibration without a motif branch; the directed target is valid on 6,883 nodes with asymmetry preserved.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue820/DIAGNOSIS.json"],
+      "origin_issue": 820,
+      "opened_round": "v18-ffl",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H11",
+      "statement": "The v18 balanced map preserves the v9 (#773/#774) edge ordering (Spearman 0.9973) while re-centring/widening the kernel (q50 1.0000, min 0.6873, enhanced 50% vs 41.1%); the RANK=32 target moves by only Procrustes 0.0583 from v9, so Stage3 should stay near the v9 2,437-hit level or improve on it.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue822/STAGE3_ANALYSIS.json"],
+      "origin_issue": 820,
+      "opened_round": "v18-ffl",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    },
+    {
+      "id": "H12",
+      "statement": "The full graphffl v18 run should exceed the #700 three-run mean 2,279.00 (the frozen gate); the five-motif summary completes with graphffl as the fifth v18 evaluation.",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue822/STAGE3_ANALYSIS.json", "results/research/issue822/MODULE_CHECKS.json"],
+      "origin_issue": 822,
+      "opened_round": "v18-ffl-run",
+      "last_update": "2026-12-07",
+      "reopen_reason": null
+    }
+  ]
+}
