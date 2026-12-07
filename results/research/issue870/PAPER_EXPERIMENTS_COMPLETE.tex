@@ -1,0 +1,315 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[T1]{fontenc}
+\title{K\_geo v23: a single curvature-driven kernel for five behavioural motifs\\
+\large Paper appendix bundle (methods, results, diagnostics, complete refutations)}
+\author{HiCurvRec}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Method}\label{sec:method}
+
+We place a single curvature-driven kernel on the motif adjacency $A$ of each of the five motifs; the
+operator is shared across motifs and differs only through the frozen manifold calibration. With
+$D=\operatorname{diag}(\mathrm{rowsum}(A))$, the normalised operator is
+$S=D^{-1/2}AD^{-1/2}$ for the four undirected motifs and $S=D^{-1/2}A$ for the directed FFL motif;
+the diffusion matrix is $G=S+\tfrac12 S^2$ with an explicit zero diagonal. Four block distances
+$b_k$ (8-dimensional hyperbolic/spherical blocks) and their medians $\sigma_k$ define the score.
+
+The kernel is built from the per-block ratio $r=(b/\sigma)^2$, the asymmetry
+$\alpha=\rho e^{-(\rho-1)^2}$ with $\rho=\sum(-c)_+/\sum|c|$, the gate
+$1-e^{-\max(\rho-1,0)^2}$ and the transition weight
+$w=\operatorname{clip}((\operatorname{std}|c|/\operatorname{mean}|c|-0.265)/0.02,0,1)$; the amplitude
+uses $\alpha$-weighted centring and the frozen asymmetric envelope. Three properties are enforced:
+zero curvature returns $K\equiv1$ exactly; $K$ is positive and finite with explicit zero diagonals
+and symmetric undirected weights; and there is no motif branch, no lookup table and no
+$K_-\cdot K_+$ product.
+
+The single shared implementation reproduces every arm's kernel weights bit-identically (max absolute
+error 0.0) and every frozen kernel
+distribution exactly; the rebuilt coordinates match the frozen targets with Procrustes residuals in
+[2.42e-08, 2.52e-08] (Table~\ref{tab:verify}).
+
+\begin{align}
+S &= D^{-1/2} A D^{-1/2}\quad(\text{undirected});\qquad S = D^{-1/2} A\quad(\text{directed FFL}), \\
+G &= S + \tfrac12 S^2,\qquad \operatorname{diag}(G)=0, \\
+\alpha &= \rho e^{-(\rho-1)^2},\quad \rho=\frac{\sum_j(-c_j)_+}{\sum_j|c_j|}, \\
+\mathrm{gate} &= 1-e^{-\max(\rho-1,0)^2},\qquad w=\operatorname{clip}\!\Big(\frac{\operatorname{std}|c|/\operatorname{mean}|c|-0.265}{0.02},0,1\Big), \\
+K &= \exp\!\Big(g\,\kappa(c)\; a(z;c)\Big),\qquad \kappa(c)=g_{\mathrm{ref}}\operatorname{clip}\!\Big(\frac{\|c\|}{\|c_{\mathrm{ref}}\|},0,1\Big), \\
+a &= (1-\alpha)\Big[(1-\mathrm{gate})\big((1-w)f_{\mathrm{bal}}+w\tanh z\big)+\mathrm{gate}\tanh z\Big]+\alpha\,m_{\mathrm{asym}}(z), \\
+m_{\mathrm{asym}} &= \operatorname{clip}(-0.27813+0.26995\,z,\,-4.51394,\,0.50510).
+\end{align}
+\noindent\small In every frozen arm $c_{\mathrm{ref}}$ is that arm's own calibration vector, so $\kappa(c)=g_{\mathrm{ref}}=g$; zero curvature returns $K\equiv1$ exactly.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Motif & norm & curvatures $c$ & gain & $\alpha$ & gate & $w$ & abs/norm/local weight \\
+\midrule
+Wedge & sym & [-0.3187, 0.6222, 0.6609, 0.6451] & 0.405094 & 1.0000 & 0.0000 & 0.0000 & 2.0000/0.5/0.2000 \\
+M4 & sym & [0.0604, 0.3088, 0.0694, 0.5151] & 0.116375 & 0.0000 & 0.0000 & 1.0000 & 0.0000/0.5/1.0000 \\
+M3 & sym & [0.5917, 0.5433, 0.5109, 0.3813] & 0.160922 & 0.0000 & 0.0000 & 0.0000 & 2.0000/0.5/0.2000 \\
+Recip. & sym & [-0.9943, -0.9941, 0.4974, 0.1855] & 0.468278 & 0.0000 & 1.0000 & 1.0000 & 0.0000/0.5/1.0000 \\
+FFL & left & [0.6000, 0.3752, 0.6018, 0.2942] & 0.198030 & 0.0000 & 0.0000 & 1.0000 & 0.0000/0.5/1.0000 \\
+\bottomrule
+\end{tabular}
+\caption{K\_geo v23 calibration per motif (zero curvature returns $K\equiv1$).}
+\label{tab:params}
+\end{table}
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Motif & kernel vs arm & distribution vs identity & Procrustes & $\max|\Delta$coord$|$ & $K\equiv1$ \\
+\midrule
+Wedge & 0.0e+00 & 0.0e+00 & 2.52e-08 & 8.04e-07 & True \\
+M4 & 0.0e+00 & 0.0e+00 & 2.46e-08 & 3.30e-06 & True \\
+M3 & 0.0e+00 & 0.0e+00 & 2.43e-08 & 1.91e-06 & True \\
+Recip. & 0.0e+00 & 0.0e+00 & 2.50e-08 & 9.53e-07 & True \\
+FFL & 0.0e+00 & 0.0e+00 & 2.42e-08 & 1.29e-06 & True \\
+\bottomrule
+\end{tabular}
+\caption{Single shared operator verification against the five frozen arms.}
+\label{tab:verify}
+\end{table}
+
+\section{Main results}\label{sec:results}
+
+All five arms use the frozen four-card Stage2 recipe (1000 epochs, global batch 4096, seed 42) and the
+frozen Stage3 protocol (150 epochs, beam 20, in-test trace). The final hits@10 are
+2497, 2372, 2414, 2289, 2292
+for wedge, m4, m3, recip and ffl, i.e.
++46, +66, +112.67, +54.67, +13.00
+against the frozen Euclidean baselines (three-seed means for m3/recip/ffl). Table~\ref{tab:main}
+reports the complete comparison including the paired win/loss on the same 24{,}772 rows.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}llrrrrrrrrrrrrrr@{}}
+\toprule
+Motif & Baseline & $\Delta$ & Stage-1 & $\Delta$ & base\_rq & $\Delta$ & R2 163 & $\Delta$ & R2 123 & $\Delta$ & hits@10 & R@10 & R@5 & NDCG@10 & win/loss \\
+\midrule
+Wedge & 2451 & +46.00 & 2611 & -114 & 2093 & +404 & 2550 & -53 & 2566 & -69 & 2497 & 0.100799 & 0.080656 & 0.073361 & 508/462 \\
+M4 & 2306 & +66.00 & 2404 & -32 & 2093 & +279 & 2550 & -178 & 2566 & -194 & 2372 & 0.095753 & 0.077709 & 0.072294 & 454/388 \\
+M3 & 2301.33 & +112.67 & 2366 & +48 & 2093 & +321 & 2550 & -136 & 2566 & -152 & 2414 & 0.097449 & 0.077345 & 0.071436 & 443/396 \\
+Recip. & 2234.33 & +54.67 & 2282 & +7 & 2093 & +196 & 2550 & -261 & 2566 & -277 & 2289 & 0.092403 & 0.074600 & 0.068187 & 504/319 \\
+FFL & 2279.00 & +13.00 & 2321 & -29 & 2093 & +199 & 2550 & -258 & 2566 & -274 & 2292 & 0.092524 & 0.075044 & 0.069756 & 415/430 \\
+\bottomrule
+\end{tabular}
+\caption{K\_geo v23 vs the frozen Euclidean baselines on Amazon-2018 Instruments (24{,}772 evaluation rows). Baseline: \#501 (wedge), \#495 (m4), \#653/\#719/\#700 three-seed means (m3/recip/ffl). Stage-1: \#604, \#663, \#579, \#729, \#683. base\_rq 2{,}093; R2 163 2{,}550; R2 123 2{,}566. The win/loss column is the paired comparison against the baseline (seed a for the three-seed arms).}
+\label{tab:main}
+\end{table*}
+
+\section{Stage2 codebook diagnostics}\label{sec:stage2}
+
+Table~\ref{tab:stage2} reports the Stage2 codebook diagnostics and the C3 admission status. All five
+gates are \texttt{allow=true}; the warnings flag quantisation error or effective rank outside the
+diagnostic band and never block admission.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Motif & $l1$\_hard\_ER & L1 col. & L2 col. & L3 col. & occupancy & P & N & C (bits) & C3 gate & R2 / Stage4 \\
+\midrule
+Wedge & 15.392 & 0.9751 & 0.3552 & 0.0419 & 247/256/256 & 0.09200 & 0.00598 & 2.168 & allow (warn) & 428 / audit\_20261207T131253Z \\
+M4 & 13.052 & 0.9746 & 0.3439 & 0.0364 & 252/256/256 & 0.07593 & 0.00582 & 2.960 & allow (warn) & 425 / audit\_20261207T113332Z \\
+M3 & 13.255 & 0.9756 & 0.4298 & 0.0790 & 242/256/256 & 0.09131 & 0.00689 & 2.248 & allow & 431 / audit\_20261207T142207Z \\
+Recip. & 18.952 & 0.9752 & 0.3756 & 0.0519 & 246/255/256 & 0.11105 & 0.00586 & 1.795 & allow & 432 / audit\_20261207T145532Z \\
+FFL & 11.237 & 0.9744 & 0.2685 & 0.0250 & 254/256/256 & 0.05898 & 0.00525 & 2.870 & allow (warn) & 433 / audit\_20261207T153214Z \\
+\bottomrule
+\end{tabular}
+\caption{Stage2 codebook diagnostics and C3 admission gates. P/N are the L1 positive/negative prefix hit rates; C is the conditional log enrichment in bits. All five gates are \texttt{allow=true}; warnings flag quantisation error / effective rank outside the diagnostic band (never a hard block).}
+\label{tab:stage2}
+\end{table*}
+
+\section{Pareto and alignment analysis}\label{sec:analysis}
+
+The operator side was refined through the kernel-evolution boundary (\#830, \#834, \#839); the
+midstream study \#849 then refuted all five remaining operator hypotheses, and the downstream study
+\#853 refuted all six alignment hypotheses; the upstream calibration audit \#861 refuted its five
+input-side hypotheses. The complete, machine-checked matrix is Table~\ref{tab:refutations-complete},
+with the calibration fidelity in Table~\ref{tab:calibration}.
+
+In particular, the graph gradient on the encoder is 12.7--69.7$\times$ the reconstruction gradient
+(0.25--1.39$\times$ after the frozen weight and ramp) and conflicts with it (cosine $-0.36$ to
+$-0.96$); the STE detaches every codebook (exactly zero graph gradient); the L1 prefix already carries
+76--93\% of the cumulative target $R^2$; and the L1 first-loss is motif-invariant (12{,}292--13{,}600).
+Consequently v23 is the legal Pareto frontier under the three hard constraints.
+
+\section{Reproducibility}\label{sec:repro}
+
+One shared implementation (\texttt{issue855/verify\_reference.py}) reproduces the five frozen targets;
+all five Stage2/Stage3/Stage4 chains and R2 archives are cross-checked in
+\texttt{issue855/LEDGER\_CROSSCHECK.json} (PASS), the paper tables are rendered and numerically
+proofread in issue858, and the complete index is \texttt{issue859/FINAL\_AUDIT\_INDEX.json}.
+
+\section{Complexity and zero inference overhead}\label{sec:overhead}
+
+The curvature kernel runs once, offline, when the diffusion target is built; it participates neither in
+the RQ-VAE codebook assignment nor in the Stage3 T5 forward. Table~\ref{tab:overhead} reports the
+measured single-CPU construction cost for the five motifs (kernel block distances and weights, the
+target SVD, and the zero-curvature path), and Table~\ref{tab:params-overhead} the parameter accounting:
+the RQ-VAE is identical on every arm and to the frozen source baseline, the auxiliary readout used
+during Stage2 training is discarded at inference, and the Stage3 T5 non-embedding parameters are
+identical across arms. The kernel therefore adds zero parameters and zero inference FLOPs; the only
+arm-dependent quantity is the data-determined SID token range that sizes the T5 embedding.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Motif & edges & kernel (s) & SVD (s) & total (s) & zero-curv. (s) & rel. incr. & peak RSS (MB) \\
+\midrule
+wedge & 230728 & 6.278 & 13.352 & 19.630 & 12.015 & +0.634 & 5315.7 \\
+m4 & 786506 & 1.043 & 60.408 & 61.451 & 52.481 & +0.171 & 5315.7 \\
+m3 & 146894 & 4.012 & 12.236 & 16.248 & 16.682 & -0.026 & 6958.2 \\
+recip & 7156 & 1.310 & 6.728 & 8.039 & 2.636 & +2.049 & 6958.2 \\
+ffl & 71310 & 3.998 & 12.436 & 16.433 & 9.943 & +0.653 & 6958.2 \\
+\bottomrule
+\end{tabular}
+\caption{Offline K\_geo v23 construction cost per motif versus the zero-curvature (Euclidean) path, single CPU run.}
+\label{tab:overhead}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Component & parameters & inference & training only \\
+\midrule
+RQ-VAE (Stage2) & 1149472 & no & yes \\
+graph readout Linear(32$\to$32) & 1056 & no & yes \\
+Stage3 T5 non-embedding & 5377664 & yes & yes \\
+Stage3 T5 embedding (SID vocab) & 99584--103296 & yes & yes \\
+Kernel parameters & 0 & yes & no \\
+\bottomrule
+\end{tabular}
+\caption{Parameter accounting: the curvature kernel adds no parameters at inference or training time. The Stage3 embedding scales with the data-determined SID token range.}
+\label{tab:params-overhead}
+\end{table}
+
+\section{External tokenizer baselines}\label{sec:external-baselines}
+
+Table~\ref{tab:external-baselines} places the twenty-one completed external tokenizer reproductions
+and the five K\_geo v23 arms side by side under the frozen 2018 Instruments Stage3 protocol
+(24{,}772 evaluation rows, 150 epochs; beam 20 and seed 42 are frozen trainer constants). Every row
+is a completed generation in this repository; where the R2-archived generation differs from the
+latest completed run both numbers are reported in the accompanying results bundle.
+
+\begingroup\catcode`\_=12\relax
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Method & arm & generation & hits@10 & R@10 & R@5 & NDCG@10 & NDCG@5 & $\Delta$base & $\Delta$v23 best & $\Delta$v23 mean \\
+\midrule
+base_rq & \texttt{TIGER_2018_base_rq} & Nov-29-2026_17-30-44 & 2093 & 0.084491 & 0.070644 & 0.064968 & 0.060515 & +0 & -404 & -279.80 \\
+AdaSID & \texttt{TIGER_2018_adasid_rq} & Dec-07-2026_22-54-16 & 1843 & 0.074399 & 0.062813 & 0.058821 & 0.055091 & -250 & -654 & -529.80 \\
+CoST & \texttt{TIGER_2018_cost3_rq} & Dec-06-2026_04-41-45 & 2283 & 0.092161 & 0.077951 & 0.073117 & 0.068550 & +190 & -214 & -89.80 \\
+DIGER & \texttt{TIGER_2018_diger_rq} & Dec-07-2026_00-42-46 & 1791 & 0.072299 & 0.064226 & 0.060662 & 0.058082 & -302 & -706 & -581.80 \\
+DRQ+CL & \texttt{TIGER_2018_drqcl_rq} & Dec-08-2026_00-43-53 & 1495 & 0.060350 & 0.049855 & 0.046287 & 0.042910 & -598 & -1002 & -877.80 \\
+DRQ & \texttt{TIGER_2018_drqk_rq} & Dec-06-2026_11-08-21 & 2024 & 0.081705 & 0.067899 & 0.063277 & 0.058822 & -69 & -473 & -348.80 \\
+GHRQ-VAE & \texttt{TIGER_2018_geohrq_rq} & Dec-06-2026_20-20-30 & 1286 & 0.051913 & 0.040853 & 0.037750 & 0.034096 & -807 & -1211 & -1086.80 \\
+GRIT-VQ & \texttt{TIGER_2018_grit3_rq} & Dec-06-2026_15-28-08 & 1982 & 0.080010 & 0.066204 & 0.061072 & 0.056608 & -111 & -515 & -390.80 \\
+Guided SID & \texttt{TIGER_2018_guided_rq} & Dec-06-2026_09-31-38 & 2135 & 0.086186 & 0.072259 & 0.066295 & 0.061786 & +42 & -362 & -237.80 \\
+HG-Rec & \texttt{TIGER_2018_hgrec3_rq} & Dec-08-2026_04-41-36 & 1686 & 0.068061 & 0.056354 & 0.052978 & 0.049228 & -407 & -811 & -686.80 \\
+HyperVQ & \texttt{TIGER_2018_hypervq_rq} & Dec-07-2026_03-22-52 & 1849 & 0.074641 & 0.065558 & 0.062272 & 0.059355 & -244 & -648 & -523.80 \\
+HypRQ-VAE & \texttt{TIGER_2018_hyprq_rq} & Dec-06-2026_18-32-09 & 2032 & 0.082028 & 0.067092 & 0.062352 & 0.057545 & -61 & -465 & -340.80 \\
+LETTER & \texttt{TIGER_2018_letter5_rq} & Dec-07-2026_21-58-25 & 1704 & 0.068787 & 0.059341 & 0.053650 & 0.050596 & -389 & -793 & -668.80 \\
+MME-SID & \texttt{TIGER_2018_mmesid_rq} & Dec-07-2026_20-39-08 & 2188 & 0.088326 & 0.073753 & 0.069016 & 0.064356 & +95 & -309 & -184.80 \\
+QINCo & \texttt{TIGER_2018_qinco3_rq} & Dec-05-2026_21-35-59 & 2070 & 0.083562 & 0.072461 & 0.068513 & 0.064934 & -23 & -427 & -302.80 \\
+QuaSID & \texttt{TIGER_2018_quasid2_rq} & Dec-06-2026_07-32-13 & 2383 & 0.096197 & 0.078920 & 0.073511 & 0.067944 & +290 & -114 & +10.20 \\
+R3-VAE & \texttt{TIGER_2018_r3_rq} & Dec-06-2026_14-09-20 & 1922 & 0.077588 & 0.065518 & 0.061809 & 0.057903 & -171 & -575 & -450.80 \\
+ReSID & \texttt{TIGER_2018_resid_rq} & Dec-08-2026_02-23-27 & 2422 & 0.097772 & 0.083239 & 0.077205 & 0.072542 & +329 & -75 & +49.20 \\
+Rotation Trick & \texttt{TIGER_2018_rot2_rq} & Dec-08-2026_03-30-54 & 1735 & 0.070039 & 0.058534 & 0.054974 & 0.051304 & -358 & -762 & -637.80 \\
+RQ-OPQ & \texttt{TIGER_2018_rqopq_rq} & Dec-07-2026_02-02-20 & 2014 & 0.081301 & 0.068020 & 0.064012 & 0.059762 & -79 & -483 & -358.80 \\
+SDQ-VAE & \texttt{TIGER_2018_sdq_rq} & Dec-06-2026_22-21-32 & 1909 & 0.077063 & 0.065558 & 0.061817 & 0.058120 & -184 & -588 & -463.80 \\
+SimVQ & \texttt{TIGER_2018_simrq_rq} & Dec-06-2026_23-10-52 & 1992 & 0.080413 & 0.069918 & 0.064804 & 0.061422 & -101 & -505 & -380.80 \\
+K_geo v23 (wedge) & \texttt{TIGER_2018_graphwedge_geokernel_v22_rq} & Dec-08-2026_00-03-51 & 2497 & 0.100799 & 0.080656 & 0.073361 & 0.066875 & +404 & +0 & +124.20 \\
+K_geo v23 (m4) & \texttt{TIGER_2018_graphm4_geokernel_v20_rq} & Dec-07-2026_22-24-51 & 2372 & 0.095753 & 0.077709 & 0.072294 & 0.066495 & +279 & -125 & -0.80 \\
+K_geo v23 (m3) & \texttt{TIGER_2018_graphm3_geokernel_v23_rq} & Dec-08-2026_01-12-45 & 2414 & 0.097449 & 0.077345 & 0.071436 & 0.064917 & +321 & -83 & +41.20 \\
+K_geo v23 (recip) & \texttt{TIGER_2018_graphrecip_geokernel_v23_rq} & Dec-08-2026_01-45-51 & 2289 & 0.092403 & 0.074600 & 0.068187 & 0.062449 & +196 & -208 & -83.80 \\
+K_geo v23 (ffl) & \texttt{TIGER_2018_graphffl_geokernel_v23_rq} & Dec-08-2026_02-23-32 & 2292 & 0.092524 & 0.075044 & 0.069756 & 0.064159 & +199 & -205 & -80.80 \\
+\bottomrule
+\end{tabular}
+\caption{External tokenizer baselines vs K\_geo v23 under the frozen 2018 Instruments Stage3 protocol (24{,}772 evaluation rows, 150 epochs; beam 20, seed 42).}
+\label{tab:baseline-comparison}
+\end{table*}
+\label{tab:external-baselines}
+\endgroup
+
+\appendix
+\section{Complete three-stage refutations}\label{app:refutations}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}llllp{7.4cm}@{}}
+\toprule
+Stage & Issue & Hypothesis & Verdict & Evidence \\
+\midrule
+history & \#830 & H1 & REFUTED & 0.50695 vs 0.50713; the signed change moves only 0.0435 \\
+history & \#830 & H2 & REFUTED & 0.9527/0.5782/0.6065/0.7925, all above 0.5069 \\
+history & \#830 & H3 & REFUTED & 0.5941/0.6769/0.7909/0.8525, all above 0.5069 \\
+history & \#830 & H4 & SUPPORTED & marginal/spectrum deltas <=0.066/0.008; Procrustes 0.507; L3|L2 0.7057 vs 0.6925 \\
+history & \#834 & H1\_signed\_local\_weight & SUPPORTED & local weight flips the negative block +0.14184 -> -0.14184; v22 target Procrustes vs v11 2.24e-10 \\
+history & \#834 & H2\_amplitude\_or\_score\_transition & REFUTED & wedge alpha=1, w=0 in both; the affine envelope and q25 scale are identical \\
+history & \#834 & H3\_spectral\_breakage & REFUTED & diffusion top-16 cos min 0.999743; target 10-NN Jaccard 0.9175 \\
+history & \#834 & H4\_quantisation\_boundary & SUPPORTED & L1 occupancy 245->243, quant\_error 0.1276->0.1317, L1 first-loss 12191->12434 (+243); L2/L3 first-loss improve \\
+history & \#839 & H1\_L2\_is\_the\_regression & REFUTED & v13 L2 collision 0.437714 vs v22 0.438218 (+0.0005); L2 first-loss 8279 vs 8270 (-9) \\
+history & \#839 & H2\_L3\_full\_is\_the\_regression & SUPPORTED & L3 first-loss 979->1177 (+198); full 865->979 (+114); L1/L2 improve by 222 \\
+history & \#839 & H3\_centering\_is\_the\_only\_difference & SUPPORTED & same gain/cap/f\_bal/score; u=z/scale vs u=(z-q50)/scale \\
+history & \#839 & H4\_v23\_recovers\_v13 & SUPPORTED & target sha d9ae3212..., raw/coords/mu/sd/valid/item\_ids bitwise equal; Procrustes 2.2e-15 \\
+midstream & \#849 & H0\_prior & REFUTED\_PRIOR & issue830 H1-H3; issue834 H2/H3 \\
+midstream & \#849 & H1\_second\_order\_beta & REFUTED & no beta improves eta2 on all five; per-motif optima conflict; m3/recip displacement 0.245/0.862 at beta=0.75 \\
+midstream & \#849 & H2\_normalization & REFUTED & row/one-sided normalization drops eta2 30-83\% on four motifs; ffl's one-sided base is best \\
+midstream & \#849 & H3\_whitening & REFUTED\_IDENTITY & per-column singular-value scaling cancels in standardize; Procrustes <= 2.7e-14 \\
+midstream & \#849 & H4\_proxy\_predicts\_L1 & REFUTED & pearson(eta2,L1first)=-0.42; pearson(margin,L1first)=+0.50; recip highest eta2, 2nd-worst L1 first-loss \\
+midstream & \#849 & H5\_operator\_space\_holds\_L1\_fix & REFUTED & L1 first-loss 12,292-13,600 (10.6\%) invariant; no legal uniform variant dominates v23 \\
+downstream & \#853 & H1\_graph\_underweighted & REFUTED & raw 12.7-69.7x recon; effective 0.25-1.39x at frozen weight \\
+downstream & \#853 & H2\_codebooks\_learn\_target & REFUTED & 0.0 gradient to all five codebooks (STE detaches) \\
+downstream & \#853 & H3\_L1\_lacks\_target\_info & REFUTED & L1 prefix = 76-93\% of cumulative target R2 \\
+downstream & \#853 & H4\_objectives\_compatible & REFUTED & encoder cosine -0.36..-0.96 \\
+downstream & \#853 & H5\_model\_free\_prefix\_alignment & REFUTED & post-hoc prefix loss has zero encoder gradient; per-level STE needs model changes \\
+downstream & \#853 & H6\_L1\_is\_alignment\_imbalance & REFUTED & magnitude ample, codebooks unreachable, L1 carries most target variance \\
+upstream & \#861 & H1\_scale\_mismatch & REFUTED & kernel uses q50 per block; scale substitution is a retune (Pearson 0.14-0.99) \\
+upstream & \#861 & H2\_block\_variance\_collapse & REFUTED & variance 0.47-0.99, effective rank 5.4-8.0 \\
+upstream & \#861 & H3\_perblock\_standardization & REFUTED\_NO\_OP & identical k-NN recall; coords already per-dim standardised \\
+upstream & \#861 & H4\_low\_knn\_vs\_motif & REFUTED & calibration target is graph distance; Spearman 0.956-0.981, distortion <=0.007 \\
+upstream & \#861 & H5\_legal\_calibration\_fix & REFUTED & only identities or retunes remain \\
+\bottomrule
+\end{tabular}
+\caption{Complete three-stage refutation appendix: upstream calibration inputs (\#861), midstream operator/diffusion (\#849), downstream RQ-VAE alignment (\#853), and the kernel-evolution boundary (\#830/\#834/\#839).}
+\label{tab:refutations-complete}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Motif & Spearman & log distortion & block effective ranks (4) \\
+\midrule
+wedge & 0.9559 & 0.0048 & 7.71/8.00/8.00/8.00 \\
+m4 & 0.9605 & 0.0067 & 6.85/7.93/7.99/7.98 \\
+m3 & 0.9693 & 0.0070 & 7.89/7.96/7.98/7.98 \\
+recip & 0.9813 & 0.0031 & 5.44/7.63/7.98/8.00 \\
+ffl & 0.9803 & 0.0060 & 7.89/7.94/7.98/7.96 \\
+\bottomrule
+\end{tabular}
+\caption{Upstream calibration fidelity (\#861): graph-distance Spearman, log distortion and per-block effective ranks. No block is collapsed.}
+\label{tab:calibration}
+\end{table}
+
+\end{document}
