@@ -44,6 +44,14 @@
 
 **DRQ-VAE+CL 核对（#789）**：`md/06_DRQ.md` 已包含完整对比学习段落，公式 `L = E_{x∼D}[‖x-D_θ(E_φ(x))‖²] + λL_contrastive`、InfoNCE 定义以及 Alignment/Uniformity 说明均与 `src/2606.01844/` 源文件逐字一致，无缺段。
 
+## 补充论文（#841，2026-12-08）
+
+| # | 机制 | 论文（版本/文件） | 官方代码（URL @ commit） | 参考函数 / 公式 | 与十机制的关系 |
+|---|---|---|---|---|---|
+| 22 | ReSID | arXiv:2602.02338v1《Rethinking Generative Recommender Tokenizer: Recsys-Native Encoding and Semantic Quantization Beyond LLMs》· `papers/22_ReSID.pdf` · `src/2602.02338/` · `md/22_ReSID.md` | https://github.com/FuCongResearchSquad/ReSID @ `45c1c6a23a370256d07be6e34cde20ff05a3686b` | `model/gaoq.py::GAOQ.gaoq`（L104）：逐层 balanced KMeans + 全局正交参考方向（QR 取 `Q.T`）+ `match_embeddings_hungarian`（L80）按余弦做匈牙利匹配；`model/famae.py::FAMAE.forward`（L49）与 `calculate_loss`（L85）：字段级掩码重建。论文目标 `H(z|C) + I(z;C_{<l}|c_l) + H(c_l)`（Eq. obj）及其熵约束 | 新一批 Stage 2 RQ/SID 区分度参考；尚未建候选树 |
+| 23 | CARE | arXiv:2611.20721v1《CARE: Contrastive-Anchored Residual Encoding with Listwise Reconstruction for Retrieval-Oriented Semantic IDs》· `papers/23_CARE.pdf` · `src/2611.20721/` · `md/23_CARE.md` | **无官方仓库**（arXiv 源与检索均未见作者代码；论文脚注仅引用其量化内核 R3-VAE 的公开实现 https://github.com/wwqq/R3-VAE，不是 CARE 本身） | CARE-SID：残差对齐网络 + query–document 对比损失 + anchor/重建约束 + 零初始化输出层；CARE-LR：listwise reconstruction 代理召回；量化沿用 R3-VAE 的 reference-vector rating residual quantization（hard top-1 cosine） | 检索对齐 SID 参考；尚未建候选树 |
+| 24 | AST | arXiv:2611.11549v1《Not All Branches Are Equal: Adaptive Semantic ID Construction for Generative Recommendation》（RecSys '26）· `papers/24_AST.pdf` · `src/2611.11549/` · `md/24_AST.md` | **无官方仓库**（TeX/arXiv 元数据与公开检索均未见代码链接） | 自顶向下聚类的 silhouette 驱动自适应分支 `K_v`（含容量下界 `K_min`）；分支质量约束 `Σ_i π_i z_ij ≥ ρ` 的 MILP（`z_ij∈{0,1}`，`Σ_j z_ij=1`）；AST-V1/V2 变体与叶桶唯一 SID | 前缀树结构/分支不平衡参考；尚未建候选树 |
+
 ## 读取与校验
 
 - 论文 Markdown：`md/NN_*.md`；公式审计：`FORMULA_AUDIT.md`（块数、平衡性、关键公式抽样）。
