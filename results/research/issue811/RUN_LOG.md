@@ -10,3 +10,4 @@
 - 2026-12-07: independent reference checks written to `results/research/issue811/alignment_metrics.json` (`behavior_check.py`); all nine behaviors pass, cumulative-vs-manual max error 1.19e-07, reload 0.
 - 2026-12-07: ALIGNED evidence written to `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/356d0074ad7c687b5714ee947ae87f4d6f4f3e86__noconfig__issue811.json` (paper path, reprodce_data artifacts hashed).
 - 2026-12-07: HiD-VAE registered in `results/research/issue354/ACCEPTANCE.json`; `audit_ten.py` -> `ALIGNED (20/20)`.
+- 2026-12-07: commits `356d0074ad` (implementation) and `535ddd8f9c` (evidence) pushed to `main`; remote confirmed at `535ddd8f9c`.
