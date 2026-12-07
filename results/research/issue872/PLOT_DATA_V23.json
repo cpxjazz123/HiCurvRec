@@ -1,0 +1,502 @@
+{
+  "schema": "genrec.issue872.plot_data/1",
+  "repo_sha": "4d683904faa224f6e01590f6d2720eaa6f300f80",
+  "sources": {
+    "issue857": {
+      "path": "results/research/issue857/MAIN_TABLES.json",
+      "sha256": "43aab13d3d1fcef08b17c5ffabf24fc8cafc0fec5df802e7afb1e440d6bc7c60"
+    },
+    "issue865": {
+      "path": "results/research/issue865/OVERHEAD_TABLE.json",
+      "sha256": "42dbdfada574552e09f00d7d5041457353d2eaf7edbe9becb8cd6212006c195c"
+    },
+    "issue868": {
+      "path": "results/research/issue868/REFERENCE_PROVENANCE_V23.json",
+      "sha256": "06a65735cd20e235816eb618555d7e5039bb85d64ce9ab0ffed6de0da309e439"
+    },
+    "issue869": {
+      "path": "results/research/issue869/BASELINE_COMPARISON_V23.json",
+      "sha256": "4f717ac414b3685e1259fc9e90bfe05aa9a5a7721ce11fb3ceb428244582c204"
+    }
+  },
+  "series": {
+    "A": [
+      {
+        "motif": "wedge",
+        "arm": "TIGER_2018_graphwedge_geokernel_v22_rq",
+        "groups": [
+          {
+            "group": "K_geo v23",
+            "hits": 2497,
+            "recall_at_10": 0.10079928952042629,
+            "ndcg_at_10": 0.07336059638483888,
+            "source": "issue857:arms.graphwedge.stage3"
+          },
+          {
+            "group": "frozen Euclidean baseline",
+            "hits": 2451,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#501",
+            "seeds": null,
+            "source": "issue857:arms.graphwedge.baseline.mean",
+            "missing": "aggregate baseline records hits only (no R@10/NDCG@10 in the named sources)"
+          },
+          {
+            "group": "Stage-1",
+            "hits": 2611,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#604 (Stage-1)",
+            "source": "issue857:arms.graphwedge.stage1.hits",
+            "missing": "Stage-1 reference records hits only"
+          },
+          {
+            "group": "base_rq",
+            "hits": 2093,
+            "recall_at_10": 0.08449055385112224,
+            "ndcg_at_10": null,
+            "source": "issue857:arms.graphwedge.references.base_rq + issue868:references[wedge,base_rq]",
+            "missing": "base_rq reference records hits and R@10 only"
+          }
+        ]
+      },
+      {
+        "motif": "m4",
+        "arm": "TIGER_2018_graphm4_geokernel_v20_rq",
+        "groups": [
+          {
+            "group": "K_geo v23",
+            "hits": 2372,
+            "recall_at_10": 0.09575326982076537,
+            "ndcg_at_10": 0.07229425149048485,
+            "source": "issue857:arms.graphm4.stage3"
+          },
+          {
+            "group": "frozen Euclidean baseline",
+            "hits": 2306,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#495",
+            "seeds": null,
+            "source": "issue857:arms.graphm4.baseline.mean",
+            "missing": "aggregate baseline records hits only (no R@10/NDCG@10 in the named sources)"
+          },
+          {
+            "group": "Stage-1",
+            "hits": 2404,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#663 (Stage-1)",
+            "source": "issue857:arms.graphm4.stage1.hits",
+            "missing": "Stage-1 reference records hits only"
+          },
+          {
+            "group": "base_rq",
+            "hits": 2093,
+            "recall_at_10": 0.08449055385112224,
+            "ndcg_at_10": null,
+            "source": "issue857:arms.graphm4.references.base_rq + issue868:references[m4,base_rq]",
+            "missing": "base_rq reference records hits and R@10 only"
+          }
+        ]
+      },
+      {
+        "motif": "m3",
+        "arm": "TIGER_2018_graphm3_geokernel_v23_rq",
+        "groups": [
+          {
+            "group": "K_geo v23",
+            "hits": 2414,
+            "recall_at_10": 0.09744873243985144,
+            "ndcg_at_10": 0.07143570556699641,
+            "source": "issue857:arms.graphm3.stage3"
+          },
+          {
+            "group": "frozen Euclidean baseline",
+            "hits": 2301.3333333333335,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#653 (3 seeds)",
+            "seeds": [
+              2367,
+              2237,
+              2300
+            ],
+            "source": "issue857:arms.graphm3.baseline.mean",
+            "missing": "aggregate baseline records hits only (no R@10/NDCG@10 in the named sources)"
+          },
+          {
+            "group": "Stage-1",
+            "hits": 2366,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#579 (Stage-1)",
+            "source": "issue857:arms.graphm3.stage1.hits",
+            "missing": "Stage-1 reference records hits only"
+          },
+          {
+            "group": "base_rq",
+            "hits": 2093,
+            "recall_at_10": 0.08449055385112224,
+            "ndcg_at_10": null,
+            "source": "issue857:arms.graphm3.references.base_rq + issue868:references[m3,base_rq]",
+            "missing": "base_rq reference records hits and R@10 only"
+          }
+        ]
+      },
+      {
+        "motif": "recip",
+        "arm": "TIGER_2018_graphrecip_geokernel_v23_rq",
+        "groups": [
+          {
+            "group": "K_geo v23",
+            "hits": 2289,
+            "recall_at_10": 0.09240271274019053,
+            "ndcg_at_10": 0.06818729670514716,
+            "source": "issue857:arms.graphrecip.stage3"
+          },
+          {
+            "group": "frozen Euclidean baseline",
+            "hits": 2234.3333333333335,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#719 (3 seeds)",
+            "seeds": [
+              2104,
+              2227,
+              2372
+            ],
+            "source": "issue857:arms.graphrecip.baseline.mean",
+            "missing": "aggregate baseline records hits only (no R@10/NDCG@10 in the named sources)"
+          },
+          {
+            "group": "Stage-1",
+            "hits": 2282,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#729 (Stage-1)",
+            "source": "issue857:arms.graphrecip.stage1.hits",
+            "missing": "Stage-1 reference records hits only"
+          },
+          {
+            "group": "base_rq",
+            "hits": 2093,
+            "recall_at_10": 0.08449055385112224,
+            "ndcg_at_10": null,
+            "source": "issue857:arms.graphrecip.references.base_rq + issue868:references[recip,base_rq]",
+            "missing": "base_rq reference records hits and R@10 only"
+          }
+        ]
+      },
+      {
+        "motif": "ffl",
+        "arm": "TIGER_2018_graphffl_geokernel_v23_rq",
+        "groups": [
+          {
+            "group": "K_geo v23",
+            "hits": 2292,
+            "recall_at_10": 0.0925238172129824,
+            "ndcg_at_10": 0.06975611025285607,
+            "source": "issue857:arms.graphffl.stage3"
+          },
+          {
+            "group": "frozen Euclidean baseline",
+            "hits": 2279.0,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#700 (3 seeds)",
+            "seeds": [
+              2307,
+              2206,
+              2324
+            ],
+            "source": "issue857:arms.graphffl.baseline.mean",
+            "missing": "aggregate baseline records hits only (no R@10/NDCG@10 in the named sources)"
+          },
+          {
+            "group": "Stage-1",
+            "hits": 2321,
+            "recall_at_10": null,
+            "ndcg_at_10": null,
+            "name": "#683 (Stage-1)",
+            "source": "issue857:arms.graphffl.stage1.hits",
+            "missing": "Stage-1 reference records hits only"
+          },
+          {
+            "group": "base_rq",
+            "hits": 2093,
+            "recall_at_10": 0.08449055385112224,
+            "ndcg_at_10": null,
+            "source": "issue857:arms.graphffl.references.base_rq + issue868:references[ffl,base_rq]",
+            "missing": "base_rq reference records hits and R@10 only"
+          }
+        ]
+      }
+    ],
+    "B": [
+      {
+        "motif": "wedge",
+        "conditional_L2_given_L1": 0.3716864530818019,
+        "conditional_L3_given_L2": 0.7225989936556552,
+        "first_loss": {
+          "L1": 12474,
+          "L2": 7727,
+          "L3": 1268,
+          "full_SID": 806
+        },
+        "source": "issue857:arms.graphwedge.stage3"
+      },
+      {
+        "motif": "m4",
+        "conditional_L2_given_L1": 0.35529830810329477,
+        "conditional_L3_given_L2": 0.7019822282980178,
+        "first_loss": {
+          "L1": 12419,
+          "L2": 7964,
+          "L3": 1308,
+          "full_SID": 709
+        },
+        "source": "issue857:arms.graphm4.stage3"
+      },
+      {
+        "motif": "m3",
+        "conditional_L2_given_L1": 0.3450320512820513,
+        "conditional_L3_given_L2": 0.7568509057129587,
+        "first_loss": {
+          "L1": 12292,
+          "L2": 8174,
+          "L3": 1047,
+          "full_SID": 845
+        },
+        "source": "issue857:arms.graphm3.stage3"
+      },
+      {
+        "motif": "recip",
+        "conditional_L2_given_L1": 0.39268877677611447,
+        "conditional_L3_given_L2": 0.6474304970513901,
+        "first_loss": {
+          "L1": 12681,
+          "L2": 7343,
+          "L3": 1674,
+          "full_SID": 785
+        },
+        "source": "issue857:arms.graphrecip.stage3"
+      },
+      {
+        "motif": "ffl",
+        "conditional_L2_given_L1": 0.32930540637307554,
+        "conditional_L3_given_L2": 0.812177222071215,
+        "first_loss": {
+          "L1": 13600,
+          "L2": 7493,
+          "L3": 691,
+          "full_SID": 696
+        },
+        "source": "issue857:arms.graphffl.stage3"
+      }
+    ],
+    "C": [
+      {
+        "motif": "wedge",
+        "kernel_s": 6.278,
+        "svd_s": 13.352,
+        "total_s": 19.63,
+        "zero_curvature_s": 12.015,
+        "edges": 230728,
+        "valid_items": 9913,
+        "hits": 2497,
+        "delta_hits_vs_baseline": 46,
+        "source": "issue865:benchmark.wedge + issue857:arms.graphwedge.baseline.delta_hits"
+      },
+      {
+        "motif": "m4",
+        "kernel_s": 1.043,
+        "svd_s": 60.408,
+        "total_s": 61.451,
+        "zero_curvature_s": 52.481,
+        "edges": 786506,
+        "valid_items": 9754,
+        "hits": 2372,
+        "delta_hits_vs_baseline": 66,
+        "source": "issue865:benchmark.m4 + issue857:arms.graphm4.baseline.delta_hits"
+      },
+      {
+        "motif": "m3",
+        "kernel_s": 4.012,
+        "svd_s": 12.236,
+        "total_s": 16.248,
+        "zero_curvature_s": 16.682,
+        "edges": 146894,
+        "valid_items": 7852,
+        "hits": 2414,
+        "delta_hits_vs_baseline": 112.66666666666652,
+        "source": "issue865:benchmark.m3 + issue857:arms.graphm3.baseline.delta_hits"
+      },
+      {
+        "motif": "recip",
+        "kernel_s": 1.31,
+        "svd_s": 6.728,
+        "total_s": 8.039,
+        "zero_curvature_s": 2.636,
+        "edges": 7156,
+        "valid_items": 2052,
+        "hits": 2289,
+        "delta_hits_vs_baseline": 54.666666666666515,
+        "source": "issue865:benchmark.recip + issue857:arms.graphrecip.baseline.delta_hits"
+      },
+      {
+        "motif": "ffl",
+        "kernel_s": 3.998,
+        "svd_s": 12.436,
+        "total_s": 16.433,
+        "zero_curvature_s": 9.943,
+        "edges": 71310,
+        "valid_items": 6883,
+        "hits": 2292,
+        "delta_hits_vs_baseline": 13.0,
+        "source": "issue865:benchmark.ffl + issue857:arms.graphffl.baseline.delta_hits"
+      }
+    ],
+    "D": {
+      "base_rq": 2093,
+      "v23_mean": 2372.8,
+      "v23_best": 2497,
+      "v23_arms": [
+        {
+          "method": "K_geo v23 (wedge)",
+          "arm": "TIGER_2018_graphwedge_geokernel_v22_rq",
+          "hits": 2497
+        },
+        {
+          "method": "K_geo v23 (m4)",
+          "arm": "TIGER_2018_graphm4_geokernel_v20_rq",
+          "hits": 2372
+        },
+        {
+          "method": "K_geo v23 (m3)",
+          "arm": "TIGER_2018_graphm3_geokernel_v23_rq",
+          "hits": 2414
+        },
+        {
+          "method": "K_geo v23 (recip)",
+          "arm": "TIGER_2018_graphrecip_geokernel_v23_rq",
+          "hits": 2289
+        },
+        {
+          "method": "K_geo v23 (ffl)",
+          "arm": "TIGER_2018_graphffl_geokernel_v23_rq",
+          "hits": 2292
+        }
+      ],
+      "external_arms": [
+        {
+          "method": "ReSID",
+          "arm": "TIGER_2018_resid_rq",
+          "hits": 2422
+        },
+        {
+          "method": "QuaSID",
+          "arm": "TIGER_2018_quasid2_rq",
+          "hits": 2383
+        },
+        {
+          "method": "CoST",
+          "arm": "TIGER_2018_cost3_rq",
+          "hits": 2283
+        },
+        {
+          "method": "MME-SID",
+          "arm": "TIGER_2018_mmesid_rq",
+          "hits": 2188
+        },
+        {
+          "method": "Guided SID",
+          "arm": "TIGER_2018_guided_rq",
+          "hits": 2135
+        },
+        {
+          "method": "QINCo",
+          "arm": "TIGER_2018_qinco3_rq",
+          "hits": 2070
+        },
+        {
+          "method": "HypRQ-VAE",
+          "arm": "TIGER_2018_hyprq_rq",
+          "hits": 2032
+        },
+        {
+          "method": "DRQ",
+          "arm": "TIGER_2018_drqk_rq",
+          "hits": 2024
+        },
+        {
+          "method": "RQ-OPQ",
+          "arm": "TIGER_2018_rqopq_rq",
+          "hits": 2014
+        },
+        {
+          "method": "SimVQ",
+          "arm": "TIGER_2018_simrq_rq",
+          "hits": 1992
+        },
+        {
+          "method": "GRIT-VQ",
+          "arm": "TIGER_2018_grit3_rq",
+          "hits": 1982
+        },
+        {
+          "method": "R3-VAE",
+          "arm": "TIGER_2018_r3_rq",
+          "hits": 1922
+        },
+        {
+          "method": "SDQ-VAE",
+          "arm": "TIGER_2018_sdq_rq",
+          "hits": 1909
+        },
+        {
+          "method": "HyperVQ",
+          "arm": "TIGER_2018_hypervq_rq",
+          "hits": 1849
+        },
+        {
+          "method": "AdaSID",
+          "arm": "TIGER_2018_adasid_rq",
+          "hits": 1843
+        },
+        {
+          "method": "DIGER",
+          "arm": "TIGER_2018_diger_rq",
+          "hits": 1791
+        },
+        {
+          "method": "Rotation Trick",
+          "arm": "TIGER_2018_rot2_rq",
+          "hits": 1735
+        },
+        {
+          "method": "LETTER",
+          "arm": "TIGER_2018_letter5_rq",
+          "hits": 1704
+        },
+        {
+          "method": "HG-Rec",
+          "arm": "TIGER_2018_hgrec3_rq",
+          "hits": 1686
+        },
+        {
+          "method": "DRQ+CL",
+          "arm": "TIGER_2018_drqcl_rq",
+          "hits": 1495
+        },
+        {
+          "method": "GHRQ-VAE",
+          "arm": "TIGER_2018_geohrq_rq",
+          "hits": 1286
+        }
+      ],
+      "source": "issue869:BASELINE_COMPARISON_V23.json"
+    }
+  }
+}
