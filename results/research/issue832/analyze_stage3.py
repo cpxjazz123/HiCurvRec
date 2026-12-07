@@ -63,9 +63,9 @@ def summary(t: dict) -> dict:
 
 c = trace(CAND)
 final = json.loads((CAND / "test_final.json").read_text())
-metrics = json.loads((ROOT / "results/research/issue786/stage2_metrics.json").read_text())
+metrics = json.loads((ROOT / "results/research/issue832/stage2_metrics.json").read_text())
 out = {
-    "schema": "genrec.issue786.stage3_analysis/1",
+    "schema": "genrec.issue832.stage3_analysis/1",
     "candidate": {
         "arm": ARM, "generation": GEN,
         "test_final_recall@10": final["test_recall@10"],
@@ -109,7 +109,7 @@ for name, (arm, gen, hits) in REFS.items():
             "gained_rows": int((base_hit & ~h).sum()), "lost_rows": int((~base_hit & h).sum()),
         }
 out["verdict"] = "PASS" if out["candidate"]["hits"] > 2451.0 else "FAIL"
-(ROOT / "results/research/issue786/STAGE3_ANALYSIS.json").write_text(
+(ROOT / "results/research/issue832/STAGE3_ANALYSIS.json").write_text(
     json.dumps(out, indent=2) + "\n")
 print(json.dumps(out["candidate"], indent=2))
 print(json.dumps(out["paired"], indent=2))
