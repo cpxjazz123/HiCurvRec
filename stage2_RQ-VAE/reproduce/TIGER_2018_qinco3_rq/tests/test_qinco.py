@@ -83,6 +83,7 @@ def test_interfaces_and_reload():
     with torch.no_grad():
         tokens = rq(x)[3]
     path = Path("results/research/issue431_qinco_stack.pt")
+    path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(rq.state_dict(), path)
     other = _stack()
     other.load_state_dict(torch.load(path))

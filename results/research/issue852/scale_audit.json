@@ -1,0 +1,50 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 1024,
+  "world_size": 1,
+  "lr": 0.0001,
+  "optimizer": "Adam",
+  "weight_decay": 0.0,
+  "gradient_clip": 0.0,
+  "scheduler": "reduce_lr_plateau",
+  "plateau_factor": 0.1,
+  "plateau_patience": 10,
+  "plateau_min_lr": 1.0000000000000002e-06,
+  "beta": 0.25,
+  "per_batch_optimizer_step": true,
+  "scheduler_step": "per_epoch_on_validation_mse",
+  "steps_per_epoch": 9,
+  "validation_items": 989,
+  "losses": {
+    "reconstruction": 0.000505636096931994,
+    "quantization": 0.001050479814875871,
+    "prefix_reconstruction": 0.0025211513973772528,
+    "total": 0.0037381118163466454
+  },
+  "raw_auxiliary": {
+    "quantization": 0.001050479814875871,
+    "prefix_reconstruction": 0.0025211513973772528
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.013365776086161667,
+    "quantization": 0.014175501998579568,
+    "prefix_reconstruction": 0.997801666892425
+  },
+  "grad_norm_mean": {
+    "reconstruction": 0.0017123349269145046,
+    "quantization": 0.0018553972046329644,
+    "prefix_reconstruction": 0.13056144811160128
+  },
+  "grad_norm_total_mean": 0.13084807731721876,
+  "grad_norm_scope": "encoder.rq.decoder",
+  "weights": {
+    "reconstruction": 1.0,
+    "quantization": 1.0,
+    "prefix_reconstruction": 1.0
+  },
+  "audit_batches": 5,
+  "collision_after_1_epoch": 0.9816569240072566,
+  "raw_unique_after_1_epoch": 182,
+  "validation_mse_after_1_epoch": 0.0014643558236055595,
+  "metrics": "results/research/issue852/run/training_metrics.jsonl"
+}

@@ -1,0 +1,294 @@
+{
+  "epochs": 100,
+  "eval_interval": 5,
+  "batch_size_per_rank": 1024,
+  "world_size": 1,
+  "lr": 0.0001,
+  "optimizer": "Adam",
+  "weight_decay": 0.0,
+  "gradient_clip": 0.0,
+  "scheduler": "reduce_lr_plateau",
+  "plateau_factor": 0.1,
+  "plateau_patience": 10,
+  "beta": 0.25,
+  "per_batch_optimizer_step": true,
+  "scheduler_step": "per_epoch_on_validation_mse",
+  "steps_per_epoch": 9,
+  "validation_items": 989,
+  "metrics": {
+    "active_codes": [
+      3,
+      5,
+      14
+    ],
+    "perplexity": [
+      1.0020586387699804,
+      2.64358317816894,
+      4.802212963071074
+    ],
+    "O_pi_per_level": [
+      0.9995969164197532,
+      0.4191677519352587,
+      0.2590308791672992
+    ],
+    "K_eff_per_level": [
+      1.0004032461221375,
+      2.385679707904753,
+      3.860543589299769
+    ],
+    "O_pi": 0.9995969164197532,
+    "K_eff": 1.0004032461221375,
+    "collision": 0.9981858496270913,
+    "raw_unique": 18,
+    "items": 9922,
+    "sigma2": "per-level residual variance",
+    "level_metrics": [
+      {
+        "level": 0,
+        "used_codes": 3,
+        "perplexity": 1.0020586387699804,
+        "O_pi": 0.9995969164197532,
+        "K_eff": 1.0004032461221375,
+        "sigma2": 1.6299368326144759e-06,
+        "codebook": "embedding table"
+      },
+      {
+        "level": 1,
+        "used_codes": 5,
+        "perplexity": 2.64358317816894,
+        "O_pi": 0.4191677519352587,
+        "K_eff": 2.385679707904753,
+        "sigma2": 1.6258015875791898e-06,
+        "codebook": "base table"
+      },
+      {
+        "level": 2,
+        "used_codes": 14,
+        "perplexity": 4.802212963071074,
+        "O_pi": 0.2590308791672992,
+        "K_eff": 3.860543589299769,
+        "sigma2": 7.147561973397387e-07,
+        "codebook": "base table"
+      }
+    ],
+    "reload_differing_items": 0
+  },
+  "trend": [
+    {
+      "epoch": 5,
+      "collision": 0.989921386817174,
+      "raw_unique": 100,
+      "recon": 0.0003074313572142273,
+      "quantization": 0.0001450434501748532,
+      "prefix_reconstruction": 0.00034810425131581724,
+      "validation_mse": 9.29013120633888e-05,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 10,
+      "collision": 0.993448901431163,
+      "raw_unique": 65,
+      "recon": 0.0002175152039853856,
+      "quantization": 2.1261674191919155e-05,
+      "prefix_reconstruction": 5.1028018788201734e-05,
+      "validation_mse": 1.2653015358081601e-05,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 15,
+      "collision": 0.9951622656722435,
+      "raw_unique": 48,
+      "recon": 0.000206363110919483,
+      "quantization": 9.223776942235418e-06,
+      "prefix_reconstruction": 2.2137064661365002e-05,
+      "validation_mse": 6.621615929176882e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 20,
+      "collision": 0.9951622656722435,
+      "raw_unique": 48,
+      "recon": 0.00020624026365112513,
+      "quantization": 6.147894055175129e-06,
+      "prefix_reconstruction": 1.475494536862243e-05,
+      "validation_mse": 4.6290931855945185e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 25,
+      "collision": 0.9963716992541827,
+      "raw_unique": 36,
+      "recon": 0.00020633502572309226,
+      "quantization": 4.762850949191488e-06,
+      "prefix_reconstruction": 1.1430842278059572e-05,
+      "validation_mse": 3.5380377246799556e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 30,
+      "collision": 0.9967748437814956,
+      "raw_unique": 32,
+      "recon": 0.00020480026432778686,
+      "quantization": 3.916655259672552e-06,
+      "prefix_reconstruction": 9.399971531820484e-06,
+      "validation_mse": 2.877882571610329e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 35,
+      "collision": 0.997278774440637,
+      "raw_unique": 27,
+      "recon": 0.00020394288003444672,
+      "quantization": 3.416694880797877e-06,
+      "prefix_reconstruction": 8.200067895813845e-06,
+      "validation_mse": 2.407808566825696e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 40,
+      "collision": 0.99768191896795,
+      "raw_unique": 23,
+      "recon": 0.00020104348368477076,
+      "quantization": 3.2378343348682392e-06,
+      "prefix_reconstruction": 7.770802767481655e-06,
+      "validation_mse": 2.0207350374895354e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 45,
+      "collision": 0.9975811328361217,
+      "raw_unique": 24,
+      "recon": 0.00019512594735715538,
+      "quantization": 3.465909685473889e-06,
+      "prefix_reconstruction": 8.318183063238394e-06,
+      "validation_mse": 1.8375115638600683e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 50,
+      "collision": 0.9977827050997783,
+      "raw_unique": 22,
+      "recon": 0.00018750005983747542,
+      "quantization": 3.2306104458257323e-06,
+      "prefix_reconstruction": 7.753465069981758e-06,
+      "validation_mse": 1.6205151696266613e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 55,
+      "collision": 0.998085063495263,
+      "raw_unique": 19,
+      "recon": 0.00018427571922075003,
+      "quantization": 2.6350448933953885e-06,
+      "prefix_reconstruction": 6.324107744148932e-06,
+      "validation_mse": 1.3604228591020958e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 60,
+      "collision": 0.998085063495263,
+      "raw_unique": 19,
+      "recon": 0.00018257233023177832,
+      "quantization": 2.2544502371601993e-06,
+      "prefix_reconstruction": 5.410680842032889e-06,
+      "validation_mse": 1.2052409996865252e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 65,
+      "collision": 0.9982866357589196,
+      "raw_unique": 17,
+      "recon": 0.00018250478024128824,
+      "quantization": 1.9883932509401347e-06,
+      "prefix_reconstruction": 4.772143711306853e-06,
+      "validation_mse": 1.0663018438539442e-06,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 70,
+      "collision": 0.9982866357589196,
+      "raw_unique": 17,
+      "recon": 0.00018226100655738264,
+      "quantization": 1.7865793324745027e-06,
+      "prefix_reconstruction": 4.287790034140926e-06,
+      "validation_mse": 9.589304269881894e-07,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 75,
+      "collision": 0.9982866357589196,
+      "raw_unique": 17,
+      "recon": 0.0001819239987526089,
+      "quantization": 1.6386588868044782e-06,
+      "prefix_reconstruction": 3.932781510229688e-06,
+      "validation_mse": 8.831315163496592e-07,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 80,
+      "collision": 0.9982866357589196,
+      "raw_unique": 17,
+      "recon": 0.00018183486827183515,
+      "quantization": 1.527086737951322e-06,
+      "prefix_reconstruction": 3.6650080801337026e-06,
+      "validation_mse": 8.384463366938433e-07,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 85,
+      "collision": 0.9982866357589196,
+      "raw_unique": 17,
+      "recon": 0.00018153265409637243,
+      "quantization": 1.4205573961589835e-06,
+      "prefix_reconstruction": 3.409337523407885e-06,
+      "validation_mse": 7.751780228747697e-07,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 90,
+      "collision": 0.9982866357589196,
+      "raw_unique": 17,
+      "recon": 0.000181959243491292,
+      "quantization": 1.3440725297186873e-06,
+      "prefix_reconstruction": 3.2257739803753793e-06,
+      "validation_mse": 7.300706169708313e-07,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 95,
+      "collision": 0.9981858496270913,
+      "raw_unique": 18,
+      "recon": 0.000181600044015795,
+      "quantization": 1.2730105254377122e-06,
+      "prefix_reconstruction": 3.0552253065252444e-06,
+      "validation_mse": 6.88606516257516e-07,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 100,
+      "collision": 0.9981858496270913,
+      "raw_unique": 18,
+      "recon": 0.00018136265862267464,
+      "quantization": 1.2198684089526068e-06,
+      "prefix_reconstruction": 2.9276841360115213e-06,
+      "validation_mse": 6.602038262097431e-07,
+      "lr": 0.0001
+    }
+  ],
+  "final_epoch_row": {
+    "epoch": 100,
+    "loss": 0.0001855102163972333,
+    "recon": 0.00018136265862267464,
+    "quantization": 1.2198684089526068e-06,
+    "prefix_reconstruction": 2.9276841360115213e-06,
+    "validation_mse": 6.602038262097431e-07,
+    "lr": 0.0001
+  },
+  "train_end": {
+    "final_collision": 0.9981858496270913,
+    "unique_after_extend": 9922,
+    "total_wall_time_s": 30.891
+  },
+  "metrics_jsonl": "results/research/issue852/sentinel/training_metrics.jsonl",
+  "policy": "50-100 epoch short-run diagnostics; not a formal Stage2 run"
+}

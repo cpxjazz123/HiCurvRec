@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import subprocess
@@ -108,6 +109,23 @@ EVAL_INTERVAL       = CONFIG.EVAL_INTERVAL
 # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
 # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
 # 保留 best-collision checkpoint 仅作为导出用的最后一次快照.
+
+# === Issue #852: author QINCo1 optimisation regime ===
+# qinco_v1/train_qinco.py trains Adam at lr 1e-4 with one optimizer step per
+# mini-batch, and the qinco1.yaml scheduler is reduce_lr_plateau(factor 0.1,
+# patience 10, min_lr 1e-2*lr, threshold 1e-10) on held-out vector MSE.  The
+# project keeps 1000 epochs (CLAUDE.md §18) but no early stop.  The QINCo paper
+# architecture is unchanged; the project's 3-level RQ stack and 64-wide/4-block
+# conditional networks are recorded as an approximate adaptation in the
+# alignment evidence.
+AUDIT_TERMS = ("reconstruction", "quantization", "prefix_reconstruction")
+CORE_MODULE_PREFIXES = ("encoder.", "rq.", "decoder.")
+SCALE_AUDIT_BATCHES = 5
+VALIDATION_FRACTION = 0.1
+PLATEAU_FACTOR = 0.1
+PLATEAU_PATIENCE = 10
+PLATEAU_THRESHOLD = 1e-10
+PLATEAU_MIN_LR_FACTOR = 1e-2
 
 
 # === DDP launcher 配置 (与 stage3 不同 master_port 避免冲突) ===
@@ -224,6 +242,137 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
     return result
 
 
+def _core_parameters(model: nn.Module) -> list[nn.Parameter]:
+    raw = model.module if isinstance(model, DDP) else model
+    return [parameter for name, parameter in raw.named_parameters()
+            if parameter.requires_grad and name.startswith(CORE_MODULE_PREFIXES)]
+
+
+def _gradient_norm(loss: torch.Tensor, parameters: list[nn.Parameter]) -> float:
+    grads = torch.autograd.grad(loss, parameters, retain_graph=True, allow_unused=True)
+    total = 0.0
+    for grad in grads:
+        if grad is not None:
+            total += float(grad.detach().pow(2).sum())
+    return math.sqrt(total)
+
+
+def _split_train_validation(embeddings: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """The author's held-out vector split for the plateau scheduler.
+
+    QINCo1 holds 10,000 of the training vectors out for validation.  The
+    project has 9,922 items, so 10% (at least one) is held out; the split is
+    seeded and identical on every rank.  SID export still covers every item.
+    """
+    if len(embeddings) <= 10:
+        return embeddings, embeddings[:0]
+    count = max(1, int(round(VALIDATION_FRACTION * len(embeddings))))
+    order = torch.randperm(len(embeddings), generator=torch.Generator().manual_seed(SEED))
+    validation = embeddings[order[:count]]
+    training = embeddings[order[count:]]
+    return training, validation
+
+
+@torch.no_grad()
+def _quantization_mse(model: nn.Module, vectors: torch.Tensor, device: torch.device) -> float:
+    """Held-out vector MSE used by the author's ReduceLROnPlateau step.
+
+    qinco_v1 computes ``mean((xhat - x)^2)`` over held-out vectors.  This
+    wrapper has an encoder in front of the RQ stack, so the same quantity is
+    measured at the quantiser input (encoder latent vs cumulative
+    reconstruction); the author's normalisation (sum / batch / dim) is kept.
+    """
+    raw = model.module if isinstance(model, DDP) else model
+    was_training = raw.training
+    raw.eval()
+    total = 0.0
+    count = 0
+    for start in range(0, len(vectors), BATCH_SIZE_PER_RANK):
+        batch = vectors[start:start + BATCH_SIZE_PER_RANK].to(device)
+        encoded = raw.encoder(batch)
+        raw.rq(encoded)
+        prefixes = getattr(raw.rq, "qinco_prefixes", None)
+        if not prefixes:
+            raise RuntimeError("QINCo forward did not expose a cumulative reconstruction")
+        error = (prefixes[-1] - encoded).pow(2).sum()
+        total += float(error)
+        count += encoded.numel()
+    if was_training:
+        raw.train()
+    return total / max(count, 1)
+
+
+def train_epoch(
+    model: nn.Module,
+    loader,
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+    grad_clip: float,
+    audit: dict | None = None,
+    audit_batches: int = SCALE_AUDIT_BATCHES,
+) -> dict[str, float]:
+    """One epoch with one optimizer step per batch (Issue #852).
+
+    qinco_v1/train_qinco.py calls ``optimizer.step()`` inside the mini-batch
+    loop; the old epoch-level accumulated step is removed.  The scheduler is
+    the author's QINCo1 ReduceLROnPlateau, which is stepped once per epoch on
+    the held-out MSE, not per batch (qinco/qinco_tasks.py::step_scheduler).
+    ``audit`` collects the reconstruction / quantisation / prefix terms'
+    gradient norms on encoder+rq+decoder for the first ``audit_batches``.
+    """
+    model.train()
+    core_parameters = _core_parameters(model) if audit is not None else []
+    if audit is not None:
+        audit.setdefault("batches", [])
+    audit_left = int(audit_batches) if audit is not None else 0
+    totals = {"loss": 0.0, "reconstruction": 0.0, "quantization": 0.0,
+              "prefix_reconstruction": 0.0}
+    steps = 0
+    for (batch,) in loader:
+        batch = batch.to(device, non_blocking=True)
+        optimizer.zero_grad(set_to_none=True)
+        reconstructed, quant_parts, _, _ = model(batch)
+        loss, components = CRITERION(reconstructed, batch, quant_parts)
+        reconstruction = components["reconstruction"]
+        quantization = components["quantization"]
+        prefixes = getattr(
+            model.module if isinstance(model, DDP) else model, "rq").qinco_prefixes
+        latent = (model.module if isinstance(model, DDP) else model).rq.qinco_latent
+        prefix_loss = sum(torch.nn.functional.mse_loss(item, latent) for item in prefixes)
+        loss = loss + prefix_loss
+        if not torch.isfinite(loss):
+            raise RuntimeError("RQ-VAE loss became non-finite")
+        if audit_left > 0:
+            terms = {"reconstruction": reconstruction, "quantization": quantization,
+                     "prefix_reconstruction": prefix_loss}
+            term_norms = {name: _gradient_norm(terms[name], core_parameters)
+                          for name in AUDIT_TERMS}
+            total_norm = _gradient_norm(loss, core_parameters)
+            audit["batches"].append({
+                "step": steps,
+                "losses": {name: float(terms[name].detach()) for name in AUDIT_TERMS},
+                "grad_norm": term_norms,
+                "grad_norm_total": total_norm,
+                "grad_norm_share": {
+                    name: (term_norms[name] / total_norm if total_norm > 0 else 0.0)
+                    for name in AUDIT_TERMS
+                },
+            })
+            audit_left -= 1
+        loss.backward()
+        if grad_clip > 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+        optimizer.step()
+        totals["loss"] += float(loss.detach())
+        totals["reconstruction"] += float(reconstruction.detach())
+        totals["quantization"] += float(quantization.detach())
+        totals["prefix_reconstruction"] += float(prefix_loss.detach())
+        steps += 1
+    steps = max(steps, 1)
+    return {key: value / steps if key != "steps" else float(steps)
+            for key, value in totals.items()} | {"steps": float(steps)}
+
+
 def _tokenizer_config() -> SimpleNamespace:
     sizes = list(CODEBOOK_SIZE)
     if len(sizes) == 1:
@@ -245,7 +394,7 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-def main() -> None:
+def main(scale_audit: dict | None = None) -> None:
     # === DDP 初始化 ===
     if _single_card_mode():
         # One process, one rank, no process group: every collective below is
@@ -283,7 +432,10 @@ def main() -> None:
         raise ValueError("Training target item ids do not match the embedding rows")
 
     all_embeddings = torch.from_numpy(embeddings)
-    train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
+    # Issue #852: qinco_v1 holds vectors out for the plateau metric.  The SID
+    # export still runs on every item; only the optimisation split changes.
+    train_embeddings, validation_embeddings = _split_train_validation(
+        all_embeddings[torch.from_numpy(train_ids)])
     config = _tokenizer_config()
     model = RQVAE(config, in_dim=embeddings.shape[1], distance=DISTANCE).to(device)
     if XAVIER_INIT:
@@ -305,24 +457,29 @@ def main() -> None:
 
     if OPTIMIZER.lower() == "adagrad":
         optimizer = torch.optim.Adagrad(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+    elif OPTIMIZER.lower() == "adam":
+        optimizer = torch.optim.Adam(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
-    total_steps = max(1, EPOCHS * len(loader))
-    warmup_steps = max(0, WARMUP_EPOCHS * len(loader))
-
-    def lr_lambda(step: int) -> float:
-        if warmup_steps > 0 and step < warmup_steps:
-            return float(step + 1) / float(warmup_steps)
-        if total_steps <= warmup_steps:
-            return 1.0
-        return max(0.0, float(total_steps - step) / float(total_steps - warmup_steps))
-
-    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+    # qinco1.yaml: reduce_lr_plateau(factor 0.1, patience 10, min_lr 1e-2*lr,
+    # threshold 1e-10), stepped once per epoch on the held-out MSE.
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode="min", factor=PLATEAU_FACTOR, patience=PLATEAU_PATIENCE,
+        threshold=PLATEAU_THRESHOLD, min_lr=LR * PLATEAU_MIN_LR_FACTOR)
 
     if rank == 0:
         print(f"[RecBole RQ-VAE] device={device} all_items={len(all_embeddings)} train_items={len(train_embeddings)} world_size={world_size}", flush=True)
         print(f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} total_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}", flush=True)
         _record(rank, "train_start", config_sha256=CONFIG.sha256, config_path=CONFIG.path, epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size)
+
+        _record(rank, "train_start_details", steps_per_epoch=len(loader),
+                per_batch_optimizer_step=True, optimizer_steps_per_epoch=len(loader),
+                scheduler="reduce_lr_plateau",
+                scheduler_step="per_epoch_on_validation_mse",
+                validation_items=int(len(validation_embeddings)),
+                plateau_factor=PLATEAU_FACTOR, plateau_patience=PLATEAU_PATIENCE,
+                plateau_threshold=PLATEAU_THRESHOLD,
+                plateau_min_lr=LR * PLATEAU_MIN_LR_FACTOR)
 
     # === codebook init: only rank 0 (codebook 不是 DDP 参数, 全 rank 共享) ===
     if rank == 0:
@@ -339,64 +496,53 @@ def main() -> None:
     final_raw_unique = 0
     codebook_sizes = list(config.codebook_size)
 
+    validation_on_device = validation_embeddings.to(device)
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
-        model.train()
-        losses: list[float] = []
-        recons: list[float] = []
         _epoch_t0 = time.time()
-        # Single-card transcription of the four-rank recipe: each per-rank chunk 4096
-        # contributes its own batch mean, the gradients of the (here len(loader)) chunks
-        # accumulate, and one optimizer step closes the epoch. No assignment floor.
-        optimizer.zero_grad(set_to_none=True)
-        n_chunks = max(1, len(loader))
-        for (batch,) in loader:
-            batch = batch.to(device, non_blocking=True)
-            reconstructed, quant_parts, _, _ = model(batch)
-            # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
-            loss, components = CRITERION(reconstructed, batch, quant_parts)
-            recon_loss = components["reconstruction"]
-            # Issue 483: the paper sums the per-level prefix reconstruction errors,
-            # so the later prefixes' gradients pass through the accumulated
-            # reconstruction into the earlier codebooks and conditional networks.
-            prefixes = getattr(raw_module.rq, "qinco_prefixes", None)
-            if prefixes:
-                latent = raw_module.rq.qinco_latent
-                prefix_loss = sum(
-                    torch.nn.functional.mse_loss(item, latent)
-                    for item in prefixes)
-                loss = loss + prefix_loss
-                components["prefix_reconstruction"] = prefix_loss.detach()
-            if not torch.isfinite(loss):
-                raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            (loss / n_chunks).backward()
-            losses.append(float(loss.detach()))
-            recons.append(float(recon_loss.detach()))
-        if GRADIENT_CLIP_NORM > 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
-        optimizer.step()
-        scheduler.step()
+        # Issue #852: one optimizer step per mini-batch (qinco_v1 train loop).
+        stats = train_epoch(model, loader, optimizer, device, GRADIENT_CLIP_NORM,
+                            audit=scale_audit if epoch == 1 else None)
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
-        # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
-        local_loss = torch.tensor(float(np.mean(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.mean(recons)) if recons else 0.0, device=device)
+        # The author steps ReduceLROnPlateau once per epoch on held-out MSE;
+        # rank 0 measures and broadcasts so every rank keeps the same lr.
+        if rank == 0:
+            validation_mse = _quantization_mse(model, validation_on_device, device)
+        else:
+            validation_mse = 0.0
         if world_size > 1:
-            dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
-            dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
-        avg_loss = float(local_loss.item()) / max(world_size, 1)
-        avg_recon = float(local_recon.item()) / max(world_size, 1)
+            value = torch.tensor([validation_mse], device=device)
+            dist.broadcast(value, src=0)
+            validation_mse = float(value.item())
+        scheduler.step(validation_mse)
         cur_lr = optimizer.param_groups[0]["lr"]
 
-        # === 非 eval 间隔: 只 log train 行 ===
+        # === DDP all_reduce: 跨 rank 求平均 loss / recon / prefix ===
+        local = torch.tensor([stats["loss"], stats["reconstruction"],
+                              stats["quantization"], stats["prefix_reconstruction"]],
+                             device=device)
+        if world_size > 1:
+            dist.all_reduce(local, op=dist.ReduceOp.SUM)
+        avg_loss, avg_recon, avg_quant, avg_prefix = (
+            float(value) / max(world_size, 1) for value in local.tolist())
+        qinco_var = [float(getattr(layer.cond, "last_variance", 0.0))
+                     for layer in raw_module.rq.vq_layers if getattr(layer, "conditional", False)]
+
+        if rank == 0:
+            _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon,
+                    quantization=avg_quant, prefix_reconstruction=avg_prefix,
+                    lr=cur_lr, validation_mse=validation_mse,
+                    optimizer_steps=stats["steps"], epoch_time_s=epoch_time_s,
+                    qinco_candidate_variance=qinco_var,
+                    cumulative_time_s=round(time.time() - _T0, 3))
+
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
             if rank == 0:
-                print(f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} lr={cur_lr:.3e} time={epoch_time_s}s", flush=True)
-                qinco_var = [float(getattr(layer.cond, "last_variance", 0.0))
-                             for layer in raw_module.rq.vq_layers if getattr(layer, "conditional", False)]
-                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, epoch_time_s=epoch_time_s,
-                        qinco_candidate_variance=qinco_var, cumulative_time_s=round(time.time() - _T0, 3))
+                print(f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
+                      f"val_mse={validation_mse:.8e} lr={cur_lr:.3e} "
+                      f"steps={int(stats['steps'])} time={epoch_time_s}s", flush=True)
             continue
 
         # === eval 间隔: only rank 0 跑 (避免 4 卡 N× 全集评估) ===
@@ -430,8 +576,7 @@ def main() -> None:
                     flush=True,
                 )
                 _record(
-                    rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr,
-                    epoch_time_s=epoch_time_s,
+                    rank, "eval", epoch=epoch, lr=cur_lr, epoch_time_s=epoch_time_s,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
                 )
@@ -497,13 +642,12 @@ def main() -> None:
         dist.destroy_process_group()
 
 
-#: The single-card contract of the frozen recipe. On a host with one visible
-#: card the trainer runs in this process as the only rank instead of forking
-#: four, and the per-process batch is the four-rank global batch, so the
-#: optimisation regime does not move: the same six optimizer steps per epoch
-#: over the same samples, only the order of the summation differs.
+#: Issue #852: the author trains QINCo1 with batch 1024 and one optimizer step
+#: per mini-batch.  The single-card branch keeps that per-process batch (the
+#: four-card run would use 1024 per rank as well); the frozen 1000-epoch budget
+#: and the Stage3 protocol are untouched.
 SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
-SINGLE_CARD_BATCH = 4096
+SINGLE_CARD_BATCH = 1024
 
 
 def _visible_card_count() -> int:

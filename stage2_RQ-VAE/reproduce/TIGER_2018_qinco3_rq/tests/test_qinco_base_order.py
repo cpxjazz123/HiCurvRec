@@ -141,6 +141,7 @@ def test_first_layer_and_checkpoint_reload_still_hold():
         tokens = model.rq(latent)[3]
     assert torch.equal(tokens[:, 0], expected)
     path = Path("results/research/issue668_qinco_reload.pt")
+    path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.rq.state_dict(), path)
     other, _ = _model_and_latent(seed=80)
     other.rq.load_state_dict(torch.load(path))

@@ -138,6 +138,7 @@ def test_full_stack_regressions():
     assert torch.equal(tokens[:, 0], first_layer)
 
     path = Path("results/research/issue669_qinco_reload.pt")
+    path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.rq.state_dict(), path)
     other, _ = _model_and_latent(seed=92)
     other.rq.load_state_dict(torch.load(path))

@@ -541,3 +541,12 @@
 - **test_R@10 = 0.070039**、R@5 0.058534、NDCG@5 0.051304、NDCG@10 0.054974;旧同臂 Dec-06 generation R@10 0.075771,Issue #851 记录的旧参照 0.07860/0.0757。本次高于 0.065 采纳线但低于旧版。
 - in-test trace:24,772 行、`rank_mismatches=0`、`sid_in_final=0.083441`;Stage4 **PASS**;R2 **`r2:genrec/435/`**(54 文件,六件套齐全)。
 - 未重跑、未调参、未换种子。
+
+### 2026-12-08 #852:QINCo v2 重对齐(作者 Adam/1e-4/1024、per-batch、量级审计)
+
+- 作者 `facebookresearch/Qinco@5a324954`:QINCo1 Adam、lr 1e-4、wd 0、grad clip 0、batch 1024、每 mini-batch `optimizer.step()`;`reduce_lr_plateau(factor 0.1, patience 10, min_lr 1e-2·lr, threshold 1e-10)` 每 epoch 以 held-out MSE step。
+- 本树(config `61525686d2c9`)逐项对齐,并留出 10% 训练向量(989/9,922)供 plateau 指标;旧的每 epoch 累积一步删除,改为 **9 步/epoch**。M=3、L=4、h=64 与 768-d 输入作为 `approximate_adaptation` 记录。
+- 1-epoch:recon **5.0563e-4**、quant **1.0503e-3**、prefix **2.5208e-3**;梯度占比 0.0134 / 0.0142 / **0.9978**(prefix 为作者多前缀目标,注明口径);collision **0.981657**。
+- 100-epoch 哨兵:collision **0.998186**(18/9,922),active **3/5/14**,perplexity 1.00/2.64/4.80,`O_π` 0.9996/0.4192/0.2590,`K_eff` **1.0004**/2.3857/3.8605;重载 0 差异;validation MSE 6.6e-7,lr 未降。
+- 独立参考:候选函数误差 1.19e-7、硬选码 0、前缀梯度 0、步数 3/3、参数全 0;`pytest` **33 passed**;v2 证据(code path,8/8)→ `audit_ten.py` QINCo **ALIGNED**(带碰撞/`K_eff` 退化 warning),全仓 **21/21**。
+- 结论:机制对齐,但 per-batch + 作者参数未解决训练塌缩(旧版 0.9985);按 Issue #852 未启动正式 Stage2/Stage3。
