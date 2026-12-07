@@ -43,6 +43,7 @@ if __name__ == "__main__":
     _embeddings = launcher.embeddings_of(Path(__file__))
     if _embeddings is not None:
         t.EMBEDDING_FILE = _embeddings
+    t.REPO_ROOT = REPO
     t.main()
 '''
 
