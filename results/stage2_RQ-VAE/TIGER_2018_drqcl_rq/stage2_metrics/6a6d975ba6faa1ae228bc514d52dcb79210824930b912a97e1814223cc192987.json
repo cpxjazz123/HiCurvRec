@@ -1,0 +1,87 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_drqcl_rq",
+  "run_id": "stage2_66c716ed7e5942458489c8efca7191cf",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_66c716ed7e5942458489c8efca7191cf/TIGER_2018_drqcl_rq/result/item_sids.json",
+    "sha256": "6a6d975ba6faa1ae228bc514d52dcb79210824930b912a97e1814223cc192987"
+  },
+  "stage2_run_id": "stage2_66c716ed7e5942458489c8efca7191cf",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_66c716ed7e5942458489c8efca7191cf/TIGER_2018_drqcl_rq/result/item_sids.json",
+  "sid_sha256": "6a6d975ba6faa1ae228bc514d52dcb79210824930b912a97e1814223cc192987",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "l1_hard_er": 6.596468732401934,
+  "l1_positive_hit_rate": 0.11827870176005167,
+  "l1_negative_hit_probability": 0.01793060902101533,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 4632,
+  "distinct_l3_triples": 9028,
+  "distinct_full": 9028,
+  "l3_collision": 0.09010280185446484,
+  "l4_collision": null,
+  "l3_refinement_gain_bits": 1.669057256060368,
+  "conditional_g3_bits": null,
+  "conditional_g3_status": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 3.936593608675109,
+  "conditional_prefix_survival_difference": 0.8203028987660265,
+  "negative_sampling": "exact legal uniform catalogue negatives",
+  "entropy_bits": {
+    "L1": 6.2576072585399265,
+    "L2": 11.379565675849234,
+    "L3": 13.048622931909602
+  },
+  "codebook_occupancy": [
+    256,
+    256,
+    256
+  ],
+  "codebook_perplexity_post_refit": [
+    76.521905631361,
+    96.54802885926223,
+    117.01561741380941
+  ],
+  "codebook_keff_post_refit": [
+    5.5097623406686616,
+    6.337419402800714,
+    8.231707829078237
+  ],
+  "codebook_o_pi_post_refit": [
+    0.18149603161987574,
+    0.1577929337544028,
+    0.12148147392543901
+  ],
+  "codebook_sigma2_post_refit": [
+    0.001512883696705103,
+    0.0009139017201960087,
+    0.0006333777564577758
+  ],
+  "codebook_keff_source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_66c716ed7e5942458489c8efca7191cf/TIGER_2018_drqcl_rq/result/logs/training_metrics.jsonl train_end.drq_diagnostics",
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.09020358798629313,
+    "raw_unique": 7984,
+    "infonce": 5.6984161608146895,
+    "recon": 0.040671974533435074,
+    "lr": 0.0,
+    "wall_time_s": 2323.829,
+    "checkpoint_selection": "final_epoch",
+    "per_batch_optimizer_step": true,
+    "steps_per_epoch": 33
+  },
+  "sid_quality": null,
+  "graph_target": null,
+  "read_stage3_scores": false,
+  "notes": "issue835 manual record from the immutable run's item_sids.json + valid.parquet; O_pi/K_eff/perplexity come from the post-refit residual K-Means diagnostics; sigma2 is the per-level residual variance (paper's sigma2=Var(Z))",
+  "evaluator": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue835/stage2_layers.py",
+    "sha256": "1e514867d6981b058699881370a686213e1dbb51fb9afce460491365dbbc9dbf"
+  }
+}

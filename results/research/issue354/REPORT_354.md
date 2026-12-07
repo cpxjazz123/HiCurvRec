@@ -497,3 +497,11 @@
 - 100-epoch 哨兵(生产 schedule):collision **0.06319**、active **256/256/256**、perplexity 110.7/120.4/136.9、`O_π` 0.1039/0.1092/0.0909、**`K_eff` 9.62/9.16/11.00**;`differing_items=0`;无 K_eff≤1.1 风险。
 - 独立参考 17 项误差全 0;`pytest` **16 passed**;v2 证据(paper path,10/10 behaviors)→ `audit_ten.py` **20/20 ALIGNED**。
 - 未启动 1000-epoch 正式 Stage2/Stage3。
+
+### 2026-12-08 #835:DRQ-VAE+CL v2 完整 Stage2/Stage3(单次冻结协议)
+
+- Stage2 `stage2_66c716ed7e5942458489c8efca7191cf`(commit `4ed7404f66e1`,config `e73512ec3db9`):1000 epoch、2323.8 s;trainer 表 collision **0.090204**(9027/9922),Stage3 SID collision 0.090103(框架重导出,`original_differing_items=7`);占用 256/256/256;post-refit `K_eff` **5.510/6.337/8.232**,perplexity 76.5/96.6/117.0;终态 recon 0.040672、InfoNCE 5.69842;重载 vs trainer 导出 0/9922。
+- 分层指标:L1 Hard ER 6.59647,不同 L2 前缀 4632,不同三码 9028,L3 Refinement Gain 1.66906 bit。
+- Stage3 `Dec-08-2026_00-43-53`:单卡 world_size=1、batch 1024、150 epoch、seed 42、beam 20;**test_R@10 = 0.060350**、R@5 0.049855、NDCG@10 0.046287;旧 v1(#807)R@10 0.070039。**低于 0.065 门槛且低于 v1**,记录为负结果。
+- in-test trace:24772 行、`rank_mismatches=0`、`sid_in_final` 0.07194、`decode_trace.npz` sha `a54067c3…`;Stage4 **PASS**;R2 `r2:genrec/430/`(44 文件,六件套齐全)。
+- 未重跑、未调参、未换种子。
