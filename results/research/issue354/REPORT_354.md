@@ -567,3 +567,12 @@
 - Stage3 `Dec-08-2026_04-41-36`:单卡、batch 1024、150 epoch、seed 42、beam 20、trainer SHA `83618216…`;**test_R@10 = 0.068061**、R@5 0.056354、NDCG@5 0.049228、NDCG@10 0.052978。
 - 旧版 R@10 0.0826/0.08376;本次低 0.0145,但仍高于 0.065。in-test trace 24,772 行、`rank_mismatches=0`、`sid_in_final=0.083804`;Stage4 **PASS**;R2 **`r2:genrec/436/`**(53 文件,六件套齐全)。
 - 未重跑、未调参、未换种子。
+
+### 2026-12-08 #862:DRQ base v2 重对齐(per-batch、Var(Z) 诊断与量级审计)
+
+- 论文 `arXiv:2606.01844v1`:`λ=0` 连续重建 + 冻结编码器后 residual K-Means;K=4096(本树冻结 256);`σ²=1.0×Var(Z)`;通用 batch/lr/optimizer 未披露。
+- 本树:更新移入 batch 循环,**3 步/epoch**,scheduler horizon **3000 步**(1000×3);BatchNorm/结构不变。
+- 1-epoch:recon **0.386492**;梯度占比 1.0;RQ **零梯度、零更新**;pre-refit collision 0.036283,post-refit **0.038097**(9,544/9,922),active 256/256/256,`K_eff` 24.87/5.75/3.02。
+- 100-epoch 哨兵:pre-refit collision **0.977122**(227/9,922) → post-refit **0.081435**(9,114/9,922),active **256/256/256**,perplexity 175.19/171.86/174.89,`O_π` 0.0328/0.3133/0.5267,`K_eff` **30.47/3.19/1.90**;`σ²=0.0022307`;重载 0 差异;无退化 warning。
+- 独立参考:重建 0、refit 0、O_π 1.97e-9、K_eff 1.46e-8、σ² 0、步数 3/3、参数全 0;`pytest` **25 passed**;v2 证据(paper path,9/9)→ `audit_ten.py` DRQ **ALIGNED**,全仓 **21/21**。
+- 未启动正式 Stage2/Stage3;未调参、未重跑。

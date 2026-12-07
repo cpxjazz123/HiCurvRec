@@ -1,0 +1,128 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "beta": 0.25,
+  "contrastive_weight": 0.0,
+  "per_batch_optimizer_step": true,
+  "scheduler": "warmup_linear_per_batch",
+  "scheduler_step": "per_batch",
+  "schedule_epochs": 1000,
+  "total_steps": 3000,
+  "steps_per_epoch": 3,
+  "stage1_rq_in_graph": false,
+  "losses": {
+    "reconstruction": 0.38649246096611023,
+    "total": 0.38649246096611023
+  },
+  "raw_auxiliary": {
+    "contrastive": 0.0
+  },
+  "grad_norm_share": {
+    "reconstruction": 1.0
+  },
+  "grad_norm_scope": "encoder.decoder",
+  "rq_zero_grad": true,
+  "rq_unchanged": true,
+  "weights": {
+    "reconstruction": 1.0,
+    "contrastive": 0.0
+  },
+  "audit_batches": 3,
+  "collision_after_1_epoch": 0.03628300745817381,
+  "raw_unique_after_1_epoch": 9562,
+  "post_refit": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 171.31969948357664,
+        "O_pi": 0.04020814879989121,
+        "K_eff": 24.8705804631002,
+        "sigma2": 5.229957605479285e-05
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 180.35619095877323,
+        "O_pi": 0.17393692314914105,
+        "K_eff": 5.74921058677436,
+        "sigma2": 5.229957605479285e-05
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 181.08347442265966,
+        "O_pi": 0.33124724064586875,
+        "K_eff": 3.0188930722870064,
+        "sigma2": 5.229957605479285e-05
+      }
+    ],
+    "sigma2": 5.229957605479285e-05,
+    "sigma2_mode": "1.0*Var(Z)",
+    "active_codes": [
+      256,
+      256,
+      256
+    ],
+    "perplexity": [
+      171.31969948357664,
+      180.35619095877323,
+      181.08347442265966
+    ],
+    "O_pi_per_level": [
+      0.04020814879989121,
+      0.17393692314914105,
+      0.33124724064586875
+    ],
+    "K_eff_per_level": [
+      24.8705804631002,
+      5.74921058677436,
+      3.0188930722870064
+    ],
+    "O_pi": 0.33124724064586875,
+    "K_eff": 3.0188930722870064,
+    "collision": 0.03809715783108247,
+    "raw_unique": 9544,
+    "items": 9922,
+    "level_metrics": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 171.31969948357664,
+        "O_pi": 0.04020814879989121,
+        "K_eff": 24.8705804631002,
+        "sigma2": 5.229957605479285e-05
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 180.35619095877323,
+        "O_pi": 0.17393692314914105,
+        "K_eff": 5.74921058677436,
+        "sigma2": 5.229957605479285e-05
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 181.08347442265966,
+        "O_pi": 0.33124724064586875,
+        "K_eff": 3.0188930722870064,
+        "sigma2": 5.229957605479285e-05
+      }
+    ],
+    "reload_differing_items": 0,
+    "reported_collision": 0.03628300745817381
+  },
+  "sigma2_mode": "1.0*Var(Z)",
+  "paper_codebook_size": 4096,
+  "local_codebook_size": [
+    256,
+    256,
+    256
+  ],
+  "metrics": "results/research/issue862/run/training_metrics.jsonl"
+}
