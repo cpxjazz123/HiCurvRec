@@ -378,13 +378,23 @@ def tree_supports_single_gpu(tree: Path) -> bool:
     if not entry.is_file():
         return False
     try:
-        return bool(
-            SINGLE_GPU_MARKER.search(
-                entry.read_text(encoding="utf-8", errors="replace")
-            )
-        )
+        text = entry.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return False
+    if SINGLE_GPU_MARKER.search(text):
+        return True
+    # A launcher that never forks torchrun is single-process by construction
+    # (the offline GAOQ entry), so promising it one card cannot build a doomed
+    # four-rank rendezvous.
+    marker = "def _launch_via_torchrun"
+    if marker not in text:
+        return False
+    body = text.split(marker, 1)[1]
+    for stop in ("\ndef ", "\nif __name__"):
+        cut = body.find(stop)
+        if cut >= 0:
+            body = body[:cut]
+    return "torchrun" not in body and "subprocess" not in body
 
 
 #: How many Stage 2 jobs one card may host at the same time. The host has four
