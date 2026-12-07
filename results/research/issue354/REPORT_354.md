@@ -523,3 +523,12 @@
 - in-test trace:24772 行、`rank_mismatches=0`、`sid_in_final` 0.11929、manifest rank0 shard sha `6f0e80d3…`;Stage4 **PASS**;R2 `r2:genrec/434/`(35 文件,六件套齐全)。
 - 基础设施修复:GAOQ 依赖 numpy2 重建、单卡 launcher 判定、run 快照 EMBEDDING_FILE/REPO_ROOT 绑定、sid_quality/export_check 的离线检查点分支(均带回归测试)。
 - 未重跑、未调参、未换种子。
+
+### 2026-12-08 #850:Rotation Trick v2 重对齐(作者参数与 per-batch 更新)
+
+- 作者仓库 `cfifty/rotation_trick@99104924`(`src/scripts.sh`、`src/train_utils/{utils,schedulers}.py`):AdamW betas (0.9,0.99)、lr 1e-4、wd 1e-4、有效 batch 256(32×8)、β=1.0、线性 warmup 3000 → cosine 到 lr/2 共 50000 步,每个 mini-batch 都 step。
+- 本树(提交 `781c0cf9d9c8`,config `c3a17a03d7c7`)逐项对齐:batch 256 单步(单卡无累积拆分)、**每 batch optimizer/scheduler 一步**(39 步/epoch,删除 epoch 级累积更新)、其余参数全同;EMA/cosine 码本与 768-d 输入作为 `approximate_adaptation` 记录。
+- 1-epoch 真实入口:recon **5.0469e-4**、quantization **3.4469e-5**;梯度占比 recon **0.9588** / quant **0.1837**(无失衡);collision **0.03679**;`K_eff` 23.51/25.73/23.56。
+- 100-epoch 哨兵:collision **0.31949**、active **14/127/254**、perplexity 8.92/84.88/137.84、`O_π` 0.1492/0.0250/0.0352、`K_eff` **6.702/39.936/28.373**;`differing_items=0`。Level-1 使用集中为风险警告(非 K_eff 塌缩)。
+- 独立参考 8 项误差全 0(旋转 VJP/硬前向/单分支/步数/参数/重载/`K_eff`);`pytest` **24 passed**;v2 证据(code path,8/8 behaviors)→ `audit_ten.py` **21/21 ALIGNED**。
+- 未启动 1000-epoch 正式 Stage2/Stage3。

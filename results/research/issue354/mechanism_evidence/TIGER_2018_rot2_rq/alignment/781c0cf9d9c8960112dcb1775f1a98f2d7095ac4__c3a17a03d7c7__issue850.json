@@ -1,0 +1,315 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-07T16:09:06+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
+    "commit": "781c0cf9d9c8960112dcb1775f1a98f2d7095ac4",
+    "source_digest": "76a7466a9e7c1778d4054eaab5966358ce9e0475cbf7c7f16f2ed44d1025fe28",
+    "config_sha256": "c3a17a03d7c7082e60430697f9e3c64d54491e24f3209ee64992cc557c2be6ba",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 256,
+      "LR": 0.0001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 1.0,
+      "VQ_TYPE": "rot",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 0,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2410.06424v2",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/09_RotationTrick.md",
+        "sha256": "33d00c8904dc4e32a35fb7498d7f17e1d82c63d730c1cc152d3a35ef4d974a1f"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      },
+      {
+        "path": "reprodce_data/code/rotation_trick/src/models/vq_vae.py",
+        "sha256": "5ff4a1e76ef73f464a91f2624530d3b9ced210f63c7aabb6d3442cbcc7a2b119"
+      },
+      {
+        "path": "reprodce_data/code/rotation_trick/src/scripts.sh",
+        "sha256": "1f782955a6d3a5e425fe15b2e45c3261c40008c433f4511fa4cf5aa05601e4db"
+      },
+      {
+        "path": "reprodce_data/code/rotation_trick/src/train_utils/utils.py",
+        "sha256": "b3def42fb3e2e65f30dfb4a50f61074b94221abe1d8715ec66e4690dc3368605"
+      },
+      {
+        "path": "reprodce_data/code/rotation_trick/src/train_utils/schedulers.py",
+        "sha256": "90e5af7e3dfeffd96fe6515c82b877f4beb1e573c273e02d326694e5c3dcabf1"
+      }
+    ],
+    "equations": [
+      "Algorithm 1 / App A.5: rotated VJP with two Householder reflections",
+      "L = ||x - D(q~)||^2 + beta * ||e - sg(q)||^2 (EMA codebook)"
+    ],
+    "code_commit": "99104924a2a61d393be30567ee8a47b350050622"
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "Official repository settings are 32 samples x 8 accumulation (effective 256), lr 1e-4, weight_decay 1e-4, AdamW betas (0.9, 0.99), beta 1.0, 3000-step warmup and cosine decay to lr/2 over 50000 steps; this arm matches all of them except the accumulation split (single card uses one 256 batch per step, same effective batch). Two further differences are recorded: the author uses an EMA codebook (decay 0.8, cosine lookup, no codebook loss), while the frozen RQ-VAE SID contract keeps a learnable codebook trained by the codebook term and Euclidean residual lookup; switching either would change the verified #623-#655 operator and the frozen SID format, so both are kept and disclosed. Imagenet 256x256 images are replaced by 768-d item vectors, and the author's single-level VQ is the project's three-level residual stack.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "effective 256 (32 x 8 accumulation)",
+        "candidate": "256 in one step",
+        "reason": "single-card run keeps the same effective batch without an accumulation split; 9922 items -> 39 steps/epoch"
+      },
+      "lr": {
+        "paper": "1e-4 (author scripts.sh)",
+        "candidate": 0.0001,
+        "reason": "author default for the rot_vqvae run"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch (author train_loop calls optimizer.step and scheduler.step every batch)",
+        "candidate": "per batch: 39 optimizer/scheduler steps per epoch",
+        "reason": "Issue #850 removed the epoch-level accumulated update"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "both use F.mse_loss over the vector"
+        },
+        "commitment": {
+          "paper": "beta = 1.0",
+          "candidate": "beta = 1.0",
+          "reason": "paper Table hparams and author --commit_weight 1.0"
+        },
+        "codebook": {
+          "paper": "replaced by EMA (decay 0.8, no codebook loss)",
+          "candidate": "learnable codebook + codebook loss",
+          "reason": "frozen RQ-VAE SID/verified operator contract; recorded as an approximate adaptation"
+        }
+      },
+      "adam_betas": {
+        "paper": [
+          0.9,
+          0.99
+        ],
+        "candidate": [
+          0.9,
+          0.99
+        ]
+      },
+      "weight_decay": {
+        "paper": 0.0001,
+        "candidate": 0.0001
+      },
+      "warmup_steps": {
+        "paper": 3000,
+        "candidate": 3000
+      },
+      "decay_steps": {
+        "paper": 50000,
+        "candidate": 50000
+      },
+      "min_lr_factor": {
+        "paper": 0.5,
+        "candidate": 0.5
+      }
+    },
+    "epochs": 1000,
+    "optimizer": "AdamW",
+    "scheduler": "linear 3000-step warmup + cosine decay to lr/2 over 50000 steps",
+    "codebook": "learnable (project contract); author EMA decay 0.8 recorded above",
+    "lookup": "Euclidean residual lookup (author cosine lookup recorded above)"
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "rotation_vjp_matches_author",
+        "reference": "author src/models/vq_vae.py get_very_efficient_rotation + rot branch (scale ||q||/(||e||+1e-6), stop-grad half-angle, 2(e·u)qn term)",
+        "candidate": "model/rot.py RotationSTE.backward",
+        "input": "16x32 float64 random pairs",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue850/alignment_metrics.json"
+      },
+      {
+        "name": "hard_forward_is_nearest_code",
+        "reference": "paper: forward returns the nearest code; rotation only changes the backward",
+        "candidate": "RotVQLayer.forward",
+        "input": "7x8 random items, 16 codes",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue850/alignment_metrics.json"
+      },
+      {
+        "name": "single_rotation_branch",
+        "reference": "Issue #666: one stop-gradient rotation+scale at the decoder input",
+        "candidate": "RQVAE.forward",
+        "input": "5x8 real encoder/rq/decoder step",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue850/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_step",
+        "reference": "author train_loop steps every mini-batch; the old epoch-level update is removed",
+        "candidate": "train_rqvae.train_epoch with a counting optimizer",
+        "input": "6 samples / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue850/alignment_metrics.json"
+      },
+      {
+        "name": "author_parameter_alignment",
+        "reference": "author scripts.sh: batch 32x8=256, lr 1e-4, wd 1e-4, AdamW (0.9,0.99), beta 1.0, warmup 3000, cosine to lr/2 over 50000 steps",
+        "candidate": "config/train_config.json + train_rqvae constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue850/alignment_metrics.json"
+      },
+      {
+        "name": "overlap_rate_and_keff",
+        "reference": "paper Eq. (1): O_pi and K_eff = 1/O_pi with sigma2 = Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "post-sentinel codebooks",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue850/dynamics_sentinel.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "the saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue850/sentinel/reload.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry, 39 steps",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue850/scale_audit.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0005046895821578801,
+      "quantization": 3.446855262154713e-05
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.9587912160875707,
+      "quantization": 0.183748799589333
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "raw_auxiliary": {
+      "quantization": 3.446855262154713e-05
+    },
+    "normalization_checked": true,
+    "imbalance_note": "Quantization (codebook + beta*commitment) is 3.45e-05 and reconstruction 0.000505; on encoder/rq/decoder the gradient shares are reconstruction 0.959 vs quantization 0.184, so no auxiliary term dominates.",
+    "artifact": "results/research/issue850/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 256,
+    "steps_per_epoch": 39,
+    "metrics": {
+      "active_codes": [
+        14,
+        127,
+        254
+      ],
+      "perplexity": [
+        8.922590402513128,
+        84.87738739912827,
+        137.83588763675615
+      ],
+      "O_pi_per_level": [
+        0.14920806172104195,
+        0.02503989112640903,
+        0.03524434646332712
+      ],
+      "K_eff_per_level": [
+        6.702050736840151,
+        39.936275878824475,
+        28.373344957340382
+      ],
+      "O_pi": 0.14920806172104195,
+      "K_eff": 6.702050736840151,
+      "collision": 0.31949203789558556,
+      "raw_unique": 6752,
+      "items": 9922,
+      "sigma2": "per-level residual variance",
+      "level_metrics": [
+        {
+          "level": 0,
+          "used_codes": 14,
+          "perplexity": 8.922590402513128,
+          "O_pi": 0.14920806172104195,
+          "K_eff": 6.702050736840151,
+          "sigma2": 6.022202796884812e-06
+        },
+        {
+          "level": 1,
+          "used_codes": 127,
+          "perplexity": 84.87738739912827,
+          "O_pi": 0.02503989112640903,
+          "K_eff": 39.936275878824475,
+          "sigma2": 2.9989796530571766e-06
+        },
+        {
+          "level": 2,
+          "used_codes": 254,
+          "perplexity": 137.83588763675615,
+          "O_pi": 0.03524434646332712,
+          "K_eff": 28.373344957340382,
+          "sigma2": 1.2402255151755526e-06
+        }
+      ],
+      "reload_differing_items": 0
+    },
+    "trend_artifact": "results/research/issue850/dynamics_sentinel.json",
+    "risk": "Per-batch updates and author parameters cut the 1-epoch collision to 0.0368, but at 100 epochs the Level-1 codebook concentrates on 14 active codes and the three-code collision reaches 0.319 (below the 0.40 hard gate, above the earlier 0.36-0.43 v1 range only slightly better). K_eff stays at 6.70/39.94/28.37 (> 1.1), so this is a usage concentration warning, not a collapse; diagnose before a full run."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #850 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "note": "acceptance is mechanism alignment, not recall"
+  }
+}

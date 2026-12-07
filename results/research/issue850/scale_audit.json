@@ -1,0 +1,71 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 256,
+  "world_size": 1,
+  "lr": 0.0001,
+  "optimizer": "AdamW",
+  "adam_betas": [
+    0.9,
+    0.99
+  ],
+  "warmup_steps": 3000,
+  "decay_steps": 50000,
+  "min_lr_factor": 0.5,
+  "beta": 1.0,
+  "per_batch_optimizer_step": true,
+  "steps_per_epoch": 39,
+  "losses": {
+    "reconstruction": 0.0005046895821578801,
+    "quantization": 3.446855262154713e-05,
+    "total": 0.0005396510823629797
+  },
+  "raw_auxiliary": {
+    "quantization": 3.446855262154713e-05
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.9587912160875707,
+    "quantization": 0.183748799589333
+  },
+  "grad_norm_mean": {
+    "reconstruction": 0.001557574921217043,
+    "quantization": 0.00029865354781144146
+  },
+  "grad_norm_total_mean": 0.0016245731651262179,
+  "grad_norm_scope": "encoder.rq.decoder",
+  "weights": {
+    "reconstruction": 1.0,
+    "quantization": 1.0
+  },
+  "audit_batches": 5,
+  "collision_after_1_epoch": 0.03678693811731504,
+  "dynamics_after_1_epoch": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 169.87382395611635,
+        "O_pi": 0.04253308967905492,
+        "K_eff": 23.51110647135616,
+        "sigma2": 5.2759103709831834e-05
+      },
+      {
+        "level": 1,
+        "used_codes": 255,
+        "perplexity": 172.48462591984105,
+        "O_pi": 0.03885835148724074,
+        "K_eff": 25.734493660348743,
+        "sigma2": 2.1787447622045875e-05
+      },
+      {
+        "level": 2,
+        "used_codes": 255,
+        "perplexity": 178.44606915684383,
+        "O_pi": 0.042436508748680234,
+        "K_eff": 23.56461522134758,
+        "sigma2": 1.416537634213455e-05
+      }
+    ],
+    "sigma2": "per-level residual variance"
+  },
+  "metrics": "results/research/issue850/run/training_metrics.jsonl"
+}
