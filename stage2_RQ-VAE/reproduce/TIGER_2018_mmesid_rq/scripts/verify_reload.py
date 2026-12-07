@@ -1,0 +1,52 @@
+"""Verify that the MME-SID checkpoint reload re-exports identical semantic SIDs."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+TREE = Path(__file__).resolve().parents[1]
+REPO = TREE.parents[2]
+if str(TREE) not in sys.path:
+    sys.path.insert(0, str(TREE))
+
+import train_rqvae as trainer  # noqa: E402
+from model import RQVAE  # noqa: E402
+
+SMOKE = REPO / "results" / "research" / "issue798" / "smoke"
+
+
+def main() -> None:
+    embeddings = trainer.load_embeddings(trainer.EMBEDDING_FILE)
+    torch.set_float32_matmul_precision("high")
+    device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+    all_embeddings = torch.from_numpy(embeddings).to(device)
+    config = trainer._tokenizer_config()
+    model = RQVAE(config, in_dim=embeddings.shape[1], collab_dim=64).to(device)
+    checkpoint = torch.load(SMOKE / "rqvae_best.pth", map_location=device)
+    model.load_state_dict(checkpoint["state_dict"])
+    model.eval()
+    with torch.no_grad():
+        restored = model.get_indices(all_embeddings).cpu().numpy().astype(np.int64)
+    exported = np.load(SMOKE / "sids_for_hgrec.npy").astype(np.int64)[:, :3]
+    differing = int((restored != exported).any(axis=1).sum())
+    result = {
+        "checkpoint": str(SMOKE / "rqvae_best.pth"),
+        "exported_sid": str(SMOKE / "sids_for_hgrec.npy"),
+        "items": int(len(exported)),
+        "differing_items": differing,
+        "has_collab_parameters": any(name.startswith("collab_")
+                                     for name in checkpoint["state_dict"]),
+        "raw_collision": float(1.0 - len(np.unique(restored, axis=0)) / len(restored)),
+    }
+    (SMOKE / "reload.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result, indent=2))
+    if differing != 0:
+        raise SystemExit("checkpoint reload changed semantic SIDs")
+
+
+if __name__ == "__main__":
+    main()
