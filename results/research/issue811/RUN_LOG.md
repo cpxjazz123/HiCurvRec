@@ -7,3 +7,6 @@
 - 2026-12-07: 1-epoch real-entry smoke `scripts/smoke_1epoch.py`: loss 40.0213, recon 0.38813, align 24.8431, pred 14.6016, unique 0.09324; SID exported for 9,922 items.
 - 2026-12-07: `scripts/verify_reload.py`: `differing_items=0`, 1-epoch raw collision 0.64876 (smoke only; not a formal 1000-epoch SID).
 - 2026-12-07: evidence and audit pending.
+- 2026-12-07: independent reference checks written to `results/research/issue811/alignment_metrics.json` (`behavior_check.py`); all nine behaviors pass, cumulative-vs-manual max error 1.19e-07, reload 0.
+- 2026-12-07: ALIGNED evidence written to `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/356d0074ad7c687b5714ee947ae87f4d6f4f3e86__noconfig__issue811.json` (paper path, reprodce_data artifacts hashed).
+- 2026-12-07: HiD-VAE registered in `results/research/issue354/ACCEPTANCE.json`; `audit_ten.py` -> `ALIGNED (20/20)`.

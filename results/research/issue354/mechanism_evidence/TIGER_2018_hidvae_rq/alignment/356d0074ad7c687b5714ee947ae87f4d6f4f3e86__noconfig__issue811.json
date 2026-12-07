@@ -1,0 +1,160 @@
+{
+  "adaptation": {
+    "batch_and_lr": "paper Stage 1 uses batch 128 / LR 3e-4; Issue #811 and the frozen project protocol fix per-rank 4096 / LR 1e-3. The frozen protocol wins and this deviation is recorded.",
+    "classifier_architecture": "appendix says the hidden width starts at twice the input size and grows with (l+1), dropout increases with depth; TagClassifier uses hidden=2*d*(l+1) and dropout=0.1*l on the 32-d cumulative z_q^(l).",
+    "codebook_term": "The paper appendix writes only the encoder commitment (L_commit). Its RQ-VAE backbone still has to learn the codewords, so the frozen baseline's quantization term sum_l ||sg[r_{l-1}] - e^(l)||^2 is kept; L_commit is added with beta=0.25.",
+    "offline_hierarchy": "items.parquet categories are empty. The L=3 hierarchy is built deterministically from sentence_t5.npy only by nested K-Means: 32 coarse -> 4 sub-clusters each (128) -> 4 each (512), random_state=42, n_init=10, sklearn 1.6.1. No interaction, valid or test row is read.",
+    "tag_embedding": "The paper embeds LLM-generated tag text. With no tag names on this dataset, t^(l) is the class centroid in the same 768-d sentence space, projected by the learned P_l.",
+    "stage1_rq": "The RQ stack stays in the graph with straight-through cumulative representations; z_q^(l) is the per-level cumulative STE output and z0 is the encoder output used by L_unique."
+  },
+  "alignment": {
+    "behaviors": [
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.squared_l2_reconstruction + hidvae.rq_forward_levels on the real RQ-VAE encoder",
+        "input": "2x2 target/reconstruction formula case and a 6x8 real encoder/RQ path",
+        "max_abs_error": 0.0,
+        "name": "squared_l2_reconstruction_and_rq_backbone",
+        "passed": true,
+        "reference": "paper Sec. 3.4 / appendix 8.1: L_recon = ||x - D(z_q^(L))||_2^2; z_q^(l) = sum_{j<=l} e^(j)",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.codebook_loss + hidvae.commitment_loss",
+        "input": "per-layer residuals/codewords with requires_grad on both sides",
+        "max_abs_error": 0.0,
+        "name": "codebook_and_commitment_stop_gradient",
+        "passed": true,
+        "reference": "paper appendix 8.1: L_commit = sum_l ||r_{l-1} - sg[e^(l)]||_2^2, beta=0.25; standard RQ-VAE codebook term sum_l ||sg[r_{l-1}] - e^(l)||^2 retained",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.tag_alignment_loss with TagProjector",
+        "input": "8 anchors / 8 tag embeddings, cosine similarity divided by tau",
+        "max_abs_error": 0.0,
+        "name": "tag_alignment_infonce_tau_0.07",
+        "passed": true,
+        "reference": "paper Eq. (3): -log exp(sim(z_q^(l), P_l(t^(l)))/tau) / sum_j exp(sim(z_q^(l), P_l(t_j^(l)))/tau), tau=0.07",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.focal_loss in TagClassifier",
+        "input": "9x5 logits and class targets",
+        "max_abs_error": 0.0,
+        "name": "tag_prediction_focal_gamma_2",
+        "passed": true,
+        "reference": "paper Sec. 3.4: L_pred = CE(C_l(z_q^(l)), c^(l)); focal extension -alpha(1-p_t)^gamma log p_t, gamma=2.0, alpha=1",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.collision_pairs + hidvae.uniqueness_loss",
+        "input": "5 rows with one three-way ID collision and one unique row; z0 with cos 0.966/0.866/0.966; zero-collision case",
+        "max_abs_error": 0.0,
+        "name": "uniqueness_pairs_margin_0.9_and_zero_case",
+        "passed": true,
+        "reference": "paper Eq. (5): mean max(0, cos(z0_i,z0_j)-m), pairs i!=j with equal full ID, m=0.9, beta_unique=2.0, |P|=0 -> 0",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.total_loss",
+        "input": "unit-valued terms with requires_grad",
+        "max_abs_error": 0.0,
+        "name": "total_loss_paper_weights",
+        "passed": true,
+        "reference": "paper Eq. (8): recon + beta_commit*commit + beta_sup*(align+pred) + beta_unique*unique, beta_commit=0.25, beta_sup=1.0, beta_unique=2.0",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "HiDVAEStack.forward on the real RQ-VAE path",
+        "input": "6x8 embeddings, 3-level 4x4 codebooks, real encoder/RQ/decoder forward-backward",
+        "max_abs_error": 1.1920928955078125e-07,
+        "name": "real_path_cumulative_and_gradient_flow",
+        "passed": true,
+        "reference": "cumulative z_q^(l) equals the manual sum of selected codewords; encoder, decoder and codebook receive finite non-zero gradients",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/smoke/reload.json",
+        "candidate": "scripts/smoke_1epoch.py + scripts/verify_reload.py",
+        "input": "real train_rqvae.main with EPOCHS=1 on 9,922 items",
+        "max_abs_error": 0.0,
+        "name": "real_entry_1epoch_smoke_and_reload",
+        "passed": true,
+        "reference": "finite recon/codebook/commit/align/pred/unique, SID export, checkpoint reload differing_items=0",
+        "threshold": 0.0
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hierarchical_tags.build_hierarchical_tags / load_or_build",
+        "input": "9,922 sentence-T5 item embeddings, content only",
+        "max_abs_error": 0.0,
+        "name": "offline_hierarchy_nested_and_leakage_free",
+        "passed": true,
+        "reference": "deterministic nested 32/128/512 hierarchy, seed 42, class centroids as tag embeddings, no interaction/valid/test input",
+        "threshold": 0.0
+      }
+    ],
+    "path": "paper"
+  },
+  "candidate": {
+    "commit": "356d0074ad7c687b5714ee947ae87f4d6f4f3e86",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 4096,
+      "BETA": 0.25,
+      "BETA_SUP": 1.0,
+      "BETA_UNIQUE": 2.0,
+      "CODEBOOK_DIM": 32,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [256, 256, 256],
+      "EPOCHS": 1000,
+      "FOCAL_GAMMA": 2.0,
+      "LR": 0.001,
+      "SEED": 42,
+      "TAG_LEVEL_SIZES": [32, 128, 512],
+      "TAU": 0.07,
+      "UNIQUE_MARGIN": 0.9
+    },
+    "config_sha256": null,
+    "source_digest": "0ae8610ddd86ece6704fabeda424d3b1664d806fdde872e72f19164618dac6f0",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hidvae_rq"
+  },
+  "checked_at": "2026-12-07T07:40:00+00:00",
+  "experiment_records": {
+    "formal_stage2": "not_run_per_issue",
+    "formal_stage3": "not_run_per_issue",
+    "one_epoch_smoke": {
+      "align": 24.84308433532715,
+      "codebook": 0.0016417319420725107,
+      "commit": 0.0016417319420725107,
+      "loss": 40.021339416503906,
+      "pred": 14.60158634185791,
+      "raw_collision": 0.6487603305785123,
+      "recon": 0.3881305158138275,
+      "reload_differing_items": 0,
+      "unique": 0.09324248135089874
+    },
+    "tag_cache_sha256": "b17156631999ff39151288f94cecefbb95920392401940dc54acbcd32229a331",
+    "tests": "14 passed (results/research/issue811/PYTEST.txt)",
+    "unit_test_file": "stage2_RQ-VAE/reproduce/TIGER_2018_hidvae_rq/tests/test_hidvae.py"
+  },
+  "reference": {
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/20_HiD-VAE.md",
+        "sha256": "fe98f107c124f288f6c6f5ddebe84d1d4347d77d424f9fc973575f4f0e27f81d"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+      }
+    ],
+    "id": "arXiv:2508.04618v2"
+  },
+  "verdict": "ALIGNED"
+}

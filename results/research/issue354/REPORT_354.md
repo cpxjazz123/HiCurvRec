@@ -425,3 +425,10 @@
 - Stage2 `stage2_56cdbbd1e2be4f96bb5baf66b662bb96`：单张可见 A100-40GB，执行 single-GPU 分支 world_size=1、per-rank 4096、total 4096（4 卡配方未执行，如实记录）；1000 epoch、seed 42。SID `4490bda3…`、9,922×4；三码 9,143、collision 0.07851239669421484（<0.40）；逐层占用 256/256/256；`O_pi` 0.99836/0.99959/0.99976、`K_eff` 1.00165/1.00041/1.00024；checkpoint 重载 `differing_items=0`。
 - Stage3 generation `Dec-07-2026_17-16-44`：当前仓库 trainer `83618216…`（issue 原冻结 `a0780aa6…` 已由现行 trainer 取代）、单卡分支 batch 1024 / infer 512（与 issue 的 4096 口径偏差如实记录）、150 epoch、seed 42、beam 20。n=24,772：R@5 0.0582512514、R@10 **0.0700387534**、NDCG@5 0.0500059027、NDCG@10 0.0537824544；in-test `decode_trace.npz` 24,772 行、`rank_mismatches=0`；checkpoint `3e1c82ad…`。
 - 结果：`test_R@10` 过 §25 的 0.065 采纳线、低于基线 0.1036；Stage4 audit `PASS`；R2 `419`（六件套）。记录 `results/research/issue807/`。
+
+### 2026-12-07 #811：HiD-VAE 实现与对齐（未正式训练）
+
+- 新独立 ARM `stage2_RQ-VAE/reproduce/TIGER_2018_hidvae_rq`（自冻结基线复制），实现论文 Stage 1：RQ-VAE recon/codebook/commitment、每层 cosine InfoNCE tag alignment（τ=0.07）、每层 Focal tag prediction（γ=2.0）、三码碰撞对的 uniqueness loss（m=0.9、β_unique=2.0、detach 离散 ID）。
+- Amazon-2018 无类别列：仅用 `sentence_t5.npy` 内容向量做确定性嵌套 K-Means 32/128/512（seed 42），类质心作为标签嵌入；不读取任何交互或评估数据，已在证据 `adaptation` 记录。
+- 机制测试 `14 passed`；真实 1-epoch 入口冒烟 loss 40.0213、SID 导出、checkpoint 重载 `differing_items=0`；独立参考检查 9/9 通过。
+- 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/356d0074ad7c__noconfig__issue811.json`，`ALIGNED`；`audit_ten.py` **20/20 ALIGNED**。按 Issue #811 未启动 1000-epoch 正式 Stage2 或 Stage3。
