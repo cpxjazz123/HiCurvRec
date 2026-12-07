@@ -1,0 +1,98 @@
+{
+  "schema": "genrec.issue837.diagnosis/1",
+  "issue": 837,
+  "choice": "V22_M3_ALPHA_ZERO_PORT",
+  "arm": "TIGER_2018_graphm3_geokernel_v22_rq",
+  "m3": {
+    "asymmetry": 0.0,
+    "score_transition": 0.0,
+    "anisotropy": 0.15379900578708344,
+    "negative_mass": 0.0,
+    "gate": 0.0,
+    "target": {
+      "sha256": "228f3bf42e7545cc369fade0d171a86912931bda69b2100c95d282dfe75c9cdc",
+      "content_digest": "566b176f0a79fbe10574f3fd475682921ad768f679b3815849176c831c4469c3",
+      "valid": 7852,
+      "motif_edges": 146894
+    },
+    "kernel_v22": {
+      "min": 0.6975691615991395,
+      "q25": 0.9059691965089001,
+      "q50": 1.0,
+      "q75": 1.0738823951553431,
+      "max": 1.1694247591918632,
+      "mean": 0.987122914313897,
+      "enhanced_share": 0.49999319237000833,
+      "damped_share": 0.49999319237000833
+    }
+  },
+  "kernel_reference": {
+    "v13": {
+      "min": 0.6974893152287491,
+      "q25": 0.901232975722179,
+      "max": 1.1652670980327784,
+      "mean": 0.9811804774914958,
+      "enhanced_share": 0.4760575653192098
+    },
+    "v7": {
+      "min": 0.8551685021449921,
+      "q25": 0.9078268425167304,
+      "max": 1.1238607541144618,
+      "mean": 0.9908094744361808,
+      "enhanced_share": 0.4760575653192098
+    },
+    "ricci579": {
+      "min": 1.000063136063149,
+      "max": 1.0940654094777422,
+      "mean": 1.050063753698689
+    }
+  },
+  "comparison": {
+    "procrustes_v22_vs_v13": 0.008135955408203915,
+    "procrustes_v22_vs_579": 0.40600282021500606,
+    "procrustes_v22_vs_v7": 0.14805772185665664
+  },
+  "spectrum": {
+    "v22": {
+      "top5": [
+        1.4847755086873942,
+        1.2725182714827785,
+        1.249985776468914,
+        1.2499678379918706,
+        1.2499276657381546
+      ],
+      "effective_rank": 31.345343296560827
+    },
+    "v13": {
+      "top5": [
+        1.4847710856118934,
+        1.27224082048703,
+        1.2499848002850291,
+        1.2499657452367603,
+        1.2499229508797973
+      ],
+      "effective_rank": 31.342616612930048
+    },
+    "v579": {
+      "top5": [
+        1.4843605707366196,
+        1.2568128884905014,
+        1.2499975504182435,
+        1.249995324913672,
+        1.2499893580504995
+      ],
+      "effective_rank": 31.173001359431282
+    },
+    "v7": {
+      "top5": [
+        1.4846955216684015,
+        1.2645914145686976,
+        1.2499976741047607,
+        1.249993994419029,
+        1.2499862109772588
+      ],
+      "effective_rank": 31.253818012150685
+    }
+  },
+  "verdict": "alpha=0 exact: the v22 port runs the v20 balanced branch (w=0, gate=0, signed local weights) with the m3 calibration. The target is within 0.00814 Procrustes of v13 and its spectrum matches v13 (effrank 31.345 vs 31.343); it remains 0.406 from the #579 target and 0.148 from v7. No constants tuned; no training."
+}
