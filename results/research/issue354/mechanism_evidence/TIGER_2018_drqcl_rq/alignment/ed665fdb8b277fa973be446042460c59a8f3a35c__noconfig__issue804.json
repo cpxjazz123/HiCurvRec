@@ -16,7 +16,7 @@
         "name": "squared_l2_reconstruction",
         "passed": true,
         "reference": "paper Eq. (2): mean per-item flattened squared L2",
-        "threshold": 1e-08
+        "threshold": 1E-8
       },
       {
         "artifact": "results/research/issue804/alignment_metrics.json",
@@ -26,7 +26,7 @@
         "name": "behavior_infonce_lambda_masks",
         "passed": true,
         "reference": "paper L = recon + lambda*InfoNCE, lambda=0.3; diagonal positive, self/known-positive masked",
-        "threshold": 1e-07
+        "threshold": 1E-7
       },
       {
         "artifact": "results/research/issue804/alignment_metrics.json",
@@ -52,11 +52,11 @@
         "artifact": "results/research/issue804/alignment_metrics.json",
         "candidate": "drqk.overlap_rate / effective_codebook_size",
         "input": "8 codewords, softmax prior, sigma2=0.5",
-        "max_abs_error": 1.380769258929604e-07,
+        "max_abs_error": 1.380769258929604E-7,
         "name": "overlap_rate_and_keff",
         "passed": true,
         "reference": "paper Eq. (1): O_pi and K_eff=1/O_pi",
-        "threshold": 1e-06
+        "threshold": 0.000001
       },
       {
         "artifact": "results/research/issue804/smoke/reload.json",
@@ -105,8 +105,29 @@
   },
   "checked_at": "2026-12-07T06:08:48.507290+00:00",
   "experiment_records": {
-    "formal_stage2": "not_run_per_issue",
-    "formal_stage3": "not_run_per_issue",
+    "formal_stage2": {
+      "run_id": "stage2_56cdbbd1e2be4f96bb5baf66b662bb96",
+      "sid_sha256": "4490bda3f10390cc1449b1da40b1f4af8277e00e6b9044509cf156030c7e6ad5",
+      "completed_epochs": 1000,
+      "l3_collision": 0.07851239669421484,
+      "trainer_final_collision": 0.4507155815359807,
+      "reload_differing_items": 0,
+      "mode": "single-gpu: world_size=1, batch_size_per_rank=4096, total_batch_size=4096"
+    },
+    "formal_stage3": {
+      "generation": "results/stage3_T5Train/TIGER_2018_drqcl_rq/logs/Amazon_2018_Instruments/Dec-07-2026_17-16-44",
+      "sid_sha256": "4490bda3f10390cc1449b1da40b1f4af8277e00e6b9044509cf156030c7e6ad5",
+      "test_recall_at_5": 0.058251251412885514,
+      "test_recall_at_10": 0.0700387534312934,
+      "test_ndcg_at_5": 0.05000590270901291,
+      "test_ndcg_at_10": 0.05378245444749043,
+      "n_eval": 24772,
+      "completed_epochs": 150,
+      "trainer_sha256": "83618216de761a5d99f59fd7b2b7821758a94dc0519f4be41db31e0d6a7042cf",
+      "checkpoint_sha256": "3e1c82adb56c09728a162e6533c41e73bdf7510ac80cb19009f667b5de1262c9",
+      "decode_trace_rank_mismatches": 0,
+      "mode": "single-gpu: world_size=1, batch_size=1024, infer_size=512, beam=20"
+    },
     "one_epoch_smoke": {
       "collision": 0.4860915138077001,
       "contrastive": 8.228246688842773,
@@ -135,5 +156,6 @@
       "Eq. (2) L_recon + lambda L_contrastive"
     ]
   },
-  "verdict": "ALIGNED"
+  "verdict": "ALIGNED",
+  "experiment_recorded_at": "2026-12-07T07:40:00Z"
 }

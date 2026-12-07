@@ -418,3 +418,10 @@
 - 机制核对：exp/log 互逆误差 5.96e-8、选码 argmin、切空间式 (7)、近边界有限梯度；重建用 scale=1 的 `_ball`，量化项两端用校准 scale，误差 0。
 - 论文/作者分歧：论文式 (8) 逐层求和、`Q+βC`、Instruments β=0.25；作者代码逐层均值、`C+βQ`、默认 β=1.0。当前保留论文口径并记录差异。STE 前向误差 6.05e-9；作者直通梯度均值 1.0，当前 1/n 为 0.703704，保留深层 commitment 到 encoder 的路径（#544），作为显式框架适配记录。
 - 全量 HG-Rec `29 passed`；审计 10/10 ALIGNED。未运行完整 Stage2/Stage3。记录 `results/research/issue724/REPORT.md`，证据 `results/research/issue354/mechanism_evidence/TIGER_2018_hgrec3_rq/alignment/fee9ff0a60a9__f8801a54d0af__issue724.json`。
+
+### 2026-12-07 #807：DRQ-VAE+CL 对齐版完整 Stage2/Stage3
+
+- 对齐：候选提交 `ed665fdb8b27`（在 issue 固定提交 `8a60a46b0dfb` 之上只做已知正样本掩码向量化，loss/权重/温度/pair 集/量化器/调度未变），证据 `.../TIGER_2018_drqcl_rq/alignment/ed665fdb8b277fa973be446042460c59a8f3a35c__noconfig__issue804.json`，`ALIGNED` 7/7、digest `287c6927…`；`audit_ten.py` 19/19 ALIGNED。
+- Stage2 `stage2_56cdbbd1e2be4f96bb5baf66b662bb96`：单张可见 A100-40GB，执行 single-GPU 分支 world_size=1、per-rank 4096、total 4096（4 卡配方未执行，如实记录）；1000 epoch、seed 42。SID `4490bda3…`、9,922×4；三码 9,143、collision 0.07851239669421484（<0.40）；逐层占用 256/256/256；`O_pi` 0.99836/0.99959/0.99976、`K_eff` 1.00165/1.00041/1.00024；checkpoint 重载 `differing_items=0`。
+- Stage3 generation `Dec-07-2026_17-16-44`：当前仓库 trainer `83618216…`（issue 原冻结 `a0780aa6…` 已由现行 trainer 取代）、单卡分支 batch 1024 / infer 512（与 issue 的 4096 口径偏差如实记录）、150 epoch、seed 42、beam 20。n=24,772：R@5 0.0582512514、R@10 **0.0700387534**、NDCG@5 0.0500059027、NDCG@10 0.0537824544；in-test `decode_trace.npz` 24,772 行、`rank_mismatches=0`；checkpoint `3e1c82ad…`。
+- 结果：`test_R@10` 过 §25 的 0.065 采纳线、低于基线 0.1036；Stage4 audit `PASS`；R2 `419`（六件套）。记录 `results/research/issue807/`。

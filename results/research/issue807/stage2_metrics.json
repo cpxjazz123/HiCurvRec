@@ -1,0 +1,131 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_drqcl_rq",
+  "run_id": "stage2_56cdbbd1e2be4f96bb5baf66b662bb96",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_56cdbbd1e2be4f96bb5baf66b662bb96/TIGER_2018_drqcl_rq/result/item_sids.json",
+    "sha256": "4490bda3f10390cc1449b1da40b1f4af8277e00e6b9044509cf156030c7e6ad5"
+  },
+  "stage2_run_id": "stage2_56cdbbd1e2be4f96bb5baf66b662bb96",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_56cdbbd1e2be4f96bb5baf66b662bb96/TIGER_2018_drqcl_rq/result/item_sids.json",
+  "sid_sha256": "4490bda3f10390cc1449b1da40b1f4af8277e00e6b9044509cf156030c7e6ad5",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 12.589755750951516,
+  "l1_pos_prefix_hit": 0.13155982560955917,
+  "l1_neg_prefix_hit": 0.010449752021568493,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 5890,
+  "distinct_trigrams": 9143,
+  "distinct_full": 9922,
+  "l3_collision": 0.07851239669421484,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 0.9625608832225208,
+  "conditional_g3_bits": null,
+  "entropy_bits": {
+    "L1": 7.071092117941503,
+    "L2": 12.124399605413684,
+    "L3": 13.086960488636205
+  },
+  "codebook_occupancy": [
+    256,
+    256,
+    256
+  ],
+  "trainer_final_collision": 0.4507155815359807,
+  "trainer_unique_after_extend": 9922,
+  "drq_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "O_pi": 0.9983575158524667,
+        "K_eff": 1.0016451863400164,
+        "sigma2": 1.0
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "O_pi": 0.9995934544046371,
+        "K_eff": 1.000406710941905,
+        "sigma2": 1.0
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "O_pi": 0.9997603604263902,
+        "K_eff": 1.0002396970145002,
+        "sigma2": 1.0
+      }
+    ],
+    "sigma2": 1.0
+  },
+  "reload": {
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_56cdbbd1e2be4f96bb5baf66b662bb96/TIGER_2018_drqcl_rq/result/rqvae_best.pth",
+    "exported_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_56cdbbd1e2be4f96bb5baf66b662bb96/TIGER_2018_drqcl_rq/result/sids_for_hgrec.npy",
+    "items": 9922,
+    "differing_items": 0,
+    "raw_collision": 0.07841161056238666,
+    "drq": {
+      "levels": [
+        {
+          "level": 0,
+          "centroids": 256,
+          "residual_norm_mean": 0.04450279474258423
+        },
+        {
+          "level": 1,
+          "centroids": 256,
+          "residual_norm_mean": 0.036911021918058395
+        },
+        {
+          "level": 2,
+          "centroids": 256,
+          "residual_norm_mean": 0.03129149228334427
+        }
+      ],
+      "seed": 42,
+      "diagnostics": {
+        "levels": [
+          {
+            "level": 0,
+            "used_codes": 256,
+            "O_pi": 0.9983575158524667,
+            "K_eff": 1.0016451863400164,
+            "sigma2": 1.0
+          },
+          {
+            "level": 1,
+            "used_codes": 256,
+            "O_pi": 0.9995934544046371,
+            "K_eff": 1.000406710941905,
+            "sigma2": 1.0
+          },
+          {
+            "level": 2,
+            "used_codes": 256,
+            "O_pi": 0.9997603604263902,
+            "K_eff": 1.0002396970145002,
+            "sigma2": 1.0
+          }
+        ],
+        "sigma2": 1.0
+      }
+    }
+  },
+  "read_stage3_scores": false,
+  "notes": "issue807 formal Stage2 record; written before reading Stage3 scores; graph_target null because DRQCL declares no graph target",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "graph_target": null,
+  "source_commit": "ed665fdb8b277fa973be446042460c59a8f3a35c",
+  "source_digest": "82a2ec905119644384ca080e5c4e4aac1b570804bdf392858b9cc375a554e0d4",
+  "stage2_mode": {
+    "world_size": 1,
+    "batch_size_per_rank": 4096,
+    "total_batch_size": 4096,
+    "note": "single visible A100-SXM4-40GB; GENREC_SINGLE_GPU branch executed; frozen 4-card recipe not executed"
+  }
+}
