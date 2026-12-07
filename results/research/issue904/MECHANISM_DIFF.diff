@@ -1,0 +1,57 @@
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq: MECHANISM.md
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq: curvdiff_v30.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq: geokernel_v30_wedge.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq/scripts: build_target_v30.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq/tests: test_geokernel_v30_wedge.py
+diff -ru -x __pycache__ /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq/train_rqvae.py /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq/train_rqvae.py
+--- /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq/train_rqvae.py	2026-12-02 22:29:27.000000000 +1100
++++ /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq/train_rqvae.py	2026-12-08 10:39:15.000000000 +1100
+@@ -49,13 +49,14 @@
+ from model import RQVAE
+ from graphcoord import build_readout, graph_coordinate_loss
+ import graphwedge as GREC
++import geokernel_v30_wedge as GK
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphwedge_rq"
+-if ARM_NAME != "TIGER_2018_graphwedge_rq":
++ARM_NAME = "TIGER_2018_graphwedge_geokernel_v30_rq"
++if ARM_NAME != "TIGER_2018_graphwedge_geokernel_v30_rq":
+     raise RuntimeError(
+-        f"only the 'TIGER_2018_graphwedge_rq' mechanism may run in this tree; got {ARM_NAME!r}"
++        f"only the 'TIGER_2018_graphwedge_geokernel_v30_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+     )
+ ARM_VARIANT = "R48C0A"
+ 
+@@ -97,7 +98,7 @@
+ OUTPUT_JSON = RESULT_DIR / "item_sids.json"
+ CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
+ LOG_DIR = RESULT_DIR / "logs"
+-WEDGE_TARGET = REPO_ROOT.joinpath(*GREC.TARGET_REL)
++WEDGE_TARGET = REPO_ROOT.joinpath(*GK.TARGET_REL)
+ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
+ 
+ 
+@@ -337,8 +338,9 @@
+     if XAVIER_INIT:
+         initialize_tiger_weights(model)
+ 
+-    if _sha256_file(WEDGE_TARGET) != GREC.TARGET_SHA256:
+-        raise ValueError("reciprocal coordinate target sha256 mismatch for issue #500")
++    _identity = GK.load_identity()
++    if _sha256_file(WEDGE_TARGET) != _identity["target_sha256"]:
++        raise ValueError("geokernel v30 wedge target sha256 mismatch")
+     target = GREC.WedgeTarget(WEDGE_TARGET)
+     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
+         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+@@ -615,7 +617,7 @@
+             head_path,
+         )
+         head_meta = {
+-            "schema": "genrec.issue501.motif_coordinate_head/1",
++            "schema": "genrec.issue904.graphwedge_geokernel_v30_head/1",
+             "head": str(head_path),
+             "head_sha256": _sha256_file(head_path),
+             "input_dim": CODEBOOK_DIM,
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq: zero_diag_v30.py

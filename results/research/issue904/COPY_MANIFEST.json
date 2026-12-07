@@ -1,0 +1,38 @@
+{
+  "schema": "genrec.issue904.copy_manifest/1",
+  "source": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v30_rq",
+  "repo_sha": "2569d96e0c516095882e61ebbfef3d7266b7d5a2",
+  "source_commit": "1165c4ed228d826da81ecc8342480479afaafecd",
+  "source_files": 16,
+  "destination_files": 22,
+  "identical": [
+    "graphcoord.py",
+    "graphcoord_reference.py",
+    "graphwedge.py",
+    "model/__init__.py",
+    "model/layers.py",
+    "model/model.py",
+    "model/utils.py",
+    "scripts/ddp_smoke.py",
+    "scripts/grad_check.py",
+    "tests/test_graphcoord_grad.py",
+    "tests/test_graphcoord_known.py",
+    "tests/test_graphcoord_mutation.py",
+    "tests/test_graphwedge.py",
+    "tests/test_reference.py",
+    "tests/test_trainer_wiring.py"
+  ],
+  "modified": [
+    "train_rqvae.py"
+  ],
+  "added": [
+    "MECHANISM.md",
+    "curvdiff_v30.py",
+    "geokernel_v30_wedge.py",
+    "scripts/build_target_v30.py",
+    "tests/test_geokernel_v30_wedge.py",
+    "zero_diag_v30.py"
+  ],
+  "model_zero_diff": true
+}

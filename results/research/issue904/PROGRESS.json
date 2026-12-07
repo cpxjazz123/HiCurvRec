@@ -1,0 +1,15 @@
+{
+  "schema": "genrec.issue904.progress/1",
+  "issue": 904,
+  "infra_mode": "FROZEN",
+  "verdict": "PASS",
+  "phases": [
+    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md", "COMMENT_freeze.md"], "at": "2026-12-08T10:41:00+11:00"},
+    {"phase": "copy", "status": "done", "source_files": 16, "identical": 15, "modified": 1, "added": 6, "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "MECHANISM_DIFF.diff", "TREE_SHA256SUMS.txt"], "at": "2026-12-08T10:40:30+11:00"},
+    {"phase": "target", "status": "done", "target_sha256": "58fc9996178cb8ea677ec9488b5e6afc41d2ebe67f7bdcd8fadcaa4e60ce3506", "content_digest": "a1f922d8bc994219ba9ff76b92dbe9f2712dc65460abcf939bdcb2680a8c3a06", "kernel": {"min": 0.34412881255655836, "q50": 1.0000000000004916, "max": 1.681316359986927, "mean": 0.9424665499844176}, "valid": 9913, "evidence": ["BUILD_TARGET.log", "TARGET_AUDIT.json"], "at": "2026-12-08T10:42:33+11:00"},
+    {"phase": "tests", "status": "done", "kernel_passed": 13, "full_passed": 49, "evidence": ["PYTEST_KERNEL.log", "PYTEST_FULL.log"], "at": "2026-12-08T10:44:20+11:00"},
+    {"phase": "ddp_smoke", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_SMOKE.log"], "at": "2026-12-08T10:44:57+11:00"},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit, push, comment, close #904"
+}
