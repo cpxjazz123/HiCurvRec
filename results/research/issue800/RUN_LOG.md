@@ -31,3 +31,13 @@ mcp stage4_audit {"arm": "TIGER_2018_graphrecip_geokernel_v13_rq", "include_pass
 
 `PY = /home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9`; Stage3 uses the project
 `genrec_env` (3.10) through the generated MCP harness.
+
+## Post-close correction (2026-12-07 15:36)
+
+The first `replay_reduction.py` carried the `issue797` ARM (`graphm3 v13`) and output paths by copy
+mistake, so the independent reduction and SID-chain check had read the m3 generation. Fixed to
+`TIGER_2018_graphrecip_geokernel_v13_rq` with `issue800/` output paths; rerun on generation
+`Dec-07-2026_14-56-30` reproduces `hits10 = 2186`, `reduction_match = true`, and the SID-chain check
+against the actual SID `22c60ef3…` (distinct trigrams 9,446; distinct L2 6,242; collision 0.047974;
+refinement 0.872449) is `PASS`. The headline `analyze_stage3.py` result was always on the correct
+generation; only the independent-reduction receipt was regenerated.
