@@ -1,0 +1,103 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "beta": 0.25,
+  "per_batch_optimizer_step": true,
+  "scheduler": "warmup_linear_per_batch",
+  "scheduler_step": "per_batch",
+  "total_steps": 3,
+  "warmup_steps": 150,
+  "steps_per_epoch": 3,
+  "losses": {
+    "reconstruction": 0.38645583391189575,
+    "quantization": 3.0126072185036417e-05,
+    "total": 0.3864859640598297
+  },
+  "raw_auxiliary": {
+    "quantization": 3.0126072185036417e-05
+  },
+  "grad_norm_share": {
+    "reconstruction": 1.0000017179712806,
+    "quantization": 4.731322737074118e-05
+  },
+  "grad_norm_scope": "encoder.rq.decoder",
+  "weights": {
+    "reconstruction": 1.0,
+    "quantization": 1.0
+  },
+  "audit_batches": 3,
+  "guided_index_matches": true,
+  "first_code_recon_grad": 0.018190435444315273,
+  "collision_after_1_epoch": 0.048377343277565044,
+  "raw_unique_after_1_epoch": 9442,
+  "post_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "guided": true,
+        "used_codes": 256,
+        "perplexity": 162.94908590139008,
+        "O_pi": 0.08306698455186946,
+        "K_eff": 12.038477204810182,
+        "sigma2": 5.2332034101709723e-05
+      },
+      {
+        "level": 1,
+        "guided": false,
+        "used_codes": 256,
+        "perplexity": 154.92629982971005,
+        "O_pi": 0.08703347769448383,
+        "K_eff": 11.489831573895385,
+        "sigma2": 5.2332034101709723e-05
+      },
+      {
+        "level": 2,
+        "guided": false,
+        "used_codes": 256,
+        "perplexity": 168.6669613293792,
+        "O_pi": 0.23619361868207034,
+        "K_eff": 4.233814637244943,
+        "sigma2": 5.2332034101709723e-05
+      }
+    ],
+    "sigma2": 5.2332034101709723e-05,
+    "sigma2_mode": "Var(Z)",
+    "active_codes": [
+      256,
+      256,
+      256
+    ],
+    "perplexity": [
+      162.94908590139008,
+      154.92629982971005,
+      168.6669613293792
+    ],
+    "O_pi_per_level": [
+      0.08306698455186946,
+      0.08703347769448383,
+      0.23619361868207034
+    ],
+    "K_eff_per_level": [
+      12.038477204810182,
+      11.489831573895385,
+      4.233814637244943
+    ],
+    "O_pi": 0.23619361868207034,
+    "K_eff": 4.233814637244943,
+    "collision": 0.048377343277565044,
+    "raw_unique": 9442,
+    "items": 9922,
+    "guided_level0_forced": true,
+    "reload_differing_items": 0,
+    "guided_index_matches": true
+  },
+  "paper_levels": 6,
+  "local_levels": 3,
+  "paper_codebook_size": 256,
+  "bucket_budget": 255,
+  "metrics": "results/research/issue871/run/training_metrics.jsonl"
+}

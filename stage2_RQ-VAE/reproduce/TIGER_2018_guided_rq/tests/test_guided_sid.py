@@ -20,7 +20,7 @@ def _cfg():
 
 
 def test_bucket_map_coverage_and_range():
-    p = Path("results/research/issue354/guided_sid_buckets.npz")
+    p = TREE.parents[2] / "results/research/issue354/guided_sid_buckets.npz"
     buckets = np.load(p)["buckets"]
     assert buckets.shape == (9922,)
     assert buckets.min() == 0 and buckets.max() < 256

@@ -585,3 +585,12 @@
 - Stage3 `Dec-08-2026_05-31-21`:单卡、batch 1024、150 epoch、seed 42、beam 20、trainer SHA `83618216…`;**test_R@10 = 0.081180**、R@5 0.066083、NDCG@5 0.056808、NDCG@10 0.061642;旧版 #714 0.081705,本次基本持平(-0.000525)。
 - in-test trace 24,772 行、`rank_mismatches=0`、`sid_in_final=0.096238`;Stage4 **PASS**;R2 **`r2:genrec/437/`**(48 文件,六件套齐全)。
 - 未重跑、未调参、未换种子。
+
+### 2026-12-08 #871:Guided SID v2 重对齐(per-batch、guided 首层与 Var(Z) 审计)
+
+- 论文 `arXiv:2609.22227v1`:level 0 强制属性标签、码本行可学习、细层自由 residual RQ;K=256、L=6;tokenizer 通用超参未披露。
+- 本树(config `00ed04f4b50e`):`optimizer.step()`/`scheduler.step()` 移入 batch 循环,**3 步/epoch**,`total_steps=3000`、`warmup_steps=150`;guided 层 0 使用 `metadata.attributes.jsonl` 类别路径 trie-merge 桶(`items.parquet` 的 categories 为 null,近似属性),L=6→3。
+- 1-epoch:recon **0.386456**、quant **3.0126e-5**;梯度占比 1.0000 / 4.73e-5;guided 索引全匹配、码本重建梯度 0.01819;collision **0.048377**;active 256/256/256,`K_eff` 12.04/11.49/4.23。
+- 100-epoch 哨兵:collision **0.784822**、active **256/8/10**、perplexity 162.95/4.70/5.49、`O_π` 0.966/0.950/0.959、`K_eff` **1.035/1.053/1.043**、`σ²=0.891618`;quantization loss 从 3e-5 升到 ~1.0;重载 0 差异。
+- 审计给出 collision 与 `K_eff` 双重退化 warning;v2 证据(paper path,9/9)→ Guided **ALIGNED**,全仓 **21/21**。
+- 按 Issue 未启动正式 Stage2/Stage3;未调参、未重跑。

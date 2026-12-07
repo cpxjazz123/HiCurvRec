@@ -1,0 +1,303 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-07T19:14:13+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+    "commit": "bba98ac72c778ee521ca41fbd11ecef90e5cc0e3",
+    "source_digest": "68c5ed27cd9389ae6f3039d5e9137efb9057622fca5edeb20255a93e175854f1",
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2609.22227v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/05_GuidedSID.md",
+        "sha256": "d4a47ebc2501ce647ac92ec3182f651b0d8f0c36b84850a29691d6088edf18bf"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": [
+      "Sec. 3.2: guided level c_l = a_l(x), codebook rows learnable via STE",
+      "Sec. 3.1: standard RQ residual levels after the guided prefix",
+      "Sec. 3.3: trie-merge maps a high-cardinality attribute onto K codes"
+    ],
+    "note": "no official repository (SOURCES.md)"
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The paper guides on targeting country in a proprietary ads corpus with L=6, K=256 and an LLM retriever; the tokenizer batch, learning rate, optimizer and schedule are not disclosed. The Amazon-2018 items.parquet has a null categories column, so the guided attribute is approximated from the auxiliary dataset/Amazon_2018_Instruments/metadata.attributes.jsonl category paths, compressed with the paper's trie-merge to a 255-entry budget (plus the missing bucket) by results/research/issue601/build_buckets.py. The project keeps its frozen 3-level SID contract instead of L=6, batch 4096, lr 1e-3, AdamW, weight decay 1e-4, 50-epoch warmup and clip 1.0. The mechanism itself is unchanged: level 0 is forced to the attribute bucket, its codebook row stays learnable, and levels 1-2 are free residual RQ.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed for the tokenizer",
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card 4096"
+      },
+      "lr": {
+        "paper": "not disclosed",
+        "candidate": 0.001,
+        "reason": "project frozen value"
+      },
+      "step_per_epoch": {
+        "paper": "not disclosed",
+        "candidate": "one optimizer and scheduler step per mini-batch (3 steps/epoch); total_steps = 1000*3",
+        "reason": "v2 per-batch update; the old epoch-accumulated step and mismatched schedule are removed"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "standard RQ-VAE reconstruction"
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "codebook + beta*commitment, beta 0.25"
+        }
+      },
+      "optimizer": {
+        "paper": "not disclosed",
+        "candidate": "AdamW"
+      },
+      "weight_decay": {
+        "paper": "not disclosed",
+        "candidate": 0.0001
+      },
+      "guided_level": {
+        "paper": 0,
+        "candidate": 0
+      },
+      "levels": {
+        "paper": 6,
+        "candidate": 3
+      },
+      "codebook_size": {
+        "paper": 256,
+        "candidate": 256
+      },
+      "guided_bucket_budget": {
+        "paper": 256,
+        "candidate": 255
+      }
+    },
+    "epochs": 1000,
+    "guided_attribute": "category path from metadata.attributes.jsonl (items.parquet categories is null)"
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "guided_level0_forced",
+        "reference": "paper Sec. 3.2: the guided level index is the attribute label, not the nearest-neighbour search",
+        "candidate": "RQVAE.forward(first_codes) + train_epoch audit",
+        "input": "64 items, 8 buckets",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue871/alignment_metrics.json"
+      },
+      {
+        "name": "guided_codebook_learnable",
+        "reference": "paper Sec. 3.2: the codebook row C_l[a(x)] still receives reconstruction gradients through the STE",
+        "candidate": "autograd.grad(reconstruction, first codebook table)",
+        "input": "64 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue871/alignment_metrics.json"
+      },
+      {
+        "name": "residual_levels_free",
+        "reference": "paper Sec. 3.2: levels after the guided prefix remain ordinary RQ argmin",
+        "candidate": "RQLayer residual chain vs independent argmin",
+        "input": "64 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue871/alignment_metrics.json"
+      },
+      {
+        "name": "quantization_q_plus_beta_c",
+        "reference": "paper Sec. 3.1: reconstruction + codebook + beta*commitment",
+        "candidate": "losses.quantization_total",
+        "input": "real stack, beta 0.25",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue871/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "paper Eq. (1) diagnostics with sigma^2 = Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64 items",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue871/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "v2 per-batch update requirement; total_steps = EPOCHS * steps_per_epoch",
+        "candidate": "train_rqvae.train_epoch with counting AdamW / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue871/alignment_metrics.json"
+      },
+      {
+        "name": "parameter_alignment",
+        "reference": "paper: guided level 0, K=256, L=6; tokenizer batch/lr/optimizer undisclosed; local frozen 3 levels, batch 4096, lr 1e-3",
+        "candidate": "train_rqvae constants + config",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue871/alignment_metrics.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "the saved checkpoint reproduces the exported SID with the same buckets",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue871/sentinel/reload.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch per-batch and exports with the buckets",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue871/scale_audit.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.38645583391189575,
+      "quantization": 3.0126072185036417e-05
+    },
+    "grad_norm_share": {
+      "reconstruction": 1.0000017179712806,
+      "quantization": 4.731322737074118e-05
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "Both terms are the paper's training objective: per-item reconstruction MSE (weight 1.0) plus the RQ codebook/commitment quantisation term (weight 1.0, beta 0.25). Measured losses: reconstruction 0.386456, quantisation 3.01261e-05; gradient shares on encoder/rq/decoder are reconstruction 1.000, quantisation 0.000. No auxiliary term can dominate; the guided level is a forced index, not a separate loss.",
+    "guided_index_matches": true,
+    "first_code_recon_grad": 0.018190435444315273,
+    "artifact": "results/research/issue871/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "guided": true,
+          "used_codes": 256,
+          "perplexity": 162.94908590139008,
+          "O_pi": 0.9659389885790984,
+          "K_eff": 1.0352620733023785,
+          "sigma2": 0.8916183710098267
+        },
+        {
+          "level": 1,
+          "guided": false,
+          "used_codes": 8,
+          "perplexity": 4.697134329573365,
+          "O_pi": 0.9501508862620112,
+          "K_eff": 1.0524644185031498,
+          "sigma2": 0.8916183710098267
+        },
+        {
+          "level": 2,
+          "guided": false,
+          "used_codes": 10,
+          "perplexity": 5.492442454600249,
+          "O_pi": 0.958981992548672,
+          "K_eff": 1.0427724480439045,
+          "sigma2": 0.8916183710098267
+        }
+      ],
+      "sigma2": 0.8916183710098267,
+      "sigma2_mode": "Var(Z)",
+      "active_codes": [
+        256,
+        8,
+        10
+      ],
+      "perplexity": [
+        162.94908590139008,
+        4.697134329573365,
+        5.492442454600249
+      ],
+      "O_pi_per_level": [
+        0.9659389885790984,
+        0.9501508862620112,
+        0.958981992548672
+      ],
+      "K_eff_per_level": [
+        1.0352620733023785,
+        1.0524644185031498,
+        1.0427724480439045
+      ],
+      "O_pi": 0.9659389885790984,
+      "K_eff": 1.0352620733023785,
+      "collision": 0.7848216085466639,
+      "raw_unique": 2135,
+      "items": 9922,
+      "guided_level0_forced": true
+    },
+    "trend_artifact": "results/research/issue871/dynamics_sentinel.json",
+    "risk": "The guide is 100% forced at level 0, but at 100 epochs the free residual levels collapse to active [256, 8, 10] and the three-code collision reaches 0.7848, with K_eff [1.0352620733023785, 1.0524644185031498, 1.0427724480439045] (<= 1.1). This is the v2 degeneration warning: per-batch updates at the framework lr 1e-3 drive the residual codebooks into a few codes (quantisation loss rose from 3e-5 at epoch 1 to ~1.0 at epoch 100). The local 3-level SID and category proxy also differ from the paper's 6-level/country setup, so no formal Stage2/Stage3 was started; diagnose the scale/lr before a full run."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #871 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "note": "acceptance is mechanism alignment, not recall"
+  }
+}
