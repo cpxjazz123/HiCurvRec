@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Method & arm & generation & hits@10 & R@10 & R@5 & NDCG@10 & NDCG@5 & $\Delta$base & $\Delta$v23 best & $\Delta$v23 mean \\
+\midrule
+base_rq & \texttt{TIGER_2018_base_rq} & Nov-29-2026_17-30-44 & 2093 & 0.084491 & 0.070644 & 0.064968 & 0.060515 & +0 & -404 & -279.80 \\
+LETTER (letter5) & \texttt{TIGER_2018_letter5_rq} & Dec-07-2026_21-58-25 & 1704 & 0.068787 & 0.059341 & 0.053650 & 0.050596 & -389 & -793 & -668.80 \\
+CoST (cost3) & \texttt{TIGER_2018_cost3_rq} & Dec-06-2026_04-41-45 & 2283 & 0.092161 & 0.077951 & 0.073117 & 0.068550 & +190 & -214 & -89.80 \\
+QuaSID (quasid2) & \texttt{TIGER_2018_quasid2_rq} & Dec-06-2026_07-32-13 & 2383 & 0.096197 & 0.078920 & 0.073511 & 0.067944 & +290 & -114 & +10.20 \\
+HG-Rec (hgrec3) & \texttt{TIGER_2018_hgrec3_rq} & Dec-08-2026_04-41-36 & 1686 & 0.068061 & 0.056354 & 0.052978 & 0.049228 & -407 & -811 & -686.80 \\
+Guided & \texttt{TIGER_2018_guided_rq} & Dec-06-2026_09-31-38 & 2135 & 0.086186 & 0.072259 & 0.066295 & 0.061786 & +42 & -362 & -237.80 \\
+DRQ (drqk) & \texttt{TIGER_2018_drqk_rq} & Dec-06-2026_11-08-21 & 2024 & 0.081705 & 0.067899 & 0.063277 & 0.058822 & -69 & -473 & -348.80 \\
+R3-VAE & \texttt{TIGER_2018_r3_rq} & Dec-06-2026_14-09-20 & 1922 & 0.077588 & 0.065518 & 0.061809 & 0.057903 & -171 & -575 & -450.80 \\
+GRIT (grit3) & \texttt{TIGER_2018_grit3_rq} & Dec-06-2026_15-28-08 & 1982 & 0.080010 & 0.066204 & 0.061072 & 0.056608 & -111 & -515 & -390.80 \\
+Rotation Trick (rot2) & \texttt{TIGER_2018_rot2_rq} & Dec-08-2026_03-30-54 & 1735 & 0.070039 & 0.058534 & 0.054974 & 0.051304 & -358 & -762 & -637.80 \\
+QINCo (qinco3) & \texttt{TIGER_2018_qinco3_rq} & Dec-05-2026_21-35-59 & 2070 & 0.083562 & 0.072461 & 0.068513 & 0.064934 & -23 & -427 & -302.80 \\
+K_geo v23 (wedge) & \texttt{TIGER_2018_graphwedge_geokernel_v22_rq} & Dec-08-2026_00-03-51 & 2497 & 0.100799 & 0.080656 & 0.073361 & 0.066875 & +404 & +0 & +124.20 \\
+K_geo v23 (m4) & \texttt{TIGER_2018_graphm4_geokernel_v20_rq} & Dec-07-2026_22-24-51 & 2372 & 0.095753 & 0.077709 & 0.072294 & 0.066495 & +279 & -125 & -0.80 \\
+K_geo v23 (m3) & \texttt{TIGER_2018_graphm3_geokernel_v23_rq} & Dec-08-2026_01-12-45 & 2414 & 0.097449 & 0.077345 & 0.071436 & 0.064917 & +321 & -83 & +41.20 \\
+K_geo v23 (recip) & \texttt{TIGER_2018_graphrecip_geokernel_v23_rq} & Dec-08-2026_01-45-51 & 2289 & 0.092403 & 0.074600 & 0.068187 & 0.062449 & +196 & -208 & -83.80 \\
+K_geo v23 (ffl) & \texttt{TIGER_2018_graphffl_geokernel_v23_rq} & Dec-08-2026_02-23-32 & 2292 & 0.092524 & 0.075044 & 0.069756 & 0.064159 & +199 & -205 & -80.80 \\
+\bottomrule
+\end{tabular}
+\caption{External tokenizer baselines vs K\_geo v23 under the frozen 2018 Instruments Stage3 protocol (24{,}772 evaluation rows, 150 epochs; beam 20, seed 42).}
+\label{tab:baseline-comparison}
+\end{table*}
