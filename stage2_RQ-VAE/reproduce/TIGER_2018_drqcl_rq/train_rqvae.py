@@ -335,6 +335,7 @@ def main() -> None:
 
     positive_pairs = drqcl.build_positive_pairs(train_frame)
     known_positives = drqcl.positive_map(positive_pairs)
+    known_matrix = drqcl.build_known_matrix(len(all_embeddings), positive_pairs).to(device)
     pair_dataset = TensorDataset(
         torch.tensor([pair[0] for pair in positive_pairs], dtype=torch.long),
         torch.tensor([pair[1] for pair in positive_pairs], dtype=torch.long),
@@ -429,7 +430,7 @@ def main() -> None:
         _, positive_z = model(positive_emb, continuous=True)
         contrastive = drqcl.info_nce(
             anchor_z, positive_z, anchor_ids, positive_ids, known_positives,
-            temperature=drqcl.TEMPERATURE,
+            temperature=drqcl.TEMPERATURE, known_matrix=known_matrix,
         )
         if not torch.isfinite(contrastive):
             raise RuntimeError(f"DRQCL InfoNCE became non-finite at epoch {epoch}")

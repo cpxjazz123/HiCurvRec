@@ -54,6 +54,45 @@ def positive_map(pairs: Iterable[tuple[int, int]]) -> dict[int, set[int]]:
     return dict(mapping)
 
 
+def build_known_matrix(
+    num_items: int,
+    pairs: Iterable[tuple[int, int]],
+    device: torch.device | str | None = None,
+) -> torch.Tensor:
+    """Dense ``anchor -> positive`` membership table for the training pairs.
+
+    The table is built on CPU and moved once; the training loop then gathers a
+    batch-sized mask with a single advanced-index operation.  The previous
+    implementation asked the GPU for every ``(row, col)`` element, which turned
+    a 4096-pair batch into 16.7M device synchronisations.
+    """
+    matrix = torch.zeros((int(num_items), int(num_items)), dtype=torch.bool)
+    for anchor, positive in pairs:
+        matrix[int(anchor), int(positive)] = True
+    return matrix if device is None else matrix.to(device)
+
+
+def build_known_mask(
+    anchor_ids: torch.Tensor,
+    positive_ids: torch.Tensor,
+    known_positives: dict[int, set[int]],
+    known_matrix: torch.Tensor | None = None,
+) -> torch.Tensor:
+    """Boolean ``(batch, batch)`` mask: column is a known positive of the row."""
+    if known_matrix is not None:
+        matrix = known_matrix
+        if matrix.device != anchor_ids.device:
+            matrix = matrix.to(anchor_ids.device)
+        return matrix[anchor_ids][:, positive_ids]
+    anchor_cpu = anchor_ids.detach().cpu().tolist()
+    positive_cpu = positive_ids.detach().cpu().tolist()
+    rows = []
+    for anchor in anchor_cpu:
+        positives = known_positives.get(int(anchor), set())
+        rows.append([int(positive) in positives for positive in positive_cpu])
+    return torch.tensor(rows, dtype=torch.bool, device=anchor_ids.device)
+
+
 def info_nce(
     anchor: torch.Tensor,
     positive: torch.Tensor,
@@ -61,6 +100,7 @@ def info_nce(
     positive_ids: torch.Tensor,
     known_positives: dict[int, set[int]],
     temperature: float = TEMPERATURE,
+    known_matrix: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """In-batch InfoNCE with diagonal positives and known-positive masking.
 
@@ -78,12 +118,7 @@ def info_nce(
     logits = anchor @ positive.t() / float(temperature)
     batch = anchor.shape[0]
     eye = torch.eye(batch, dtype=torch.bool, device=anchor.device)
-    known = torch.zeros((batch, batch), dtype=torch.bool, device=anchor.device)
-    for row in range(batch):
-        positives = known_positives.get(int(anchor_ids[row].item()), set())
-        for col in range(batch):
-            if int(positive_ids[col].item()) in positives:
-                known[row, col] = True
+    known = build_known_mask(anchor_ids, positive_ids, known_positives, known_matrix)
     self_mask = anchor_ids[:, None].eq(positive_ids[None, :])
     mask = (known | self_mask) & ~eye
     logits = logits.masked_fill(mask, -1.0e9)

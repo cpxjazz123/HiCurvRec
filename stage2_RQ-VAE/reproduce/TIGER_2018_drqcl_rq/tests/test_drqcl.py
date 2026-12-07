@@ -60,6 +60,38 @@ def test_positive_pairs_use_last_history_item_and_target():
     assert (3, 4) in pairs
 
 
+def test_known_matrix_mask_matches_reference():
+    anchor_ids = torch.tensor([0, 1, 2, 3])
+    positive_ids = torch.tensor([4, 5, 6, 7])
+    known = {0: {4, 6}, 1: {5}, 2: set(), 3: {7}}
+    matrix = drqcl.build_known_matrix(
+        8, [(anchor, positive) for anchor, positives in known.items() for positive in positives]
+    )
+    got = drqcl.build_known_mask(anchor_ids, positive_ids, known, known_matrix=matrix)
+    expected = torch.tensor([
+        [True, False, True, False],
+        [False, True, False, False],
+        [False, False, False, False],
+        [False, False, False, True],
+    ])
+    assert torch.equal(got, expected)
+
+
+def test_info_nce_dense_matrix_matches_dict():
+    torch.manual_seed(19)
+    anchor = torch.randn(5, 6)
+    positive = torch.randn(5, 6)
+    anchor_ids = torch.tensor([0, 1, 2, 3, 4])
+    positive_ids = torch.tensor([5, 6, 7, 8, 9])
+    known = {0: {5, 7}, 1: {6}, 2: set(), 3: {8}, 4: {9}}
+    pairs = [(a, p) for a, ps in known.items() for p in ps]
+    matrix = drqcl.build_known_matrix(10, pairs)
+    dense = drqcl.info_nce(anchor, positive, anchor_ids, positive_ids, known,
+                           known_matrix=matrix)
+    fallback = drqcl.info_nce(anchor, positive, anchor_ids, positive_ids, known)
+    assert torch.allclose(dense, fallback, atol=1e-7, rtol=0)
+
+
 def test_info_nce_masks_self_and_known_positives():
     torch.manual_seed(7)
     anchor = torch.randn(3, 4, requires_grad=True)
