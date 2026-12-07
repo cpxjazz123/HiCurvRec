@@ -1,0 +1,171 @@
+{
+  "adaptation": {
+    "candidate_modalities": [
+      "sentence_t5",
+      "frozen_collab_64d"
+    ],
+    "invariants": [
+      "semantic branch is the only SID export",
+      "auxiliary branch participates in MK-MMD and InfoNCE only",
+      "both branches use Euclidean residual argmin and last-level Sinkhorn during training"
+    ],
+    "paper_modalities": [
+      "collaborative",
+      "textual",
+      "visual"
+    ],
+    "reason": "The project has no image modality; the frozen 64-d collaborative feature is the auxiliary branch, and both branches use the frozen RQ-VAE recipe."
+  },
+  "alignment": {
+    "behaviors": [
+      {
+        "artifact": "results/research/issue798/alignment_metrics.json",
+        "candidate": "mme_sid.MultipleKernelMaximumMeanDiscrepancy",
+        "input": "same 6x5 source/target tensors and upstream gradient",
+        "max_abs_error": 1.210719347000122e-08,
+        "name": "mkmmd_forward_backward",
+        "passed": true,
+        "reference": "tllib GaussianKernel(alpha=0.5)+MK-MMD non-linear estimator",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue798/alignment_metrics.json",
+        "candidate": "mme_sid.info_nce",
+        "input": "same 8x4 query/positive tensors and upstream gradient",
+        "max_abs_error": 0.0,
+        "name": "infonce_forward_backward",
+        "passed": true,
+        "reference": "info_nce.InfoNCE default in-batch diagonal objective",
+        "threshold": 1e-07
+      },
+      {
+        "artifact": "results/research/issue798/alignment_metrics.json",
+        "candidate": "model.RQVAE semantic and collaborative RQLayer",
+        "input": "same semantic/collaborative inputs and codebook weights",
+        "max_abs_error": 1.1920928955078125e-07,
+        "name": "dual_branch_rq_forward",
+        "passed": true,
+        "reference": "independent residual Euclidean argmin + codebook/commitment formulas",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue798/alignment_metrics.json",
+        "candidate": "mme_sid.MMELoss",
+        "input": "same model weights, semantic/collaborative batch and backward pass",
+        "max_abs_error": 4.470348358154297e-08,
+        "name": "total_loss_and_parameter_gradients",
+        "passed": true,
+        "reference": "independent MK-MMD + InfoNCE total-loss composition",
+        "threshold": 2e-05
+      },
+      {
+        "artifact": "results/research/issue798/alignment_metrics.json",
+        "candidate": "mme_sid.chunk_loss_share",
+        "input": "chunk sizes [3,3,1] over 7 samples",
+        "max_abs_error": 0.0,
+        "name": "sample_weighted_chunk_share",
+        "passed": true,
+        "reference": "sum of sample-count shares = 1 and weighted means = overall mean",
+        "threshold": 1e-12
+      },
+      {
+        "artifact": "results/research/issue798/smoke.log",
+        "candidate": "loss=1.2991217374801636, raw_unique=483, collision=0.9513202983269502, differing_items=0",
+        "input": "real train_rqvae.main with EPOCHS=1, 9,922 items",
+        "max_abs_error": 0.0,
+        "name": "real_entry_1epoch_smoke",
+        "passed": true,
+        "reference": "finite loss + 9,922 SID export + checkpoint reload",
+        "threshold": 0.0
+      },
+      {
+        "artifact": "results/research/issue798/smoke/reload.json",
+        "candidate": "differing_items=0",
+        "input": "saved checkpoint reloaded on the same GPU/precision",
+        "max_abs_error": 0.0,
+        "name": "checkpoint_reload_semantic_sids",
+        "passed": true,
+        "reference": "exported semantic SIDs",
+        "threshold": 0.0
+      }
+    ],
+    "path": "code"
+  },
+  "candidate": {
+    "commit": "66b270ec5025dc7bc178368212bd72cceb333c9f",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 4096,
+      "BETA": 0.25,
+      "CODEBOOK_DIM": 32,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "EMA_DECAY": 0.99,
+      "EPOCHS": 1000,
+      "EVAL_INTERVAL": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "LR": 0.001,
+      "NUM_WORKERS": 0,
+      "OPTIMIZER": "AdamW",
+      "PCA_DIM": 0,
+      "SEED": 42,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "VQ_TYPE": "vq",
+      "WARMUP_EPOCHS": 50,
+      "WEIGHT_DECAY": 0.0001,
+      "XAVIER_INIT": true
+    },
+    "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "source_digest": "ca8140002438482fbee3f8a2ef83fe94aefa74398569d1fac39ef624a0d94acf",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_mmesid_rq"
+  },
+  "checked_at": "2026-12-07T03:45:59.907720+00:00",
+  "experiment_records": {
+    "formal_stage2": "not_run_per_issue",
+    "formal_stage3": "not_run_per_issue",
+    "one_epoch_smoke": {
+      "collision": 0.9513202983269502,
+      "loss": 1.2991217374801636,
+      "raw_unique": 483,
+      "reload_differing_items": 0
+    }
+  },
+  "reference": {
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/19_MME-SID.md",
+        "sha256": "b260203e98cd8fdccfe1d5cedf0b7cfb9b5765eccda69f6e1d0724cf018646d2"
+      },
+      {
+        "path": "reprodce_data/code/MME-SID/MM-RQ-VAE/rqvae_mm.py",
+        "sha256": "b469716ecb8820212455912aadd5ade018a3b2de8f7213e6e759550fd72775d3"
+      },
+      {
+        "path": "reprodce_data/code/MME-SID/MM-RQ-VAE/vq_mm.py",
+        "sha256": "58c6694e082069dd086fb2c8c8998fd1eb0c8ddbd37ad56a5ca079e17cbd2772"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+      }
+    ],
+    "commit": "691b4604d548be8de4ce6f98626ce62a58480591",
+    "id": "arXiv:2509.02017v1",
+    "symbols": [
+      "rqvae_mm.RQVAE",
+      "rqvae_mm.RQVAE.compute_loss",
+      "rq_mm.ResidualVectorQuantizer",
+      "vq_mm.VectorQuantizer"
+    ]
+  },
+  "verdict": "ALIGNED"
+}
