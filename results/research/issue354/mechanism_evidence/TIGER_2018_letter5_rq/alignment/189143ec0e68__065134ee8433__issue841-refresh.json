@@ -1,0 +1,301 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq",
+    "commit": "189143ec0e682ece167ef401e21407140da9377a",
+    "source_digest": "f5ee7d9ef89c324b2925fc0f9bd9dab80d027643384331c6c750d81195c10038",
+    "config_sha256": "065134ee84335be4b4e73aa1b127a0b341add6f13f93078c7bda58a7f0be18ae",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 1024,
+      "LR": 0.001,
+      "LR_SCHEDULE": "none",
+      "WEIGHT_DECAY": 0.0001,
+      "OPTIMIZER": "AdamW",
+      "EPOCHS": 100,
+      "SCHEDULE_EPOCHS": 1000,
+      "STEPS_PER_EPOCH": 10,
+      "PER_BATCH_OPTIMIZER_STEP": true,
+      "BETA": 0.25,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "WARMUP_EPOCHS": 0,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "SEED": 42
+    }
+  },
+  "reference": {
+    "id": "https://github.com/HonghuiBao2000/LETTER @ 8d0154e28de37dbb6e24871c508ad8ddb1921cda",
+    "commit": "8d0154e28de37dbb6e24871c508ad8ddb1921cda",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/01_LETTER.md",
+        "sha256": "5c46af07f436ea1a1a2368f62ee08ebfa48eb8822e7dda6ca0d5b9459957676b"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/train_tokenizer.sh",
+        "sha256": "3bc3bd82f5dea5e4355655e30073fda316c087a9de4caa71ffe1aa1ac39b439f"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/main.py",
+        "sha256": "0a4037f3ef31e5df5f3e91bd27150cea531dfdfc5fcd88557824e7d64d05f2a2"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/trainer.py",
+        "sha256": "e9554af6530187376e1dfed9b3462e9817552fe53a7c326b8e5e2fe31451fea2"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/models/rqvae.py",
+        "sha256": "797b61e5c9037b8649d90c746f41f51bd60c0c922b46d7233374e4da65f45c00"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/models/vq.py",
+        "sha256": "ebb0d92623abc38a3cd4952255e2d8ded098ac1472f13a62e234591040010516"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/models/rq.py",
+        "sha256": "67dc71c5e227889bfe06c70a7f516e70770b480f7a8e6b519023c7ffdc4bd363"
+      },
+      {
+        "path": "reprodce_data/code/LETTER/RQ-VAE/datasets.py",
+        "sha256": "82fc717dd2650b748b5fc942757b8bfad56958a6808a9344bd4442272c54d66b"
+      }
+    ],
+    "symbols": [
+      "RQ-VAE/trainer.py::Trainer._train_epoch",
+      "RQ-VAE/models/rqvae.py::RQVAE.compute_loss",
+      "RQ-VAE/models/rqvae.py::RQVAE.CF_loss",
+      "RQ-VAE/models/rq.py::ResidualVectorQuantizer",
+      "RQ-VAE/models/vq.py::VectorQuantizer",
+      "RQ-VAE/models/vq.py::VectorQuantizer.diversity_loss_main_entry",
+      "RQ-VAE/train_tokenizer.sh"
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The official LETTER recipe uses 4-level 256-way codebooks, Sinkhorn only on the last level, a LLaMA-7B 768-d semantic embedding and a 32-d SASRec CF embedding. The frozen evaluation boundary keeps 3x256x32 codebooks and the project sentence-T5 768-d semantic embedding; the available CF feature is 64-d (frozen collab_354), so the raw-inner-product CF loss maps the 32-d quantized vector through a fixed seeded orthonormal 32->64 matrix (norm preserving, no trainable parameter). The project RQ recipe enables Sinkhorn on every level instead of only the last. These are input / architecture adaptations; the three regularisation formulas and coefficients are the author's. The constrained-KMeans and positive sampling are seeded so the diagnostics are reproducible (the author uses the global RNG).",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 1024,
+        "candidate": 1024,
+        "reason": "official RQ-VAE main.py default / paper text; the recorded runs are single-GPU world_size=1 so the per-rank constant is the global batch"
+      },
+      "lr": {
+        "paper": "AdamW 1e-3, constant (the author has no scheduler)",
+        "candidate": "AdamW 0.001 with lr_schedule=none",
+        "reason": "official main.py default and trainer.py: no scheduler, no warmup; the template's 50-epoch warmup + linear decay is disabled"
+      },
+      "step_per_epoch": {
+        "paper": "per batch optimizer.step() (trainer.py::_train_epoch)",
+        "candidate": "per batch: 10 optimizer/scheduler steps per epoch over 9,892 train items",
+        "reason": "Issue #824 removed the old epoch-level accumulated update; epoch-level zero_grad/step no longer exist"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "official compute_loss adds loss_recon with weight 1 (MSE, mean over elements)"
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "official --quant_loss_weight default 1.0"
+        },
+        "commitment_mu": {
+          "paper": 0.25,
+          "candidate": 0.25,
+          "reason": "official VectorQuantizer mu default 0.25 and paper section 4.2"
+        },
+        "collab_alpha": {
+          "paper": 0.01,
+          "candidate": 0.01,
+          "reason": "official train_tokenizer.sh --alpha 0.01; the paper searches {0.1,0.02,0.01,0.001} and the launched run is 0.01"
+        },
+        "diversity_beta": {
+          "paper": 0.0001,
+          "candidate": 0.0001,
+          "reason": "official train_tokenizer.sh --beta 0.0001; the paper reports 1e-4 as sufficient"
+        }
+      }
+    },
+    "scheduler": "none (constant LR 1e-3), matching the author's trainer",
+    "optimizer": "AdamW, weight_decay 1e-4, gradient clip 1.0 (framework safeguard; the author does not clip), seed 42",
+    "epochs": "project budget 1000 epochs with no early stop; the official script defaults to 20000 epochs with eval_step 2000, not run here",
+    "collab": "raw inner product cross-entropy over batch CF rows, no normalisation and no temperature (tau=1); fixed seeded orthonormal 32->64 projection because the project CF feature is 64-d",
+    "diversity": "capacity-constrained KMeans (10 clusters, min-cost-flow port of k_means_constrained) + same-cluster positive + self-mask; codebook-only gradient (pre-STE)",
+    "architecture": "frozen TIGER RQ-VAE: 768->512->256->128->32 encoder, codebooks 3x256x32, Euclidean residual argmin, Sinkhorn during training on every level",
+    "official_script": "reprodce_data/code/LETTER/RQ-VAE/train_tokenizer.sh @ 8d0154e28de37d"
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "reconstruction_mse",
+        "input": "same reconstruction/target tensors",
+        "reference": "official rqvae.py::compute_loss loss_type=mse: F.mse_loss(out, xs, reduction='mean')",
+        "candidate": "losses.reconstruction_loss (MSE over items and dimensions)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue824/alignment_metrics.json"
+      },
+      {
+        "name": "quantization_codebook_plus_mu_commitment",
+        "input": "same encoder output, codebooks and residual levels",
+        "reference": "official rq.py/vq.py: mean over levels of codebook MSE + mu*commitment MSE, mu=0.25",
+        "candidate": "CRITERION quantization component with BETA=0.25",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue824/alignment_metrics.json"
+      },
+      {
+        "name": "collab_raw_inner_product_ce",
+        "input": "same quantized batch and CF rows",
+        "reference": "official rqvae.py::CF_loss: raw inner product cross-entropy, no L2 normalisation, no temperature (tau=1)",
+        "candidate": "letter2.collab_loss with the fixed seeded 32->64 orthonormal projection",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue824/alignment_metrics.json"
+      },
+      {
+        "name": "diversity_eq4_constrained_cluster",
+        "input": "same codebook, tokens and constrained-cluster labels",
+        "reference": "official vq.py::diversity_loss_main_entry: capacity-constrained KMeans, same-cluster positive, self codeword masked",
+        "candidate": "letter2.constrained_labels + eq4_diversity + level_diversity",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue824/alignment_metrics.json"
+      },
+      {
+        "name": "joint_weighted_objective",
+        "input": "same model weights and batch, forward and backward",
+        "reference": "official compute_loss: recon + 1.0*quant + 0.01*CF + 0.0001*div (train_tokenizer.sh)",
+        "candidate": "CRITERION + LetterAux.auxiliary_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue824/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_step_and_official_parameters",
+        "input": "3-batch unit test plus the real train_start record",
+        "reference": "official trainer.py calls optimizer.step() inside the batch loop; train_tokenizer.sh uses batch 1024, AdamW lr 1e-3, alpha 0.01, beta 0.0001",
+        "candidate": "3 batches -> 3 optimizer/scheduler steps; real steps_per_epoch=10, per_batch_optimizer_step=true, batch 1024, lr 1e-3, lr_schedule=none",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue824/run/training_metrics.jsonl"
+      },
+      {
+        "name": "real_entry_1epoch_smoke_and_reload",
+        "input": "real train_rqvae.main, 1 epoch = 10 per-batch updates at batch 1024",
+        "reference": "finite MSE/RQ/CF/diversity, 9,922-item SID export, checkpoint reload differing_items=0",
+        "candidate": "losses recon=0.000342 quant=0.000395 cf=6.898150 div=5.540410; reload=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue824/scale_audit.json"
+      },
+      {
+        "name": "codebook_occupancy_diagnostics",
+        "input": "8-code codebook and known token counts",
+        "reference": "empirical prior, O_pi = sum pi_i pi_j exp(-d^2/(4 sigma^2)), K_eff=1/O_pi, entropy perplexity",
+        "candidate": "letter2.codebook_diagnostics",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue824/alignment_metrics.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0003422678273636848,
+      "quantization": 0.00039456808008253574,
+      "collab": 6.898150444030762,
+      "div": 5.540409564971924,
+      "total": 0.07027237862348557
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.8907107823907147,
+      "quantization": 0.3291850030535187,
+      "collab": 0.2314495623207419,
+      "div": 0.0004018787051072053
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "grad_norm_definition": "share = ||grad (weighted addend)|| / ||grad total|| on encoder/rq/decoder; CF is weighted by 0.01, diversity by 0.0001",
+    "normalization_checked": true,
+    "imbalance_note": "Checked against the official objective. Raw 1-epoch values: reconstruction MSE 3.423e-4, quantization 3.946e-4, CF 6.8982, diversity 5.5404. The v2 scalar rule sees auxiliary/primary = 6.898/3.946e-4 ~ 1.75e4 > 10, but that ratio compares an MSE with a batch cross-entropy whose floor is log(1024)=6.93; it is not a normalization bug and the official weights remove it: 0.01*CF = 0.0690 versus reconstruction 3.42e-4. The gradient check is decisive: weighted shares are reconstruction 0.8907, quantization 0.3292, CF 0.2314, diversity 0.0004 against a total gradient norm of 1.488e-3, so the auxiliary CF share is 0.231 < 0.9 and no auxiliary term dominates the tokenizer update. Reconstruction uses the author's F.mse_loss (mean over items and dimensions), not a per-item squared L2; if it were squared L2 (x768) the raw reconstruction would be ~0.263 and the raw ratio ~26, still >10 but with the same weighted dynamics. Inputs are used as loaded (sentence-T5 mean squared L2 0.3838; collaborative 0.9991) and the CF logits are deliberately unnormalized, matching rqvae.py::CF_loss."
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 1024,
+    "metrics": {
+      "active_codes": [
+        57,
+        256,
+        256
+      ],
+      "perplexity": [
+        19.506132334348493,
+        214.59546007139846,
+        226.9594767075424
+      ],
+      "collision": 0.10612779681515827,
+      "O_pi": 0.958892847112573,
+      "K_eff": 1.0428693915187803,
+      "O_pi_per_level": [
+        0.0981749434521853,
+        0.8663883830286749,
+        0.958892847112573
+      ],
+      "K_eff_per_level": [
+        10.185898405808969,
+        1.1542167688170664,
+        1.0428693915187803
+      ],
+      "raw_unique": 8869,
+      "items": 9922,
+      "sigma2": 1.0
+    },
+    "trend_artifact": "results/research/issue824/dynamics_sentinel.json",
+    "risk": "K_eff 1.043 (L3) <= 1.1 triggers the codebook collapse/oversmoothing warning; collision is healthy (0.533 at epoch 5 -> 0.106 at epoch 100, below 0.40) but L1 uses only 57/256 codes and L2/L3 sit at K_eff 1.154/1.043 (O_pi 0.866/0.959) while L1 is spread (K_eff 10.19). The official alpha=0.01 diversity beta=1e-4 and constant LR make this the expected early dynamics of the author's objective; diagnose the L3 geometry before any authorized full run."
+  },
+  "checked_at": "2026-12-07T14:50:51+00:00",
+  "experiment_records": {
+    "formal_stage2": "not_run_per_issue",
+    "formal_stage3": "not_run_per_issue",
+    "one_epoch_smoke": {
+      "reconstruction": 0.0003422678273636848,
+      "quantization": 0.00039456808008253574,
+      "collab": 6.898150444030762,
+      "div": 5.540409564971924,
+      "total": 0.07027237862348557
+    },
+    "one_epoch_collision": 0.7715178391453336,
+    "reload_differing_items": 0,
+    "dynamics_sentinel_epochs": 100,
+    "dynamics_sentinel_collision": 0.10612779681515827,
+    "tests": "12 passed (Issue #824 added 4 tests; prior baseline 8)"
+  },
+  "reference_hash_refresh": {
+    "reason": "SOURCES.md was extended by #841; artifact hash refreshed, candidate/config/behaviours unchanged",
+    "old_sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627",
+    "new_sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+  }
+}

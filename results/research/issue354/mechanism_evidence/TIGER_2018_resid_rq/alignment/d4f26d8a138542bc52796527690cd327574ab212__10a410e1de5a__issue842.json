@@ -1,0 +1,257 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-07T14:48:56+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_resid_rq",
+    "commit": "d4f26d8a138542bc52796527690cd327574ab212",
+    "source_digest": "02013bb1abaf8a337e6217eec226877857b1b798d80032dde68341687380771f",
+    "config_sha256": "10a410e1de5a747c4dd77d5dd6fc8b8e262449f3a3317cdfab68e3ba744b4c2f",
+    "config": {
+      "EPOCHS": 1000,
+      "B1": 32,
+      "B2": 64,
+      "G2": 64,
+      "L2NORM": false,
+      "USE_BALANCED_KMEANS": true,
+      "ANCHOR_SEED": 0,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "SEED": 42,
+      "EVAL_INTERVAL": 50,
+      "PER_BATCH_OPTIMIZER_STEP": false,
+      "MECHANISM": "resid_gaoq"
+    }
+  },
+  "reference": {
+    "id": "arXiv:2602.02338v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/22_ReSID.md",
+        "sha256": "1ed96dcb4d5600a50ce100d52bf7f6bbaf243aaef4632118e914a0be73886a68"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      },
+      {
+        "path": "reprodce_data/code/ReSID/model/gaoq.py",
+        "sha256": "15df65f0552483d9c2990bdc475d28dc7909ddce9cb72de20f132cbc53d832d1"
+      },
+      {
+        "path": "reprodce_data/code/ReSID/config/gaoq.yaml",
+        "sha256": "187d33d4c203fd7b11e52e8970ed8d3d0785f643062841d9096e5021fe41d384"
+      }
+    ],
+    "equations": [
+      "GAOQ Step 1-3: balanced K-Means, QR global anchors, Hungarian cosine",
+      "GAOQ Step 4-6: b3=max bucket conflict, QR anchors, per-bucket Hungarian",
+      "Eq. (1) O_pi/K_eff diagnostics"
+    ],
+    "code_commit": "45c1c6a23a370256d07be6e34cde20ff05a3686b"
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The author pipeline feeds FAMAE field-level embeddings (store/category features) into GAOQ; Amazon-2018 has no categories, so this arm feeds the frozen 768-d sentence_t5 content matrix directly and records l2norm=false. GAOQ is transductive: the balanced constrained assignment is solved over the full 9,922-item catalog content (no interaction, valid or test rows are read), and the fitted per-item assignment is part of the checkpoint. No Stage-2 gradient training exists; the epoch loop only re-records the one-shot fit under the frozen budget.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not applicable: offline balanced K-Means over the item set (gaoq.yaml batch_size belongs to the FAMAE pipeline)",
+        "candidate": "one full-catalog fit (9,922 items)",
+        "reason": "no mini-batch gradient stage exists in GAOQ"
+      },
+      "lr": {
+        "paper": "not applicable (no gradient updates)",
+        "candidate": "none",
+        "reason": "clustering + Hungarian matching only"
+      },
+      "step_per_epoch": {
+        "paper": "one deterministic GAOQ fit",
+        "candidate": "one fit at epoch 1; later epochs re-record the fitted state",
+        "reason": "Issue #842 forbids formal training; the framework epoch budget is preserved without inventing gradient steps"
+      },
+      "loss_weights": {
+        "quantization": {
+          "paper": "balanced K-Means distortion under size constraints",
+          "candidate": "identical constraints: N//b1 and +1 sizes",
+          "reason": "author _make_kmeans with use_balancedkmeans=true"
+        },
+        "contrastive": {
+          "paper": "not part of GAOQ",
+          "candidate": "absent",
+          "reason": "GAOQ has no contrastive or reconstruction network loss"
+        }
+      },
+      "b1": {
+        "paper": 32,
+        "candidate": 32
+      },
+      "b2": {
+        "paper": 64,
+        "candidate": 64
+      },
+      "g2": {
+        "paper": 64,
+        "candidate": 64
+      },
+      "l2norm": {
+        "paper": false,
+        "candidate": false
+      },
+      "use_balancedkmeans": {
+        "paper": true,
+        "candidate": true
+      }
+    },
+    "b1": 32,
+    "b2": 64,
+    "g2": 64,
+    "b3": 5,
+    "l2norm": false,
+    "use_balancedkmeans": true,
+    "input": "stage1_GeneEmbedding/output_2018/sentence_t5.npy"
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "author_label_equivalence",
+        "reference": "author model/gaoq.py @45c1c6a2 on the same 9922x768 frozen content matrix",
+        "candidate": "resid.fit_gaoq with b1=32,b2=64,g2=64,l2norm=False,use_balancedkmeans=True",
+        "input": "all 9,922 items; both fits run in the same interpreter",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue842/author_comparison.json"
+      },
+      {
+        "name": "level1_balanced_sizes",
+        "reference": "author GAOQ._make_kmeans: KMeansConstrained size_min=N//b1, size_max=+1",
+        "candidate": "resid.fit_gaoq Level-1 labels",
+        "input": "9,922 items / b1=32",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue842/alignment_metrics.json"
+      },
+      {
+        "name": "qr_orthogonal_anchors",
+        "reference": "author np.random.seed(0); Q,_=qr(randn(D,g2)); anchors=Q.T",
+        "candidate": "resid.orthogonal_anchors",
+        "input": "D=768, g2=64",
+        "max_abs_error": 8.881784197001252e-16,
+        "threshold": 1e-10,
+        "passed": true,
+        "artifact": "results/research/issue842/alignment_metrics.json"
+      },
+      {
+        "name": "hungarian_cosine_matching",
+        "reference": "author match_embeddings_hungarian: normalize + linear_sum_assignment(-S)",
+        "candidate": "resid.match_embeddings_hungarian",
+        "input": "6x32 residuals vs 10x32 anchors",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue842/alignment_metrics.json"
+      },
+      {
+        "name": "deterministic_refit",
+        "reference": "same inputs and seeds must reproduce the same SID",
+        "candidate": "resid.fit_gaoq twice on a synthetic fixture",
+        "input": "200x64 synthetic items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue842/alignment_metrics.json"
+      },
+      {
+        "name": "unique_three_level_codes",
+        "reference": "one distinct (cb1,cb2,cb3) per item on the real catalog",
+        "candidate": "resid.fit_gaoq + collision",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue842/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_export",
+        "reference": "train_rqvae.main runs the GAOQ fit and exports item_sids.json / sids_for_hgrec.npy",
+        "candidate": "results/research/issue842/run",
+        "input": "real entry, EPOCHS=1",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue842/run/logs/training_metrics.jsonl"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "the saved GAOQ assignment reproduces the exported SID",
+        "candidate": "model.RQVAE.get_indices from rqvae_best.pth",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue842/run/reload.json"
+      },
+      {
+        "name": "overlap_rate_and_keff",
+        "reference": "paper Eq. (1): O_pi and K_eff = 1/O_pi with sigma2 = Var(Z)",
+        "candidate": "resid.diagnostics",
+        "input": "post-fit centers/anchors with per-level residual variance",
+        "max_abs_error": 1.1102230246251565e-16,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue842/author_comparison.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "mode": "offline_clustering_no_backprop",
+    "losses": {
+      "reconstruction": 0.057068696952817875
+    },
+    "grad_norm_share": {
+      "reconstruction": 1.0
+    },
+    "grad_norm_scope": "none (no parameters receive gradients)",
+    "normalization_checked": true,
+    "imbalance_note": "GAOQ is an offline balanced-K-Means/Hungarian assignment; there is no backprop, so the distortion (mean squared L2 to the level-2 centers, 0.057069) is the only recorded term and is normalized to share 1.0. No auxiliary gradient term exists to dominate a primary one.",
+    "artifact": "results/research/issue842/author_comparison.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 1,
+    "eval_interval": 1,
+    "metrics": {
+      "collision": 0.0,
+      "active_codes": [
+        32,
+        64,
+        5
+      ],
+      "perplexity": [
+        31.999990257629964,
+        63.991435275168634,
+        4.999965837384518
+      ],
+      "O_pi": 0.2000027344917041,
+      "K_eff": 4.999931638642065,
+      "K_eff_per_level": [
+        31.999980489332472,
+        63.98294846714285,
+        4.999931638642065
+      ],
+      "reload_differing_items": 0
+    },
+    "risk": "Offline deterministic fit: there is no epoch trajectory. The post-fit Level-3 anchor count is b3=max bucket conflict (5), so the effective level-3 capacity is intrinsically small; recorded, not a gradient collapse.",
+    "trend_artifact": "results/research/issue842/author_comparison.json"
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #842 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "note": "acceptance is mechanism alignment, not recall"
+  }
+}

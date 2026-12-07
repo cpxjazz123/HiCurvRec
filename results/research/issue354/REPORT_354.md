@@ -505,3 +505,12 @@
 - Stage3 `Dec-08-2026_00-43-53`:单卡 world_size=1、batch 1024、150 epoch、seed 42、beam 20;**test_R@10 = 0.060350**、R@5 0.049855、NDCG@10 0.046287;旧 v1(#807)R@10 0.070039。**低于 0.065 门槛且低于 v1**,记录为负结果。
 - in-test trace:24772 行、`rank_mismatches=0`、`sid_in_final` 0.07194、`decode_trace.npz` sha `a54067c3…`;Stage4 **PASS**;R2 `r2:genrec/430/`(44 文件,六件套齐全)。
 - 未重跑、未调参、未换种子。
+
+### 2026-12-08 #842:ReSID GAOQ 在 TIGER_2018_resid_rq 实现与对齐
+
+- 新树 `stage2_RQ-VAE/reproduce/TIGER_2018_resid_rq`(提交 `d4f26d8a1385`,config `10a410e1de5a`):逐项对照作者 `model/gaoq.py@45c1c6a2` 与 `config/gaoq.yaml` 实现 Level-1 balanced K-Means(b1=32)、QR 全局正交锚点(g2=64)+残差匈牙利、Level-3 冲突定宽(b3=5)+逐桶匹配;输入为冻结 `sentence_t5.npy`(FAMAE 字段嵌入不可得的近似适配,l2norm=false)。
+- 同输入同解释器比对:9,922 项 **0 差异行 / 0 差异单元**(两边 ~59 s,b3=5);QR 正交性 8.9e-16;匈牙利/scipy 误差 0;重复拟合确定性 0;三码唯一 9922/9922,collision 0。
+- 真实入口(EPOCHS=1)拟合 59 s,导出 `[9922,4]`;checkpoint 重载 `differing_items=0`;诊断 active 32/64/5、perplexity 32.00/63.99/5.00、`K_eff` 32.00/63.98/5.00;量化畸变 0.05707;`pytest` **9 passed**。
+- 离线非梯度:`scale_audit` 如实登记单一 distortion 项;v2 证据(code path,9/9 behaviors)→ `audit_ten.py` **21/21 ALIGNED**(ACCEPTANCE 新增第 21 机制)。
+- 另修复 #841 追加 SOURCES.md 引起的 14 份旧证据哈希漂移:`*__issue841-refresh.json` 仅刷新引用哈希,原文件保留;全仓审计恢复 21/21。
+- 未启动正式 Stage2/Stage3。

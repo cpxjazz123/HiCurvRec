@@ -1,0 +1,84 @@
+{
+  "candidate": {
+    "arm": "TIGER_2018_drqk_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq",
+    "commit": "38a04b05b4a6f29e3d949d4f875011109e9f64eb",
+    "source_digest": "d67d71af1554995ed4f84410e24139525019d53a51fedcbfb67044e438382e90",
+    "config_sha256": null,
+    "config": {},
+    "config_path": ""
+  },
+  "reference": {
+    "id": "arXiv:2606.01844v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/06_DRQ.md",
+        "sha256": "aebacf80e56abdda00f52f9b72462a4f36cbf97bf54260409064aac6d3ccd844"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": "section 4.2: same frozen encoder and fitted centroids produce the SID"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "cuda_model_with_cpu_catalog_embeddings",
+        "input": "24 random 8-D CPU embeddings, CUDA model, real endpoint helper",
+        "reference": "direct CUDA direct-squared-distance recursion after moving the same embeddings",
+        "candidate": "device=cuda:0; reference_equal=True; sid_equal=True; reload_equal=True; centers_equal=True; old_export_error=Expected all tensors to be on the same device, but got mat1 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA_addmm)",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      },
+      {
+        "name": "cpu_fallback",
+        "input": "the same helper with a CPU model and CPU embeddings",
+        "reference": "direct CPU recursion; save and reload exact",
+        "candidate": "reference_equal=True; sid_equal=True; reload_equal=True; centers_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      },
+      {
+        "name": "candidate_drq_suite",
+        "input": "full candidate suite including #707-#712 regressions",
+        "reference": "all tests pass",
+        "candidate": "20 passed, 1 warning in 5.79s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      },
+      {
+        "name": "three_layer_save_reload_binding",
+        "input": "Issue #707 binding test",
+        "reference": "fitted centroids, residuals, indices and full SID reload exactly",
+        "candidate": "1 passed, 1 warning in 4.68s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      },
+      {
+        "name": "only_endpoint_device_move_and_new_test_changed",
+        "input": "git diff badbabc45b4f546247a35663749e7a6df862acb6..HEAD under the candidate tree",
+        "reference": "only train_rqvae.py endpoint device move and the new device test",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/tests/test_endpoint_device.py, stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq/train_rqvae.py",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-07T14:50:52+00:00",
+  "reference_hash_refresh": {
+    "reason": "SOURCES.md was extended by #841; artifact hash refreshed, candidate/config/behaviours unchanged",
+    "old_sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05",
+    "new_sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hidvae_rq",
+    "commit": "8e68110ddb6a50abc2b57249615817f8e748f2d0",
+    "source_digest": "0df757686a7fdcc70c7bd01e3df2cf9849caae0aac98919df213de3300b96173",
+    "config_sha256": null,
+    "config": {
+      "BATCH_SIZE_PER_RANK": 128,
+      "LR": 0.0003,
+      "OPTIMIZER": "AdamW",
+      "EPOCHS": 100,
+      "SCHEDULE_EPOCHS": 1000,
+      "STEPS_PER_EPOCH": 78,
+      "PER_BATCH_OPTIMIZER_STEP": true,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "TAU": 0.07,
+      "BETA_SUP": 1.0,
+      "BETA_UNIQUE": 2.0,
+      "UNIQUE_MARGIN": 0.9,
+      "FOCAL_GAMMA": 2.0,
+      "TAG_LEVEL_SIZES": [
+        32,
+        128,
+        512
+      ]
+    }
+  },
+  "reference": {
+    "id": "arXiv:2508.04618v2",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/20_HiD-VAE.md",
+        "sha256": "fe98f107c124f288f6c6f5ddebe84d1d4347d77d424f9fc973575f4f0e27f81d"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "Amazon-2018 items.parquet has no category column and no tag text, so the paper's LLM-generated L=3 hierarchy is replaced by deterministic nested K-Means on sentence_t5.npy (32/128/512 classes, seed 42) with class centroids as tag embeddings. This loses the item-level semantic granularity of LLM tag names; at level 1 only 32 semantic targets must cover 256 codes, which shows up as the L1/L2 occupancy collapse in the sentinel. No interaction, validation or test row is read.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 128,
+        "candidate": 128,
+        "reason": "paper Stage-1 implementation details; the recorded smoke and sentinel run single-GPU world_size=1, so the per-rank constant is the global batch"
+      },
+      "lr": {
+        "paper": "AdamW 3e-4",
+        "candidate": "AdamW 3e-4",
+        "reason": "paper Stage-1 implementation details; weight_decay 1e-4 kept from the frozen recipe"
+      },
+      "step_per_epoch": {
+        "paper": "per batch optimizer.step()",
+        "candidate": "per batch: 78 optimizer/scheduler steps per epoch over 9,892 train items",
+        "reason": "Issue #817 removed the old epoch-level update; epoch-level zero_grad/step no longer exist"
+      },
+      "loss_weights": {
+        "recon": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "codebook": {
+          "paper": "standard RQ-VAE codebook term",
+          "candidate": 1.0,
+          "reason": "paper appendix spells out only L_commit, but the RQ-VAE codewords still need the standard quantisation term"
+        },
+        "commit": {
+          "paper": 0.25,
+          "candidate": 0.25
+        },
+        "align": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "pred": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "unique": {
+          "paper": 2.0,
+          "candidate": 2.0
+        }
+      }
+    },
+    "schedule": "50-epoch warmup + linear decay over SCHEDULE_EPOCHS=1000, applied per optimizer step; the 100-epoch sentinel is the first 100 epochs of this production schedule",
+    "optimizer_updates": "one AdamW step per batch at LR 3e-4 with gradient clip 1.0"
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.squared_l2_reconstruction + hidvae.rq_forward_levels on the real RQ-VAE encoder",
+        "input": "2x2 target/reconstruction formula case and a 6x8 real encoder/RQ path",
+        "max_abs_error": 0.0,
+        "name": "squared_l2_reconstruction_and_rq_backbone",
+        "passed": true,
+        "reference": "paper Sec. 3.4 / appendix 8.1: L_recon = ||x - D(z_q^(L))||_2^2; z_q^(l) = sum_{j<=l} e^(j)",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.codebook_loss + hidvae.commitment_loss",
+        "input": "per-layer residuals/codewords with requires_grad on both sides",
+        "max_abs_error": 0.0,
+        "name": "codebook_and_commitment_stop_gradient",
+        "passed": true,
+        "reference": "paper appendix 8.1: L_commit = sum_l ||r_{l-1} - sg[e^(l)]||_2^2, beta=0.25; standard RQ-VAE codebook term sum_l ||sg[r_{l-1}] - e^(l)||^2 retained",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.tag_alignment_loss with TagProjector",
+        "input": "8 anchors / 8 tag embeddings, cosine similarity divided by tau",
+        "max_abs_error": 0.0,
+        "name": "tag_alignment_infonce_tau_0.07",
+        "passed": true,
+        "reference": "paper Eq. (3): -log exp(sim(z_q^(l), P_l(t^(l)))/tau) / sum_j exp(sim(z_q^(l), P_l(t_j^(l)))/tau), tau=0.07",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.focal_loss in TagClassifier",
+        "input": "9x5 logits and class targets",
+        "max_abs_error": 0.0,
+        "name": "tag_prediction_focal_gamma_2",
+        "passed": true,
+        "reference": "paper Sec. 3.4: L_pred = CE(C_l(z_q^(l)), c^(l)); focal extension -alpha(1-p_t)^gamma log p_t, gamma=2.0, alpha=1",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.collision_pairs + hidvae.uniqueness_loss",
+        "input": "5 rows with one three-way ID collision and one unique row; z0 with cos 0.966/0.866/0.966; zero-collision case",
+        "max_abs_error": 0.0,
+        "name": "uniqueness_pairs_margin_0.9_and_zero_case",
+        "passed": true,
+        "reference": "paper Eq. (5): mean max(0, cos(z0_i,z0_j)-m), pairs i!=j with equal full ID, m=0.9, beta_unique=2.0, |P|=0 -> 0",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hidvae.total_loss",
+        "input": "unit-valued terms with requires_grad",
+        "max_abs_error": 0.0,
+        "name": "total_loss_paper_weights",
+        "passed": true,
+        "reference": "paper Eq. (8): recon + beta_commit*commit + beta_sup*(align+pred) + beta_unique*unique, beta_commit=0.25, beta_sup=1.0, beta_unique=2.0",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "HiDVAEStack.forward on the real RQ-VAE path",
+        "input": "6x8 embeddings, 3-level 4x4 codebooks, real encoder/RQ/decoder forward-backward",
+        "max_abs_error": 1.1920928955078125e-07,
+        "name": "real_path_cumulative_and_gradient_flow",
+        "passed": true,
+        "reference": "cumulative z_q^(l) equals the manual sum of selected codewords; encoder, decoder and codebook receive finite non-zero gradients",
+        "threshold": 1e-06
+      },
+      {
+        "artifact": "results/research/issue811/alignment_metrics.json",
+        "candidate": "hierarchical_tags.build_hierarchical_tags / load_or_build",
+        "input": "9,922 sentence-T5 item embeddings, content only",
+        "max_abs_error": 0.0,
+        "name": "offline_hierarchy_nested_and_leakage_free",
+        "passed": true,
+        "reference": "deterministic nested 32/128/512 hierarchy, seed 42, class centroids as tag embeddings, no interaction/valid/test input",
+        "threshold": 0.0
+      },
+      {
+        "artifact": "results/research/issue817/run/training_metrics.jsonl",
+        "candidate": "train_rqvae.train_epoch: 3 synthetic batches -> optimizer.step()/scheduler.step() 3 times; real train_start steps_per_epoch=78, per_batch_optimizer_step=true, batch_size_per_rank=128, lr=3e-4",
+        "input": "3-batch unit test plus the real 1-epoch smoke metrics",
+        "max_abs_error": 0.0,
+        "name": "per_batch_optimizer_step_and_paper_hyperparameters",
+        "passed": true,
+        "reference": "paper implementation details: AdamW, learning rate 3e-4, batch size 128; Issue #817 requires optimizer.step() inside the batch loop",
+        "threshold": 0.0
+      },
+      {
+        "artifact": "results/research/issue817/scale_audit.json",
+        "candidate": "losses recon=0.186692, codebook=commit=5.598208, align=11.028521, pred=13.526629, unique=0.056526; SID exported for 9,922 items; checkpoint reload differing_items=0",
+        "input": "real train_rqvae.main, 1 epoch = 78 per-batch updates at batch 128 / LR 3e-4",
+        "max_abs_error": 0.0,
+        "name": "real_entry_1epoch_smoke_and_reload",
+        "passed": true,
+        "reference": "finite recon/codebook/commit/align/pred/unique under the paper-native step frequency; SID export and checkpoint reload",
+        "threshold": 0.0
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "recon": 0.18669246137142181,
+      "commit": 5.598208427429199,
+      "codebook": 5.598208427429199,
+      "align": 11.028520584106445,
+      "pred": 13.526629447937012,
+      "unique": 0.05652622878551483
+    },
+    "grad_norm_share": {
+      "recon": 0.06683336542078977,
+      "commit": 0.003453649817449255,
+      "codebook": 0.0008409184326886915,
+      "align": 0.9971641845955814,
+      "pred": 0.060888371671638554,
+      "unique": 0.0
+    },
+    "grad_norm_scope": "tokenizer.encoder + tokenizer.rq + tokenizer.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "Checked, not a normalization/MSE bug. Input sentence-T5 embeddings are used as-is (9,922x768; mean squared L2 norm 0.3838, mean L2 norm 0.5993). L_recon follows the paper's vector squared L2, mean over items of sum over 768 dimensions (not elementwise MSE); its ceiling is the input energy (0.3838) and the 1-epoch value is 0.1867, about half the input energy. L_align is a 3-level cosine InfoNCE at tau=0.07 over batch 128: the log(128)=4.85 per-level floor alone is ~14.6, and the measured 11.03 reflects the repeated coarse tags; L_pred is a 3-level focal CE whose uniform-logit floor is ~14.2, measured 13.53. The paper uses the same terms with beta_sup=1.0, so the O(10) log-likelihood terms legitimately dominate the bounded reconstruction energy. Dividing L_recon by the width would only enlarge the imbalance. On encoder/rq/decoder the measured absolute norms are align 19.28 vs total 19.30 (share 0.997), recon 1.12 (0.067), pred 0.99 (0.061), commit/codebook <0.07; most of pred's gradient stays in its classifier heads. Consequence to verify before the full run: the alignment term dominates the tokenizer update, and the sentinel shows L1/L2 code collapse."
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 128,
+    "metrics": {
+      "active_codes": [
+        10,
+        45,
+        256
+      ],
+      "perplexity": [
+        9.390991989979458,
+        37.14803150407372,
+        214.7253838570599
+      ],
+      "collision": 0.6530941342471276,
+      "O_pi": 0.3269418472284059,
+      "K_eff": 3.0586479169838015,
+      "O_pi_per_level": [
+        0.11756019972400995,
+        0.1463723892407758,
+        0.3269418472284059
+      ],
+      "K_eff_per_level": [
+        8.506280206631569,
+        6.831889574167204,
+        3.0586479169838015
+      ],
+      "raw_unique": 3442,
+      "items": 9922,
+      "sigma2": 1.0
+    },
+    "trend_artifact": "results/research/issue817/dynamics_sentinel.json",
+    "risk": "collision 0.653 > 0.40 at epoch 100 (trend 0.976 at epoch 10 -> 0.637 at epoch 90): L1 and L2 hold only 10/45 active codes of 256 while L3 uses all 256; K_eff 8.51/6.83/3.06. The sentinel therefore raises the codebook-degeneration warning. The collapse is consistent with the approximate pseudo-tag adaptation (32 coarse L1 targets for 256 codes) combined with the alignment term's 0.997 gradient share; diagnose before any authorized full run."
+  },
+  "checked_at": "2026-12-07T14:50:55+00:00",
+  "experiment_records": {
+    "formal_stage2": "not_run_per_issue",
+    "formal_stage3": "not_run_per_issue",
+    "one_epoch_smoke": {
+      "recon": 0.18669246137142181,
+      "commit": 5.598208427429199,
+      "codebook": 5.598208427429199,
+      "align": 11.028520584106445,
+      "pred": 13.526629447937012,
+      "unique": 0.05652622878551483
+    },
+    "one_epoch_collision": 0.9710743801652892,
+    "reload_differing_items": 0,
+    "dynamics_sentinel_epochs": 100,
+    "dynamics_sentinel_collision": 0.6530941342471276,
+    "tests": "17 passed (Issue #817 added 3 tests)"
+  },
+  "reference_hash_refresh": {
+    "reason": "SOURCES.md was extended by #841; artifact hash refreshed, candidate/config/behaviours unchanged",
+    "old_sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627",
+    "new_sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+  }
+}
