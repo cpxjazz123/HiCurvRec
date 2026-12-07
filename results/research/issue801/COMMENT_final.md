@@ -37,7 +37,13 @@
 
 Issue 文本固定旧 trainer `a0780aa6…`、单卡 batch 4096；但仓库现行规则要求使用当前新版 Stage3 且禁止重放，当前 trainer 在单卡 40GB 上使用 batch 1024。实际运行按当前 trainer 完成，偏差如实记录。
 
-Stage4 audit 结果：`FAIL`，唯一问题是 `stage3_config_batch_size`（`1024 != 4096`，world_size=1）；报告 `results/research/stage4/audits/audit_20261207T043610Z.json`。因此本次不声称 `archive_ready`，也不上传 R2；Stage3 产物保留在：
+Stage4 audit 结果：`FAIL`，唯一问题是 `stage3_config_batch_size`（`1024 != 4096`，world_size=1）；报告 `results/research/stage4/audits/audit_20261207T043610Z.json`。因此本次 `archive_ready=false`，但六件套已上传：
+
+- R2：`r2:genrec/415/`
+- `decode_trace.npz`：24,772 行，`rank_mismatches=0`
+- 台账：`results/research/issue139/r2_ledger.json` 的 `415` 项
+
+Stage3 产物保留在：
 
 `results/stage3_T5Train/TIGER_2018_mmesid_rq/logs/Amazon_2018_Instruments/Dec-07-2026_15-10-14/`
 

@@ -37,14 +37,16 @@ Stage2 metrics record:
 
 ## Stage4 / archive
 
+- R2: `r2:genrec/415/`, six pieces uploaded; ledger `results/research/issue139/r2_ledger.json` entry `415`.
+  `decode_trace.npz` has 24,772 rows and `rank_mismatches=0`; no replay.
 - Stage4 audit: `FAIL` only on `stage3_config_batch_size` (`batch_size=1024 != 4096` for
   `world_size=1`), report `results/research/stage4/audits/audit_20261207T043610Z.json`.
 - Reason: the host exposes one 40GB A100. The current protected Stage3 trainer's single-card branch
   deliberately uses 1024 per process; 4096 was the old-trainer/80GB single-card protocol. The issue's
   old-trainer SHA (`a0780aa6…`) and 4096 batch cannot be used under the current no-replay/current-trainer
-  rule, so the batch deviation is recorded rather than hidden.
-- R2 upload is not claimed: the archive is not `archive_ready` under the current Stage4 batch contract.
-  Stage3 artifacts remain at `results/stage3_T5Train/TIGER_2018_mmesid_rq/logs/Amazon_2018_Instruments/Dec-07-2026_15-10-14/`.
+  rule, so the batch deviation is recorded rather than hidden. The six pieces are archived, but the
+  Stage4 `archive_ready` flag remains false.
+- Stage3 artifacts remain at `results/stage3_T5Train/TIGER_2018_mmesid_rq/logs/Amazon_2018_Instruments/Dec-07-2026_15-10-14/`.
 
 ## Verdict
 
