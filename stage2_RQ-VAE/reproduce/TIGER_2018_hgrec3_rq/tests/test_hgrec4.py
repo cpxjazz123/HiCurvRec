@@ -118,7 +118,8 @@ def test_quantization_uses_paper_sum_and_q_plus_beta_c():
     author_mean = ((1.0 + 0.25 * 2.0) + (3.0 + 0.25 * 4.0)) / 2.0
     assert abs(float(quantization_total(parts, 0.25)) - paper) <= 1e-7
     assert abs(paper - author_mean) > 1.0
-    assert abs(train_rqvae.BETA - 0.25) <= 1e-12
+    # Table 6: beta = 0.5 on Instruments (the formula test above stays beta-parametric).
+    assert abs(train_rqvae.BETA - 0.5) <= 1e-12
 
 
 def test_reconstruction_scale_is_one_while_quantization_uses_calibrated_scale():

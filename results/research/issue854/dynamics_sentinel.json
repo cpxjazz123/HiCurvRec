@@ -1,0 +1,399 @@
+{
+  "epochs": 100,
+  "eval_interval": 5,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0,
+  "gradient_clip": 1.0,
+  "beta": 0.5,
+  "curvature": 1.0,
+  "codebook_size": [
+    64,
+    128,
+    256
+  ],
+  "per_batch_optimizer_step": true,
+  "scheduler": "warmup_linear_per_batch",
+  "scheduler_step": "per_batch",
+  "steps_per_epoch": 3,
+  "warmup_epochs": 50,
+  "metrics": {
+    "active_codes": [
+      63,
+      123,
+      256
+    ],
+    "perplexity": [
+      51.53164940603385,
+      94.61353680144491,
+      247.58589312896942
+    ],
+    "O_pi_per_level": [
+      0.022927730266888144,
+      0.012612490869987704,
+      0.004256818803684476
+    ],
+    "K_eff_per_level": [
+      43.615307244092264,
+      79.28647959457155,
+      234.9172107430209
+    ],
+    "O_pi": 0.022927730266888144,
+    "K_eff": 43.615307244092264,
+    "collision": 0.1236645837532756,
+    "raw_unique": 8695,
+    "items": 9922,
+    "sigma2": "per-level tangent residual variance",
+    "metric": "squared Poincare distance (paper Eq. 4-5)",
+    "level_metrics": [
+      {
+        "level": 0,
+        "used_codes": 63,
+        "perplexity": 51.53164940603385,
+        "O_pi": 0.022927730266888144,
+        "K_eff": 43.615307244092264,
+        "sigma2": 0.00030317623168230057,
+        "radius": 0.2256389856338501
+      },
+      {
+        "level": 1,
+        "used_codes": 123,
+        "perplexity": 94.61353680144491,
+        "O_pi": 0.012612490869987704,
+        "K_eff": 79.28647959457155,
+        "sigma2": 8.82979657035321e-05,
+        "radius": 0.1642528474330902
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 247.58589312896942,
+        "O_pi": 0.004256818803684476,
+        "K_eff": 234.9172107430209,
+        "sigma2": 4.664804873755202e-05,
+        "radius": 0.04215618222951889
+      }
+    ],
+    "reload_differing_items": 0
+  },
+  "trend": [
+    {
+      "epoch": 5,
+      "collision": 0.5185446482563999,
+      "raw_unique": 4777,
+      "level_unique": [
+        53,
+        102,
+        222
+      ],
+      "recon": 1.453186273574829,
+      "quantization": 0.036905836313962936,
+      "commitment": 0.008201297372579575,
+      "codebook": 0.008201297372579575,
+      "lr": 0.00010666666666666668
+    },
+    {
+      "epoch": 10,
+      "collision": 0.6747631525902036,
+      "raw_unique": 3227,
+      "level_unique": [
+        28,
+        97,
+        215
+      ],
+      "recon": 1.1231162548065186,
+      "quantization": 0.038549430668354034,
+      "commitment": 0.008566539734601974,
+      "codebook": 0.008566539734601974,
+      "lr": 0.00020666666666666666
+    },
+    {
+      "epoch": 15,
+      "collision": 0.5254988913525499,
+      "raw_unique": 4708,
+      "level_unique": [
+        29,
+        108,
+        226
+      ],
+      "recon": 0.8362273573875427,
+      "quantization": 0.014577562920749187,
+      "commitment": 0.0032394584268331528,
+      "codebook": 0.0032394584268331528,
+      "lr": 0.0003066666666666667
+    },
+    {
+      "epoch": 20,
+      "collision": 0.4105019149365048,
+      "raw_unique": 5849,
+      "level_unique": [
+        47,
+        92,
+        251
+      ],
+      "recon": 0.7632392644882202,
+      "quantization": 0.01266842894256115,
+      "commitment": 0.0028152065351605415,
+      "codebook": 0.0028152065351605415,
+      "lr": 0.00040666666666666667
+    },
+    {
+      "epoch": 25,
+      "collision": 0.24994960693408586,
+      "raw_unique": 7442,
+      "level_unique": [
+        46,
+        100,
+        255
+      ],
+      "recon": 0.7050951719284058,
+      "quantization": 0.01064514834433794,
+      "commitment": 0.002365588676184416,
+      "codebook": 0.002365588676184416,
+      "lr": 0.0005066666666666668
+    },
+    {
+      "epoch": 30,
+      "collision": 0.1685144124168514,
+      "raw_unique": 8250,
+      "level_unique": [
+        52,
+        109,
+        256
+      ],
+      "recon": 0.6783392429351807,
+      "quantization": 0.013528052717447281,
+      "commitment": 0.003006233833730221,
+      "codebook": 0.003006233833730221,
+      "lr": 0.0006066666666666667
+    },
+    {
+      "epoch": 35,
+      "collision": 0.15410199556541015,
+      "raw_unique": 8393,
+      "level_unique": [
+        54,
+        107,
+        256
+      ],
+      "recon": 0.6553640961647034,
+      "quantization": 0.01581636816263199,
+      "commitment": 0.0035147482994943857,
+      "codebook": 0.0035147482994943857,
+      "lr": 0.0007066666666666666
+    },
+    {
+      "epoch": 40,
+      "collision": 0.10874823624269303,
+      "raw_unique": 8843,
+      "level_unique": [
+        57,
+        110,
+        256
+      ],
+      "recon": 0.6266260743141174,
+      "quantization": 0.018575657159090042,
+      "commitment": 0.0041279238648712635,
+      "codebook": 0.0041279238648712635,
+      "lr": 0.0008066666666666667
+    },
+    {
+      "epoch": 45,
+      "collision": 0.10270106833299741,
+      "raw_unique": 8903,
+      "level_unique": [
+        59,
+        112,
+        256
+      ],
+      "recon": 0.6088428497314453,
+      "quantization": 0.022568054497241974,
+      "commitment": 0.005015123635530472,
+      "codebook": 0.005015123635530472,
+      "lr": 0.0009066666666666666
+    },
+    {
+      "epoch": 50,
+      "collision": 0.10461600483773437,
+      "raw_unique": 8884,
+      "level_unique": [
+        62,
+        119,
+        256
+      ],
+      "recon": 0.594561755657196,
+      "quantization": 0.027373269200325012,
+      "commitment": 0.006082948297262192,
+      "codebook": 0.006082948297262192,
+      "lr": 0.001
+    },
+    {
+      "epoch": 55,
+      "collision": 0.10723644426526913,
+      "raw_unique": 8858,
+      "level_unique": [
+        62,
+        120,
+        256
+      ],
+      "recon": 0.5796913504600525,
+      "quantization": 0.031069321557879448,
+      "commitment": 0.006904293783009052,
+      "codebook": 0.006904293783009052,
+      "lr": 0.0009000000000000001
+    },
+    {
+      "epoch": 60,
+      "collision": 0.10804273331989522,
+      "raw_unique": 8850,
+      "level_unique": [
+        62,
+        121,
+        256
+      ],
+      "recon": 0.5637601613998413,
+      "quantization": 0.035230349749326706,
+      "commitment": 0.007828967645764351,
+      "codebook": 0.007828967645764351,
+      "lr": 0.0008
+    },
+    {
+      "epoch": 65,
+      "collision": 0.10784116105623864,
+      "raw_unique": 8852,
+      "level_unique": [
+        62,
+        123,
+        256
+      ],
+      "recon": 0.5485273003578186,
+      "quantization": 0.03909948468208313,
+      "commitment": 0.008688773959875107,
+      "codebook": 0.008688773959875107,
+      "lr": 0.0007
+    },
+    {
+      "epoch": 70,
+      "collision": 0.11227575085668207,
+      "raw_unique": 8808,
+      "level_unique": [
+        63,
+        123,
+        256
+      ],
+      "recon": 0.5462052226066589,
+      "quantization": 0.04458264261484146,
+      "commitment": 0.0099072540178895,
+      "codebook": 0.0099072540178895,
+      "lr": 0.0006
+    },
+    {
+      "epoch": 75,
+      "collision": 0.11298125377947998,
+      "raw_unique": 8801,
+      "level_unique": [
+        63,
+        123,
+        256
+      ],
+      "recon": 0.5313494801521301,
+      "quantization": 0.047059059143066406,
+      "commitment": 0.010457568801939487,
+      "codebook": 0.010457568801939487,
+      "lr": 0.0005
+    },
+    {
+      "epoch": 80,
+      "collision": 0.11943156621648865,
+      "raw_unique": 8737,
+      "level_unique": [
+        63,
+        123,
+        256
+      ],
+      "recon": 0.5314263105392456,
+      "quantization": 0.05054205283522606,
+      "commitment": 0.011231567710638046,
+      "codebook": 0.011231567710638046,
+      "lr": 0.0004
+    },
+    {
+      "epoch": 85,
+      "collision": 0.12003628300745817,
+      "raw_unique": 8731,
+      "level_unique": [
+        63,
+        123,
+        256
+      ],
+      "recon": 0.5237764716148376,
+      "quantization": 0.052640050649642944,
+      "commitment": 0.011697789654135704,
+      "codebook": 0.011697789654135704,
+      "lr": 0.0003
+    },
+    {
+      "epoch": 90,
+      "collision": 0.1251763757306995,
+      "raw_unique": 8680,
+      "level_unique": [
+        63,
+        123,
+        256
+      ],
+      "recon": 0.519773006439209,
+      "quantization": 0.05461916700005531,
+      "commitment": 0.01213759370148182,
+      "codebook": 0.01213759370148182,
+      "lr": 0.0002
+    },
+    {
+      "epoch": 95,
+      "collision": 0.12386615601693207,
+      "raw_unique": 8693,
+      "level_unique": [
+        63,
+        123,
+        256
+      ],
+      "recon": 0.5192607045173645,
+      "quantization": 0.055233653634786606,
+      "commitment": 0.012274145148694515,
+      "codebook": 0.012274145148694515,
+      "lr": 0.0001
+    },
+    {
+      "epoch": 100,
+      "collision": 0.1236645837532756,
+      "raw_unique": 8695,
+      "level_unique": [
+        63,
+        123,
+        256
+      ],
+      "recon": 0.5157136917114258,
+      "quantization": 0.05539990961551666,
+      "commitment": 0.012311091646552086,
+      "codebook": 0.012311091646552086,
+      "lr": 0.0
+    }
+  ],
+  "final_epoch_row": {
+    "epoch": 100,
+    "loss": 0.5711135864257812,
+    "recon": 0.5157136917114258,
+    "quantization": 0.05539990961551666,
+    "commitment": 0.012311091646552086,
+    "codebook": 0.012311091646552086,
+    "lr": 0.0
+  },
+  "train_end": {
+    "final_collision": 0.1236645837532756,
+    "unique_after_extend": 9922,
+    "total_wall_time_s": 19.092
+  },
+  "metrics_jsonl": "results/research/issue854/sentinel/training_metrics.jsonl",
+  "policy": "50-100 epoch short-run diagnostics; not a formal Stage2 run"
+}

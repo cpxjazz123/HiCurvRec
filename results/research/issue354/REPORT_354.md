@@ -550,3 +550,12 @@
 - 100-epoch 哨兵:collision **0.998186**(18/9,922),active **3/5/14**,perplexity 1.00/2.64/4.80,`O_π` 0.9996/0.4192/0.2590,`K_eff` **1.0004**/2.3857/3.8605;重载 0 差异;validation MSE 6.6e-7,lr 未降。
 - 独立参考:候选函数误差 1.19e-7、硬选码 0、前缀梯度 0、步数 3/3、参数全 0;`pytest` **33 passed**;v2 证据(code path,8/8)→ `audit_ten.py` QINCo **ALIGNED**(带碰撞/`K_eff` 退化 warning),全仓 **21/21**。
 - 结论:机制对齐,但 per-batch + 作者参数未解决训练塌缩(旧版 0.9985);按 Issue #852 未启动正式 Stage2/Stage3。
+
+### 2026-12-08 #854:HG-Rec v2 重对齐(论文 Table 6、per-batch、量级审计)
+
+- 论文 Table 6(Instruments):lr **0.001**、wd **0**、AdamW、beta **0.5**、c **1.0**、1000 epoch、码本 **[64,128,256]**;batch/scheduler/clip 未披露。
+- 本树(config `ccf6e4c5f203`)对齐全部披露项:wd 1e-4→**0**、beta 0.25→**0.5**;`optimizer.step()`/`scheduler.step()` 移入 batch 循环,**3 步/epoch**(batch 4096);50-epoch warmup + linear 保留并改为 per-batch,作为适配记录。
+- 1-epoch:recon **1.564583**、quant **0.0236307**、commitment/codebook **0.0052513**;梯度占比 1.0004 / 0.007698 / 0.001358;collision **0.077202**;逐层 64/128/254。
+- 100-epoch 哨兵:collision **0.123665**(8,695/9,922),active **63/123/256**,perplexity 51.53/94.61/247.59,Poincaré `O_π` 0.02293/0.01261/0.004257,`K_eff` **43.615/79.286/234.917**;重载 0 差异;无退化 warning。
+- 独立参考:ball/log 1.19e-7、Poincaré 距离 0、Q+βC 0、零点/重合梯度有限、参数全 0、步数 3/3;`pytest` **33 passed**;v2 证据(paper path,9/9)→ `audit_ten.py` HG-Rec **ALIGNED**,全仓 **21/21**。
+- 未启动正式 Stage2/Stage3;未调参、未重跑。

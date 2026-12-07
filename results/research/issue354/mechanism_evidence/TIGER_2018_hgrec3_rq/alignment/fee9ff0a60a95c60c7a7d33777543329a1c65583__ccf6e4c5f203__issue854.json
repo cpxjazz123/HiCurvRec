@@ -1,0 +1,314 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-07T17:30:25+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq",
+    "commit": "fee9ff0a60a95c60c7a7d33777543329a1c65583",
+    "source_digest": "22881323ab09d1cb4799ef8a0239a87e53eacd60932cf4be49c2653a963d9a12",
+    "config_sha256": "ccf6e4c5f203b8bf8cda0914d37bb7208e4d9d337f081282fd2b14bcd332ac88",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        64,
+        128,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.5,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "ICML'26 PMLR v306 zhang26ht",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/04_HG-Rec.md",
+        "sha256": "e2c911203297abd6b93183adf597c5bf39b18f4dd3768abb0fbd5837b1ebcf89"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": [
+      "Eq. (4)-(6): Poincare distance, exp_0 and log_0",
+      "Eq. (7)-(8): tangent residual update and L_recon + sum(Q + beta*C)",
+      "Eq. (11)-(12): differential-length codebook K_l ~ K_1 gamma^l"
+    ],
+    "note": "no official repository; the paper states https://github.com/zar123123/HG-Rec but SOURCES.md records no commit"
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "Paper Table 6 discloses lr 0.001, weight decay 0, AdamW, beta 0.5 for Instruments, curvature 1, 1000 epochs and [64,128,256]; it does not disclose the tokenizer batch size, a scheduler, a gradient clip or the step frequency. The project keeps the frozen per-rank batch 4096 (single-card branch 4096), its 50-epoch warmup + linear decay (now stepped per batch) and clip 1.0 as explicit framework adaptations. Inputs are 768-d Sentence-T5 item vectors instead of the paper's content extractor pipeline; the framework's 1/n STE gain and the fixed calibrated radial scale are recorded #436/#544 numerical adaptations, with the real ball metric and tangent residual unchanged.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed for the hyperbolic RQ-VAE",
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card branch 4096"
+      },
+      "lr": {
+        "paper": 0.001,
+        "candidate": 0.001,
+        "reason": "paper Table 6"
+      },
+      "step_per_epoch": {
+        "paper": "not disclosed; the paper trains 1000 epochs",
+        "candidate": "one optimizer and scheduler step per mini-batch (3 steps/epoch over 9,922 items at batch 4096)",
+        "reason": "v2 per-batch update requirement; the old epoch-level accumulated step is removed"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "Eq. 8 L_recon, squared Poincare distance"
+        },
+        "codebook": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "Eq. 8 Q term"
+        },
+        "commitment": {
+          "paper": 0.5,
+          "candidate": 0.5,
+          "reason": "beta for Instruments (Table 6 / Figure 8)"
+        }
+      },
+      "optimizer": {
+        "paper": "AdamW",
+        "candidate": "AdamW"
+      },
+      "weight_decay": {
+        "paper": 0.0,
+        "candidate": 0.0
+      },
+      "curvature": {
+        "paper": 1.0,
+        "candidate": 1.0
+      },
+      "gradient_clip": {
+        "paper": "not disclosed",
+        "candidate": 1.0,
+        "reason": "framework stability; unchanged from the frozen tree"
+      },
+      "scheduler": {
+        "paper": "not disclosed",
+        "candidate": "50-epoch warmup + linear decay, stepped per batch",
+        "reason": "framework schedule retained; per-batch step"
+      }
+    },
+    "epochs": 1000,
+    "codebook": {
+      "sizes": [
+        64,
+        128,
+        256
+      ],
+      "dim": 32
+    }
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "ball_log_are_inverse",
+        "reference": "paper Eq. (5)-(6): exp_0/log_0 on the Poincare ball, curvature 1",
+        "candidate": "hyper_rq._ball / _log0",
+        "input": "64x8 tangent points, |x| ~ 0.3",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue854/alignment_metrics.json"
+      },
+      {
+        "name": "poincare_distance_matches_paper",
+        "reference": "paper Eq. (4): d_B(p,q) = 2/sqrt(c) asinh(sqrt(c)||p-q|| / sqrt((1-c||p||^2)(1-c||q||^2)))",
+        "candidate": "hyper_rq._squared_poincare",
+        "input": "16 random ball pairs",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue854/alignment_metrics.json"
+      },
+      {
+        "name": "quantization_is_q_plus_beta_c",
+        "reference": "paper Eq. (8): L_rqvae = sum_l [d_B(sg[r],e)^2 + beta*d_B(r,sg[e])^2]",
+        "candidate": "losses.quantization_total over per-level (commitment, codebook) parts",
+        "input": "real stack, beta 0.5",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue854/alignment_metrics.json"
+      },
+      {
+        "name": "zero_and_coincident_finite_gradient",
+        "reference": "issue #436 contract: squared ball distance and its gradient are finite at the origin and for coincident points",
+        "candidate": "hyper_rq._squared_poincare",
+        "input": "p = q = exp_0(0)",
+        "max_abs_error": 4.0000000126843074e-30,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue854/alignment_metrics.json"
+      },
+      {
+        "name": "differential_codebook_capacity",
+        "reference": "paper Eq. (11)-(12) and Table 6: [64,128,256], dim 32",
+        "candidate": "config/train_config.json + RQVAE codebooks",
+        "input": "real config",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue854/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "v2 per-batch update requirement; paper does not specify the tokenizer step frequency",
+        "candidate": "train_rqvae.train_epoch with counting AdamW / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue854/alignment_metrics.json"
+      },
+      {
+        "name": "paper_parameter_alignment",
+        "reference": "paper Table 6 Instruments: lr 0.001, wd 0, AdamW, beta 0.5, c=1.0, 1000 epochs, [64,128,256]",
+        "candidate": "config/train_config.json + hyper_rq constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue854/alignment_metrics.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "issue #436 contract: the saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue854/sentinel/reload.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue854/scale_audit.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 1.5645827054977417,
+      "quantization": 0.023630686104297638,
+      "commitment": 0.0052512637339532375,
+      "codebook": 0.0052512637339532375
+    },
+    "grad_norm_share": {
+      "reconstruction": 1.0004015099084624,
+      "commitment": 0.007698352027841822,
+      "codebook": 0.0013581020015027139
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "All four terms are the paper's primary hyperbolic objective (Eq. 8) split into reconstruction, codebook Q, commitment beta*C and their quantisation summatory; none is an auxiliary regulariser. Measured losses: reconstruction 1.56, quantization 0.0236, commitment 0.00525, codebook 0.00525. Gradient shares on encoder/rq/decoder are reconstruction 1.000, commitment 0.008, codebook 0.001 (norms of non-orthogonal terms, so they need not sum to one). Reconstruction dominates because the decoder must recover a 768-d embedding; the ball distance and tangent residual use the same curvature-1 and calibrated radial scale, so this is not a scale mismatch.",
+    "artifact": "results/research/issue854/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "active_codes": [
+        63,
+        123,
+        256
+      ],
+      "perplexity": [
+        51.53164940603385,
+        94.61353680144491,
+        247.58589312896942
+      ],
+      "O_pi_per_level": [
+        0.022927730266888144,
+        0.012612490869987704,
+        0.004256818803684476
+      ],
+      "K_eff_per_level": [
+        43.615307244092264,
+        79.28647959457155,
+        234.9172107430209
+      ],
+      "O_pi": 0.022927730266888144,
+      "K_eff": 43.615307244092264,
+      "collision": 0.1236645837532756,
+      "raw_unique": 8695,
+      "items": 9922,
+      "sigma2": "per-level tangent residual variance",
+      "metric": "squared Poincare distance (paper Eq. 4-5)",
+      "level_metrics": [
+        {
+          "level": 0,
+          "used_codes": 63,
+          "perplexity": 51.53164940603385,
+          "O_pi": 0.022927730266888144,
+          "K_eff": 43.615307244092264,
+          "sigma2": 0.00030317623168230057,
+          "radius": 0.2256389856338501
+        },
+        {
+          "level": 1,
+          "used_codes": 123,
+          "perplexity": 94.61353680144491,
+          "O_pi": 0.012612490869987704,
+          "K_eff": 79.28647959457155,
+          "sigma2": 8.82979657035321e-05,
+          "radius": 0.1642528474330902
+        },
+        {
+          "level": 2,
+          "used_codes": 256,
+          "perplexity": 247.58589312896942,
+          "O_pi": 0.004256818803684476,
+          "K_eff": 234.9172107430209,
+          "sigma2": 4.664804873755202e-05,
+          "radius": 0.04215618222951889
+        }
+      ],
+      "reload_differing_items": 0
+    },
+    "trend_artifact": "results/research/issue854/dynamics_sentinel.json",
+    "risk": "Per-batch updates at beta 0.5 reach collision 0.1237 at 100 epochs with active codes [63, 123, 256] and K_eff [43.615307244092264, 79.28647959457155, 234.9172107430209]; no degeneration warning. The 1-epoch audit already had collision 0.0772, so the hyperbolic quantiser remains used."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #854 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "note": "acceptance is mechanism alignment, not recall"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "ball_log_error": 1.1920928955078125e-07,
+  "poincare_distance_error": 0.0,
+  "quantization_error": 0.0,
+  "coincident_grace": {
+    "max_distance": 4.0000000126843074e-30,
+    "grad_finite": true,
+    "grad_max": 0.0
+  },
+  "codebook_shapes": [
+    [
+      8,
+      8
+    ],
+    [
+      16,
+      8
+    ],
+    [
+      32,
+      8
+    ]
+  ],
+  "optimizer_steps": 3.0,
+  "scheduler_steps": 3.0,
+  "expected_steps": 3.0,
+  "epoch_steps": 3.0,
+  "parameter_errors": {
+    "lr": 0.0,
+    "weight_decay": 0.0,
+    "beta": 0.0,
+    "optimizer": 0.0,
+    "codebook_size": 0.0,
+    "curvature": 0.0,
+    "batch_size_per_rank": 0.0,
+    "single_card_batch": 0.0
+  },
+  "scale_audit": {
+    "steps_per_epoch": 3,
+    "collision_after_1_epoch": 0.07720217698044751
+  },
+  "reload": 0,
+  "sentinel_metrics": {
+    "active_codes": [
+      63,
+      123,
+      256
+    ],
+    "perplexity": [
+      51.53164940603385,
+      94.61353680144491,
+      247.58589312896942
+    ],
+    "O_pi_per_level": [
+      0.022927730266888144,
+      0.012612490869987704,
+      0.004256818803684476
+    ],
+    "K_eff_per_level": [
+      43.615307244092264,
+      79.28647959457155,
+      234.9172107430209
+    ],
+    "O_pi": 0.022927730266888144,
+    "K_eff": 43.615307244092264,
+    "collision": 0.1236645837532756,
+    "raw_unique": 8695,
+    "items": 9922,
+    "sigma2": "per-level tangent residual variance",
+    "metric": "squared Poincare distance (paper Eq. 4-5)",
+    "level_metrics": [
+      {
+        "level": 0,
+        "used_codes": 63,
+        "perplexity": 51.53164940603385,
+        "O_pi": 0.022927730266888144,
+        "K_eff": 43.615307244092264,
+        "sigma2": 0.00030317623168230057,
+        "radius": 0.2256389856338501
+      },
+      {
+        "level": 1,
+        "used_codes": 123,
+        "perplexity": 94.61353680144491,
+        "O_pi": 0.012612490869987704,
+        "K_eff": 79.28647959457155,
+        "sigma2": 8.82979657035321e-05,
+        "radius": 0.1642528474330902
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 247.58589312896942,
+        "O_pi": 0.004256818803684476,
+        "K_eff": 234.9172107430209,
+        "sigma2": 4.664804873755202e-05,
+        "radius": 0.04215618222951889
+      }
+    ],
+    "reload_differing_items": 0
+  },
+  "sentinel_epochs": 100
+}

@@ -1,0 +1,58 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0,
+  "gradient_clip": 1.0,
+  "beta": 0.5,
+  "curvature": 1.0,
+  "codebook_size": [
+    64,
+    128,
+    256
+  ],
+  "per_batch_optimizer_step": true,
+  "scheduler": "warmup_linear_per_batch",
+  "scheduler_step": "per_batch",
+  "steps_per_epoch": 3,
+  "losses": {
+    "reconstruction": 1.5645827054977417,
+    "quantization": 0.023630686104297638,
+    "commitment": 0.0052512637339532375,
+    "codebook": 0.0052512637339532375,
+    "total": 1.5882134437561035
+  },
+  "raw_auxiliary": {
+    "quantization": 0.023630686104297638,
+    "commitment": 0.0052512637339532375,
+    "codebook": 0.0052512637339532375
+  },
+  "grad_norm_share": {
+    "reconstruction": 1.0004015099084624,
+    "commitment": 0.007698352027841822,
+    "codebook": 0.0013581020015027139
+  },
+  "grad_norm_mean": {
+    "reconstruction": 4.881635417402133,
+    "commitment": 0.03755381878455097,
+    "codebook": 0.006624802245097248
+  },
+  "grad_norm_total_mean": 4.879681872917414,
+  "grad_norm_scope": "encoder.rq.decoder",
+  "weights": {
+    "reconstruction": 1.0,
+    "codebook": 1.0,
+    "commitment": 0.5
+  },
+  "audit_batches": 3,
+  "collision_after_1_epoch": 0.07720217698044751,
+  "raw_unique_after_1_epoch": 9156,
+  "level_unique_after_1_epoch": [
+    64,
+    128,
+    254
+  ],
+  "metrics": "results/research/issue854/run/training_metrics.jsonl"
+}
