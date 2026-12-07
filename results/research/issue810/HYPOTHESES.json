@@ -1,0 +1,36 @@
+{
+  "schema": "genrec.issue810.hypotheses/1",
+  "issue": 810,
+  "head_sha": "b98f454123ed49d7d6b109a1fb7739b9afdf80dc",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "The residual v16 wedge-envelope leak (alpha=7.5% at rho=5.248) is a defect of the regime weight and must vanish on heavy negative mass.",
+      "mechanism": "alpha = rho*exp(1-rho) -> 0.0750; replaced by alpha = rho*exp(-(rho-1)^2) = 7.65e-8, still exactly 0/1 at rho=0/1.",
+      "test": "asymmetry/alpha assertions and the v16 red proof",
+      "outcome": "CONFIRMED_DEFECT_FIXED",
+      "evidence": "RED_PROOF.log: v16 alpha 0.0750 fails < 1e-6; PYTEST.log green; target asymmetry 7.65e-8"
+    },
+    {
+      "id": "H2",
+      "claim": "The constant 0.5 s_global weight is an unsigned dilution on graphrecip; gating it to 0 (the #729 pure curvature contrast) moves the target toward #729.",
+      "mechanism": "norm_weight = 0.5*(1-gate); at graphrecip 7.29e-9. The constant-0.5 control re-creates the v9 kernel exactly (field Pearson 1.0, target Procrustes 2.1e-8).",
+      "test": "diagnosis control arm + target Procrustes vs v16/v9/v15/729",
+      "outcome": "CONFIRMED_DEFECT_FIXED",
+      "evidence": "DIAGNOSIS.json: v17 vs 729 Procrustes 0.3397, vs v16/v9 0.8195/0.8193, enhanced share 49.44% vs 46.42%"
+    },
+    {
+      "id": "H3",
+      "claim": "The v16-vs-v9 gap is SVD/coordinate-fork noise rather than the kernel field.",
+      "mechanism": "v16 already used the stable SVD; its target Procrustes vs v9 was 0.0075, so the field difference, not the fork, was the residual cause of the 32-hit gap.",
+      "test": "v16 diagnosis (Procrustes 0.0075) and the v17 control (Procrustes 2.1e-8)",
+      "outcome": "REJECTED",
+      "evidence": "results/research/issue808/DIAGNOSIS.json; TARGET_COMPARE control"
+    }
+  ],
+  "decision": {
+    "choice": "GATED_NORM_WEIGHT",
+    "reason": "The gated norm removes the unsigned dilution and is the only variant with a materially new target vs v16/v9 (Procrustes > 0.3) while staying closest to the #729 target (0.3397) and preserving the three motif fidelity bounds.",
+    "rejected_control": "constant norm_weight=0.5 (re-creates the v9 field and target exactly)"
+  }
+}

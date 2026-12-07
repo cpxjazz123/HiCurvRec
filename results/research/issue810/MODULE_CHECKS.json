@@ -1,0 +1,31 @@
+{
+  "schema": "genrec.issue810.module_checks/1",
+  "model_byte_identical_to_copy_source": true,
+  "model_files": ["__init__.py", "layers.py", "model.py", "utils.py"],
+  "target_identity_keys_documented": true,
+  "target_identity_uses": ["path", "sha256", "content_digest"],
+  "trainer_wiring": {
+    "imports": "import geokernel_v17_recip as GK",
+    "target": "REPO_ROOT.joinpath(*GK.TARGET_REL)",
+    "identity_verification": "_sha256_file(RECIP_TARGET) == identity['target_sha256']",
+    "arm_name": "TIGER_2018_graphrecip_geokernel_v17_rq"
+  },
+  "no_lookup": {
+    "searched_tokens": ["amplitude_map.npz", "np.interp", "spline", "UnivariateSpline", "motif =="],
+    "found": []
+  },
+  "kernel": {
+    "asymmetry_rule": "rho*exp(-(rho-1)^2)",
+    "norm_weight_rule": "0.5*(1-gate)",
+    "abs_weight_rule": "2*(1-gate)",
+    "local_weight_rule": "0.2+0.8*gate",
+    "alpha_at_recip": 7.64905230436034e-08,
+    "norm_weight_effective_at_recip": 7.287848435844069e-09,
+    "kernel_min": 0.6263784240773518,
+    "kernel_max": 1.5972174344025813,
+    "kernel_mean": 1.106895222535064,
+    "enhanced_share": 0.49441028507546114
+  },
+  "tests": {"passed": 58, "failed": 0, "log": "PYTEST.log"},
+  "ddp_smoke": {"world_size": 4, "backend": "gloo", "finite_grad": true, "nonzero_grad": true, "log": "DDP_SMOKE.log"}
+}

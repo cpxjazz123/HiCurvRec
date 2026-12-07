@@ -1,0 +1,22 @@
+{
+  "schema": "genrec.issue810.progress/1",
+  "issue": 810,
+  "arm": "TIGER_2018_graphrecip_geokernel_v17_rq",
+  "mode": "FROZEN",
+  "status": "PART1_COMPLETE",
+  "training_started": false,
+  "stage2_started": false,
+  "stage3_started": false,
+  "stage4_started": false,
+  "steps": [
+    {"name": "read issue and freeze contract", "status": "DONE", "evidence": "CONTRACT.md"},
+    {"name": "copy baseline tree and record provenance", "status": "DONE", "evidence": "PROVENANCE.json"},
+    {"name": "TDD red proof against v16", "status": "DONE", "evidence": "RED_PROOF.log"},
+    {"name": "implement Gaussian alpha and gated norm_weight", "status": "DONE", "evidence": "geokernel_v17_recip.py"},
+    {"name": "build target and sidecar", "status": "DONE", "evidence": "BUILD_TARGET.log"},
+    {"name": "white-box diagnosis across four motifs", "status": "DONE", "evidence": "DIAGNOSIS.json"},
+    {"name": "unit tests", "status": "DONE", "evidence": "PYTEST.log (58 passed)"},
+    {"name": "real world_size=4 DDP smoke", "status": "DONE", "evidence": "DDP_SMOKE.log"},
+    {"name": "Stage2/SID/Stage3/Stage4", "status": "FORBIDDEN_BY_ISSUE", "evidence": "CONTRACT.md"}
+  ]
+}
