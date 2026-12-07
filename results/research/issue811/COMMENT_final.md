@@ -26,7 +26,7 @@
 
 **证据与提交**
 
-- `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/356d0074ad7c687b5714ee947ae87f4d6f4f3e86__noconfig__issue811.json`（含 `reprodce_data` 文件哈希）
+- `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/f9036ad40de34ec8e2c4d3b6f679373a6d96d0cb__noconfig__issue811.json`（含 `reprodce_data` 文件哈希）
 - `results/research/issue811/`（CONTRACT、RUN_LOG、PYTEST.txt、alignment_metrics.json、smoke/）
 - commits `356d0074ad`（实现）、`535ddd8f9c`（证据）、`9536ff6f23`（日志），已推送 `main`。
 

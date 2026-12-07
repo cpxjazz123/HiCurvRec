@@ -431,4 +431,4 @@
 - 新独立 ARM `stage2_RQ-VAE/reproduce/TIGER_2018_hidvae_rq`（自冻结基线复制），实现论文 Stage 1：RQ-VAE recon/codebook/commitment、每层 cosine InfoNCE tag alignment（τ=0.07）、每层 Focal tag prediction（γ=2.0）、三码碰撞对的 uniqueness loss（m=0.9、β_unique=2.0、detach 离散 ID）。
 - Amazon-2018 无类别列：仅用 `sentence_t5.npy` 内容向量做确定性嵌套 K-Means 32/128/512（seed 42），类质心作为标签嵌入；不读取任何交互或评估数据，已在证据 `adaptation` 记录。
 - 机制测试 `14 passed`；真实 1-epoch 入口冒烟 loss 40.0213、SID 导出、checkpoint 重载 `differing_items=0`；独立参考检查 9/9 通过。
-- 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/356d0074ad7c__noconfig__issue811.json`，`ALIGNED`；`audit_ten.py` **20/20 ALIGNED**。按 Issue #811 未启动 1000-epoch 正式 Stage2 或 Stage3。
+- 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/f9036ad40de3__noconfig__issue811.json`，`ALIGNED`；`audit_ten.py` **20/20 ALIGNED**。按 Issue #811 未启动 1000-epoch 正式 Stage2 或 Stage3。
