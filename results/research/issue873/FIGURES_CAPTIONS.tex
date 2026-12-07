@@ -1,0 +1,40 @@
+% LaTeX figure templates for the four rendered figures (issue872 PLOT_DATA_V23).
+% Compile from results/research/issue873/ so the relative \includegraphics paths resolve.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig1_motif_gains.pdf}
+\caption{Per-motif hits@10 for K\_geo v23 against the frozen Euclidean baseline, the Stage-1
+reference and base\_rq. K\_geo v23 reaches 2,497 / 2,372 / 2,414 / 2,289 / 2,292
+on wedge / m4 / m3 / recip / ffl; the frozen Euclidean baseline is 2,451 / 2,306 / 2,301.33 / 2,234.33 / 2,279,
+Stage-1 is 2,611 / 2,404 / 2,366 / 2,282 / 2,321, and base\_rq is 2,093.
+The net gains over the frozen baseline are +46 / +66 / +112.67 / +54.67 / +13.}
+\label{fig:motif-gains}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig2_level_breakdown.pdf}
+\caption{Conditional hits and first-loss composition. (a) L2$|$L1 ranges
+0.3293 to 0.3927 and L3$|$L2 ranges 0.6474 to 0.8122.
+(b) stacked first-loss rows (L1 / L2 / L3 / full SID) plus the rows that hit@10, per motif.}
+\label{fig:level-breakdown}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{fig3_overhead_vs_gain.pdf}
+\caption{Offline construction cost versus hits@10 gain. Total kernel+SVD time ranges
+8.039 to 61.451 s (kernel 1.043 to 6.278 s,
+SVD 6.728 to 60.408 s) and the gain over the frozen
+Euclidean baseline is 13 to 112.67. The kernel adds 0 parameters at inference.}
+\label{fig:overhead-gain}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{fig4_external_ranking.pdf}
+\caption{External tokenizer ranking under the frozen protocol. The 21 completed external
+reproductions range 1,286 to 2,422 (mean 1,940.24).
+K\_geo v23 has mean 2372.80 and best 2,497; base\_rq is 2,093.}
+\label{fig:external-ranking}
+\end{figure*}
