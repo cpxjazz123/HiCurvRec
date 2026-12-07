@@ -12,10 +12,10 @@ a pure analytic function of the frozen `graphrecip` calibration (`issue729/motif
 
 | # | Requirement | Evidence |
 |---|---|---|
-| 1 | White-box v17 vs v16 / v9 / #729 / v15 diagnosis on graphrecip plus graphwedge/graphm3/graphm4 fidelity | `DIAGNOSIS.md`, `DIAGNOSIS.json` |
-| 2 | Baseline SHA, copy manifest with per-file SHA-256, mechanism diff, frozen-input SHA; `model/*.py` zero diff; sidecar uses `path`/`sha256`/`content_digest` | `PROVENANCE.json`, `PROVENANCE.log` |
+| 1 | White-box v17 vs v16 / v9 / #729 / v15 diagnosis on graphrecip plus graphwedge/graphm3/graphm4 fidelity, with kernel distribution, enhanced share, Pearson/Spearman and Procrustes | `DIAGNOSIS.md`, `DIAGNOSIS.json`, `DIAGNOSIS.log` |
+| 2 | Baseline SHA, copy manifest with per-file SHA-256, mechanism diff, frozen-input SHA; `source_matches_baseline`; `model/*.py` zero diff; sidecar uses `path`/`sha256`/`content_digest` | `PROVENANCE.json`, `PROVENANCE.log` |
 | 3 | Analytic v17 formula (no lookup), pure manifold `c`, exact zero-curvature degeneration, bounded/positive kernel | `geokernel_v17_recip.py`, tests |
-| 4 | Full candidate pytest green | `PYTEST.log` (58 passed) |
+| 4 | Full candidate pytest green (including same-degree topology control) | `PYTEST.log` (59 passed) |
 | 5 | Real `world_size=4` DDP smoke | `DDP_SMOKE.log` |
 | 6 | TDD red proof: v16 implementation violates the v17 specs | `red_proof.py`, `RED_PROOF.log` |
 | 7 | Target `graphrecip_geokernel_v17_coords.npz` + identity + `target_identity.json` built, hash-bound, kernel distribution recorded | `BUILD_TARGET.log`, `TARGET_COMPARE.json` |

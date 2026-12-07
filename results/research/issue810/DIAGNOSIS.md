@@ -44,9 +44,9 @@ mechanism, so v17 uses the gated weight (pure contrast, the #729 structure).
 | comparison | field Pearson | field Spearman | target Procrustes |
 |---|---|---|---|
 | v17 vs v9 | 0.9744 | 0.9647 | 0.8193 |
-| v17 vs v16 | — | — | 0.8195 |
+| v17 vs v16 | 0.9737 | 0.9647 | 0.8195 |
 | v17 vs v15 | — | — | 0.4858 |
-| v17 vs #729 | — | — | **0.3397** |
+| v17 vs #729 | 0.8890 | 0.8820 | **0.3397** |
 
 v17 is the closest of the compared K_geo targets to the #729 `unifiedcurv` target while remaining a materially new
 target vs v16/v9 (Procrustes > 0.3). Kernel distribution vs the #729 identity: v17 `[0.6264, 1.5972]`, mean
@@ -55,11 +55,11 @@ far-edge damping floor from v9's `0.6261` and removes the unsigned dilution.
 
 ## Reference-motif fidelity (v17 must keep the v11/v13 kernels)
 
-| motif | rho | alpha | gate | abs / norm / lw | kernel min/max | Procrustes vs reference |
-|---|---|---|---|---|---|---|
-| graphwedge | 1.000000 | 1.0 | 0 | 2.0 / 0.5 / 0.2 | 0.1606 / 1.1606 | 0.0435 (v11) |
-| graphm3 | 0.000000 | 0.0 | 0 | 2.0 / 0.5 / 0.2 | 0.6976 / 1.1694 | 0.0081 (v13) |
-| graphm4 | 0.000000 | 0.0 | 0 | 2.0 / 0.5 / 0.2 | 0.7914 / 1.1916 | 0.0425 (v11) |
+| motif | rho | alpha | gate | abs / norm / lw | kernel min/max | field Pearson/Spearman | Procrustes vs reference |
+|---|---|---|---|---|---|---|---|
+| graphwedge | 1.000000 | 1.0 | 0 | 2.0 / 0.5 / 0.2 | 0.1606 / 1.1606 | 1.0000 / 1.0000 | 0.0435 (v11) |
+| graphm3 | 0.000000 | 0.0 | 0 | 2.0 / 0.5 / 0.2 | 0.6976 / 1.1694 | 0.9999 / 1.0000 | 0.0081 (v13) |
+| graphm4 | 0.000000 | 0.0 | 0 | 2.0 / 0.5 / 0.2 | 0.7914 / 1.1916 | 0.9931 / 0.9987 | 0.0425 (v11) |
 
 All three are inside the `< 0.05` fidelity bound and use the same v16 formula (the Gaussian alpha is exactly equal to
 the old alpha at `rho=0,1`; the gated norm equals 0.5 at gate 0).

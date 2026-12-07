@@ -136,10 +136,13 @@ def main() -> None:
     arr = build(ZDW, a, ids, kw)
     ref = np.load(ROOT / "results/research/issue785/graphwedge_geokernel_v11_coords.npz")
     v = np.asarray(ref["valid"], bool) & np.asarray(arr["valid"], bool)
+    ref_kw = KW.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])
     out["arms"]["graphwedge"] = {
         "alpha": alpha, "rho": rho, "gate": g, "gain": cal["gain"],
         "abs_weight_effective": abs_w, "norm_weight_effective": nw, "local_weight_effective": lw,
-        "kernel_v17": stats(kw), "kernel_v11": stats(KW.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])),
+        "kernel_v17": stats(kw), "kernel_v11": stats(ref_kw),
+        "field_pearson_v17_vs_v11": float(np.corrcoef(kw, ref_kw)[0, 1]),
+        "field_spearman_v17_vs_v11": float(sstats.spearmanr(kw, ref_kw).correlation),
         "procrustes_v17_vs_v11": procrustes(
             np.asarray(ref["coords"], float)[v], np.asarray(arr["coords"], float)[v]),
         "shared_valid": int(v.sum())}
@@ -163,10 +166,13 @@ def main() -> None:
     arr = build(ZDM, a, ids, km)
     ref = np.load(ROOT / "results/research/issue796/graphm3_geokernel_v13_coords.npz")
     v = np.asarray(ref["valid"], bool) & np.asarray(arr["valid"], bool)
+    ref_km = KM.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])
     out["arms"]["graphm3"] = {
         "alpha": alpha, "rho": rho, "gate": g, "gain": cal["gain"],
         "abs_weight_effective": abs_w, "norm_weight_effective": nw, "local_weight_effective": lw,
-        "kernel_v17": stats(km), "kernel_v13": stats(KM.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])),
+        "kernel_v17": stats(km), "kernel_v13": stats(ref_km),
+        "field_pearson_v17_vs_v13": float(np.corrcoef(km, ref_km)[0, 1]),
+        "field_spearman_v17_vs_v13": float(sstats.spearmanr(km, ref_km).correlation),
         "procrustes_v17_vs_v13": procrustes(
             np.asarray(ref["coords"], float)[v], np.asarray(arr["coords"], float)[v]),
         "shared_valid": int(v.sum())}
@@ -190,10 +196,13 @@ def main() -> None:
     arr = build(ZD4, a, ids, k4)
     ref = np.load(ROOT / "results/research/issue787/graphm4_geokernel_v11_coords.npz")
     v = np.asarray(ref["valid"], bool) & np.asarray(arr["valid"], bool)
+    ref_k4 = K4.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])
     out["arms"]["graphm4"] = {
         "alpha": alpha, "rho": rho, "gate": g, "gain": cal["gain"],
         "abs_weight_effective": abs_w, "norm_weight_effective": nw, "local_weight_effective": lw,
-        "kernel_v17": stats(k4), "kernel_v11": stats(K4.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])),
+        "kernel_v17": stats(k4), "kernel_v11": stats(ref_k4),
+        "field_pearson_v17_vs_v11": float(np.corrcoef(k4, ref_k4)[0, 1]),
+        "field_spearman_v17_vs_v11": float(sstats.spearmanr(k4, ref_k4).correlation),
         "procrustes_v17_vs_v11": procrustes(
             np.asarray(ref["coords"], float)[v], np.asarray(arr["coords"], float)[v]),
         "shared_valid": int(v.sum())}
@@ -236,6 +245,20 @@ def main() -> None:
     import geokernel_v9_recip as K9  # noqa: E402
     k9 = K9.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])
     sys.path.pop(0)
+    sys.path.insert(0, str(ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v16_rq"))
+    import geokernel_v16_recip as K16  # noqa: E402
+    k16 = K16.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])
+    sys.path.pop(0)
+    sys.path.insert(0, str(ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_unifiedcurv_rq"))
+    import unifiedkernel as UK  # noqa: E402
+    ident729 = json.loads((ROOT / "results/research/issue729/recip_unifiedcurv_identity.json").read_text())
+    _, _, dneg, dpos = UK._edge_subspace_distances(a, cal)
+    k729 = UK.kernel_value(dneg, dpos, ident729["sigma_negative"], ident729["sigma_positive"],
+                           ident729["gain"])
+    sys.path.pop(0)
+    for key in ("min", "max", "mean"):
+        assert abs(stats(k729)[key] - ident729["kernel_" + key]) < 1e-9, key
+    assert abs(stats(k729)["enhanced_share"] - ident729["enhanced_share"]) < 1e-9
     # Rejected control: constant 0.5 s_global (the v9/diluted score).
     kctl, _, _, _, _, _, nwctl = kernel(blocks, sig, cal["curvatures"], cal["gain"],
                                         np.linalg.norm(cal["curvatures"]), norm="constant")
@@ -252,11 +275,16 @@ def main() -> None:
         "motif_edges": int(a.nnz),
         "kernel_v17": stats(kr),
         "kernel_v9": stats(k9),
-        "kernel_v16": {"min": 0.5940, "max": 1.5692, "mean": 1.0570, "enhanced_share": 0.4642},
+        "kernel_v16": stats(k16),
+        "kernel_729_field": stats(k729),
         "kernel_729_identity": {"min": 0.6102366657817285, "max": 1.6386328860507127,
                                 "mean": 1.0640124038963719, "enhanced_share": 0.48714365567356066},
         "field_pearson_v17_vs_v9": float(np.corrcoef(kr, k9)[0, 1]),
         "field_spearman_v17_vs_v9": float(sstats.spearmanr(kr, k9).correlation),
+        "field_pearson_v17_vs_v16": float(np.corrcoef(kr, k16)[0, 1]),
+        "field_spearman_v17_vs_v16": float(sstats.spearmanr(kr, k16).correlation),
+        "field_pearson_v17_vs_729": float(np.corrcoef(kr, k729)[0, 1]),
+        "field_spearman_v17_vs_729": float(sstats.spearmanr(kr, k729).correlation),
         "max_field_abs_vs_v9": float(np.max(np.abs(kr - k9))),
         "procrustes_v17_vs_v16": procrustes(
             np.asarray(ref16["coords"], float)[v16v], np.asarray(arr["coords"], float)[v16v]),
@@ -288,8 +316,10 @@ def main() -> None:
         print("  v17 min/q25/q50/q75/max mean/std/enh %.4f/%.4f/%.4f/%.4f/%.4f %.4f/%.4f/%.3f" % (
             k["min"], k["q25"], k["q50"], k["q75"], k["max"], k["mean"], k["std"], k["enhanced_share"]))
         if arm == "graphrecip":
-            print("  v17 vs v9 pearson/spearman %.4f/%.4f" % (
-                row["field_pearson_v17_vs_v9"], row["field_spearman_v17_vs_v9"]))
+            print("  v17 vs v9/v16/729 pearson %.4f/%.4f/%.4f spearman %.4f/%.4f/%.4f" % (
+                row["field_pearson_v17_vs_v9"], row["field_pearson_v17_vs_v16"],
+                row["field_pearson_v17_vs_729"], row["field_spearman_v17_vs_v9"],
+                row["field_spearman_v17_vs_v16"], row["field_spearman_v17_vs_729"]))
             print("  procrustes v17 vs v16/v15/v9/729 %.4f/%.4f/%.4f/%.4f" % (
                 row["procrustes_v17_vs_v16"]["residual_frobenius"],
                 row["procrustes_v17_vs_v15"]["residual_frobenius"],
@@ -300,9 +330,10 @@ def main() -> None:
                 row["control_norm05"]["procrustes_vs_v9"]["residual_frobenius"],
                 row["control_norm05"]["procrustes_vs_v16"]["residual_frobenius"]))
         else:
-            print("  procrustes v17 vs reference %.4f (shared %d)" % (
-                row["procrustes_v17_vs_" + ("v13" if arm == "graphm3" else "v11")]["residual_frobenius"],
-                row["shared_valid"]))
+            ref = "v13" if arm == "graphm3" else "v11"
+            print("  v17 vs %s pearson/spearman %.4f/%.4f, procrustes %.4f (shared %d)" % (
+                ref, row["field_pearson_v17_vs_" + ref], row["field_spearman_v17_vs_" + ref],
+                row["procrustes_v17_vs_" + ref]["residual_frobenius"], row["shared_valid"]))
 
 
 if __name__ == "__main__":

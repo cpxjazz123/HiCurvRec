@@ -13,6 +13,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents
 SOURCE = ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphrecip_rq"
 TREE = ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v17_rq"
 V16 = ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v16_rq"
+BASELINE_HEAD_SHA = "b98f454123ed49d7d6b109a1fb7739b9afdf80dc"
 
 
 def sha(path: Path) -> str:
@@ -32,6 +33,9 @@ def rel_files(base: Path):
 
 def main() -> None:
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    source_matches_baseline = subprocess.run(
+        ["git", "diff", "--quiet", BASELINE_HEAD_SHA, "--", str(SOURCE.relative_to(ROOT))],
+        cwd=ROOT).returncode == 0
     sys.path.insert(0, str(TREE))
     import graphcoord as GC  # noqa: E402
     import graphrecip as GR  # noqa: E402
@@ -102,6 +106,8 @@ def main() -> None:
         "issue": 810,
         "arm": "TIGER_2018_graphrecip_geokernel_v17_rq",
         "head_sha": head,
+        "baseline_head_sha": BASELINE_HEAD_SHA,
+        "source_matches_baseline": source_matches_baseline,
         "copy_source": {"path": str(SOURCE.relative_to(ROOT)), "files": files},
         "summary": {"source_files": len(files), "identical": len(files) - len(modified) - len(missing),
                     "modified": modified, "missing": missing, "added": added},
@@ -125,7 +131,9 @@ def main() -> None:
     }
     (ROOT / "results/research/issue810/PROVENANCE.json").write_text(
         json.dumps(report, indent=2) + "\n")
-    print(json.dumps({"head_sha": head, "identical": len(files) - len(modified) - len(missing),
+    print(json.dumps({"head_sha": head, "baseline_head_sha": BASELINE_HEAD_SHA,
+                      "source_matches_baseline": source_matches_baseline,
+                      "identical": len(files) - len(modified) - len(missing),
                       "modified": modified, "missing": missing, "added": added,
                       "model_zero_diff": model_zero,
                       "target_sha256": identity["target_sha256"],

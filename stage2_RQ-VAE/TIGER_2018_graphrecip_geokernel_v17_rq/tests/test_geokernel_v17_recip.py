@@ -215,6 +215,24 @@ def test_reciprocal_motif_keeps_only_bidirectional_edges():
     assert a.nnz == int((b.multiply(b.T)).nnz)
 
 
+def test_same_degree_topologies_produce_different_reciprocal_motifs():
+    # Both 4-node digraphs are 1-out/1-in regular; only the reciprocal motif differs.
+    cycle = sparse.csr_matrix((np.ones(4), ([0, 1, 2, 3], [1, 2, 3, 0])), shape=(4, 4))
+    pairs = sparse.csr_matrix((np.ones(4), ([0, 1, 2, 3], [1, 0, 3, 2])), shape=(4, 4))
+    assert np.array_equal(np.asarray(cycle.sum(axis=1)).ravel(),
+                          np.asarray(pairs.sum(axis=1)).ravel())
+    assert np.array_equal(np.asarray(cycle.sum(axis=0)).ravel(),
+                          np.asarray(pairs.sum(axis=0)).ravel())
+    assert GR.reciprocal_adjacency(cycle).nnz == 0
+    a = GR.reciprocal_adjacency(pairs)
+    assert a.nnz == 4
+    blocks = np.tile(np.array([0.2, 1.0, 2.0, 3.0]), (a.nnz, 1))
+    out, weights = K.weighted_adjacency(a, blocks, np.ones(4),
+                                        np.asarray(K.CALIBRATION_CURVATURES), .2)
+    assert out.nnz == 4 and np.all(weights > 0.0)
+    assert not np.allclose(weights, 1.0)
+
+
 def test_curvature_gradient_is_nonzero_and_gradcheck_passes():
     gen = torch.Generator().manual_seed(7)
     yu = torch.randn(3, 32, dtype=torch.float64, generator=gen) * .3
@@ -290,12 +308,18 @@ def test_cross_motif_diagnosis_keeps_references_and_moves_the_reciprocal_target(
     assert wedge['procrustes_v17_vs_v11']['residual_frobenius'] < 0.05
     assert m3['procrustes_v17_vs_v13']['residual_frobenius'] < 0.05
     assert m4['procrustes_v17_vs_v11']['residual_frobenius'] < 0.05
+    assert wedge['field_pearson_v17_vs_v11'] > 0.9999
+    assert m3['field_pearson_v17_vs_v13'] > 0.999
+    assert m4['field_pearson_v17_vs_v11'] > 0.99
     for row in (wedge, m3, m4):
         assert row['alpha'] in (0.0, 1.0)
         assert row['norm_weight_effective'] == pytest.approx(0.5, abs=1e-15)
     # The reciprocal target is materially new vs v16/v9, closer to #729, and the field stays v9-correlated.
     assert recip['field_pearson_v17_vs_v9'] > 0.90
     assert recip['field_spearman_v17_vs_v9'] > 0.90
+    assert recip['field_pearson_v17_vs_v16'] > 0.90
+    assert recip['field_pearson_v17_vs_729'] > 0.85
+    assert recip['field_spearman_v17_vs_729'] > 0.85
     assert recip['procrustes_v17_vs_v16']['residual_frobenius'] > 0.3
     assert recip['procrustes_v17_vs_v9']['residual_frobenius'] > 0.3
     assert recip['procrustes_v17_vs_v15']['residual_frobenius'] > 0.3
