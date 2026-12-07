@@ -1,0 +1,21 @@
+{
+  "schema": "genrec.issue799.red_proof/1",
+  "checks": {
+    "balanced_cap_exists": false,
+    "wedge_gain_ref_constant": false,
+    "robust_scale_exists": false,
+    "no_tanh_map": false,
+    "has_score_with_full_distance": false
+  },
+  "failed": [
+    "balanced_cap_exists",
+    "wedge_gain_ref_constant",
+    "robust_scale_exists",
+    "no_tanh_map",
+    "has_score_with_full_distance"
+  ]
+}
+Traceback (most recent call last):
+  File "/fs04/ar57/wenyu/GeneRec/results/research/issue799/red_proof.py", line 20, in <module>
+    assert not failed, "expected failures against v9: " + ", ".join(failed)
+AssertionError: expected failures against v9: balanced_cap_exists, wedge_gain_ref_constant, robust_scale_exists, no_tanh_map, has_score_with_full_distance

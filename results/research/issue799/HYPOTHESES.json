@@ -1,0 +1,48 @@
+{
+  "schema": "genrec.issue799.hypotheses/1",
+  "issue": 799,
+  "mechanism": "graphrecip_geokernel_v13",
+  "frozen_calibration": {
+    "path": "results/research/issue729/motif_recip_mixed_coords.npz",
+    "sha256": "901f4a83b759075e5d3d4e03dfd20d2b7292e23cadc6d69f859eec600d970c2e",
+    "content_digest": "5e4c454164fdf9f9dd49d4cc3af51a366f9f5356c88b37b72370d2bed2aa674f",
+    "curvatures": [-0.9943333268165588, -0.994149923324585, 0.4974428117275238, 0.18547070026397705],
+    "gain": 0.46827845433839166,
+    "asymmetry": 1.0
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "The v13 formula binds to graphrecip without refitting: alpha saturates at 1 and the field is the frozen asymmetric map.",
+      "prediction": "alpha == 1.0 at the calibration; no branch or lookup appears in the source.",
+      "measurement": "DIAGNOSIS.json arms.graphrecip.alpha = 1.0; source scan PASS.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H2",
+      "claim": "The migrated field is materially different from v9's tanh kernel, so the target is new.",
+      "prediction": "field max abs difference > 0.1; Procrustes onto v9 > 0.05; different target digest.",
+      "measurement": "field max abs 1.4509; Procrustes 0.8213 on 2,052 shared valid items; digest 1147c0ff... vs v9's own digest.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H3",
+      "claim": "The v11 affine envelope is damping-dominated on the reciprocal calibration.",
+      "prediction": "more than 90% of edges damped and mean kernel below 1.",
+      "measurement": "damped_share 0.9807, mean 0.7194 (v9: 0.5221 / 1.0706).",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H4",
+      "claim": "The damped reciprocal field improves Stage3 recall over the v9 recip reference.",
+      "prediction": "Authorised Stage2/3 run exceeds the frozen reciprocal comparison; direction open because 98% damping may remove useful signal.",
+      "measurement": "NOT RUN: this issue forbids training.",
+      "status": "OPEN"
+    }
+  ],
+  "falsifiers": [
+    "alpha != 1 at the frozen calibration -> the migration binding is wrong.",
+    "zero-curvature target not bit-identical to GR.build_arrays -> strict degeneration fails.",
+    "kernel field inverted or unsigned -> the asymmetric map was mis-bound."
+  ]
+}
