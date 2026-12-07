@@ -1,0 +1,79 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_adasid_rq",
+  "run_id": "stage2_d8f85ea3b4d24b98a6d562d53f5481a9",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_d8f85ea3b4d24b98a6d562d53f5481a9/TIGER_2018_adasid_rq/result/item_sids.json",
+    "sha256": "cae5a451dc3efccfef38e0081947deb093b9afcfb2080e7ad9d095031f5a9182"
+  },
+  "stage2_run_id": "stage2_d8f85ea3b4d24b98a6d562d53f5481a9",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_d8f85ea3b4d24b98a6d562d53f5481a9/TIGER_2018_adasid_rq/result/item_sids.json",
+  "sid_sha256": "cae5a451dc3efccfef38e0081947deb093b9afcfb2080e7ad9d095031f5a9182",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "l1_hard_er": 7.119741430829057,
+  "l1_positive_hit_rate": 0.18650088809946713,
+  "l1_negative_hit_probability": 0.026194896248886677,
+  "l1_distinct": 62,
+  "distinct_l2_prefixes": 4583,
+  "distinct_l3_triples": 9509,
+  "distinct_full": 9509,
+  "l3_collision": 0.04162467244507151,
+  "l4_collision": null,
+  "l3_refinement_gain_bits": 1.6351469227118187,
+  "conditional_g3_bits": null,
+  "conditional_g3_status": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 2.2569791100182237,
+  "conditional_prefix_survival_difference": 0.09323729725260751,
+  "negative_sampling": "exact legal uniform catalogue negatives",
+  "entropy_bits": {
+    "L1": 5.569797012982828,
+    "L2": 11.541554655844024,
+    "L3": 13.176701578555843
+  },
+  "codebook_occupancy": [
+    62,
+    225,
+    256
+  ],
+  "codebook_keff_epoch1000": [
+    41.467,
+    180.322,
+    154.61
+  ],
+  "codebook_o_pi_epoch1000": [
+    0.02411556177201148,
+    0.005545635030667362,
+    0.006467886941336265
+  ],
+  "codebook_keff_source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_d8f85ea3b4d24b98a6d562d53f5481a9/TIGER_2018_adasid_rq/result/logs/train_migrated.log epoch=1000 line",
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.04192703084055638,
+    "raw_unique": 9506,
+    "l_col_final": 0.0,
+    "l_cf_final": 4.711,
+    "tau_final": 1.0,
+    "gate_mean_final": null,
+    "lambda_col_final": 0.05,
+    "lambda_cf_final": 0.25,
+    "wall_time_s": 155.289,
+    "checkpoint_selection": "final_epoch",
+    "checkpoint_reload": "verified by smoke/entry n/a; see stage2_worker log"
+  },
+  "sid_quality": null,
+  "graph_target": null,
+  "read_stage3_scores": false,
+  "notes": "issue831 manual record from the immutable run's item_sids.json + valid.parquet; O_pi = 1/K_eff from the run's epoch-1000 diagnostics; L_col^ada stayed 0 (semantic gate) for all 1000 epochs",
+  "evaluator": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue831/stage2_layers.py",
+    "sha256": "9bcb8e5fefe181c1294da380bf95e7385ec16449f65fbd9e166341ab27c45a09"
+  }
+}

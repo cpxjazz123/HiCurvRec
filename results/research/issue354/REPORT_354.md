@@ -480,3 +480,11 @@
 - 1-epoch 审计：recon 4.709e-4、quant 6.171e-4、collision 0.0（语义门）、cf 加权 6.445e-4；梯度占比 recon 0.801、quant 0.474、cf 0.00067，无辅助项主导。
 - 100-epoch 哨兵：τ 0.004→0.099、λ_cf 0.001→0.025；`L_col^ada` 恒 0（碰撞分支未激活）；collision 0.231→0.320、活跃码 57/180/256、`K_eff` 3.00/1.39/1.12；重载 0。正式全链前需诊断碰撞分支。
 - 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_adasid_rq/alignment/0f4ac531e5fd__1c5731f603b0__issue829.json`（v2，paper path，8/8 behaviors），`audit_ten.py` **20/20 ALIGNED**。未启动 1000-epoch 正式 Stage2/Stage3。
+
+### 2026-12-07 #831:AdaSID v2 对齐版完整 Stage2/Stage3(单次冻结协议)
+
+- Stage2 `stage2_d8f85ea3b4d24b98a6d562d53f5481a9`(commit `0f4ac531e5fd`,config `1c5731f603b0`):1000 epoch、155.3 s;trainer 表 L3 collision **0.041927**(9506/9922),占用 62/225/256,`K_eff` 41.467/180.322/154.61,`L_col^ada` 全程 0,`L_cf` 4.7107,λ_col 0.0504 / λ_cf 0.2499。框架按 checkpoint 重导出 Stage3 实际 SID(sha `cae5a451…`,112 项与 trainer 表数值差异,unique 9509,collision 0.041625)。
+- 分层指标(Stage3 SID):L1 Hard ER 7.11974,不同 L2 前缀 4583,不同三码 9509,L3 Refinement Gain 1.63515 bit。
+- Stage3 generation `Dec-07-2026_22-54-16`:单卡 world_size=1、batch 1024、150 epoch、seed 42、beam 20;**test_R@10 = 0.074399**、R@5 0.062813、NDCG@10 0.058821;旧 v1(#793)为 R@10 0.079889、R@5 0.067052、NDCG@10 0.062554。v2 碰撞率低 4.3 倍但 Recall 下降 0.0055;仍高于 0.065 门槛。
+- in-test trace:24772 行、`rank_mismatches=0`、`sid_in_final` 0.08998、`decode_trace.npz` sha `f478c429…`;Stage4 **PASS**;R2 `r2:genrec/426/`(43 文件,六件套齐全)。
+- 未重跑、未调参、未换种子。
