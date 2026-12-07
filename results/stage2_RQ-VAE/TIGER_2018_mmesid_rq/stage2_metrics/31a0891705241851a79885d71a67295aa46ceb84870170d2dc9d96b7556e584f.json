@@ -1,0 +1,195 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_mmesid_rq",
+  "run_id": "stage2_858188a746d843898dd6fd7946a2e4df",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_858188a746d843898dd6fd7946a2e4df/TIGER_2018_mmesid_rq/result/item_sids.json",
+    "sha256": "31a0891705241851a79885d71a67295aa46ceb84870170d2dc9d96b7556e584f"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_858188a746d843898dd6fd7946a2e4df/TIGER_2018_mmesid_rq/result/item_sids.json",
+  "sid_sha256": "31a0891705241851a79885d71a67295aa46ceb84870170d2dc9d96b7556e584f",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 10.043705416678655,
+  "l1_pos_prefix_hit": 0.06935249475213952,
+  "l1_neg_prefix_hit": 0.006905070576539633,
+  "l1_distinct": 201,
+  "distinct_l2_prefixes": 6767,
+  "distinct_trigrams": 9693,
+  "distinct_full": 9922,
+  "l3_collision": 0.02308002418867161,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 0.7243456108263082,
+  "conditional_g3_bits": null,
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 2.839865478917791,
+  "entropy_bits": {
+    "L1": 7.390440731289588,
+    "L2": 12.499940332899394,
+    "L3": 13.224285943725702
+  },
+  "codebook_occupancy": [
+    201,
+    224,
+    256
+  ],
+  "trainer_final_collision": 0.0231808103204999,
+  "trainer_unique_after_extend": 9922,
+  "train_start": {
+    "epochs": 1000,
+    "schedule_epochs": 1000,
+    "batch_size_per_rank": 1024,
+    "total_batch_size": 1024,
+    "lr": 0.0002,
+    "steps_per_epoch": 10,
+    "per_batch_optimizer_step": true,
+    "beta": 0.01,
+    "optimizer": "AdamW",
+    "world_size": 1,
+    "config_sha256": "610c8e11793264fc7e3151322f5b3cd387f42e3177467c89d84a93a40eb05b5d"
+  },
+  "dynamics": {
+    "sigma2": 1.0,
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 201,
+        "perplexity": 167.72233403047784,
+        "O_pi": 0.9651096199294762,
+        "K_eff": 1.0361517275862129
+      },
+      {
+        "level": 1,
+        "used_codes": 224,
+        "perplexity": 141.29397204811198,
+        "O_pi": 0.9943396121424555,
+        "K_eff": 1.0056926102394215
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 246.29549786457258,
+        "O_pi": 0.9983366202805593,
+        "K_eff": 1.0016661511614924
+      }
+    ]
+  },
+  "collab_dynamics": {
+    "sigma2": 1.0,
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 53,
+        "perplexity": 37.123218215180536,
+        "O_pi": 0.29192359459283235,
+        "K_eff": 3.4255538727343184
+      },
+      {
+        "level": 1,
+        "used_codes": 221,
+        "perplexity": 199.9658214288785,
+        "O_pi": 0.6030323093872769,
+        "K_eff": 1.6582859399624377
+      },
+      {
+        "level": 2,
+        "used_codes": 246,
+        "perplexity": 219.43550148277606,
+        "O_pi": 0.8626382778159426,
+        "K_eff": 1.1592344389491207
+      }
+    ]
+  },
+  "last_train": {
+    "event": "train",
+    "timestamp": 1796636023.615013,
+    "wall_time_s": 313.791,
+    "epoch": 1000,
+    "loss": 0.08667553961277008,
+    "recon": 0.004158246796578169,
+    "mme_mmd_main": 0.0020928478334099054,
+    "mme_mmd_collab": 0.0020653989631682634,
+    "mme_quant": 0.03756297752261162,
+    "mme_align": 3.6637825965881348,
+    "lr": 0.0,
+    "epoch_time_s": 0.287,
+    "steps": 10,
+    "cumulative_time_s": 313.791,
+    "raw_unique": 9692,
+    "raw_total": 9922,
+    "collision": 0.0231808103204999,
+    "dynamics": {
+      "sigma2": 1.0,
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 201,
+          "perplexity": 167.72233403047784,
+          "O_pi": 0.9651096199294762,
+          "K_eff": 1.0361517275862129
+        },
+        {
+          "level": 1,
+          "used_codes": 224,
+          "perplexity": 141.29397204811198,
+          "O_pi": 0.9943396121424555,
+          "K_eff": 1.0056926102394215
+        },
+        {
+          "level": 2,
+          "used_codes": 256,
+          "perplexity": 246.29549786457258,
+          "O_pi": 0.9983366202805593,
+          "K_eff": 1.0016661511614924
+        }
+      ]
+    },
+    "collab_dynamics": {
+      "sigma2": 1.0,
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 53,
+          "perplexity": 37.123218215180536,
+          "O_pi": 0.29192359459283235,
+          "K_eff": 3.4255538727343184
+        },
+        {
+          "level": 1,
+          "used_codes": 221,
+          "perplexity": 199.9658214288785,
+          "O_pi": 0.6030323093872769,
+          "K_eff": 1.6582859399624377
+        },
+        {
+          "level": 2,
+          "used_codes": 246,
+          "perplexity": 219.43550148277606,
+          "O_pi": 0.8626382778159426,
+          "K_eff": 1.1592344389491207
+        }
+      ]
+    }
+  },
+  "graph_target": null,
+  "source_commit": "5bf6b3499eb93a86f5d9b7cf623e154711b0cb87",
+  "source_digest": "d600b76d9666f1c48495494fe2069a535c25b6d307514b68cc5bed1e3c7e515f",
+  "frozen_workspace": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_858188a746d843898dd6fd7946a2e4df/TIGER_2018_mmesid_rq/workspace.json",
+  "reload": {
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_858188a746d843898dd6fd7946a2e4df/TIGER_2018_mmesid_rq/result/rqvae_best.pth",
+    "exported_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_858188a746d843898dd6fd7946a2e4df/TIGER_2018_mmesid_rq/result/sids_for_hgrec.npy",
+    "items": 9922,
+    "differing_items": 0,
+    "has_collab_parameters": true,
+    "raw_collision": 0.0231808103204999
+  },
+  "read_stage3_scores": false,
+  "notes": "issue821 v2 MME-SID record written before reading Stage3 scores; no graph target"
+}
