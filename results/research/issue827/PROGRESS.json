@@ -1,0 +1,38 @@
+{
+  "issue": 827,
+  "arm": "TIGER_2018_graphm4_geokernel_v20_rq",
+  "mode": "FROZEN",
+  "status": "COMPLETED",
+  "done": ["C1", "C2", "C3"],
+  "target": {
+    "path": "results/research/issue827/graphm4_geokernel_v20_coords.npz",
+    "sha256": "7fbf2a332130d6e71c91970933e5879c8a66426acf3ba9eb2d296fb55d638537",
+    "valid": 9754,
+    "motif_edges": 786506
+  },
+  "kernel": {
+    "anisotropy": 0.7894584113456773,
+    "score_transition": 1.0,
+    "min": 0.8901553646557256,
+    "max": 1.1109247343651019,
+    "mean": 0.9976895883148384,
+    "enhanced_share": 0.4602202653253758
+  },
+  "diagnosis": {
+    "procrustes_vs_v11": 0.18310212677397583,
+    "procrustes_vs_v5": 0.18132850415605795,
+    "procrustes_vs_553": 0.34123445678142905,
+    "field_pearson_vs_v11": 0.8169,
+    "effective_rank_v20": 24.388639925112248,
+    "effective_rank_v11": 24.09050530682751
+  },
+  "tests": {"passed": 57, "log": "PYTEST.log"},
+  "ddp": {"world_size": 4, "loss": 34.11130952963604, "log": "DDP_SMOKE.log"},
+  "conclusion": "HEALTHY BUT DISTINCT: non-collapsed spectrum and all invariants pass; Procrustes 0.183 vs v11; Stage3 decision deferred.",
+  "not_run": ["Stage2", "SID export/admission", "Stage3", "Stage4", "R2"],
+  "failed": [],
+  "infra_faults": [],
+  "running": [],
+  "blocked_by": null,
+  "updated_at": "2026-12-07T22:16:00+11:00"
+}

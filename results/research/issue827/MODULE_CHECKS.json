@@ -1,0 +1,53 @@
+{
+  "schema": "genrec.issue827.module_checks/1",
+  "model_byte_identical_to_copy_source": true,
+  "source_matches_baseline": true,
+  "model_files": ["__init__.py", "layers.py", "model.py", "utils.py"],
+  "trainer_wiring": {
+    "imports": "import geokernel_v20_m4 as GK",
+    "target": "REPO_ROOT.joinpath(*GK.TARGET_REL)",
+    "identity": "GK.load_identity(MOTIF_IDENTITY) + path/sha256 checks",
+    "arm_name": "TIGER_2018_graphm4_geokernel_v20_rq",
+    "mechanism": "curvature_anisotropy_score_transition_geo_kernel_v20_m4"
+  },
+  "kernel": {
+    "gain": 0.11637523745540235,
+    "anisotropy": 0.7894584113456773,
+    "score_transition": 1.0,
+    "transition_low": 0.265,
+    "transition_width": 0.02,
+    "min": 0.8901553646557256,
+    "q25": 0.953715,
+    "q50": 0.993614,
+    "q75": 1.040748,
+    "max": 1.1109247343651019,
+    "mean": 0.9976895883148384,
+    "enhanced_share": 0.4602202653253758,
+    "damped_share": 0.5397797346746242
+  },
+  "target": {
+    "path": "results/research/issue827/graphm4_geokernel_v20_coords.npz",
+    "sha256": "7fbf2a332130d6e71c91970933e5879c8a66426acf3ba9eb2d296fb55d638537",
+    "valid": 9754,
+    "motif_edges": 786506
+  },
+  "diagnosis": {
+    "field_pearson_vs_v11": 0.8169,
+    "field_spearman_vs_v11": 0.8009,
+    "procrustes_vs_v11": 0.18310212677397583,
+    "procrustes_vs_v5": 0.18132850415605795,
+    "procrustes_vs_553": 0.34123445678142905,
+    "effective_rank_v20": 24.388639925112248,
+    "effective_rank_v11": 24.09050530682751
+  },
+  "tests": {"passed": 57, "failed": 0, "log": "PYTEST.log"},
+  "ddp_smoke": {
+    "world_size": 4,
+    "backend": "gloo",
+    "loss": 34.11130952963604,
+    "finite_grad": true,
+    "nonzero_grad": true,
+    "log": "DDP_SMOKE.log"
+  },
+  "health": "healthy but distinct from v11 (non-collapsed spectrum, valid 9754, zero-diag symmetric)"
+}

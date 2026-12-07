@@ -1,0 +1,31 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 827,
+  "inherited_from": "results/research/issue826/HYPOTHESES.json",
+  "hypotheses": [
+    {"id": "H1", "statement": "The v16 residual wedge-envelope leak damps the reciprocal kernel and is removable without touching the reference motifs.", "status": "RESOLVED", "evidence": ["results/research/issue810/DIAGNOSIS.json"], "origin_issue": 810, "opened_round": "v17", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H2", "statement": "The constant 0.5 s_global weight is an unsigned dilution on graphrecip; gating it to zero restores the pure signed contrast.", "status": "REFUTED", "evidence": ["results/research/issue812/STAGE3_ANALYSIS.json"], "origin_issue": 810, "opened_round": "v17", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H3", "statement": "The remaining v16-vs-v9 gap is Stage2/Stage3 run variance at a v9-equivalent kernel target.", "status": "SUPPORTED", "evidence": ["results/research/issue809/REPORT.md"], "origin_issue": 809, "opened_round": "v16", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H4", "statement": "The v17 target should improve Stage3 hits over v16 2,234 and approach the #719 gate.", "status": "REFUTED", "evidence": ["results/research/issue812/STAGE3_ANALYSIS.json"], "origin_issue": 812, "opened_round": "v17-run", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H5", "statement": "The v17 114-hit drop coincides with lower SID conditional enrichment; causality is not separable in one run.", "status": "INCONCLUSIVE", "evidence": ["results/research/issue812/STAGE3_ANALYSIS.json"], "origin_issue": 812, "opened_round": "v17-run", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H6", "statement": "Restoring the constant 0.5 s_global weight while keeping the v17 Gaussian alpha re-creates the v9 reciprocal kernel target.", "status": "RESOLVED", "evidence": ["results/research/issue815/DIAGNOSIS.json"], "origin_issue": 815, "opened_round": "v18", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H7", "statement": "With the v9-equivalent target restored and the v16 blend removed, v18 Stage3 recovers the v17 loss and approaches v16/v9.", "status": "RESOLVED", "evidence": ["results/research/issue818/STAGE3_ANALYSIS.json"], "origin_issue": 818, "opened_round": "v18-run", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H8", "statement": "Removing the v16 residual 7.5% asymmetric blend gains +79 over v16 and +47 over v9 on graphrecip.", "status": "SUPPORTED", "evidence": ["results/research/issue818/STAGE3_ANALYSIS.json"], "origin_issue": 818, "opened_round": "v18-run", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H9", "statement": "The remaining gap to the R2 163/123 graphcoord arms is attributable to the reciprocal-only target family rather than the K_geo schedule.", "status": "UNTESTED", "evidence": [], "origin_issue": 818, "opened_round": "v18-run", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H10", "statement": "The zero-hand-tuned v18 formula applies to the directed all-positive FFL calibration without a motif branch.", "status": "RESOLVED", "evidence": ["results/research/issue820/DIAGNOSIS.json"], "origin_issue": 820, "opened_round": "v18-ffl", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H11", "statement": "The v18 balanced map preserves the v9 edge ordering but Stage3 stays near the v9 2,437-hit level.", "status": "REFUTED", "evidence": ["results/research/issue822/STAGE3_ANALYSIS.json"], "origin_issue": 820, "opened_round": "v18-ffl", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H12", "statement": "The full graphffl v18 run exceeds the #700 mean 2,279.00 and completes the five-motif summary.", "status": "RESOLVED", "evidence": ["results/research/issue822/STAGE3_ANALYSIS.json"], "origin_issue": 822, "opened_round": "v18-ffl-run", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H13", "statement": "The v18 FFL under-performance is caused by the low-end cap; an asymmetric sqrt cap repairs it without breaking the four motifs.", "status": "REFUTED", "evidence": ["results/research/issue823/DIAGNOSIS.json"], "origin_issue": 823, "opened_round": "v19-ffl", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H14", "statement": "A v19 amplitude blend can recover part of the 131-hit gap to #774 at Stage3.", "status": "UNTESTED", "evidence": [], "origin_issue": 823, "opened_round": "v19-ffl", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H15", "statement": "A continuous curvature-anisotropy score transition can move graphffl to Procrustes <0.03 / K_min >0.78 while keeping wedge/m3/m4/recip <0.05.", "status": "REFUTED", "evidence": ["results/research/issue826/DIAGNOSIS.json", "results/research/issue826/PROBE.json"], "origin_issue": 826, "opened_round": "v20-ffl", "last_update": "2026-12-07", "reopen_reason": "ffl sub-claim confirmed (target = v9 bitwise) but m4 fails 0.1831 under the monotone gate."},
+    {"id": "H16", "statement": "If H15 holds, the v20 FFL target should recover part of the 131-hit gap to #774 at a future Stage3.", "status": "UNTESTED", "evidence": [], "origin_issue": 826, "opened_round": "v20-ffl", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H17", "statement": "Porting v20 to graphm4 (w=1) yields a healthy non-collapsed target: finite positive kernel, rank-32 spectrum with effective rank comparable to v11, 9,754 valid nodes, and no structural violation; the target need not align with v11 (it is the v9 branch on the m4 calibration).",
+      "status": "RESOLVED",
+      "evidence": ["results/research/issue827/DIAGNOSIS.json"],
+      "origin_issue": 827, "opened_round": "v20-m4", "last_update": "2026-12-07", "reopen_reason": null},
+    {"id": "H18", "statement": "A future Stage3 on the v20 m4 target should be compared with v5 2,368 / v11 2,340 / #553 2,313; it is not required to match v11, and the single authorized run decides.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 827, "opened_round": "v20-m4", "last_update": "2026-12-07", "reopen_reason": null}
+  ]
+}
