@@ -1,0 +1,2966 @@
+{
+  "schema": "genrec.issue889.env_repro_spec/1",
+  "generated_at": "2026-12-07T20:42:04.066518+00:00",
+  "repo_sha": "e3f1e3786f9200cf5ba7089f6bd3a897fbdb7102",
+  "issue888_selfcheck": {
+    "exit_code": 0,
+    "passed_4": true,
+    "output_tail": [
+      "....                                                                     [100%]",
+      "4 passed in 1.13s"
+    ]
+  },
+  "invariants": {
+    "pdf_sha256": "4c129a50779fcd4d764d42d130b8aa2e156c7cb3f89d2d0c8badbc104b9cc8d3",
+    "final_release_tree_digest": "6bc8d2852f65143a5c73780d497c52671d2ec57a217cc8b633ad100f80159543",
+    "archive_sha256": "84a396265cabcc5ae82b09ba54d25fa57a747eb5935028451ca933c9ea294f91",
+    "release_files": 422,
+    "match": true
+  },
+  "interpreter": {
+    "verification_python": "3.11.7",
+    "training_interpreters": [
+      "genrec_env (python3.10)",
+      "genrec_env_v2 (python3.9)"
+    ]
+  },
+  "dependencies": {
+    "training": {
+      "stdlib": [
+        "__future__",
+        "datetime",
+        "hashlib",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "random",
+        "sys",
+        "threading",
+        "time",
+        "types",
+        "typing"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "pytest",
+        "scipy",
+        "sklearn",
+        "torch"
+      ],
+      "local": [
+        "curvdiff_ffl",
+        "curvdiff_m3",
+        "curvdiff_m4",
+        "curvdiff_mixed",
+        "geokernel_v20_m4",
+        "geokernel_v22_wedge",
+        "geokernel_v23_ffl",
+        "geokernel_v23_m3",
+        "geokernel_v23_recip",
+        "graphcoord",
+        "graphcoord_reference",
+        "graphffl",
+        "graphm3",
+        "graphm3_reference",
+        "graphm4",
+        "graphm4_reference",
+        "graphrecip",
+        "graphwedge",
+        "model",
+        "train_rqvae",
+        "zero_diag"
+      ]
+    },
+    "test_scripts": {
+      "stdlib": [
+        "hashlib",
+        "importlib",
+        "io",
+        "json",
+        "pathlib",
+        "re",
+        "shutil",
+        "struct",
+        "subprocess",
+        "sys",
+        "tarfile",
+        "xml"
+      ],
+      "third_party": [
+        "pytest",
+        "yaml"
+      ],
+      "local": []
+    },
+    "reproduction_scripts": {
+      "stdlib": [
+        "__future__",
+        "datetime",
+        "gzip",
+        "hashlib",
+        "importlib",
+        "io",
+        "json",
+        "pathlib",
+        "re",
+        "resource",
+        "subprocess",
+        "sys",
+        "tarfile",
+        "time",
+        "types",
+        "xml"
+      ],
+      "third_party": [
+        "matplotlib",
+        "numpy",
+        "pyarrow",
+        "scipy",
+        "sklearn",
+        "torch"
+      ],
+      "local": [
+        "curvdiff_mixed",
+        "diagnostics",
+        "drqk",
+        "geokernel_v22_wedge",
+        "graphcoord",
+        "graphffl",
+        "graphm3",
+        "graphm4",
+        "graphrecip",
+        "graphwedge",
+        "losses",
+        "model",
+        "r3",
+        "tools",
+        "train_rqvae",
+        "verify_reference"
+      ]
+    }
+  },
+  "third_party_versions": {
+    "matplotlib": {
+      "distribution": "matplotlib",
+      "version": "3.8.0",
+      "installed": true
+    },
+    "numpy": {
+      "distribution": "numpy",
+      "version": "1.26.4",
+      "installed": true
+    },
+    "pandas": {
+      "distribution": "pandas",
+      "version": "2.1.4",
+      "installed": true
+    },
+    "pyarrow": {
+      "distribution": "pyarrow",
+      "version": "14.0.2",
+      "installed": true
+    },
+    "pytest": {
+      "distribution": "pytest",
+      "version": "7.4.0",
+      "installed": true
+    },
+    "scipy": {
+      "distribution": "scipy",
+      "version": "1.11.4",
+      "installed": true
+    },
+    "sklearn": {
+      "distribution": "scikit-learn",
+      "version": "1.2.2",
+      "installed": true
+    },
+    "torch": {
+      "distribution": "torch",
+      "version": null,
+      "installed": false
+    },
+    "yaml": {
+      "distribution": "PyYAML",
+      "version": "6.0.1",
+      "installed": true
+    }
+  },
+  "cli_tools": {
+    "python": "3.11.7",
+    "pytest": "pytest 7.4.0",
+    "pdflatex": "pdfTeX 3.14159265-2.6-1.40.21 (TeX Live 2020)",
+    "git": "git version 2.52.0"
+  },
+  "latex": {
+    "papers_root_present": false,
+    "scope": "results/research/issue855..888/**/*.tex",
+    "files": [
+      "results/research/issue858/LATEX_FORMULA_BLOCK.tex",
+      "results/research/issue858/LATEX_MAIN_TABLE.tex",
+      "results/research/issue858/LATEX_REFUTATION_MATRIX.tex",
+      "results/research/issue858/LATEX_STAGE2_DIAGNOSTICS.tex",
+      "results/research/issue863/LATEX_COMPLETE_REFUTATIONS.tex",
+      "results/research/issue864/APPENDIX_BUNDLE_V23.tex",
+      "results/research/issue865/LATEX_OVERHEAD_TABLE.tex",
+      "results/research/issue867/APPENDIX_BUNDLE_V23_FINAL.tex",
+      "results/research/issue869/LATEX_BASELINE_COMPARISON_TABLE.tex",
+      "results/research/issue870/PAPER_EXPERIMENTS_COMPLETE.tex",
+      "results/research/issue873/FIGURES_CAPTIONS.tex",
+      "results/research/issue875/PAPER_EXPERIMENTS_WITH_FIGURES.tex"
+    ],
+    "document_classes": [
+      "article"
+    ],
+    "packages": [
+      "amsmath",
+      "amssymb",
+      "booktabs",
+      "fontenc",
+      "geometry",
+      "graphicx"
+    ]
+  },
+  "files": [
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/curvdiff_ffl.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphffl",
+        "math",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "time",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/geokernel_v23_ffl.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "curvdiff_ffl",
+        "graphcoord",
+        "graphffl",
+        "hashlib",
+        "json",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/graphcoord.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/graphcoord_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/graphffl.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/model/__init__.py",
+      "role": "training",
+      "imports": [],
+      "third_party": []
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/model/layers.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "sklearn",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/model/model.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/model/utils.py",
+      "role": "training",
+      "imports": [
+        "datetime",
+        "numpy",
+        "os",
+        "pandas",
+        "sklearn",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/scripts/ddp_smoke.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/scripts/grad_check.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "json",
+        "model",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sys",
+        "torch",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/tests/test_geokernel_v23_ffl.py",
+      "role": "training",
+      "imports": [
+        "curvdiff_ffl",
+        "geokernel_v23_ffl",
+        "geokernel_v23_m3",
+        "graphcoord",
+        "graphffl",
+        "json",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/tests/test_graphcoord_grad.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/tests/test_graphcoord_known.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/tests/test_graphcoord_mutation.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/tests/test_graphffl.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphffl",
+        "json",
+        "model",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/tests/test_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphcoord_reference",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/tests/test_stable_svd.py",
+      "role": "training",
+      "imports": [
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/tests/test_trainer_wiring.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy",
+        "pathlib",
+        "sys",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v23_rq/train_rqvae.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "geokernel_v23_ffl",
+        "graphcoord",
+        "graphffl",
+        "hashlib",
+        "json",
+        "model",
+        "numpy",
+        "os",
+        "pandas",
+        "pathlib",
+        "random",
+        "sklearn",
+        "sys",
+        "threading",
+        "time",
+        "torch",
+        "types",
+        "typing"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/curvdiff_m3.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphm3",
+        "math",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "time",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/geokernel_v23_m3.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "curvdiff_m3",
+        "graphcoord",
+        "graphm3",
+        "hashlib",
+        "json",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch",
+        "zero_diag"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/graphcoord.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/graphcoord_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/graphm3.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "scipy"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/graphm3_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/model/__init__.py",
+      "role": "training",
+      "imports": [],
+      "third_party": []
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/model/layers.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "sklearn",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/model/model.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/model/utils.py",
+      "role": "training",
+      "imports": [
+        "datetime",
+        "numpy",
+        "os",
+        "pandas",
+        "sklearn",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/scripts/ddp_smoke.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/scripts/grad_check.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "json",
+        "model",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sys",
+        "torch",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/tests/test_geokernel_v23_m3.py",
+      "role": "training",
+      "imports": [
+        "curvdiff_m3",
+        "geokernel_v23_m3",
+        "graphcoord",
+        "graphm3",
+        "json",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/tests/test_graphcoord_grad.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/tests/test_graphcoord_known.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/tests/test_graphcoord_mutation.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/tests/test_graphm3.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphm3",
+        "graphm3_reference",
+        "json",
+        "model",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/tests/test_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphcoord_reference",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/tests/test_trainer_wiring.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy",
+        "pathlib",
+        "sys",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/train_rqvae.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "geokernel_v23_m3",
+        "graphcoord",
+        "graphm3",
+        "hashlib",
+        "json",
+        "model",
+        "numpy",
+        "os",
+        "pandas",
+        "pathlib",
+        "random",
+        "sklearn",
+        "sys",
+        "threading",
+        "time",
+        "torch",
+        "types",
+        "typing"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v23_rq/zero_diag.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "scipy"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/curvdiff_m4.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphm4",
+        "math",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "time",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/geokernel_v20_m4.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "curvdiff_m4",
+        "graphcoord",
+        "graphm4",
+        "hashlib",
+        "json",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch",
+        "zero_diag"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/graphcoord.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/graphcoord_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/graphm4.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "scipy"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/graphm4_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/model/__init__.py",
+      "role": "training",
+      "imports": [],
+      "third_party": []
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/model/layers.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "sklearn",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/model/model.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/model/utils.py",
+      "role": "training",
+      "imports": [
+        "datetime",
+        "numpy",
+        "os",
+        "pandas",
+        "sklearn",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/scripts/ddp_smoke.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/scripts/grad_check.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "json",
+        "model",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sys",
+        "torch",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/tests/test_geokernel_v20_m4.py",
+      "role": "training",
+      "imports": [
+        "curvdiff_m4",
+        "geokernel_v20_m4",
+        "graphcoord",
+        "graphm4",
+        "json",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch",
+        "zero_diag"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/tests/test_graphcoord_grad.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/tests/test_graphcoord_known.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/tests/test_graphcoord_mutation.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/tests/test_graphm4.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphm4",
+        "graphm4_reference",
+        "json",
+        "model",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/tests/test_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphcoord_reference",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/tests/test_stable_svd.py",
+      "role": "training",
+      "imports": [
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/tests/test_trainer_wiring.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy",
+        "pathlib",
+        "sys",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/train_rqvae.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "geokernel_v20_m4",
+        "graphcoord",
+        "graphm4",
+        "hashlib",
+        "json",
+        "model",
+        "numpy",
+        "os",
+        "pandas",
+        "pathlib",
+        "random",
+        "sklearn",
+        "sys",
+        "threading",
+        "time",
+        "torch",
+        "types",
+        "typing"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v20_rq/zero_diag.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "scipy"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/curvdiff_mixed.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphrecip",
+        "math",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "time",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/geokernel_v23_recip.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "curvdiff_mixed",
+        "graphcoord",
+        "graphrecip",
+        "hashlib",
+        "json",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch",
+        "zero_diag"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/graphcoord.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/graphcoord_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/graphrecip.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/model/__init__.py",
+      "role": "training",
+      "imports": [],
+      "third_party": []
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/model/layers.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "sklearn",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/model/model.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/model/utils.py",
+      "role": "training",
+      "imports": [
+        "datetime",
+        "numpy",
+        "os",
+        "pandas",
+        "sklearn",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/scripts/ddp_smoke.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/scripts/grad_check.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "json",
+        "model",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sys",
+        "torch",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/tests/test_geokernel_v23_recip.py",
+      "role": "training",
+      "imports": [
+        "curvdiff_mixed",
+        "geokernel_v23_recip",
+        "graphcoord",
+        "graphrecip",
+        "json",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/tests/test_graphcoord_grad.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/tests/test_graphcoord_known.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/tests/test_graphcoord_mutation.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/tests/test_graphrecip.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphrecip",
+        "json",
+        "model",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/tests/test_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphcoord_reference",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/tests/test_trainer_wiring.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy",
+        "pathlib",
+        "sys",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/train_rqvae.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "geokernel_v23_recip",
+        "graphcoord",
+        "graphrecip",
+        "hashlib",
+        "json",
+        "model",
+        "numpy",
+        "os",
+        "pandas",
+        "pathlib",
+        "random",
+        "sklearn",
+        "sys",
+        "threading",
+        "time",
+        "torch",
+        "types",
+        "typing"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v23_rq/zero_diag.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "scipy"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/curvdiff_mixed.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphwedge",
+        "math",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "time",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/geokernel_v22_wedge.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "curvdiff_mixed",
+        "graphcoord",
+        "graphwedge",
+        "hashlib",
+        "json",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch",
+        "zero_diag"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/graphcoord.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/graphcoord_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/graphwedge.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/model/__init__.py",
+      "role": "training",
+      "imports": [],
+      "third_party": []
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/model/layers.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "sklearn",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/model/model.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "torch",
+        "typing"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/model/utils.py",
+      "role": "training",
+      "imports": [
+        "datetime",
+        "numpy",
+        "os",
+        "pandas",
+        "sklearn",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/scripts/ddp_smoke.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/scripts/grad_check.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "json",
+        "model",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sys",
+        "torch",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/tests/test_geokernel_v22_wedge.py",
+      "role": "training",
+      "imports": [
+        "curvdiff_mixed",
+        "geokernel_v22_wedge",
+        "graphcoord",
+        "graphwedge",
+        "json",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch",
+        "zero_diag"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/tests/test_graphcoord_grad.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "pathlib",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/tests/test_graphcoord_known.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/tests/test_graphcoord_mutation.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "model",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/tests/test_graphwedge.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphwedge",
+        "json",
+        "model",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys",
+        "torch",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/tests/test_reference.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "graphcoord_reference",
+        "numpy",
+        "pathlib",
+        "pytest",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "pytest",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/tests/test_stable_svd.py",
+      "role": "training",
+      "imports": [
+        "graphcoord",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/tests/test_trainer_wiring.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "numpy",
+        "pathlib",
+        "sys",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/train_rqvae.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "geokernel_v22_wedge",
+        "graphcoord",
+        "graphwedge",
+        "hashlib",
+        "json",
+        "model",
+        "numpy",
+        "os",
+        "pandas",
+        "pathlib",
+        "random",
+        "sklearn",
+        "sys",
+        "threading",
+        "time",
+        "torch",
+        "types",
+        "typing"
+      ],
+      "third_party": [
+        "numpy",
+        "pandas",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v22_rq/zero_diag.py",
+      "role": "training",
+      "imports": [
+        "__future__",
+        "graphcoord",
+        "numpy",
+        "scipy"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "results/research/issue855/test_verify_v23.py",
+      "role": "test_scripts",
+      "imports": [
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue857/test_package.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue858/test_latex.py",
+      "role": "test_scripts",
+      "imports": [
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue859/test_final_package.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue860/test_reproduce_guide.py",
+      "role": "test_scripts",
+      "imports": [
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue863/test_complete_refutations.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue864/test_appendix_bundle.py",
+      "role": "test_scripts",
+      "imports": [
+        "pathlib",
+        "re",
+        "shutil",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue865/test_overhead.py",
+      "role": "test_scripts",
+      "imports": [
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue867/test_final_bundle.py",
+      "role": "test_scripts",
+      "imports": [
+        "pathlib",
+        "re",
+        "shutil",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue868/test_reference_provenance.py",
+      "role": "test_scripts",
+      "imports": [
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue869/test_baseline_comparison.py",
+      "role": "test_scripts",
+      "imports": [
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue870/test_complete_paper.py",
+      "role": "test_scripts",
+      "imports": [
+        "pathlib",
+        "re",
+        "shutil",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue872/test_plot_data.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue873/test_figures.py",
+      "role": "test_scripts",
+      "imports": [
+        "json",
+        "pathlib",
+        "pytest",
+        "re",
+        "struct"
+      ],
+      "third_party": [
+        "pytest"
+      ]
+    },
+    {
+      "path": "results/research/issue875/test_paper_with_figures.py",
+      "role": "test_scripts",
+      "imports": [
+        "pathlib",
+        "re",
+        "shutil",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue876/test_artifact_checklist.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue877/test_ae_verify_report.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "re",
+        "xml"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue878/test_readme_artifact.py",
+      "role": "test_scripts",
+      "imports": [
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue879/test_camera_ready.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue880/test_release_manifest.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue881/test_release_tarball.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "importlib",
+        "io",
+        "json",
+        "pathlib",
+        "tarfile"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue882/test_final_signoff.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue883/test_ae_verify_final.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "re",
+        "xml"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue884/test_final_release_index.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue885/test_release_tarball_final.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "importlib",
+        "io",
+        "json",
+        "pathlib",
+        "tarfile"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue886/test_final_closure.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib",
+        "re",
+        "xml"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue887/test_release_tag_readiness.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue888/test_badge_evaluation.py",
+      "role": "test_scripts",
+      "imports": [
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib",
+        "re",
+        "yaml"
+      ],
+      "third_party": [
+        "yaml"
+      ]
+    },
+    {
+      "path": "results/research/issue855/crosscheck.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue855/verify_reference.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "curvdiff_mixed",
+        "geokernel_v22_wedge",
+        "graphcoord",
+        "graphffl",
+        "graphm3",
+        "graphm4",
+        "graphrecip",
+        "graphwedge",
+        "json",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys",
+        "torch"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy",
+        "torch"
+      ]
+    },
+    {
+      "path": "results/research/issue855/write_verify_md.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue856/stage2_metrics.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "diagnostics",
+        "hashlib",
+        "json",
+        "model",
+        "numpy",
+        "pathlib",
+        "pyarrow",
+        "sys",
+        "tools",
+        "torch",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy",
+        "pyarrow",
+        "torch"
+      ]
+    },
+    {
+      "path": "results/research/issue857/build_package.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "json",
+        "numpy",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "verify_reference"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "results/research/issue858/render_latex.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue859/build_final_package.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue861/audit_calibration.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "json",
+        "numpy",
+        "pathlib",
+        "scipy",
+        "sys",
+        "verify_reference"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "results/research/issue861/probe_input_sensitivity.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "json",
+        "numpy",
+        "pathlib",
+        "sys",
+        "torch",
+        "verify_reference"
+      ],
+      "third_party": [
+        "numpy",
+        "torch"
+      ]
+    },
+    {
+      "path": "results/research/issue861/write_report.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue862/alignment_metrics.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "diagnostics",
+        "drqk",
+        "json",
+        "model",
+        "numpy",
+        "pathlib",
+        "sklearn",
+        "sys",
+        "torch",
+        "train_rqvae",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "sklearn",
+        "torch"
+      ]
+    },
+    {
+      "path": "results/research/issue862/make_evidence.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "datetime",
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue863/build_refutations.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "numpy",
+        "pathlib",
+        "subprocess"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    },
+    {
+      "path": "results/research/issue864/build_bundle.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue865/benchmark_overhead.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "graphffl",
+        "graphm3",
+        "graphm4",
+        "graphrecip",
+        "graphwedge",
+        "json",
+        "numpy",
+        "pathlib",
+        "resource",
+        "scipy",
+        "sys",
+        "time",
+        "verify_reference"
+      ],
+      "third_party": [
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "results/research/issue865/build_tables.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue865/model_params.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "torch",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "results/research/issue866/stage2_metrics.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "diagnostics",
+        "hashlib",
+        "json",
+        "model",
+        "numpy",
+        "pathlib",
+        "pyarrow",
+        "sys",
+        "tools",
+        "torch",
+        "train_rqvae"
+      ],
+      "third_party": [
+        "numpy",
+        "pyarrow",
+        "torch"
+      ]
+    },
+    {
+      "path": "results/research/issue867/build_final_bundle.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue868/build_provenance.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue869/build_comparison.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue870/build_complete_paper.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue871/alignment_metrics.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "diagnostics",
+        "json",
+        "losses",
+        "model",
+        "numpy",
+        "pathlib",
+        "sys",
+        "torch",
+        "train_rqvae",
+        "types"
+      ],
+      "third_party": [
+        "numpy",
+        "torch"
+      ]
+    },
+    {
+      "path": "results/research/issue871/make_evidence.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "datetime",
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue872/build_plot_data.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue873/build_figures.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "matplotlib",
+        "numpy",
+        "pathlib"
+      ],
+      "third_party": [
+        "matplotlib",
+        "numpy"
+      ]
+    },
+    {
+      "path": "results/research/issue874/alignment_metrics.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "diagnostics",
+        "json",
+        "model",
+        "pathlib",
+        "r3",
+        "sys",
+        "torch",
+        "train_rqvae",
+        "types"
+      ],
+      "third_party": [
+        "torch"
+      ]
+    },
+    {
+      "path": "results/research/issue874/make_evidence.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "datetime",
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue875/build_paper_with_figures.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue876/build_checklist.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue877/ae_verify_all.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "datetime",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "time",
+        "xml"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue878/build_readme.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue879/build_camera_ready.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue880/build_release_manifest.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue881/verify_release_tarball.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "io",
+        "json",
+        "pathlib",
+        "tarfile"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue882/build_final_signoff.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue883/ae_verify_final.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "datetime",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "time",
+        "xml"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue884/build_final_index.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "subprocess"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue885/verify_release_tarball_final.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "gzip",
+        "hashlib",
+        "io",
+        "json",
+        "pathlib",
+        "tarfile"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue886/final_closure.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "datetime",
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "time",
+        "xml"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue887/build_release_readiness.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "datetime",
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys"
+      ],
+      "third_party": []
+    },
+    {
+      "path": "results/research/issue888/build_badge_evaluation.py",
+      "role": "reproduction_scripts",
+      "imports": [
+        "__future__",
+        "datetime",
+        "hashlib",
+        "importlib",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys"
+      ],
+      "third_party": []
+    }
+  ],
+  "file_counts": {
+    "training": 104,
+    "test_scripts": 28,
+    "reproduction_scripts": 42
+  },
+  "tamper": {
+    "files_snapshotted": 576,
+    "changed_paths": []
+  },
+  "env_spec_ready": true
+}
