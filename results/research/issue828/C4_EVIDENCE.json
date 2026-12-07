@@ -1,0 +1,33 @@
+{
+  "schema": "genrec.issue828.stage3_evidence/1",
+  "arm": "TIGER_2018_graphm4_geokernel_v20_rq",
+  "generation": "Dec-07-2026_22-24-51",
+  "result_dir": "results/stage3_T5Train/TIGER_2018_graphm4_geokernel_v20_rq/logs/Amazon_2018_Instruments/Dec-07-2026_22-24-51",
+  "protocol": {
+    "mode": "ddp4", "world_size": 4, "train_batch_per_process": 1024,
+    "global_train_batch": 4096, "infer_batch_per_process": 1024,
+    "epochs": 150, "seed": 42, "beam_size": 20, "no_eval": true,
+    "skip_test": false, "rank_mismatches": 0
+  },
+  "identity": {
+    "sid_sha256": "4982fe4a2deacc15f59054dec8552a81d54612d6433f10c8c85e80bbfaffced8",
+    "stage2_run_id": "stage2_0ea980d6231c447cbe76278d82c7367e",
+    "archive_binding_sha256": "d8c4fa6847c9441a52427f6e735c48317c8fd063ee3f825c18e9b378465ffb50",
+    "stage3_checkpoint_sha256": "a40d50a16e0706c7a022ba92fb764a0107a8a9b68a32209a8a77fc5f46daa911"
+  },
+  "artifacts": {
+    "test_final.json": "present", "decode_trace.npz": "present",
+    "decode_trace_manifest.json": "present", "decode_trace_table.csv": "present",
+    "decode_trace_table.meta.json": "present", "merge_receipt.json": "present",
+    "predictions_rank0..3.jsonl": "present", "test_shards_rank0..3.json": "present",
+    "decode_trace_shards_rank0..3": "npz + identity present"
+  },
+  "metrics": {
+    "n_eval": 24772, "hits@10": 2372,
+    "test_recall@5": 0.07770870337477798, "test_recall@10": 0.09575326982076537,
+    "test_ndcg@5": 0.06649509464647972, "test_ndcg@10": 0.07229425149048485
+  },
+  "stage4": {"report": "results/research/stage4/audits/audit_20261207T113332Z.json",
+             "verdict": "PASS", "archive_ready": true, "issues": []},
+  "r2": {"prefix": "r2:genrec/425/", "ledger": "results/research/issue139/r2_ledger.json"}
+}
