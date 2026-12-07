@@ -488,3 +488,12 @@
 - Stage3 generation `Dec-07-2026_22-54-16`:单卡 world_size=1、batch 1024、150 epoch、seed 42、beam 20;**test_R@10 = 0.074399**、R@5 0.062813、NDCG@10 0.058821;旧 v1(#793)为 R@10 0.079889、R@5 0.067052、NDCG@10 0.062554。v2 碰撞率低 4.3 倍但 Recall 下降 0.0055;仍高于 0.065 门槛。
 - in-test trace:24772 行、`rank_mismatches=0`、`sid_in_final` 0.08998、`decode_trace.npz` sha `f478c429…`;Stage4 **PASS**;R2 `r2:genrec/426/`(43 文件,六件套齐全)。
 - 未重跑、未调参、未换种子。
+
+### 2026-12-07 #833:DRQ-VAE+CL v2 重对齐(per-batch 耦合、全共现对、σ² 口径修正)
+
+- 原地改 `stage2_RQ-VAE/reproduce/TIGER_2018_drqcl_rq`(候选提交 `4ed7404f66e1`,config `e73512ec3db9`):删除每 epoch 单次累积更新与 `next(iter(pair_loader))` 单批 InfoNCE;改为每步耦合 `reconstruction + 0.3*InfoNCE` 并 `optimizer/scheduler.step()`;每 epoch **33 步**,遍历全部 33 个 pair batch(含 764 对尾部,覆盖率 1.0)。LR/warmup 按 `SCHEDULE_EPOCHS=1000` 的 coupon-step horizon。
+- 修正 Eq. (1) 口径:`σ² = 逐层 Var(Z)`(论文实验设定),替代旧的绝对 1.0;旧 `O_π≈0.9997 / K_eff≈1.0003` 是口径错误,不是几何坍缩。
+- 1-epoch 真实入口:recon 0.17605、加权 contrastive 2.43143、`K_eff` 36.27/37.33/33.70、collision(refit 后)0.05674;梯度占比 recon 0.685/contrastive 0.667(辅助/主 0.973),标量比 13.8 有 `normalization_checked` + 单位说明。
+- 100-epoch 哨兵(生产 schedule):collision **0.06319**、active **256/256/256**、perplexity 110.7/120.4/136.9、`O_π` 0.1039/0.1092/0.0909、**`K_eff` 9.62/9.16/11.00**;`differing_items=0`;无 K_eff≤1.1 风险。
+- 独立参考 17 项误差全 0;`pytest` **16 passed**;v2 证据(paper path,10/10 behaviors)→ `audit_ten.py` **20/20 ALIGNED**。
+- 未启动 1000-epoch 正式 Stage2/Stage3。

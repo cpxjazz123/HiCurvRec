@@ -1,0 +1,79 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "total_batch_size": 4096,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "per_batch_optimizer_step": true,
+  "steps_per_epoch": 33,
+  "schedule_epochs": 1000,
+  "losses": {
+    "reconstruction": 0.17604749717495657,
+    "contrastive": 2.431433582305908,
+    "total": 2.5127800450180517
+  },
+  "raw_auxiliary": {
+    "infonce": 7.789108102971857,
+    "lambda": 0.3,
+    "temperature": 0.1
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.6854860161425828,
+    "contrastive": 0.6668099100877576
+  },
+  "grad_norm_mean": {
+    "reconstruction": 0.9453424845007629,
+    "contrastive": 0.9563065206252886
+  },
+  "grad_norm_total_mean": 1.3966078254778,
+  "grad_norm_scope": "encoder.decoder",
+  "weights": {
+    "reconstruction": 1.0,
+    "contrastive": 0.3
+  },
+  "audit_batches": 5,
+  "input": {
+    "main": {
+      "path": "stage1_GeneEmbedding/output_2018/sentence_t5.npy",
+      "shape": [
+        9922,
+        768
+      ],
+      "mean_squared_l2_norm": 0.383814082730021,
+      "mean_l2_norm": 0.5992818426116844
+    }
+  },
+  "collision_after_1_epoch_prefix": 0.6012900624874018,
+  "collision_after_refit_export": 0.05674259221931066,
+  "diagnostics_after_refit": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 189.47904715079142,
+        "O_pi": 0.0275733172265805,
+        "K_eff": 36.26694574985727,
+        "sigma2": 0.0005370026337914169
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 189.3345103722261,
+        "O_pi": 0.026786312747474273,
+        "K_eff": 37.33249922926744,
+        "sigma2": 9.444310853723437e-05
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 187.89752214442242,
+        "O_pi": 0.029677494023997292,
+        "K_eff": 33.69556739498954,
+        "sigma2": 5.1802875532303005e-05
+      }
+    ],
+    "sigma2": "per-level residual variance"
+  },
+  "metrics": "results/research/issue833/run/training_metrics.jsonl"
+}

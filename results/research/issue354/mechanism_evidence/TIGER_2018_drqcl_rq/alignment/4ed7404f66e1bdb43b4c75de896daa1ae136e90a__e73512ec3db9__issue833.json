@@ -1,0 +1,306 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-07T12:52:56+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqcl_rq",
+    "commit": "4ed7404f66e1bdb43b4c75de896daa1ae136e90a",
+    "source_digest": "a29870c452e73778d5863a2a21e9c9fc23413e4acd347c42cf4f396eb1eab60e",
+    "config_sha256": "e73512ec3db9d4a46c6734d57c42831416cc1723b938f385379eee06def866d3",
+    "config": {
+      "EPOCHS": 1000,
+      "SCHEDULE_EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50,
+      "PER_BATCH_OPTIMIZER_STEP": true,
+      "LAMBDA": 0.3,
+      "TEMPERATURE": 0.1,
+      "SIGMA2": 1.0
+    }
+  },
+  "reference": {
+    "id": "arXiv:2606.01844v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/06_DRQ.md",
+        "sha256": "aebacf80e56abdda00f52f9b72462a4f36cbf97bf54260409064aac6d3ccd844"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+      }
+    ],
+    "equations": [
+      "Eq. (1) O_pi/K_eff",
+      "Eq. (2) L_recon + lambda*L_contrastive"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": [
+      "No official repository. The paper prints lambda=0.3 and the InfoNCE cross-entropy over co-viewed/semantic pairs, but not the temperature, the negative-sampling rule, or the general batch/lr/optimizer schedule. The implementation uses an in-batch softmax with the diagonal as the positive, self and train-known positives masked, tau=0.1, train-only seen_history[-1]->target pairs, and the frozen project recipe for the undisclosed general hyperparameters. The paper reports K=4096 codes per level; the frozen SID contract fixes K=256 per level, so only the number of codes differs from the paper's largest setting."
+    ],
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed",
+        "candidate": 4096,
+        "reason": "frozen Stage2 recipe; the paper only states the industrial embedding/latent setup and does not print an item batch size"
+      },
+      "lr": {
+        "paper": "not disclosed",
+        "candidate": "AdamW 1e-3 with 50-epoch warmup + linear decay",
+        "reason": "frozen project recipe; the paper does not print lr or schedule"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch back-propagation (Sec. 4, continuous reshaping)",
+        "candidate": "per coupled batch: 32 optimizer/scheduler steps per epoch (3 item batches, 32 pair batches, item stream cycled)",
+        "reason": "Issue #833 removed the epoch-level accumulated update and the single next(iter(pair_loader)) batch; every pair batch now contributes to an optimizer step"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "paper Eq. (2) adds the per-item squared L2 with coefficient 1"
+        },
+        "contrastive": {
+          "paper": "lambda = 0.3 (DRQ-VAE+CL), temperature not printed",
+          "candidate": "lambda = 0.3, tau = 0.1",
+          "reason": "lambda is printed; tau uses the visible project constant and is entered into information_loss as undisclosed"
+        }
+      }
+    },
+    "epochs": 1000,
+    "optimizer": "AdamW",
+    "scheduler": "linear warmup 50 epochs + linear decay on the 1000-epoch coupon-step horizon",
+    "codebook": {
+      "paper": "K=4096 codes per level, L=3",
+      "candidate": "K=256 per level, L=3 (frozen SID contract)",
+      "reason": "v2 evidence records the capacity difference; the issue fixes the candidate width"
+    },
+    "positive_pairs": "train split only: seen_history[-1] -> target; self-pairs skipped",
+    "infonce": "L2-normalised continuous z, diagonal positives, self/known-positive negatives masked, tau=0.1",
+    "sigma2": "sigma2 = per-level Var(Z) as the paper's experiment section specifies (1.0 * Var(Z))",
+    "stage1_rq": "RQ stack absent from the Stage 1 graph; zero grad/update"
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "squared_l2_reconstruction",
+        "reference": "paper Eq. (2): mean per-item flattened squared L2",
+        "candidate": "train_rqvae.continuous_reconstruction_loss",
+        "input": "7x12 float64 target/reconstruction",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue833/alignment_metrics.json"
+      },
+      {
+        "name": "behavior_infonce_lambda_masks",
+        "reference": "L = recon + lambda*InfoNCE, lambda=0.3; L2-normalised cosine / tau with diagonal positives",
+        "candidate": "drqcl.info_nce",
+        "input": "6x8 float64 anchors/positives, known-positive mask",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue833/alignment_metrics.json"
+      },
+      {
+        "name": "paper_constants",
+        "reference": "paper: lambda = 0.3 for DRQ-VAE+CL",
+        "candidate": "drqcl.LAMBDA / drqcl.TEMPERATURE",
+        "input": "source constants",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue833/alignment_metrics.json"
+      },
+      {
+        "name": "train_only_positive_pairs",
+        "reference": "train split seen_history[-1] -> target, self-pairs skipped",
+        "candidate": "drqcl.build_positive_pairs",
+        "input": "frozen 2018 train.parquet",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue833/alignment_metrics.json"
+      },
+      {
+        "name": "stage1_rq_zero_grad_and_update",
+        "reference": "RQ stack absent from the Stage 1 graph; encoder/decoder carry the gradient",
+        "candidate": "model.forward(..., continuous=True)",
+        "input": "real encoder/decoder step on a 20x6 batch",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue833/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_coupled_optimizer_step",
+        "reference": "Issue #833: one optimizer/scheduler step per coupled batch, not one per epoch",
+        "candidate": "train_rqvae.train_epoch with a counting optimizer on a real tiny fixture",
+        "input": "tiny 4-item / 8-pair fixture with the production function",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue833/alignment_metrics.json"
+      },
+      {
+        "name": "full_pair_traversal_per_epoch",
+        "reference": "Issue #833: every pair-loader batch is consumed once per epoch",
+        "candidate": "train_rqvae.train_epoch over a counting pair loader",
+        "input": "8 pairs / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue833/alignment_metrics.json"
+      },
+      {
+        "name": "production_step_schedule",
+        "reference": "per-batch updates over 9,892 train items and the train-only pair table",
+        "candidate": "train_rqvae.steps_per_epoch + real-entry 1-epoch audit",
+        "input": "Item/Id batches from the real 2018 train split",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue833/scale_audit.json"
+      },
+      {
+        "name": "overlap_rate_and_keff",
+        "reference": "paper Eq. (1): sigma2 = 1.0 * Var(Z), O_pi and K_eff = 1/O_pi",
+        "candidate": "drqcl.codebook_diagnostics",
+        "input": "24x6 real encoder residuals, three levels",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue833/alignment_metrics.json"
+      },
+      {
+        "name": "offline_residual_kmeans_and_reload",
+        "reference": "paper Sec. 4.2 post-hoc hierarchical K-Means on the frozen encoder; checkpoint reproduces the export",
+        "candidate": "drqk.residual_kmeans_refit + save_final_checkpoint_and_export",
+        "input": "100-epoch sentinel, 9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue833/sentinel/reload.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "grad_norm_definition": "gradient L2 norm of each weighted term on encoder/decoder parameters",
+    "grad_norm_scope": "encoder.decoder",
+    "losses": {
+      "reconstruction": 0.17604749717495657,
+      "contrastive": 2.431433582305908
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.6854860161425828,
+      "contrastive": 0.6668099100877576
+    },
+    "raw_auxiliary": {
+      "infonce": 7.789108102971857,
+      "lambda": 0.3,
+      "temperature": 0.1
+    },
+    "normalization_checked": true,
+    "imbalance_note": [
+      "L_rec is a per-item flattened squared L2 over 768 dimensions (batch mean 0.1760; mean squared embedding norm 0.3838), while InfoNCE is a dimensionless log-softmax (raw 7.789 ~ ln 4096 = 8.3 at chance; weighted 2.431). The raw scalar magnitudes are not on a common unit; on encoder/decoder parameters the gradient shares are balanced (reconstruction 0.685 vs contrastive 0.667, ratio 0.973 < 10; auxiliary share < 0.9), so the scalar ratio reflects the output-space units rather than auxiliary dominance."
+    ],
+    "artifact": "results/research/issue833/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 33,
+    "metrics": {
+      "active_codes": [
+        256,
+        256,
+        256
+      ],
+      "perplexity": [
+        110.73515691340816,
+        120.43049815916427,
+        136.8904327846328
+      ],
+      "O_pi_per_level": [
+        0.10391353614880836,
+        0.10920394350144516,
+        0.09093701847913599
+      ],
+      "K_eff_per_level": [
+        9.623385336131376,
+        9.157178467522709,
+        10.996621801818074
+      ],
+      "O_pi": 0.10920394350144516,
+      "K_eff": 9.157178467522709,
+      "collision": 0.06319290465631933,
+      "raw_unique": 9295,
+      "items": 9922,
+      "sigma2": "per-level residual variance",
+      "level_metrics": [
+        {
+          "level": 0,
+          "used_codes": 256,
+          "perplexity": 110.73515691340816,
+          "O_pi": 0.10391353614880836,
+          "K_eff": 9.623385336131376,
+          "sigma2": 0.0003089388192165643
+        },
+        {
+          "level": 1,
+          "used_codes": 256,
+          "perplexity": 120.43049815916427,
+          "O_pi": 0.10920394350144516,
+          "K_eff": 9.157178467522709,
+          "sigma2": 0.00016536368639208376
+        },
+        {
+          "level": 2,
+          "used_codes": 256,
+          "perplexity": 136.8904327846328,
+          "O_pi": 0.09093701847913599,
+          "K_eff": 10.996621801818074,
+          "sigma2": 0.00011365200043655932
+        }
+      ],
+      "reload_differing_items": 0
+    },
+    "trend_artifact": "results/research/issue833/dynamics_sentinel.json",
+    "risk": "Post-refit Eq. (1) diagnostics use sigma2 = per-level Var(Z) as the paper specifies; the previous absolute sigma2=1.0 produced the illusory K_eff~1.0003. Collision and K_eff are recorded at epoch 100 after the residual K-Means refit; the checkpoint reload reproduces all exported SIDs."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #833 forbids the 1000-epoch run)",
+    "formal_stage3": "NOT RUN",
+    "note": "acceptance is mechanism alignment, not recall"
+  }
+}
