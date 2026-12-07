@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Motif & $l1$\_hard\_ER & L1 col. & L2 col. & L3 col. & occupancy & P & N & C (bits) & C3 gate & R2 / Stage4 \\
+\midrule
+Wedge & 15.392 & 0.9751 & 0.3552 & 0.0419 & 247/256/256 & 0.09200 & 0.00598 & 2.168 & allow (warn) & 428 / audit\_20261207T131253Z \\
+M4 & 13.052 & 0.9746 & 0.3439 & 0.0364 & 252/256/256 & 0.07593 & 0.00582 & 2.960 & allow (warn) & 425 / audit\_20261207T113332Z \\
+M3 & 13.255 & 0.9756 & 0.4298 & 0.0790 & 242/256/256 & 0.09131 & 0.00689 & 2.248 & allow & 431 / audit\_20261207T142207Z \\
+Recip. & 18.952 & 0.9752 & 0.3756 & 0.0519 & 246/255/256 & 0.11105 & 0.00586 & 1.795 & allow & 432 / audit\_20261207T145532Z \\
+FFL & 11.237 & 0.9744 & 0.2685 & 0.0250 & 254/256/256 & 0.05898 & 0.00525 & 2.870 & allow (warn) & 433 / audit\_20261207T153214Z \\
+\bottomrule
+\end{tabular}
+\caption{Stage2 codebook diagnostics and C3 admission gates. P/N are the L1 positive/negative prefix hit rates; C is the conditional log enrichment in bits. All five gates are \texttt{allow=true}; warnings flag quantisation error / effective rank outside the diagnostic band (never a hard block).}
+\label{tab:stage2}
+\end{table*}

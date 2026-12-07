@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lllp{8.2cm}@{}}
+\toprule
+Issue & Hypothesis & Verdict & Evidence \\
+\midrule
+\#830 & H1 & REFUTED & 0.50695 vs 0.50713; the signed change moves only 0.0435 \\
+\#830 & H2 & REFUTED & 0.9527/0.5782/0.6065/0.7925, all above 0.5069 \\
+\#830 & H3 & REFUTED & 0.5941/0.6769/0.7909/0.8525, all above 0.5069 \\
+\#830 & H4 & SUPPORTED & marginal/spectrum deltas <=0.066/0.008; Procrustes 0.507; L3|L2 0.7057 vs 0.6925 \\
+\#834 & H1\_signed\_local\_weight & SUPPORTED & local weight flips the negative block +0.14184 -> -0.14184; v22 target Procrustes vs v11 2.24e-10 \\
+\#834 & H2\_amplitude\_or\_score\_transition & REFUTED & wedge alpha=1, w=0 in both; the affine envelope and q25 scale are identical \\
+\#834 & H3\_spectral\_breakage & REFUTED & diffusion top-16 cos min 0.999743; target 10-NN Jaccard 0.9175 \\
+\#834 & H4\_quantisation\_boundary & SUPPORTED & L1 occupancy 245->243, quant\_error 0.1276->0.1317, L1 first-loss 12191->12434 (+243); L2/L3 first-loss improve \\
+\#839 & H1\_L2\_is\_the\_regression & REFUTED & v13 L2 collision 0.437714 vs v22 0.438218 (+0.0005); L2 first-loss 8279 vs 8270 (-9) \\
+\#839 & H2\_L3\_full\_is\_the\_regression & SUPPORTED & L3 first-loss 979->1177 (+198); full 865->979 (+114); L1/L2 improve by 222 \\
+\#839 & H3\_centering\_is\_the\_only\_difference & SUPPORTED & same gain/cap/f\_bal/score; u=z/scale vs u=(z-q50)/scale \\
+\#839 & H4\_v23\_recovers\_v13 & SUPPORTED & target sha d9ae3212..., raw/coords/mu/sd/valid/item\_ids bitwise equal; Procrustes 2.2e-15 \\
+\#849 & H0\_prior & REFUTED\_PRIOR & issue830 H1-H3; issue834 H2/H3 \\
+\#849 & H1\_second\_order\_beta & REFUTED & no beta improves eta2 on all five; per-motif optima conflict; m3/recip displacement 0.245/0.862 at beta=0.75 \\
+\#849 & H2\_normalization & REFUTED & row/one-sided normalization drops eta2 30-83\% on four motifs; ffl's one-sided base is best \\
+\#849 & H3\_whitening & REFUTED\_IDENTITY & per-column singular-value scaling cancels in standardize; Procrustes <= 2.7e-14 \\
+\#849 & H4\_proxy\_predicts\_L1 & REFUTED & pearson(eta2,L1first)=-0.42; pearson(margin,L1first)=+0.50; recip highest eta2, 2nd-worst L1 first-loss \\
+\#849 & H5\_operator\_space\_holds\_L1\_fix & REFUTED & L1 first-loss 12,292-13,600 (10.6\%) invariant; no legal uniform variant dominates v23 \\
+\#853 & H1\_graph\_underweighted & REFUTED & raw 12.7-69.7x recon; effective 0.25-1.39x at frozen weight \\
+\#853 & H2\_codebooks\_learn\_target & REFUTED & 0.0 gradient to all five codebooks (STE detaches) \\
+\#853 & H3\_L1\_lacks\_target\_info & REFUTED & L1 prefix = 76-93\% of cumulative target R2 \\
+\#853 & H4\_objectives\_compatible & REFUTED & encoder cosine -0.36..-0.96 \\
+\#853 & H5\_model\_free\_prefix\_alignment & REFUTED & post-hoc prefix loss has zero encoder gradient; per-level STE needs model changes \\
+\#853 & H6\_L1\_is\_alignment\_imbalance & REFUTED & magnitude ample, codebooks unreachable, L1 carries most target variance \\
+\bottomrule
+\end{tabular}
+\caption{Quantitative refutation matrix: operator side (\#830, \#834, \#839, \#849 H1--H5) and alignment side (\#853 H1--H6).}
+\label{tab:refutations}
+\end{table*}

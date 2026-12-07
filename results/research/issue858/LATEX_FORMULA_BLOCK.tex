@@ -1,0 +1,45 @@
+\begin{align}
+S &= D^{-1/2} A D^{-1/2}\quad(\text{undirected});\qquad S = D^{-1/2} A\quad(\text{directed FFL}), \\
+G &= S + \tfrac12 S^2,\qquad \operatorname{diag}(G)=0, \\
+\alpha &= \rho e^{-(\rho-1)^2},\quad \rho=\frac{\sum_j(-c_j)_+}{\sum_j|c_j|}, \\
+\mathrm{gate} &= 1-e^{-\max(\rho-1,0)^2},\qquad w=\operatorname{clip}\!\Big(\frac{\operatorname{std}|c|/\operatorname{mean}|c|-0.265}{0.02},0,1\Big), \\
+K &= \exp\!\Big(g\,\kappa(c)\; a(z;c)\Big),\qquad \kappa(c)=g_{\mathrm{ref}}\operatorname{clip}\!\Big(\frac{\|c\|}{\|c_{\mathrm{ref}}\|},0,1\Big), \\
+a &= (1-\alpha)\Big[(1-\mathrm{gate})\big((1-w)f_{\mathrm{bal}}+w\tanh z\big)+\mathrm{gate}\tanh z\Big]+\alpha\,m_{\mathrm{asym}}(z), \\
+m_{\mathrm{asym}} &= \operatorname{clip}(-0.27813+0.26995\,z,\,-4.51394,\,0.50510).
+\end{align}
+\noindent\small In every frozen arm $c_{\mathrm{ref}}$ is that arm's own calibration vector, so $\kappa(c)=g_{\mathrm{ref}}=g$; zero curvature returns $K\equiv1$ exactly.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Motif & norm & curvatures $c$ & gain & $\alpha$ & gate & $w$ & abs/norm/local weight \\
+\midrule
+Wedge & sym & [-0.3187, 0.6222, 0.6609, 0.6451] & 0.405094 & 1.0000 & 0.0000 & 0.0000 & 2.0000/0.5/0.2000 \\
+M4 & sym & [0.0604, 0.3088, 0.0694, 0.5151] & 0.116375 & 0.0000 & 0.0000 & 1.0000 & 0.0000/0.5/1.0000 \\
+M3 & sym & [0.5917, 0.5433, 0.5109, 0.3813] & 0.160922 & 0.0000 & 0.0000 & 0.0000 & 2.0000/0.5/0.2000 \\
+Recip. & sym & [-0.9943, -0.9941, 0.4974, 0.1855] & 0.468278 & 0.0000 & 1.0000 & 1.0000 & 0.0000/0.5/1.0000 \\
+FFL & left & [0.6000, 0.3752, 0.6018, 0.2942] & 0.198030 & 0.0000 & 0.0000 & 1.0000 & 0.0000/0.5/1.0000 \\
+\bottomrule
+\end{tabular}
+\caption{K\_geo v23 calibration per motif (zero curvature returns $K\equiv1$).}
+\label{tab:params}
+\end{table}
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Motif & kernel vs arm & distribution vs identity & Procrustes & $\max|\Delta$coord$|$ & $K\equiv1$ \\
+\midrule
+Wedge & 0.0e+00 & 0.0e+00 & 2.52e-08 & 8.04e-07 & True \\
+M4 & 0.0e+00 & 0.0e+00 & 2.46e-08 & 3.30e-06 & True \\
+M3 & 0.0e+00 & 0.0e+00 & 2.43e-08 & 1.91e-06 & True \\
+Recip. & 0.0e+00 & 0.0e+00 & 2.50e-08 & 9.53e-07 & True \\
+FFL & 0.0e+00 & 0.0e+00 & 2.42e-08 & 1.29e-06 & True \\
+\bottomrule
+\end{tabular}
+\caption{Single shared operator verification against the five frozen arms.}
+\label{tab:verify}
+\end{table}

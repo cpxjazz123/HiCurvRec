@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}llrrrrrrrrrrrrrr@{}}
+\toprule
+Motif & Baseline & $\Delta$ & Stage-1 & $\Delta$ & base\_rq & $\Delta$ & R2 163 & $\Delta$ & R2 123 & $\Delta$ & hits@10 & R@10 & R@5 & NDCG@10 & win/loss \\
+\midrule
+Wedge & 2451 & +46.00 & 2611 & -114 & 2093 & +404 & 2550 & -53 & 2566 & -69 & 2497 & 0.100799 & 0.080656 & 0.073361 & 508/462 \\
+M4 & 2306 & +66.00 & 2404 & -32 & 2093 & +279 & 2550 & -178 & 2566 & -194 & 2372 & 0.095753 & 0.077709 & 0.072294 & 454/388 \\
+M3 & 2301.33 & +112.67 & 2366 & +48 & 2093 & +321 & 2550 & -136 & 2566 & -152 & 2414 & 0.097449 & 0.077345 & 0.071436 & 443/396 \\
+Recip. & 2234.33 & +54.67 & 2282 & +7 & 2093 & +196 & 2550 & -261 & 2566 & -277 & 2289 & 0.092403 & 0.074600 & 0.068187 & 504/319 \\
+FFL & 2279.00 & +13.00 & 2321 & -29 & 2093 & +199 & 2550 & -258 & 2566 & -274 & 2292 & 0.092524 & 0.075044 & 0.069756 & 415/430 \\
+\bottomrule
+\end{tabular}
+\caption{K\_geo v23 vs the frozen Euclidean baselines on Amazon-2018 Instruments (24{,}772 evaluation rows). Baseline: \#501 (wedge), \#495 (m4), \#653/\#719/\#700 three-seed means (m3/recip/ffl). Stage-1: \#604, \#663, \#579, \#729, \#683. base\_rq 2{,}093; R2 163 2{,}550; R2 123 2{,}566. The win/loss column is the paired comparison against the baseline (seed a for the three-seed arms).}
+\label{tab:main}
+\end{table*}
