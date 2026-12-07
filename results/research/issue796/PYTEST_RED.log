@@ -1,0 +1,20 @@
+{
+  "schema": "genrec.issue796.red_proof/1",
+  "checks": {
+    "balanced_cap_exists": false,
+    "wedge_gain_ref_constant": false,
+    "no_unwidened_decay_cap": false,
+    "kernel_min_below_0p75": false
+  },
+  "failed": [
+    "balanced_cap_exists",
+    "wedge_gain_ref_constant",
+    "no_unwidened_decay_cap",
+    "kernel_min_below_0p75"
+  ]
+}
+Traceback (most recent call last):
+  File "/fs04/ar57/wenyu/GeneRec/results/research/issue796/red_proof.py", line 28, in <module>
+    assert not failed, "expected failures against v12: " + ", ".join(failed)
+AssertionError: expected failures against v12: balanced_cap_exists, wedge_gain_ref_constant, no_unwidened_decay_cap, kernel_min_below_0p75
+red exit=1

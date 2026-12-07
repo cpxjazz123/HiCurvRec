@@ -1,0 +1,48 @@
+{
+  "schema": "genrec.issue796.hypotheses/1",
+  "issue": 796,
+  "mechanism": "graphm3_geokernel_v13",
+  "frozen_calibration": {
+    "path": "results/research/issue572/motif_tri_curvdiff2_coords.npz",
+    "sha256": "e8d152d8e01d6c11e79b326290a528780a3cb286ab0410e7717af8fdde21b345",
+    "content_digest": "8236a835b3a6731c346498ddea2e844bdef79280df36530c444e0aed9b5f4ff9",
+    "curvatures": [0.591745913028717, 0.5432589650154114, 0.5109094381332397, 0.3813362121582031],
+    "gain": 0.16092168717454267,
+    "asymmetry": 0.0
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "The v12 balanced branch is saturated by its unit amplitude cap, not by a degenerate score; widening the cap while robustly standardising the score restores the low tail and spread.",
+      "prediction": "graphm3 kernel min moves from 0.8552 to below 0.75, std grows above 0.09, and the median stays near 1.",
+      "measurement": "DIAGNOSIS.json arms.graphm3: kernel_v12 {min 0.8552, std 0.0834} -> kernel_v13 {min 0.6975, std 0.0980}, q50 0.9909.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H2",
+      "claim": "Keeping the v11 asymmetric map on the raw score preserves the graphwedge branch bit-for-bit.",
+      "prediction": "graphwedge kernel field max abs difference < 1e-9 and Procrustes residual < 0.05 against the v11 target.",
+      "measurement": "field max abs diff 2.15e-13; Procrustes 2.24e-10.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H3",
+      "claim": "The widened branch changes the graphm3 target materially, so a future Stage2 run tests a new target instead of re-running an identical one.",
+      "prediction": "Procrustes residual of the v13 target onto the v12 target > 0.05; target content digest differs from v12's a0955d49...",
+      "measurement": "Procrustes 0.14075; v13 digest 48e437346e0ae745dd79880a0db2ab551988720cf421042ddc5b1ce1cb9acdfe vs v12 a0955d49...",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H4",
+      "claim": "The wider low tail restores L1->L2 structure discrimination on graphm3 relative to v12.",
+      "prediction": "Under the frozen protocol, Stage3 test_R@10 exceeds v12's 2,187 hits and the L2|L1 conditional improves over 0.3206.",
+      "measurement": "NOT RUN: this issue forbids Stage2/Stage3/Stage4; the measurement belongs to the authorised run issue.",
+      "status": "OPEN"
+    }
+  ],
+  "falsifiers": [
+    "graphm3 kernel min stays >= 0.75 or std does not grow over v12 -> the branch is still flat, mechanism rejected.",
+    "graphwedge field or Procrustes differs beyond float-order noise -> the v11 fidelity claim fails.",
+    "zero-curvature target is not bit-identical to GM3.build_arrays -> the strict degeneration invariant fails."
+  ]
+}
