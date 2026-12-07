@@ -1,0 +1,104 @@
+.FF.........FF...........................................                [100%]
+=================================== FAILURES ===================================
+__________ test_kernel_is_continuous_at_zero_curvature_for_both_signs __________
+
+    def test_kernel_is_continuous_at_zero_curvature_for_both_signs():
+        b = np.random.default_rng(4).uniform(.01, 2, (100, 4))
+        s = np.array([1., 1.1, .9, 1.2])
+        c = np.asarray(K.CALIBRATION_CURVATURES)
+        plus = K.kernel_value(b, s, 1e-6 * c, .16)
+        minus = K.kernel_value(b, s, -1e-6 * c, .16)
+>       assert np.max(np.abs(plus - minus)) == 0.0          # unsigned weights: exact sign symmetry
+E       AssertionError: assert np.float64(1.2088050771463799e-07) == 0.0
+E        +  where np.float64(1.2088050771463799e-07) = <function max at 0x7f7fa70fbfb0>(array([5.52185810e-08, 7.42451541e-08, 5.25477526e-08, 4.20782187e-08,\n       5.41768972e-08, 3.83391680e-08, 3.717592...8.13230868e-08, 8.21131860e-08, 4.14895697e-08,\n       8.41924008e-08, 9.57712893e-08, 4.54611149e-08, 3.63342210e-08]))
+E        +    where <function max at 0x7f7fa70fbfb0> = np.max
+E        +    and   array([5.52185810e-08, 7.42451541e-08, 5.25477526e-08, 4.20782187e-08,\n       5.41768972e-08, 3.83391680e-08, 3.717592...8.13230868e-08, 8.21131860e-08, 4.14895697e-08,\n       8.41924008e-08, 9.57712893e-08, 4.54611149e-08, 3.63342210e-08]) = <ufunc 'absolute'>((array([0.9999999 , 1.00000002, 0.9999999 , 0.99999991, 0.9999999 ,\n       0.99999991, 0.99999994, 1.00000008, 0.999999...9 , 1.00000005, 0.99999993, 1.00000002, 1.0000001 ,\n       0.99999996, 1.0000001 , 1.00000008, 0.9999999 , 0.99999994]) - array([0.99999984, 0.99999994, 0.99999984, 0.99999986, 0.99999984,\n       0.99999988, 0.9999999 , 0.99999998, 0.999999...84, 0.99999996, 0.99999989, 0.99999994, 1.00000002,\n       0.99999992, 1.00000001, 0.99999998, 0.99999986, 0.99999991])))
+E        +      where <ufunc 'absolute'> = np.abs
+
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/tests/test_geokernel_v12_m3.py:53: AssertionError
+____________ test_regime_weight_is_continuous_between_calibrations _____________
+
+    def test_regime_weight_is_continuous_between_calibrations():
+        m3 = np.asarray(K.CALIBRATION_CURVATURES)
+        grid = np.linspace(0.0, 1.0, 201)
+        alphas = np.array([K.asymmetry((1 - t) * m3 + t * WEDGE_CURVATURES) for t in grid])
+        assert alphas[0] == 0.0 and alphas[-1] == 1.0
+        assert np.all(np.diff(alphas) > -1e-12)             # monotone, no jump
+>       assert float(np.max(np.abs(np.diff(alphas)))) < 0.01
+E       AssertionError: assert 0.018204875004281033 < 0.01
+E        +  where 0.018204875004281033 = float(np.float64(0.018204875004281033))
+E        +    where np.float64(0.018204875004281033) = <function max at 0x7f7fa70fbfb0>(array([0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.      ...71, 0.01177779, 0.01170259, 0.01162812, 0.01155435,\n       0.01148128, 0.0114089 , 0.01133721, 0.01126619, 0.01119583]))
+E        +      where <function max at 0x7f7fa70fbfb0> = np.max
+E        +      and   array([0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.      ...71, 0.01177779, 0.01170259, 0.01162812, 0.01155435,\n       0.01148128, 0.0114089 , 0.01133721, 0.01126619, 0.01119583]) = <ufunc 'absolute'>(array([0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.      ...71, 0.01177779, 0.01170259, 0.01162812, 0.01155435,\n       0.01148128, 0.0114089 , 0.01133721, 0.01126619, 0.01119583]))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.      ...71, 0.01177779, 0.01170259, 0.01162812, 0.01155435,\n       0.01148128, 0.0114089 , 0.01133721, 0.01126619, 0.01119583]) = <function diff at 0x7f7fa429b470>(array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.000000...239e-01, 9.43310589e-01,\n       9.54791870e-01, 9.66200773e-01, 9.77537982e-01, 9.88804169e-01,\n       1.00000000e+00]))
+E        +          where <function diff at 0x7f7fa429b470> = np.diff
+
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/tests/test_geokernel_v12_m3.py:63: AssertionError
+____________________ test_real_target_active_and_hash_bound ____________________
+
+    def test_real_target_active_and_hash_bound():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/tests/test_geokernel_v12_m3.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/geokernel_v12_m3.py:222: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue794/graphm3_geokernel_v12_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue794/graphm3_geokernel_v12_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue794/graphm3_geokernel_v12_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+_________________ test_kernel_field_recomputes_with_zero_drift _________________
+
+    def test_kernel_field_recomputes_with_zero_drift():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/tests/test_geokernel_v12_m3.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/geokernel_v12_m3.py:222: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue794/graphm3_geokernel_v12_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue794/graphm3_geokernel_v12_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue794/graphm3_geokernel_v12_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/tests/test_geokernel_v12_m3.py::test_kernel_is_continuous_at_zero_curvature_for_both_signs - AssertionError: assert np.float64(1.2088050771463799e-07) == 0.0
+ +  where np.float64(1.2088050771463799e-07) = <function max at 0x7f7fa70fbfb0>(array([5.52185810e-08, 7.42451541e-08, 5.25477526e-08, 4.20782187e-08,\n       5.41768972e-08, 3.83391680e-08, 3.717592...8.13230868e-08, 8.21131860e-08, 4.14895697e-08,\n       8.41924008e-08, 9.57712893e-08, 4.54611149e-08, 3.63342210e-08]))
+ +    where <function max at 0x7f7fa70fbfb0> = np.max
+ +    and   array([5.52185810e-08, 7.42451541e-08, 5.25477526e-08, 4.20782187e-08,\n       5.41768972e-08, 3.83391680e-08, 3.717592...8.13230868e-08, 8.21131860e-08, 4.14895697e-08,\n       8.41924008e-08, 9.57712893e-08, 4.54611149e-08, 3.63342210e-08]) = <ufunc 'absolute'>((array([0.9999999 , 1.00000002, 0.9999999 , 0.99999991, 0.9999999 ,\n       0.99999991, 0.99999994, 1.00000008, 0.999999...9 , 1.00000005, 0.99999993, 1.00000002, 1.0000001 ,\n       0.99999996, 1.0000001 , 1.00000008, 0.9999999 , 0.99999994]) - array([0.99999984, 0.99999994, 0.99999984, 0.99999986, 0.99999984,\n       0.99999988, 0.9999999 , 0.99999998, 0.999999...84, 0.99999996, 0.99999989, 0.99999994, 1.00000002,\n       0.99999992, 1.00000001, 0.99999998, 0.99999986, 0.99999991])))
+ +      where <ufunc 'absolute'> = np.abs
+FAILED stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/tests/test_geokernel_v12_m3.py::test_regime_weight_is_continuous_between_calibrations - AssertionError: assert 0.018204875004281033 < 0.01
+ +  where 0.018204875004281033 = float(np.float64(0.018204875004281033))
+ +    where np.float64(0.018204875004281033) = <function max at 0x7f7fa70fbfb0>(array([0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.      ...71, 0.01177779, 0.01170259, 0.01162812, 0.01155435,\n       0.01148128, 0.0114089 , 0.01133721, 0.01126619, 0.01119583]))
+ +      where <function max at 0x7f7fa70fbfb0> = np.max
+ +      and   array([0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.      ...71, 0.01177779, 0.01170259, 0.01162812, 0.01155435,\n       0.01148128, 0.0114089 , 0.01133721, 0.01126619, 0.01119583]) = <ufunc 'absolute'>(array([0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.      ...71, 0.01177779, 0.01170259, 0.01162812, 0.01155435,\n       0.01148128, 0.0114089 , 0.01133721, 0.01126619, 0.01119583]))
+ +        where <ufunc 'absolute'> = np.abs
+ +        and   array([0.        , 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.      ...71, 0.01177779, 0.01170259, 0.01162812, 0.01155435,\n       0.01148128, 0.0114089 , 0.01133721, 0.01126619, 0.01119583]) = <function diff at 0x7f7fa429b470>(array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.000000...239e-01, 9.43310589e-01,\n       9.54791870e-01, 9.66200773e-01, 9.77537982e-01, 9.88804169e-01,\n       1.00000000e+00]))
+ +          where <function diff at 0x7f7fa429b470> = np.diff
+FAILED stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/tests/test_geokernel_v12_m3.py::test_real_target_active_and_hash_bound - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue794/graphm3_geokernel_v12_identity.json'
+FAILED stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v12_rq/tests/test_geokernel_v12_m3.py::test_kernel_field_recomputes_with_zero_drift - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue794/graphm3_geokernel_v12_identity.json'
+4 failed, 53 passed in 109.85s (0:01:49)
