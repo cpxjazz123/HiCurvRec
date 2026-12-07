@@ -40,6 +40,9 @@ if __name__ == "__main__":
     t.OUTPUT_SID = RESULT / "sids_for_hgrec.npy"
     t.OUTPUT_JSON = RESULT / "item_sids.json"
     t.CHECKPOINT = RESULT / "rqvae_best.pth"
+    _embeddings = launcher.embeddings_of(Path(__file__))
+    if _embeddings is not None:
+        t.EMBEDDING_FILE = _embeddings
     t.main()
 '''
 

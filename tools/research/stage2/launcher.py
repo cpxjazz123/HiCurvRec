@@ -274,6 +274,11 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
     return int(returncode)
 
 
+def embeddings_of(entry: Path) -> Path | None:
+    """Public: the stage1 embedding path declared by the entry's trainer."""
+    return _embeddings_of(entry)
+
+
 def _embeddings_of(entry: Path) -> Path | None:
     """The stage1 embeddings file the candidate's own source declares."""
     import re
