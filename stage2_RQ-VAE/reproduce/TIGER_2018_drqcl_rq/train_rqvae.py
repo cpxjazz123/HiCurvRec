@@ -6,13 +6,16 @@ graph.  Positive pairs are the frozen training split's
 ``seen_history[-1] -> target`` pairs.  Stage 2 fits the discrete SIDs post hoc
 with the DRQ residual K-Means and records Eq. (1) ``O_pi`` / ``K_eff``.
 
-No formal 1000-epoch Stage2 or Stage3 is started by this issue; the real-entry
-1-epoch smoke is the only run.
+Issue #833 (v2): every optimisation step couples one reconstruction item batch
+with one InfoNCE pair batch and updates the optimiser/scheduler; a whole epoch
+traverses every pair-loader batch at least once.  The real-entry 1-epoch scale
+audit and the 50-100 epoch sentinel live in ``scripts/``.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import subprocess
@@ -63,6 +66,7 @@ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 
 # === 硬编码超参 (原 argparse default 值, 保留原 TIGER 默认) ===
 EPOCHS              = 1000   # owner instruction 2026-11-29: 2018 dataset runs the shortened budget
+SCHEDULE_EPOCHS     = 1000   # LR/warmup horizon; the 50-100 epoch sentinel keeps the production schedule
 BATCH_SIZE_PER_RANK = 4096       # Issue #290: the historical per-rank batch; the four-rank gradient is accumulated
 LR                  = 1e-3
 WEIGHT_DECAY        = 1e-4
@@ -214,39 +218,151 @@ def continuous_reconstruction_loss(reconstructed, target):
     return squared.mean()
 
 
-def continuous_chunk_loss(loss, chunk_items, total_items):
-    """Weight a per-chunk item mean by its exact share of the epoch items."""
-    return loss * (float(chunk_items) / float(total_items))
+def steps_per_epoch(item_batches: int, pair_batches: int) -> int:
+    """One coupled optimisation step per batch of the longer stream."""
+    return max(1, int(item_batches), int(pair_batches))
+
+
+def cycled_batches(loader):
+    """Yield loader batches forever; every loader pass reshuffles when shuffled."""
+    while True:
+        produced = False
+        for batch in loader:
+            produced = True
+            yield batch
+        if not produced:
+            raise RuntimeError("training loader produced no batches")
+
+
+AUDIT_TERMS = ("reconstruction", "contrastive")
+CORE_MODULE_PREFIXES = ("encoder.", "decoder.")
+SCALE_AUDIT_BATCHES = 5
+
+
+def _core_parameters(model: nn.Module) -> list[nn.Parameter]:
+    raw = model.module if isinstance(model, DDP) else model
+    return [
+        parameter for name, parameter in raw.named_parameters()
+        if parameter.requires_grad and name.startswith(CORE_MODULE_PREFIXES)
+    ]
+
+
+def _gradient_norm(loss: torch.Tensor, parameters: list[nn.Parameter]) -> float:
+    grads = torch.autograd.grad(
+        loss, parameters, retain_graph=True, allow_unused=True)
+    total = 0.0
+    for grad in grads:
+        if grad is not None:
+            total += float(grad.detach().pow(2).sum())
+    return math.sqrt(total)
+
+
+def train_epoch(
+    model: nn.Module,
+    loader,
+    pair_loader,
+    all_embeddings: torch.Tensor,
+    known_positives: dict[int, set[int]],
+    known_matrix: torch.Tensor,
+    optimizer: torch.optim.Optimizer,
+    scheduler,
+    device: torch.device,
+    grad_clip: float,
+    audit: dict | None = None,
+    audit_batches: int = SCALE_AUDIT_BATCHES,
+) -> dict[str, float]:
+    """One epoch with one coupled update per step.
+
+    Each step pairs the next reconstruction item batch with the next InfoNCE
+    pair batch, ``total = reconstruction + 0.3 * InfoNCE``; the optimiser and
+    scheduler advance on that step.  ``steps_per_epoch(len(loader),
+    len(pair_loader))`` steps consume every pair-loader batch exactly once and
+    cycle the item stream.  ``audit`` collects the terms' gradient norms on
+    encoder/decoder for the first ``audit_batches`` steps (Issue #833).
+    """
+    model.train()
+    steps = steps_per_epoch(len(loader), len(pair_loader))
+    core_parameters = _core_parameters(model) if audit is not None else []
+    if audit is not None:
+        audit.setdefault("batches", [])
+    audit_left = int(audit_batches) if audit is not None else 0
+    item_batches = cycled_batches(loader)
+    pair_batches = cycled_batches(pair_loader)
+    totals = {"loss": 0.0, "reconstruction": 0.0, "contrastive": 0.0, "infonce": 0.0}
+    for step in range(steps):
+        (batch,) = next(item_batches)
+        anchor_ids, positive_ids = next(pair_batches)
+        batch = batch.to(device, non_blocking=True)
+        anchor_ids = anchor_ids.to(device, non_blocking=True)
+        positive_ids = positive_ids.to(device, non_blocking=True)
+        optimizer.zero_grad(set_to_none=True)
+        reconstructed, _ = model(batch, continuous=True)
+        reconstruction = continuous_reconstruction_loss(reconstructed, batch)
+        anchor_z = model(all_embeddings[anchor_ids], continuous=True)[1]
+        positive_z = model(all_embeddings[positive_ids], continuous=True)[1]
+        infonce = drqcl.info_nce(
+            anchor_z, positive_z, anchor_ids, positive_ids, known_positives,
+            temperature=drqcl.TEMPERATURE, known_matrix=known_matrix,
+        )
+        contrastive = drqcl.LAMBDA * infonce
+        total = reconstruction + contrastive
+        if not torch.isfinite(total):
+            raise RuntimeError("DRQCL loss became non-finite")
+        if audit_left > 0:
+            terms = {
+                "reconstruction": reconstruction,
+                "contrastive": contrastive,
+            }
+            term_norms = {
+                name: _gradient_norm(terms[name], core_parameters)
+                for name in AUDIT_TERMS
+            }
+            total_norm = _gradient_norm(total, core_parameters)
+            audit["batches"].append({
+                "step": step,
+                "losses": {name: float(terms[name].detach()) for name in AUDIT_TERMS},
+                "infonce": float(infonce.detach()),
+                "grad_norm": term_norms,
+                "grad_norm_total": total_norm,
+                "grad_norm_share": {
+                    name: (term_norms[name] / total_norm if total_norm > 0 else 0.0)
+                    for name in AUDIT_TERMS
+                },
+            })
+            audit_left -= 1
+        total.backward()
+        if grad_clip > 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+        optimizer.step()
+        scheduler.step()
+        totals["loss"] += float(total.detach())
+        totals["reconstruction"] += float(reconstruction.detach())
+        totals["contrastive"] += float(contrastive.detach())
+        totals["infonce"] += float(infonce.detach())
+    return {
+        "loss": totals["loss"] / steps,
+        "reconstruction": totals["reconstruction"] / steps,
+        "contrastive": totals["contrastive"] / steps,
+        "infonce": totals["infonce"] / steps,
+        "steps": float(steps),
+    }
 
 
 def save_final_checkpoint_and_export(model, embeddings, checkpoint, output_sid,
-                                     output_json, codebook_sizes, final_collision,
+                                     output_json, codebook_sizes,
                                      epoch, seed):
     """Fit the residual codebooks, then save the endpoint and export its SID.
 
     The checkpoint and the exported identifiers must share the same fitted
-    codebooks.  Returning the raw tokens also lets the caller record the exact
-    export after the fit.
+    codebooks.  The collision recorded in the checkpoint is the one of the
+    post-refit tokens (the pre-refit epoch evaluation is not the export), and
+    the fourth return value lets the caller record the same number.
     """
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
     device = next(model.parameters()).device
     embeddings = embeddings.to(device)
     drq_report = residual_kmeans_refit(model, embeddings, seed=seed)
     drq_report["diagnostics"] = drqcl.codebook_diagnostics(model, embeddings)
-    final_state = {
-        name: value.detach().cpu().clone()
-        for name, value in model.state_dict().items()
-    }
-    torch.save(
-        {
-            "state_dict": final_state,
-            "epoch": epoch,
-            "collision": final_collision,
-            "selection": "final_epoch",
-            "drq": drq_report,
-        },
-        checkpoint,
-    )
     model.eval()
     for layer in model.rq.vq_layers:
         layer._skip_ddp_reduce = True
@@ -256,6 +372,21 @@ def save_final_checkpoint_and_export(model, embeddings, checkpoint, output_sid,
     finally:
         for layer in model.rq.vq_layers:
             layer._skip_ddp_reduce = False
+    raw_collision = float(1.0 - len(np.unique(raw_tokens, axis=0)) / len(raw_tokens))
+    final_state = {
+        name: value.detach().cpu().clone()
+        for name, value in model.state_dict().items()
+    }
+    torch.save(
+        {
+            "state_dict": final_state,
+            "epoch": epoch,
+            "collision": raw_collision,
+            "selection": "final_epoch",
+            "drq": drq_report,
+        },
+        checkpoint,
+    )
     sid = _extend_collisions(raw_tokens, list(codebook_sizes))
     if len(np.unique(sid, axis=0)) != len(sid):
         raise RuntimeError("RecBole SID extension failed to make item codes unique")
@@ -264,7 +395,7 @@ def save_final_checkpoint_and_export(model, embeddings, checkpoint, output_sid,
     payload = {str(item_id): [int(value) for value in row]
                for item_id, row in enumerate(sid)}
     output_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    return raw_tokens, sid, drq_report
+    return raw_tokens, sid, drq_report, raw_collision
 
 
 def _tokenizer_config() -> SimpleNamespace:
@@ -288,7 +419,7 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-def main() -> None:
+def main(scale_audit: dict | None = None) -> None:
     # === DDP 初始化 ===
     if os.environ.get(SINGLE_GPU_ENV) == "1":
         rank, world_size, local_rank = 0, 1, 0
@@ -358,11 +489,12 @@ def main() -> None:
         optimizer = torch.optim.Adagrad(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
-    # Issue #290: the single-card transcription of the four-rank protocol — one optimizer step per
-    # epoch over the accumulated per-rank batches (the gradient of the four-rank mean), and one pair
-    # batch per epoch (the historical per-rank contrastive pool).
-    total_steps = max(1, EPOCHS)
-    warmup_steps = max(0, WARMUP_EPOCHS)
+    # Issue #833: per-batch updates.  The LR/warmup horizon is the production
+    # SCHEDULE_EPOCHS at this run's coupled-step count, so the 100-epoch
+    # sentinel sees the exact schedule of the 1000-epoch formal run.
+    steps = steps_per_epoch(len(loader), len(pair_loader))
+    total_steps = max(1, SCHEDULE_EPOCHS * steps)
+    warmup_steps = max(0, WARMUP_EPOCHS * steps)
 
     def lr_lambda(step: int) -> float:
         if warmup_steps > 0 and step < warmup_steps:
@@ -381,6 +513,10 @@ def main() -> None:
     # === codebook init: only rank 0 (codebook 不是 DDP 参数, 全 rank 共享) ===
     if rank == 0:
         print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
+        _record(rank, "train_start_details", per_batch_optimizer_step=True,
+                steps_per_epoch=steps, schedule_epochs=SCHEDULE_EPOCHS,
+                item_batches=len(loader), pair_batches=len(pair_loader),
+                schedule_total_steps=total_steps, schedule_warmup_steps=warmup_steps)
     raw_module = model.module if isinstance(model, DDP) else model
     with torch.no_grad():
         raw_module.init_codebook(train_embeddings.to(device))
@@ -393,66 +529,27 @@ def main() -> None:
     final_raw_unique = 0
     codebook_sizes = list(config.codebook_size)
 
+    all_embeddings_device = all_embeddings.to(device)
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
         if pair_sampler is not None:
             pair_sampler.set_epoch(epoch - 1)
-        model.train()
-        losses: list[float] = []
-        recons: list[float] = []
-        contrastives: list[float] = []
         _epoch_t0 = time.time()
-        optimizer.zero_grad(set_to_none=True)
-        epoch_items = len(train_sampler) if train_sampler is not None else len(loader.dataset)
-        for (batch,) in loader:
-            batch = batch.to(device, non_blocking=True)
-            # DRQ stage 1 (paper Sec. 4): the continuous VAE is trained with
-            # L = ||x - D(E(x))||^2; the RQ stack and STE are not in the graph.
-            reconstructed, _ = model(batch, continuous=True)
-            loss = continuous_reconstruction_loss(reconstructed, batch)
-            if not torch.isfinite(loss):
-                raise RuntimeError(f"DRQ VAE loss became non-finite at epoch {epoch}")
-            # One optimizer update per epoch: each chunk mean contributes its
-            # exact share of the per-rank item mean, including a short tail.
-            chunk_loss = continuous_chunk_loss(loss, batch.shape[0], epoch_items)
-            chunk_loss.backward()
-            losses.append(float(chunk_loss.detach()))
-            recons.append(float(chunk_loss.detach()))
-
-        # Behavior-aware InfoNCE: one positive-pair batch per optimizer step.
-        anchor_ids, positive_ids = next(iter(pair_loader))
-        anchor_ids = anchor_ids.to(device, non_blocking=True)
-        positive_ids = positive_ids.to(device, non_blocking=True)
-        anchor_emb = all_embeddings.to(device)[anchor_ids]
-        positive_emb = all_embeddings.to(device)[positive_ids]
-        _, anchor_z = model(anchor_emb, continuous=True)
-        _, positive_z = model(positive_emb, continuous=True)
-        contrastive = drqcl.info_nce(
-            anchor_z, positive_z, anchor_ids, positive_ids, known_positives,
-            temperature=drqcl.TEMPERATURE, known_matrix=known_matrix,
+        stats = train_epoch(
+            model, loader, pair_loader, all_embeddings_device,
+            known_positives, known_matrix, optimizer, scheduler, device,
+            GRADIENT_CLIP_NORM, audit=scale_audit if epoch == 1 else None,
         )
-        if not torch.isfinite(contrastive):
-            raise RuntimeError(f"DRQCL InfoNCE became non-finite at epoch {epoch}")
-        (drqcl.LAMBDA * contrastive).backward()
-        contrastives.append(float(contrastive.detach()))
-        if GRADIENT_CLIP_NORM > 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
-        optimizer.step()
-        scheduler.step()
         epoch_time_s = round(time.time() - _epoch_t0, 3)
-
-        # Each rank now sums to its exact per-rank item mean; DDP averages ranks.
-        local_loss = torch.tensor(float(np.sum(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.sum(recons)) if recons else 0.0, device=device)
-        local_contrastive = torch.tensor(float(np.mean(contrastives)) if contrastives else 0.0, device=device)
+        local = torch.tensor(
+            [stats["loss"], stats["reconstruction"], stats["infonce"]],
+            dtype=torch.float64, device=device,
+        )
         if world_size > 1:
-            dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
-            dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
-            dist.all_reduce(local_contrastive, op=dist.ReduceOp.SUM)
-        avg_recon = float(local_recon.item()) / max(world_size, 1)
-        avg_contrastive = float(local_contrastive.item()) / max(world_size, 1)
-        avg_loss = avg_recon + drqcl.LAMBDA * avg_contrastive
+            dist.all_reduce(local, op=dist.ReduceOp.SUM)
+            local /= world_size
+        avg_loss, avg_recon, avg_contrastive = (float(value) for value in local)
         cur_lr = optimizer.param_groups[0]["lr"]
 
         # === 非 eval 间隔: 只 log train 行 ===
@@ -476,10 +573,11 @@ def main() -> None:
             if rank == 0:
                 with torch.no_grad():
                     raw_tokens = raw_module.get_indices(
-                        all_embeddings.to(device), infer_use_sk=False
+                        all_embeddings_device, infer_use_sk=False
                     ).cpu().numpy().astype(np.int64)
                 raw_unique = int(len(np.unique(raw_tokens, axis=0)))
                 collision_v = 1.0 - raw_unique / len(raw_tokens)
+                dynamics = drqcl.codebook_diagnostics(raw_module, all_embeddings_device)
                 final_collision = collision_v
                 final_raw_unique = raw_unique
                 print(
@@ -495,6 +593,7 @@ def main() -> None:
                     lr=cur_lr, epoch_time_s=epoch_time_s,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+                    dynamics=dynamics,
                 )
         finally:
             for layer in raw_module.rq.vq_layers:
@@ -505,9 +604,11 @@ def main() -> None:
     # === 训练结束: only rank 0 保存终点 checkpoint 并导出 SID ===
     # Stage3 只接受训练终点权重；不保留任何中间或"最优 collision"快照。
     if rank == 0:
-        raw_tokens, sid, _drq_report = save_final_checkpoint_and_export(
+        raw_tokens, sid, _drq_report, export_collision = save_final_checkpoint_and_export(
             raw_module, all_embeddings, CHECKPOINT, OUTPUT_SID, OUTPUT_JSON,
-            codebook_sizes, final_collision, EPOCHS, SEED)
+            codebook_sizes, EPOCHS, SEED)
+        final_collision = export_collision
+        final_raw_unique = int(len(np.unique(raw_tokens, axis=0)))
         _record(
             rank, "ckpt_saved", epoch=EPOCHS, path=str(CHECKPOINT),
             reason="final_epoch", collision=final_collision,

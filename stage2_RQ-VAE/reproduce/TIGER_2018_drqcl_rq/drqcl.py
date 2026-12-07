@@ -20,7 +20,6 @@ from drqk import overlap_rate
 
 LAMBDA = 0.3
 TEMPERATURE = 0.1
-SIGMA2 = 1.0
 
 
 def build_positive_pairs(train_frame: pd.DataFrame) -> list[tuple[int, int]]:
@@ -129,13 +128,15 @@ def info_nce(
 def codebook_diagnostics(
     model,
     embeddings: torch.Tensor,
-    sigma2: float = SIGMA2,
+    sigma2: float | None = None,
 ) -> dict:
     """Compute Eq. (1) ``O_pi`` and ``K_eff = 1/O_pi`` on the fitted codebooks.
 
-    The paper does not state the perturbation variance used in the reported
-    diagnostics; the frozen implementation uses ``sigma2 = 1.0`` and records it
-    explicitly.  Priors are the empirical assignment frequencies.
+    The paper's experiment section fixes the perturbation to
+    ``sigma2 = 1.0 * Var(Z)``; the default therefore uses the per-level
+    residual variance (trace of the covariance over the latent dimension) and
+    records it explicitly.  Priors are the empirical assignment frequencies.
+    Passing a number keeps the fixed-variance form for comparisons.
     """
     device = next(model.parameters()).device
     embeddings = embeddings.to(device)
@@ -143,17 +144,22 @@ def codebook_diagnostics(
         residual = model.encoder(embeddings)
         levels = []
         for level, layer in enumerate(model.rq.vq_layers):
+            level_sigma2 = (float(residual.var(dim=0, unbiased=False).mean())
+                            if sigma2 is None else float(sigma2))
             distances = layer._distances(residual)
             indices = torch.argmin(distances, dim=-1)
             counts = torch.bincount(indices, minlength=layer.n_embed).double()
             prior = counts / counts.sum()
-            overlap = overlap_rate(layer.embed.weight, prior, sigma2)
+            entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+            overlap = overlap_rate(layer.embed.weight, prior, level_sigma2)
             levels.append({
                 "level": level,
                 "used_codes": int((counts > 0).sum()),
+                "perplexity": float(entropy.exp()),
                 "O_pi": float(overlap),
                 "K_eff": float(1.0 / overlap),
-                "sigma2": float(sigma2),
+                "sigma2": level_sigma2,
             })
             residual = residual - layer.embed.weight[indices]
-    return {"levels": levels, "sigma2": float(sigma2)}
+    recorded = ("per-level residual variance" if sigma2 is None else float(sigma2))
+    return {"levels": levels, "sigma2": recorded}
