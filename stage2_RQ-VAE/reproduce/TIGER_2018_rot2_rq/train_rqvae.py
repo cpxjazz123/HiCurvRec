@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import subprocess
@@ -34,6 +35,7 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 from tqdm import tqdm
 
+from diagnostics import codebook_diagnostics
 from distances import build_distance
 from losses import build_loss
 from model import RQVAE
@@ -104,6 +106,21 @@ OPTIMIZER           = CONFIG.OPTIMIZER
 SEED                = CONFIG.SEED
 NUM_WORKERS         = CONFIG.NUM_WORKERS
 EVAL_INTERVAL       = CONFIG.EVAL_INTERVAL
+
+# === Issue #850: author-repository optimisation constants (cfifty/rotation_trick
+# @ 99104924; src/scripts.sh + src/train_utils/{utils,schedulers}.py) ===
+# The author trains 32 samples x 8 accumulation = effective 256, lr 1e-4,
+# weight_decay 1e-4, AdamW betas (0.9, 0.99), linear warmup 3000 steps and a
+# cosine decay to lr/2 over 50000 steps (WarmupCosineFlatSchedule).  The single
+# card here uses the same effective batch in one step (no accumulation split).
+WARMUP_STEPS        = 3000
+DECAY_STEPS         = 50000
+MIN_LR_FACTOR       = 0.5
+ADAM_BETAS          = (0.9, 0.99)
+
+AUDIT_TERMS = ("reconstruction", "quantization")
+CORE_MODULE_PREFIXES = ("encoder.", "rq.", "decoder.")
+SCALE_AUDIT_BATCHES = 5
 # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
 # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
 # 保留 best-collision checkpoint 仅作为导出用的最后一次快照.
@@ -223,9 +240,87 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
     return result
 
 
-def chunk_loss_share(loss: torch.Tensor, chunk_items: int, epoch_items: int) -> torch.Tensor:
-    """Weight a chunk's mean loss by its exact share of the epoch items."""
-    return loss * (float(chunk_items) / float(epoch_items))
+def _core_parameters(model: nn.Module) -> list[nn.Parameter]:
+    raw = model.module if isinstance(model, DDP) else model
+    return [parameter for name, parameter in raw.named_parameters()
+            if parameter.requires_grad and name.startswith(CORE_MODULE_PREFIXES)]
+
+
+def _gradient_norm(loss: torch.Tensor, parameters: list[nn.Parameter]) -> float:
+    grads = torch.autograd.grad(loss, parameters, retain_graph=True, allow_unused=True)
+    total = 0.0
+    for grad in grads:
+        if grad is not None:
+            total += float(grad.detach().pow(2).sum())
+    return math.sqrt(total)
+
+
+def train_epoch(
+    model: nn.Module,
+    loader,
+    optimizer: torch.optim.Optimizer,
+    scheduler,
+    device: torch.device,
+    grad_clip: float,
+    audit: dict | None = None,
+    audit_batches: int = SCALE_AUDIT_BATCHES,
+) -> dict[str, float]:
+    """One epoch with one optimizer/scheduler step per batch (Issue #850).
+
+    The author's VQ-VAE loop steps every mini-batch; the old epoch-level
+    accumulated step is removed.  Each batch contributes its own mean
+    reconstruction and quantization terms to the logged epoch mean.  ``audit``
+    collects the two terms' gradient norms on encoder/rq/decoder for the first
+    ``audit_batches`` batches.
+    """
+    model.train()
+    core_parameters = _core_parameters(model) if audit is not None else []
+    if audit is not None:
+        audit.setdefault("batches", [])
+    audit_left = int(audit_batches) if audit is not None else 0
+    totals = {"loss": 0.0, "reconstruction": 0.0, "quantization": 0.0}
+    steps = 0
+    for (batch,) in loader:
+        batch = batch.to(device, non_blocking=True)
+        optimizer.zero_grad(set_to_none=True)
+        reconstructed, quant_parts, _, _ = model(batch)
+        loss, components = CRITERION(reconstructed, batch, quant_parts)
+        reconstruction = components["reconstruction"]
+        quantization = components["quantization"]
+        if not torch.isfinite(loss):
+            raise RuntimeError("RQ-VAE loss became non-finite")
+        if audit_left > 0:
+            terms = {"reconstruction": reconstruction, "quantization": quantization}
+            term_norms = {name: _gradient_norm(terms[name], core_parameters)
+                          for name in AUDIT_TERMS}
+            total_norm = _gradient_norm(loss, core_parameters)
+            audit["batches"].append({
+                "step": steps,
+                "losses": {name: float(terms[name].detach()) for name in AUDIT_TERMS},
+                "grad_norm": term_norms,
+                "grad_norm_total": total_norm,
+                "grad_norm_share": {
+                    name: (term_norms[name] / total_norm if total_norm > 0 else 0.0)
+                    for name in AUDIT_TERMS
+                },
+            })
+            audit_left -= 1
+        loss.backward()
+        if grad_clip > 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+        optimizer.step()
+        scheduler.step()
+        totals["loss"] += float(loss.detach())
+        totals["reconstruction"] += float(reconstruction.detach())
+        totals["quantization"] += float(quantization.detach())
+        steps += 1
+    steps = max(steps, 1)
+    return {
+        "loss": totals["loss"] / steps,
+        "reconstruction": totals["reconstruction"] / steps,
+        "quantization": totals["quantization"] / steps,
+        "steps": float(steps),
+    }
 
 
 def _tokenizer_config() -> SimpleNamespace:
@@ -249,7 +344,7 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-def main() -> None:
+def main(scale_audit: dict | None = None) -> None:
     # === DDP 初始化 ===
     if _single_card_mode():
         # One process, one rank, no process group: every collective below is
@@ -310,16 +405,19 @@ def main() -> None:
     if OPTIMIZER.lower() == "adagrad":
         optimizer = torch.optim.Adagrad(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
     else:
-        optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
-    total_steps = max(1, EPOCHS * len(loader))
-    warmup_steps = max(0, WARMUP_EPOCHS * len(loader))
+        optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY,
+                                      betas=ADAM_BETAS)
 
     def lr_lambda(step: int) -> float:
-        if warmup_steps > 0 and step < warmup_steps:
-            return float(step + 1) / float(warmup_steps)
-        if total_steps <= warmup_steps:
-            return 1.0
-        return max(0.0, float(total_steps - step) / float(total_steps - warmup_steps))
+        # WarmupCosineFlatSchedule of the author's src/train_utils/schedulers.py,
+        # expressed as a multiplicative factor of LR.
+        if WARMUP_STEPS > 0 and step < WARMUP_STEPS:
+            return float(step + 1) / float(WARMUP_STEPS)
+        if step > DECAY_STEPS:
+            return MIN_LR_FACTOR
+        ratio = (step - WARMUP_STEPS) / float(max(1, DECAY_STEPS - WARMUP_STEPS))
+        cosine = 0.5 * (1.0 + math.cos(math.pi * ratio))
+        return MIN_LR_FACTOR + cosine * (1.0 - MIN_LR_FACTOR)
 
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
 
@@ -327,6 +425,12 @@ def main() -> None:
         print(f"[RecBole RQ-VAE] device={device} all_items={len(all_embeddings)} train_items={len(train_embeddings)} world_size={world_size}", flush=True)
         print(f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} total_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}", flush=True)
         _record(rank, "train_start", config_sha256=CONFIG.sha256, config_path=CONFIG.path, epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size)
+
+    if rank == 0:
+        _record(rank, "train_start_details", per_batch_optimizer_step=True,
+                steps_per_epoch=len(loader), warmup_steps=WARMUP_STEPS,
+                decay_steps=DECAY_STEPS, min_lr_factor=MIN_LR_FACTOR,
+                adam_betas=list(ADAM_BETAS))
 
     # === codebook init: only rank 0 (codebook 不是 DDP 参数, 全 rank 共享) ===
     if rank == 0:
@@ -346,51 +450,24 @@ def main() -> None:
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
-        model.train()
-        losses: list[float] = []
-        recons: list[float] = []
         _epoch_t0 = time.time()
-        # Single-card transcription of the four-rank recipe: each per-rank chunk 4096
-        # contributes its own batch mean, the gradients of the (here len(loader)) chunks
-        # accumulate, and one optimizer step closes the epoch. No assignment floor.
-        optimizer.zero_grad(set_to_none=True)
-        epoch_items = len(train_sampler) if train_sampler is not None else len(train_dataset)
-        for (batch,) in loader:
-            batch = batch.to(device, non_blocking=True)
-            reconstructed, quant_parts, _, _ = model(batch)
-            # 唯一接入点：损失项与权重在 losses/ 里，这里只拿到总损失与分项。
-            loss, components = CRITERION(reconstructed, batch, quant_parts)
-            recon_loss = components["reconstruction"]
-            if not torch.isfinite(loss):
-                raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            share = chunk_loss_share(loss, batch.shape[0], epoch_items)
-            recon_share = chunk_loss_share(recon_loss, batch.shape[0], epoch_items)
-            share.backward()
-            losses.append(float(share.detach()))
-            recons.append(float(recon_share.detach()))
-        if GRADIENT_CLIP_NORM > 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
-        optimizer.step()
-        scheduler.step()
+        stats = train_epoch(
+            model, loader, optimizer, scheduler, device, GRADIENT_CLIP_NORM,
+            audit=scale_audit if epoch == 1 else None,
+        )
         epoch_time_s = round(time.time() - _epoch_t0, 3)
-
-        # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
-        # Each rank's shares sum to its exact per-rank epoch mean; DDP averages
-        # the rank totals.
-        local_loss = torch.tensor(float(np.sum(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.sum(recons)) if recons else 0.0, device=device)
+        local = torch.tensor([stats["loss"], stats["reconstruction"]], device=device)
         if world_size > 1:
-            dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
-            dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
-        avg_loss = float(local_loss.item()) / max(world_size, 1)
-        avg_recon = float(local_recon.item()) / max(world_size, 1)
+            dist.all_reduce(local, op=dist.ReduceOp.SUM)
+            local /= world_size
+        avg_loss, avg_recon = float(local[0]), float(local[1])
         cur_lr = optimizer.param_groups[0]["lr"]
 
         # === 非 eval 间隔: 只 log train 行 ===
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
             if rank == 0:
                 print(f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} lr={cur_lr:.3e} time={epoch_time_s}s", flush=True)
-                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
+                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, steps=stats["steps"], quantization=stats["quantization"], epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
             continue
 
         # === eval 间隔: only rank 0 跑 (避免 4 卡 N× 全集评估) ===
@@ -409,6 +486,7 @@ def main() -> None:
                     ).cpu().numpy().astype(np.int64)
                 raw_unique = int(len(np.unique(raw_tokens, axis=0)))
                 collision_v = 1.0 - raw_unique / len(raw_tokens)
+                dynamics = codebook_diagnostics(raw_module, all_embeddings.to(device))
                 final_collision = collision_v
                 final_raw_unique = raw_unique
                 print(
@@ -419,9 +497,11 @@ def main() -> None:
                 )
                 _record(
                     rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr,
+                    steps=stats["steps"], quantization=stats["quantization"],
                     epoch_time_s=epoch_time_s,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+                    dynamics=dynamics,
                 )
         finally:
             for layer in raw_module.rq.vq_layers:
@@ -485,7 +565,7 @@ def main() -> None:
 #: optimisation regime does not move: the same six optimizer steps per epoch
 #: over the same samples, only the order of the summation differs.
 SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
-SINGLE_CARD_BATCH = 4096
+SINGLE_CARD_BATCH = 256
 
 
 def _visible_card_count() -> int:

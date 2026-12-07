@@ -99,6 +99,7 @@ def test_checkpoint_reload_reproduces_the_sid():
     with torch.no_grad():
         tokens = layer(x)[3]
     path = Path("results/research/issue429_rot_checkpoint.pt")
+    path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(layer.state_dict(), path)
     other = RotVQLayer(16, 8)
     other.load_state_dict(torch.load(path))
