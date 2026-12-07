@@ -1,0 +1,36 @@
+{
+  "issue": 823,
+  "arm": "TIGER_2018_graphffl_geokernel_v19_rq",
+  "mode": "FROZEN",
+  "baseline_head_sha": "f750301ec5a7fbad909352f7eac9df5be3dd7aea",
+  "status": "COMPLETED_NEGATIVE",
+  "done": ["C1", "C2", "C3"],
+  "target": {
+    "path": "results/research/issue823/graphffl_geokernel_v19_coords.npz",
+    "sha256": "871e05e73b30fd2228f53eca83669c7769559f72205f9fd35032e8e2f70c4267",
+    "content_digest": "07fa9f9c5d186e3a7979c5c99000e62e7be8d8d9c3ffe13414135bb2dc97ee33",
+    "valid": 6883,
+    "motif_edges": 71310,
+    "asymmetric_edges": 135160
+  },
+  "fidelity": {
+    "graphwedge_vs_v11": 0.0435,
+    "graphm3_vs_v13": 0.0116,
+    "graphm4_vs_v11": 0.0408,
+    "graphrecip_vs_v18": 0.0,
+    "graphffl_v19_vs_v9": 0.053785,
+    "graphffl_v18_vs_v9": 0.058336,
+    "graphffl_k_min_v19": 0.6976633358103211,
+    "graphffl_k_min_v18": 0.6872845216524087,
+    "graphffl_k_min_v9": 0.8203449261891588
+  },
+  "tests": {"passed": 62, "log": "PYTEST.log"},
+  "ddp": {"world_size": 4, "loss": 30.431882567997853, "log": "DDP_SMOKE.log"},
+  "conclusion": "PARTIAL_NEGATIVE: four motif fidelity PASS; the requested significant ffl low-end repair is infeasible without breaking m3; v19 is the feasible frontier.",
+  "not_run": ["Stage2", "SID export/admission", "Stage3", "Stage4", "R2"],
+  "failed": [],
+  "infra_faults": [],
+  "running": [],
+  "blocked_by": null,
+  "updated_at": "2026-12-07T21:35:00+11:00"
+}

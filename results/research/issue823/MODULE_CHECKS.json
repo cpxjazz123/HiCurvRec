@@ -1,0 +1,65 @@
+{
+  "schema": "genrec.issue823.module_checks/1",
+  "model_byte_identical_to_copy_source": true,
+  "baseline_head_sha": "f750301ec5a7fbad909352f7eac9df5be3dd7aea",
+  "source_matches_baseline": true,
+  "model_files": ["__init__.py", "layers.py", "model.py", "utils.py"],
+  "target_identity_keys_documented": true,
+  "trainer_wiring": {
+    "imports": "import geokernel_v19_ffl as GK",
+    "target": "REPO_ROOT.joinpath(*GK.TARGET_REL)",
+    "identity": "GK.load_identity(FFL_IDENTITY) + path/sha256 checks",
+    "arm_name": "TIGER_2018_graphffl_geokernel_v19_rq",
+    "mechanism": "curvature_adaptive_gaussian_regime_geo_kernel_v19_ffl"
+  },
+  "kernel": {
+    "asymmetry_rule": "rho*exp(-(rho-1)^2)",
+    "norm_weight_rule": "constant 0.5",
+    "abs_weight_rule": "2*(1-gate)",
+    "local_weight_rule": "0.2+0.8*gate",
+    "balanced_blend_rule": "clip((std(|c|)/mean(|c|))^2,0,1) on tanh(z)",
+    "anisotropy": 0.2910170097984951,
+    "balanced_blend": 0.0846908999920574,
+    "rho": 0.0,
+    "alpha": 0.0,
+    "gate": 0.0,
+    "kernel_min": 0.6976633358103211,
+    "kernel_max": 1.182075988183909,
+    "kernel_mean": 0.9874795556199712,
+    "enhanced_share": 0.4962698078810826,
+    "damped_share": 0.5037301921189174
+  },
+  "directed": {
+    "motif_edges": 71310,
+    "asymmetric_edges": 135160,
+    "valid": 6883,
+    "csr_order_preserved": true,
+    "symmetrised": false
+  },
+  "target": {
+    "path": "results/research/issue823/graphffl_geokernel_v19_coords.npz",
+    "sha256": "871e05e73b30fd2228f53eca83669c7769559f72205f9fd35032e8e2f70c4267",
+    "content_digest": "07fa9f9c5d186e3a7979c5c99000e62e7be8d8d9c3ffe13414135bb2dc97ee33"
+  },
+  "fidelity": {
+    "graphwedge_vs_v11": 0.0435,
+    "graphm3_vs_v13": 0.0116,
+    "graphm4_vs_v11": 0.0408,
+    "graphrecip_vs_v18": 0.0,
+    "graphffl_v19_vs_v9": 0.0538,
+    "graphffl_v18_vs_v9": 0.0583,
+    "graphffl_k_min_v19": 0.6976633358103211,
+    "graphffl_k_min_v18": 0.6872845216524087,
+    "graphffl_k_min_v9": 0.8203449261891588
+  },
+  "tests": {"passed": 62, "failed": 0, "log": "PYTEST.log"},
+  "ddp_smoke": {
+    "world_size": 4,
+    "backend": "gloo",
+    "loss": 30.431882567997853,
+    "finite_grad": true,
+    "nonzero_grad": true,
+    "log": "DDP_SMOKE.log"
+  },
+  "verdict": "PARTIAL_NEGATIVE: four motif fidelity PASS, ffl repair target NOT met"
+}
