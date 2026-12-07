@@ -1,0 +1,29 @@
+{
+  "schema": "genrec.issue849.hypotheses/1",
+  "issue": 849,
+  "H0_prior": {
+    "result": "REFUTED_PRIOR",
+    "evidence": "issue830 H1-H3; issue834 H2/H3"
+  },
+  "H1_second_order_beta": {
+    "result": "REFUTED",
+    "evidence": "no beta improves eta2 on all five; per-motif optima conflict; m3/recip displacement 0.245/0.862 at beta=0.75"
+  },
+  "H2_normalization": {
+    "result": "REFUTED",
+    "evidence": "row/one-sided normalization drops eta2 30-83% on four motifs; ffl's one-sided base is best"
+  },
+  "H3_whitening": {
+    "result": "REFUTED_IDENTITY",
+    "evidence": "per-column singular-value scaling cancels in standardize; Procrustes <= 2.7e-14"
+  },
+  "H4_proxy_predicts_L1": {
+    "result": "REFUTED",
+    "evidence": "pearson(eta2,L1first)=-0.42; pearson(margin,L1first)=+0.50; recip highest eta2, 2nd-worst L1 first-loss"
+  },
+  "H5_operator_space_holds_L1_fix": {
+    "result": "REFUTED",
+    "evidence": "L1 first-loss 12,292-13,600 (10.6%) invariant; no legal uniform variant dominates v23"
+  },
+  "decision": "no_v24_candidate"
+}
