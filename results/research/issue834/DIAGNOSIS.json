@@ -1,0 +1,142 @@
+{
+  "schema": "genrec.issue834.diagnosis/1",
+  "calibration_sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57",
+  "curvatures": [
+    -0.31871452927589417,
+    0.6222178339958191,
+    0.6609480381011963,
+    0.6450862288475037
+  ],
+  "gain": 0.40509366091111926,
+  "alpha": 1.0,
+  "edges": 230728,
+  "kernel_v11": {
+    "min": 0.16064349794361538,
+    "max": 1.1674234633365088,
+    "mean": 0.6712417110108134,
+    "enhanced_share": 0.056473423251620955
+  },
+  "kernel_v21": {
+    "min": 0.16064349794361538,
+    "max": 1.1606462246907645,
+    "mean": 0.6714176253714156,
+    "enhanced_share": 0.050110953156964046
+  },
+  "kernel_delta": {
+    "mean_abs": 0.0028657285169576695,
+    "max_abs": 0.00684179568199883
+  },
+  "spearman_kernel": 0.9999972766166555,
+  "spearman_local": 0.5783323679623655,
+  "top2000_overlap": 1988,
+  "negative_block": {
+    "index": 0,
+    "curvature": -0.31871452927589417,
+    "weight_unsigned": 0.14184212840073654,
+    "weight_signed": -0.14184212840073654
+  },
+  "delta_local": {
+    "mean": 0.1715162730575094,
+    "std": 0.40971699753316826,
+    "corr_with_neg_term": 1.0,
+    "share_positive": 0.5
+  },
+  "sign_flip_share": 0.006362470094656912,
+  "diffusion": {
+    "top16_singular_cos_min": 0.9997430343816489,
+    "top16_singular_cos_mean": 0.9999673806839217,
+    "s11_top6": [
+      1.485159258872289,
+      0.8039396494325818,
+      0.7743440817742797,
+      0.727014919305039,
+      0.6443229546691767,
+      0.5937522556562154
+    ],
+    "s21_top6": [
+      1.4850631449901364,
+      0.8023379232557232,
+      0.7725741161985052,
+      0.72525415582112,
+      0.6427414415705589,
+      0.5921924494914904
+    ]
+  },
+  "target_nn10": {
+    "sampled_items": 3000,
+    "mean_jaccard": 0.9174666666666669,
+    "share_below_0.5": 0.0
+  },
+  "sid_churn": {
+    "l1_same": 0.009675468655513001,
+    "l2_same": 0.006450312437008668,
+    "l3_same": 0.003729086877645636,
+    "full_same": 0.0,
+    "l1_distinct_v11": 245,
+    "l1_distinct_v21": 243
+  },
+  "stage3": {
+    "hits_v11": 2569,
+    "hits_v21": 2466,
+    "lost_hits": 501,
+    "gained_hits": 398,
+    "v11_hit_v21_L1_loss": 65,
+    "v21_hit_v11_L1_loss": 69,
+    "l1_firstloss_v11": 12191,
+    "l1_firstloss_v21": 12434
+  },
+  "choice": "V22_RECOVERS_V11_LOCAL_SIGN",
+  "wedge": {
+    "anisotropy": 0.25097945796983356,
+    "transition": 0.0,
+    "asymmetry": 1.0,
+    "kernel_v22": {
+      "min": 0.16064349794361538,
+      "q50": 0.7465825349459496,
+      "max": 1.1674234633365088,
+      "mean": 0.6712417110108134
+    },
+    "target": {
+      "sha256": "59a717cc079a6be114b3758f0f506205ef908216cecee82478c792e3491e38b7",
+      "content_digest": "6a83c86ae7e971f2e8e613c03af6db832ac911aacd0be47e2977dda0ffa99c46",
+      "valid": 9913,
+      "motif_edges": 230728
+    }
+  },
+  "comparison": {
+    "procrustes_v22_vs_v11": 2.2409871473106797e-10,
+    "procrustes_v22_vs_579": 0.5071317688883561,
+    "procrustes_v21_vs_v11": 0.043467758411280304,
+    "procrustes_v21_vs_579": 0.5069498448920854
+  },
+  "five_motif": {
+    "m4": 0.0,
+    "m3": 0.0,
+    "recip": 2.0359357422172764e-08,
+    "ffl": 0.0,
+    "basis": "m3/m4/ffl alpha=0 exactly -> signed v20 score bitwise; recip alpha=7.65e-8 -> kernel max delta 2.04e-8"
+  },
+  "stage2_delta": {
+    "quant_error": [
+      0.1275784508448122,
+      0.13166845529652776
+    ],
+    "effective_rank": [
+      11.645606310846368,
+      11.556784628382358
+    ],
+    "l1_hard_er": [
+      18.760353688404454,
+      19.135915352421296
+    ],
+    "l1_distinct": [
+      245,
+      243
+    ],
+    "l1_first_loss": [
+      12191,
+      12434
+    ]
+  },
+  "verdict": "SIGNED_LOCAL_SIGN_IS_THE_SOLE_REGRESSION_SOURCE: the negative block flips from +0.14184 to -0.14184, reordering half the local scores (Spearman 0.578) with only 0.64% kernel sign flips; RQ quantization amplifies it into +243 L1 first-losses and -103 hits. v22 restores the v11 target at Procrustes 2.2e-10 while leaving m3/m4/ffl bitwise and recip within 2e-8 kernel delta."
+}
