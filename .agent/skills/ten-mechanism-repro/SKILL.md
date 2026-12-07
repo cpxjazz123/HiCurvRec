@@ -76,11 +76,18 @@ description: 判定论文机制是否在现有框架中正确实现的验收流�
 - 输入/特征归一化方式；
 - loss 权重与温度 `τ`。
 
-对齐证据必须显式记录：
+对齐证据必须显式记录（v2 对 `paper` 与 `code` 路径**都必填**）：
 
-1. `adaptation.parameter_alignment`：逐项列出论文/作者值与本地值；有官方仓库（`alignment.path="code"`）时**必填**，并给出作者函数/参数位置；
-2. `adaptation.adaptation_level`：`exact` 或 `approximate_adaptation`；后者必须写明 `information_loss`（如伪标签、模态替换、隐参数无法核对）；
+1. `adaptation.parameter_alignment`：逐项列出论文/作者值与本地值；必须包含 4 个核心耦合键：
+   - `batch_size`
+   - `lr`
+   - `step_per_epoch`（明确是每 batch `optimizer.step()` 还是每 epoch 1 步）
+   - `loss_weights`（每项含 `paper`/`candidate` 或 `reason`）
+   任一关键键缺失或为空 → v2 证据 `UNVERIFIED`。有官方仓库时还要给出作者函数/参数位置。
+2. `adaptation.adaptation_level`：`exact` 或 `approximate_adaptation`；后者必须写明 `information_loss`（如伪标签、模态替换、隐参数无法核对）。
 3. 受单卡显存等硬约束的调整单独列出，并与论文/作者数值逐项对照。
+
+**更新步频要求**：新复现树不得盲目沿用旧 `train_rqvae.py` 模板的“全集累积梯度、每 epoch 仅 `optimizer.step()` 一次”；须优先对齐原论文/作者代码的 per-batch 更新步频，并在 `step_per_epoch` 中写明。若确因显存/框架约束改为累积更新，必须给出理由与对优化动力学的影响说明。
 
 ### 5.2 1-epoch Loss 与梯度范数占比审计
 
@@ -89,7 +96,12 @@ description: 判定论文机制是否在现有框架中正确实现的验收流�
 - 各 loss 分项值（`scale_audit.losses`）；
 - 各分项对核心可训练模块（如 encoder/rq/decoder）的梯度范数占比 `||∇L_i||₂ / ||∇L_total||₂`（`scale_audit.grad_norm_share`）。
 
-判定规则：当辅助项梯度占比 >0.9，或辅助项/主重建项比值 >10 时，必须核查归一化/MSE 口径；证据需写 `scale_audit.reviewed=true` 或 `imbalance_note`，否则 v2 证据判 `UNVERIFIED`。不能仅凭"loss 有限"放行。
+判定规则：
+
+- `scale_audit.losses` 与 `scale_audit.grad_norm_share` 都必须至少包含一个主项（`recon`/`reconstruction`/`codebook`/`commit`/`quant` 等），否则 v2 证据 `UNVERIFIED`；
+- **同时**检查 loss 标量比值与梯度范数占比：辅助项/主项 >10，或辅助项梯度占比 >0.9，即视为失衡；
+- 失衡时必须提供结构化核查：`normalization_checked: true` **且**非空 `imbalance_note`（说明输入归一化/MSE 口径与论文/作者对比结论）；仅写 `reviewed: true` 或任意字符串不放行；
+- 不能仅凭"loss 有限"放行。
 
 ### 5.3 短程动力学哨兵（建议/闸门）
 
@@ -97,7 +109,8 @@ description: 判定论文机制是否在现有框架中正确实现的验收流�
 
 - 各层活跃码数/占用率、perplexity、三码碰撞率趋势；
 - 适用时的 `O_pi` / `K_eff`、有效秩或量化误差；
-- `dynamics_sentinel.epochs` 应 ≥50；缺失或过短只产生 warning（不改变对齐判定），但必须在正式运行前人工确认。
+- `dynamics_sentinel.epochs` 应 ≥50；缺失或过短只产生 warning（不改变对齐判定），但必须在正式运行前人工确认；
+- **退化预警**：当 `metrics.collision > 0.40` 或 `metrics.K_eff`（或 `k_eff`）`≤ 1.1` 时，审计必须输出明确风险 warning（参数/尺度失配或码本塌缩/过平滑），正式全链前先排查。
 
 ## 6. 三种结论
 
@@ -140,8 +153,14 @@ results/research/issue354/mechanism_evidence/<ARM>/alignment/<candidate>__<confi
     "adaptation_level": "exact | approximate_adaptation",
     "information_loss": "approximate_adaptation 必填：伪标签/模态替换等造成的信息损失",
     "parameter_alignment": {
-      "batch_size": {"paper": 128, "candidate": 4096, "reason": "single-card frozen protocol"},
-      "lr": {"paper": 0.0003, "candidate": 0.001, "reason": "frozen protocol"}
+      "batch_size": {"paper": 128, "candidate": 4096, "reason": "single-card constraint"},
+      "lr": {"paper": 0.0003, "candidate": 0.001, "reason": "frozen protocol"},
+      "step_per_epoch": {"paper": "per batch", "candidate": "per batch", "reason": "issue #814/#816"},
+      "loss_weights": {
+        "recon": {"paper": 1.0, "candidate": 1.0},
+        "align": {"paper": 1.0, "candidate": 1.0},
+        "unique": {"paper": 2.0, "candidate": 2.0}
+      }
     }
   },
   "alignment": {
@@ -154,7 +173,7 @@ results/research/issue354/mechanism_evidence/<ARM>/alignment/<candidate>__<confi
   "scale_audit": {
     "losses": {"recon": 0.388, "align": 24.84, "pred": 14.60, "unique": 0.093},
     "grad_norm_share": {"recon": 0.02, "align": 0.90, "pred": 0.07, "unique": 0.01},
-    "reviewed": true,
+    "normalization_checked": true,
     "imbalance_note": "辅助项主导时的归一化/MSE 口径核查结论"
   },
   "dynamics_sentinel": {
@@ -172,9 +191,10 @@ results/research/issue354/mechanism_evidence/<ARM>/alignment/<candidate>__<confi
 v2 额外审计规则（v1 证据不适用，保持历史判定）：
 
 - `adaptation.adaptation_level` 必须存在且为 `exact` / `approximate_adaptation`；后者必须有非空 `information_loss`；
-- `alignment.path="code"` 时 `adaptation.parameter_alignment` 必填；
-- 必须有 `scale_audit.losses` 与 `scale_audit.grad_norm_share`；辅助项梯度占比 >0.9 或辅助/主项比值 >10 时，必须有 `reviewed=true` 或 `imbalance_note`，否则 `UNVERIFIED`；
-- `dynamics_sentinel` 缺失或 `<50` epoch 只在审计输出中给 warning，不改变 verdict，但正式运行前必须人工确认。
+- `adaptation.parameter_alignment` 对 `paper` 与 `code` 路径都必填，且必须含 `batch_size`、`lr`、`step_per_epoch`、`loss_weights` 四个核心键；每项要有 `paper`/`candidate` 或 `reason`；
+- `scale_audit.losses` 与 `grad_norm_share` 都必须至少含一个主项；loss 标量比值与梯度范数占比同时检查，辅助项/主项 >10 或辅助项梯度占比 >0.9 视为失衡；
+- 失衡时必须 `normalization_checked=true` 且有非空 `imbalance_note`，否则 `UNVERIFIED`；仅 `reviewed=true` 不够；
+- `dynamics_sentinel` 缺失或 `<50` epoch 只给 warning；`collision > 0.40` 或 `K_eff <= 1.1` 时必须输出退化风险 warning，正式运行前人工确认。
 
 审计查找规则：
 
@@ -218,7 +238,8 @@ SID 只用于绑定可选的实验记录，**不参与验收查找**。旧的按
 - 证据不引用 `reprodce_data`、哈希不符或路径越界 → `UNVERIFIED`。
 - 候选源码/配置改了却复用旧证据 → `UNVERIFIED`（当前候选）；已完成的组仍保留 `ALIGNED`。
 - 把“指标低”当机制缺陷，或把“指标高”当对齐 → 违反本流程。
-- 仅凭“1-epoch loss 有限”放行 → 必须看 `scale_audit`；辅助项梯度占比 >0.9 或比值 >10 时未核查归一化 → v2 `UNVERIFIED`。
-- 放松 batch/lr/每 batch 更新等机制耦合参数却不写 `parameter_alignment` → v2 `UNVERIFIED`（code 路径必填）。
+- 仅凭“1-epoch loss 有限”放行 → 必须看 `scale_audit`；loss 与梯度占比的辅助/主项比值 >10 或辅助项占比 >0.9 时，未提供 `normalization_checked=true` + `imbalance_note` → v2 `UNVERIFIED`。
+- 放松 batch/lr/每 batch 更新等机制耦合参数却不写 `parameter_alignment` → v2 `UNVERIFIED`（paper 与 code 路径都必填，四个核心键缺一不可）。
 - 用伪标签/模态替换却标成 `exact`，或不写 `information_loss` → v2 `UNVERIFIED`。
+- 动力学哨兵只看 epoch 数不看指标 → `collision > 0.40` 或 `K_eff <= 1.1` 时必须当退化风险处理。
 - 在 `/tmp` 写文件；临时脚本放 `results/research/`。
