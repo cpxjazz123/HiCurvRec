@@ -21,7 +21,7 @@ EXPECT = {
     "03_QuaSID": ["\\mathcal{L}", "\\sum", "collision", "\\alpha"],
     "04_HG-Rec": ["\\tanh", "\\|", "\\sum", "c^"],
     "05_GuidedSID_CAT-ID2": ["\\mathcal{L}", "\\sum", "category", "ID"],
-    "06_DRQ": ["\\mathcal{L}", "\\sum", "residual", "\\|"],
+    "06_DRQ": ["L_{\\text{contrastive}}", "\\mathbb{E}", "\\lambda", "residual"],
     "07_R3-VAE": ["\\mathcal{L}", "\\sum", "r^", "\\alpha"],
     "08_GRIT-VQ": ["\\mathcal{L}", "\\sum", "r", "\\sigma"],
     "09_RotationTrick": ["R", "\\|", "q", "\\nabla"],
@@ -33,6 +33,10 @@ EXPECT = {
     "15_DIGER": ["\\sum", "\\mathcal{L}", "differentiable", "codebook"],
     "16_RQ-OPQ": ["\\sum", "\\mathcal{L}", "residual", "code"],
     "17_HyperVQ": ["\\exp", "\\oplus", "codebook"],
+    "18_AdaSID": ["L_{\\mathrm{col}}", "\\mathcal{P}", "o_{ij}", "\\sum"],
+    "19_MME-SID": ["\\mathcal{L}", "\\sum", "SID", "\\boldsymbol"],
+    "20_HiD-VAE": ["\\mathcal{L}", "\\sum", "\\arg\\min", "\\boldsymbol"],
+    "21_DiscRec": ["\\mathcal{L}", "\\sum", "\\arg\\min", "\\boldsymbol"],
 }
 
 

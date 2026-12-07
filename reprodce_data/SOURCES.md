@@ -33,6 +33,17 @@
 | 16 | RQ-OPQ (OneSearch) | arXiv:2509.03236 · `papers/16_RQ-OPQ.pdf` · `src/2509.03236/` · `md/16_RQ-OPQ.md` | https://github.com/benchen4395/onesearch-family @ `1fbb444bad60d0548d022089981ebc4629a1afe9`（`rq-opq/`） | RQ-OPQ 码本/残差量化与统一搜索框架 | RQ / OPQ 参考；未进入十机制候选树 |
 | 17 | HyperVQ | arXiv:2403.13015（TMLR）· `papers/17_HyperVQ.pdf` · `src/2403.13015/source.html`（arXiv HTML；e-print 仅 PDF）· `md/17_HyperVQ.md` | **无官方仓库**（论文与 arXiv 元数据未给出；已检索 GitHub/论文正文） | MLR-based vector quantization in hyperbolic space；Poincaré 切空间/指数映射与码本 | 双曲 VQ 参考；未进入十机制候选树 |
 
+## 补充论文（#789，2026-12-07）
+
+| # | 机制 | 论文（版本/文件） | 官方代码（URL @ commit） | 参考函数 / 公式 | 与十机制的关系 |
+|---|---|---|---|---|---|
+| 18 | AdaSID | arXiv:2604.23522v1《Beyond Static Collision Handling: Adaptive Semantic ID Learning for Multimodal Recommendation at Industrial Scale》· `papers/18_AdaSID.pdf` · `src/2604.23522/` · `md/18_AdaSID.md` | **无官方仓库**（论文/LaTeX 源未给出仓库链接；公开 GitHub 检索未见官方实现） | 语义自适应重叠松弛、load-adaptive collision strengthening、progress-adaptive objective rebalancing；`L_col^ada`、`L_cf`（InfoNCE）与总目标 `L_rec + L_rq + λ_col(τ)L_col^ada + λ_cf(τ)L_cf` | SID 碰撞处理参考；未进入十机制候选树 |
+| 19 | MME-SID（MM-RQ-VAE） | arXiv:2509.02017v1（CIKM 2025）《Empowering Large Language Model for Sequential Recommendation via Multimodal Embeddings and Semantic IDs》· `papers/19_MME-SID.pdf` · `src/2509.02017/` · `md/19_MME-SID.md` | https://github.com/Applied-Machine-Learning-Lab/MME-SID @ `691b4604d548be8de4ce6f98626ce62a58480591` | MM-RQ-VAE 多模态 tokenizer、逐层残差量化 SID、LLM 序列推荐微调；RQ 重建/码本损失与 SID 生成路径 | 多模态 SID 参考；未进入十机制候选树 |
+| 20 | HiD-VAE | arXiv:2508.04618v2《HiD-VAE: Interpretable Generative Recommendation via Hierarchical and Disentangled Semantic IDs》· `papers/20_HiD-VAE.pdf` · `src/2508.04618/` · `md/20_HiD-VAE.md` | **无可用官方仓库**：论文匿名链接 `https://anonymous.4open.science/r/HiD-VAE-84B2` 返回 HTTP 410（2026-12-07），GitHub 检索亦未见官方仓库 | 层级 tag 生成、RQ-VAE 层级表示、uniqueness loss 与解耦；层级监督与生成式推荐目标 | 层级/可解释 SID 参考；未进入十机制候选树 |
+| 21 | DiscRec | arXiv:2506.15576v2《DiscRec: Disentangled Semantic-Collaborative Modeling for Generative Recommendation》· `papers/21_DiscRec.pdf` · `src/2506.15576/` · `md/21_DiscRec.md` | https://github.com/Ten-Mao/DiscRec @ `7cc75ce37655b490859fc451f9359b9dc7258caa` | 语义-协同解耦建模、RQ tokenizer 的 `L_T`、生成式推荐训练目标与解耦约束 | 语义/协同解耦 SID 参考；未进入十机制候选树 |
+
+**DRQ-VAE+CL 核对（#789）**：`md/06_DRQ.md` 已包含完整对比学习段落，公式 `L = E_{x∼D}[‖x-D_θ(E_φ(x))‖²] + λL_contrastive`、InfoNCE 定义以及 Alignment/Uniformity 说明均与 `src/2606.01844/` 源文件逐字一致，无缺段。
+
 ## 读取与校验
 
 - 论文 Markdown：`md/NN_*.md`；公式审计：`FORMULA_AUDIT.md`（块数、平衡性、关键公式抽样）。
