@@ -71,9 +71,9 @@ def summary(t: dict) -> dict:
 
 c = trace(CAND)
 final = json.loads((CAND / "test_final.json").read_text())
-metrics = json.loads((ROOT / "results/research/issue822/stage2_metrics.json").read_text())
+metrics = json.loads((ROOT / "results/research/issue848/stage2_metrics.json").read_text())
 out = {
-    "schema": "genrec.issue822.stage3_analysis/1",
+    "schema": "genrec.issue848.stage3_analysis/1",
     "candidate": {
         "arm": ARM, "generation": GEN,
         "test_final_recall@10": final["test_recall@10"],
@@ -88,8 +88,8 @@ out = {
             "kernel_min", "kernel_q25", "kernel_q50", "kernel_q75", "kernel_max",
             "kernel_mean", "enhanced_share", "damped_share")},
         "kernel_max_abs_drift": metrics["kernel"]["audit"]["max_abs_drift"],
-        "directed_edges": metrics["kernel"]["audit"]["directed_edges"],
-        "asymmetric_edges": metrics["kernel"]["audit"]["asymmetric_edges"],
+        "directed_edges": metrics["kernel"]["audit"].get("directed_edges", metrics["kernel"]["audit"]["edges"]),
+        "asymmetric_edges": metrics["kernel"]["audit"].get("asymmetric_edges", 0),
         **summary(c),
     },
     "references": {},
@@ -126,7 +126,7 @@ for name, (arm, gen, hits) in FIVE_MOTIF.items():
 out["five_motif_summary"]["graphffl_v18_822"] = {
     "arm": ARM, "generation": GEN, "hits": out["candidate"]["hits"]}
 out["verdict"] = "PASS" if out["candidate"]["hits"] > 2279.00 else "FAIL"
-(ROOT / "results/research/issue822/STAGE3_ANALYSIS.json").write_text(
+(ROOT / "results/research/issue848/STAGE3_ANALYSIS.json").write_text(
     json.dumps(out, indent=2) + "\n")
 print(json.dumps(out["candidate"], indent=2))
 print(json.dumps(out["paired"], indent=2))
