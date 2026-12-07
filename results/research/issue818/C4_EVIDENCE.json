@@ -1,0 +1,54 @@
+{
+  "schema": "genrec.issue818.stage3_evidence/1",
+  "arm": "TIGER_2018_graphrecip_geokernel_v18_rq",
+  "generation": "Dec-07-2026_19-47-49",
+  "result_dir": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_v18_rq/logs/Amazon_2018_Instruments/Dec-07-2026_19-47-49",
+  "protocol": {
+    "mode": "ddp4",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "no_eval": true,
+    "skip_test": false,
+    "ranking_mismatches": 0
+  },
+  "identity": {
+    "sid_sha256": "fc7b215c95ae4561749daa3cc131404e8a2b22a13bd3204185d17347ba80c98e",
+    "stage2_run_id": "stage2_2c13c84902024a6c83c6236c55fb1887",
+    "stage2_checkpoint_sha256": "7eac35bf4da49bf0c004ab8f2949829b18a15d35736b29ccb356aa125bc127c3",
+    "stage2_export_manifest_sha256": "dc60d1633e511b40a0944cdc794619e7fac516179be29212f61d17d4cf408ee1",
+    "archive_binding_sha256": "e6bfb9de016fe9290c86f7588588ddafb63311710f26721c15d0ed31857672d8",
+    "stage3_trainer_sha256": "83618216de761a5d99f59fd7b2b7821758a94dc0519f4be41db31e0d6a7042cf",
+    "stage3_checkpoint_sha256": "91079668d0c64e11941a28a0d578f00c694c652953abc2d15a30860a35eedcf0"
+  },
+  "artifacts": {
+    "test_final.json": "e5f2a18d87318641e236f5221f55bf1d9c0e8ef50775cfbeef29b933d63da22f",
+    "decode_trace.npz": "5ac1bf9f45f0e952f45527e12689e91935b88d01b6b8a64d8c78e178caf0359a",
+    "decode_trace_manifest.json": "8966cf04eb1ff39f82cea1dfba868142b5297638c5148e5e67149535c41878f0",
+    "decode_trace_table.csv": "1f7d0d2212e187b9ebc132405b37436d4779a68bf099c68bec979482712fcbca",
+    "decode_trace_table.meta.json": "present: checkpoint/sid sha + competition columns",
+    "merge_receipt.json": "b92af3e586302fb1fb877a5e0f837fd705841d48063ad1b666394cc2002321b9",
+    "predictions_rank0..3.jsonl": "present",
+    "test_shards_rank0..3.json": "present",
+    "decode_trace_shards_rank0..3": "npz + identity present"
+  },
+  "metrics": {
+    "n_eval": 24772,
+    "hits@10": 2313,
+    "test_recall@5": 0.07447925076699499,
+    "test_recall@10": 0.09337154852252544,
+    "test_ndcg@5": 0.06258664401161902,
+    "test_ndcg@10": 0.06865491972377556
+  },
+  "stage4": {
+    "report": "results/research/stage4/audits/audit_20261207T085801Z.json",
+    "verdict": "PASS",
+    "archive_ready": true,
+    "issues": []
+  },
+  "r2": {"prefix": "r2:genrec/421/", "files": 52, "ledger": "results/research/issue139/r2_ledger.json"}
+}
