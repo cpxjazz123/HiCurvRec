@@ -1,0 +1,61 @@
+{
+  "schema": "genrec.issue846.diagnosis/1",
+  "issue": 846,
+  "choice": "V23_FFL_ALPHA_ZERO_PORT",
+  "arm": "TIGER_2018_graphffl_geokernel_v23_rq",
+  "ffl": {
+    "alpha": 0.0,
+    "score_transition": 1.0,
+    "anisotropy": 0.2910170097984951,
+    "target": {
+      "sha256": "e2db5b2807cecc35ee3d6fe13445e976d5880666317a04d268e1c661768e4cbd",
+      "content_digest": "6ce3feee745180c8ae106da7833dd2d449cd084cde1a0434408f6d9ef8390a3b",
+      "valid": 6883,
+      "motif_edges": 71310
+    },
+    "kernel_v23": {
+      "min": 0.8203449261891588,
+      "q25": 0.8425445259715768,
+      "q50": 0.9498395818616834,
+      "q75": 1.0804266598172425,
+      "max": 1.195005428035119,
+      "mean": 0.9656942057802127,
+      "enhanced_share": 0.41062964521105033
+    }
+  },
+  "comparison": {
+    "procrustes_v23_vs_v20": 2.356126396567223e-15,
+    "procrustes_v23_vs_v9": 2.356126396567223e-15,
+    "procrustes_v23_vs_v18": 0.05833602530449124
+  },
+  "five_motif": {
+    "wedge": 0.0,
+    "graphm3": 0.0,
+    "graphm4": 0.0,
+    "graphrecip": 0.0,
+    "basis": "v23 differs from v20 only by alpha-gated centering; ffl alpha=0, w=1 -> tanh(z) branch, centering inert; target sha equals v20 #826 and v9 #774"
+  },
+  "spectrum": {
+    "v23": {
+      "top5": [
+        2054.27713888176,
+        180.59374829799233,
+        170.0875134133916,
+        98.59182426988878,
+        94.16060894369085
+      ],
+      "effective_rank": 4.2402533463024135
+    },
+    "v20": {
+      "top5": [
+        2054.27713888176,
+        180.59374829799233,
+        170.0875134133916,
+        98.59182426988878,
+        94.16060894369085
+      ],
+      "effective_rank": 4.2402533463024135
+    }
+  },
+  "verdict": "alpha=0, w=1, gate=0: the v23 ffl target is bit-identical to v20 #826 and v9 #774 (sha e2db5b28..., Procrustes 2.36e-15); vs v18 0.0583. No constants tuned; no training."
+}
