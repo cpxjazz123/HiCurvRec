@@ -1,0 +1,19 @@
+{
+  "schema": "genrec.issue805.red_proof/1",
+  "checks": {
+    "signed_local_gate_exists": false,
+    "effective_local_weight_exists": false,
+    "signed_block_weights_negative": false,
+    "local_weight_ramped_at_recip": false
+  },
+  "failed": [
+    "signed_local_gate_exists",
+    "effective_local_weight_exists",
+    "signed_block_weights_negative",
+    "local_weight_ramped_at_recip"
+  ]
+}
+Traceback (most recent call last):
+  File "/fs04/ar57/wenyu/GeneRec/results/research/issue805/red_proof.py", line 24, in <module>
+    assert not failed, "expected failures against v14: " + ", ".join(failed)
+AssertionError: expected failures against v14: signed_local_gate_exists, effective_local_weight_exists, signed_block_weights_negative, local_weight_ramped_at_recip

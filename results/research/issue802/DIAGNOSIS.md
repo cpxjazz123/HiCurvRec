@@ -48,9 +48,10 @@ regime far beyond its calibration.
 
 ## 3. Spectra
 
-Reciprocal v14 target: top-10 singular values `1.39590, 1.29074, 1.27563, 1.26632, 1.25221,
-1.25221, 1.25000, 1.23551, 1.22980, 1.22199`; effective rank `31.9259` (v13 `31.9403`). The diffusion
-spectrum stays full-rank; the change is in the relative edge weighting, not a degenerate collapse.
+Reciprocal v14 target (diffusion matrix of the **weighted** adjacency): top-10 singular values
+`1.39786, 1.28903, 1.27579, 1.26603, 1.25826, 1.25233, 1.24889, 1.23976, 1.23564, 1.22980`;
+effective rank `31.9402` (v13 `31.9403`). The diffusion spectrum stays full-rank; the change is in the
+relative edge weighting, not a degenerate collapse.
 
 ## 4. Hard invariants
 

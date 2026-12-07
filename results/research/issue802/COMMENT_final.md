@@ -22,7 +22,7 @@ s_local`, `D_full`) and `g_eff` are unchanged; no motif branch, no lookup, no `K
 | **graphrecip** | 5.248 | **0.07502** | **49.02%** | **0.9652** | 0.05238 vs v13 (materially new) |
 
 graphrecip kernel `[0.6391, 0.8033, 0.9875, 1.1278, 1.3081]`, median `0.9875`, `median |log K|`
-`0.2522 → 0.1497`; effective rank `31.9259`. The `98.07%`-damped collapse of v13 is gone.
+`0.2522 → 0.1497`; effective rank `31.9402`. The `98.07%`-damped collapse of v13 is gone.
 
 **Target:** `results/research/issue802/graphrecip_geokernel_v14_coords.npz`,
 sha256 `6103266258744e2c48e6dbe353f3844a89a2555a1154afe9bbe52e9bcb2a1eeb`,

@@ -214,7 +214,11 @@ def main() -> None:
     sig = np.array([np.quantile(blocks[:, k], .5) for k in range(blocks.shape[1])])
     kr = KR.kernel_value(blocks, sig, cal["curvatures"], cal["gain"])
     arr = build(ZDR, a, ids, kr)
-    _, gr, _ = ZDR.zero_diag_diffusion_matrix(a)
+    wadj = sparse.csr_matrix(a).astype(np.float64).copy()
+    wadj.data = np.asarray(wadj.data, np.float64) * kr
+    wadj.setdiag(0.0); wadj.eliminate_zeros()
+    wadj = ((wadj + wadj.T) * 0.5).tocsr(); wadj.eliminate_zeros()
+    _, gr, _ = ZDR.zero_diag_diffusion_matrix(wadj)
     ref13 = np.load(ROOT / "results/research/issue799/graphrecip_geokernel_v13_coords.npz")
     v13v = np.asarray(ref13["valid"], bool) & np.asarray(arr["valid"], bool)
     ref9 = np.load(ROOT / "results/research/issue770/graphrecip_geokernel_v9_coords.npz")
