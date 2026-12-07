@@ -1,0 +1,106 @@
+{
+  "schema": "genrec.issue893.sanitized_release_export/1",
+  "generated_at": "2026-12-07T21:18:43.313276+00:00",
+  "repo_sha": "40d4db4e10a7ab9c246b89c650bf0ce362873d4e",
+  "constraints": {
+    "training_started": false,
+    "modified_existing_files": false,
+    "tarball_written": false
+  },
+  "issue892_reverify": {
+    "command": "python3 -m pytest -q -p no:cacheprovider results/research/issue892/test_idempotency_seal.py",
+    "exit_code": 0,
+    "passed_5": true,
+    "output_tail": [
+      ".....                                                                    [100%]",
+      "5 passed in 3.48s"
+    ],
+    "log": "results/research/issue893/PYTEST_892_REVERIFY.log",
+    "seal": {
+      "path": "results/research/issue892/AE_IDEMPOTENCY_SEAL_V23.json",
+      "sha256": "f21b04e8ec0f1e425c08c11c366b313ee6b3955fd84f128247807d6fe8f198a6",
+      "idempotency_seal_pass": true,
+      "invariants": {
+        "pdf_sha256": "4c129a50779fcd4d764d42d130b8aa2e156c7cb3f89d2d0c8badbc104b9cc8d3",
+        "final_release_tree_digest": "6bc8d2852f65143a5c73780d497c52671d2ec57a217cc8b633ad100f80159543",
+        "archive_sha256": "84a396265cabcc5ae82b09ba54d25fa57a747eb5935028451ca933c9ea294f91",
+        "match": true
+      }
+    }
+  },
+  "original": {
+    "manifest": {
+      "path": "results/research/issue884/RELEASE_MANIFEST_V23_FINAL.json",
+      "sha256": "8c298dc551c05a0fe4493b3cf5709000d8b25547b0738f0844f58844a3f9f359"
+    },
+    "files": 422,
+    "final_release_tree_digest": "6bc8d2852f65143a5c73780d497c52671d2ec57a217cc8b633ad100f80159543",
+    "archive_sha256": "84a396265cabcc5ae82b09ba54d25fa57a747eb5935028451ca933c9ea294f91",
+    "archive_bytes": 2522123
+  },
+  "sanitization": {
+    "replacement": "<REPO_ROOT>",
+    "root_prefix_bytes": 24,
+    "detected_files": [
+      {
+        "path": "results/research/issue856/stage2_metrics.py",
+        "occurrences": 1
+      },
+      {
+        "path": "results/research/issue857/REPRODUCIBILITY_MANIFEST.json",
+        "occurrences": 5
+      },
+      {
+        "path": "results/research/issue866/stage2_metrics.py",
+        "occurrences": 1
+      },
+      {
+        "path": "results/research/issue868/REFERENCE_PROVENANCE_V23.json",
+        "occurrences": 60
+      }
+    ],
+    "total_occurrences": 67
+  },
+  "archive": {
+    "format": "tar.gz (PAX, gzip mtime=0)",
+    "bytes": 2522069,
+    "sha256": "f5ea7a72a7c47807e51e9650363038169e575a280c6446d7013dc5b5cf159eec",
+    "second_build_sha256": "f5ea7a72a7c47807e51e9650363038169e575a280c6446d7013dc5b5cf159eec",
+    "deterministic": true,
+    "tarball_written": false
+  },
+  "members": {
+    "total": 422,
+    "unchanged": 418,
+    "sanitized": 4,
+    "sanitized_sha256": {
+      "results/research/issue856/stage2_metrics.py": "65f0e552ce1dab26550aeba24ee3ffb2cfb673822808c5c1e2d365274e2af4da",
+      "results/research/issue857/REPRODUCIBILITY_MANIFEST.json": "65b8456e5147d7879e1dab0ce54c6c683245c6f2aa2be5689abb2da5342fc319",
+      "results/research/issue866/stage2_metrics.py": "121271613c9847b2bd813c0500de1a179f8422a5c401804afd2221232f34e657",
+      "results/research/issue868/REFERENCE_PROVENANCE_V23.json": "7342ec67c68c8bca2c42390e9c69a923352846ae3afbec898f846aa1532202a1"
+    },
+    "sanitized_tree_digest": "cc024e083743970286ebde709bec5dcfb371de183f6e89c164178f1f2afe3a4b"
+  },
+  "restore": {
+    "extracted_files": 422,
+    "names_sorted": true,
+    "mtime_zero": true,
+    "uid_gid_zero": true,
+    "uname_gname_empty": true
+  },
+  "compliance": {
+    "absolute_paths": 0,
+    "secrets": 0,
+    "private_ips": 0,
+    "root_prefix_hits": 0,
+    "member_name_violations": [],
+    "clean": true
+  },
+  "snapshot": {
+    "files_snapshotted": 699,
+    "tree_digest_before": "8f9c3671c947a5c13b162767d0adb872353f2df31521f7b1dc265a4e97c24276",
+    "tree_digest_after": "8f9c3671c947a5c13b162767d0adb872353f2df31521f7b1dc265a4e97c24276",
+    "changed_paths": []
+  },
+  "sanitized_release_export_pass": true
+}
