@@ -1,7 +1,7 @@
 {
   "EPOCHS": 1000,
-  "BATCH_SIZE_PER_RANK": 4096,
-  "LR": 0.001,
+  "BATCH_SIZE_PER_RANK": 1024,
+  "LR": 0.0002,
   "WEIGHT_DECAY": 0.0001,
   "HIDDEN_SIZES": [
     512,
@@ -15,7 +15,7 @@
     256
   ],
   "CODEBOOK_DIM": 32,
-  "BETA": 0.25,
+  "BETA": 0.01,
   "VQ_TYPE": "vq",
   "EMA_DECAY": 0.99,
   "SK_EPSILON": 0.003,
@@ -27,5 +27,6 @@
   "OPTIMIZER": "AdamW",
   "SEED": 42,
   "NUM_WORKERS": 0,
-  "EVAL_INTERVAL": 50
+  "EVAL_INTERVAL": 50,
+  "SCHEDULE_EPOCHS": 1000
 }

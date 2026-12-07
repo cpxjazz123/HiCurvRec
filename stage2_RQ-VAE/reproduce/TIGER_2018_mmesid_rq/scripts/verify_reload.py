@@ -1,4 +1,8 @@
-"""Verify that the MME-SID checkpoint reload re-exports identical semantic SIDs."""
+"""Verify that the MME-SID checkpoint reload re-exports identical semantic SIDs.
+
+``python3.9 scripts/verify_reload.py [run_dir]`` defaults to the Issue #798
+smoke directory; Issue #819 points it at ``results/research/issue819/run``.
+"""
 from __future__ import annotations
 
 import json
@@ -16,7 +20,8 @@ if str(TREE) not in sys.path:
 import train_rqvae as trainer  # noqa: E402
 from model import RQVAE  # noqa: E402
 
-SMOKE = REPO / "results" / "research" / "issue798" / "smoke"
+SMOKE = (Path(sys.argv[1]).resolve() if len(sys.argv) > 1
+         else REPO / "results" / "research" / "issue798" / "smoke")
 
 
 def main() -> None:

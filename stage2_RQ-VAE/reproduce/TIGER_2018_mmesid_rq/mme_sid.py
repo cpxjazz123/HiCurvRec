@@ -30,7 +30,13 @@ import torch.nn.functional as F
 
 # Paper / official-code constants.  These are mechanism constants, not tuning
 # knobs: the issue fixes them and the frozen config supplies the rest.
-RECON_WEIGHT = 1.0
+# The official launch script (MM-RQ-VAE/train_tokenizer_MM.sh) passes
+# ``--recon 3`` and leaves ``--align 0.01`` / ``--quant_loss_weight 1.0`` at
+# their argparse defaults; ``align`` is also wired into the RQ commitment as
+# ``mu`` (config BETA), while the paper appendix prints alpha=1, beta=1e-3 and
+# gamma=1.  Issue #819 asks for the author-code path, so these are the code
+# values and the paper/code gap is recorded in the alignment evidence.
+RECON_WEIGHT = 3.0
 QUANT_LOSS_WEIGHT = 1.0
 ALIGN_WEIGHT = 0.01
 MMD_ALPHA = 0.5
@@ -134,7 +140,7 @@ class MMELoss(nn.Module):
         collab_rq_loss: torch.Tensor,
         main_quantized: torch.Tensor,
         collab_quantized: torch.Tensor,
-    ) -> tuple[torch.Tensor, dict[str, float]]:
+    ) -> tuple[torch.Tensor, dict[str, float], dict[str, torch.Tensor]]:
         main_mmd = self.mkmmd(main_out, main_input)
         collab_mmd = self.mkmmd(collab_out, collab_input)
         recon = main_mmd + collab_mmd
@@ -145,6 +151,16 @@ class MMELoss(nn.Module):
             + QUANT_LOSS_WEIGHT * quant
             + ALIGN_WEIGHT * align
         )
+        # The audit differentiates the *weighted* addends that actually enter
+        # the total, so the reported shares are comparable with ||grad total||.
+        terms = {
+            "recon": RECON_WEIGHT * recon,
+            "main_mmd": RECON_WEIGHT * main_mmd,
+            "collab_mmd": RECON_WEIGHT * collab_mmd,
+            "quant": QUANT_LOSS_WEIGHT * quant,
+            "align": ALIGN_WEIGHT * align,
+            "total": total,
+        }
         return total, {
             "recon": float(recon.detach()),
             "main_mmd": float(main_mmd.detach()),
@@ -152,7 +168,7 @@ class MMELoss(nn.Module):
             "quant": float(quant.detach()),
             "align": float(align.detach()),
             "total": float(total.detach()),
-        }
+        }, terms
 
     @staticmethod
     def identity() -> dict[str, object]:
@@ -182,11 +198,55 @@ def load_collab(path: Path) -> torch.Tensor:
     return torch.from_numpy(z)
 
 
-def chunk_loss_share(batch_size: int, total_samples: int) -> float:
-    """Sample-count weight for one chunk's backward contribution."""
-    if total_samples <= 0:
-        raise ValueError("total_samples must be positive")
-    if batch_size <= 0 or batch_size > total_samples:
-        raise ValueError("batch_size must be in 1..total_samples")
-    return float(batch_size) / float(total_samples)
+def overlap_rate(
+    codebook: torch.Tensor, prior: torch.Tensor, sigma2: float
+) -> torch.Tensor:
+    """Codebook overlap O_pi = sum_ij pi_i pi_j exp(-||c_i-c_j||^2/(4 sigma^2)).
+
+    Same project-wide diagnostic definition used by the DRQ-family evidence;
+    the MME-SID paper does not define a codebook-overlap metric, so the
+    sentinel records the definition and sigma2 explicitly.
+    """
+    centers = codebook.detach().to("cpu").double()
+    probabilities = prior.detach().to("cpu").double()
+    distances = (centers[:, None, :] - centers[None, :, :]).pow(2).sum(-1)
+    kernel = torch.exp(-distances / (4.0 * float(sigma2)))
+    return (probabilities[:, None] * probabilities[None, :] * kernel).sum()
+
+
+def effective_codebook_size(
+    codebook: torch.Tensor, prior: torch.Tensor, sigma2: float
+) -> torch.Tensor:
+    """K_eff = 1 / O_pi."""
+    return 1.0 / overlap_rate(codebook, prior, sigma2)
+
+
+def codebook_diagnostics(
+    tokens: torch.Tensor,
+    codebooks: Iterable[torch.Tensor],
+    sigma2: float = 1.0,
+) -> dict:
+    """Per-level occupancy, perplexity and O_pi / K_eff for the sentinel."""
+    if tokens.dim() != 2:
+        raise ValueError("tokens must be a (items, levels) integer matrix")
+    codebooks = list(codebooks)
+    if tokens.shape[1] != len(codebooks):
+        raise ValueError("one codebook per token level is required")
+    levels = []
+    for level, codebook in enumerate(codebooks):
+        row = tokens[:, level].detach().to("cpu")
+        if row.numel() == 0:
+            raise ValueError("codebook diagnostics need at least one token")
+        counts = torch.bincount(row, minlength=int(codebook.shape[0])).double()
+        prior = counts / counts.sum()
+        entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+        overlap = overlap_rate(codebook, prior, sigma2)
+        levels.append({
+            "level": level,
+            "used_codes": int((counts > 0).sum()),
+            "perplexity": float(entropy.exp()),
+            "O_pi": float(overlap),
+            "K_eff": float(effective_codebook_size(codebook, prior, sigma2)),
+        })
+    return {"sigma2": float(sigma2), "levels": levels}
 

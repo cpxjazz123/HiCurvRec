@@ -179,7 +179,7 @@ def test_total_loss_and_all_parameter_gradients_match_reference():
         main_out, main_rq_loss, _, _, collab_out, collab_rq_loss, _, _, _, main_q, collab_q
     ) = output
     criterion = mme_sid.MMELoss()
-    loss, stats = criterion(
+    loss, stats, _terms = criterion(
         main_out, collab_out, main, collab, main_rq_loss, collab_rq_loss, main_q, collab_q
     )
     loss.backward()
@@ -189,11 +189,10 @@ def test_total_loss_and_all_parameter_gradients_match_reference():
         ref_main_out, ref_main_rq, _, _, ref_collab_out, ref_collab_rq, _, _, _, ref_main_q, ref_collab_q
     ) = ref_output
     ref_total = (
-        ref_mkmmd(ref_main_out, main)
-        + ref_mkmmd(ref_collab_out, collab)
-        + ref_main_rq
-        + ref_collab_rq
-        + 0.01 * ref_info_nce(ref_main_q, ref_collab_q)
+        mme_sid.RECON_WEIGHT * (ref_mkmmd(ref_main_out, main)
+                                + ref_mkmmd(ref_collab_out, collab))
+        + mme_sid.QUANT_LOSS_WEIGHT * (ref_main_rq + ref_collab_rq)
+        + mme_sid.ALIGN_WEIGHT * ref_info_nce(ref_main_q, ref_collab_q)
     )
     ref_total.backward()
 
@@ -203,16 +202,6 @@ def test_total_loss_and_all_parameter_gradients_match_reference():
         assert parameter.grad is not None, name
         assert torch.allclose(parameter.grad, other.grad, atol=2e-5, rtol=0), name
     assert stats["total"] == float(loss.detach())
-
-
-def test_chunk_loss_share_sums_to_one():
-    sizes = [3, 3, 1]
-    shares = [mme_sid.chunk_loss_share(size, 7) for size in sizes]
-    assert abs(sum(shares) - 1.0) < 1e-12
-    chunk_means = [2.0, 4.0, 6.0]
-    weighted = sum(share * mean for share, mean in zip(shares, chunk_means))
-    overall = (3 * 2.0 + 3 * 4.0 + 1 * 6.0) / 7.0
-    assert abs(weighted - overall) < 1e-12
 
 
 def test_checkpoint_reload_preserves_semantic_sids():
@@ -234,3 +223,112 @@ def test_checkpoint_reload_preserves_semantic_sids():
 
     assert torch.equal(before, after)
     assert any(key.startswith("collab_") for key in model.state_dict())
+
+
+# --------------------------------------------------------------------------- #
+# Issue #819: align to the official MM-RQ-VAE training script and add the
+# v2 per-batch / scale-audit / dynamics contracts.
+# --------------------------------------------------------------------------- #
+def test_config_matches_the_official_mm_rqvae_training_script():
+    from train_config import load_train_config
+
+    config = load_train_config(ROOT / "config/train_config.json")
+    assert config.BATCH_SIZE_PER_RANK == 1024
+    assert config.LR == 2e-4
+    assert config.WEIGHT_DECAY == 1e-4
+    assert config.BETA == 0.01
+    assert config.OPTIMIZER == "AdamW"
+    assert config.SCHEDULE_EPOCHS == 1000
+
+
+def test_loss_weights_match_the_official_compute_loss():
+    assert mme_sid.RECON_WEIGHT == 3.0
+    assert mme_sid.QUANT_LOSS_WEIGHT == 1.0
+    assert mme_sid.ALIGN_WEIGHT == 0.01
+    assert mme_sid.MMD_ALPHA == 0.5
+    assert mme_sid.INFONCE_TEMPERATURE == 0.1
+
+
+def test_train_epoch_steps_optimizer_once_per_batch():
+    import train_rqvae as trainer
+
+    class CountingOptimizer(torch.optim.SGD):
+        def __init__(self, parameters, lr):
+            super().__init__(parameters, lr=lr)
+            self.step_calls = 0
+
+        def step(self, *args, **kwargs):
+            self.step_calls += 1
+            return super().step(*args, **kwargs)
+
+    class CountingScheduler:
+        def __init__(self):
+            self.step_calls = 0
+
+        def step(self):
+            self.step_calls += 1
+
+    class FakeModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.tensor(1.0))
+
+        def forward(self, batch, collab, return_latent=True):
+            zero = self.weight * 0.0
+            main_out = batch * self.weight
+            collab_out = collab * self.weight
+            return (
+                main_out, zero, 0, torch.zeros(batch.shape[0], 3, dtype=torch.long),
+                collab_out, zero, 0, batch, collab, batch, collab,
+            )
+
+    def criterion(reconstructed, collab_reconstructed, batch, collab,
+                  quant, collab_quant, quantized, collab_quantized):
+        recon = (reconstructed - batch).pow(2).mean()
+        collab_recon = (collab_reconstructed - collab).pow(2).mean()
+        loss = recon + collab_recon + quant + collab_quant
+        stats = {
+            "recon": float(recon.detach()) + float(collab_recon.detach()),
+            "main_mmd": float(recon.detach()),
+            "collab_mmd": float(collab_recon.detach()),
+            "quant": float((quant + collab_quant).detach()),
+            "align": 0.0,
+            "total": float(loss.detach()),
+        }
+        terms = {"recon": recon, "main_mmd": recon, "collab_mmd": collab_recon,
+                 "quant": quant, "align": quantized.sum() * 0.0, "total": loss}
+        return loss, stats, terms
+
+    loader = [
+        (torch.ones(4, 2), torch.ones(4, 2)) for _ in range(3)
+    ]
+    model = FakeModel()
+    optimizer = CountingOptimizer(model.parameters(), lr=0.1)
+    scheduler = CountingScheduler()
+    _, steps = trainer.train_epoch(
+        model, loader, criterion, optimizer, scheduler, torch.device("cpu"),
+        epoch_items=12, grad_clip=0.0)
+    assert steps == 3
+    assert optimizer.step_calls == 3
+    assert scheduler.step_calls == 3
+
+
+def test_codebook_diagnostics_match_an_independent_reference():
+    torch.manual_seed(4)
+    codebook = torch.randn(8, 4)
+    tokens = torch.tensor([[0], [0], [1], [2], [2], [2], [7], [3]])
+    diagnostics = mme_sid.codebook_diagnostics(tokens, [codebook], sigma2=0.5)
+    level = diagnostics["levels"][0]
+
+    counts = torch.bincount(tokens[:, 0], minlength=codebook.shape[0]).double()
+    prior = counts / counts.sum()
+    centers = codebook.double()
+    distances = (centers[:, None, :] - centers[None, :, :]).pow(2).sum(-1)
+    overlap = (prior[:, None] * prior[None, :]
+               * torch.exp(-distances / (4.0 * 0.5))).sum()
+    entropy = -(prior[prior > 0] * prior[prior > 0].log()).sum()
+
+    assert level["used_codes"] == 5
+    assert abs(level["O_pi"] - float(overlap)) < 1e-12
+    assert abs(level["K_eff"] - float(1.0 / overlap)) < 1e-9
+    assert abs(level["perplexity"] - float(entropy.exp())) < 1e-9

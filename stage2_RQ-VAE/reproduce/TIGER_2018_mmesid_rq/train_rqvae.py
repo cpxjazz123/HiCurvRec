@@ -1,7 +1,11 @@
 """TIGER RQ-VAE + MME-SID (MM-RQ-VAE, arXiv:2509.02017v1), issue #798.
 
-The frozen TIGER recipe (AdamW warmup/linear decay, codebook sizes, KMeans
-init, seed 42, 4096-item global batch, final-epoch checkpoint) is unchanged.
+The frozen TIGER recipe (AdamW, codebook sizes, KMeans init, seed 42, 1000
+epochs, final-epoch checkpoint) is kept, with Issue #819 aligning the
+paper-coupled optimisation to the official MM-RQ-VAE launch script
+(``train_tokenizer_MM.sh``): batch 1024, LR 2e-4, AdamW weight decay 1e-4,
+``--recon 3``, ``align=0.01``, and one ``optimizer.step()`` per batch instead
+of the old epoch-level accumulated update.
 The added mechanism is the paper's MM-RQ-VAE objective on the two modalities
 available in this project:
 
@@ -21,6 +25,7 @@ verification entry; no formal Stage2/Stage3 training is performed by this task.
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import subprocess
@@ -70,6 +75,7 @@ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 # === Frozen Stage2 config: only this JSON is authoritative ===
 CONFIG = load_train_config(Path(__file__).resolve().with_name("config") / "train_config.json")
 EPOCHS              = CONFIG.EPOCHS
+SCHEDULE_EPOCHS     = CONFIG.SCHEDULE_EPOCHS
 BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK
 LR                  = CONFIG.LR
 WEIGHT_DECAY        = CONFIG.WEIGHT_DECAY
@@ -96,9 +102,10 @@ EVAL_INTERVAL       = CONFIG.EVAL_INTERVAL
 
 
 # === DDP launcher 配置 (与 stage3 不同 master_port 避免冲突) ===
-# Issue #290: the framework's single-card launch contract.  The historical r48k2 ran four
-# ranks with a 4x4096 global item batch; this host shows one card, so the same *global* batches
-# run in one process (recorded deviation in results/research/issue290/INFRA.md).
+# Issue #819: the official MM-RQ-VAE launch runs one process on one card with
+# batch 1024.  The framework's torchrun path is kept for a future multi-card
+# dispatch; this host shows one card, so the single-card branch below runs the
+# official batch in one process (the launcher is not used by the sentinel).
 SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
 
 _LAUNCHER = {
@@ -234,12 +241,125 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-def main() -> None:
+# Issue #819: the scale audit measures per-term gradients on the two branches'
+# encoders, quantisers and decoders; the InfoNCE/MMD composition is the
+# official compute_loss decomposition.
+AUDIT_TERMS = ("recon", "main_mmd", "collab_mmd", "quant", "align")
+CORE_MODULE_PREFIXES = (
+    "encoder.", "rq.", "decoder.",
+    "collab_encoder.", "collab_rq.", "collab_decoder.",
+)
+SCALE_AUDIT_BATCHES = 5
+
+
+def _core_parameters(model: nn.Module) -> list[nn.Parameter]:
+    raw = model.module if isinstance(model, DDP) else model
+    return [
+        parameter for name, parameter in raw.named_parameters()
+        if parameter.requires_grad and name.startswith(CORE_MODULE_PREFIXES)
+    ]
+
+
+def _gradient_norm(loss: torch.Tensor, parameters: list[nn.Parameter]) -> float:
+    grads = torch.autograd.grad(
+        loss, parameters, retain_graph=True, allow_unused=True)
+    total = 0.0
+    for grad in grads:
+        if grad is not None:
+            total += float(grad.detach().pow(2).sum())
+    return math.sqrt(total)
+
+
+def train_epoch(
+    model: nn.Module,
+    loader,
+    criterion,
+    optimizer: torch.optim.Optimizer,
+    scheduler,
+    device: torch.device,
+    epoch_items: int,
+    grad_clip: float,
+    audit: dict | None = None,
+    audit_batches: int = SCALE_AUDIT_BATCHES,
+) -> tuple[dict[str, float], int]:
+    """One epoch with one ``optimizer.step()`` and scheduler step per batch.
+
+    ``audit`` (used by the Issue #819 1-epoch smoke) collects per-term gradient
+    norms on both branches' encoder/rq/decoder for the first ``audit_batches``
+    batches.  Returns the sample-weighted loss totals and the step count.
+    """
+    model.train()
+    totals = {name: 0.0 for name in ("total", *AUDIT_TERMS)}
+    core_parameters = _core_parameters(model) if audit is not None else []
+    if audit is not None:
+        audit.setdefault("batches", [])
+    audit_left = int(audit_batches) if audit is not None else 0
+    steps = 0
+    for batch, collab in loader:
+        batch = batch.to(device, non_blocking=True)
+        collab = collab.to(device, non_blocking=True)
+        outputs = model(batch, collab, return_latent=True)
+        (
+            reconstructed,
+            quant_loss,
+            _unused_codes,
+            _tokens,
+            collab_reconstructed,
+            collab_quant_loss,
+            _collab_unused,
+            _encoded,
+            _collab_encoded,
+            quantized,
+            collab_quantized,
+        ) = outputs
+        loss, stats, terms = criterion(
+            reconstructed,
+            collab_reconstructed,
+            batch,
+            collab,
+            quant_loss,
+            collab_quant_loss,
+            quantized,
+            collab_quantized,
+        )
+        if not torch.isfinite(loss):
+            raise RuntimeError("MME-SID loss became non-finite")
+        if audit_left > 0:
+            term_norms = {
+                name: _gradient_norm(terms[name], core_parameters)
+                for name in AUDIT_TERMS
+            }
+            total_norm = _gradient_norm(terms["total"], core_parameters)
+            audit["batches"].append({
+                "step": steps,
+                "losses": {name: float(stats[name]) for name in ("total", *AUDIT_TERMS)},
+                "grad_norm": term_norms,
+                "grad_norm_total": total_norm,
+                "grad_norm_share": {
+                    name: (term_norms[name] / total_norm if total_norm > 0 else 0.0)
+                    for name in AUDIT_TERMS
+                },
+            })
+            audit_left -= 1
+        share = float(batch.shape[0]) / float(max(epoch_items, 1))
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        if grad_clip > 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+        optimizer.step()
+        scheduler.step()
+        steps += 1
+        for name in totals:
+            totals[name] += float(stats[name]) * share
+    return totals, steps
+
+
+def main(scale_audit: dict | None = None) -> None:
     # === DDP 初始化 ===
     if os.environ.get(SINGLE_GPU_ENV) == "1":
         rank, world_size, local_rank = 0, 1, 0
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-        print("[single card] one process, one rank, the historical global batches", flush=True)
+        print("[single card] one process, one rank, official batch 1024", flush=True)
     elif "RANK" in os.environ and int(os.environ.get("RANK", -1)) >= 0:
         dist.init_process_group(backend="nccl")
         rank = dist.get_rank()
@@ -293,11 +413,11 @@ def main() -> None:
         optimizer = torch.optim.Adagrad(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
-    # Issue #290: the single-card transcription of the four-rank protocol — one optimizer step per
-    # epoch over the accumulated per-rank batches (the gradient of the four-rank mean), and one pair
-    # batch per epoch (the historical per-rank contrastive pool).
-    total_steps = max(1, EPOCHS)
-    warmup_steps = max(0, WARMUP_EPOCHS)
+    # Issue #819: one optimizer step per batch (official MM-RQ-VAE trainer),
+    # so warmup/decay are expressed in optimisation steps.
+    steps_per_epoch = max(1, len(loader))
+    total_steps = max(1, SCHEDULE_EPOCHS * steps_per_epoch)
+    warmup_steps = max(0, WARMUP_EPOCHS * steps_per_epoch)
 
     def lr_lambda(step: int) -> float:
         if warmup_steps > 0 and step < warmup_steps:
@@ -312,7 +432,7 @@ def main() -> None:
         print(f"[RecBole RQ-VAE] device={device} all_items={len(all_embeddings)} train_items={len(train_embeddings)} world_size={world_size}", flush=True)
         print(f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} total_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}", flush=True)
         _record(rank, "mechanism", **mme_sid.MMELoss.identity())
-        _record(rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, mechanism="mme_sid", config_sha256=CONFIG.sha256, config_path=CONFIG.path, source="arXiv:2509.02017v1")
+        _record(rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, steps_per_epoch=steps_per_epoch, total_steps=total_steps, schedule_epochs=SCHEDULE_EPOCHS, per_batch_optimizer_step=True, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, mechanism="mme_sid", config_sha256=CONFIG.sha256, config_path=CONFIG.path, source="arXiv:2509.02017v1")
 
     # === codebook init: only rank 0 (codebook 不是 DDP 参数, 全 rank 共享) ===
     if rank == 0:
@@ -334,72 +454,24 @@ def main() -> None:
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
-        model.train()
-        losses: list[float] = []
-        recons: list[float] = []
-        aux_terms: dict[str, list[float]] = {
-            "recon": [], "main_mmd": [], "collab_mmd": [],
-            "quant": [], "align": [], "total": [],
-        }
         _epoch_t0 = time.time()
-        optimizer.zero_grad(set_to_none=True)
-        for chunk_idx, (batch, collab) in enumerate(loader):
-            batch = batch.to(device, non_blocking=True)
-            collab = collab.to(device, non_blocking=True)
-            (
-                reconstructed,
-                quant_loss,
-                _unused_codes,
-                _sids,
-                collab_reconstructed,
-                collab_quant_loss,
-                _collab_unused,
-                _encoded,
-                _collab_encoded,
-                quantized,
-                collab_quantized,
-            ) = model(batch, collab, return_latent=True)
-            loss, stats = mme_loss(
-                reconstructed,
-                collab_reconstructed,
-                batch,
-                collab,
-                quant_loss,
-                collab_quant_loss,
-                quantized,
-                collab_quantized,
-            )
-            if not torch.isfinite(loss):
-                raise RuntimeError(
-                    f"RQ-VAE/MME-SID loss became non-finite at epoch {epoch}, chunk {chunk_idx}"
-                )
-            # Chunk loss share is weighted by the actual number of samples in
-            # the chunk, so the sum of the backward contributions is the epoch
-            # mean even when the final chunk is short.
-            share = mme_sid.chunk_loss_share(int(batch.shape[0]), len(train_dataset))
-            (loss * share).backward()
-            losses.append(float(loss.detach()))
-            recons.append(float(stats["recon"]))
-            for key in aux_terms:
-                aux_terms[key].append(float(stats[key]))
-        if GRADIENT_CLIP_NORM > 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
-        optimizer.step()
-        scheduler.step()
+        epoch_items = len(train_sampler) if train_sampler is not None else len(loader.dataset)
+        totals, epoch_steps = train_epoch(
+            model, loader, mme_loss, optimizer, scheduler, device,
+            epoch_items, GRADIENT_CLIP_NORM,
+            audit=scale_audit if epoch == 1 else None)
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
-        # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
-        local_loss = torch.tensor(float(np.mean(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.mean(recons)) if recons else 0.0, device=device)
+        loss_keys = ("total", *AUDIT_TERMS)
+        local_totals = torch.tensor([totals[name] for name in loss_keys], device=device)
         if world_size > 1:
-            dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
-            dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
-        avg_loss = float(local_loss.item()) / max(world_size, 1)
-        avg_recon = float(local_recon.item()) / max(world_size, 1)
-        avg_terms = {
-            key: float(np.mean(values)) if values else 0.0
-            for key, values in aux_terms.items()
-        }
+            dist.all_reduce(local_totals, op=dist.ReduceOp.SUM)
+            local_totals = local_totals / world_size
+        averaged = {name: float(local_totals[index].item())
+                    for index, name in enumerate(loss_keys)}
+        avg_loss = averaged["total"]
+        avg_recon = averaged["recon"]
+        avg_terms = averaged
         cur_lr = optimizer.param_groups[0]["lr"]
 
         # === 非 eval 间隔: 只 log train 行 ===
@@ -417,7 +489,7 @@ def main() -> None:
                     mme_mmd_main=avg_terms["main_mmd"],
                     mme_mmd_collab=avg_terms["collab_mmd"],
                     mme_quant=avg_terms["quant"], mme_align=avg_terms["align"],
-                    lr=cur_lr, epoch_time_s=epoch_time_s,
+                    lr=cur_lr, epoch_time_s=epoch_time_s, steps=epoch_steps,
                     cumulative_time_s=round(time.time() - _T0, 3),
                 )
             continue
@@ -442,10 +514,26 @@ def main() -> None:
                 collision_v = 1.0 - raw_unique / len(raw_tokens)
                 final_collision = collision_v
                 final_raw_unique = raw_unique
+                dynamics = mme_sid.codebook_diagnostics(
+                    torch.from_numpy(raw_tokens),
+                    [layer.get_code_embs() for layer in raw_module.rq.vq_layers],
+                )
+                with torch.no_grad():
+                    collab_tokens = raw_module.collab_rq(
+                        raw_module.collab_encoder(collab_all.to(device)),
+                        infer_use_sk=False,
+                    )[3].cpu().numpy().astype(np.int64)
+                collab_dynamics = mme_sid.codebook_diagnostics(
+                    torch.from_numpy(collab_tokens),
+                    [layer.get_code_embs() for layer in raw_module.collab_rq.vq_layers],
+                )
                 print(
                     f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} "
                     f"lr={cur_lr:.3e} raw_unique={raw_unique}/{len(raw_tokens)} "
-                    f"collision={collision_v:.6f} time={epoch_time_s}s",
+                    f"collision={collision_v:.6f} "
+                    f"used={[row['used_codes'] for row in dynamics['levels']]} "
+                    f"K_eff={[round(row['K_eff'], 3) for row in dynamics['levels']]} "
+                    f"time={epoch_time_s}s",
                     flush=True,
                 )
                 _record(
@@ -453,9 +541,10 @@ def main() -> None:
                     mme_mmd_main=avg_terms["main_mmd"],
                     mme_mmd_collab=avg_terms["collab_mmd"],
                     mme_quant=avg_terms["quant"], mme_align=avg_terms["align"],
-                    lr=cur_lr, epoch_time_s=epoch_time_s,
+                    lr=cur_lr, epoch_time_s=epoch_time_s, steps=epoch_steps,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
+                    dynamics=dynamics, collab_dynamics=collab_dynamics,
                 )
         finally:
             for layer in raw_module.rq.vq_layers:
