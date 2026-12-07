@@ -1,0 +1,29 @@
+{
+  "schema": "genrec.issue853.hypotheses/1",
+  "issue": 853,
+  "H1_graph_underweighted": {
+    "result": "REFUTED",
+    "evidence": "raw 12.7-69.7x recon; effective 0.25-1.39x at frozen weight"
+  },
+  "H2_codebooks_learn_target": {
+    "result": "REFUTED",
+    "evidence": "0.0 gradient to all five codebooks (STE detaches)"
+  },
+  "H3_L1_lacks_target_info": {
+    "result": "REFUTED",
+    "evidence": "L1 prefix = 76-93% of cumulative target R2"
+  },
+  "H4_objectives_compatible": {
+    "result": "REFUTED",
+    "evidence": "encoder cosine -0.36..-0.96"
+  },
+  "H5_model_free_prefix_alignment": {
+    "result": "REFUTED",
+    "evidence": "post-hoc prefix loss has zero encoder gradient; per-level STE needs model changes"
+  },
+  "H6_L1_is_alignment_imbalance": {
+    "result": "REFUTED",
+    "evidence": "magnitude ample, codebooks unreachable, L1 carries most target variance"
+  },
+  "decision": "no_v25_candidate"
+}

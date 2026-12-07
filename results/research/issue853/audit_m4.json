@@ -1,0 +1,68 @@
+{
+  "audit_loss_all_valid": 0.0827195942401886,
+  "cosine_encoder_rec_graph": -0.357839971780777,
+  "full_r2": 0.2011823803715277,
+  "grad_norms_graph": {
+    "codebook_L1": 0.0,
+    "codebook_L2": 0.0,
+    "codebook_L3": 0.0,
+    "decoder": 0.0,
+    "encoder": 0.023436719551682472,
+    "head": 0.001311230706050992
+  },
+  "grad_norms_rec": {
+    "codebook_L1": 9.349342144560069e-05,
+    "codebook_L2": 5.166817209101282e-05,
+    "codebook_L3": 4.304393587517552e-05,
+    "decoder": 5.673059422406368e-05,
+    "encoder": 0.00037315345252864063,
+    "head": 0.0
+  },
+  "graph_to_rec_ratio_encoder": 62.80718935565425,
+  "head": {
+    "consumes": "cumulative quantized vector (32), not level slices",
+    "input_dim": 32,
+    "total_norm": 10.510276794433594
+  },
+  "level_r2": {
+    "level_1": 0.1865860335815538,
+    "level_2": 0.05257809067691155,
+    "level_3": 0.010032673382759372
+  },
+  "losses": {
+    "graph": 0.085762158036232,
+    "quant": 0.0006578679312951863,
+    "recon": 0.00011307307431707159
+  },
+  "motif": "m4",
+  "occupancy": [
+    252,
+    256,
+    256
+  ],
+  "prefix_encoder_grad": {
+    "encoder_from_prefix_L1": 0.0,
+    "encoder_from_prefix_L2": 0.0,
+    "encoder_from_prefix_L3": 0.0
+  },
+  "prefix_graph_losses": {
+    "L1": 0.09017955511808395,
+    "L2": 0.0865527093410492,
+    "L3": 0.085762158036232
+  },
+  "prefix_r2": {
+    "prefix_L1": 0.1865860335815538,
+    "prefix_L2": 0.19916184707012607,
+    "prefix_L3": 0.2011823803715277
+  },
+  "run_id": "stage2_0ea980d6231c447cbe76278d82c7367e",
+  "sample_size": 2048,
+  "schema": "genrec.issue853.alignment_audit/1",
+  "ste_fact": {
+    "graph_grad_path": "STE -> encoder residual input only",
+    "graph_grad_to_codebooks": "exactly zero (measured below)",
+    "model_forward": "x_q = x + (x_q - x).detach()",
+    "prefix_loss_encoder_path": "post-hoc codebook lookup has no STE to the encoder"
+  },
+  "tree": "TIGER_2018_graphm4_geokernel_v20_rq"
+}
