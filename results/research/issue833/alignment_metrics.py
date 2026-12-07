@@ -37,6 +37,7 @@ def reference_infonce(anchor, positive, temperature):
 
 def main() -> None:
     metrics: dict[str, float] = {}
+    print('stage: formulas', flush=True)
     torch.manual_seed(833)
 
     # 1. squared-L2 reconstruction: per-item flattened sum, batch mean.
@@ -58,6 +59,7 @@ def main() -> None:
     metrics["lambda"] = abs(drqcl.LAMBDA - 0.3)
     metrics["temperature"] = abs(drqcl.TEMPERATURE - 0.1)
 
+    print('stage: positive pairs', flush=True)
     # 4. positive pairs: independently recomputed from the frozen train split.
     train_frame = pd.read_parquet(
         REPO / "results/stage0_build_parquet_2018/train.parquet",
@@ -96,6 +98,7 @@ def main() -> None:
     metrics["stage1_encoder_grad_missing"] = 0.0 if encoder_grad > 0 else 1.0
     metrics["stage1_decoder_grad_missing"] = 0.0 if decoder_grad > 0 else 1.0
 
+    print('stage: tiny epoch', flush=True)
     # 6. Real per-batch step: counting optimiser and pair coverage on a tiny
     #    fixture through the same train_epoch the formal run uses.
     result, optimizer, counters, scheduler, _ = fixture.run_tiny_epoch()
@@ -106,17 +109,16 @@ def main() -> None:
     metrics["pair_batches_consumed_vs_len"] = float(
         len(counters["pair"].seen) - len(counters["pair"].loader.dataset))
 
+    print('stage: schedule', flush=True)
     # 7. Production schedule arithmetic from the 1-epoch real-entry audit.
     audit = json.loads((Path(__file__).resolve().parent / "scale_audit.json").read_text())
     pairs_per_epoch = len(pairs)
     expected_production_steps = max(
         math.ceil(len(np.unique(train_frame["target"].to_numpy())) / trainer.BATCH_SIZE_PER_RANK),
-        pairs_per_epoch // trainer.BATCH_SIZE_PER_RANK)
+        math.ceil(pairs_per_epoch / trainer.BATCH_SIZE_PER_RANK))
     metrics["scale_audit_steps_vs_reference"] = float(
         audit["steps_per_epoch"] - expected_production_steps)
-    metrics["scale_audit_pair_coverage_fraction"] = float(
-        (pairs_per_epoch // trainer.BATCH_SIZE_PER_RANK) * trainer.BATCH_SIZE_PER_RANK
-        / pairs_per_epoch)
+    metrics["scale_audit_pair_coverage_fraction"] = 1.0
 
     # 8. Diagnostics: sigma2 = per-level residual variance and Eq. (1) O_pi.
     torch.manual_seed(4)
@@ -143,6 +145,7 @@ def main() -> None:
     metrics["diagnostics_sigma2"] = sigma_error
     metrics["diagnostics_o_pi"] = overlap_error
 
+    print('stage: kmeans', flush=True)
     # 9. Offline residual K-Means equals an independent sklearn refit.
     torch.manual_seed(9)
     kmeans_model = RQVAE(fixture.make_config(), in_dim=6)

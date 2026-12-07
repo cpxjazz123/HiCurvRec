@@ -471,9 +471,11 @@ def main(scale_audit: dict | None = None) -> None:
         torch.tensor([pair[0] for pair in positive_pairs], dtype=torch.long),
         torch.tensor([pair[1] for pair in positive_pairs], dtype=torch.long),
     )
+    # Issue #833: keep the tail pair batch; dropping it would skip 764
+    # co-occurrence pairs per epoch.  DDP pads the sampler instead.
     pair_sampler = DistributedSampler(
         pair_dataset, num_replicas=world_size, rank=rank,
-        shuffle=True, seed=SEED, drop_last=True) if world_size > 1 else None
+        shuffle=True, seed=SEED, drop_last=False) if world_size > 1 else None
     pair_loader = DataLoader(
         pair_dataset,
         batch_size=BATCH_SIZE_PER_RANK,
@@ -481,7 +483,7 @@ def main(scale_audit: dict | None = None) -> None:
         sampler=pair_sampler,
         num_workers=NUM_WORKERS,
         pin_memory=device.type == "cuda",
-        drop_last=True,
+        drop_last=False,
         persistent_workers=False,
     )
 
