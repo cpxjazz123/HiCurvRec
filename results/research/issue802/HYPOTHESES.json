@@ -1,0 +1,49 @@
+{
+  "schema": "genrec.issue802.hypotheses/1",
+  "issue": 802,
+  "mechanism": "graphrecip_geokernel_v14",
+  "frozen_calibration": {
+    "path": "results/research/issue729/motif_recip_mixed_coords.npz",
+    "sha256": "901f4a83b759075e5d3d4e03dfd20d2b7292e23cadc6d69f859eec600d970c2e",
+    "content_digest": "5e4c454164fdf9f9dd49d4cc3af51a366f9f5356c88b37b72370d2bed2aa674f",
+    "curvatures": [-0.9943333268165588, -0.994149923324585, 0.4974428117275238, 0.18547070026397705],
+    "gain": 0.46827845433839166,
+    "asymmetry_v13": 1.0,
+    "asymmetry_v14": 0.07501995710665064
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "The saturating alpha is the root cause of the reciprocal collapse: rho = 5.248 saturates the wedge-calibrated envelope onto a curvature regime it was never calibrated on.",
+      "prediction": "A non-saturating, derived weight alpha = rho*exp(1-rho) leaves wedge at 1 (rho=1), m3 at 0 (rho=0), and lands at 0.075 for recip.",
+      "measurement": "DIAGNOSIS.json arms.*.alpha = 1.0 / 0.0 / 0.0 / 0.07502.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H2",
+      "claim": "The four-motif kernel keeps wedge = v11 and m3 within 0.05 of v13.",
+      "prediction": "Procrustes residual < 0.05 for both.",
+      "measurement": "wedge 2.24e-10 (bit-identical field), m3 0.00814, m4 0.04252.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H3",
+      "claim": "On graphrecip the fix restores a balanced kernel without changing the motif or refitting c.",
+      "prediction": "enhanced_share near 0.5, median K near 1, median |log K| below v13's.",
+      "measurement": "enhanced 0.4902, median K 0.9875, mean 0.9652, median|log K| 0.1497 vs v13 0.2522.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "H4",
+      "claim": "The restored reciprocal field recovers Stage3 recall above the #719 mean 2,234.33 and v9 2,266.",
+      "prediction": "Direction open: the target changed materially (Procrustes vs v13 0.0524) but the change could still lose signal.",
+      "measurement": "NOT RUN: this issue forbids Stage2/Stage3/Stage4; the authorised run decides.",
+      "status": "OPEN"
+    }
+  ],
+  "falsifiers": [
+    "alpha != 1 at the wedge calibration or != 0 at m3 -> endpoint fidelity lost.",
+    "wedge or m3 Procrustes >= 0.05 -> the unified kernel is not transferable.",
+    "recip enhanced_share stays near 0.02 -> the saturating collapse remains."
+  ]
+}

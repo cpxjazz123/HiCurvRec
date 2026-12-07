@@ -1,0 +1,19 @@
+{
+  "schema": "genrec.issue802.red_proof/1",
+  "checks": {
+    "non_saturating_regime_weight": false,
+    "v14_rule_string": false,
+    "balanced_median_centering": false,
+    "enhanced_share_healthy": false
+  },
+  "failed": [
+    "non_saturating_regime_weight",
+    "v14_rule_string",
+    "balanced_median_centering",
+    "enhanced_share_healthy"
+  ]
+}
+Traceback (most recent call last):
+  File "/fs04/ar57/wenyu/GeneRec/results/research/issue802/red_proof.py", line 22, in <module>
+    assert not failed, "expected failures against v13: " + ", ".join(failed)
+AssertionError: expected failures against v13: non_saturating_regime_weight, v14_rule_string, balanced_median_centering, enhanced_share_healthy
