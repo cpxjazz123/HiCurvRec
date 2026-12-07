@@ -440,3 +440,11 @@
 - 1-epoch 量级审计：`recon=0.1867`、`align=11.03`、`pred=13.53`、`unique=0.0565`；核心梯度占比 `align=0.997`、`recon=0.067`、`pred=0.061` → 按 v2 §5.2 写 `normalization_checked=true` 与口径核查（论文 768 维平方 L2 与 InfoNCE/focal 对数似然量级差异，非 MSE 口径 bug）。
 - 100-epoch 动力学哨兵：collision 0.976→0.653（仍 >0.40，触发码本退化 warning）；L1/L2/L3 活跃码 10/45/256；`K_eff` 8.51/6.83/3.06（未触发 ≤1.1）；checkpoint 重载 `differing_items=0`。正式全链前需先排查 L1/L2 塌缩。
 - 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/8e68110ddb6a50abc2b57249615817f8e748f2d0__noconfig__issue817.json`（v2，paper path，10/10 behaviors），`audit_ten.py` **20/20 ALIGNED**。未启动 1000-epoch 正式 Stage2/Stage3。
+
+### 2026-12-07 #819：MME-SID v2 重对齐（官方 MM-RQ-VAE per-batch、参数耦合与量级审计）
+
+- 对照官方仓库 `MME-SID@691b4604d548`：`train_tokenizer_MM.sh` batch 1024 / lr 2e-4 / `--recon 3`；`trainer_new_mm.py` 在 batch 循环内 `optimizer.step()`；`align=0.01` 同时作为 RQ commitment `mu`；MMD 为 tllib `GaussianKernel(alpha=0.5)` 的 running-sigma MK-MMD；InfoNCE 默认 τ=0.1。论文附录 α=1/β=1e-3 与代码不同，按 Issue 以代码为准并记录。
+- 原地修改 `stage2_RQ-VAE/reproduce/TIGER_2018_mmesid_rq`：batch 1024、LR 2e-4、BETA 0.01、per-batch 更新（10 步/epoch）、`RECON_WEIGHT=3.0`、新增 `SCHEDULE_EPOCHS`；新增逐项梯度采集与逐层码本诊断；测试 `9 passed`（新增 4 个）。
+- 1-epoch 审计：recon 1.1534、quant 0.0006、align 7.2662；加权核心梯度占比 recon 0.9999、align 0.0305、quant 4.3e-5（辅助项未主导，口径写入证据）。
+- 100-epoch 哨兵：collision 0.418→0.3906（epoch 10–50 曾塌缩到 ~0.99）；活跃码 7/190/251，`K_eff` 1.067/1.038/1.007 → 触发码本塌缩 warning；协同分支 3/3/9；重载 `differing_items=0`。正式全链前需先排查。
+- 证据 `results/research/issue354/mechanism_evidence/TIGER_2018_mmesid_rq/alignment/5bf6b3499eb9__610c8e117932__issue819.json`（v2，code path，7/7 behaviors），`audit_ten.py` **20/20 ALIGNED**。未启动 1000-epoch 正式 Stage2/Stage3。

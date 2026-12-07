@@ -1,0 +1,285 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_mmesid_rq",
+    "commit": "5bf6b3499eb93a86f5d9b7cf623e154711b0cb87",
+    "source_digest": "d600b76d9666f1c48495494fe2069a535c25b6d307514b68cc5bed1e3c7e515f",
+    "config_sha256": "610c8e11793264fc7e3151322f5b3cd387f42e3177467c89d84a93a40eb05b5d",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 1024,
+      "LR": 0.0002,
+      "WEIGHT_DECAY": 0.0001,
+      "OPTIMIZER": "AdamW",
+      "EPOCHS": 100,
+      "SCHEDULE_EPOCHS": 1000,
+      "STEPS_PER_EPOCH": 10,
+      "PER_BATCH_OPTIMIZER_STEP": true,
+      "BETA": 0.01,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "SEED": 42
+    }
+  },
+  "reference": {
+    "id": "https://github.com/Applied-Machine-Learning-Lab/MME-SID @ 691b4604d548be8de4ce6f98626ce62a58480591",
+    "commit": "691b4604d548be8de4ce6f98626ce62a58480591",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/19_MME-SID.md",
+        "sha256": "b260203e98cd8fdccfe1d5cedf0b7cfb9b5765eccda69f6e1d0724cf018646d2"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+      },
+      {
+        "path": "reprodce_data/code/MME-SID/MM-RQ-VAE/train_tokenizer_MM.sh",
+        "sha256": "807612cca55dbfe5d2fba30296b80ac62ca1c8fd7796f140501aae7829553179"
+      },
+      {
+        "path": "reprodce_data/code/MME-SID/MM-RQ-VAE/main_new_MM.py",
+        "sha256": "fd13586adcc86d73f6fd7315749f08a8fd14758ea677041395ef9f9d9152f0d0"
+      },
+      {
+        "path": "reprodce_data/code/MME-SID/MM-RQ-VAE/trainer_new_mm.py",
+        "sha256": "69e0ef17b1dab5ddb5c7036696156b2832180bcff2926a5e2a7b3d69f8d5bd74"
+      },
+      {
+        "path": "reprodce_data/code/MME-SID/MM-RQ-VAE/rqvae_mm.py",
+        "sha256": "b469716ecb8820212455912aadd5ade018a3b2de8f7213e6e759550fd72775d3"
+      },
+      {
+        "path": "reprodce_data/code/MME-SID/MM-RQ-VAE/rq_mm.py",
+        "sha256": "31fc6fb61b0e869036598d104da64e3815b3aa89419bde9501ecabf6faa1d6b8"
+      },
+      {
+        "path": "reprodce_data/code/MME-SID/MM-RQ-VAE/vq_mm.py",
+        "sha256": "58c6694e082069dd086fb2c8c8998fd1eb0c8ddbd37ad56a5ca079e17cbd2772"
+      }
+    ],
+    "symbols": [
+      "rqvae_mm.RQVAE",
+      "rqvae_mm.RQVAE.compute_loss",
+      "rq_mm.ResidualVectorQuantizer",
+      "vq_mm.VectorQuantizer",
+      "trainer_new_mm.Trainer._train_epoch",
+      "train_tokenizer_MM.sh"
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "Amazon-2018 has no image modality. The paper's three modalities (collaborative 64-d, text 1280-d LLM2CLIP, visual 1280-d LLM2CLIP) are approximated by two: the frozen project sentence-T5 embedding (768-d) as the main branch and the frozen 64-d collaborative feature as the auxiliary branch. The visual branch is absent, so L_Align has one cross-modal pair (main-collab) instead of c-t + c-v, and L_Recon has two MMD terms instead of three. The main modality is not the paper's 1280-d LLM2CLIP text embedding. No image or other modality data exists in this project; nothing is fabricated.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 1024,
+        "candidate": 1024,
+        "reason": "official train_tokenizer_MM.sh --batch_size 1024; recorded runs are single-GPU world_size=1, so the per-rank constant is the global batch"
+      },
+      "lr": {
+        "paper": "AdamW 2e-4",
+        "candidate": "AdamW 0.0002",
+        "reason": "official train_tokenizer_MM.sh --lr 2e-4; the argparse default 1e-3 is not the launched run"
+      },
+      "step_per_epoch": {
+        "paper": "per batch optimizer.step() (trainer_new_mm.py::_train_epoch)",
+        "candidate": "per batch: 10 optimizer/scheduler steps per epoch over 9,892 train items",
+        "reason": "Issue #819 removed the old epoch-level accumulated update; epoch-level zero_grad/step no longer exist"
+      },
+      "loss_weights": {
+        "recon": {
+          "paper": 3.0,
+          "candidate": 3.0,
+          "reason": "official train_tokenizer_MM.sh --recon 3; the paper Eq. (8) leaves L_Recon unweighted (gamma=1 applies to the RQ term), so this is an explicit paper/code gap and the code wins per Issue #819"
+        },
+        "quant": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "official --quant_loss_weight default 1.0"
+        },
+        "commitment": {
+          "paper": 1.0,
+          "candidate": 0.01,
+          "reason": "official code wires mu=align=0.01 into VectorQuantizer; the paper appendix prints alpha=1; code wins per Issue #819"
+        },
+        "align": {
+          "paper": 0.001,
+          "candidate": 0.01,
+          "reason": "official --align default 0.01; the paper appendix prints beta=1e-3; code wins per Issue #819"
+        }
+      }
+    },
+    "mmd": "tllib/dalib MK-MMD, one GaussianKernel(alpha=2^-1=0.5), running sigma^2 = alpha * mean pairwise squared distance on the detached concatenated batch, estimator includes the +2/(B-1) diagonal correction",
+    "infonce": "info_nce.InfoNCE default temperature 0.1, cosine similarity, in-batch diagonal positives, one main-collab pair",
+    "optimizer": "AdamW, weight_decay 1e-4, gradient clip 1.0, seed 42",
+    "schedule": "50-epoch warmup + linear decay over SCHEDULE_EPOCHS=1000, applied per optimizer step; the 100-epoch sentinel is the first 100 epochs of this production schedule",
+    "epochs": "project budget 1000 epochs with no early stop; the official script defaults to 20000 epochs with early-stop patience maxe=2000, not run here",
+    "architecture": "frozen TIGER RQ-VAE: 768->512->256->128->32 encoder, codebooks 3x256x32, Sinkhorn on the last level during training, hard argmin at inference; the official shell's --layers 4096 / --e_dim 4096 values are not used because the frozen evaluation boundary fixes the codebook spec",
+    "modalities": [
+      "sentence_t5_768d",
+      "frozen_collab_64d"
+    ],
+    "official_script": "reprodce_data/code/MME-SID/MM-RQ-VAE/train_tokenizer_MM.sh @ 691b4604d548"
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "mkmmd_forward_backward",
+        "input": "same 6x5 source/target tensors and upstream gradient",
+        "reference": "tllib/dalib GaussianKernel(alpha=0.5) running sigma + MK-MMD non-linear estimator",
+        "candidate": "mme_sid.MultipleKernelMaximumMeanDiscrepancy / GaussianKernel",
+        "max_abs_error": 1.210719347000122e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue819/alignment_metrics.json"
+      },
+      {
+        "name": "infonce_forward_backward",
+        "input": "same 8x4 query/positive tensors and upstream gradient",
+        "reference": "info_nce.InfoNCE default in-batch diagonal objective, temperature 0.1",
+        "candidate": "mme_sid.info_nce",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue819/alignment_metrics.json"
+      },
+      {
+        "name": "dual_branch_rq_forward",
+        "input": "same semantic/collaborative inputs and codebook weights",
+        "reference": "independent residual Euclidean argmin + codebook/commitment formulas",
+        "candidate": "model.RQVAE semantic and collaborative RQLayer; tokens_equal, quantized max error",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue819/alignment_metrics.json"
+      },
+      {
+        "name": "total_loss_and_parameter_gradients",
+        "input": "same model weights, two-modality batch and backward pass",
+        "reference": "independent MK-MMD + InfoNCE total with 3*recon + 1*quant + 0.01*align",
+        "candidate": "mme_sid.MMELoss",
+        "max_abs_error": 4.76837158203125e-07,
+        "threshold": 2e-05,
+        "passed": true,
+        "artifact": "results/research/issue819/alignment_metrics.json"
+      },
+      {
+        "name": "codebook_occupancy_diagnostics",
+        "input": "8-code codebook and known token counts",
+        "reference": "empirical prior, O_pi = sum pi_i pi_j exp(-d^2/(4 sigma^2)), K_eff=1/O_pi, entropy perplexity",
+        "candidate": "mme_sid.codebook_diagnostics",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue819/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_step_and_official_parameters",
+        "input": "3-batch unit test plus the real train_start record",
+        "reference": "official trainer_new_mm.py calls optimizer.step() inside the batch loop; train_tokenizer_MM.sh uses batch 1024 and lr 2e-4",
+        "candidate": "3 batches -> 3 optimizer/scheduler steps; real steps_per_epoch=10, per_batch_optimizer_step=true, batch 1024, lr 2e-4",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue819/run/training_metrics.jsonl"
+      },
+      {
+        "name": "real_entry_1epoch_smoke_and_reload",
+        "input": "real train_rqvae.main, 1 epoch = 10 per-batch updates at batch 1024",
+        "reference": "finite recon/MMD/quant/InfoNCE, 9,922-item SID export, checkpoint reload differing_items=0",
+        "candidate": "losses recon=1.153443 main_mmd=0.733995 collab_mmd=0.419448 quant=0.000600 align=7.266203; reload=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue819/scale_audit.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "recon": 1.1534425020217896,
+      "main_mmd": 0.7339948415756226,
+      "collab_mmd": 0.4194476902484894,
+      "quant": 0.000600162660703063,
+      "align": 7.2662034034729
+    },
+    "grad_norm_share": {
+      "recon": 0.999852159826762,
+      "main_mmd": 0.9886304363545785,
+      "collab_mmd": 0.14878912894286186,
+      "quant": 4.299714525468407e-05,
+      "align": 0.030491407416393917
+    },
+    "grad_norm_scope": "main + collab encoder/rq/decoder",
+    "grad_norm_definition": "share = ||grad (weighted addend)|| / ||grad total|| on main+collab encoder/rq/decoder; recon is weighted by 3, align by 0.01",
+    "normalization_checked": true,
+    "imbalance_note": "Checked against the official objective, no normalization/MSE bug. Raw 1-epoch values: recon 1.1534 (main MMD 0.7340 + collab MMD 0.4194), quant 0.0006, InfoNCE 7.2662. The official total weights are recon=3 and align=0.01, so the gradient capture differentiates the weighted addends: recon norm 7.3354, align 0.2234, quant 0.0003 vs total 7.3365. Weighted shares: recon 0.9999, main_mmd 0.9886, collab_mmd 0.1488, align 0.0305, quant 4.3e-5. The auxiliary align share is 0.030 < 0.9 and the raw loss ratio align/recon = 6.3 < 10, so no imbalance exemption is needed; the fields are recorded for transparency. MMD is the tllib non-linear kernel estimator with running sigma^2 = 0.5 * mean pairwise squared distance and the +2/(B-1) correction, not an MSE; the reconstruction compares the decoded outputs against the inputs in both branches. Input mean squared L2 norms: sentence-T5 0.3838, collaborative 0.9991. The raw InfoNCE magnitude is expected at batch 1024 (log 1024 = 6.93 plus modal mismatch) and enters the total only through the 0.01 weight."
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 1024,
+    "metrics": {
+      "active_codes": [
+        7,
+        190,
+        251
+      ],
+      "perplexity": [
+        6.585085535246393,
+        130.03613129384013,
+        160.78537614357444
+      ],
+      "collision": 0.39064704696633745,
+      "O_pi": 0.9934791947961339,
+      "K_eff": 1.0065636051947764,
+      "O_pi_per_level": [
+        0.9370494581723536,
+        0.9637113626840228,
+        0.9934791947961339
+      ],
+      "K_eff_per_level": [
+        1.067179529616747,
+        1.03765508919072,
+        1.0065636051947764
+      ],
+      "raw_unique": 6046,
+      "items": 9922,
+      "sigma2": 1.0,
+      "collab_active_codes": [
+        3,
+        3,
+        9
+      ]
+    },
+    "trend_artifact": "results/research/issue819/dynamics_sentinel.json",
+    "risk": "K_eff 1.067/1.038/1.007 <= 1.1 and O_pi 0.937/0.964/0.993 trigger the codebook collapse/oversmoothing warning; collision 0.3906 is just below the 0.40 collision threshold at epoch 100. Trend: epoch 5 healthy (used 190/160/181, collision 0.4179), epoch 10-50 collapsed (4 active codes, collision ~0.99), recovery from epoch 55; L1 still uses only 7/256 codes at epoch 100 and the collaborative branch collapses to 3/3/9 codes. This is consistent with the two-modality approximate adaptation and the official MMD + RQ dynamics (commitment beta=0.01, align 0.01); diagnose before any authorized full run."
+  },
+  "checked_at": "2026-12-07T20:20:00+00:00",
+  "experiment_records": {
+    "formal_stage2": "not_run_per_issue",
+    "formal_stage3": "not_run_per_issue",
+    "one_epoch_smoke": {
+      "recon": 1.1534425020217896,
+      "main_mmd": 0.7339948415756226,
+      "collab_mmd": 0.4194476902484894,
+      "quant": 0.000600162660703063,
+      "align": 7.2662034034729
+    },
+    "one_epoch_collision": 0.9163475105825438,
+    "reload_differing_items": 0,
+    "dynamics_sentinel_epochs": 100,
+    "dynamics_sentinel_collision": 0.39064704696633745,
+    "tests": "9 passed (Issue #819 added 4 tests; Issue #798 baseline 6)"
+  }
+}
