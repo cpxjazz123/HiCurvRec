@@ -1,0 +1,63 @@
+{
+  "schema": "genrec.issue830.diagnosis/1",
+  "issue": 830,
+  "arm": "TIGER_2018_graphwedge_geokernel_v21_rq",
+  "choice": "V21_LEGAL_FRONTIER_NO_579_GAP_CLOSURE",
+  "baseline": {
+    "v11": "graphwedge_geokernel_v11 (#785)",
+    "v20": "graphm4_geokernel_v20 (#827, formula applied to the wedge)",
+    "expert_579": "graphwedge_riccisigned_v3 (#579, forbidden K_- * K_+ double kernel)"
+  },
+  "wedge": {
+    "anisotropy": 0.25097945796983356,
+    "transition": 0.0,
+    "asymmetry": 1.0,
+    "negative_mass": 1.0,
+    "gate": 0.0,
+    "abs_weight_effective": 2.0,
+    "norm_weight_effective": 0.5,
+    "local_weight_effective": 0.2,
+    "amplitude_map": "affine envelope (alpha=1)",
+    "kernel_v21": {"min": 0.16064349794361538, "q25": 0.4640553412809887,
+                   "q50": 0.7465633680217469, "q75": 0.8924744512938602,
+                   "max": 1.1606462246907645, "mean": 0.6714176253714156,
+                   "enhanced_share": 0.050110953156964046},
+    "target": {"path": "results/research/issue830/graphwedge_geokernel_v21_coords.npz",
+               "sha256": "6ec370fdeef5ea504e3873af04d932c3c48b4aa06a84f3e3ef7f64165975bb2b",
+               "valid": 9913, "motif_edges": 230728}
+  },
+  "kernel_reference": {
+    "v11": {"min": 0.16064349794361538, "max": 1.1674234633364946, "mean": 0.6712417110106745},
+    "v579": {"min": 0.16064349794351607, "max": 1.2270492187595805, "mean": 0.6718922083154647}
+  },
+  "spectrum": {
+    "v21_effective_rank": 27.08280807420179,
+    "v11_effective_rank": 27.097977527482737,
+    "v579_effective_rank": 27.06472255334109,
+    "v21_top5": [1.4792157549143552, 0.7932665196369196, 0.7611017391692722,
+                 0.7143274903520827, 0.6353336044101865],
+    "v579_top5": [1.471474482116656, 0.7883467028329354, 0.7560364101830597,
+                  0.7096248964658296, 0.6340733211873466]
+  },
+  "comparison": {
+    "procrustes_v21_vs_v11": 0.043467758411280304,
+    "procrustes_v21_vs_579": 0.5069498448920854,
+    "procrustes_v11_vs_579": 0.5071317688857955,
+    "procrustes_scale_v21_vs_v579": 0.8619755535954341
+  },
+  "hypotheses": {
+    "H1_signed_vs_abs_local": "REFUTED as bridge: v11 (unsigned, affine) to v21 (signed, affine) moves the target by 0.0435, but both remain 0.507 from #579.",
+    "H2_amplitude_tail": "REFUTED: every tested amplitude variant (product, 50/50 blend, sum, tanh) increases the #579 distance (0.953, 0.578, 0.607, 0.793 vs 0.507).",
+    "H3_score_transition": "REFUTED: forcing wedge w = 0.25/0.50/0.75/1.00 increases the #579 distance (0.594, 0.677, 0.791, 0.853 vs 0.507).",
+    "H4_forbidden_double_kernel": "SUPPORTED: #579's K_- * K_+ double kernel is the only mechanism whose edge-level assignment produces the 41-hit L3 advantage; it is explicitly forbidden."
+  },
+  "variant_probe": {
+    "amplitude": {"v20": 0.5069498448920854, "product": 0.9527, "blend50": 0.5782,
+                  "sum": 0.6065, "tanh": 0.7925},
+    "score_transition": {"w0.00": 0.5069498448920854, "w0.25": 0.5941, "w0.50": 0.6769,
+                         "w0.75": 0.7909, "w1.00": 0.8525}
+  },
+  "five_motif": {"m4": 0.0, "m3": 0.0, "recip": 0.0, "ffl": 0.0},
+  "five_motif_basis": "v21 is the v20 formula with only the wedge calibration rebound; every constant, score, amplitude and adjacency builder is unchanged. m3/m4/ffl have alpha=0 and recip alpha=7.6e-8, so their v20 targets are reproduced exactly; the frozen v20 target shas are m4 7fbf2a33...d638537, m3 d9ae3212...80b861, recip 76d36667...e50e03b, ffl e2db5b28...8e4cbd.",
+  "verdict": "NO_LEGAL_IMPROVEMENT: the #579 target is 0.507 Procrustes away from both v11 and v21 while their spectra and marginal kernel weights are nearly identical; the gap is the forbidden edge-level double-kernel assignment, not signed weights, the score transition, the amplitude tail or rank-32 spectrum."
+}

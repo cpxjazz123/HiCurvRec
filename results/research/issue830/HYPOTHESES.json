@@ -1,0 +1,20 @@
+{
+  "schema": "genrec.issue830.hypotheses/1",
+  "issue": 830,
+  "H1": {"name": "signed local weights bridge the #579 gap",
+         "prediction": "v21(signed) should be closer to #579 than v11(unsigned)",
+         "test": "Procrustes v21 vs #579 vs v11 vs #579",
+         "result": "REFUTED", "evidence": "0.50695 vs 0.50713; the signed change moves only 0.0435"},
+  "H2": {"name": "amplitude tail (tanh/blend) approaches #579",
+         "prediction": "some convex map of m_asym and tanh lowers the #579 residual",
+         "test": "product/blend50/sum/tanh amplitude variants",
+         "result": "REFUTED", "evidence": "0.9527/0.5782/0.6065/0.7925, all above 0.5069"},
+  "H3": {"name": "score transition w>0 on the wedge approaches #579",
+         "prediction": "forcing w=0.25..1.0 lowers the #579 residual",
+         "test": "score composition sweep on the wedge",
+         "result": "REFUTED", "evidence": "0.5941/0.6769/0.7909/0.8525, all above 0.5069"},
+  "H4": {"name": "the #579 advantage is the forbidden K_- * K_+ edge assignment",
+         "prediction": "marginal kernel and spectrum are nearly identical; only direction (edge assignment) differs",
+         "test": "kernel min/mean/max, effective rank, top-5 spectrum, L3 first-failure counts",
+         "result": "SUPPORTED", "evidence": "marginal/spectrum deltas <=0.066/0.008; Procrustes 0.507; L3|L2 0.7057 vs 0.6925"}
+}
