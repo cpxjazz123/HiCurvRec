@@ -1,0 +1,131 @@
+........F.F.FF.......................................                    [100%]
+=================================== FAILURES ===================================
+____________ test_zero_curvature_end_to_end_matches_graphm4_bitwise ____________
+
+    def test_zero_curvature_end_to_end_matches_graphm4_bitwise():
+        g = _cycle(64)
+        ids = np.arange(64, dtype=np.int64)
+        cal = {'item_ids': ids, 'curvatures': np.zeros(4), 'gain': 0.0}
+>       got, _ = K.build_target(g, ids, calibration=cal, rank=8)
+
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/tests/test_geokernel_v11_m4.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/geokernel_v11_m4.py:149: in build_target
+    arrays=GM4.build_arrays(graph,item_ids,seed=seed,rank=rank)
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/graphm4.py:98: in build_arrays
+    coords, mu, sd = GC.standardize(raw, valid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = array([[0., 0., 0., 0., 0., 0., 0., 0.],
+       [0., 0., 0., 0., 0., 0., 0., 0.],
+       [0., 0., 0., 0., 0., 0., 0., ...   [0., 0., 0., 0., 0., 0., 0., 0.],
+       [0., 0., 0., 0., 0., 0., 0., 0.],
+       [0., 0., 0., 0., 0., 0., 0., 0.]])
+valid = array([False, False, False, False, False, False, False, False, False,
+       False, False, False, False, False, False,...False, False, False, False, False,
+       False, False, False, False, False, False, False, False, False,
+       False])
+
+    def standardize(raw: np.ndarray, valid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        raw = np.asarray(raw, dtype=np.float64)
+        valid = np.asarray(valid, dtype=bool)
+        if raw.ndim != 2 or valid.shape != (raw.shape[0],):
+            raise ValueError("raw/valid shape mismatch")
+        if not bool(valid.any()):
+>           raise ValueError("no valid row to standardise")
+E           ValueError: no valid row to standardise
+
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/graphcoord.py:176: ValueError
+_____________ test_same_degree_topologies_produce_different_motifs _____________
+
+    def test_same_degree_topologies_produce_different_motifs():
+        c4, k4 = _c4(), _k4()
+>       assert np.array_equal(np.asarray(c4.sum(axis=1)).ravel(),
+                              np.asarray(k4.sum(axis=1)).ravel())
+E       AssertionError: assert False
+E        +  where False = <function array_equal at 0x7f8b75837fb0>(array([2., 2., 2., 2.]), array([3., 3., 3., 3.]))
+E        +    where <function array_equal at 0x7f8b75837fb0> = np.array_equal
+E        +    and   array([2., 2., 2., 2.]) = <built-in method ravel of numpy.ndarray object at 0x7f89cd5540f0>()
+E        +      where <built-in method ravel of numpy.ndarray object at 0x7f89cd5540f0> = array([[2.],\n       [2.],\n       [2.],\n       [2.]]).ravel
+E        +        where array([[2.],\n       [2.],\n       [2.],\n       [2.]]) = <built-in function asarray>(matrix([[2.],\n        [2.],\n        [2.],\n        [2.]]))
+E        +          where <built-in function asarray> = np.asarray
+E        +          and   matrix([[2.],\n        [2.],\n        [2.],\n        [2.]]) = sum(axis=1)
+E        +            where sum = <4x4 sparse matrix of type '<class 'numpy.float64'>'\n	with 8 stored elements in Compressed Sparse Row format>.sum
+E        +    and   array([3., 3., 3., 3.]) = <built-in method ravel of numpy.ndarray object at 0x7f89cd4cce70>()
+E        +      where <built-in method ravel of numpy.ndarray object at 0x7f89cd4cce70> = array([[3.],\n       [3.],\n       [3.],\n       [3.]]).ravel
+E        +        where array([[3.],\n       [3.],\n       [3.],\n       [3.]]) = <built-in function asarray>(matrix([[3.],\n        [3.],\n        [3.],\n        [3.]]))
+E        +          where <built-in function asarray> = np.asarray
+E        +          and   matrix([[3.],\n        [3.],\n        [3.],\n        [3.]]) = sum(axis=1)
+E        +            where sum = <4x4 sparse matrix of type '<class 'numpy.float64'>'\n	with 12 stored elements in Compressed Sparse Row format>.sum
+
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/tests/test_geokernel_v11_m4.py:136: AssertionError
+____________________ test_real_target_active_and_hash_bound ____________________
+
+    def test_real_target_active_and_hash_bound():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/tests/test_geokernel_v11_m4.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/geokernel_v11_m4.py:196: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue787/graphm4_geokernel_v11_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue787/graphm4_geokernel_v11_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue787/graphm4_geokernel_v11_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+_________________ test_kernel_field_recomputes_with_zero_drift _________________
+
+    def test_kernel_field_recomputes_with_zero_drift():
+>       i = K.load_identity()
+
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/tests/test_geokernel_v11_m4.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/geokernel_v11_m4.py:196: in load_identity
+    path=Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL); i=json.loads(path.read_text())
+/usr/lib64/python3.9/pathlib.py:1194: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+/usr/lib64/python3.9/pathlib.py:1180: in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue787/graphm4_geokernel_v11_identity.json')
+name = '/fs04/ar57/wenyu/GeneRec/results/research/issue787/graphm4_geokernel_v11_identity.json'
+flags = 524288, mode = 438
+
+    def _opener(self, name, flags, mode=0o666):
+        # A stub for the opener argument to built-in open()
+>       return self._accessor.open(self, flags, mode)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue787/graphm4_geokernel_v11_identity.json'
+
+/usr/lib64/python3.9/pathlib.py:1038: FileNotFoundError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/tests/test_geokernel_v11_m4.py::test_zero_curvature_end_to_end_matches_graphm4_bitwise - ValueError: no valid row to standardise
+FAILED stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/tests/test_geokernel_v11_m4.py::test_same_degree_topologies_produce_different_motifs - AssertionError: assert False
+ +  where False = <function array_equal at 0x7f8b75837fb0>(array([2., 2., 2., 2.]), array([3., 3., 3., 3.]))
+ +    where <function array_equal at 0x7f8b75837fb0> = np.array_equal
+ +    and   array([2., 2., 2., 2.]) = <built-in method ravel of numpy.ndarray object at 0x7f89cd5540f0>()
+ +      where <built-in method ravel of numpy.ndarray object at 0x7f89cd5540f0> = array([[2.],\n       [2.],\n       [2.],\n       [2.]]).ravel
+ +        where array([[2.],\n       [2.],\n       [2.],\n       [2.]]) = <built-in function asarray>(matrix([[2.],\n        [2.],\n        [2.],\n        [2.]]))
+ +          where <built-in function asarray> = np.asarray
+ +          and   matrix([[2.],\n        [2.],\n        [2.],\n        [2.]]) = sum(axis=1)
+ +            where sum = <4x4 sparse matrix of type '<class 'numpy.float64'>'\n	with 8 stored elements in Compressed Sparse Row format>.sum
+ +    and   array([3., 3., 3., 3.]) = <built-in method ravel of numpy.ndarray object at 0x7f89cd4cce70>()
+ +      where <built-in method ravel of numpy.ndarray object at 0x7f89cd4cce70> = array([[3.],\n       [3.],\n       [3.],\n       [3.]]).ravel
+ +        where array([[3.],\n       [3.],\n       [3.],\n       [3.]]) = <built-in function asarray>(matrix([[3.],\n        [3.],\n        [3.],\n        [3.]]))
+ +          where <built-in function asarray> = np.asarray
+ +          and   matrix([[3.],\n        [3.],\n        [3.],\n        [3.]]) = sum(axis=1)
+ +            where sum = <4x4 sparse matrix of type '<class 'numpy.float64'>'\n	with 12 stored elements in Compressed Sparse Row format>.sum
+FAILED stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/tests/test_geokernel_v11_m4.py::test_real_target_active_and_hash_bound - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue787/graphm4_geokernel_v11_identity.json'
+FAILED stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v11_rq/tests/test_geokernel_v11_m4.py::test_kernel_field_recomputes_with_zero_drift - FileNotFoundError: [Errno 2] No such file or directory: '/fs04/ar57/wenyu/GeneRec/results/research/issue787/graphm4_geokernel_v11_identity.json'
+4 failed, 49 passed in 125.17s (0:02:05)
