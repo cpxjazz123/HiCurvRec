@@ -1,0 +1,59 @@
+{
+  "schema": "genrec.issue826.module_checks/1",
+  "model_byte_identical_to_copy_source": true,
+  "baseline_head_sha": "recorded in PROVENANCE.json",
+  "source_matches_baseline": true,
+  "model_files": ["__init__.py", "layers.py", "model.py", "utils.py"],
+  "trainer_wiring": {
+    "imports": "import geokernel_v20_ffl as GK",
+    "target": "REPO_ROOT.joinpath(*GK.TARGET_REL)",
+    "identity": "GK.load_identity(FFL_IDENTITY) + path/sha256 checks",
+    "arm_name": "TIGER_2018_graphffl_geokernel_v20_rq",
+    "mechanism": "curvature_anisotropy_score_transition_geo_kernel_v20_ffl"
+  },
+  "kernel": {
+    "asymmetry_rule": "rho*exp(-(rho-1)^2)",
+    "norm_weight_rule": "constant 0.5",
+    "transition": {"low": 0.265, "width": 0.02},
+    "anisotropy": 0.2910170097984951,
+    "score_transition": 1.0,
+    "effective_abs_weight": 0.0,
+    "effective_local_weight": 1.0,
+    "kernel_min": 0.8203449261891588,
+    "kernel_max": 1.195005428035119,
+    "kernel_mean": 0.9656942057802127,
+    "enhanced_share": 0.41062964521105033,
+    "damped_share": 0.5893703547889496
+  },
+  "directed": {
+    "motif_edges": 71310,
+    "asymmetric_edges": 135118,
+    "valid": 6883,
+    "csr_order_preserved": true,
+    "symmetrised": false
+  },
+  "target": {
+    "path": "results/research/issue826/graphffl_geokernel_v20_coords.npz",
+    "sha256": "e2db5b2807cecc35ee3d6fe13445e976d5880666317a04d268e1c661768e4cbd",
+    "content_digest": "6ce3feee745180c8ae106da7833dd2d449cd084cde1a0434408f6d9ef8390a3b",
+    "note": "bitwise identical to the #774 v9 target"
+  },
+  "fidelity": {
+    "graphwedge_vs_v11": 0.0435,
+    "graphm3_vs_v13": 0.0081,
+    "graphm4_vs_v11": 0.1831,
+    "graphrecip_vs_v18": 0.0,
+    "graphffl_vs_v9": 0.0,
+    "graphffl_k_min": 0.8203449261891588
+  },
+  "tests": {"passed": 57, "failed": 0, "log": "PYTEST.log"},
+  "ddp_smoke": {
+    "world_size": 4,
+    "backend": "gloo",
+    "loss": 30.431882567997853,
+    "finite_grad": true,
+    "nonzero_grad": true,
+    "log": "DDP_SMOKE.log"
+  },
+  "verdict": "PARTIAL_NEGATIVE: ffl target achieved exactly; m4 fidelity fails; five-motif conjunction infeasible under a monotone gate (documented Pareto)"
+}

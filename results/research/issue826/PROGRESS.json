@@ -1,0 +1,34 @@
+{
+  "issue": 826,
+  "arm": "TIGER_2018_graphffl_geokernel_v20_rq",
+  "mode": "FROZEN",
+  "status": "COMPLETED_NEGATIVE",
+  "done": ["C1", "C2", "C3"],
+  "target": {
+    "path": "results/research/issue826/graphffl_geokernel_v20_coords.npz",
+    "sha256": "e2db5b2807cecc35ee3d6fe13445e976d5880666317a04d268e1c661768e4cbd",
+    "content_digest": "6ce3feee745180c8ae106da7833dd2d449cd084cde1a0434408f6d9ef8390a3b",
+    "valid": 6883,
+    "motif_edges": 71310,
+    "asymmetric_edges": 135118,
+    "note": "bitwise identical to the #774 v9 target"
+  },
+  "fidelity": {
+    "graphwedge_vs_v11": 0.0435,
+    "graphm3_vs_v13": 0.0081,
+    "graphm4_vs_v11": 0.1831,
+    "graphrecip_vs_v18": 0.0,
+    "graphffl_vs_v9": 0.0,
+    "graphffl_k_min": 0.8203449261891588
+  },
+  "transition": {"low": 0.265, "width": 0.02},
+  "tests": {"passed": 57, "log": "PYTEST.log"},
+  "ddp": {"world_size": 4, "loss": 30.431882567997853, "log": "DDP_SMOKE.log"},
+  "conclusion": "PARTIAL_NEGATIVE: ffl target achieved exactly (= v9); m4 fails 0.1831; monotone-gate five-motif conjunction infeasible (Pareto documented).",
+  "not_run": ["Stage2", "SID export/admission", "Stage3", "Stage4", "R2"],
+  "failed": ["C1 m4 fidelity"],
+  "infra_faults": [],
+  "running": [],
+  "blocked_by": null,
+  "updated_at": "2026-12-07T21:56:00+11:00"
+}
