@@ -1,0 +1,133 @@
+{
+  "schema": "genrec.issue940.stage2_metrics/1",
+  "tag": "R1",
+  "run_result_dir": "results/stage2_RQ-VAE/_runs/stage2_a0f499a2d248406c9efe17ee501238ef/TIGER_2018_graphrecip_geokernel_v35_rq/result",
+  "items": 9922,
+  "K": 256,
+  "sid_sha256": "9f8b578eba43ab1e9edd5363adec73766eae54761aec576c1cf8b4731d674cbb",
+  "l1_unique": 246,
+  "l1_collision": 0.9752066115702479,
+  "l1_top1_share": 0.012295908083047773,
+  "prefix2_unique": 6349,
+  "prefix2_collision": 0.3601088490223745,
+  "triple_unique": 9496,
+  "triple_collision": 0.042934892158838944,
+  "prefix2_conditional_collision": 0.006086746860366214,
+  "full4_unique": 9922,
+  "l1_hard_er": 0.9877040919169522,
+  "occupancy": [
+    {
+      "layer": 1,
+      "used": 246,
+      "K": 256,
+      "top1_share": 0.012295908083047773
+    },
+    {
+      "layer": 2,
+      "used": 255,
+      "K": 256,
+      "top1_share": 0.021467446079419472
+    },
+    {
+      "layer": 3,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.01138883289659343
+    },
+    {
+      "layer": 4,
+      "used": 11,
+      "K": 256,
+      "top1_share": 0.9570651078411611
+    }
+  ],
+  "pnc": {
+    "L1": {
+      "P": 0.0061869195325230004,
+      "N": 246,
+      "C": 0.9938130804674771
+    },
+    "L2": {
+      "P": 0.007909466464912916,
+      "N": 255,
+      "C": 0.9920905335350871
+    },
+    "L3": {
+      "P": 0.0041191074700340545,
+      "N": 256,
+      "C": 0.995880892529966
+    }
+  },
+  "entropy": {
+    "L1": 5.24126372143065,
+    "L2": 5.088233190738864,
+    "L3": 5.5214719603255045
+  },
+  "entropy_norm": {
+    "L1": 0.9451931473624041,
+    "L2": 0.9175960988956983,
+    "L3": 0.9957250269461336
+  },
+  "graphcoord_summary": {
+    "issue": 839,
+    "arm": "TIGER_2018_graphrecip_geokernel_v35_rq",
+    "mechanism": "triangle_motif_spectral_coordinate",
+    "epochs": 1000,
+    "world_size": 1,
+    "single_card": true,
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue953/graphrecip_geokernel_v35_coords.npz",
+    "target_digest": "80620d7d81d22dc6d0461ab0e555603989e5a8cc74d4e707ba4dda674ea90a57",
+    "target_coverage": 0.20681314251159041,
+    "raw_shape": [
+      9922,
+      3
+    ],
+    "sid_shape": [
+      9922,
+      4
+    ],
+    "collision": 0.043035678290667234,
+    "raw_unique": 9495,
+    "raw_total": 9922,
+    "occupancy": {
+      "l1_unique": 246,
+      "l1_max_bucket": 122,
+      "l2_unique": 255,
+      "l2_max_bucket": 213,
+      "l3_unique": 256,
+      "l3_max_bucket": 113
+    },
+    "unique_after_extend": 9922,
+    "head_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_a0f499a2d248406c9efe17ee501238ef/TIGER_2018_graphrecip_geokernel_v35_rq/result/graphcoord_head.pth",
+    "head_sha256": "59f8a06b28858ca735617bdc3bb0e645eaea70d2509a18a3af40cef59d9bbfdb",
+    "head_meta": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_a0f499a2d248406c9efe17ee501238ef/TIGER_2018_graphrecip_geokernel_v35_rq/result/graphcoord_head.json",
+    "audit_loss": 0.055529166013002396,
+    "audit_swap_delta": 0.0002694539725780487
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue953/graphrecip_geokernel_v35_coords.npz",
+    "sha256": "213d8d5995fdbaf9186f0d2bd69289523826d39fb255513308c6887ebd36cdc3",
+    "content_digest": "80620d7d81d22dc6d0461ab0e555603989e5a8cc74d4e707ba4dda674ea90a57",
+    "rule_id": "curvature_gain.geo_kernel.alpha_gated_centering.v35.recip"
+  },
+  "l1_guard": {
+    "schema": "genrec.issue927.l1_guard_capacity/1",
+    "k": 256,
+    "n": 9922,
+    "capacity_floor": 0.9741987502519653,
+    "capacity": 0.02580124974803467,
+    "l1_collision": 0.9752066115702479,
+    "l1_unique": 246,
+    "l1_norm": 0.03906249999999851,
+    "l1_norm_threshold": 0.5,
+    "unique_fraction_threshold": 0.5,
+    "l1_collapse": false,
+    "counts_for_mechanism": true,
+    "verdict": "OK"
+  },
+  "single_card": true,
+  "world_size": 1,
+  "global_batch_size": 4096,
+  "stage2_run_id": "stage2_a0f499a2d248406c9efe17ee501238ef"
+}
