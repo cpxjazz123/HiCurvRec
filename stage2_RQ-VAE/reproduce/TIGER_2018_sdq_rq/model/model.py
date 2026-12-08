@@ -6,6 +6,7 @@ from typing import Any
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from losses import build_loss, reconstruction_loss
 
@@ -49,7 +50,7 @@ class RQVAE(nn.Module):
             if item_ids is None:
                 raise ValueError("SDQ forward requires the current item ids for its local graph")
             quantized, quant_loss, unused_codes, tokens = self.rq(encoded, item_ids)
-            reconstructed = self.decoder(quantized)
+            reconstructed = F.normalize(self.decoder(quantized), dim=-1)
             return reconstructed, quant_loss, int(unused_codes), tokens
 
         quantized, quant_parts, unused_codes, tokens = self.rq(encoded)

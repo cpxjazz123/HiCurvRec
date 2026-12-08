@@ -1,0 +1,323 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-08T02:06:19+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_sdq_rq",
+    "commit": "ce5da5184873c8ec7c27c91837e7d98fc42c2fd5",
+    "source_digest": "d3b1344161c871e3c50a4018d97f696feda69fc6fa84f8515aba3ad495677170",
+    "config_sha256": "0ba76151c6e3e0cb6b60fca435313bcff70cac836a913efc2c13b352c07671af",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.0005,
+      "WEIGHT_DECAY": 0.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 1.0,
+      "VQ_TYPE": "sdq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2612.01219 + MTandHJ/SDQ@7c1eff47dd398beb2061d56236104bed382adad1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/13_SDQ-VAE.md",
+        "sha256": "64cafa220a3db6af01bd5df2ce6debf39f84b7c98f63797ef343efaa58a9f8ba"
+      },
+      {
+        "path": "reprodce_data/code/SDQ/train_sdq_vae.py",
+        "sha256": "be73fffe3c28d107a555196fb12ac536af374368842fc9e8d01ed0b5fc76eae9"
+      },
+      {
+        "path": "reprodce_data/code/SDQ/quantizer.py",
+        "sha256": "e878ed60ff2eb5f5427bce1daaf1f0ce73616274084d9ffd2de4b791b53ee91c"
+      }
+    ],
+    "equations": [
+      "train_sdq_vae.py L132: MSELoss(reduction='sum')",
+      "train_sdq_vae.py L197: recon_loss = criterion(x_hat, x) / len(items)",
+      "train_sdq_vae.py L36: --commit-weight default 1.0",
+      "train_vae.py L136-138: center + L2-normalize input; L184 normalize decoder"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The author uses commit_weight 1.0, AdamW lr 5e-4, weight decay 0.0, 200 epochs and 256-item batches. The project freezes batch 4096, 1000 epochs, L=3/K=256, the 512/256/128 MLP and the 50-epoch warmup + linear decay (the author Coach uses its own schedule). The input centering/L2 normalization and decoder L2 normalization are implemented; the reconstruction is the author's per-item squared L2. HRA graph diffusion, Sinkhorn last-level selection and commit_weight 1.0 are unchanged.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 256,
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card global 4096"
+      },
+      "lr": {
+        "paper": 0.0005,
+        "candidate": 0.0005,
+        "reason": "train_sdq_vae.py cfg default"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch (Coach optimizer.step())",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=1000*3, warmup_steps=50*3",
+        "reason": "v2 per-batch update; the old epoch-accumulated step and 1000-step schedule mismatch are removed"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "recon_loss is the full objective (per-item squared L2)"
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "auxiliary loss added once; commit_weight 1.0 inside"
+        }
+      },
+      "optimizer": {
+        "paper": "AdamW",
+        "candidate": "AdamW"
+      },
+      "weight_decay": {
+        "paper": 0.0,
+        "candidate": 0.0
+      },
+      "commit_weight": {
+        "paper": 1.0,
+        "candidate": 1.0
+      },
+      "epochs": {
+        "paper": 200,
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      },
+      "hidden_sizes": {
+        "paper": "author hidden_dims",
+        "candidate": [
+          512,
+          256,
+          128
+        ],
+        "reason": "project-frozen tokenizer width"
+      },
+      "codebook_size": {
+        "paper": "author num_codewords",
+        "candidate": 256
+      },
+      "levels": {
+        "paper": "author num_codebooks",
+        "candidate": 3
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "graph_diffusion_graph_contract",
+        "reference": "author train_sdq_vae.py: symmetric k-NN graph with self loops",
+        "candidate": "model/sdq.py build_knn_graph",
+        "input": "64x8 normalized features, k=3",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue908/alignment_metrics.json"
+      },
+      {
+        "name": "per_item_squared_l2_reconstruction",
+        "reference": "author train_sdq_vae.py: MSELoss(reduction='sum') / len(items)",
+        "candidate": "losses/reconstruction.py",
+        "input": "12x8 tensors",
+        "max_abs_error": 2.86102294921875e-06,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue908/alignment_metrics.json"
+      },
+      {
+        "name": "diffusion_forward_and_gradient",
+        "reference": "author SDQ quantizer: diffusion solve, residual cycle, Sinkhorn last level",
+        "candidate": "model/sdq.py SDQQuantizer",
+        "input": "6x8 real model forward/backward",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue908/alignment_metrics.json"
+      },
+      {
+        "name": "commit_weight_matches_author",
+        "reference": "author train_sdq_vae.py: --commit-weight default 1.0",
+        "candidate": "model/sdq.py SDQQuantizer beta",
+        "input": "candidate config",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue908/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64x8 latent",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue908/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "author Coach: optimizer.step() inside the mini-batch loop",
+        "candidate": "train_rqvae.train_epoch with counting AdamW / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue908/alignment_metrics.json"
+      },
+      {
+        "name": "official_parameter_alignment",
+        "reference": "author train_sdq_vae.py: AdamW lr 5e-4, weight_decay 0.0, commit_weight 1.0, per-item squared-L2 reconstruction",
+        "candidate": "config/train_config.json + train_rqvae constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue908/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue908/scale_audit.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue908/sentinel/reload.json"
+      },
+      {
+        "name": "pytest_suite",
+        "reference": "the candidate's issue 908 regression suite",
+        "candidate": "8 tests",
+        "input": "pytest tests -q",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_sdq_rq/tests/test_per_batch_and_audit.py"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 2.0050787925720215,
+      "quantization": 0.032439298927783966
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.9998870185542229,
+      "quantization": 0.017470225870313615
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "The author uses per-item squared L2 (MSELoss sum / items) and commit_weight 1.0. The measured losses are reconstruction 2.00508 and quantization 0.0324393; gradient shares on encoder/rq/decoder are reconstruction 0.999887 and quantization 0.0175. The auxiliary/primary ratio is 0.016 (<10) and the quantization gradient share is <0.9, so no normalization correction is needed. Inputs are centered and L2-normalised and the decoder output is L2-normalised as in the author path.",
+    "artifact": "results/research/issue908/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 75,
+          "perplexity": 39.71443546569831,
+          "O_pi": 0.6976497207083991,
+          "K_eff": 1.4333840755853695,
+          "sigma2": 0.0069487146101891994
+        },
+        {
+          "level": 1,
+          "used_codes": 60,
+          "perplexity": 36.238565715019824,
+          "O_pi": 0.19089605868374943,
+          "K_eff": 5.238452836036095,
+          "sigma2": 0.0069487146101891994
+        },
+        {
+          "level": 2,
+          "used_codes": 256,
+          "perplexity": 244.46004355576378,
+          "O_pi": 0.06389575355597185,
+          "K_eff": 15.650492315174168,
+          "sigma2": 0.0069487146101891994
+        }
+      ],
+      "sigma2": 0.0069487146101891994,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        75,
+        60,
+        256
+      ],
+      "perplexity": [
+        39.71443546569831,
+        36.238565715019824,
+        244.46004355576378
+      ],
+      "O_pi_per_level": [
+        0.6976497207083991,
+        0.19089605868374943,
+        0.06389575355597185
+      ],
+      "K_eff_per_level": [
+        1.4333840755853695,
+        5.238452836036095,
+        15.650492315174168
+      ],
+      "O_pi": 0.6976497207083991,
+      "K_eff": 1.4333840755853695,
+      "collision": 0.42783712961096554,
+      "raw_unique": 5677,
+      "items": 9922
+    },
+    "trend_artifact": "results/research/issue908/dynamics_sentinel.json",
+    "risk": "Collision peaks at 0.8062 at epoch 20 and settles at 0.4278 with 5,677 unique three-code SIDs at epoch 100; active codes are 75/60/256 and K_eff 1.43/5.24/15.65 under Var(Z). The v2 audit emits the collision warning; no formal Stage2/Stage3 was started."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #908 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "metrics": {
+      "one_epoch_collision": 0.029530336625680276,
+      "sentinel_collision": 0.42783712961096554
+    }
+  }
+}

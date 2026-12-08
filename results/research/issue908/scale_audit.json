@@ -1,0 +1,86 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.0005,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0,
+  "commit_weight": 1.0,
+  "reconstruction_scale": "per_item_squared_l2",
+  "per_batch_optimizer_step": true,
+  "scheduler": "LambdaLR(warmup+linear)",
+  "steps_per_epoch": 3,
+  "total_steps": 3,
+  "warmup_steps": 150,
+  "losses": {
+    "reconstruction": 2.0050787925720215,
+    "quantization": 0.032439298927783966,
+    "total": 2.03751802444458
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.9998870185542229,
+    "quantization": 0.017470225870313615
+  },
+  "grad_norm_scope": "encoder.rq.decoder",
+  "audit_batches": 3,
+  "collision_after_1_epoch": 0.029530336625680276,
+  "raw_unique_after_1_epoch": 9629,
+  "post_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 217.5534748221725,
+        "O_pi": 0.04256694064923337,
+        "K_eff": 23.49240947899811,
+        "sigma2": 0.0002364826068514958
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 217.78304864103836,
+        "O_pi": 0.10346720938795498,
+        "K_eff": 9.664897757611833,
+        "sigma2": 0.0002364826068514958
+      },
+      {
+        "level": 2,
+        "used_codes": 255,
+        "perplexity": 197.6665637947337,
+        "O_pi": 0.012321243002055022,
+        "K_eff": 81.16064262617117,
+        "sigma2": 0.0002364826068514958
+      }
+    ],
+    "sigma2": 0.0002364826068514958,
+    "sigma2_mode": "1.0*Var(Z)",
+    "active_codes": [
+      256,
+      256,
+      255
+    ],
+    "perplexity": [
+      217.5534748221725,
+      217.78304864103836,
+      197.6665637947337
+    ],
+    "O_pi_per_level": [
+      0.04256694064923337,
+      0.10346720938795498,
+      0.012321243002055022
+    ],
+    "K_eff_per_level": [
+      23.49240947899811,
+      9.664897757611833,
+      81.16064262617117
+    ],
+    "O_pi": 0.10346720938795498,
+    "K_eff": 9.664897757611833,
+    "collision": 0.029530336625680276,
+    "raw_unique": 9629,
+    "items": 9922,
+    "reload_differing_items": 0
+  },
+  "sigma2_mode": "1.0*Var(Z)",
+  "metrics": "results/research/issue908/run/training_metrics.jsonl"
+}

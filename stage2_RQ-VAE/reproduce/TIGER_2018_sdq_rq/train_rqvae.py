@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import subprocess
@@ -35,7 +36,7 @@ from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 from tqdm import tqdm
 
 from distances import build_distance
-from losses import build_loss
+from losses import build_loss, reconstruction_loss
 from model import RQVAE
 from train_config import load_train_config
 
@@ -185,7 +186,10 @@ def load_embeddings(path: Path) -> np.ndarray:
         raise ValueError(f"Unsupported embedding file suffix: {path}")
     if embeddings.ndim != 2 or not np.isfinite(embeddings).all():
         raise ValueError(f"Invalid embedding matrix: shape={embeddings.shape}")
-    return embeddings
+    # Author preprocessing: center each dimension, then L2-normalise each item.
+    centered = embeddings - embeddings.mean(axis=0, keepdims=True)
+    norm = np.linalg.norm(centered, axis=1, keepdims=True)
+    return (centered / np.maximum(norm, 1e-12)).astype("float32", copy=False)
 
 
 def maybe_apply_pca(embeddings: np.ndarray, pca_dim: int, seed: int) -> np.ndarray:
@@ -249,7 +253,86 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
-def main() -> None:
+def _named_parameters(model: nn.Module, prefixes: tuple[str, ...]) -> list[nn.Parameter]:
+    raw = model.module if isinstance(model, DDP) else model
+    return [parameter for name, parameter in raw.named_parameters()
+            if parameter.requires_grad and name.startswith(prefixes)]
+
+
+def _gradient_norm(loss: torch.Tensor, parameters: list[nn.Parameter]) -> float:
+    if not loss.requires_grad:
+        return 0.0
+    grads = torch.autograd.grad(loss, parameters, retain_graph=True, allow_unused=True)
+    total = 0.0
+    for grad in grads:
+        if grad is not None:
+            total += float(grad.detach().pow(2).sum())
+    return math.sqrt(total)
+
+
+def train_epoch(
+    model: nn.Module,
+    loader,
+    device: torch.device,
+    optimizer: torch.optim.Optimizer,
+    scheduler: torch.optim.lr_scheduler.LambdaLR,
+    grad_clip: float,
+    *,
+    audit: dict | None = None,
+    audit_batches: int = 5,
+) -> dict:
+    """One epoch with one optimizer and scheduler step per mini-batch.
+
+    SDQ's author Coach calls ``optimizer.step()`` inside the batch loop and
+    returns ``recon_loss + auxiliary_loss`` with per-item squared-L2
+    reconstruction; this mirrors both.
+    """
+    model.train()
+    totals = {"loss": 0.0, "reconstruction": 0.0, "quantization": 0.0}
+    steps = 0
+    audit_left = int(audit_batches) if audit is not None else 0
+    core_parameters = _named_parameters(model, ("encoder", "rq", "decoder"))
+    for batch, item_ids in loader:
+        batch = batch.to(device, non_blocking=True)
+        item_ids = item_ids.to(device, non_blocking=True)
+        optimizer.zero_grad(set_to_none=True)
+        reconstructed, quant, _, _ = model(batch, item_ids)
+        reconstruction = reconstruction_loss(reconstructed, batch)
+        loss = reconstruction + quant
+        if not torch.isfinite(loss):
+            raise RuntimeError("SDQ loss became non-finite at step %d" % steps)
+        if audit is not None and audit_left > 0:
+            terms = {"reconstruction": reconstruction, "quantization": quant}
+            total_norm = _gradient_norm(loss, core_parameters)
+            shares = {}
+            for name, term in terms.items():
+                norm = _gradient_norm(term, core_parameters)
+                shares[name] = norm / total_norm if total_norm > 0 else 0.0
+            audit.setdefault("batches", []).append({
+                "step": steps,
+                "losses": {name: float(term.detach()) for name, term in terms.items()},
+                "grad_norm_share": shares,
+            })
+            audit_left -= 1
+        loss.backward()
+        if grad_clip > 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+        optimizer.step()
+        scheduler.step()
+        totals["loss"] += float(loss.detach())
+        totals["reconstruction"] += float(reconstruction.detach())
+        totals["quantization"] += float(quant.detach())
+        steps += 1
+    steps = max(steps, 1)
+    return {
+        "loss": totals["loss"] / steps,
+        "reconstruction": totals["reconstruction"] / steps,
+        "quantization": totals["quantization"] / steps,
+        "steps": float(steps),
+    }
+
+
+def main(scale_audit: dict | None = None) -> None:
     # === DDP 初始化 ===
     if _single_card_mode():
         # One process, one rank, no process group: every collective below is
@@ -324,11 +407,16 @@ def main() -> None:
         return max(0.0, float(total_steps - step) / float(total_steps - warmup_steps))
 
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+    steps_per_epoch = max(1, len(loader))
 
     if rank == 0:
         print(f"[RecBole RQ-VAE] device={device} all_items={len(all_embeddings)} train_items={len(train_embeddings)} world_size={world_size}", flush=True)
         print(f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} total_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}", flush=True)
-        _record(rank, "train_start", config_sha256=CONFIG.sha256, config_path=CONFIG.path, epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size)
+        _record(rank, "train_start", config_sha256=CONFIG.sha256, config_path=CONFIG.path, epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, mechanism="sdq",
+            steps_per_epoch=steps_per_epoch, total_steps=total_steps,
+            warmup_steps=warmup_steps, per_batch_optimizer_step=True,
+            scheduler="LambdaLR(warmup+linear)", optimizer_name=OPTIMIZER,
+            reconstruction_scale="per_item_squared_l2", commit_weight=BETA)
 
     # === codebook init: only rank 0 (codebook 不是 DDP 参数, 全 rank 共享) ===
     if rank == 0:
@@ -349,56 +437,34 @@ def main() -> None:
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
         model.train()
-        losses: list[float] = []
-        recons: list[float] = []
         _epoch_t0 = time.time()
-        # Single-card transcription of the four-rank recipe: each per-rank chunk 4096
-        # contributes its own batch mean, the gradients of the (here len(loader)) chunks
-        # accumulate, and one optimizer step closes the epoch. No assignment floor.
-        optimizer.zero_grad(set_to_none=True)
-        epoch_items = len(train_sampler) if train_sampler is not None else len(train_dataset)
-        for batch, item_ids in loader:
-            batch = batch.to(device, non_blocking=True)
-            item_ids = item_ids.to(device, non_blocking=True)
-            reconstructed, quant_parts, _, _ = model(batch, item_ids)
-            # SDQ's author formula returns a scalar quantisation term; the
-            # shared loss registry expects per-level pairs.  The model's
-            # compute_loss already handles the scalar form.
-            if VQ_TYPE == "sdq":
-                loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_parts)
-            else:
-                loss, components = CRITERION(reconstructed, batch, quant_parts)
-                recon_loss = components["reconstruction"]
-            if not torch.isfinite(loss):
-                raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            share = chunk_loss_share(loss, batch.shape[0], epoch_items)
-            recon_share = chunk_loss_share(recon_loss, batch.shape[0], epoch_items)
-            share.backward()
-            losses.append(float(share.detach()))
-            recons.append(float(recon_share.detach()))
-        if GRADIENT_CLIP_NORM > 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
-        optimizer.step()
-        scheduler.step()
+        stats = train_epoch(model, loader, device, optimizer, scheduler,
+                            GRADIENT_CLIP_NORM,
+                            audit=scale_audit if epoch == 1 else None)
+        losses = [stats["loss"]]
+        recons = [stats["reconstruction"]]
+        quantizations = [stats["quantization"]]
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
         # === DDP all_reduce: 跨 rank 求平均 loss / recon ===
-        # Each rank's shares sum to its exact per-rank epoch mean; DDP averages
-        # the rank totals.
-        local_loss = torch.tensor(float(np.sum(losses)) if losses else 0.0, device=device)
-        local_recon = torch.tensor(float(np.sum(recons)) if recons else 0.0, device=device)
+        # Each rank's mean is averaged across ranks, matching the per-batch update.
+        local_loss = torch.tensor(float(np.sum(losses)), device=device)
+        local_recon = torch.tensor(float(np.sum(recons)), device=device)
+        local_quant = torch.tensor(float(np.sum(quantizations)), device=device)
         if world_size > 1:
             dist.all_reduce(local_loss, op=dist.ReduceOp.SUM)
             dist.all_reduce(local_recon, op=dist.ReduceOp.SUM)
+            dist.all_reduce(local_quant, op=dist.ReduceOp.SUM)
         avg_loss = float(local_loss.item()) / max(world_size, 1)
         avg_recon = float(local_recon.item()) / max(world_size, 1)
+        avg_quant = float(local_quant.item()) / max(world_size, 1)
         cur_lr = optimizer.param_groups[0]["lr"]
 
         # === 非 eval 间隔: 只 log train 行 ===
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
             if rank == 0:
                 print(f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} lr={cur_lr:.3e} time={epoch_time_s}s", flush=True)
-                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
+                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, quant=avg_quant, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
             continue
 
         # === eval 间隔: only rank 0 跑 (避免 4 卡 N× 全集评估) ===
@@ -428,7 +494,7 @@ def main() -> None:
                     flush=True,
                 )
                 _record(
-                    rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, lr=cur_lr,
+                    rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, quant=avg_quant, lr=cur_lr,
                     epoch_time_s=epoch_time_s,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,

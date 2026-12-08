@@ -9,12 +9,16 @@ from ._pairs import validate_pair
 
 NAME = "reconstruction"
 # What a test may assume about this formula (see tools/research/stage2/tests/test_losses_math.py).
-SPEC = {"form": "mse_pair", "symmetric": True, "shift_invariant": True,
+SPEC = {"form": "squared_l2_per_item", "symmetric": True, "shift_invariant": True,
         "scale_power": 2, "zero_at_equality": True, "detached": "none"}
-DESCRIPTION = "mean squared error between the reconstruction and the item embedding"
+DESCRIPTION = "per-item squared L2 (sum over dimensions), averaged over items"
 
 
 def reconstruction_loss(reconstructed: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-    """MSE(reconstruction, embedding) -- the term that keeps the SID decodable."""
+    """Per-item squared L2: ``((x_hat - x) ** 2).sum(-1).mean()``.
+
+    This matches ``nn.MSELoss(reduction="sum") / len(items)`` in the author's
+    ``train_sdq_vae.py``; it is D times the elementwise MSE.
+    """
     validate_pair(reconstructed, target, term=NAME)
-    return F.mse_loss(reconstructed, target)
+    return (reconstructed - target).pow(2).sum(dim=-1).mean()
