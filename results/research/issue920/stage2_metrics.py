@@ -12,7 +12,7 @@ import torch
 
 REPO = Path(__file__).resolve().parents[3]
 ARM = "TIGER_2018_cost3_rq"
-RUN_ID = "stage2_7c1f8af49eb1455fb6f8354a9415e606"
+RUN_ID = "stage2_e82c7179a3414316aad582ef5e98dedc"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM / "result"
 SID = RUN / "item_sids.json"
 SRC = RUN.parent / "src"
