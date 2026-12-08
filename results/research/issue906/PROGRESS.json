@@ -4,12 +4,74 @@
   "infra_mode": "FROZEN",
   "verdict": "PASS",
   "phases": [
-    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md", "COMMENT_freeze.md"], "at": "2026-12-08T12:40:00+11:00"},
-    {"phase": "copy", "status": "done", "source_files": 17, "identical": 16, "modified": 1, "added": 5, "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "MECHANISM_DIFF.diff", "TREE_SHA256SUMS.txt"], "at": "2026-12-08T12:41:00+11:00"},
-    {"phase": "target", "status": "done", "target_sha256": "61718b9fbd8c0a37cecc5227ff9f8212c103ffbb84b4061c5b70e559a5581516", "content_digest": "407b073c0653a12a93fb7173e2c24ac8d451704fafc7f5afe242c9506f633c05", "kernel": {"min": 0.7928793701655797, "q50": 1.0, "max": 1.2522567158480946, "mean": 1.0151031671411646}, "valid": 9754, "evidence": ["BUILD_TARGET.log"], "at": "2026-12-08T12:52:00+11:00"},
-    {"phase": "tests", "status": "done", "kernel_passed": 14, "full_passed": 52, "evidence": ["PYTEST_KERNEL.log", "PYTEST_FULL.log"], "at": "2026-12-08T12:53:00+11:00"},
-    {"phase": "ddp_smoke", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_SMOKE.log"], "at": "2026-12-08T12:53:33+11:00"},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "freeze",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md",
+        "COMMENT_freeze.md"
+      ],
+      "at": "2026-12-08T12:40:00+11:00"
+    },
+    {
+      "phase": "copy",
+      "status": "done",
+      "source_files": 17,
+      "identical": 16,
+      "modified": 1,
+      "added": 5,
+      "model_zero_diff": true,
+      "evidence": [
+        "COPY_MANIFEST.json",
+        "MECHANISM_DIFF.diff",
+        "TREE_SHA256SUMS.txt"
+      ],
+      "at": "2026-12-08T12:41:00+11:00"
+    },
+    {
+      "phase": "target",
+      "status": "done",
+      "target_sha256": "61718b9fbd8c0a37cecc5227ff9f8212c103ffbb84b4061c5b70e559a5581516",
+      "content_digest": "407b073c0653a12a93fb7173e2c24ac8d451704fafc7f5afe242c9506f633c05",
+      "kernel": {
+        "min": 0.7928793701655797,
+        "q50": 1.0,
+        "max": 1.2522567158480946,
+        "mean": 1.0151031671411646
+      },
+      "valid": 9754,
+      "evidence": [
+        "BUILD_TARGET.log"
+      ],
+      "at": "2026-12-08T12:52:00+11:00"
+    },
+    {
+      "phase": "tests",
+      "status": "done",
+      "kernel_passed": 14,
+      "full_passed": 52,
+      "evidence": [
+        "PYTEST_KERNEL.log",
+        "PYTEST_FULL.log"
+      ],
+      "at": "2026-12-08T12:53:00+11:00"
+    },
+    {
+      "phase": "ddp_smoke",
+      "status": "done",
+      "world": 4,
+      "exit": 0,
+      "evidence": [
+        "DDP_SMOKE.log"
+      ],
+      "at": "2026-12-08T12:53:33+11:00"
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "sha": "0f5fd134d399ceef8b895ae2f842b02761759646"
+    }
   ],
-  "next": "commit, push, comment, close #906"
+  "next": "none; issue #906 closed"
 }
