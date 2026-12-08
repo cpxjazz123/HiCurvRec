@@ -1,0 +1,441 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-08T02:27:48+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_diger_rq",
+    "commit": "3867097baee97b3f7c784488ce4df5a23ddeb7ab",
+    "source_digest": "44c475e995ab66ab98ab971397dfabbf5c9dede365094d1cd50669e65c2e0d1e",
+    "config_sha256": "181554ca3e6fbc9dce355fcb4568cb5541c0196f869a644af626b97825b15ea5",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 1e-05,
+      "WEIGHT_DECAY": 0.05,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "diger",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2601.19711 / junchen-fu/DIGER@263487334a2cec5f5570048b0499a3722d089841::vq.py::AutoSigmaGumbel",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/15_DIGER.md",
+        "sha256": "523c47d605c1aeb69725df51a130a23ebdf0560fc788fcac6770a8256d13bb70"
+      },
+      {
+        "path": "reprodce_data/code/DIGER/vq.py",
+        "sha256": "8f9b6fdc7a487341c88e4d341ba05a099d2864b293cd28d960f25a300681fdd5"
+      },
+      {
+        "path": "reprodce_data/code/DIGER/config/instruments_jo.yaml",
+        "sha256": "0b6da3b1893c0f58d9ab22fd82d1009431bc47de39faf0edb6c6279b0500b2f0"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": [
+      "vq.py AutoSigmaGumbel: s=clamp(2**sigma,1e-5,100), y_soft=softmax((logits+gumbels*s)/tau), tau=2.0",
+      "vq.py compute_uncertainty_loss: L=task*exp(-k*sigma)+c*reg_weight*sigma",
+      "trainer.py: optimizer.step() and scheduler.step() per mini-batch",
+      "instruments_jo.yaml: lr_id 1e-5, weight_decay 0.05, gumbel_tau 2.0, recon/vq 1.0, qs_beta 0.25, batch 256, epochs 100, warmup 500"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The author trains on Instruments with Llama semantic embeddings (4096-d), code_length 4, e_dim 256, batch 256 and 100 epochs; the candidate uses the project's 768-d sentence-T5 item embeddings, L=3/K=256/e_dim=32, per-rank batch 4096, 1000 epochs and a 50-epoch warmup. The recommender-side end-to-end objective, the image/text reconstruction decoder and the author's evaluation protocol are not part of the tokenizer-only v2 check. The DIGER mechanism (AutoSigmaGumbel, uncertainty loss, Euclidean hard selection) is unchanged.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 256,
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card global 4096"
+      },
+      "lr": {
+        "paper": 1e-05,
+        "candidate": 1e-05,
+        "reason": "instruments_jo.yaml lr_id for the item tokenizer"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch (gradient_accumulation_steps=1)",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=3000, warmup_steps=150",
+        "reason": "v2 per-batch contract; the old epoch-accumulated step and 3000-step schedule were mismatched"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "recon_loss_weight"
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "vq_loss_weight; qs_beta=0.25 inside the term"
+        },
+        "uncertainty": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "default sigma_reg_weight"
+        }
+      },
+      "weight_decay": {
+        "paper": 0.05,
+        "candidate": 0.05
+      },
+      "gumbel_tau": {
+        "paper": 2.0,
+        "candidate": 2.0
+      },
+      "beta": {
+        "paper": 0.25,
+        "candidate": 0.25
+      },
+      "epochs": {
+        "paper": 100,
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      },
+      "code_length": {
+        "paper": 4,
+        "candidate": 3,
+        "reason": "project-frozen L=3"
+      },
+      "codebook_size": {
+        "paper": 256,
+        "candidate": 256
+      },
+      "codebook_dim": {
+        "paper": 256,
+        "candidate": 32,
+        "reason": "project-frozen tokenizer width"
+      },
+      "hidden_sizes": {
+        "paper": "author encoder",
+        "candidate": [
+          512,
+          256,
+          128
+        ],
+        "reason": "project-frozen tokenizer width"
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "single.train.hard.forward",
+        "input": "9x17 logits, sigma fixed, same RNG seed (same Gumbel tensor)",
+        "reference": "author AutoSigmaGumbel.forward",
+        "candidate": "model.auto_sigma.AutoSigmaGumbel.forward",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "single.train.hard.sigma",
+        "input": "same learned sigma parameter",
+        "reference": "author sigma return",
+        "candidate": "candidate sigma return",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "single.train.hard.logits_grad",
+        "input": "fixed upstream 9x17 gradient",
+        "reference": "author VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "single.train.hard.sigma_grad",
+        "input": "same upstream gradient",
+        "reference": "author d/dsigma",
+        "candidate": "candidate d/dsigma",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "single.eval.deterministic",
+        "input": "eval logits (no noise)",
+        "reference": "author argmax one-hot",
+        "candidate": "candidate argmax one-hot",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "uncertainty.dual_segment.loss",
+        "input": "task_loss in {0.5,1.999,2.0,5.0} x sigma in {-1,0,1}",
+        "reference": "author compute_uncertainty_loss",
+        "candidate": "model.auto_sigma.compute_uncertainty_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "uncertainty.dual_segment.sigma_grad",
+        "input": "same grid, d/dsigma",
+        "reference": "author compute_uncertainty_loss",
+        "candidate": "candidate",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "stack.forward.x_q",
+        "input": "same x, 3 codebooks, sigmas [1,.5,-.25], same RNG seed",
+        "reference": "author ResidualVectorQuantizer",
+        "candidate": "model.layers.RQLayer(diger)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "stack.forward.loss",
+        "input": "same VQ loss path",
+        "reference": "author codebook+beta*commitment",
+        "candidate": "candidate parts registry",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "stack.forward.sigma",
+        "input": "mean of the three learned sigmas",
+        "reference": "author mean_sigma",
+        "candidate": "candidate mean_sigma()",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "stack.forward.indices",
+        "input": "same stack forward",
+        "reference": "author sampled hard indices",
+        "candidate": "candidate indices",
+        "max_abs_error": 0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue775/ALIGNMENT.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "author trainer.py: optimizer.step() and scheduler.step() every mini-batch",
+        "candidate": "train_rqvae.train_epoch with counting AdamW / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue911/alignment_metrics.json"
+      },
+      {
+        "name": "official_parameter_alignment",
+        "reference": "author config: lr_id 1e-5, weight_decay 0.05, gumbel_tau 2.0, recon/vq 1.0, qs_beta 0.25",
+        "candidate": "config/train_config.json + train_rqvae constants + model.diger",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue911/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64x8 latent",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue911/alignment_metrics.json"
+      },
+      {
+        "name": "mean_sigma_wiring",
+        "reference": "author mean_sigma = mean(learned sigma of the levels)",
+        "candidate": "model.layers.RQLayer.mean_sigma",
+        "input": "two levels",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue911/alignment_metrics.json"
+      },
+      {
+        "name": "uncertainty_loss_formula",
+        "reference": "author compute_uncertainty_loss: task*exp(-k*sigma)+c*reg_weight*sigma",
+        "candidate": "model.auto_sigma.AutoSigmaGumbel.compute_uncertainty_loss",
+        "input": "task_loss in {0.5,1.999,2.0,5.0} x sigma {-1,0,1}",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue911/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue911/scale_audit.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue911/sentinel/reload.json"
+      },
+      {
+        "name": "pytest_suite",
+        "reference": "the candidate's DIGER alignment and issue 911 suite",
+        "candidate": "16 tests",
+        "input": "pytest tests -q",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_diger_rq/tests"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0005088033503852785,
+      "quantization": 0.00023762838100083172,
+      "uncertainty": 0.03764902055263519
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.0653857692858345,
+      "quantization": 0.032135320913242144,
+      "uncertainty": 0.9024789098009234
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "The author objective is reconstruction + quantisation + the learned-sigma uncertainty regulariser with recon_loss_weight=1.0, vq_loss_weight=1.0, qs_beta=0.25 and sigma_reg_weight=1.0 (the author default). Measured per-batch losses: reconstruction 0.000508803, quantization 0.000237628, uncertainty 0.037649; gradient shares on encoder/rq/decoder are reconstruction 0.065, quantization 0.032, uncertainty 0.902. The uncertainty term dominates (scalar ratio 74.0 > 10 and gradient share 0.902 > 0.9); this is the author's two-segment schedule applied to the task loss, not an extra candidate loss. normalization_checked=true was set after confirming the reconstruction target is the raw stage1 embedding (not L2-normalised) and the uncertainty term uses the author's compute_uncertainty_loss with reg_weight=1.0. This is recorded as an imbalance risk; no parameter tuning was performed.",
+    "artifact": "results/research/issue911/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 202,
+          "perplexity": 43.797107770796,
+          "O_pi": 0.06183054588039558,
+          "K_eff": 16.17323582965595,
+          "sigma": 0.9984152317047119,
+          "sigma_std": 1.9978042840957642,
+          "sigma2": 1.94805434148293e-05
+        },
+        {
+          "level": 1,
+          "used_codes": 231,
+          "perplexity": 139.16944423290704,
+          "O_pi": 0.05316638913409714,
+          "K_eff": 18.80887561270681,
+          "sigma": 0.9984148144721985,
+          "sigma_std": 1.9978036880493164,
+          "sigma2": 1.94805434148293e-05
+        },
+        {
+          "level": 2,
+          "used_codes": 230,
+          "perplexity": 152.56897251744826,
+          "O_pi": 0.13214287568701585,
+          "K_eff": 7.567566505579372,
+          "sigma": 0.9984146356582642,
+          "sigma_std": 1.9978034496307373,
+          "sigma2": 1.94805434148293e-05
+        }
+      ],
+      "sigma2": 1.94805434148293e-05,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        202,
+        231,
+        230
+      ],
+      "perplexity": [
+        43.797107770796,
+        139.16944423290704,
+        152.56897251744826
+      ],
+      "O_pi_per_level": [
+        0.06183054588039558,
+        0.05316638913409714,
+        0.13214287568701585
+      ],
+      "K_eff_per_level": [
+        16.17323582965595,
+        18.80887561270681,
+        7.567566505579372
+      ],
+      "sigma_per_level": [
+        0.9984152317047119,
+        0.9984148144721985,
+        0.9984146356582642
+      ],
+      "O_pi": 0.13214287568701585,
+      "K_eff": 7.567566505579372,
+      "collision": 0.1700262043942753,
+      "raw_unique": 8235,
+      "items": 9922
+    },
+    "trend_artifact": "results/research/issue911/dynamics_sentinel.json",
+    "risk": "No collapse warning is emitted: at 100 epochs collision is 0.1700 with active codes 202/231/230 and K_eff 16.17/18.81/7.57 under Var(Z); sigma stays near 0.9984 (log2 scale). The uncertainty term dominates the scale audit (98% of the batch loss and 0.902 of the gradient), and the checker records that imbalance as a risk. No formal Stage2/Stage3 was started."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #911 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "metrics": {
+      "one_epoch_collision": 0.040415238863132474,
+      "sentinel_collision": 0.1700262043942753
+    }
+  }
+}
