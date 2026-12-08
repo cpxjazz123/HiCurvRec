@@ -6,15 +6,95 @@
   "device_mode": "single-gpu (owner-authorized 2026-12-08)",
   "verdict": "PASS",
   "phases": [
-    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"], "at": "2026-12-08T13:15:00+11:00"},
-    {"phase": "target_audit", "status": "done", "target_sha256": "61718b9fbd8c0a37cecc5227ff9f8212c103ffbb84b4061c5b70e559a5581516", "evidence": ["../../issue906/BUILD_TARGET.log"], "at": "2026-12-08T13:15:00+11:00"},
-    {"phase": "stage2", "status": "done", "run_id": "stage2_2d94de6cc26d44deb398636b1a242a05", "sid_sha256": "01f669d4472371158afc2db79c80220c6ed94ce4e0d123c7d687b67dfd941f8d", "world_size": 1, "global_batch": 1024, "l1_hard_er": 10.377432708831059, "wall_time_s": 191.55, "evidence": ["STAGE2_METRICS.json", "STAGE2_METRICS.log"], "at": "2026-12-08T13:25:00+11:00"},
-    {"phase": "admission", "status": "done", "allow": true, "collision": 0.026305180407176, "quant_error": 0.09870232749528353, "effective_rank": 10.51732238621424, "evidence": ["SID_ADMISSION.json"], "at": "2026-12-08T13:25:30+11:00"},
-    {"phase": "stage3", "status": "done", "generation": "Dec-08-2026_13-34-07", "hits": 1770, "recall_at_10": 0.07145163894719846, "checkpoint_sha256": "031e18f906eab92d4149611ab15d5d50fbe7a794553de227f162a7da241fd233", "rank_mismatches": 0, "evidence": ["ANALYSIS.log", "STAGE3_ANALYSIS.json"], "at": "2026-12-08T14:00:20+11:00"},
-    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "report": "results/research/stage4/audits/audit_20261208T030049Z.json", "at": "2026-12-08T14:00:49+11:00"},
-    {"phase": "r2", "status": "done", "key": "r2:genrec/443/", "files": 52, "at": "2026-12-08T14:00:55+11:00"},
-    {"phase": "compare", "status": "done", "evidence": ["STAGE4_COMPARE.json", "COMPARE.log"], "at": "2026-12-08T14:01:38+11:00"},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "freeze",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ],
+      "at": "2026-12-08T13:15:00+11:00"
+    },
+    {
+      "phase": "target_audit",
+      "status": "done",
+      "target_sha256": "61718b9fbd8c0a37cecc5227ff9f8212c103ffbb84b4061c5b70e559a5581516",
+      "evidence": [
+        "../../issue906/BUILD_TARGET.log"
+      ],
+      "at": "2026-12-08T13:15:00+11:00"
+    },
+    {
+      "phase": "stage2",
+      "status": "done",
+      "run_id": "stage2_2d94de6cc26d44deb398636b1a242a05",
+      "sid_sha256": "01f669d4472371158afc2db79c80220c6ed94ce4e0d123c7d687b67dfd941f8d",
+      "world_size": 1,
+      "global_batch": 1024,
+      "l1_hard_er": 10.377432708831059,
+      "wall_time_s": 191.55,
+      "evidence": [
+        "STAGE2_METRICS.json",
+        "STAGE2_METRICS.log"
+      ],
+      "at": "2026-12-08T13:25:00+11:00"
+    },
+    {
+      "phase": "admission",
+      "status": "done",
+      "allow": true,
+      "collision": 0.026305180407176,
+      "quant_error": 0.09870232749528353,
+      "effective_rank": 10.51732238621424,
+      "evidence": [
+        "SID_ADMISSION.json"
+      ],
+      "at": "2026-12-08T13:25:30+11:00"
+    },
+    {
+      "phase": "stage3",
+      "status": "done",
+      "generation": "Dec-08-2026_13-34-07",
+      "hits": 1770,
+      "recall_at_10": 0.07145163894719846,
+      "checkpoint_sha256": "031e18f906eab92d4149611ab15d5d50fbe7a794553de227f162a7da241fd233",
+      "rank_mismatches": 0,
+      "evidence": [
+        "ANALYSIS.log",
+        "STAGE3_ANALYSIS.json"
+      ],
+      "at": "2026-12-08T14:00:20+11:00"
+    },
+    {
+      "phase": "stage4",
+      "status": "done",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": [],
+      "report": "results/research/stage4/audits/audit_20261208T030049Z.json",
+      "at": "2026-12-08T14:00:49+11:00"
+    },
+    {
+      "phase": "r2",
+      "status": "done",
+      "key": "r2:genrec/443/",
+      "files": 52,
+      "at": "2026-12-08T14:00:55+11:00"
+    },
+    {
+      "phase": "compare",
+      "status": "done",
+      "evidence": [
+        "STAGE4_COMPARE.json",
+        "COMPARE.log"
+      ],
+      "at": "2026-12-08T14:01:38+11:00"
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "sha": "b1543516e6c6acb2a2e8dd476dd2d57d827916fb"
+    }
   ],
-  "next": "commit evidence, push, comment, close #909"
+  "next": "none; issue #909 closed (single-GPU, owner-authorized)"
 }
