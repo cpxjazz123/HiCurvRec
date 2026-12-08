@@ -1,0 +1,18 @@
+{
+  "schema": "genrec.issue928.progress/1",
+  "issue": 928,
+  "verdict": "NEGATIVE (guard OK, 1824 <= 2372); Stage4 PASS; R2 448",
+  "phases": [
+    {"phase": "accum", "status": "done", "passed": 68, "evidence": ["PYTEST_FULL.log", "ACCUMULATION_DIFF.diff"]},
+    {"phase": "stage2", "status": "done", "run_id": "stage2_27f7be7865c343f4bcc3ca7acb4c777f", "epochs": 1000, "world_size": 1, "accum": 4, "global_batch": 4096},
+    {"phase": "stage2_metrics", "status": "done", "sid_sha256": "4a9fe8ba5aeb65376e63276c718d42cae46838e90ae1c533ffcb3bbf17ef7bc9", "l1_collision": 0.9749042531747631, "l1_unique": 249, "l2_collision": 0.3570852650675267, "l3_collision": 0.042834106027010654, "l1_hard_er": 15.29528390564739, "evidence": ["STAGE2_METRICS.json"]},
+    {"phase": "capacity_guard", "status": "done", "l1_norm": 0.027343749999999382, "verdict": "OK", "counts_for_mechanism": true, "evidence": ["L1_GUARD.json"]},
+    {"phase": "sid_gate", "status": "done", "allow": true, "collision": 0.042834106027010654, "quant_error": 0.07855225070737298, "effective_rank": 7.952172968111366},
+    {"phase": "stage3", "status": "done", "hits": 1824, "n_eval": 24772, "test_recall@10": 0.07363151945745196, "checkpoint_sha256": "6743387ec80fdd42827cd50c982762aa105c30add0146e61b4c80a86a343dbdb", "rank_mismatches": 0, "evidence": ["STAGE3_ANALYSIS.json"]},
+    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["STAGE4_AUDIT.json"]},
+    {"phase": "r2", "status": "done", "number": "448", "files": 58, "evidence": ["R2_UPLOAD.log"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "defects": ["D2 completion_receipt.world_size=4 vs trainer 1"],
+  "next": "commit evidence, push, comment, close #928"
+}

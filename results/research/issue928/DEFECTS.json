@@ -1,0 +1,27 @@
+{
+  "schema": "genrec.issue928.defects/1",
+  "defects": [
+    {
+      "id": "D2",
+      "area": "stage2 completion receipt",
+      "field": "world_size",
+      "observed": 4,
+      "ground_truth": 1,
+      "severity": "reporting-only",
+      "evidence": {
+        "receipt": "results/stage2_RQ-VAE/_runs/stage2_27f7be7865c343f4bcc3ca7acb4c777f/TIGER_2018_graphm4_geokernel_v28_rq/result/completion_receipt.json",
+        "trainer_metrics": "results/stage2_RQ-VAE/_runs/stage2_27f7be7865c343f4bcc3ca7acb4c777f/TIGER_2018_graphm4_geokernel_v28_rq/result/logs/training_metrics.jsonl",
+        "trainer_log": "results/stage2_RQ-VAE/_runs/stage2_27f7be7865c343f4bcc3ca7acb4c777f/TIGER_2018_graphm4_geokernel_v28_rq/result/logs/train_migrated.log"
+      },
+      "ground_truth_detail": {
+        "train_start.world_size": 1,
+        "train_start.single_card": true,
+        "train_start.gradient_accumulation_steps": 4,
+        "train_start.global_batch_size": 4096,
+        "config_line": "epochs=1000 batch_size_per_rank=1024 accumulation_steps=4 global_batch=4096 lr=0.001"
+      },
+      "cause": "framework receipt writes gpu_probe.required (contract world size 4) instead of the trainer's actual world_size",
+      "impact": "reporting field only; model/SID/checkpoint/global batch unaffected; no rerun per the issue's no-repeat rule"
+    }
+  ]
+}
