@@ -34,3 +34,11 @@ record the blocker, with single-GPU downgrade explicitly forbidden.
 - `nvidia-smi -L`: still 1 device (`GPU 0`); count = 1.
 - `dmesg` unchanged: last NVRM records remain `Xid 13` / `Xid 43` on `0000:0f:00`; no new recovery/reset events.
 - Decision unchanged: #913 stays OPEN; no training dispatched; watcher restarted for host recovery to ≥4 GPUs.
+
+## Re-check 2026-12-08T16:09+11:00 (after second 1 h watch)
+
+- `nvidia-smi -L`: still 1 device; count = 1.
+- `dmesg`: unchanged `Xid 13` / `Xid 43` on `0000:0f:00`; no reset/recovery events.
+- Two consecutive recovery windows (13:15→16:09) produced no change. Host-level GPU recovery
+  (driver reset / node maintenance) is required; no further auto-watch is scheduled.
+  #913 remains OPEN with zero training dispatched.
