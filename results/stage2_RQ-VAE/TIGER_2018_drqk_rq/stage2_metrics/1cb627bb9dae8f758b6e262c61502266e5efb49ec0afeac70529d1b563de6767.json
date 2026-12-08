@@ -1,0 +1,252 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 944,
+  "label": "drq_v2_full_run1",
+  "arm": "TIGER_2018_drqk_rq",
+  "run_id": "stage2_cd4a04ea58334cb1a4677880f1eac114",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_cd4a04ea58334cb1a4677880f1eac114/TIGER_2018_drqk_rq/result/item_sids.json",
+    "sha256": "1cb627bb9dae8f758b6e262c61502266e5efb49ec0afeac70529d1b563de6767"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_cd4a04ea58334cb1a4677880f1eac114/TIGER_2018_drqk_rq/result/item_sids.json",
+  "sid_sha256": "1cb627bb9dae8f758b6e262c61502266e5efb49ec0afeac70529d1b563de6767",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "stage2_protocol": {
+    "world_size": 1,
+    "batch_size_per_rank": 4096,
+    "global_batch_size": 4096,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "125ce074450eed6648989e020c56032a0f2bd036b690306ff31bd783964bf661",
+    "steps_per_epoch": 3,
+    "total_steps": 3000,
+    "warmup_steps": 150,
+    "per_batch_optimizer_step": true
+  },
+  "l1_hard_er": 9.874797844797571,
+  "l1_positive_hit_rate": 0.07738575811399968,
+  "l1_negative_hit_probability": 0.007836692895416539,
+  "positive_hit_rates_by_level": [
+    0.07738575811399968,
+    0.019094138543516874,
+    0.01429032778943969
+  ],
+  "negative_hit_probabilities_by_level": [
+    0.007836692895416539,
+    0.00031555574591658097,
+    4.565614257689952e-05
+  ],
+  "positive_hits_by_level": [
+    1917,
+    473,
+    354
+  ],
+  "expected_negative_mass_by_level": [
+    194.1305564052585,
+    7.816946937845543,
+    1.1309939639149549
+  ],
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 2.370923191679193,
+  "conditional_prefix_survival_difference": 0.6037295047330253,
+  "validation_rows": {
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0
+  },
+  "l1_collision": 0.9741987502519653,
+  "l2_collision": 0.4117113485184438,
+  "l3_collision": 0.10088691796008864,
+  "l3_refinement_gain_bits": 0.9506930503930899,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 5837,
+  "distinct_trigrams": 8921,
+  "distinct_full": 9922,
+  "codebook_occupancy": [
+    256,
+    256,
+    256
+  ],
+  "raw_occupancy": [
+    256,
+    256,
+    256
+  ],
+  "raw_collision": 0.10088691796008864,
+  "raw_unique": 8921,
+  "dynamics_trend_epoch_ge_200": [
+    {
+      "epoch": 200,
+      "collision": 0.9822616407982262,
+      "raw_unique": 176,
+      "recon": 0.05262466147542,
+      "quantization": null,
+      "lr": 0.0008421052631578947
+    },
+    {
+      "epoch": 250,
+      "collision": 0.9797419875025196,
+      "raw_unique": 201,
+      "recon": 0.04938289523124695,
+      "quantization": null,
+      "lr": 0.0007894736842105263
+    },
+    {
+      "epoch": 300,
+      "collision": 0.9811529933481153,
+      "raw_unique": 187,
+      "recon": 0.04723610356450081,
+      "quantization": null,
+      "lr": 0.0007368421052631579
+    },
+    {
+      "epoch": 350,
+      "collision": 0.9822616407982262,
+      "raw_unique": 176,
+      "recon": 0.04590951278805733,
+      "quantization": null,
+      "lr": 0.0006842105263157895
+    },
+    {
+      "epoch": 400,
+      "collision": 0.9819592824027413,
+      "raw_unique": 179,
+      "recon": 0.04461485147476196,
+      "quantization": null,
+      "lr": 0.0006315789473684211
+    },
+    {
+      "epoch": 450,
+      "collision": 0.982563999193711,
+      "raw_unique": 173,
+      "recon": 0.04418421536684036,
+      "quantization": null,
+      "lr": 0.0005789473684210527
+    },
+    {
+      "epoch": 500,
+      "collision": 0.9820600685345696,
+      "raw_unique": 178,
+      "recon": 0.04308770224452019,
+      "quantization": null,
+      "lr": 0.0005263157894736842
+    },
+    {
+      "epoch": 550,
+      "collision": 0.982563999193711,
+      "raw_unique": 173,
+      "recon": 0.0420810729265213,
+      "quantization": null,
+      "lr": 0.00047368421052631577
+    },
+    {
+      "epoch": 600,
+      "collision": 0.983370288248337,
+      "raw_unique": 165,
+      "recon": 0.041802335530519485,
+      "quantization": null,
+      "lr": 0.00042105263157894734
+    },
+    {
+      "epoch": 650,
+      "collision": 0.9836726466438218,
+      "raw_unique": 162,
+      "recon": 0.041717760264873505,
+      "quantization": null,
+      "lr": 0.00036842105263157896
+    },
+    {
+      "epoch": 700,
+      "collision": 0.9838742189074783,
+      "raw_unique": 160,
+      "recon": 0.04092242568731308,
+      "quantization": null,
+      "lr": 0.00031578947368421053
+    },
+    {
+      "epoch": 750,
+      "collision": 0.9840757911711349,
+      "raw_unique": 158,
+      "recon": 0.040397051721811295,
+      "quantization": null,
+      "lr": 0.0002631578947368421
+    },
+    {
+      "epoch": 800,
+      "collision": 0.9844789356984479,
+      "raw_unique": 154,
+      "recon": 0.04026642069220543,
+      "quantization": null,
+      "lr": 0.00021052631578947367
+    },
+    {
+      "epoch": 850,
+      "collision": 0.9841765773029632,
+      "raw_unique": 157,
+      "recon": 0.04025190696120262,
+      "quantization": null,
+      "lr": 0.00015789473684210527
+    },
+    {
+      "epoch": 900,
+      "collision": 0.9842773634347913,
+      "raw_unique": 156,
+      "recon": 0.039910607039928436,
+      "quantization": null,
+      "lr": 0.00010526315789473683
+    },
+    {
+      "epoch": 950,
+      "collision": 0.9843781495666196,
+      "raw_unique": 155,
+      "recon": 0.0398169681429863,
+      "quantization": null,
+      "lr": 5.263157894736842e-05
+    },
+    {
+      "epoch": 1000,
+      "collision": 0.9844789356984479,
+      "raw_unique": 154,
+      "recon": 0.039798688143491745,
+      "quantization": null,
+      "lr": 0.0
+    }
+  ],
+  "entropy_bits": {
+    "L1": 7.4008916579404245,
+    "L2": 12.075370829331835,
+    "L3": 13.026063879724925
+  },
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_cd4a04ea58334cb1a4677880f1eac114/TIGER_2018_drqk_rq/result/rqvae_best.pth",
+    "sha256": "5af1f28d0a82db0bfd8c7fd1f0bca587262705ad901a41615db1cab454a5fc52"
+  },
+  "checkpoint_reload": {
+    "differing_items": 0,
+    "items": 9922,
+    "restored_sha256": "f0a0867aa0b2f928aa9babec5d2dc653ebfc677b1c24ecb7952840fad8731e5a",
+    "npy_vs_canonical_differing": 7,
+    "trainer_json_vs_canonical_differing": 7,
+    "raw_occupancy": [
+      256,
+      256,
+      256
+    ],
+    "export_occupancy": [
+      256,
+      256,
+      256
+    ],
+    "raw_unique": 8921,
+    "raw_collision": 0.10088691796008864
+  },
+  "read_stage3_scores": false,
+  "notes": "issue944 QuaSID v2 Stage2 before Stage3; checkpoint reload 0 differences; trend every 50 epochs"
+}
