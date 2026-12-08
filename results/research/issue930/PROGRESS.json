@@ -3,16 +3,97 @@
   "issue": 930,
   "verdict": "NEGATIVE (guard OK; 1940 hits <= 2372, +116 vs v28 m4); Stage4 PASS; R2 450",
   "phases": [
-    {"phase": "accum", "status": "done", "passed": 68, "evidence": ["PYTEST_FULL.log", "ACCUMULATION_DIFF.diff"]},
-    {"phase": "stage2", "status": "done", "run_id": "stage2_e8548adc6260425a90e731a8827f3bcf", "epochs": 1000, "world_size": 1, "accum": 4, "global_batch": 4096},
-    {"phase": "stage2_metrics", "status": "done", "sid_sha256": "ae5d20f544e84ce4da469719fc389a7f5a9cb0856a4872738df805c859ba87c8", "l1_collision": 0.9746018947792784, "l1_unique": 252, "l2_collision": 0.36041120741785926, "l3_collision": 0.04444668413626285, "l1_hard_er": 13.82474226290669, "evidence": ["STAGE2_METRICS.json"]},
-    {"phase": "capacity_guard", "status": "done", "l1_norm": 0.015625000000000264, "verdict": "OK", "counts_for_mechanism": true, "evidence": ["L1_GUARD.json"]},
-    {"phase": "sid_gate", "status": "done", "allow": true, "collision": 0.04444668413626285, "quant_error": 0.0792194851654428, "effective_rank": 7.754394137925287},
-    {"phase": "stage3", "status": "done", "hits": 1940, "n_eval": 24772, "test_recall@10": 0.07831422573873728, "checkpoint_sha256": "2f4f3d77fce36827118b374980fd9c2a9ad4e187555cb20a18873b45e63bf4a4", "rank_mismatches": 0, "evidence": ["STAGE3_ANALYSIS.json"]},
-    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["STAGE4_AUDIT.json"]},
-    {"phase": "r2", "status": "done", "number": "450", "files": 57, "evidence": ["R2_UPLOAD.log"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "accum",
+      "status": "done",
+      "passed": 68,
+      "evidence": [
+        "PYTEST_FULL.log",
+        "ACCUMULATION_DIFF.diff"
+      ]
+    },
+    {
+      "phase": "stage2",
+      "status": "done",
+      "run_id": "stage2_e8548adc6260425a90e731a8827f3bcf",
+      "epochs": 1000,
+      "world_size": 1,
+      "accum": 4,
+      "global_batch": 4096
+    },
+    {
+      "phase": "stage2_metrics",
+      "status": "done",
+      "sid_sha256": "ae5d20f544e84ce4da469719fc389a7f5a9cb0856a4872738df805c859ba87c8",
+      "l1_collision": 0.9746018947792784,
+      "l1_unique": 252,
+      "l2_collision": 0.36041120741785926,
+      "l3_collision": 0.04444668413626285,
+      "l1_hard_er": 13.82474226290669,
+      "evidence": [
+        "STAGE2_METRICS.json"
+      ]
+    },
+    {
+      "phase": "capacity_guard",
+      "status": "done",
+      "l1_norm": 0.015625000000000264,
+      "verdict": "OK",
+      "counts_for_mechanism": true,
+      "evidence": [
+        "L1_GUARD.json"
+      ]
+    },
+    {
+      "phase": "sid_gate",
+      "status": "done",
+      "allow": true,
+      "collision": 0.04444668413626285,
+      "quant_error": 0.0792194851654428,
+      "effective_rank": 7.754394137925287
+    },
+    {
+      "phase": "stage3",
+      "status": "done",
+      "hits": 1940,
+      "n_eval": 24772,
+      "test_recall@10": 0.07831422573873728,
+      "checkpoint_sha256": "2f4f3d77fce36827118b374980fd9c2a9ad4e187555cb20a18873b45e63bf4a4",
+      "rank_mismatches": 0,
+      "evidence": [
+        "STAGE3_ANALYSIS.json"
+      ]
+    },
+    {
+      "phase": "stage4",
+      "status": "done",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": [],
+      "evidence": [
+        "STAGE4_AUDIT.json"
+      ]
+    },
+    {
+      "phase": "r2",
+      "status": "done",
+      "number": "450",
+      "files": 57,
+      "evidence": [
+        "R2_UPLOAD.log"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "852efba96a860dacc24818d21a1388549d166c37",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_at_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/930#issuecomment-7513699271"
+    }
   ],
-  "defects": ["D2 completion_receipt.world_size=4 vs trainer 1"],
-  "next": "commit evidence, push, comment, close #930"
+  "defects": [
+    "D2 completion_receipt.world_size=4 vs trainer 1"
+  ],
+  "next": "done: #930 closed; #931 is ten-mechanism repro (out of scope)"
 }
