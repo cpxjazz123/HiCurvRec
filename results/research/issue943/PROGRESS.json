@@ -3,20 +3,87 @@
   "issue": 943,
   "verdict": "H1 supported: single-card range 1687-1872 (span 185), baseline_ref_single=1872, S_single=1902; no single-card graphm3 candidate yet",
   "runs": {
-    "R1": {"stage2_run_id": "stage2_9a39914c8e2645f1adbccae6a95fc92a", "sid_sha256": "c10f55ac6c356439e9077924a429e6b171640c72e8cf33306e6826594e698e06", "hits": 1872, "recall_at_10": 0.07556919102212176, "generation": "Dec-09-2026_01-49-18", "stage4": "PASS", "r2": "r2:genrec/462/"},
-    "R2": {"stage2_run_id": "stage2_275155432dac4f6d94b6c8a3207d514b", "sid_sha256": "18fd47deb63970cefd75d40a4a9d858d5f0de61d9031df0328fa16426bd72d8c", "hits": 1847, "recall_at_10": 0.07455998708218957, "generation": "Dec-09-2026_02-30-23", "stage4": "PASS", "r2": "r2:genrec/463/"},
-    "R3": {"stage2_run_id": "stage2_41ab30d70d7a42458c22a21d068bbedd", "sid_sha256": "ebe789745c1e60f05e54fa06eea96a9c0ada170371c06f6c2e2f2148924f4504", "hits": 1687, "recall_at_10": 0.06810108186662361, "generation": "Dec-09-2026_03-11-00", "stage4": "PASS", "r2": "r2:genrec/465/"}
+    "R1": {
+      "stage2_run_id": "stage2_9a39914c8e2645f1adbccae6a95fc92a",
+      "sid_sha256": "c10f55ac6c356439e9077924a429e6b171640c72e8cf33306e6826594e698e06",
+      "hits": 1872,
+      "recall_at_10": 0.07556919102212176,
+      "generation": "Dec-09-2026_01-49-18",
+      "stage4": "PASS",
+      "r2": "r2:genrec/462/"
+    },
+    "R2": {
+      "stage2_run_id": "stage2_275155432dac4f6d94b6c8a3207d514b",
+      "sid_sha256": "18fd47deb63970cefd75d40a4a9d858d5f0de61d9031df0328fa16426bd72d8c",
+      "hits": 1847,
+      "recall_at_10": 0.07455998708218957,
+      "generation": "Dec-09-2026_02-30-23",
+      "stage4": "PASS",
+      "r2": "r2:genrec/463/"
+    },
+    "R3": {
+      "stage2_run_id": "stage2_41ab30d70d7a42458c22a21d068bbedd",
+      "sid_sha256": "ebe789745c1e60f05e54fa06eea96a9c0ada170371c06f6c2e2f2148924f4504",
+      "hits": 1687,
+      "recall_at_10": 0.06810108186662361,
+      "generation": "Dec-09-2026_03-11-00",
+      "stage4": "PASS",
+      "r2": "r2:genrec/465/"
+    }
   },
-  "range": {"min": 1687, "median": 1847, "max": 1872, "span": 185},
+  "range": {
+    "min": 1687,
+    "median": 1847,
+    "max": 1872,
+    "span": 185
+  },
   "baseline_ref_single": 1872,
   "S_single": 1902,
-  "four_card_disclosure": {"graphm3_baseline_653": 2301.33, "issue488": 2468, "v23": 2414, "issue579": 2366},
+  "four_card_disclosure": {
+    "graphm3_baseline_653": 2301.33,
+    "issue488": 2468,
+    "v23": 2414,
+    "issue579": 2366
+  },
   "phases": [
-    {"phase": "preflight", "status": "done", "evidence": ["BASELINE_SHA256SUMS.txt"]},
-    {"phase": "adapter", "status": "done", "full_passed": 44, "evidence": ["ADAPTER_DIFF.diff", "PYTEST_FULL.log", "PYTEST_RED.log"]},
-    {"phase": "runs", "status": "done"},
-    {"phase": "calibration", "status": "done", "evidence": ["CALIBRATION.json", "REPORT.md", "VERDICT.md"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "preflight",
+      "status": "done",
+      "evidence": [
+        "BASELINE_SHA256SUMS.txt"
+      ]
+    },
+    {
+      "phase": "adapter",
+      "status": "done",
+      "full_passed": 44,
+      "evidence": [
+        "ADAPTER_DIFF.diff",
+        "PYTEST_FULL.log",
+        "PYTEST_RED.log"
+      ]
+    },
+    {
+      "phase": "runs",
+      "status": "done"
+    },
+    {
+      "phase": "calibration",
+      "status": "done",
+      "evidence": [
+        "CALIBRATION.json",
+        "REPORT.md",
+        "VERDICT.md"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "7957daf619e1d10ea2a5638bde255ba5ad48c6d9",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/943#issuecomment-7523858843"
+    }
   ],
-  "next": "commit evidence, push, comment, close #943"
+  "next": "done: #943 closed; only #946 ten-mechanism repro remains (out of scope)"
 }
