@@ -1,0 +1,133 @@
+{
+  "schema": "genrec.issue940.stage2_metrics/1",
+  "tag": "R1",
+  "run_result_dir": "results/stage2_RQ-VAE/_runs/stage2_e797949b65e041c19cf8e3b8c770904b/TIGER_2018_graphm3_geokernel_v34_rq/result",
+  "items": 9922,
+  "K": 256,
+  "sid_sha256": "a53dfc1dcb799ad758345c1b7193c8c28bbb85dbcd16ec3e053250d65cc0920d",
+  "l1_unique": 189,
+  "l1_collision": 0.9809514210844588,
+  "l1_top1_share": 0.026708324934489016,
+  "prefix2_unique": 5335,
+  "prefix2_collision": 0.4623059866962306,
+  "triple_unique": 9314,
+  "triple_collision": 0.061277968151582374,
+  "prefix2_conditional_collision": 0.009446853484596443,
+  "full4_unique": 9922,
+  "l1_hard_er": 0.973291675065511,
+  "occupancy": [
+    {
+      "layer": 1,
+      "used": 189,
+      "K": 256,
+      "top1_share": 0.026708324934489016
+    },
+    {
+      "layer": 2,
+      "used": 254,
+      "K": 256,
+      "top1_share": 0.02842168917556944
+    },
+    {
+      "layer": 3,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.008062890546260835
+    },
+    {
+      "layer": 4,
+      "used": 22,
+      "K": 256,
+      "top1_share": 0.9387220318484176
+    }
+  ],
+  "pnc": {
+    "L1": {
+      "P": 0.009546687504604044,
+      "N": 189,
+      "C": 0.990453312495396
+    },
+    "L2": {
+      "P": 0.0090864762076265,
+      "N": 254,
+      "C": 0.9909135237923735
+    },
+    "L3": {
+      "P": 0.004142165776751466,
+      "N": 256,
+      "C": 0.9958578342232486
+    }
+  },
+  "entropy": {
+    "L1": 4.911663150087236,
+    "L2": 5.011865951353714,
+    "L3": 5.516392261040666
+  },
+  "entropy_norm": {
+    "L1": 0.88575400864349,
+    "L2": 0.9038242692022813,
+    "L3": 0.9948089698252032
+  },
+  "graphcoord_summary": {
+    "issue": 839,
+    "arm": "TIGER_2018_graphm3_geokernel_v34_rq",
+    "mechanism": "triangle_motif_spectral_coordinate",
+    "epochs": 1000,
+    "world_size": 1,
+    "single_card": true,
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue950/graphm3_geokernel_v34_coords.npz",
+    "target_digest": "b92e47a6d5dbca6115dbd1deccd2980d4ec0e36670b1ab67a184c4f1c8f7569c",
+    "target_coverage": 0.7913727071155009,
+    "raw_shape": [
+      9922,
+      3
+    ],
+    "sid_shape": [
+      9922,
+      4
+    ],
+    "collision": 0.06188268494255189,
+    "raw_unique": 9308,
+    "raw_total": 9922,
+    "occupancy": {
+      "l1_unique": 189,
+      "l1_max_bucket": 263,
+      "l2_unique": 254,
+      "l2_max_bucket": 283,
+      "l3_unique": 256,
+      "l3_max_bucket": 80
+    },
+    "unique_after_extend": 9922,
+    "head_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e797949b65e041c19cf8e3b8c770904b/TIGER_2018_graphm3_geokernel_v34_rq/result/graphcoord_head.pth",
+    "head_sha256": "c92cc397ac257ab3d4b45ae78a3cde253baf4dd99f585b86841d3a166380d3b4",
+    "head_meta": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e797949b65e041c19cf8e3b8c770904b/TIGER_2018_graphm3_geokernel_v34_rq/result/graphcoord_head.json",
+    "audit_loss": 0.03457333892583847,
+    "audit_swap_delta": 6.403028964996338e-05
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue950/graphm3_geokernel_v34_coords.npz",
+    "sha256": "3aab7c28baa9528e043a83838fdc5094145d5c8f116e5beaabca899740c8340c",
+    "content_digest": "b92e47a6d5dbca6115dbd1deccd2980d4ec0e36670b1ab67a184c4f1c8f7569c",
+    "rule_id": "curvature_gain.geo_kernel.alpha_gated_centering.v34.m3"
+  },
+  "l1_guard": {
+    "schema": "genrec.issue927.l1_guard_capacity/1",
+    "k": 256,
+    "n": 9922,
+    "capacity_floor": 0.9741987502519653,
+    "capacity": 0.02580124974803467,
+    "l1_collision": 0.9809514210844588,
+    "l1_unique": 189,
+    "l1_norm": 0.261718749999999,
+    "l1_norm_threshold": 0.5,
+    "unique_fraction_threshold": 0.5,
+    "l1_collapse": false,
+    "counts_for_mechanism": true,
+    "verdict": "OK"
+  },
+  "single_card": true,
+  "world_size": 1,
+  "global_batch_size": 4096,
+  "stage2_run_id": "stage2_e797949b65e041c19cf8e3b8c770904b"
+}
