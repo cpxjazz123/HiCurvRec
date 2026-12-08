@@ -1,0 +1,157 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 912,
+  "label": "diger_v2_full_run1",
+  "arm": "TIGER_2018_diger_rq",
+  "run_id": "stage2_837bae075ca34f7fb51341607ec874b9",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_837bae075ca34f7fb51341607ec874b9/TIGER_2018_diger_rq/result/item_sids.json",
+    "sha256": "16b5b1711d3d0e1f24ab3bcb4005f0d15ba059a3fc9425e2b7120847d00025d5"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_837bae075ca34f7fb51341607ec874b9/TIGER_2018_diger_rq/result/item_sids.json",
+  "sid_sha256": "16b5b1711d3d0e1f24ab3bcb4005f0d15ba059a3fc9425e2b7120847d00025d5",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "global_batch_size": null,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "d2394be8ed9180b6cbdc307463008286649d419594d67246930d85a6b297e4bb"
+  },
+  "l1_hard_er": 1.549738341214927,
+  "l1_positive_hit_rate": 0.05550621669626998,
+  "l1_negative_hit_probability": 0.03581650864542432,
+  "positive_hit_rates_by_level": [
+    0.05550621669626998,
+    0.009526885192959793,
+    0.007387372840303569
+  ],
+  "negative_hit_probabilities_by_level": [
+    0.03581650864542432,
+    0.0011099927667552515,
+    7.840146405118718e-05
+  ],
+  "positive_hits_by_level": [
+    1375,
+    236,
+    183
+  ],
+  "expected_negative_mass_by_level": [
+    887.2465521644513,
+    27.496740818061088,
+    1.9421610674760086
+  ],
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 3.456582658858199,
+  "conditional_prefix_survival_difference": 0.7047913189462667,
+  "validation_rows": {
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0
+  },
+  "l1_collision": 0.9819592824027413,
+  "l2_collision": 0.692703084055634,
+  "l3_collision": 0.19975811328361215,
+  "l3_refinement_gain_bits": 2.1070784527735213,
+  "l1_distinct": 179,
+  "distinct_l2_prefixes": 3049,
+  "distinct_trigrams": 7940,
+  "distinct_full": 9922,
+  "codebook_occupancy": [
+    179,
+    143,
+    154
+  ],
+  "entropy_bits": {
+    "L1": 5.688483980185073,
+    "L2": 10.663665193677643,
+    "L3": 12.770743646451164
+  },
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_837bae075ca34f7fb51341607ec874b9/TIGER_2018_diger_rq/result/rqvae_best.pth",
+    "sha256": "4062a8ef3e71b0600cf903d7ab98f6614859eb69286cbe58ca7896a2807a6033"
+  },
+  "checkpoint_reload": {
+    "differing_items": 0,
+    "items": 9922,
+    "restored_sha256": "a16990e1512a4eaa1898dccc3b50ef79479b40d94da501179f257ec26de59f21",
+    "npy_vs_canonical_differing": 2869,
+    "trainer_json_vs_canonical_differing": 2869,
+    "diagnostics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 179,
+          "perplexity": 51.5708521735891,
+          "O_pi": 0.1509698149056332,
+          "K_eff": 6.623840670567628,
+          "sigma": 0.9842544794082642,
+          "sigma_std": 1.9782907962799072,
+          "sigma2": 2.3800673716323217e-06
+        },
+        {
+          "level": 1,
+          "used_codes": 143,
+          "perplexity": 72.0691453621002,
+          "O_pi": 0.3896459376480492,
+          "K_eff": 2.566432505458989,
+          "sigma": 0.9842439889907837,
+          "sigma_std": 1.9782763719558716,
+          "sigma2": 2.3800673716323217e-06
+        },
+        {
+          "level": 2,
+          "used_codes": 154,
+          "perplexity": 52.98697758390892,
+          "O_pi": 0.5851092816872836,
+          "K_eff": 1.7090824420291082,
+          "sigma": 0.9842424392700195,
+          "sigma_std": 1.9782742261886597,
+          "sigma2": 2.3800673716323217e-06
+        }
+      ],
+      "sigma2": 2.3800673716323217e-06,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        179,
+        143,
+        154
+      ],
+      "perplexity": [
+        51.5708521735891,
+        72.0691453621002,
+        52.98697758390892
+      ],
+      "O_pi_per_level": [
+        0.1509698149056332,
+        0.3896459376480492,
+        0.5851092816872836
+      ],
+      "K_eff_per_level": [
+        6.623840670567628,
+        2.566432505458989,
+        1.7090824420291082
+      ],
+      "sigma_per_level": [
+        0.9842544794082642,
+        0.9842439889907837,
+        0.9842424392700195
+      ],
+      "O_pi": 0.5851092816872836,
+      "K_eff": 1.7090824420291082,
+      "collision": 0.19975811328361215,
+      "raw_unique": 7940,
+      "items": 9922
+    }
+  },
+  "read_stage3_scores": false,
+  "notes": "issue912 DIGER v2 Stage2 record before Stage3; checkpoint reload 0 differences"
+}
