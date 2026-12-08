@@ -1,0 +1,95 @@
+{
+  "schema": "genrec.issue922.progress/1",
+  "issue": 922,
+  "verdict": "NEGATIVE RESULT (hits 1770 <= 2573); Stage4 PASS; R2 446",
+  "phases": [
+    {
+      "phase": "freeze_accum",
+      "status": "done",
+      "passed": 58,
+      "evidence": [
+        "PYTEST_ACCUM.log",
+        "PYTEST_FULL.log",
+        "ACCUMULATION_DIFF.diff"
+      ]
+    },
+    {
+      "phase": "stage2",
+      "status": "done",
+      "run_id": "stage2_8ae879d80df245cc8005b8c305da05e8",
+      "epochs": 1000,
+      "world_size": 1,
+      "accum": 4,
+      "global_batch": 4096,
+      "wall_s": 188.1,
+      "evidence": [
+        "logs",
+        "completion_receipt.json"
+      ]
+    },
+    {
+      "phase": "stage2_metrics",
+      "status": "done",
+      "sid_sha256": "2f38b01a601777116276ed5efb911ebe61eda78f99f88d98e06a2cbe3b535f56",
+      "l3_collision": 0.03789558556742589,
+      "l1_hard_er": 15.271167244020562,
+      "evidence": [
+        "STAGE2_METRICS.json",
+        "STAGE2_METRICS.log"
+      ]
+    },
+    {
+      "phase": "sid_gate",
+      "status": "done",
+      "allow": true,
+      "collision": 0.03789558556742589,
+      "quant_error": 0.09177646433194542,
+      "effective_rank": 8.15307542169944,
+      "warnings": [
+        "effective rank 8.15 > 8.0"
+      ]
+    },
+    {
+      "phase": "stage3",
+      "status": "done",
+      "hits": 1770,
+      "n_eval": 24772,
+      "test_recall@10": 0.07145163894719846,
+      "checkpoint_sha256": "2ed0dede5036332d9e702e016614b932030e42588afa95923f6eadcae3da4d0d",
+      "rank_mismatches": 0,
+      "evidence": [
+        "test_final.json",
+        "decode_trace.npz",
+        "STAGE3_ANALYSIS.json"
+      ]
+    },
+    {
+      "phase": "stage4",
+      "status": "done",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": [],
+      "evidence": [
+        "results/research/stage4/audits/audit_20261208T071920Z.json"
+      ]
+    },
+    {
+      "phase": "r2",
+      "status": "done",
+      "evidence": [
+        "R2_UPLOAD.log",
+        "r2_ledger.json"
+      ],
+      "number": "446",
+      "files": 54
+    },
+    {
+      "phase": "commit",
+      "status": "pending"
+    }
+  ],
+  "defects": [
+    "D1 completion_receipt.world_size=4 vs trainer world_size=1 (reporting only)"
+  ],
+  "next": "R2 upload, commit, push, comment, close #922"
+}

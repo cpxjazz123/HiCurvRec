@@ -1,0 +1,29 @@
+{
+  "schema": "genrec.issue922.defects/1",
+  "defects": [
+    {
+      "id": "D1",
+      "area": "stage2 completion receipt",
+      "field": "world_size",
+      "observed": 4,
+      "ground_truth": 1,
+      "severity": "reporting-only",
+      "evidence": {
+        "receipt": "results/stage2_RQ-VAE/_runs/stage2_8ae879d80df245cc8005b8c305da05e8/TIGER_2018_graphwedge_geokernel_v33_rq/result/completion_receipt.json",
+        "trainer_metrics": "results/stage2_RQ-VAE/_runs/stage2_8ae879d80df245cc8005b8c305da05e8/TIGER_2018_graphwedge_geokernel_v33_rq/result/logs/training_metrics.jsonl",
+        "trainer_log": "results/stage2_RQ-VAE/_runs/stage2_8ae879d80df245cc8005b8c305da05e8/TIGER_2018_graphwedge_geokernel_v33_rq/result/logs/train_migrated.log"
+      },
+      "ground_truth_detail": {
+        "train_start.world_size": 1,
+        "train_start.single_card": true,
+        "train_start.batch_size_per_rank": 1024,
+        "train_start.gradient_accumulation_steps": 4,
+        "train_start.global_batch_size": 4096,
+        "config_line": "epochs=1000 batch_size_per_rank=1024 accumulation_steps=4 global_batch=4096 lr=0.001"
+      },
+      "cause": "tools/genrec-mcp/server.py completion receipt writes gpu_probe.required (contract world size 4) instead of the actual trainer world_size",
+      "impact": "reporting field only; the trained model, SID, checkpoint and global batch 4096 are unaffected; no rerun performed because issue #922 forbids repeated runs",
+      "action": "recorded here and in REPORT.md; candidate for a separate harness-fix issue"
+    }
+  ]
+}
