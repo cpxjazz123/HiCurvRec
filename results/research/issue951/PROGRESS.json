@@ -4,15 +4,99 @@
   "arm": "TIGER_2018_graphm3_geokernel_v34_rq",
   "verdict": "ADOPTED: 1982 hits (R@10 0.0800097) >= S_single 1902; +94 vs v33; guard OK; Stage4 PASS; R2 468",
   "phases": [
-    {"phase": "contract", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
-    {"phase": "accumulation", "status": "done", "already_present": true, "full_passed": 90, "evidence": ["PYTEST_ACCUM_RED.log", "PYTEST_FULL.log"]},
-    {"phase": "stage2", "status": "done", "run_id": "stage2_e797949b65e041c19cf8e3b8c770904b", "world_size": 1, "accumulation": 4, "global_batch": 4096, "epochs": 1000, "exit": 0},
-    {"phase": "stage2_metrics", "status": "done", "sid_sha256": "a53dfc1dcb799ad758345c1b7193c8c28bbb85dbcd16ec3e053250d65cc0920d", "l1_unique": 189, "l1_norm": 0.261718749999999, "prefix2_collision": 0.4623059866962306, "triple_collision": 0.061277968151582374, "l1_hard_er": 0.973291675065511},
-    {"phase": "stage3", "status": "done", "generation": "Dec-09-2026_05-08-43", "epochs": 150, "beam": 20, "hits": 1982, "n_eval": 24772, "recall_at_10": 0.08000968835782335, "checkpoint_sha256": "d66adb493f3ceffa098e473f1f50324a3fe4586b680c8ad1be658415b1fbc008"},
-    {"phase": "analysis", "status": "done", "first_loss": {"L1": 11792, "L2": 9224, "L3": 1206, "full_SID": 568}, "conditional_L2_given_L1": 0.2893682588597843, "conditional_L3_given_L2": 0.6789137380191693, "verdict": "ADOPTED", "evidence": ["STAGE3_ANALYSIS.json", "STAGE3_ANALYSIS.log"]},
-    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["STAGE4_AUDIT.log"]},
-    {"phase": "r2", "status": "done", "prefix": "r2:genrec/468/", "files": 60, "evidence": ["R2_UPLOAD.log"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "contract",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ]
+    },
+    {
+      "phase": "accumulation",
+      "status": "done",
+      "already_present": true,
+      "full_passed": 90,
+      "evidence": [
+        "PYTEST_ACCUM_RED.log",
+        "PYTEST_FULL.log"
+      ]
+    },
+    {
+      "phase": "stage2",
+      "status": "done",
+      "run_id": "stage2_e797949b65e041c19cf8e3b8c770904b",
+      "world_size": 1,
+      "accumulation": 4,
+      "global_batch": 4096,
+      "epochs": 1000,
+      "exit": 0
+    },
+    {
+      "phase": "stage2_metrics",
+      "status": "done",
+      "sid_sha256": "a53dfc1dcb799ad758345c1b7193c8c28bbb85dbcd16ec3e053250d65cc0920d",
+      "l1_unique": 189,
+      "l1_norm": 0.261718749999999,
+      "prefix2_collision": 0.4623059866962306,
+      "triple_collision": 0.061277968151582374,
+      "l1_hard_er": 0.973291675065511
+    },
+    {
+      "phase": "stage3",
+      "status": "done",
+      "generation": "Dec-09-2026_05-08-43",
+      "epochs": 150,
+      "beam": 20,
+      "hits": 1982,
+      "n_eval": 24772,
+      "recall_at_10": 0.08000968835782335,
+      "checkpoint_sha256": "d66adb493f3ceffa098e473f1f50324a3fe4586b680c8ad1be658415b1fbc008"
+    },
+    {
+      "phase": "analysis",
+      "status": "done",
+      "first_loss": {
+        "L1": 11792,
+        "L2": 9224,
+        "L3": 1206,
+        "full_SID": 568
+      },
+      "conditional_L2_given_L1": 0.2893682588597843,
+      "conditional_L3_given_L2": 0.6789137380191693,
+      "verdict": "ADOPTED",
+      "evidence": [
+        "STAGE3_ANALYSIS.json",
+        "STAGE3_ANALYSIS.log"
+      ]
+    },
+    {
+      "phase": "stage4",
+      "status": "done",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": [],
+      "evidence": [
+        "STAGE4_AUDIT.log"
+      ]
+    },
+    {
+      "phase": "r2",
+      "status": "done",
+      "prefix": "r2:genrec/468/",
+      "files": 60,
+      "evidence": [
+        "R2_UPLOAD.log"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "f124f6a639e1a91920a2494f575948da227dbbbc",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/951#issuecomment-7527142784"
+    }
   ],
-  "next": "commit evidence, push, comment, close #951"
+  "next": "done: #951 closed; no open issues"
 }
