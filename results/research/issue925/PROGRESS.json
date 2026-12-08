@@ -1,0 +1,18 @@
+{
+  "schema": "genrec.issue925.progress/1",
+  "issue": 925,
+  "verdict": "L1 guard COLLAPSE (capacity-blind, recorded); Stage3 record 1905 hits; Stage4 PASS; R2 447",
+  "phases": [
+    {"phase": "accum", "status": "done", "passed": 64, "evidence": ["PYTEST_FULL.log", "ACCUMULATION_DIFF.diff"]},
+    {"phase": "stage2", "status": "done", "run_id": "stage2_3acc6750bc3543ae8ad4a98787f2dfeb", "epochs": 1000, "world_size": 1, "accum": 4, "global_batch": 4096},
+    {"phase": "stage2_metrics", "status": "done", "sid_sha256": "c7e87bb2fe793a32f2cb6a5deff4e411e3f6b9f87cccf094328fd1aee9ae0308", "l1_collision": 0.9750050393065914, "l2_collision": 0.31495666196331384, "l3_collision": 0.03325942350332589, "l1_hard_er": 17.0711575099884, "evidence": ["STAGE2_METRICS.json", "STAGE2_METRICS.log"]},
+    {"phase": "l1_guard", "status": "done", "verdict": "COLLAPSE", "counts_for_mechanism": false, "capacity_floor_at_occupancy": 0.9750050393065914, "healthy_v28_l1_collision": 0.9752066115702479, "evidence": ["L1_GUARD.json", "DEFECTS.json"]},
+    {"phase": "sid_gate", "status": "done", "allow": true, "collision": 0.03325942350332589, "quant_error": 0.09910396183000844, "effective_rank": 8.072639435332809},
+    {"phase": "stage3", "status": "done", "hits": 1905, "n_eval": 24772, "test_recall@10": 0.07690134022283222, "checkpoint_sha256": "3bc68a976ee73efbf05d33edff7ac924840063f191919e365aa5873739b37468", "rank_mismatches": 0, "evidence": ["test_final.json", "STAGE3_ANALYSIS.json"]},
+    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["STAGE4_AUDIT.json"]},
+    {"phase": "r2", "status": "done", "number": "447", "files": 56, "evidence": ["R2_UPLOAD.log", "r2_ledger.json"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "defects": ["D1 L1 guard threshold is capacity-blind (flags healthy v28 too)", "D2 completion_receipt.world_size=4 vs trainer 1"],
+  "next": "commit evidence, push, comment, close #925"
+}

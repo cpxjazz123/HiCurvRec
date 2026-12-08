@@ -1,0 +1,29 @@
+{
+  "schema": "genrec.issue925.defects/1",
+  "defects": [
+    {
+      "id": "D1",
+      "area": "L1 collapse guard definition",
+      "severity": "guard calibration (blocks mechanism judgment)",
+      "observed": {
+        "v35_l1_collision": 0.9750050393065914,
+        "v35_l1_distinct": 248,
+        "capacity_floor_256_codes": 0.9741987502519653,
+        "capacity_floor_at_occupancy": 0.9750050393065914,
+        "v28_healthy_l1_collision": 0.9752066115702479,
+        "v28_l1_distinct": 246,
+        "v28_stage3_hits": 2573
+      },
+      "finding": "v35 L1 collision equals the capacity floor at its occupancy: 1 - 248/9922 = 0.975005. The healthy v28 run (#901, 2573 hits) has L1 collision 0.975207 = 1 - 246/9922. A literal threshold L1_collision > 0.5 therefore flags both v35 and the healthy v28 baseline. This is a guard-definition defect, not evidence that v35 collapsed to a single L1 code.",
+      "action": "per issue #925 literal rule, record COLLAPSE and do not count the run as mechanism evidence; recommend capacity-relative guard (e.g. distinct_L1 / min(256, items) or collision vs 1 - 256/items) in v36"
+    },
+    {
+      "id": "D2",
+      "area": "stage2 completion receipt",
+      "field": "world_size",
+      "observed": 4,
+      "ground_truth": 1,
+      "note": "same framework field as #922; trainer metrics are authoritative (world_size=1, accum=4, global=4096). Reporting-only; no rerun."
+    }
+  ]
+}
