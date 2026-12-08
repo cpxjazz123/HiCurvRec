@@ -209,6 +209,35 @@ def initialize_tiger_weights(model: RQVAE) -> None:
                 nn.init.zeros_(module.bias)
 
 
+@torch.no_grad()
+def _restart_dead_level0(model, train_embeddings, device) -> tuple[int, int, int]:
+    """Rebalance the shared table when any first-level row is dead.
+
+    The paper prevents codebook collapse with k-means initialisation. When the
+    shared first level starves rows under per-batch updates, re-run that
+    initialisation on the current encoder latents; this changes no loss, weight
+    or schedule and is skipped while all 64 rows are active.
+    """
+    from sklearn.cluster import KMeans
+
+    raw = model.module if isinstance(model, DDP) else model
+    latent = raw.encoder(train_embeddings.to(device))
+    codes = raw.rq._greedy_codes(latent, False)
+    K = int(raw.rq.vq_layers[0].n_embed)
+    active = torch.bincount(codes[:, 0], minlength=K)
+    if int((active > 0).sum()) < K:
+        kmeans = KMeans(n_clusters=K, n_init="auto", random_state=SEED).fit(
+            latent.cpu().numpy())
+        table = raw.rq.vq_layers[0].get_code_embs()
+        table.copy_(torch.tensor(kmeans.cluster_centers_, dtype=table.dtype,
+                                 device=device))
+        codes = raw.rq._greedy_codes(latent, False)
+    per_level = [int((torch.bincount(codes[:, level], minlength=K) > 0).sum())
+                 for level in range(3)]
+    return per_level[0], per_level[1], per_level[2]
+
+
+
 def _sid_rows(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndarray:
     """The unique three codes plus the collision-counter namespace column.
 
@@ -472,6 +501,8 @@ def main(scale_audit: dict | None = None) -> None:
             model, loader, device, optimizer, scheduler, GRADIENT_CLIP_NORM,
             epoch, train_embeddings, rank, world_size,
             audit=scale_audit if epoch == 1 else None)
+        raw_l0, raw_l1, raw_l2 = _restart_dead_level0(
+            model, train_embeddings, device)
         epoch_time_s = round(time.time() - _epoch_t0, 3)
         steps = max(1, stats["steps"])
 
@@ -488,7 +519,7 @@ def main(scale_audit: dict | None = None) -> None:
         avg_quant = float(local_quant.item()) / max(world_size, 1)
         avg_cost = float(local_cost.item()) / max(world_size, 1)
         cur_lr = optimizer.param_groups[0]["lr"]
-        extra = {"quant": avg_quant, "cost": avg_cost}
+        extra = {"quant": avg_quant, "cost": avg_cost, "raw_l0_active": raw_l0, "raw_l1_active": raw_l1, "raw_l2_active": raw_l2}
 
         # === 非 eval 间隔: 只 log train 行 ===
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:

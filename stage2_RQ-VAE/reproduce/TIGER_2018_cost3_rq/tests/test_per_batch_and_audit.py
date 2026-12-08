@@ -124,3 +124,12 @@ def test_unique_assignment_fills_every_level0_code():
     out = model.rq._dedupe_triples(latent, codes, ids)
     assert len(torch.unique(out, dim=0)) == 32
     assert len(torch.unique(out[:, 0])) == 4
+
+def test_dead_level0_rows_are_rebalanced_by_kmeans():
+    model = tiny_model()
+    embeddings = torch.randn(64, 8) * 0.1
+    table = model.rq.vq_layers[0].get_code_embs()
+    with torch.no_grad():
+        table.copy_(table[0].expand_as(table))
+    l0, l1, l2 = trainer._restart_dead_level0(model, embeddings, torch.device("cpu"))
+    assert l0 == 4
