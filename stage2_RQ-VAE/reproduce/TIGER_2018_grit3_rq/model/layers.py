@@ -161,7 +161,7 @@ class GritVQLayer(VQLayer):
 
     def __init__(self, codebook_size, codebook_dim, beta=0.25, sk_epsilon=-1.0,
                  sk_iters=-1, distance=None, alpha=0.5, rank: int = 8,
-                 spectral_bound: float = 1.0):
+                 spectral_bound: float = 2.0):
         super().__init__(codebook_size, codebook_dim, beta, sk_epsilon, sk_iters,
                          distance=distance)
         self.alpha = float(alpha)
@@ -177,6 +177,7 @@ class GritVQLayer(VQLayer):
         self.transform = torch.nn.Linear(self.dim, self.dim, bias=False)
         with torch.no_grad():
             self.transform.weight.copy_(torch.eye(self.dim))
+        self._forward_steps = 0
 
     def effective_w(self) -> torch.Tensor:
         """W with the paper's spectral clipping (stop-gradient scale)."""
@@ -202,6 +203,26 @@ class GritVQLayer(VQLayer):
         if distributed.is_initialized() and infer_use_sk is False and not getattr(self, "_skip_ddp_reduce", False):
             distributed.all_reduce(used, op=distributed.ReduceOp.SUM)
         unused_codes = int((used == 0).sum().item())
+        # Protocol 10.2 joint-regime safeguard: weak usage floor. p_hat is the
+        # minibatch activation rate; the straight-through soft counts give the
+        # hinge a gradient while the value stays the hard rate.
+        hard = used.double() / max(1, used.sum().item())
+        soft = torch.softmax(-self.distance(latent, codes), dim=1).mean(0).double()
+        p_hat = hard + soft - soft.detach()
+        floor = 1.0 / float(self.n_embed)
+        self.last_usage_loss = torch.clamp(floor - p_hat, min=0.0).sum().to(latent.dtype)
+        # Protocol 10.2: periodic dead-code resets. Re-seed dead raw rows from
+        # the current residual latents so the transformed codebook cannot
+        # collapse to a single direction.
+        self._forward_steps += 1
+        if self.training and unused_codes > 0:
+            dead = (used == 0).nonzero(as_tuple=False).flatten()
+            picks = torch.randint(0, latent.shape[0], (dead.numel(),), device=latent.device)
+            with torch.no_grad():
+                new_rows = latent[picks].detach()
+                if distributed.is_initialized():
+                    distributed.broadcast(new_rows, 0)
+                self.embed.weight.data[dead] = new_rows
         quant_parts = (commitment_loss(latent, z_hat), codebook_loss(latent, z_hat))
         return x_q, quant_parts, unused_codes, embed_ind.view(*x.shape[:-1])
 
@@ -361,6 +382,11 @@ class RQLayer(nn.Module):
             per_level_parts.append(quant_parts)
             num_unused_codes += unused
             output[:, level] = indices
+        self.last_usage_loss = sum(
+            (layer.last_usage_loss for layer in self.vq_layers
+             if hasattr(layer, "last_usage_loss")),
+            torch.zeros((), device=x.device),
+        )
         # The levels are reported, not summed: the scalar belongs to the loss module.
         return quantized_x, per_level_parts, num_unused_codes, output
 

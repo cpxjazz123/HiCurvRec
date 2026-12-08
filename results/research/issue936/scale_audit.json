@@ -1,0 +1,42 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.0005,
+  "optimizer": "Adam",
+  "weight_decay": 0.0001,
+  "beta": 0.25,
+  "lr_mix": 0.001,
+  "lr_transform": 0.002,
+  "spectral_bound": 2.0,
+  "vq_type": "grit",
+  "per_batch_optimizer_step": true,
+  "scheduler": "per_batch_lambda",
+  "steps_per_epoch": 3,
+  "total_steps": 3,
+  "warmup_steps": 150,
+  "losses": {
+    "reconstruction": 0.7609110474586487,
+    "quantization": 0.023706806202729542
+  },
+  "epoch_row_losses": {
+    "recon": 0.7609110474586487,
+    "quant": 0.02370680682361126,
+    "loss": 0.7855215072631836
+  },
+  "grad_norm_share": {
+    "reconstruction": 1.0001469016414661,
+    "quantization": 0.004127883519199808
+  },
+  "grad_norm_scope": "encoder.rq.decoder",
+  "audit_batches": 3,
+  "collision_after_1_epoch": 0.9667405764966741,
+  "raw_unique_after_1_epoch": 330,
+  "post_diagnostics": {
+    "reload_differing_items": 0,
+    "restored_items": 9922,
+    "restored_sha256": "2b4a034d89edb3af6a23b28ffc28c84aa44f0016ffc7c75def0dc6283957329e",
+    "exported_sha256": "6a8df4de323f083715f28a30ee9086c7454effc27a9bc9d12d05fc21b9a2f986"
+  },
+  "metrics": "results/research/issue936/run/logs/training_metrics.jsonl"
+}

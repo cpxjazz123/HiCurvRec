@@ -55,13 +55,13 @@ def test_shared_transform_participates_in_the_optimisation():
 
 
 def test_checkpoint_reload_reproduces_the_sid():
-    layer = _layer()
+    layer = _layer().eval()
     x = torch.randn(4, 8)
     with torch.no_grad():
         tokens = layer(x)[3]
     path = Path("results/research/issue427_grit_checkpoint.pt")
     torch.save(layer.state_dict(), path)
-    other = _layer()
+    other = _layer().eval()
     other.load_state_dict(torch.load(path))
     with torch.no_grad():
         assert torch.equal(other(x)[3], tokens)
@@ -89,4 +89,4 @@ def test_spectral_clip_bounds_effective_w():
     with torch.no_grad():
         layer.transform.weight.mul_(20.0)
     sigma = torch.linalg.matrix_norm(layer.effective_w(), ord=2)
-    assert float(sigma) <= 1.0 + 1e-5
+    assert float(sigma) <= layer.spectral_bound + 1e-5

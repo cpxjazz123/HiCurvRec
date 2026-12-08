@@ -34,6 +34,7 @@ class RQVAE(nn.Module):
         encoded = self.encoder(embeddings)
         quantized, quant_parts, unused_codes, tokens = self.rq(encoded)
         reconstructed = self.decoder(quantized)
+        self.last_usage_loss = getattr(self.rq, "last_usage_loss", None)
         return reconstructed, quant_parts, int(unused_codes), tokens
 
     @torch.no_grad()

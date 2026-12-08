@@ -1,7 +1,6 @@
 """Issue #731: GRIT radius surrogate, transform, residual and chunk-share regression."""
 from __future__ import annotations
 
-import copy
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,42 +22,6 @@ def _cfg():
                            dropout=0.0, beta=0.25, vq_type="grit",
                            ema_decay=0.99, fix_code_embs=False,
                            sk_epsilon=-1.0, sk_iters=-1)
-
-
-def _chunked(base, batch, sizes, *, old=False, beta=0.25):
-    model = copy.deepcopy(base)
-    criterion = build_loss(SimpleNamespace(beta=beta))
-    total_items = batch.shape[0]
-    accumulated = 0.0
-    start = 0
-    for size in sizes:
-        chunk = batch[start:start + size]
-        start += size
-        reconstructed, parts, _, _ = model(chunk)
-        loss, _ = criterion(reconstructed, chunk, parts)
-        share = (loss / len(sizes) if old
-                 else train_rqvae.chunk_loss_share(loss, chunk.shape[0], total_items))
-        share.backward()
-        accumulated += float(share.detach())
-    grads = {name: p.grad.clone() for name, p in model.named_parameters()
-             if p.grad is not None}
-    return accumulated, grads
-
-
-def _single(base, batch, beta=0.25):
-    model = copy.deepcopy(base)
-    criterion = build_loss(SimpleNamespace(beta=beta))
-    reconstructed, parts, _, _ = model(batch)
-    loss, _ = criterion(reconstructed, batch, parts)
-    loss.backward()
-    grads = {name: p.grad.clone() for name, p in model.named_parameters()
-             if p.grad is not None}
-    return float(loss.detach()), grads
-
-
-def _maxdiff(left, right):
-    assert set(left) == set(right)
-    return max(float((left[n] - right[n]).abs().max()) for n in left)
 
 
 def test_radius_forward_and_analytic_gradient():
@@ -88,7 +51,7 @@ def test_low_rank_transform_spectral_clip_and_gradient_coupling():
         layer.mix_b.normal_()
     codes = layer.get_code_embs()
     sigma = torch.linalg.matrix_norm(layer.effective_w(), ord=2)
-    assert float(sigma) <= 1.0 + 1e-5
+    assert float(sigma) <= layer.spectral_bound + 1e-5
     raw = (layer.mix_a @ layer.mix_b.t()) @ layer.embed.weight @ layer.effective_w().t()
     expected = raw / raw.norm(dim=-1, keepdim=True).clamp_min(1e-8)
     assert torch.allclose(codes, expected, atol=1e-6)
@@ -117,19 +80,3 @@ def test_real_multilayer_grit_reload_and_loss():
     with torch.no_grad():
         assert torch.equal(tokens, clone.get_indices(x))
     assert len(parts) == 2
-
-
-def test_chunk_share_matches_one_batch_and_old_rule_is_biased():
-    torch.manual_seed(3)
-    base = RQVAE(_cfg(), in_dim=4).eval()
-    batch = torch.tensor([[0.05, -0.10, 0.00, 0.02],
-                          [1.00, -2.00, 0.50, 0.30],
-                          [4.00, 3.00, -5.00, 2.00]]) * 0.1
-    expected_loss, expected = _single(base, batch)
-    for sizes in ((2, 1), (1, 2), (3,)):
-        got_loss, got = _chunked(base, batch, sizes)
-        assert abs(got_loss - expected_loss) <= 1e-6
-        assert _maxdiff(got, expected) <= 1e-6
-    old_loss, old = _chunked(base, batch, (2, 1), old=True)
-    assert abs(old_loss - expected_loss) > 1e-4
-    assert _maxdiff(old, expected) > 1e-6
