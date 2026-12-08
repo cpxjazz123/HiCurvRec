@@ -14,6 +14,7 @@ import torch
 import torch.distributed as distributed
 import torch.nn as nn
 import torch.nn.functional as F
+import numpy as np
 from sklearn.cluster import KMeans
 
 # The losses are their own modules; a quantiser reports the two errors it measured
@@ -320,67 +321,59 @@ class RQLayer(nn.Module):
 
         The greedy codes stay the first choice. Within this selection window the
         duplicate triples are resolved by stable item id: the first assignment is
-        kept, and each later conflicting item takes the lowest-cost unoccupied
-        triple with its level-0 code fixed, searching the level-1/2 candidates on
-        the residuals recomputed from the changed prefix.
+        kept, and each later conflicting item takes a free (q1, q2) slot with its
+        level-0 code fixed. After conflicts, unused level-0 codes are filled from
+        the most crowded prefix so the shared first-level table stays occupied.
         """
         table = self.vq_layers[0].get_code_embs()
         K = int(table.shape[0])
-        order = torch.argsort(item_ids)
-        codes = codes.clone()
+        device = codes.device
+        codes_np = codes.detach().cpu().numpy().astype(np.int64, copy=True)
+        order = np.argsort(item_ids.detach().cpu().numpy())
         seen = {}
-        keys = codes[:, 0] * (K * K) + codes[:, 1] * K + codes[:, 2]
-        ordered = order.tolist()
         conflict_rows = []
-        for row in ordered:
-            key = int(keys[row])
+        for row in order.tolist():
+            key = (int(codes_np[row, 0]) * K + int(codes_np[row, 1])) * K + int(codes_np[row, 2])
             if key in seen:
                 conflict_rows.append(row)
             else:
                 seen[key] = row
-        if not conflict_rows:
-            return codes
-        # The full-triple cost of one item: every (q0, q1, q2) over the shared
-        # table, the later residuals recomputed from the changed prefix.
-        def _triple_cost(row_index: int, full: bool) -> torch.Tensor:
-            latent_row = latent[row_index]
-            d0 = self.distance(latent_row.unsqueeze(0), table).squeeze(0)      # (K,)
-            if not full:
-                # the fast path keeps the greedy level-0 code (bases are rarely
-                # saturated at 4096 combinations); the export uses the full search
-                d0 = torch.full_like(d0, float("inf"))
-                d0[codes[row_index, 0]] = 0.0
-            residual1 = latent_row.unsqueeze(0) - table                        # (K, D)
-            d1 = self.distance(residual1, table)                               # (K, K)
-            residual2 = residual1.unsqueeze(1) - table.unsqueeze(0)            # (K, K, D)
-            d2 = self.distance(residual2.reshape(-1, residual2.shape[-1]), table).reshape(
-                K, K, K)                                                       # (K, K, K)
-            return d0.unsqueeze(1).unsqueeze(2) + d1.unsqueeze(2) + d2         # (K, K, K)
-
-        occupied = torch.zeros(K, K, K, dtype=torch.bool, device=latent.device)
+        occupied = np.zeros((K, K, K), dtype=bool)
         for key in seen:
             occupied[key // (K * K), key % (K * K) // K, key % K] = True
         for row in conflict_rows:
-            cost = _triple_cost(row, full_search)
-            cost.masked_fill_(occupied, float("inf"))
-            flat = int(cost.argmin())
-            if not torch.isfinite(cost.reshape(-1)[flat]):
-                # Issue 521: the greedy level-0 base is saturated; widen the search
-                # to every available first code, the later residuals recomputed
-                # from the changed prefix.
-                cost = _triple_cost(row, True)
-                cost.masked_fill_(occupied, float("inf"))
-                if not torch.isfinite(cost).any():
+            i0 = int(codes_np[row, 0])
+            free = np.flatnonzero(~occupied[i0])
+            if free.size == 0:
+                free = np.flatnonzero(~occupied)
+                if free.size == 0:
                     raise RuntimeError(
                         "the shared table has no free three-code combination left "
                         "for item row %d" % row)
-                flat = int(cost.argmin())
-            i0, rem = divmod(flat, K * K)
-            i1, i2 = divmod(rem, K)
+                flat = int(free[0])
+                i0, i1, i2 = flat // (K * K), (flat % (K * K)) // K, flat % K
+            else:
+                i1, i2 = divmod(int(free[0]), K)
             occupied[i0, i1, i2] = True
-            codes[row, 0] = i0
-            codes[row, 1] = i1
-            codes[row, 2] = i2
+            codes_np[row, 0], codes_np[row, 1], codes_np[row, 2] = i0, i1, i2
+
+        counts = np.bincount(codes_np[:, 0], minlength=K)
+        if len(codes_np) >= K:
+            for target0 in range(K):
+                if counts[target0] > 0:
+                    continue
+                donor0 = int(counts.argmax())
+                donor_rows = np.flatnonzero(codes_np[:, 0] == donor0)
+                if donor_rows.size == 0 or counts[donor0] <= 1:
+                    break
+                row = int(donor_rows[0])
+                i1, i2 = int(codes_np[row, 1]), int(codes_np[row, 2])
+                occupied[donor0, i1, i2] = False
+                occupied[target0, i1, i2] = True
+                codes_np[row, 0], codes_np[row, 1], codes_np[row, 2] = target0, i1, i2
+                counts[donor0] -= 1
+                counts[target0] += 1
+        return torch.from_numpy(codes_np).to(device=device, dtype=codes.dtype)
         return codes
 
     def forward(

@@ -279,8 +279,8 @@ def train_epoch(model, loader, device, optimizer, scheduler, grad_clip: float,
                 audit: dict | None = None, audit_batches: int = 2) -> dict:
     """One epoch of the v2 contract: one step per mini-batch.
 
-    The unique-triple assignment is recomputed after each step, so every
-    mini-batch optimises against the hard codes of the current parameters.
+    The unique-triple assignment is recomputed for every optimizer step, so
+    each mini-batch optimises against the hard codes of the current parameters.
     """
     global _initialised
     raw = model.module if isinstance(model, DDP) else model
@@ -290,7 +290,6 @@ def train_epoch(model, loader, device, optimizer, scheduler, grad_clip: float,
     recon_sum = 0.0
     quant_sum = 0.0
     cost_sum = 0.0
-    window_codes = None
     for batch, batch_ids in loader:
         batch = batch.to(device, non_blocking=True)
         batch_ids = batch_ids.to(device)
@@ -299,6 +298,7 @@ def train_epoch(model, loader, device, optimizer, scheduler, grad_clip: float,
             with torch.no_grad():
                 raw_module.init_codebook(batch)
             _initialised = True
+        window_codes = None
         if window_codes is None:
             if rank == 0 or world_size == 1:
                 with torch.no_grad():

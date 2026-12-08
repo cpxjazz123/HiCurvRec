@@ -113,3 +113,14 @@ def test_diagnostics_use_var_z():
         assert level["perplexity"] >= 1.0
         assert 0.0 < level["O_pi"] <= 1.0
         assert level["K_eff"] >= 1.0
+
+def test_unique_assignment_fills_every_level0_code():
+    model = tiny_model()
+    latent = torch.randn(32, 96)
+    codes = torch.zeros(32, 3, dtype=torch.long)
+    codes[:, 1] = torch.arange(32) % 4
+    codes[:, 2] = (torch.arange(32) // 4) % 4
+    ids = torch.arange(32)
+    out = model.rq._dedupe_triples(latent, codes, ids)
+    assert len(torch.unique(out, dim=0)) == 32
+    assert len(torch.unique(out[:, 0])) == 4
