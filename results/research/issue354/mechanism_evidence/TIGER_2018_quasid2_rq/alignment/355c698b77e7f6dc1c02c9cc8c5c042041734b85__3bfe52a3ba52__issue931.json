@@ -1,0 +1,324 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq",
+    "commit": "355c698b77e7f6dc1c02c9cc8c5c042041734b85",
+    "source_digest": "398c2052e3f9dc856a19d94c62313bf2f295f84a776d773b9c8790fe87083b52",
+    "config_sha256": "3bfe52a3ba52071ae08028effbd6f6897920ee3210a33ab0a862c5992fb328dd",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.0003,
+      "WEIGHT_DECAY": 1e-05,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "Adam",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2603.00632v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/03_QuaSID.md",
+        "sha256": "06acb408ad57a6e9b779a6654f3e9869e3fb1a45ddd2c50b2919c12aaad7d9d8"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": "section 4.1 equations (6)-(13): masked InfoNCE, CVPM mask and HaMR normalisation; L371 Adam/lr"
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "No official repository: the paper's industrial cleaning thresholds are unpublished, so Swing pairs use the minimal positive-support rule on the frozen 2018 training split. The paper batch 256 is replaced by the frozen single-card batch 4096 and pair batch 2048 instead of 256; Adam, lr, weight decay, R=1, margins and the lambda_cl/full/partial weights are matched. The pair batch is re-sampled per optimizer step, as section 4 specifies.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 256,
+        "candidate": 4096,
+        "reason": "frozen single-card global batch of the project recipe"
+      },
+      "lr": {
+        "paper": 0.0003,
+        "candidate": 0.0003
+      },
+      "step_per_epoch": {
+        "paper": "per batch",
+        "candidate": "per batch, 3 steps per epoch",
+        "reason": "issue #931 removed the old once-per-epoch accumulation"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "beta=0.25 is inside Eq. (5b)"
+        },
+        "cl": {
+          "paper": 0.1,
+          "candidate": 0.1
+        },
+        "hamr_full": {
+          "paper": 0.2,
+          "candidate": 0.2
+        },
+        "hamr_partial": {
+          "paper": 0.1,
+          "candidate": 0.1
+        }
+      }
+    }
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "per_item_squared_l2_values_2d_and_7d",
+        "input": "two independent 2-D and 7-D float64 examples with unequal per-item and per-coordinate errors",
+        "reference": "mean over items of the coordinate sum of squared differences; old F.mse_loss is the reference divided by D",
+        "candidate": "max value error 4.441e-16; got/MSE ratios 2.000, 7.000 (expected 2, 7)",
+        "max_abs_error": 4.440892098500626e-16,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue693/REPORT.md"
+      },
+      {
+        "name": "per_item_squared_l2_gradient_matches_the_reference",
+        "input": "5x7 float64 reconstruction with a nonzero error; direct input gradient",
+        "reference": "gradient of the mean coordinate-sum squared L2; old MSE gradient is the reference multiplied by 1/D",
+        "candidate": "max value/gradient error 0.000e+00; old/new 1/D relation=True, old differs=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue693/REPORT.md"
+      },
+      {
+        "name": "real_rqvae_forward_and_criterion",
+        "input": "actual RQVAE forward on four 8-D items and the registry-built reconstruction + equation-5b criterion",
+        "reference": "per-item coordinate squared L2 averaged over the batch; old MSE is 1/8 of it; quantization remains the direct equation (5b) value",
+        "candidate": "reconstruction=3.706856728, reference=3.706856728, MSE*8=3.706856251; max error 4.768e-07; quantization exact=True",
+        "max_abs_error": 4.76837158203125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue693/REPORT.md"
+      },
+      {
+        "name": "real_encoder_decoder_gradients_match",
+        "input": "actual RQVAE forward; backward of the reconstruction component only",
+        "reference": "direct gradient of the per-item squared L2 reference",
+        "candidate": "max gradient error 0.000e+00; parameter sets equal=True; encoder/decoder parameters=8",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue693/REPORT.md"
+      },
+      {
+        "name": "hard_codes_residual_and_export_unchanged",
+        "input": "same tiny RQVAE and target batch; train/eval/export code paths",
+        "reference": "the reconstruction reduction must not change hard codes or residuals",
+        "candidate": "train=eval=True, train=forward=True, export=forward=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue693/REPORT.md",
+        "codes": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "reconstruction_registry_names_the_per_item_rule",
+        "input": "losses.LOSSES['reconstruction'] registry entry used by the trainer",
+        "reference": "the registered formula is the per-item coordinate squared L2",
+        "candidate": "spec form='per_item_squared_l2'",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue693/REPORT.md"
+      },
+      {
+        "name": "inherited_692_691_690_689_688_687_686_657_regressions",
+        "input": "full v2 candidate suite: QuaSID math, per-batch step frequency, reconstruction, HaMR and Swing",
+        "reference": "all tests pass",
+        "candidate": "46 passed, 1 warning in 8.16s",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue693/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest tests -q (cwd=stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq)"
+      },
+      {
+        "name": "only_reconstruction_and_its_test_changed",
+        "input": "diff against the issue base e12f05b66420",
+        "reference": "only losses/reconstruction.py, losses/__init__.py and the new test",
+        "candidate": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/losses/__init__.py, stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/losses/reconstruction.py, stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_reconstruction_l2.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue693/REPORT.md",
+        "changed_files": [
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/losses/__init__.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/losses/reconstruction.py",
+          "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_reconstruction_l2.py"
+        ]
+      },
+      {
+        "name": "one_optimizer_step_and_one_fresh_pair_batch_per_mini_batch",
+        "input": "small real RQVAE with a three-mini-batch loader; counting optimizer and pair-loss calls",
+        "reference": "the paper updates once per batch and samples the pair batch per update",
+        "candidate": "3 optimizer steps and 3 dual-tower/HaMR calls for 3 mini-batches",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue931/REPORT.md",
+        "test": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/tests/test_per_batch_steps.py"
+      },
+      {
+        "name": "paper_optimizer_and_learning_rate",
+        "input": "current config/train_config.json actually enabled by the entry",
+        "reference": "arXiv:2603.00632v1 L371: Adam, lr=3e-4, weight_decay=1e-5",
+        "candidate": "OPTIMIZER=Adam, LR=0.0003, WEIGHT_DECAY=1e-05",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue931/REPORT.md"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.3868410388628642,
+      "quantization": 0.001820166556475063,
+      "cl": 0.7630000511805216,
+      "hamr": 0.20452011128266653
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.943242201614054,
+      "quantization": 0.001753138879711704,
+      "cl": 0.4916871347351289,
+      "hamr": 0.25442832883230576
+    },
+    "normalization_checked": true,
+    "imbalance_note": "L_cl=0.763 and L_HaMR=0.205 are below 10x the 0.387 reconstruction term; the largest auxiliary gradient share is 0.49 (<0.9). Both losses use cosine-normalised latent similarities and the paper's own reduction, so no normalisation rescaling was applied.",
+    "batch_size_per_rank": 4096,
+    "world_size": 1,
+    "audit_batches": 3,
+    "per_batch_optimizer_step": true,
+    "steps_per_epoch": 3
+  },
+  "dynamics_sentinel": {
+    "epochs": 50,
+    "eval_interval": 5,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 164,
+          "perplexity": 87.95615236990538,
+          "O_pi": 0.0603849227501869,
+          "K_eff": 16.560425259414693,
+          "sigma2": 0.00019726221216842532
+        },
+        {
+          "level": 1,
+          "used_codes": 249,
+          "perplexity": 116.12603372939716,
+          "O_pi": 0.2494744645306305,
+          "K_eff": 4.008426280747543,
+          "sigma2": 0.00019726221216842532
+        },
+        {
+          "level": 2,
+          "used_codes": 252,
+          "perplexity": 111.30782252482167,
+          "O_pi": 0.36612811587816513,
+          "K_eff": 2.731284369138058,
+          "sigma2": 0.00019726221216842532
+        }
+      ],
+      "sigma2": 0.00019726221216842532,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        164,
+        249,
+        252
+      ],
+      "perplexity": [
+        87.95615236990538,
+        116.12603372939716,
+        111.30782252482167
+      ],
+      "O_pi_per_level": [
+        0.0603849227501869,
+        0.2494744645306305,
+        0.36612811587816513
+      ],
+      "K_eff_per_level": [
+        16.560425259414693,
+        4.008426280747543,
+        2.731284369138058
+      ],
+      "O_pi": 0.36612811587816513,
+      "K_eff": 2.731284369138058,
+      "collision": 0.13948800645031245,
+      "raw_unique": 8538,
+      "items": 9922,
+      "assignment": "raw three-code tokens before export collision extension",
+      "export_collision": 0.0,
+      "export_unique": 9922
+    },
+    "reload_differing_items": 0
+  },
+  "experiment_records": {
+    "stage2_run": null,
+    "stage3": null,
+    "note": "issue #931 forbids formal Stage2/Stage3; only the 1-epoch and 50-epoch diagnostics ran"
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-08T10:40:34.671263+00:00"
+}
