@@ -1,0 +1,9 @@
+{
+  "schema": "genrec.issue940.defects/1",
+  "items": [
+    {"id": "D1", "severity": "process", "status": "fixed", "detail": "The first R1 launch used the copied trainer with ARM_NAME still equal to the frozen baseline, so stage3_start resolved variant TIGER_2018_graphm4_rq. The Stage3 was terminated before any generation artifact was written; no baseline artifacts changed (baseline Stage3 still has only Dec-02-2026_20-55-21). Renamed ARM_NAME to TIGER_2018_graphm4_singlecard_calib_rq and re-ran R1."},
+    {"id": "D2", "severity": "adapter", "status": "reported", "detail": "The frozen baseline trainer has no gradient accumulation; the calibration copy adds only GLOBAL_BATCH_SIZE/accumulation_steps/optimizer_step_due and ARM_NAME. model/*.py, target, inputs and seed are untouched; diff in ADAPTER_DIFF.diff."}
+  ],
+  "baseline_modified": false,
+  "result": {"runs": {"R1": 1945, "R2": 1820, "R3": 1943}, "baseline_ref_single": 1945, "S_single": 1975, "v32": 1984, "v32_verdict": "POSITIVE"}
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "genrec.issue940.calibration/1",
+  "issue": 940,
+  "protocol": {
+    "world_size": 1,
+    "micro_batch": 1024,
+    "grad_accumulation": 4,
+    "global_batch": 4096,
+    "stage2_epochs": 1000,
+    "stage3_epochs": 150,
+    "beam": 20,
+    "seed": 42
+  },
+  "runs": {
+    "R1": {
+      "generation": "Dec-08-2026_23-45-09",
+      "sid_sha256": "9f1bdcbb1d7c9cd0934b3c84c88809770bb65deb9a251f5755562a4c9b142be9",
+      "hits": 1945,
+      "recall_at_10": 0.07851606652672372,
+      "checkpoint_sha256": "976c81b36689607d1ef13f8328e2bdeb5b4d3adc47ec57402bcbcdf8c3065710",
+      "l1_unique": 247,
+      "l1_collision": 0.9751058254384197,
+      "prefix2_collision": 0.3584962709131223,
+      "triple_collision": 0.03789558556742589,
+      "l1_hard_er": 0.9856883692803871,
+      "l1_norm": 0.035156250000001665,
+      "guard": "OK",
+      "stage2_run_id": "stage2_80d733a4779245328068778423b5a013"
+    },
+    "R2": {
+      "generation": "Dec-09-2026_00-24-55",
+      "sid_sha256": "40492368d682c3ff123762e3092eb471e1605a6642d50200637e15b7baa3c949",
+      "hits": 1820,
+      "recall_at_10": 0.07347004682706282,
+      "checkpoint_sha256": "0675cbc742a9a401f5f8625a628bddb7b73a2b6bef4930762cabaf23da51d68f",
+      "l1_unique": 253,
+      "l1_collision": 0.9745011086474501,
+      "prefix2_collision": 0.3545656117718202,
+      "triple_collision": 0.04081838339044552,
+      "l1_hard_er": 0.9842773634347913,
+      "l1_norm": 0.01171874999999912,
+      "guard": "OK",
+      "stage2_run_id": "stage2_a703023b4ee641ebab334989417a535b"
+    },
+    "R3": {
+      "generation": "Dec-09-2026_01-04-56",
+      "sid_sha256": "f379278733ae004b5bfa29a09f4c810b1260eb927c91da30623a1765dca42753",
+      "hits": 1943,
+      "recall_at_10": 0.07843533021152914,
+      "checkpoint_sha256": "e23237a30f071939dca5901cc7242e3255a260f525891af8928ddc2742f8b93b",
+      "l1_unique": 247,
+      "l1_collision": 0.9751058254384197,
+      "prefix2_collision": 0.357186051199355,
+      "triple_collision": 0.042430961499697606,
+      "l1_hard_er": 0.9841765773029632,
+      "l1_norm": 0.035156250000001665,
+      "guard": "OK",
+      "stage2_run_id": "stage2_db50b9c47df0473897b84735ea7e2c39"
+    }
+  },
+  "range": {
+    "min": 1820,
+    "median": 1943,
+    "max": 1945,
+    "span": 125
+  },
+  "baseline_ref_single": 1945,
+  "S_single": 1975,
+  "four_card_history": {
+    "issue495_graphm4": 2306,
+    "v20_828": 2372,
+    "note": "four-card DDP, disclosed only, not part of the single-card range"
+  },
+  "revaluation": {
+    "v32": {
+      "hits": 1984,
+      "vs_baseline_ref": 39,
+      "vs_S_single": 9,
+      "verdict": "POSITIVE"
+    },
+    "v31": {
+      "hits": 1925,
+      "vs_baseline_ref": -20,
+      "vs_S_single": -50,
+      "verdict": "NEGATIVE"
+    },
+    "v29": {
+      "hits": 1940,
+      "vs_baseline_ref": -5,
+      "vs_S_single": -35,
+      "verdict": "NEGATIVE"
+    },
+    "v28": {
+      "hits": 1824,
+      "vs_baseline_ref": -121,
+      "vs_S_single": -151,
+      "verdict": "NEGATIVE"
+    }
+  },
+  "r2": {
+    "R1": "r2:genrec/456/",
+    "R2": "r2:genrec/458/",
+    "R3": "r2:genrec/459/"
+  },
+  "hypothesis_verdict": "H1 supported: the single-card protocol itself drops the frozen baseline from 2,306 (four-card) to a 1,820-1,945 range; v32 (1,984) is the only candidate at or above S_single=1,975."
+}

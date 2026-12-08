@@ -1,0 +1,11 @@
+{
+  "schema": "genrec.issue940.hypotheses/1",
+  "issue": 940,
+  "question": "Are the v28-v32 single-card results a mechanism failure, or a single-card (accumulation) protocol difference?",
+  "hypotheses": [
+    {"id": "H1", "statement": "Single-card accumulation-4 dynamics differ materially from four-card DDP at the same global batch; the frozen baseline itself drops under the single-card protocol.", "prediction": "Three single-card baseline runs span a nontrivial range and the single-card reference is below the four-card 2,306; v32 may be positive against the single-card reference."},
+    {"id": "H0", "statement": "The protocol difference is negligible; the single-card baseline stays around 2,306 and v32's 1,984 is a genuine mechanism failure.", "prediction": "Three single-card runs cluster near 2,306 with a tight range."}
+  ],
+  "discrimination": "Three independent full-chain single-card runs (same frozen tree, seed 42, global 4096); compare min/median/max and the fixed decision rule baseline_ref_single=max, S_single=max+30.",
+  "falsifiable": true
+}
