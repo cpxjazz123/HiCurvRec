@@ -1,0 +1,11 @@
+{
+  "schema": "genrec.issue953.hypotheses/1",
+  "issue": 953,
+  "question": "Can the v23 reciprocal kernel shape be reproduced from the frozen graphrecip tree without copying closed-candidate files?",
+  "hypotheses": [
+    {"id": "H1", "statement": "At the recip calibration (anisotropy 0.5159) the v20 shell takes w=1, so v23's shape is the v9 composition 0/0.5/1.0 with amplitude=tanh(z); alpha is ~7.6e-8, so the alpha-gated centering is numerically negligible. Reimplementing the mixed curvature distance math in a new module reproduces the v23 kernel, with only a graphcoord-generation target rotation left.", "prediction": "Kernel statistics match v23; target Procrustes is driven only by the graphcoord generation difference."},
+    {"id": "H0", "statement": "The v23 recip shape needs a v23-specific element beyond the v20 shell + alpha-gated centering.", "prediction": "Kernel statistics differ materially even with the same calibration and formula."}
+  ],
+  "discrimination": "Implement the shape independently, compare kernel stats to the v23 identity and target Procrustes to the v23 target.",
+  "falsifiable": true
+}

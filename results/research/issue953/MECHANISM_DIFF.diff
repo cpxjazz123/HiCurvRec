@@ -1,0 +1,214 @@
+diff --git a/stage2_RQ-VAE/graphcoord/TIGER_2018_graphrecip_rq/train_rqvae.py b/stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v35_rq/train_rqvae.py
+index 1d476875f..de5c8c683 100644
+--- a/stage2_RQ-VAE/graphcoord/TIGER_2018_graphrecip_rq/train_rqvae.py
++++ b/stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v35_rq/train_rqvae.py
+@@ -1,12 +1,12 @@
+-"""TIGER + issue #500 reciprocal dyad motif diffusion coordinates.
++"""TIGER + issue #488 triangle-motif spectral coordinates.
+ 
+ This arm replaces the frozen behaviour-contrastive term and the #376 diffusion
+ co-allocation term with one fixed item-level target.  A linear readout reads the
+ public cumulative hard-quantized vector (the existing STE backward path) and
+-regresses a frozen 32-dimensional spectral coordinate of the **reciprocal dyad
+-motif** (bidirectional edges only) of the 2018 training transition graph; the
+-plain diffusion coordinate of issue #378 is removed entirely.  There are no
+-negative pairs and no learned co-assignment term.
++regresses a frozen 32-dimensional spectral coordinate of the **triangle-motif
++graph** `(A^2 . A)` of the 2018 training item graph; the plain diffusion
++coordinate of issue #378 is removed entirely.  There are no negative pairs and
++no learned co-assignment term.
+ 
+ Everything the frozen baseline fixes stays fixed: 1000 epochs, the deduplicated
+ item batch, AdamW warmup + linear decay, three 256-code books of dimension 32,
+@@ -47,15 +47,16 @@ from torch.nn.parallel import DistributedDataParallel as DDP
+ from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
+ 
+ from model import RQVAE
+-from graphcoord import build_readout, graph_coordinate_loss
+-import graphrecip as GREC
++from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
++import graphrecip as GM3
++import geokernel_v35_recip as GK
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphrecip_rq"
+-if ARM_NAME != "TIGER_2018_graphrecip_rq":
++ARM_NAME = "TIGER_2018_graphrecip_geokernel_v35_rq"
++if ARM_NAME != "TIGER_2018_graphrecip_geokernel_v35_rq":
+     raise RuntimeError(
+-        f"only the 'TIGER_2018_graphrecip_rq' mechanism may run in this tree; got {ARM_NAME!r}"
++        f"only the 'TIGER_2018_graphrecip_geokernel_v35_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+     )
+ ARM_VARIANT = "R48C0A"
+ 
+@@ -97,13 +98,15 @@ OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
+ OUTPUT_JSON = RESULT_DIR / "item_sids.json"
+ CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
+ LOG_DIR = RESULT_DIR / "logs"
+-RECIP_TARGET = REPO_ROOT.joinpath(*GREC.TARGET_REL)
++MOTIF_TARGET = REPO_ROOT.joinpath(*GK.TARGET_REL)
++MOTIF_IDENTITY = REPO_ROOT.joinpath(*GK.IDENTITY_REL)
+ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
+ 
+ 
+ # === 硬编码超参 (原 argparse default 值, 保留原 TIGER 默认) ===
+ EPOCHS              = 1000   # owner instruction 2026-11-29: 2018 dataset runs the shortened budget
+ BATCH_SIZE_PER_RANK = 1024       # issue #380: 1024 x 4 ranks = the frozen global 4096
++GLOBAL_BATCH_SIZE   = 4096   # issue #949: single card reaches it with gradient accumulation
+ LR                  = 1e-3
+ WEIGHT_DECAY        = 1e-4
+ HIDDEN_SIZES        = (512, 256, 128)
+@@ -123,7 +126,7 @@ OPTIMIZER           = "AdamW"
+ SEED                = 42
+ NUM_WORKERS         = 0  # 2026-09-24: 0 防 DDP fork storm (4 rank × 4 worker = 16 子进程在 barrier 后挂死)
+ EVAL_INTERVAL       = 50
+-# === Mechanism: fixed reciprocal dyad diffusion coordinate readout (issue #500) ===
++# === Mechanism: fixed triangle-motif spectral coordinate readout (issue #488) ===
+ GRAPH_WEIGHT_MAX        = 0.02
+ GRAPH_HUBER_DELTA       = 1.0
+ GRAPH_COORD_DIM         = 32
+@@ -137,6 +140,21 @@ RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the
+ # === Single-card launch contract (issue #378 freezes this layout) ===
+ SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
+ 
++
++def accumulation_steps(world_size: int) -> int:
++    """Micro-batches per optimizer step so every layout keeps the global 4096 (issue #949)."""
++    world = max(1, int(world_size))
++    local = BATCH_SIZE_PER_RANK * world
++    if GLOBAL_BATCH_SIZE % local != 0:
++        raise ValueError("global batch is not divisible by the local batch")
++    return max(1, GLOBAL_BATCH_SIZE // local)
++
++
++def optimizer_step_due(batch_index: int, num_batches: int, accumulation: int) -> bool:
++    """True on the last micro-batch of each accumulation window (and the remainder)."""
++    step = int(batch_index) + 1
++    return step % int(accumulation) == 0 or step == int(num_batches)
++
+ _LAUNCHER = {
+     "script":      os.path.abspath(__file__),
+     "log":         str(LOG_DIR / "train_migrated.log"),
+@@ -246,7 +264,7 @@ def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndar
+ 
+ 
+ def graph_weight(epoch: int) -> float:
+-    """Issue #500 ramp: 0 before epoch 500, linear to 0.02 at epoch 1000."""
++    """Issue #488 ramp: 0 before epoch 500, linear to 0.02 at epoch 1000."""
+     span = max(EPOCHS - RAMP_START_EPOCH, 1)
+     alpha = min(max((epoch - RAMP_START_EPOCH) / span, 0.0), 1.0)
+     return GRAPH_WEIGHT_MAX * alpha
+@@ -337,9 +355,12 @@ def main() -> None:
+     if XAVIER_INIT:
+         initialize_tiger_weights(model)
+ 
+-    if _sha256_file(RECIP_TARGET) != GREC.TARGET_SHA256:
+-        raise ValueError("reciprocal coordinate target sha256 mismatch for issue #500")
+-    target = GREC.RecipTarget(RECIP_TARGET)
++    identity = GK.load_identity(MOTIF_IDENTITY)
++    if Path(identity["target_path"]) != MOTIF_TARGET:
++        raise ValueError("geokernel v35 recip target identity path mismatch")
++    if _sha256_file(MOTIF_TARGET) != identity["target_sha256"]:
++        raise ValueError("geokernel v35 recip target sha256 mismatch for issue #953")
++    target = GraphTarget(MOTIF_TARGET)
+     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
+         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+     target_coords, target_valid = target.tensors(device)
+@@ -397,16 +418,18 @@ def main() -> None:
+         f"train_items={len(train_embeddings)} world_size={world_size}",
+         flush=True,
+     )
++    accumulation = accumulation_steps(world_size)
++    global_batch = BATCH_SIZE_PER_RANK * world_size * accumulation
+     print(
+         f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} "
+-        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}",
++        f"accumulation_steps={accumulation} global_batch={global_batch} lr={LR}",
+         flush=True,
+     )
+     _record(
+         rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK,
+-        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=1,
+-        total_batch_size=BATCH_SIZE_PER_RANK * world_size,
+-        global_batch_size=BATCH_SIZE_PER_RANK * world_size, lr=LR, weight_decay=WEIGHT_DECAY,
++        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=accumulation,
++        total_batch_size=global_batch,
++        global_batch_size=global_batch, lr=LR, weight_decay=WEIGHT_DECAY,
+         hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM,
+         codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA,
+         vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS,
+@@ -415,7 +438,7 @@ def main() -> None:
+         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
+         all_items=len(all_embeddings), train_items=len(train_embeddings),
+         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
+-        mechanism="reciprocal_dyad_diffusion_coordinate",
++        mechanism="triangle_motif_spectral_coordinate",
+         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
+         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+@@ -447,7 +470,8 @@ def main() -> None:
+         epoch_weight = graph_weight(epoch)
+         _epoch_t0 = time.time()
+         optimizer.zero_grad(set_to_none=True)
+-        for batch, ids in loader:
++        num_batches = len(loader)
++        for step_index, (batch, ids) in enumerate(loader):
+             batch = batch.to(device, non_blocking=True)
+             ids = ids.to(device, non_blocking=True)
+             if epoch_weight > 0.0:
+@@ -466,20 +490,21 @@ def main() -> None:
+                 graph_valid_rows.append(int(target_valid[ids].sum().item()))
+             if not torch.isfinite(total):
+                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
+-            total.backward()
+-            if world_size > 1:
+-                for parameter in head.parameters():
+-                    if parameter.grad is not None:
+-                        dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
+-                        parameter.grad /= world_size
+-            if GRADIENT_CLIP_NORM > 0:
+-                torch.nn.utils.clip_grad_norm_(
+-                    list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
+-                )
+-            optimizer.step()
+-            optimizer.zero_grad(set_to_none=True)
++            (total / accumulation).backward()
+             losses.append(float(loss.detach()))
+             recons.append(float(recon_loss.detach()))
++            if optimizer_step_due(step_index, num_batches, accumulation):
++                if world_size > 1:
++                    for parameter in head.parameters():
++                        if parameter.grad is not None:
++                            dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
++                            parameter.grad /= world_size
++                if GRADIENT_CLIP_NORM > 0:
++                    torch.nn.utils.clip_grad_norm_(
++                        list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
++                    )
++                optimizer.step()
++                optimizer.zero_grad(set_to_none=True)
+         scheduler.step()
+         epoch_time_s = round(time.time() - _epoch_t0, 3)
+ 
+@@ -615,7 +640,7 @@ def main() -> None:
+             head_path,
+         )
+         head_meta = {
+-            "schema": "genrec.issue500.motif_coordinate_head/1",
++            "schema": "genrec.issue953.graphrecip_geokernel_v35_head/1",
+             "head": str(head_path),
+             "head_sha256": _sha256_file(head_path),
+             "input_dim": CODEBOOK_DIM,
+@@ -659,9 +684,9 @@ def main() -> None:
+         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
+         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+         summary = {
+-            "issue": 500,
++            "issue": 839,
+             "arm": ARM_NAME,
+-            "mechanism": "reciprocal_dyad_diffusion_coordinate",
++            "mechanism": "triangle_motif_spectral_coordinate",
+             "epochs": EPOCHS,
+             "world_size": world_size,
+             "single_card": single,
