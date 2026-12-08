@@ -38,7 +38,7 @@ FIELDS = {
     "XAVIER_INIT": ("bool", None),
     "WARMUP_EPOCHS": ("int", None),
     "GRADIENT_CLIP_NORM": ("float", None),
-    "OPTIMIZER": ("str", {"AdamW", "Adagrad"}),
+    "OPTIMIZER": ("str", {"Adam", "AdamW", "Adagrad"}),
     "SEED": ("int", None),
     "NUM_WORKERS": ("int", None),
     "EVAL_INTERVAL": ("int", None),

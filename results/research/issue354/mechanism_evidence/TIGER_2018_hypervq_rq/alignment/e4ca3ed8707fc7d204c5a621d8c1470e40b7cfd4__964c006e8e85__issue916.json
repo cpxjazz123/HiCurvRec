@@ -1,0 +1,408 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-08T04:16:23+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq",
+    "commit": "e4ca3ed8707fc7d204c5a621d8c1470e40b7cfd4",
+    "source_digest": "bc07dc707e0252a6d5c854c3684c62faf725df6af4e9adbf85baa694fe5768d1",
+    "config_sha256": "964c006e8e850a31ab737ddf1bb88185aef2c2aa7784af7d6e2a5c4d60dbe49a",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.0003,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "hypervq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "Adam",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2403.13015 (TMLR; no official repository)",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/17_HyperVQ.md",
+        "sha256": "9ce021231b89a84d0f6c630f1039b1371990eceb2b75bda1064564098c67d8c7"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": [
+      "Eq. (1)-(8): Poincare MLR hyperplanes and unidirectional MLR",
+      "Algorithm 1: z_h = exp_0(z); logits = unidirectional_mlr(z_h)",
+      "Eq. (9): code vector r_k [a_k]",
+      "paper sec. 4.1: Adam, lr=3e-4, batch 128 per GPU"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The paper uses Poincare-ball MLR representatives with Adam lr=3e-4 and batch 128 per GPU (4x A100). The candidate keeps the project's 768-d sentence-T5 embeddings, L=3/K=256/dim=32, per-rank batch 4096 and 1000 epochs; the paper does not specify the tokenizer initialisation, weight decay, warmup, step frequency, epoch budget or reconstruction/quantisation loss weights. The candidate uses KMeans on the residual for code initialisation (recorded adaptation) and project weight decay 1e-4.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 128,
+        "candidate": 4096,
+        "reason": "paper 128 per GPU (4 A100); project-frozen per-rank 4096 on the single visible card"
+      },
+      "lr": {
+        "paper": 0.0003,
+        "candidate": 0.0003,
+        "reason": "paper sec. 4.1"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=3000, warmup_steps=150",
+        "reason": "v2 per-batch contract"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": "not disclosed",
+          "candidate": 1.0,
+          "reason": "project-frozen reconstruction term"
+        },
+        "quantization": {
+          "paper": "not disclosed",
+          "candidate": 1.0,
+          "reason": "project-frozen commitment+codebook term"
+        }
+      },
+      "optimizer": {
+        "paper": "Adam",
+        "candidate": "Adam"
+      },
+      "weight_decay": {
+        "paper": "not disclosed",
+        "candidate": 0.0001,
+        "reason": "project-frozen weight decay"
+      },
+      "beta": {
+        "paper": "not disclosed",
+        "candidate": 0.25
+      },
+      "epochs": {
+        "paper": "not disclosed",
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      },
+      "codebook_dim": {
+        "paper": "not disclosed",
+        "candidate": 32
+      },
+      "codebook_size": {
+        "paper": "not disclosed",
+        "candidate": [
+          256,
+          256,
+          256
+        ]
+      },
+      "codebook_num": {
+        "paper": "not disclosed",
+        "candidate": 3
+      },
+      "hidden_sizes": {
+        "paper": "not disclosed",
+        "candidate": [
+          512,
+          256,
+          128
+        ],
+        "reason": "project-frozen tokenizer width"
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "poincare.exp_log_safe_projection",
+        "input": "z_e = [100, -3] and a small in-ball point",
+        "reference": "Eq. (1), Eq. (2), Eq. (8)",
+        "candidate": "model/hypervq.py::exp_map_zero, log_map_zero, safe_project",
+        "max_abs_error": 4.602432246425536e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "mlr.known_hyperplane_distance",
+        "input": "p=0, a=e1, z=±0.3/0.4 e1",
+        "reference": "d_c = 2/√c atanh(√c |z|)",
+        "candidate": "unidirectional_mlr_logits",
+        "max_abs_error": 1.1102230246251565e-16,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "mlr.logits",
+        "input": "fixed (a_k, r_k), z_h from the fixed input and noise",
+        "reference": "Eq. (4)-(6) scalar implementation",
+        "candidate": "unidirectional_mlr_logits",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "mlr.representative_on_hyperplane",
+        "input": "x = q_k for fixed a_k, r_k",
+        "reference": "Eq. (5): < -q_k ⊕ q_k, a_k > = 0",
+        "candidate": "unidirectional_mlr_logits",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "gumbel.zq_forward_same_noise",
+        "input": "same x, (a_k, r_k), fixed Gumbel noise",
+        "reference": "Eq. (9) with y_hard - y_soft.detach() + y_soft",
+        "candidate": "HyperVQLayer.forward",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "gumbel.total_loss_same_noise",
+        "input": "same forward plus the same projection scalar",
+        "reference": "codebook + beta*commitment from the scalar formulas",
+        "candidate": "losses/codebook.py + losses/commitment.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "gumbel.gradients",
+        "input": "same fixed noise, loss and upstream projection",
+        "reference": "autograd through the independent scalar implementation",
+        "candidate": "autograd through model/hypervq.py",
+        "max_abs_error": 0.0,
+        "threshold": 1e-08,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "rq3.forward",
+        "input": "3 independent HyperVQ levels, eval argmax",
+        "reference": "manual residual loop using the scalar implementation",
+        "candidate": "RQLayer with vq_type=hypervq",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "init.codebook_eq9",
+        "input": "KMeans centres from four fixed points",
+        "reference": "z_q = r_k [a_k] = centre_k",
+        "candidate": "HyperVQLayer.init_codebook",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests/test_hypervq_reference.py"
+      },
+      {
+        "name": "real_entry.one_epoch",
+        "input": "real train_rqvae.py, EPOCHS=1, 9,922-item export",
+        "reference": "issue #782 section 3.2",
+        "candidate": "checks.check_entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue782/SMOKE.json"
+      },
+      {
+        "name": "sid.checkpoint_reload",
+        "input": "checkpoint re-export and a fresh reload over all 9,922 items",
+        "reference": "official export_check rewritten table",
+        "candidate": "run_smoke.py",
+        "max_abs_error": 0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue782/SMOKE.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "v2 contract: optimizer.step() and scheduler.step() every mini-batch",
+        "candidate": "train_rqvae.train_epoch with counting Adam / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue916/alignment_metrics.json"
+      },
+      {
+        "name": "paper_optimizer_alignment",
+        "reference": "paper sec. 4.1: Adam, lr=3e-4, batch 128 per GPU",
+        "candidate": "config/train_config.json + train_rqvae constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue916/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64x8 latent",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue916/alignment_metrics.json"
+      },
+      {
+        "name": "tangent_code_norm",
+        "reference": "paper Eq. 9: code vector r_k[a_k], norm r_k",
+        "candidate": "model.hypervq.HyperVQLayer.code_vectors",
+        "input": "three levels",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue916/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch Adam updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue916/scale_audit.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + item_sids.json",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue916/sentinel/reload.json"
+      },
+      {
+        "name": "pytest_suite",
+        "reference": "the candidate's HyperVQ alignment and issue 916 suite",
+        "candidate": "14 tests",
+        "input": "pytest tests -q",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/tests"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0005080960690975189,
+      "quantization": 0.00021987840591464192
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.6983846840193082,
+      "quantization": 0.3016153159806917
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "The paper discloses Adam with learning rate 3e-4 and batch 128 per GPU; it does not disclose a neural-tokenizer weight decay, epoch budget, warmup, step frequency or reconstruction/quantisation weights. The candidate keeps the project-frozen batch 4096, 1000 epochs and the 1.0 loss weights, switches the optimizer to Adam and the lr to 3e-4, and keeps the project weight decay 1e-4. Measured 1-epoch losses: reconstruction 0.000508096 and quantization 0.000219878; gradient shares are 0.698 and 0.302. normalization_checked=true confirms raw stage1 embeddings (not L2-normalised) and the author's commitment+codebook terms; the scale is balanced (no >10 ratio and no >0.9 auxiliary share), so no imbalance exemption was needed. The dynamics still collapse badly.",
+    "artifact": "results/research/issue916/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 4,
+          "perplexity": 1.0810482171143396,
+          "O_pi": 0.9731163913030813,
+          "K_eff": 1.02762630342802,
+          "sigma2": 2.0020861768443865e-07
+        },
+        {
+          "level": 1,
+          "used_codes": 4,
+          "perplexity": 1.7945725138384174,
+          "O_pi": 0.8378687907566464,
+          "K_eff": 1.193504294505276,
+          "sigma2": 2.0020861768443865e-07
+        },
+        {
+          "level": 2,
+          "used_codes": 7,
+          "perplexity": 1.100675963630488,
+          "O_pi": 0.9688007199775661,
+          "K_eff": 1.0322040223330515,
+          "sigma2": 2.0020861768443865e-07
+        }
+      ],
+      "sigma2": 2.0020861768443865e-07,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        4,
+        4,
+        7
+      ],
+      "perplexity": [
+        1.0810482171143396,
+        1.7945725138384174,
+        1.100675963630488
+      ],
+      "O_pi_per_level": [
+        0.9731163913030813,
+        0.8378687907566464,
+        0.9688007199775661
+      ],
+      "K_eff_per_level": [
+        1.02762630342802,
+        1.193504294505276,
+        1.0322040223330515
+      ],
+      "O_pi": 0.9731163913030813,
+      "K_eff": 1.02762630342802,
+      "collision": 0.9975811328361217,
+      "raw_unique": 24,
+      "items": 9922
+    },
+    "trend_artifact": "results/research/issue916/dynamics_sentinel.json",
+    "risk": "Severe collapse: at 1 epoch collision is 0.7267 with 2,712 unique SIDs; at 100 epochs collision is 0.9976 with only 24 unique SIDs, active codes 4/4/7 and K_eff 1.028/1.194/1.032 under Var(Z). The v2 audit emits both the collision and K_eff degeneration warnings. The old v1 1-epoch smoke already had collision 0.7314; per-batch Adam/lr=3e-4 does not repair it. No formal Stage2/Stage3 was started."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #916 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "metrics": {
+      "one_epoch_collision": 0.7266680104817578,
+      "sentinel_collision": 0.9975811328361217
+    }
+  }
+}
