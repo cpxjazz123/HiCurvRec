@@ -124,3 +124,12 @@ def test_unique_assignment_fills_every_level0_code():
     out = model.rq._dedupe_triples(latent, codes, ids)
     assert len(torch.unique(out, dim=0)) == 32
     assert len(torch.unique(out[:, 0])) == 4
+
+def test_level0_usage_loss_has_finite_gradients():
+    model = tiny_model()
+    batch = torch.randn(8, 8) * 0.1
+    loss = trainer._level0_usage_loss(model, batch)
+    loss.backward()
+    assert torch.isfinite(loss)
+    grad = model.rq.vq_layers[0].get_code_embs().grad
+    assert grad is not None and torch.isfinite(grad).all()

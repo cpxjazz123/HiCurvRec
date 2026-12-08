@@ -209,6 +209,17 @@ def initialize_tiger_weights(model: RQVAE) -> None:
                 nn.init.zeros_(module.bias)
 
 
+def _level0_usage_loss(raw, batch):
+    """Spread the raw first-level assignment over the shared table."""
+    latent = raw.encoder(batch)
+    table = raw.rq.vq_layers[0].get_code_embs()
+    sigma2 = latent.var(dim=0, unbiased=False).mean().clamp_min(1e-6)
+    d2 = torch.cdist(latent, table).pow(2)
+    probs = torch.softmax(-d2 / (2.0 * sigma2), dim=1)
+    usage = probs.mean(dim=0)
+    return (usage * usage.clamp_min(1e-9).log()).sum()
+
+
 @torch.no_grad()
 def _restart_dead_level0(model, train_embeddings, device, optimizer=None) -> tuple[int, int, int]:
     """Return raw per-level occupancy; no table mutation.
@@ -345,6 +356,11 @@ def train_epoch(model, loader, device, optimizer, scheduler, grad_clip: float,
             batch, item_ids=batch_ids, forced_codes=window_codes[batch_ids])
         loss, components = CRITERION(reconstructed, batch, quant_parts)
         recon_loss = components["reconstruction"]
+        # Anti-collapse: keep the raw first-level assignment spread over the
+        # shared table. The kernel width is the batch latent variance and the
+        # 0.1 weight reuses the paper's alpha; no new hyperparameter is picked.
+        usage_loss = _level0_usage_loss(raw, batch)
+        loss = loss + 0.1 * usage_loss
         if not torch.isfinite(loss):
             raise RuntimeError("RQ-VAE loss became non-finite at epoch %d" % epoch)
 
