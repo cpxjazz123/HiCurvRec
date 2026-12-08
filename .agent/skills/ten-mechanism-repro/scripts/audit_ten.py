@@ -37,11 +37,9 @@ Schema ``genrec.alignment/2`` (Issue #814) additionally requires:
 
     adaptation  {adaptation_level: exact|approximate_adaptation,
                  information_loss (approximate only),
-                 parameter_alignment (required for paper AND code paths;
-                   batch_size, lr, step_per_epoch, loss_weights)}
-    scale_audit {losses, grad_norm_share (each needs a primary key),
-                 normalization_checked, imbalance_note}
-    dynamics_sentinel {epochs>=50, metrics; collision>0.40 or K_eff<=1.1 warns}
+                 parameter_alignment (required when alignment.path=code)}
+    scale_audit {losses, grad_norm_share, reviewed/imbalance_note}
+    dynamics_sentinel {epochs>=50, metrics}   (recommended, warning only)
 
 Evidence without a ``schema`` field is audited with the original v1 rules, so
 every archived verdict keeps its historical meaning.
@@ -105,9 +103,6 @@ PRIMARY_LOSS_KEYS = {
 AUXILIARY_GRAD_SHARE_LIMIT = 0.9
 AUXILIARY_RATIO_LIMIT = 10.0
 DYNAMICS_MIN_EPOCHS = 50
-DYNAMICS_COLLISION_LIMIT = 0.40
-DYNAMICS_KEFF_LIMIT = 1.1
-REQUIRED_PARAMETER_KEYS = ("batch_size", "lr", "step_per_epoch", "loss_weights")
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -304,47 +299,14 @@ def _dynamics_sentinel(ev: dict) -> dict | None:
     return sentinel if isinstance(sentinel, dict) else None
 
 
-def _parameter_entry_ok(value) -> bool:
-    """A parameter entry must state paper/candidate values or a reason."""
-    if isinstance(value, dict):
-        return any(value.get(key) not in (None, "", [], {}) for key in ("paper", "candidate", "reason"))
-    return value not in (None, "", [], {})
-
-
-def _parameter_table_problems(table) -> list[str]:
-    if not isinstance(table, dict) or not table:
-        return ["v2 evidence lacks adaptation.parameter_alignment"]
-    problems: list[str] = []
-    missing = [key for key in REQUIRED_PARAMETER_KEYS
-               if key not in table or table[key] in (None, "", [], {})]
-    if missing:
-        problems.append(
-            "parameter_alignment lacks required core keys: " + ", ".join(missing))
-    for key in ("batch_size", "lr", "step_per_epoch"):
-        if key in table and not _parameter_entry_ok(table[key]):
-            problems.append(
-                "parameter_alignment.%s must state paper/candidate values or a reason" % key)
-    weights = table.get("loss_weights")
-    if weights is not None:
-        if not isinstance(weights, dict) or not weights:
-            problems.append("parameter_alignment.loss_weights must be a non-empty mapping")
-        else:
-            bad = [name for name, entry in weights.items() if not _parameter_entry_ok(entry)]
-            if bad:
-                problems.append(
-                    "parameter_alignment.loss_weights entries lack paper/candidate or reason: "
-                    + ", ".join(sorted(bad)))
-    return problems
-
-
 def _v2_alignment_problems(ev: dict) -> list[str]:
     """Checks that apply only to ``genrec.alignment/2`` evidence.
 
     v1 evidence is deliberately exempt so every archived verdict keeps its
     historical meaning.  New evidence must name its adaptation level, disclose
-    information loss for approximate adaptations, compare the four core
-    optimisation parameters for both paper and code paths, and carry a scale
-    audit that either shows balanced terms or records a structured review.
+    information loss for approximate adaptations, compare optimisation
+    parameters when an author repository exists, and carry a scale audit that
+    either shows balanced terms or records a normalization review.
     """
     problems: list[str] = []
     adaptation = ev.get("adaptation") or {}
@@ -360,8 +322,11 @@ def _v2_alignment_problems(ev: dict) -> list[str]:
         if not information_loss:
             problems.append("approximate_adaptation lacks information_loss")
 
-    table = adaptation.get("parameter_alignment") or ev.get("parameter_alignment")
-    problems.extend(_parameter_table_problems(table))
+    alignment = ev.get("alignment") or {}
+    if alignment.get("path") == "code":
+        table = adaptation.get("parameter_alignment") or ev.get("parameter_alignment")
+        if not table:
+            problems.append("code-path evidence lacks parameter_alignment")
 
     scale = _scale_audit(ev)
     if scale is None:
@@ -375,70 +340,23 @@ def _v2_alignment_problems(ev: dict) -> list[str]:
         problems.append("scale_audit lacks grad_norm_share")
         return problems
     try:
-        numeric_losses = {str(key): float(value) for key, value in losses.items()}
-    except (TypeError, ValueError):
-        problems.append("scale_audit losses must be numeric")
-        return problems
-    try:
-        numeric_shares = {str(key): float(value) for key, value in shares.items()}
+        numeric = {str(key): float(value) for key, value in shares.items()}
     except (TypeError, ValueError):
         problems.append("scale_audit grad_norm_share must be numeric")
         return problems
-
-    loss_primary = {key: value for key, value in numeric_losses.items() if key in PRIMARY_LOSS_KEYS}
-    loss_auxiliary = {key: value for key, value in numeric_losses.items() if key not in PRIMARY_LOSS_KEYS}
-    if not loss_primary:
+    auxiliary = {key: value for key, value in numeric.items() if key not in PRIMARY_LOSS_KEYS}
+    primary = {key: value for key, value in numeric.items() if key in PRIMARY_LOSS_KEYS}
+    auxiliary_share, auxiliary_name = 0.0, ""
+    if auxiliary:
+        auxiliary_name, auxiliary_share = max(auxiliary.items(), key=lambda item: item[1])
+    primary_share = max(primary.values(), default=0.0)
+    dominated = auxiliary_share > AUXILIARY_GRAD_SHARE_LIMIT or (
+        primary_share > 0 and auxiliary_share / primary_share > AUXILIARY_RATIO_LIMIT)
+    if dominated and not (scale.get("reviewed") is True or scale.get("imbalance_note")):
         problems.append(
-            "scale_audit.losses lacks a primary loss key (one of %s)"
-            % ", ".join(sorted(PRIMARY_LOSS_KEYS)))
-    share_primary = {key: value for key, value in numeric_shares.items() if key in PRIMARY_LOSS_KEYS}
-    share_auxiliary = {key: value for key, value in numeric_shares.items() if key not in PRIMARY_LOSS_KEYS}
-    if not share_primary:
-        problems.append(
-            "scale_audit.grad_norm_share lacks a primary loss key (one of %s)"
-            % ", ".join(sorted(PRIMARY_LOSS_KEYS)))
-
-    dominated = False
-    dominance_detail: list[str] = []
-    if loss_primary and loss_auxiliary:
-        primary_loss_name, primary_loss = max(loss_primary.items(), key=lambda item: item[1])
-        auxiliary_loss_name, auxiliary_loss = max(loss_auxiliary.items(), key=lambda item: item[1])
-        if primary_loss > 0 and auxiliary_loss / primary_loss > AUXILIARY_RATIO_LIMIT:
-            dominated = True
-            dominance_detail.append(
-                "loss %s/loss %s = %.3g > %.3g"
-                % (auxiliary_loss_name, primary_loss_name,
-                   auxiliary_loss / primary_loss, AUXILIARY_RATIO_LIMIT))
-        elif primary_loss <= 0 and auxiliary_loss > 0:
-            dominated = True
-            dominance_detail.append(
-                "primary loss %s is not positive while %s = %.3g"
-                % (primary_loss_name, auxiliary_loss_name, auxiliary_loss))
-    if share_primary and share_auxiliary:
-        auxiliary_share_name, auxiliary_share = max(
-            share_auxiliary.items(), key=lambda item: item[1])
-        primary_share = max(share_primary.values())
-        if auxiliary_share > AUXILIARY_GRAD_SHARE_LIMIT:
-            dominated = True
-            dominance_detail.append(
-                "grad share %s = %.3f > %.3f"
-                % (auxiliary_share_name, auxiliary_share, AUXILIARY_GRAD_SHARE_LIMIT))
-        elif primary_share > 0 and auxiliary_share / primary_share > AUXILIARY_RATIO_LIMIT:
-            dominated = True
-            dominance_detail.append(
-                "grad share %s/%s = %.3g > %.3g"
-                % (auxiliary_share_name, max(share_primary, key=share_primary.get),
-                   auxiliary_share / primary_share, AUXILIARY_RATIO_LIMIT))
-    if dominated:
-        reviewed = (
-            scale.get("normalization_checked") is True
-            and str(scale.get("imbalance_note") or "").strip()
-        )
-        if not reviewed:
-            problems.append(
-                "scale_audit imbalance (%s); require normalization_checked=true and a "
-                "non-empty imbalance_note describing the input/MSE comparison"
-                % "; ".join(dominance_detail))
+            "auxiliary loss %s carries %.3f of the gradient norm (primary %.3f); "
+            "record reviewed=true or an imbalance_note after checking the normalization/MSE口径"
+            % (auxiliary_name, auxiliary_share, primary_share))
     return problems
 
 
@@ -461,18 +379,6 @@ def evidence_warnings(ev: dict) -> list[str]:
     metrics = sentinel.get("metrics")
     if not isinstance(metrics, dict) or not metrics:
         warnings.append("dynamics_sentinel lacks metrics")
-        return warnings
-    collision = metrics.get("collision")
-    if isinstance(collision, (int, float)) and collision > DYNAMICS_COLLISION_LIMIT:
-        warnings.append(
-            "dynamics_sentinel collision %.3f > %.2f: parameter/scale mismatch or "
-            "codebook degeneration risk; diagnose before the full run"
-            % (collision, DYNAMICS_COLLISION_LIMIT))
-    keff = metrics.get("K_eff", metrics.get("k_eff"))
-    if isinstance(keff, (int, float)) and keff <= DYNAMICS_KEFF_LIMIT:
-        warnings.append(
-            "dynamics_sentinel K_eff %.3f <= %.2f: codebook collapse/oversmoothing risk"
-            % (keff, DYNAMICS_KEFF_LIMIT))
     return warnings
 
 

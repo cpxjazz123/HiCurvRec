@@ -4,14 +4,93 @@
   "infra_mode": "FROZEN",
   "verdict": "PASS (diagnosis refuted the construction hypothesis; v31 keeps v28 kernel/construction)",
   "phases": [
-    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"], "at": "2026-12-08T17:00:00+11:00"},
-    {"phase": "diagnosis", "status": "done", "pipeline_residual_v28": 1.79e-15, "pipeline_residual_579": 2.96e-11, "v28_vs_579_sign_aligned": 0.5719426179239919, "evidence": ["TARGET_DIFF.md", "DIAGNOSIS.log", "STABILITY.log"], "at": "2026-12-08T17:08:00+11:00"},
-    {"phase": "implementation", "status": "done", "tree": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v31_rq", "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "MECHANISM_DIFF.diff", "TREE_SHA256SUMS.txt"], "at": "2026-12-08T17:09:00+11:00"},
-    {"phase": "target", "status": "done", "target_sha256": "8aaeb2217f065206f8055c604c3811c5702e258dbd932c2f056e6d98a692602d", "target_digest": "b734d85af9f7f0dbe3ce3511099028b2a4ae45a689654b9a96f2488f62fcdd46", "valid": 9913, "v31_vs_v28_coords_max_abs": 0.0, "v31_vs_b579_sign_aligned": 0.5719426179239919, "evidence": ["BUILD_TARGET.log", "TARGET_COMPARE.json"], "at": "2026-12-08T17:10:00+11:00"},
-    {"phase": "tests", "status": "done", "kernel_mutation_passed": 18, "full_passed": 54, "evidence": ["PYTEST_KERNEL.log", "PYTEST_FULL.log"], "at": "2026-12-08T17:12:00+11:00"},
-    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"], "at": "2026-12-08T17:13:00+11:00"},
-    {"phase": "cuda_smoke", "status": "done", "exit": 0, "device": "NVIDIA A100-SXM4-40GB", "evidence": ["CUDA_SMOKE.log"], "at": "2026-12-08T17:13:24+11:00"},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "freeze",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ],
+      "at": "2026-12-08T17:00:00+11:00"
+    },
+    {
+      "phase": "diagnosis",
+      "status": "done",
+      "pipeline_residual_v28": 1.79e-15,
+      "pipeline_residual_579": 2.96e-11,
+      "v28_vs_579_sign_aligned": 0.5719426179239919,
+      "evidence": [
+        "TARGET_DIFF.md",
+        "DIAGNOSIS.log",
+        "STABILITY.log"
+      ],
+      "at": "2026-12-08T17:08:00+11:00"
+    },
+    {
+      "phase": "implementation",
+      "status": "done",
+      "tree": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v31_rq",
+      "model_zero_diff": true,
+      "evidence": [
+        "COPY_MANIFEST.json",
+        "MECHANISM_DIFF.diff",
+        "TREE_SHA256SUMS.txt"
+      ],
+      "at": "2026-12-08T17:09:00+11:00"
+    },
+    {
+      "phase": "target",
+      "status": "done",
+      "target_sha256": "8aaeb2217f065206f8055c604c3811c5702e258dbd932c2f056e6d98a692602d",
+      "target_digest": "b734d85af9f7f0dbe3ce3511099028b2a4ae45a689654b9a96f2488f62fcdd46",
+      "valid": 9913,
+      "v31_vs_v28_coords_max_abs": 0.0,
+      "v31_vs_b579_sign_aligned": 0.5719426179239919,
+      "evidence": [
+        "BUILD_TARGET.log",
+        "TARGET_COMPARE.json"
+      ],
+      "at": "2026-12-08T17:10:00+11:00"
+    },
+    {
+      "phase": "tests",
+      "status": "done",
+      "kernel_mutation_passed": 18,
+      "full_passed": 54,
+      "evidence": [
+        "PYTEST_KERNEL.log",
+        "PYTEST_FULL.log"
+      ],
+      "at": "2026-12-08T17:12:00+11:00"
+    },
+    {
+      "phase": "gloo_ddp",
+      "status": "done",
+      "world": 4,
+      "exit": 0,
+      "evidence": [
+        "DDP_GLOO.log"
+      ],
+      "at": "2026-12-08T17:13:00+11:00"
+    },
+    {
+      "phase": "cuda_smoke",
+      "status": "done",
+      "exit": 0,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "evidence": [
+        "CUDA_SMOKE.log"
+      ],
+      "at": "2026-12-08T17:13:24+11:00"
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "32a730b897e3c9f0a3bd873fd4abca0913e3b7ef",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_at_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/918#issuecomment-7507993124"
+    }
   ],
-  "next": "commit evidence, push, comment, close #918"
+  "next": "done: #918 closed; no open issues remain"
 }
