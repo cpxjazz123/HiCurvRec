@@ -1,0 +1,9 @@
+{
+  "schema": "genrec.issue943.defects/1",
+  "items": [
+    {"id": "D1", "severity": "evidence", "status": "fixed", "detail": "The graphm3 metrics script was first run with the issue940 copy whose OUT path was hard-coded to results/research/issue940, overwriting STAGE2_METRICS_R1.json. Restored the issue940 file from git and created results/research/issue943/stage2_metrics.py with OUT=issue943 before recomputing R1."},
+    {"id": "D2", "severity": "adapter", "status": "reported", "detail": "The frozen graphm3 trainer has no gradient accumulation; the calibration copy adds only GLOBAL_BATCH_SIZE/accumulation_steps/optimizer_step_due and ARM_NAME. model/*.py, target, inputs and seed are untouched; diff in ADAPTER_DIFF.diff."}
+  ],
+  "baseline_modified": false,
+  "result": {"runs": {"R1": 1872, "R2": 1847, "R3": 1687}, "baseline_ref_single": 1872, "S_single": 1902}
+}

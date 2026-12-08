@@ -1,0 +1,79 @@
+{
+  "schema": "genrec.issue943.calibration/1",
+  "issue": 943,
+  "protocol": {
+    "world_size": 1,
+    "micro_batch": 1024,
+    "grad_accumulation": 4,
+    "global_batch": 4096,
+    "stage2_epochs": 1000,
+    "stage3_epochs": 150,
+    "beam": 20,
+    "seed": 42
+  },
+  "runs": {
+    "R1": {
+      "generation": "Dec-09-2026_01-49-18",
+      "sid_sha256": "c10f55ac6c356439e9077924a429e6b171640c72e8cf33306e6826594e698e06",
+      "hits": 1872,
+      "recall_at_10": 0.07556919102212176,
+      "checkpoint_sha256": "f74de275cd5e57d33ba48e81444b997d257f0204a1c5684c33a90e1f7480c52e",
+      "l1_unique": 239,
+      "l1_collision": 0.9759121144930457,
+      "prefix2_collision": 0.4388228179802459,
+      "triple_collision": 0.0710542229389236,
+      "l1_hard_er": 0.9801451320298327,
+      "l1_norm": 0.06640624999999789,
+      "guard": "OK",
+      "stage2_run_id": "stage2_9a39914c8e2645f1adbccae6a95fc92a"
+    },
+    "R2": {
+      "generation": "Dec-09-2026_02-30-23",
+      "sid_sha256": "18fd47deb63970cefd75d40a4a9d858d5f0de61d9031df0328fa16426bd72d8c",
+      "hits": 1847,
+      "recall_at_10": 0.07455998708218957,
+      "checkpoint_sha256": "9d5dd98d4cd3dc40eebd7fe98b64854638c376f137ad81876ffbdd39890f5be1",
+      "l1_unique": 239,
+      "l1_collision": 0.9759121144930457,
+      "prefix2_collision": 0.43005442451118725,
+      "triple_collision": 0.07599274339850837,
+      "l1_hard_er": 0.9817577101390849,
+      "l1_norm": 0.06640624999999789,
+      "guard": "OK",
+      "stage2_run_id": "stage2_275155432dac4f6d94b6c8a3207d514b"
+    },
+    "R3": {
+      "generation": "Dec-09-2026_03-11-00",
+      "sid_sha256": "ebe789745c1e60f05e54fa06eea96a9c0ada170371c06f6c2e2f2148924f4504",
+      "hits": 1687,
+      "recall_at_10": 0.06810108186662361,
+      "checkpoint_sha256": "c2f5a7ae36c5213b0292363a86589288a3dfdf268d46662753c559a5b8a752c3",
+      "l1_unique": 235,
+      "l1_collision": 0.9763152590203588,
+      "prefix2_collision": 0.43378351138883287,
+      "triple_collision": 0.0741785930255997,
+      "l1_hard_er": 0.9776254787341262,
+      "l1_norm": 0.08203124999999815,
+      "guard": "OK",
+      "stage2_run_id": "stage2_41ab30d70d7a42458c22a21d068bbedd"
+    }
+  },
+  "range": {
+    "min": 1687,
+    "median": 1847,
+    "max": 1872,
+    "span": 185
+  },
+  "baseline_ref_single": 1872,
+  "S_single": 1902,
+  "four_card_history": {
+    "graphm3_baseline_653": 2301.33,
+    "issue488": 2468,
+    "v23": 2414,
+    "issue579": 2366,
+    "note": "four-card DDP, disclosed only, not part of the single-card range"
+  },
+  "single_card_candidates": {},
+  "candidate_rule": "future graphm3 single-card candidates (v23/v28 shapes) must be judged against S_single=1902; four-card numbers are disclosure only",
+  "hypothesis_verdict": "H1 supported: the single-card protocol drops the frozen graphm3 baseline from the four-card 2,301.33 to a 1,687-1,872 range (span 185); four-card numbers cannot judge single-card candidates."
+}

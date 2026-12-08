@@ -1,0 +1,139 @@
+{
+  "schema": "genrec.issue940.stage2_metrics/1",
+  "tag": "R3",
+  "run_result_dir": "results/stage2_RQ-VAE/_runs/stage2_41ab30d70d7a42458c22a21d068bbedd/TIGER_2018_graphm3_singlecard_calib_rq/result",
+  "items": 9922,
+  "K": 256,
+  "sid_sha256": "ebe789745c1e60f05e54fa06eea96a9c0ada170371c06f6c2e2f2148924f4504",
+  "l1_unique": 235,
+  "l1_collision": 0.9763152590203588,
+  "l1_top1_share": 0.022374521265873817,
+  "prefix2_unique": 5618,
+  "prefix2_collision": 0.43378351138883287,
+  "triple_unique": 9186,
+  "triple_collision": 0.0741785930255997,
+  "prefix2_conditional_collision": 0.007383485755976548,
+  "full4_unique": 9922,
+  "l1_hard_er": 0.9776254787341262,
+  "occupancy": [
+    {
+      "layer": 1,
+      "used": 235,
+      "K": 256,
+      "top1_share": 0.022374521265873817
+    },
+    {
+      "layer": 2,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.025095746825236846
+    },
+    {
+      "layer": 3,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.008365248941745616
+    },
+    {
+      "layer": 4,
+      "used": 25,
+      "K": 256,
+      "top1_share": 0.9258214069744003
+    }
+  ],
+  "pnc": {
+    "L1": {
+      "P": 0.007483527734836055,
+      "N": 235,
+      "C": 0.9925164722651639
+    },
+    "L2": {
+      "P": 0.009663583977601385,
+      "N": 256,
+      "C": 0.9903364160223986
+    },
+    "L3": {
+      "P": 0.0041880182862326955,
+      "N": 256,
+      "C": 0.9958119817137673
+    }
+  },
+  "entropy": {
+    "L1": 5.130772114469288,
+    "L2": 4.976706423809463,
+    "L3": 5.5117611041378405
+  },
+  "entropy_norm": {
+    "L1": 0.9252674356845279,
+    "L2": 0.8974837096987701,
+    "L3": 0.9939738014380425
+  },
+  "graphcoord_summary": {
+    "issue": 488,
+    "arm": "TIGER_2018_graphm3_singlecard_calib_rq",
+    "mechanism": "triangle_motif_spectral_coordinate",
+    "epochs": 1000,
+    "world_size": 1,
+    "single_card": true,
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue488/motif_tri_coords.npz",
+    "target_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+    "target_coverage": 0.7913727071155009,
+    "raw_shape": [
+      9922,
+      3
+    ],
+    "sid_shape": [
+      9922,
+      4
+    ],
+    "collision": 0.07387623463011495,
+    "raw_unique": 9189,
+    "raw_total": 9922,
+    "occupancy": {
+      "l1_unique": 235,
+      "l1_max_bucket": 222,
+      "l2_unique": 256,
+      "l2_max_bucket": 249,
+      "l3_unique": 256,
+      "l3_max_bucket": 82
+    },
+    "unique_after_extend": 9922,
+    "head_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_41ab30d70d7a42458c22a21d068bbedd/TIGER_2018_graphm3_singlecard_calib_rq/result/graphcoord_head.pth",
+    "head_sha256": "28f26cfc48e3e4486b0afa7d2ea27e65640d6d1c69d783f80d80ac997af42a20",
+    "head_meta": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_41ab30d70d7a42458c22a21d068bbedd/TIGER_2018_graphm3_singlecard_calib_rq/result/graphcoord_head.json",
+    "audit_loss": 0.04544796049594879,
+    "audit_swap_delta": 6.406009197235107e-05
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue488/motif_tri_coords.npz",
+    "sha256": "25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1",
+    "content_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+    "rule_id": "curvature_gain.triangle_motif_spectral.v1"
+  },
+  "l1_guard": {
+    "schema": "genrec.issue927.l1_guard_capacity/1",
+    "k": 256,
+    "n": 9922,
+    "capacity_floor": 0.9741987502519653,
+    "capacity": 0.02580124974803467,
+    "l1_collision": 0.9763152590203588,
+    "l1_unique": 235,
+    "l1_norm": 0.08203124999999815,
+    "l1_norm_threshold": 0.5,
+    "unique_fraction_threshold": 0.5,
+    "l1_collapse": false,
+    "counts_for_mechanism": true,
+    "verdict": "OK"
+  },
+  "single_card": true,
+  "world_size": 1,
+  "global_batch_size": 4096,
+  "stage2_run_id": "stage2_41ab30d70d7a42458c22a21d068bbedd",
+  "stage3": {
+    "generation": "Dec-09-2026_03-11-00",
+    "test_recall@10": 0.06810108186662361,
+    "hits": 1687,
+    "checkpoint_sha256": "c2f5a7ae36c5213b0292363a86589288a3dfdf268d46662753c559a5b8a752c3"
+  }
+}
