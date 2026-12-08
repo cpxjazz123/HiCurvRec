@@ -238,6 +238,10 @@ def _sid_rows(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndarray:
     return rows
 
 
+#: Stage 4 calls this name when it re-exports from a checkpoint.
+_extend_collisions = _sid_rows
+
+
 def _tokenizer_config() -> SimpleNamespace:
     sizes = list(CODEBOOK_SIZE)
     if len(sizes) == 1:

@@ -1,4 +1,4 @@
-"""Issue #912: DIGER Stage2 layer record + final checkpoint reload (before Stage3)."""
+"""Issue #920: CoST Stage2 layer record + final checkpoint reload (before Stage3)."""
 from __future__ import annotations
 
 import hashlib
@@ -12,7 +12,7 @@ import torch
 
 REPO = Path(__file__).resolve().parents[3]
 ARM = "TIGER_2018_cost3_rq"
-RUN_ID = "stage2_ecb46cacf84d4befad7028a8ed11cd04"
+RUN_ID = "stage2_7c1f8af49eb1455fb6f8354a9415e606"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM / "result"
 SID = RUN / "item_sids.json"
 SRC = RUN.parent / "src"
