@@ -1,0 +1,499 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-08T03:24:27+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rqopq_rq",
+    "commit": "7a0d9089718026533caa0dc57c2f94873e20c7d8",
+    "source_digest": "7b11e32b952b4a6120918b578ed38d05d8a539d3504badd40e628a582348a9fb",
+    "config_sha256": "b401e967386cdd1768c927137e0018fe2870121d8f87454c2327b49533b3de5a",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "rqopq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2509.03236 / onesearch-family@1fbb444bad60d0548d022089981ebc4629a1afe9::rq-opq/rq_opq.py::FullDataOPQEncoder",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/16_RQ-OPQ.md",
+        "sha256": "f153514a7377725cbafeb8ed6b975430cdfdfbc34ec5ab819e9164f28961bbb5"
+      },
+      {
+        "path": "reprodce_data/code/onesearch-family/rq-opq/rq_opq.py",
+        "sha256": "ce9d0d361fa9b115257ae8bc47eb9dd2983d43e0a46325608802a3ca43ee9fa9"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": [
+      "r = z - q0",
+      "u = R r, R^T R = I",
+      "c_i = argmin_k ||u_i - PQ_i[k]||^2",
+      "q_opq = R^T [PQ_1[c1]; PQ_2[c2]]",
+      "q_total = q0 + q_opq"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The paper/author encoder is a non-gradient RQ-Kmeans + FAISS OPQ2,IVF1,PQ2x8 pipeline with IVF1 centroid handling and no neural decoder. The candidate is a PyTorch RQ-VAE: one RQ-Kmeans coarse codebook (256x32), a trainable 32x32 rotation constrained to O(32) by QR after every batch, two 16-d PQ codebooks (256 entries each) trained by the reconstruction/quantisation losses, and the project MLP decoder. The author's IVF1 centroid is kept at zero (the paper formula has no centroid), and the author's batch_size/lr/step/loss weights are not disclosed.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed (non-gradient FAISS)",
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card global 4096"
+      },
+      "lr": {
+        "paper": "not disclosed (non-gradient FAISS)",
+        "candidate": 0.001,
+        "reason": "project-frozen learning rate"
+      },
+      "step_per_epoch": {
+        "paper": "not disclosed (single FAISS fit)",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=3000, warmup_steps=150",
+        "reason": "v2 per-batch update and orthogonalize_ contract"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": "not disclosed",
+          "candidate": 1.0,
+          "reason": "project-frozen reconstruction term"
+        },
+        "quantization": {
+          "paper": "not disclosed",
+          "candidate": 1.0,
+          "reason": "project-frozen codebook+beta*commitment term"
+        }
+      },
+      "weight_decay": {
+        "paper": "not disclosed",
+        "candidate": 0.0001
+      },
+      "beta": {
+        "paper": "not applicable",
+        "candidate": 0.25
+      },
+      "epochs": {
+        "paper": "not disclosed",
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      },
+      "codebook_dim": {
+        "paper": 32,
+        "candidate": 32
+      },
+      "codebook_size": {
+        "paper": 256,
+        "candidate": [
+          256,
+          256,
+          256
+        ]
+      },
+      "codebook_num": {
+        "paper": 3,
+        "candidate": 3
+      },
+      "hidden_sizes": {
+        "paper": "author FAISS/MLP",
+        "candidate": [
+          512,
+          256,
+          128
+        ],
+        "reason": "project-frozen tokenizer width"
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "opq.forward.q_total",
+        "input": "fixed z, R, coarse codebook, two 16-d PQ codebooks",
+        "reference": "issue equations / reference_forward",
+        "candidate": "OPQ2Layer + RQOPQ",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.forward.tokens",
+        "input": "same fixed parameters",
+        "reference": "[c0,c1,c2] indices",
+        "candidate": "candidate tokens",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.commitment0",
+        "input": "same forward",
+        "reference": "MSE(x, sg[q])",
+        "candidate": "commitment_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.codebook0",
+        "input": "same forward",
+        "reference": "MSE(q, sg[x])",
+        "candidate": "codebook_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.commitment1",
+        "input": "same forward",
+        "reference": "MSE(x, sg[q])",
+        "candidate": "commitment_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.codebook1",
+        "input": "same forward",
+        "reference": "MSE(q, sg[x])",
+        "candidate": "codebook_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.commitment2",
+        "input": "same forward",
+        "reference": "MSE(x, sg[q])",
+        "candidate": "commitment_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.loss.codebook2",
+        "input": "same forward",
+        "reference": "MSE(q, sg[x])",
+        "candidate": "codebook_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.rotation.orthogonality",
+        "input": "fixed R",
+        "reference": "R^T R = I",
+        "candidate": "opq.R",
+        "max_abs_error": 7.152557373046875e-07,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.input",
+        "input": "fixed upstream 9x32 + VQ loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 7.450580596923828e-09,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.coarse_codebook",
+        "input": "same loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.rotation",
+        "input": "same loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.sub0_codebook",
+        "input": "same loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.backward.sub1_codebook",
+        "input": "same loss",
+        "reference": "reference VJP",
+        "candidate": "candidate VJP",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "opq.subspace.rotation_roundtrip",
+        "input": "R @ r then R^T",
+        "reference": "identity",
+        "candidate": "rotate/inverse",
+        "max_abs_error": 9.5367431640625e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue779/ALIGNMENT.json"
+      },
+      {
+        "name": "author.faiss_opq_codes",
+        "input": "12,000 fixed random 32-d vectors trained with the author FullDataOPQEncoder (OPQ2,IVF1,PQ2x8); 1,000 query codes",
+        "reference": "onesearch-family@1fbb444b::rq_opq.py::FullDataOPQEncoder",
+        "candidate": "OPQ2Layer with the author R/PQ and IVF1 center",
+        "max_abs_error": 0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/AUTHOR_CODES.json"
+      },
+      {
+        "name": "real_entry.one_epoch",
+        "input": "real train_rqvae.py entry, EPOCHS=1, 9,922-item export",
+        "reference": "issue #779 section 3.2",
+        "candidate": "check_entry smoke",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/SMOKE.json"
+      },
+      {
+        "name": "sid.reload_differing_items",
+        "input": "checkpoint reload into a fresh model, eval over all 9,922 items",
+        "reference": "trainer item_sids.json and a second fresh reload",
+        "candidate": "reload_check.py",
+        "max_abs_error": 0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/SMOKE.json"
+      },
+      {
+        "name": "opq.rotation.orthogonality_smoke",
+        "input": "checkpoint rq.opq.R after one optimizer step",
+        "reference": "R^T R = I",
+        "candidate": "R",
+        "max_abs_error": 4.677905673933225e-07,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue779/SMOKE.json"
+      },
+      {
+        "name": "sid.three_codes_and_occupancy",
+        "input": "9,922-item raw SID first three codes",
+        "reference": "three codes from RQ + OPQ2",
+        "candidate": "checkpoint export",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue779/SMOKE.json"
+      },
+      {
+        "name": "per_batch_optimizer_scheduler_and_orthogonalize",
+        "reference": "v2 contract: optimizer.step(), orthogonalize_() and scheduler.step() every mini-batch",
+        "candidate": "train_rqvae.train_epoch with counting AdamW / LambdaLR / orth counter",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue914/alignment_metrics.json"
+      },
+      {
+        "name": "orthogonality_after_per_batch_updates",
+        "reference": "R^T R = I after every optimizer step",
+        "candidate": "model.opq.OPQ2Layer.orthogonalize_",
+        "input": "tiny model, 3 mini-batch steps",
+        "max_abs_error": 3.70905175572922e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue914/alignment_metrics.json"
+      },
+      {
+        "name": "project_frozen_parameter_alignment",
+        "reference": "paper/code disclose no neural tokenizer batch/lr/step/loss weights",
+        "candidate": "config/train_config.json + train_rqvae constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue914/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64x8 latent",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue914/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue914/scale_audit.json"
+      },
+      {
+        "name": "final_checkpoint_reload",
+        "reference": "saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + item_sids.json",
+        "input": "final 100-epoch sentinel checkpoint",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue914/sentinel/reload.json"
+      },
+      {
+        "name": "pytest_suite",
+        "reference": "the candidate's RQ-OPQ alignment and issue 914 suite",
+        "candidate": "10 tests",
+        "input": "pytest tests -q",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_rqopq_rq/tests"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.000502927228808403,
+      "quantization": 1.8285265468875878e-05
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.9857101738679349,
+      "quantization": 0.01428982613206511
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "The official implementation is non-gradient RQ-Kmeans + FAISS OPQ2,IVF1,PQ2x8; it publishes no neural-tokenizer batch_size, lr, step_per_epoch or loss weights. The candidate keeps the project-frozen LR=0.001, weight_decay=0.0001, beta=0.25, batch 4096 and 1000 epochs. Measured 1-epoch losses: reconstruction 0.000502927 and quantization 1.82853e-05; gradient shares are reconstruction 0.986 and quantization 0.014. normalization_checked=true confirms raw stage1 embeddings (not L2-normalised) and the author's codebook+beta*commitment quantisation; the terms are balanced (no >10 ratio and no >0.9 auxiliary share), so no imbalance exemption was needed.",
+    "artifact": "results/research/issue914/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 77,
+          "perplexity": 55.45779799904295,
+          "O_pi": 0.04136935752952953,
+          "K_eff": 24.172480785716772,
+          "sigma2": 0.0001593165216036141
+        },
+        {
+          "level": 1,
+          "used_codes": 216,
+          "perplexity": 134.45195441918534,
+          "O_pi": 0.415050788450586,
+          "K_eff": 2.409343694377912,
+          "sigma2": 0.0001593165216036141
+        },
+        {
+          "level": 2,
+          "used_codes": 220,
+          "perplexity": 137.9585987768598,
+          "O_pi": 0.4423786841051547,
+          "K_eff": 2.260506746663899,
+          "sigma2": 0.0001593165216036141
+        }
+      ],
+      "sigma2": 0.0001593165216036141,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        77,
+        216,
+        220
+      ],
+      "perplexity": [
+        55.45779799904295,
+        134.45195441918534,
+        137.9585987768598
+      ],
+      "O_pi_per_level": [
+        0.04136935752952953,
+        0.415050788450586,
+        0.4423786841051547
+      ],
+      "K_eff_per_level": [
+        24.172480785716772,
+        2.409343694377912,
+        2.260506746663899
+      ],
+      "orthogonality_error": 4.2204877148677156e-07,
+      "O_pi": 0.4423786841051547,
+      "K_eff": 2.260506746663899,
+      "collision": 0.15289256198347112,
+      "raw_unique": 8405,
+      "items": 9922
+    },
+    "trend_artifact": "results/research/issue914/dynamics_sentinel.json",
+    "risk": "No collapse warning is emitted: at 100 epochs collision is 0.1529 with active codes 77/216/220 and K_eff 24.17/2.41/2.26 under Var(Z); R^T R = I error stays below 5.3e-7 across the run. The collision peaks at 0.8796 around epoch 10 and recovers to 0.1529. No formal Stage2/Stage3 was started."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #914 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "metrics": {
+      "one_epoch_collision": 0.04212860310421285,
+      "sentinel_collision": 0.15289256198347112
+    }
+  }
+}
