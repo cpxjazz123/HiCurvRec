@@ -1,0 +1,11 @@
+{
+  "schema": "genrec.issue955.hypotheses/1",
+  "issue": 955,
+  "question": "Does a k=64 canonicalised target construction reproduce the v23 recip target and remove the 0.932 Procrustes gap?",
+  "hypotheses": [
+    {"id": "H1", "statement": "The frozen k=32 SVD truncates a near-degenerate recip spectrum, so its top-32 subspace differs from v23's k=64 canonicalised and truncated subspace; rebuilding with k=64 + DEGENERATE_RTOL canonicalisation should reproduce the v23 target (Procrustes <0.05) while the v35 kernel stays bit-identical.", "prediction": "The k=64 target matches v23 (array-level/digest), Procrustes drops toward 0, and the k=32 target remains the observed outlier."},
+    {"id": "H0", "statement": "The v23 target difference is not explained by the k=64 canonicalisation alone.", "prediction": "The k=64 reconstruction still has a large Procrustes residual against v23."}
+  ],
+  "discrimination": "Implement the k=64 canonicalised SVD as a target-construction module on the frozen tree, rebuild, and compare arrays/digest/Procrustes to the v23 target.",
+  "falsifiable": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "genrec.issue955.progress/1",
+  "issue": 955,
+  "verdict": "PASS: k=64 canonicalised target reproduces v23 (Procrustes 1.13e-13); kernel unchanged; zero curvature uses k64 build_arrays; 64 tests, gloo+CUDA OK",
+  "phases": [
+    {"phase": "diagnosis", "status": "done", "procrustes_k32_vs_v23": 0.9324118407395637, "procrustes_k64_vs_v23": 1.1286223632547929e-13, "near_degenerate_groups": [[0,1],[1,4],[4,32]], "effective_rank": 31.953485512382386, "evidence": ["RECIP_K32_VS_K64.md"]},
+    {"phase": "copy", "status": "done", "source_files": 16, "destination_files": 26, "identical": 15, "modified": 1, "added": 10, "model_zero_diff": true, "graphcoord_zero_diff": true, "closed_candidate_files_retained": [], "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
+    {"phase": "implementation", "status": "done", "modules": ["k64_coords.py", "geokernel_v36_recip.py"]},
+    {"phase": "target", "status": "done", "target_sha256": "aa6e5925f6f1ed012f0cb754c870e0944d0d077c4edeec4320b8e4911b8647b3", "target_digest": "2bc003341a827a94c79a27646d83514871dedc49238d1fa6e55edd1e7ec5437d", "valid": 2052, "motif_edges": 7156, "arrays_max_abs_diff_vs_v23": 4.2413414360481516e-13, "evidence": ["BUILD_TARGET.log"]},
+    {"phase": "tests", "status": "done", "full_passed": 64, "evidence": ["PYTEST_KERNEL.log", "PYTEST_FULL.log"]},
+    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
+    {"phase": "cuda_smoke", "status": "done", "exit": 0, "evidence": ["CUDA_SMOKE.log"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit evidence, push, comment, close #955"
+}

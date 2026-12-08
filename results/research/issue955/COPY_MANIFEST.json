@@ -1,0 +1,50 @@
+{
+  "schema": "genrec.issue955.copy_manifest/1",
+  "source": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphrecip_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v36_rq",
+  "repo_sha": "ef2c983983c8e1033a1c3f6715f7544081431a84",
+  "source_files": 16,
+  "destination_files": 26,
+  "identical": [
+    "graphcoord.py",
+    "graphcoord_reference.py",
+    "graphrecip.py",
+    "model/__init__.py",
+    "model/layers.py",
+    "model/model.py",
+    "model/utils.py",
+    "scripts/ddp_smoke.py",
+    "scripts/grad_check.py",
+    "tests/test_graphcoord_grad.py",
+    "tests/test_graphcoord_known.py",
+    "tests/test_graphcoord_mutation.py",
+    "tests/test_graphrecip.py",
+    "tests/test_reference.py",
+    "tests/test_trainer_wiring.py"
+  ],
+  "modified": [
+    "train_rqvae.py"
+  ],
+  "added": [
+    "curvdiff_recip.py",
+    "geokernel_v36_recip.py",
+    "k64_coords.py",
+    "l1_guard_capacity.py",
+    "scripts/build_target_v36.py",
+    "scripts/cuda_smoke.py",
+    "tests/test_geokernel_v36_recip.py",
+    "tests/test_l1_guard_capacity.py",
+    "tests/test_v36_mutations.py",
+    "zero_diag.py"
+  ],
+  "removed": [],
+  "model_zero_diff": true,
+  "graphcoord_zero_diff": true,
+  "graphcoord_sha256": "1bed2b3fffa91a84096566ed0a0bc78c271867849dc912d29b80120d434b3b47",
+  "closed_candidate_files_retained": [],
+  "k64_target": {
+    "sha256": "aa6e5925f6f1ed012f0cb754c870e0944d0d077c4edeec4320b8e4911b8647b3",
+    "procrustes_vs_v23": 1.1286223632547929e-13,
+    "arrays_max_abs_diff": 4.2413414360481516e-13
+  }
+}
