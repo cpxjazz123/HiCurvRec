@@ -228,7 +228,7 @@ def test_model_files_byte_identical_to_copy_source():
 
 
 def test_formula_functions_bit_identical_to_graphwedge_v28():
-    wedge = ROOT / "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_v28_rq"
+    wedge = ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphwedge_geokernel_v28_rq"
     sys.path.insert(0, str(wedge))
     import geokernel_v28_wedge as W  # noqa: E402
 

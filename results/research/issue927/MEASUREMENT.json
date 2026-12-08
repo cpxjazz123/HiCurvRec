@@ -1,0 +1,67 @@
+{
+  "schema": "genrec.issue927.measurement/1",
+  "target_path": "results/research/issue906/graphm4_geokernel_v28_coords.npz",
+  "target_sha256": "61718b9fbd8c0a37cecc5227ff9f8212c103ffbb84b4061c5b70e559a5581516",
+  "target_digest": "407b073c0653a12a93fb7173e2c24ac8d451704fafc7f5afe242c9506f633c05",
+  "valid": 9754,
+  "curvatures": [
+    0.06044502556324005,
+    0.3088015615940094,
+    0.06943120062351227,
+    0.515109658241272
+  ],
+  "negative_group_empty": true,
+  "negative_mass": 0.0,
+  "gain": 0.11637523745540235,
+  "sigmas": [
+    2.952529720350683,
+    1.1203943708438786,
+    1.8006499545770684,
+    0.909582998228052
+  ],
+  "weights": [
+    0.06337368542156686,
+    0.32376349980483565,
+    0.07279525528784148,
+    0.540067559485756
+  ],
+  "kernel": {
+    "min": 0.7928793701655797,
+    "q50": 1.0,
+    "max": 1.2522567158480946,
+    "mean": 1.0151031671411646,
+    "dynamic_range": 1.5793786078537793,
+    "enhanced_share": 0.4999987285538826,
+    "damped_share": 0.4999987285538826
+  },
+  "wedge_v28": {
+    "min": 0.41829754019838794,
+    "q50": 1.0000000000004916,
+    "max": 1.7062098947885738,
+    "mean": 0.95098173750302,
+    "dynamic_range": 4.078938389117377
+  },
+  "guard_regressions": {
+    "v28_wedge": {
+      "l1_collision": 0.9752066115702479,
+      "l1_unique": 246,
+      "expected": "OK"
+    },
+    "v35": {
+      "l1_collision": 0.9750050393065914,
+      "l1_unique": 248,
+      "expected": "OK"
+    },
+    "single_code": {
+      "l1_collision": 0.9998992138681717,
+      "l1_unique": 1,
+      "expected": "COLLAPSE"
+    }
+  },
+  "capacity": {
+    "k": 256,
+    "n": 9922,
+    "floor": 0.9741987502519653
+  },
+  "note": "graphm4 curvatures are all positive, so the negative group is empty; the v28 kernel is single-sided by construction (negative_mass=0). K range 1.579x on 9,754 valid items."
+}
