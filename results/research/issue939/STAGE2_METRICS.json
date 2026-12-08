@@ -1,0 +1,252 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 939,
+  "label": "grit_v2_full_run1",
+  "arm": "TIGER_2018_grit3_rq",
+  "run_id": "stage2_e8590524e85b4294b6c063a38f3c2937",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e8590524e85b4294b6c063a38f3c2937/TIGER_2018_grit3_rq/result/item_sids.json",
+    "sha256": "cf152a842bc56e5cf54f880e8cd00065939d47e21db6cdf3e1b295dd49ccdee2"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e8590524e85b4294b6c063a38f3c2937/TIGER_2018_grit3_rq/result/item_sids.json",
+  "sid_sha256": "cf152a842bc56e5cf54f880e8cd00065939d47e21db6cdf3e1b295dd49ccdee2",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "stage2_protocol": {
+    "world_size": 1,
+    "batch_size_per_rank": 4096,
+    "global_batch_size": 4096,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "2b7884c9234ab9adce409a2a5cc1edca73308491b41259344cefa9da221aae79",
+    "steps_per_epoch": 3,
+    "total_steps": 3000,
+    "warmup_steps": 150,
+    "per_batch_optimizer_step": true
+  },
+  "l1_hard_er": 8.07278423947388,
+  "l1_positive_hit_rate": 0.07072501211044728,
+  "l1_negative_hit_probability": 0.0087609194067915,
+  "positive_hit_rates_by_level": [
+    0.07072501211044728,
+    0.014411432262231553,
+    0.004965283384466333
+  ],
+  "negative_hit_probabilities_by_level": [
+    0.0087609194067915,
+    0.0007809315738819731,
+    9.966291077526465e-05
+  ],
+  "positive_hits_by_level": [
+    1752,
+    357,
+    123
+  ],
+  "expected_negative_mass_by_level": [
+    217.02549554503904,
+    19.34523694820424,
+    2.468849625724856
+  ],
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 1.4328017692304915,
+  "conditional_prefix_survival_difference": 0.21691727306005976,
+  "validation_rows": {
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0
+  },
+  "l1_collision": 0.9742995363837936,
+  "l2_collision": 0.6100584559564604,
+  "l3_collision": 0.19794396291070349,
+  "l3_refinement_gain_bits": 1.6121551984519673,
+  "l1_distinct": 255,
+  "distinct_l2_prefixes": 3869,
+  "distinct_trigrams": 7958,
+  "distinct_full": 9922,
+  "codebook_occupancy": [
+    255,
+    254,
+    256
+  ],
+  "raw_occupancy": [
+    255,
+    254,
+    256
+  ],
+  "raw_collision": 0.19794396291070349,
+  "raw_unique": 7958,
+  "dynamics_trend_epoch_ge_200": [
+    {
+      "epoch": 200,
+      "collision": 0.24863938722031853,
+      "raw_unique": 7455,
+      "recon": 0.11041991412639618,
+      "quant": 0.025383280590176582,
+      "lr": 0.0008421052631578947
+    },
+    {
+      "epoch": 250,
+      "collision": 0.155210643015521,
+      "raw_unique": 8382,
+      "recon": 0.10411794483661652,
+      "quant": 0.02457437478005886,
+      "lr": 0.0007894736842105263
+    },
+    {
+      "epoch": 300,
+      "collision": 0.16549082846200358,
+      "raw_unique": 8280,
+      "recon": 0.10108482092618942,
+      "quant": 0.027269713580608368,
+      "lr": 0.0007368421052631579
+    },
+    {
+      "epoch": 350,
+      "collision": 0.1397903648457972,
+      "raw_unique": 8535,
+      "recon": 0.09957157075405121,
+      "quant": 0.02902393415570259,
+      "lr": 0.0006842105263157895
+    },
+    {
+      "epoch": 400,
+      "collision": 0.12850231808103207,
+      "raw_unique": 8647,
+      "recon": 0.0968255028128624,
+      "quant": 0.030788565054535866,
+      "lr": 0.0006315789473684211
+    },
+    {
+      "epoch": 450,
+      "collision": 0.16821205402136663,
+      "raw_unique": 8253,
+      "recon": 0.09553371369838715,
+      "quant": 0.0315813347697258,
+      "lr": 0.0005789473684210527
+    },
+    {
+      "epoch": 500,
+      "collision": 0.15430356782906673,
+      "raw_unique": 8391,
+      "recon": 0.09426536411046982,
+      "quant": 0.033429522067308426,
+      "lr": 0.0005263157894736842
+    },
+    {
+      "epoch": 550,
+      "collision": 0.21155009070751862,
+      "raw_unique": 7823,
+      "recon": 0.09302446246147156,
+      "quant": 0.03662137687206268,
+      "lr": 0.00047368421052631577
+    },
+    {
+      "epoch": 600,
+      "collision": 0.1560169320701471,
+      "raw_unique": 8374,
+      "recon": 0.09219041466712952,
+      "quant": 0.03622763231396675,
+      "lr": 0.00042105263157894734
+    },
+    {
+      "epoch": 650,
+      "collision": 0.1800040314452731,
+      "raw_unique": 8136,
+      "recon": 0.09145530313253403,
+      "quant": 0.03697514906525612,
+      "lr": 0.00036842105263157896
+    },
+    {
+      "epoch": 700,
+      "collision": 0.1707317073170732,
+      "raw_unique": 8228,
+      "recon": 0.09089220315217972,
+      "quant": 0.03967401385307312,
+      "lr": 0.00031578947368421053
+    },
+    {
+      "epoch": 750,
+      "collision": 0.15007055029227978,
+      "raw_unique": 8433,
+      "recon": 0.09045497328042984,
+      "quant": 0.039107128977775574,
+      "lr": 0.0002631578947368421
+    },
+    {
+      "epoch": 800,
+      "collision": 0.1892763555734731,
+      "raw_unique": 8044,
+      "recon": 0.09056615084409714,
+      "quant": 0.04183874651789665,
+      "lr": 0.00021052631578947367
+    },
+    {
+      "epoch": 850,
+      "collision": 0.16407982261640797,
+      "raw_unique": 8294,
+      "recon": 0.08994802832603455,
+      "quant": 0.042134303599596024,
+      "lr": 0.00015789473684210527
+    },
+    {
+      "epoch": 900,
+      "collision": 0.16397903648457968,
+      "raw_unique": 8295,
+      "recon": 0.0891013965010643,
+      "quant": 0.04170091077685356,
+      "lr": 0.00010526315789473683
+    },
+    {
+      "epoch": 950,
+      "collision": 0.14321709332795807,
+      "raw_unique": 8501,
+      "recon": 0.08833003789186478,
+      "quant": 0.03926249220967293,
+      "lr": 5.263157894736842e-05
+    },
+    {
+      "epoch": 1000,
+      "collision": 0.1978431767788752,
+      "raw_unique": 7959,
+      "recon": 0.08932140469551086,
+      "quant": 0.04088922590017319,
+      "lr": 0.0
+    }
+  ],
+  "entropy_bits": {
+    "L1": 7.296781560401298,
+    "L2": 11.151038186525062,
+    "L3": 12.76319338497703
+  },
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e8590524e85b4294b6c063a38f3c2937/TIGER_2018_grit3_rq/result/rqvae_best.pth",
+    "sha256": "de8f98ee4478b446b84c7fca92bd77c3547fb65bcdfe9063b204403e140f2e18"
+  },
+  "checkpoint_reload": {
+    "differing_items": 0,
+    "items": 9922,
+    "restored_sha256": "2f719a88f788eaf405f38f9bdcb965d40814b85981d1bcdacb440a23a8b7af60",
+    "npy_vs_canonical_differing": 48,
+    "trainer_json_vs_canonical_differing": 48,
+    "raw_occupancy": [
+      255,
+      254,
+      256
+    ],
+    "export_occupancy": [
+      255,
+      254,
+      256
+    ],
+    "raw_unique": 7958,
+    "raw_collision": 0.19794396291070349
+  },
+  "read_stage3_scores": false,
+  "notes": "issue939 QuaSID v2 Stage2 before Stage3; checkpoint reload 0 differences; trend every 50 epochs"
+}

@@ -78,7 +78,7 @@
 | LETTER5 | 0.0787 | **0.10225** | 过线 |
 | CoST3 | 0.0000 | **0.09668** | 过线 |
 | QuaSID2 | **0.0899** | **0.06980** | 过线；#935 v2 |
-| GRIT3 | 0.1067 | **0.08615** | 过线 |
+| GRIT3 | **0.1979** | **0.08062** | 过线；#939 v2 |
 | HG-Rec3 | 0.1905 | **0.08376** | 未过 0.0845；对齐 ALIGNED；Issue #726 |
 | Guided | 0.1141 | 0.07367 | 未过线 |
 | DRQ-K | 0.0481 | 0.07993 | 未过线 |
@@ -124,7 +124,7 @@
 | DIGER | **ALIGNED** | #775 AutoSigmaGumbel 可学习 sigma、作者双段 uncertainty loss、欧氏硬选码;#911 补 per-batch optimizer/scheduler step(3/3)、官方 AdamW lr_id 1e-5 / wd 0.05 / tau 2.0 / qs_beta 0.25、σ²=Var(Z);100-epoch sentinel collision 0.170、K_eff 16.17/18.81/7.57,uncertainty 梯度占比 0.902 登记失衡; #912 正式 Stage2/Stage3 实跑 R@10 0.078839（单卡 batch 1024，非参考 4096） |
 | RQ-OPQ (OneSearch) | **ALIGNED** | #841 RQ-Kmeans 粗层 + 可学习正交 R + 两个 16-d PQ 码本、FAISS OPQ2 对照;#914 补 per-batch optimizer/orthogonalize_/scheduler step(3/3)、σ²=Var(Z) 与 max|RᵀR−I| 诊断;100-epoch sentinel collision 0.1529、正交误差 4.22e-7、K_eff 2.26/2.41/24.17; #915 正式 Stage2/Stage3 实跑 R@10 0.063580（单卡 batch 1024，非参考 4096） |
 | HyperVQ | **ALIGNED** | #790 Poincaré MLR 超平面代表点、unidirectional MLR logits、Gumbel-STE;#916 补 per-batch optimizer/scheduler step(3/3)、论文 Adam lr=3e-4、σ²=Var(Z);100-epoch sentinel collision 0.9976、K_eff 1.028/1.194/1.032,记录为坍缩负结果 |
-| GRIT；#936 v2 原地重对齐：per-batch Adam 分组 1e-3/2e-3/5e-4、τ_W=2.0、W identity 初始化、Eq. 5a 重建、Protocol 10.2 usage floor/dead reset；证据 `.../c7546a17a522__1dd94f90251c__issue936.json`，100-epoch sentinel collision 0.6035>0.40 仍告警 | **ALIGNED**；#936 v2 原地重对齐：per-batch Adam 分组 1e-3/2e-3/5e-4、τ_W=2.0、W identity 初始化、Eq. 5a 重建、Protocol 10.2 usage floor/dead reset；证据 `.../c7546a17a522__1dd94f90251c__issue936.json`，100-epoch sentinel collision 0.6035>0.40 仍告警 | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；#731 单卡块损失按 `chunk_items/epoch_items` 加权（2+1/1+2 误差 9.31e-8，旧 4.38e-2/2.04e-2）、式 (2) 前向/解析编码器梯度、`rank=8` 共享变换与 `||W_eff||_2<=1`、真实多层 reload；证据 `.../4e84df58a52b__89025595906a__issue731.json`，前序 `.../ed062526a4a3__89025595906a__issue661.json`；#936 v2 原地重对齐：per-batch Adam 分组 1e-3/2e-3/5e-4、τ_W=2.0、W identity 初始化、Eq. 5a 重建、Protocol 10.2 usage floor/dead reset；证据 `.../c7546a17a522__1dd94f90251c__issue936.json`，100-epoch sentinel collision 0.6035>0.40 仍告警 |
+| GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；#731 单卡块损失按 `chunk_items/epoch_items` 加权（2+1/1+2 误差 9.31e-8，旧 4.38e-2/2.04e-2）、式 (2) 前向/解析编码器梯度、`rank=8` 共享变换与 `||W_eff||_2<=1`、真实多层 reload；证据 `.../4e84df58a52b__89025595906a__issue731.json`，前序 `.../ed062526a4a3__89025595906a__issue661.json`；#936 v2 原地重对齐：per-batch Adam 分组 1e-3/2e-3/5e-4、τ_W=2.0、W identity 初始化、Eq. 5a 重建、Protocol 10.2 usage floor/dead reset；证据 `.../c7546a17a522__1dd94f90251c__issue936.json`，100-epoch sentinel collision 0.6035>0.40 仍告警 ；#939 正式 Stage2/3：collision 0.1979、R@10 0.080615、Stage4 PASS、R2 455 |
 | QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks；#668 基础码字先进入仿射/残差块；#669 残差 MLP 全去偏置；#670 传统残差 KMeans 初始化；#671 码本/条件网络只从前缀重建和取梯度；证据 `.../ec5d9833315d__41abb9add194__issue671.json` |
 
 ### 2026-12-05 #666：Rotation 重建路径恢复单次旋转
