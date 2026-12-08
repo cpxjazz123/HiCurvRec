@@ -1,0 +1,20 @@
+{
+  "schema": "genrec.issue938.progress/1",
+  "issue": 938,
+  "arm": "TIGER_2018_graphm4_geokernel_v32_rq",
+  "verdict": "NEGATIVE: 1984 hits (R@10 0.0800904), BELOW_V20; guard OK; Stage4 PASS; R2 454",
+  "phases": [
+    {"phase": "contract", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
+    {"phase": "accumulation", "status": "done", "red": true, "full_passed": 69, "evidence": ["PYTEST_ACCUM_RED.log", "PYTEST_FULL.log", "ACCUMULATION_DIFF.diff"]},
+    {"phase": "stage2", "status": "done", "run_id": "stage2_15cb12f8347b4a279aa13584bea20e4d", "world_size": 1, "accumulation": 4, "global_batch": 4096, "epochs": 1000, "exit": 0},
+    {"phase": "stage2_metrics", "status": "done", "sid_sha256": "04c3b3ff789dff9e44953215b905a0e105524967da5511cbedec503e68123def", "l1_unique": 253, "l1_collision": 0.9745011086474501, "prefix2_collision": 0.35184438621245717, "triple_collision": 0.035174360008062844, "l1_hard_er": 0.9849828663575892},
+    {"phase": "guard", "status": "done", "l1_norm": 0.01171874999999912, "verdict": "OK", "evidence": ["L1_GUARD.json"]},
+    {"phase": "stage3", "status": "done", "generation": "Dec-08-2026_22-49-27", "epochs": 150, "beam": 20, "hits": 1984, "n_eval": 24772, "recall_at_10": 0.08009042467301793, "checkpoint_sha256": "a9d73e55cb11c53d982708d4c024e1950eb2cf2156a917dd8a4f3a12d8ad750d"},
+    {"phase": "analysis", "status": "done", "first_loss": {"L1": 14646, "L2": 6839, "L3": 785, "full_SID": 518}, "conditional_L2_given_L1": 0.32460991507011655, "conditional_L3_given_L2": 0.7611804076665653, "verdict": "BELOW_V20", "evidence": ["STAGE3_ANALYSIS.json", "STAGE3_ANALYSIS.log"]},
+    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["STAGE4_AUDIT.log"]},
+    {"phase": "r2", "status": "done", "prefix": "r2:genrec/454/", "files": 57, "evidence": ["R2_UPLOAD.log"]},
+    {"phase": "defects", "status": "done", "evidence": ["DEFECTS.json"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit evidence, push, comment, close #938"
+}

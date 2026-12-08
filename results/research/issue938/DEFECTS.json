@@ -1,0 +1,9 @@
+{
+  "schema": "genrec.issue938.defects/1",
+  "items": [
+    {"id": "D1", "severity": "diagnosis", "status": "open", "detail": "v32 target built from the current graphcoord.py (no degenerate-subspace canonicalisation); v20 used the version with DEGENERATE_RTOL=0.01. Procrustes(v32,v20)=0.004349, mu max 9.34e-5. Kernel is bit-identical, so this is the leading remaining explanation for the 388-hit gap."},
+    {"id": "D2", "severity": "protocol", "status": "reported", "detail": "Stage2 used single-card accumulation 4 (global 4096) instead of v20's four-card DDP; the global batch is equal but the step composition differs. Reported as a scope difference per the issue."}
+  ],
+  "mechanism_changes": "none; accumulation plumbing only",
+  "result": {"hits": 1984, "recall_at_10": 0.08009042467301793, "verdict": "BELOW_V20"}
+}

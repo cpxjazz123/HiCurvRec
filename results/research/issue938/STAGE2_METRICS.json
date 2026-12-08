@@ -112,5 +112,50 @@
     "head_meta": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_15cb12f8347b4a279aa13584bea20e4d/TIGER_2018_graphm4_geokernel_v32_rq/result/graphcoord_head.json",
     "audit_loss": 0.08557941764593124,
     "audit_swap_delta": 4.319101572036743e-05
-  }
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue937/graphm4_geokernel_v32_coords.npz",
+    "sha256": "c95e9ba9f9ab9f5a05226caea3bf7e66badba5294da91dd7b83ac5db4508f09a",
+    "content_digest": "b99f91be9585aacfa0088744f8bb64b1f8996e9fa5a0302b00fd4a73109d360c",
+    "rule_id": "curvature_gain.geo_kernel.v20_shape_registered.v32.m4"
+  },
+  "kernel": {
+    "kernel_min": 0.8901553646557256,
+    "kernel_q50": 0.9936143809440281,
+    "kernel_max": 1.1109247343651019,
+    "kernel_mean": 0.9976895883148384,
+    "enhanced_share": 0.4602202653253758,
+    "damped_share": 0.5397797346746243,
+    "dynamic_range": 1.2480121768347265,
+    "weights_effective": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "audit": {
+      "abs_drift_vs_identity": {}
+    }
+  },
+  "l1_guard": {
+    "schema": "genrec.issue927.l1_guard_capacity/1",
+    "k": 256,
+    "n": 9922,
+    "capacity_floor": 0.9741987502519653,
+    "capacity": 0.02580124974803467,
+    "l1_collision": 0.9745011086474501,
+    "l1_unique": 253,
+    "l1_norm": 0.01171874999999912,
+    "l1_norm_threshold": 0.5,
+    "unique_fraction_threshold": 0.5,
+    "l1_collapse": false,
+    "counts_for_mechanism": true,
+    "verdict": "OK"
+  },
+  "stage2_run_id": "stage2_15cb12f8347b4a279aa13584bea20e4d",
+  "prefix2_unique": 6431,
+  "prefix2_collision": 0.35184438621245717,
+  "triple_unique": 9573,
+  "triple_collision": 0.035174360008062844,
+  "metric_note": "l2_unique/l3_unique count distinct code values per layer; prefix2_unique/triple_unique count distinct prefixes (CLAUDE.md \u00a763 collision)"
 }
