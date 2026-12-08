@@ -4,17 +4,110 @@
   "infra_mode": "FROZEN",
   "verdict": "PASS; K<1 restored (3008 edges, 1.304%); range 2.907x; saturation K<=1.706",
   "phases": [
-    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
-    {"phase": "copy", "status": "done", "source_files": 16, "destination_files": 25, "identical": 15, "modified": 1, "added": 9, "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
-    {"phase": "red", "status": "done", "evidence": ["PYTEST_RED.log"]},
-    {"phase": "implementation", "status": "done", "modules": ["geokernel_v35_wedge.py", "l1_guard.py"], "formula": "S=S_P/RMS(S_P)-S_N/RMS(S_N); K=exp(L*tanh(g*S/L))"},
-    {"phase": "kernel_tests", "status": "done", "passed": 25, "evidence": ["PYTEST_KERNEL.log"]},
-    {"phase": "target", "status": "done", "target_sha256": "ce8d44e8a0c3e490e6bf5d12b045eb9816024ab2d96d5a7bdcefbb81e6e1bda2", "target_digest": "1aaf41146e26bd9d780780c52fe31332dee8a4ae1ddc05f590e68a378247f43b", "valid": 9913, "evidence": ["BUILD_TARGET.log", "MEASUREMENT.json"]},
-    {"phase": "full_tests", "status": "done", "passed": 61, "evidence": ["PYTEST_FULL.log"]},
-    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
-    {"phase": "cuda_smoke", "status": "done", "exit": 0, "device": "NVIDIA A100-SXM4-40GB", "evidence": ["CUDA_SMOKE.log"]},
-    {"phase": "measurement", "status": "done", "rms_positive": 0.5425814237996335, "rms_negative": 0.008350404071208389, "k_lt_one_share": 0.013036995943275198, "k_lt_one_edges": 3008, "dynamic_range": 2.9072439537594317, "evidence": ["MEASUREMENT.json"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "freeze",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ]
+    },
+    {
+      "phase": "copy",
+      "status": "done",
+      "source_files": 16,
+      "destination_files": 25,
+      "identical": 15,
+      "modified": 1,
+      "added": 9,
+      "model_zero_diff": true,
+      "evidence": [
+        "COPY_MANIFEST.json",
+        "TREE_SHA256SUMS.txt",
+        "MECHANISM_DIFF.diff"
+      ]
+    },
+    {
+      "phase": "red",
+      "status": "done",
+      "evidence": [
+        "PYTEST_RED.log"
+      ]
+    },
+    {
+      "phase": "implementation",
+      "status": "done",
+      "modules": [
+        "geokernel_v35_wedge.py",
+        "l1_guard.py"
+      ],
+      "formula": "S=S_P/RMS(S_P)-S_N/RMS(S_N); K=exp(L*tanh(g*S/L))"
+    },
+    {
+      "phase": "kernel_tests",
+      "status": "done",
+      "passed": 25,
+      "evidence": [
+        "PYTEST_KERNEL.log"
+      ]
+    },
+    {
+      "phase": "target",
+      "status": "done",
+      "target_sha256": "ce8d44e8a0c3e490e6bf5d12b045eb9816024ab2d96d5a7bdcefbb81e6e1bda2",
+      "target_digest": "1aaf41146e26bd9d780780c52fe31332dee8a4ae1ddc05f590e68a378247f43b",
+      "valid": 9913,
+      "evidence": [
+        "BUILD_TARGET.log",
+        "MEASUREMENT.json"
+      ]
+    },
+    {
+      "phase": "full_tests",
+      "status": "done",
+      "passed": 61,
+      "evidence": [
+        "PYTEST_FULL.log"
+      ]
+    },
+    {
+      "phase": "gloo_ddp",
+      "status": "done",
+      "world": 4,
+      "exit": 0,
+      "evidence": [
+        "DDP_GLOO.log"
+      ]
+    },
+    {
+      "phase": "cuda_smoke",
+      "status": "done",
+      "exit": 0,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "evidence": [
+        "CUDA_SMOKE.log"
+      ]
+    },
+    {
+      "phase": "measurement",
+      "status": "done",
+      "rms_positive": 0.5425814237996335,
+      "rms_negative": 0.008350404071208389,
+      "k_lt_one_share": 0.013036995943275198,
+      "k_lt_one_edges": 3008,
+      "dynamic_range": 2.9072439537594317,
+      "evidence": [
+        "MEASUREMENT.json"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "f300cdbc1b33b3e3e36e0e0957e77f42598e9759",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_at_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/924#issuecomment-7509974849"
+    }
   ],
-  "next": "commit evidence, push, comment, close #924"
+  "next": "done: #924 closed; no open issues remain"
 }
