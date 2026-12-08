@@ -1,0 +1,17 @@
+{
+  "schema": "genrec.issue913.progress/1",
+  "issue": 913,
+  "locked_sha": "0f5fd134d3",
+  "verdict": "COMPLETED_BY_OWNER_INSTRUCTION_SINGLE_CARD (4-card protocol not executed)",
+  "phases": [
+    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md"], "at": "2026-12-08T13:15:00+11:00"},
+    {"phase": "hardware_precheck", "status": "failed", "observed_gpus": 1, "required_gpus": 4, "evidence": ["GPU_BLOCKER.md"], "at": "2026-12-08T13:15:00+11:00"},
+    {"phase": "owner_override", "status": "done", "instruction": "complete issue913", "scope": "single-card completion reusing #909 chain", "at": "2026-12-08T16:53:00+11:00"},
+    {"phase": "stage2", "status": "reused", "source_issue": 909, "run_id": "stage2_2d94de6cc26d44deb398636b1a242a05", "sid_sha256": "01f669d4472371158afc2db79c80220c6ed94ce4e0d123c7d687b67dfd941f8d", "evidence": ["STAGE2_METRICS.json"], "at": "2026-12-08T16:53:00+11:00"},
+    {"phase": "stage3", "status": "reused", "source_issue": 909, "generation": "Dec-08-2026_13-34-07", "hits": 1770, "recall_at_10": 0.07145163894719846, "checkpoint_sha256": "031e18f906eab92d4149611ab15d5d50fbe7a794553de227f162a7da241fd233", "evidence": ["STAGE3_ANALYSIS.json"], "at": "2026-12-08T16:53:00+11:00"},
+    {"phase": "stage4", "status": "reused", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["../../stage4/audits/audit_20261208T030049Z.json"], "at": "2026-12-08T16:53:00+11:00"},
+    {"phase": "r2", "status": "reused", "key": "r2:genrec/443/", "files": 52, "at": "2026-12-08T16:53:00+11:00"},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit, push, comment, close #913 per owner instruction"
+}

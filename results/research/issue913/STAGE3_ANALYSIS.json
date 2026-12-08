@@ -1,0 +1,231 @@
+{
+  "schema": "genrec.issue913.stage3_analysis/1",
+  "candidate": {
+    "arm": "TIGER_2018_graphm4_geokernel_v28_rq",
+    "generation": "Dec-08-2026_13-34-07",
+    "test_final_recall@10": 0.07145163894719846,
+    "test_final_recall@5": 0.06111739060229291,
+    "test_final_ndcg@10": 0.05705832323851065,
+    "n_eval": 24772,
+    "stage3_checkpoint_sha256": "031e18f906eab92d4149611ab15d5d50fbe7a794553de227f162a7da241fd233",
+    "archive_binding_sha256": "53e82f03f4387c5070702987d05a84a79a17bf48789d4f6f8d6fabd1aec65798",
+    "stage2_l1_hard_er": 10.377432708831059,
+    "stage2_l1_collision": 0.9769199758113284,
+    "stage2_l3_collision": 0.026305180407176,
+    "kernel": {
+      "kernel_min": 0.7928793701655797,
+      "kernel_q25": 0.9351244058892142,
+      "kernel_q50": 1.0,
+      "kernel_q75": 1.0887128946749283,
+      "kernel_max": 1.2522567158480946,
+      "kernel_mean": 1.0151031671411646,
+      "enhanced_share": 0.4999987285538826,
+      "damped_share": 0.4999987285538826
+    },
+    "kernel_max_abs_drift": 0.0,
+    "hits": 1770,
+    "rows": 24772,
+    "recall_at_10": 0.07145163894719846,
+    "first_loss": {
+      "L1": 15121,
+      "L2": 6999,
+      "L3": 451,
+      "full_SID": 431
+    },
+    "conditional_L2_given_L1": 0.2747901771837115,
+    "conditional_L3_given_L2": 0.8299396681749623,
+    "zero_hit_share": {
+      "L1": 0.6104069110285807,
+      "L2": 0.8929436460519942,
+      "L3": 0.9111496851283707,
+      "full": 0.9285483610528016
+    },
+    "rank_mismatches": 0
+  },
+  "references": {
+    "baseline_ref_495": {
+      "arm": "TIGER_2018_graphm4_rq",
+      "generation": "Dec-02-2026_20-55-21",
+      "hits": 2306,
+      "rows": 24772,
+      "recall_at_10": 0.09308897141934443,
+      "first_loss": {
+        "L1": 11932,
+        "L2": 8461,
+        "L3": 1288,
+        "full_SID": 785
+      },
+      "conditional_L2_given_L1": 0.3410436137071651,
+      "conditional_L3_given_L2": 0.7058689198447134,
+      "zero_hit_share": {
+        "L1": 0.4816728564508316,
+        "L2": 0.8232278378814791,
+        "L3": 0.8752220248667851,
+        "full": 0.9069110285806555
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2306,
+      "hits_match_expected": true
+    },
+    "v20_828": {
+      "arm": "TIGER_2018_graphm4_geokernel_v20_rq",
+      "generation": "Dec-07-2026_22-24-51",
+      "hits": 2372,
+      "rows": 24772,
+      "recall_at_10": 0.09575326982076537,
+      "first_loss": {
+        "L1": 12419,
+        "L2": 7964,
+        "L3": 1308,
+        "full_SID": 709
+      },
+      "conditional_L2_given_L1": 0.35529830810329477,
+      "conditional_L3_given_L2": 0.7019822282980178,
+      "zero_hit_share": {
+        "L1": 0.5013321492007105,
+        "L2": 0.8228241563055062,
+        "L3": 0.875625706442758,
+        "full": 0.9042467301792346
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2372,
+      "hits_match_expected": true
+    },
+    "graphcoord_663": {
+      "arm": "TIGER_2018_graphm4_overlapdamp_v2_rq",
+      "generation": "Dec-05-2026_19-19-28",
+      "status": "TRACE_MISSING",
+      "expected_hits": 2404
+    },
+    "base_rq": {
+      "arm": "TIGER_2018_base_rq",
+      "generation": "Nov-29-2026_17-30-44",
+      "hits": 2093,
+      "rows": 24772,
+      "recall_at_10": 0.08449055385112224,
+      "first_loss": {
+        "L1": 13845,
+        "L2": 7484,
+        "L3": 718,
+        "full_SID": 632
+      },
+      "conditional_L2_given_L1": 0.31509105884506267,
+      "conditional_L3_given_L2": 0.7914609352309033,
+      "zero_hit_share": {
+        "L1": 0.5588971419344421,
+        "L2": 0.86101243339254,
+        "L3": 0.8899967705473922,
+        "full": 0.9155094461488777
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2093,
+      "hits_match_expected": true
+    },
+    "r2_163_graphcoord": {
+      "arm": "TIGER_2018_graphcoord_rq",
+      "generation": "Dec-01-2026_15-53-24",
+      "hits": 2550,
+      "rows": 24772,
+      "recall_at_10": 0.10293880187308252,
+      "first_loss": {
+        "L1": 12318,
+        "L2": 8108,
+        "L3": 1038,
+        "full_SID": 758
+      },
+      "conditional_L2_given_L1": 0.34896418821262243,
+      "conditional_L3_given_L2": 0.7611596870685688,
+      "zero_hit_share": {
+        "L1": 0.4972549652833845,
+        "L2": 0.8245599870821896,
+        "L3": 0.8664621346681738,
+        "full": 0.8970611981269175
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2550,
+      "hits_match_expected": true
+    },
+    "r2_123_beh": {
+      "arm": "TIGER_2018_beh_rq",
+      "generation": "Nov-29-2026_19-23-18",
+      "hits": 2566,
+      "rows": 24772,
+      "recall_at_10": 0.1035846923946391,
+      "first_loss": {
+        "L1": 12117,
+        "L2": 8353,
+        "L3": 995,
+        "full_SID": 741
+      },
+      "conditional_L2_given_L1": 0.3399446858949032,
+      "conditional_L3_given_L2": 0.7687122268712226,
+      "zero_hit_share": {
+        "L1": 0.48914096560632975,
+        "L2": 0.8263361860164702,
+        "L3": 0.866502502825771,
+        "full": 0.8964153076053609
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2566,
+      "hits_match_expected": true
+    }
+  },
+  "paired": {
+    "baseline_ref_495": {
+      "candidate_hits": 1770,
+      "reference_hits": 2306,
+      "delta_hits": -536,
+      "delta_pp": -2.163733247214597,
+      "gained_rows": 452,
+      "lost_rows": 988
+    },
+    "v20_828": {
+      "candidate_hits": 1770,
+      "reference_hits": 2372,
+      "delta_hits": -602,
+      "delta_pp": -2.430163087356692,
+      "gained_rows": 414,
+      "lost_rows": 1016
+    },
+    "base_rq": {
+      "candidate_hits": 1770,
+      "reference_hits": 2093,
+      "delta_hits": -323,
+      "delta_pp": -1.3038914903923782,
+      "gained_rows": 473,
+      "lost_rows": 796
+    },
+    "r2_163_graphcoord": {
+      "candidate_hits": 1770,
+      "reference_hits": 2550,
+      "delta_hits": -780,
+      "delta_pp": -3.1487162925884062,
+      "gained_rows": 382,
+      "lost_rows": 1162
+    },
+    "r2_123_beh": {
+      "candidate_hits": 1770,
+      "reference_hits": 2566,
+      "delta_hits": -796,
+      "delta_pp": -3.213305344744065,
+      "gained_rows": 379,
+      "lost_rows": 1175
+    }
+  },
+  "thresholds": {
+    "baseline_ref_495": 2306.0,
+    "v20_828": 2372,
+    "graphcoord_663": 2404,
+    "base_rq": 2093,
+    "r2_163": 2550,
+    "r2_123": 2566
+  },
+  "verdict": "FAIL",
+  "provenance": {
+    "source_issue": 909,
+    "source_run": "stage2_2d94de6cc26d44deb398636b1a242a05",
+    "generation": "Dec-08-2026_13-34-07",
+    "device_mode": "single-gpu",
+    "note": "#913 owner-directed completion reuses the #909 single-card full chain; four-card global=4096 was not executable (1 visible A100)"
+  }
+}
