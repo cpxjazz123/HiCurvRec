@@ -105,6 +105,7 @@ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 # === 硬编码超参 (原 argparse default 值, 保留原 TIGER 默认) ===
 EPOCHS              = 1000   # owner instruction 2026-11-29: 2018 dataset runs the shortened budget
 BATCH_SIZE_PER_RANK = 1024       # issue #380: 1024 x 4 ranks = the frozen global 4096
+GLOBAL_BATCH_SIZE   = 4096   # issue #922: single card reaches it with gradient accumulation
 LR                  = 1e-3
 WEIGHT_DECAY        = 1e-4
 HIDDEN_SIZES        = (512, 256, 128)
@@ -137,6 +138,21 @@ RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the
 
 # === Single-card launch contract (issue #378 freezes this layout) ===
 SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
+
+
+def accumulation_steps(world_size: int) -> int:
+    """Micro-batches per optimizer step so every layout keeps the global 4096 (issue #922)."""
+    world = max(1, int(world_size))
+    local = BATCH_SIZE_PER_RANK * world
+    if GLOBAL_BATCH_SIZE % local != 0:
+        raise ValueError("global batch is not divisible by the local batch")
+    return max(1, GLOBAL_BATCH_SIZE // local)
+
+
+def optimizer_step_due(batch_index: int, num_batches: int, accumulation: int) -> bool:
+    """True on the last micro-batch of each accumulation window (and the remainder)."""
+    step = int(batch_index) + 1
+    return step % int(accumulation) == 0 or step == int(num_batches)
 
 _LAUNCHER = {
     "script":      os.path.abspath(__file__),
@@ -399,16 +415,18 @@ def main() -> None:
         f"train_items={len(train_embeddings)} world_size={world_size}",
         flush=True,
     )
+    accumulation = accumulation_steps(world_size)
+    global_batch = BATCH_SIZE_PER_RANK * world_size * accumulation
     print(
         f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} "
-        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}",
+        f"accumulation_steps={accumulation} global_batch={global_batch} lr={LR}",
         flush=True,
     )
     _record(
         rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK,
-        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=1,
-        total_batch_size=BATCH_SIZE_PER_RANK * world_size,
-        global_batch_size=BATCH_SIZE_PER_RANK * world_size, lr=LR, weight_decay=WEIGHT_DECAY,
+        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=accumulation,
+        total_batch_size=global_batch,
+        global_batch_size=global_batch, lr=LR, weight_decay=WEIGHT_DECAY,
         hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM,
         codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA,
         vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS,
@@ -449,7 +467,8 @@ def main() -> None:
         epoch_weight = graph_weight(epoch)
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
-        for batch, ids in loader:
+        num_batches = len(loader)
+        for step_index, (batch, ids) in enumerate(loader):
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
             if epoch_weight > 0.0:
@@ -468,20 +487,22 @@ def main() -> None:
                 graph_valid_rows.append(int(target_valid[ids].sum().item()))
             if not torch.isfinite(total):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            total.backward()
-            if world_size > 1:
-                for parameter in head.parameters():
-                    if parameter.grad is not None:
-                        dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
-                        parameter.grad /= world_size
-            if GRADIENT_CLIP_NORM > 0:
-                torch.nn.utils.clip_grad_norm_(
-                    list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
-                )
-            optimizer.step()
-            optimizer.zero_grad(set_to_none=True)
+            # Mean over the accumulation window: sum(micro-batch means)/accum.
+            (total / accumulation).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
+            if optimizer_step_due(step_index, num_batches, accumulation):
+                if world_size > 1:
+                    for parameter in head.parameters():
+                        if parameter.grad is not None:
+                            dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
+                            parameter.grad /= world_size
+                if GRADIENT_CLIP_NORM > 0:
+                    torch.nn.utils.clip_grad_norm_(
+                        list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
+                    )
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
         scheduler.step()
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
