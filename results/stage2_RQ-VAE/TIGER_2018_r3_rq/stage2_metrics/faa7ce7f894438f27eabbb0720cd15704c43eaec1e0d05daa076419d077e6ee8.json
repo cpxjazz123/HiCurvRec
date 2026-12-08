@@ -1,0 +1,252 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 946,
+  "label": "r3_v2_full_run1",
+  "arm": "TIGER_2018_r3_rq",
+  "run_id": "stage2_f7c03d3ee48649a593e5f2509ba8d237",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f7c03d3ee48649a593e5f2509ba8d237/TIGER_2018_r3_rq/result/item_sids.json",
+    "sha256": "faa7ce7f894438f27eabbb0720cd15704c43eaec1e0d05daa076419d077e6ee8"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f7c03d3ee48649a593e5f2509ba8d237/TIGER_2018_r3_rq/result/item_sids.json",
+  "sid_sha256": "faa7ce7f894438f27eabbb0720cd15704c43eaec1e0d05daa076419d077e6ee8",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "stage2_protocol": {
+    "world_size": 1,
+    "batch_size_per_rank": 4096,
+    "global_batch_size": 4096,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "64b598c599e1fc8c17c3f311db8febc78bdb0f7bd2844b45a477234090eada79",
+    "steps_per_epoch": 3,
+    "total_steps": 3000,
+    "warmup_steps": 150,
+    "per_batch_optimizer_step": true
+  },
+  "l1_hard_er": 3.5100135530844208,
+  "l1_positive_hit_rate": 0.11496851283707411,
+  "l1_negative_hit_probability": 0.03275443558787562,
+  "positive_hit_rates_by_level": [
+    0.11496851283707411,
+    0.06539641530760536,
+    0.03342483449055385
+  ],
+  "negative_hit_probabilities_by_level": [
+    0.03275443558787562,
+    0.011097198006387669,
+    0.004296169189621403
+  ],
+  "positive_hits_by_level": [
+    2848,
+    1620,
+    828
+  ],
+  "expected_negative_mass_by_level": [
+    811.3928783828549,
+    274.89978901423535,
+    106.42470316530138
+  ],
+  "conditional_g3": {
+    "status": "MISSING",
+    "reason": "legacy defining implementation removed; no surviving formula, not invented"
+  },
+  "conditional_log_enrichment_bits": 0.4007815930801232,
+  "conditional_prefix_survival_difference": 0.12397111530780286,
+  "validation_rows": {
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0
+  },
+  "l1_collision": 0.9932473291675066,
+  "l2_collision": 0.9432574077806893,
+  "l3_collision": 0.8328965934287442,
+  "l3_refinement_gain_bits": 1.7311190628806319,
+  "l1_distinct": 67,
+  "distinct_l2_prefixes": 563,
+  "distinct_trigrams": 1658,
+  "distinct_full": 9922,
+  "codebook_occupancy": [
+    67,
+    63,
+    74
+  ],
+  "raw_occupancy": [
+    67,
+    63,
+    74
+  ],
+  "raw_collision": 0.8328965934287442,
+  "raw_unique": 1658,
+  "dynamics_trend_epoch_ge_200": [
+    {
+      "epoch": 200,
+      "collision": 0.9591816166095545,
+      "raw_unique": 405,
+      "recon": 0.11235883831977844,
+      "metric": -0.015238567255437374,
+      "lr": 0.00042105263157894734
+    },
+    {
+      "epoch": 250,
+      "collision": 0.9321709332795807,
+      "raw_unique": 673,
+      "recon": 0.10905610024929047,
+      "metric": -0.015177848748862743,
+      "lr": 0.00039473684210526315
+    },
+    {
+      "epoch": 300,
+      "collision": 0.9325740778068938,
+      "raw_unique": 669,
+      "recon": 0.1052975207567215,
+      "metric": -0.01491496991366148,
+      "lr": 0.00036842105263157896
+    },
+    {
+      "epoch": 350,
+      "collision": 0.917556944164483,
+      "raw_unique": 818,
+      "recon": 0.10287386178970337,
+      "metric": -0.015190434642136097,
+      "lr": 0.00034210526315789477
+    },
+    {
+      "epoch": 400,
+      "collision": 0.9109050594638177,
+      "raw_unique": 884,
+      "recon": 0.10050016641616821,
+      "metric": -0.015120427124202251,
+      "lr": 0.00031578947368421053
+    },
+    {
+      "epoch": 450,
+      "collision": 0.9003225156218504,
+      "raw_unique": 989,
+      "recon": 0.09775877743959427,
+      "metric": -0.015314112417399883,
+      "lr": 0.00028947368421052634
+    },
+    {
+      "epoch": 500,
+      "collision": 0.8924611973392461,
+      "raw_unique": 1067,
+      "recon": 0.09633368253707886,
+      "metric": -0.015404134057462215,
+      "lr": 0.0002631578947368421
+    },
+    {
+      "epoch": 550,
+      "collision": 0.8740173352146745,
+      "raw_unique": 1250,
+      "recon": 0.09401719272136688,
+      "metric": -0.015562248416244984,
+      "lr": 0.00023684210526315788
+    },
+    {
+      "epoch": 600,
+      "collision": 0.8622253577907679,
+      "raw_unique": 1367,
+      "recon": 0.09273036569356918,
+      "metric": -0.015643715858459473,
+      "lr": 0.00021052631578947367
+    },
+    {
+      "epoch": 650,
+      "collision": 0.852953033662568,
+      "raw_unique": 1459,
+      "recon": 0.09151015430688858,
+      "metric": -0.015715304762125015,
+      "lr": 0.00018421052631578948
+    },
+    {
+      "epoch": 700,
+      "collision": 0.8462003628300746,
+      "raw_unique": 1526,
+      "recon": 0.09046395868062973,
+      "metric": -0.015690457075834274,
+      "lr": 0.00015789473684210527
+    },
+    {
+      "epoch": 750,
+      "collision": 0.843277565007055,
+      "raw_unique": 1555,
+      "recon": 0.08932147175073624,
+      "metric": -0.01575726829469204,
+      "lr": 0.00013157894736842105
+    },
+    {
+      "epoch": 800,
+      "collision": 0.8410602701068333,
+      "raw_unique": 1577,
+      "recon": 0.08975998312234879,
+      "metric": -0.015787089243531227,
+      "lr": 0.00010526315789473683
+    },
+    {
+      "epoch": 850,
+      "collision": 0.8353154605926225,
+      "raw_unique": 1634,
+      "recon": 0.08896460384130478,
+      "metric": -0.0158221572637558,
+      "lr": 7.894736842105263e-05
+    },
+    {
+      "epoch": 900,
+      "collision": 0.8350131021971376,
+      "raw_unique": 1637,
+      "recon": 0.0886840671300888,
+      "metric": -0.01582646369934082,
+      "lr": 5.263157894736842e-05
+    },
+    {
+      "epoch": 950,
+      "collision": 0.8320903043741181,
+      "raw_unique": 1666,
+      "recon": 0.08869752287864685,
+      "metric": -0.01587137021124363,
+      "lr": 2.631578947368421e-05
+    },
+    {
+      "epoch": 1000,
+      "collision": 0.8326950211650876,
+      "raw_unique": 1660,
+      "recon": 0.08805926144123077,
+      "metric": -0.015834972262382507,
+      "lr": 0.0
+    }
+  ],
+  "entropy_bits": {
+    "L1": 5.221452371575214,
+    "L2": 7.495022174872759,
+    "L3": 9.22614123775339
+  },
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f7c03d3ee48649a593e5f2509ba8d237/TIGER_2018_r3_rq/result/rqvae_best.pth",
+    "sha256": "b5e1553bcd9d91ecd909ec0adbd40036313f85a0403ddf665933238e57978913"
+  },
+  "checkpoint_reload": {
+    "differing_items": 0,
+    "items": 9922,
+    "restored_sha256": "1686714031c7b6b8bd3b8314ab20d56b09a774ca25aaf77b6d6a8e8eb44d98ad",
+    "npy_vs_canonical_differing": 56,
+    "trainer_json_vs_canonical_differing": 56,
+    "raw_occupancy": [
+      67,
+      63,
+      74
+    ],
+    "export_occupancy": [
+      67,
+      63,
+      74
+    ],
+    "raw_unique": 1658,
+    "raw_collision": 0.8328965934287442
+  },
+  "read_stage3_scores": false,
+  "notes": "issue946 QuaSID v2 Stage2 before Stage3; checkpoint reload 0 differences; trend every 50 epochs"
+}
