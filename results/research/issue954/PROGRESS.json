@@ -4,15 +4,97 @@
   "arm": "TIGER_2018_graphrecip_geokernel_v35_rq",
   "verdict": "NEGATIVE: 1822 hits (R@10 0.0735508) below baseline_ref_single 2092; guard OK; Stage4 PASS; R2 472",
   "phases": [
-    {"phase": "contract", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
-    {"phase": "tests", "status": "done", "full_passed": 66, "evidence": ["PYTEST_FULL.log"]},
-    {"phase": "stage2", "status": "done", "run_id": "stage2_a0f499a2d248406c9efe17ee501238ef", "world_size": 1, "accumulation": 4, "global_batch": 4096, "epochs": 1000, "exit": 0},
-    {"phase": "stage2_metrics", "status": "done", "sid_sha256": "9f8b578eba43ab1e9edd5363adec73766eae54761aec576c1cf8b4731d674cbb", "l1_unique": 246, "l1_norm": 0.03906249999999851, "prefix2_collision": 0.3601088490223745, "triple_collision": 0.042934892158838944, "l1_hard_er": 0.9877040919169522},
-    {"phase": "stage3", "status": "done", "generation": "Dec-09-2026_08-08-47", "epochs": 150, "beam": 20, "hits": 1822, "n_eval": 24772, "recall_at_10": 0.07355078314225738, "checkpoint_sha256": "e778fb5d3769338f4758ea139152a40da838b0fdbf777aea58b9716848aecd56"},
-    {"phase": "analysis", "status": "done", "first_loss": {"L1": 14698, "L2": 6990, "L3": 658, "full_SID": 604}, "conditional_L2_given_L1": 0.30613460393091124, "conditional_L3_given_L2": 0.7866407263294423, "verdict": "NEGATIVE", "evidence": ["STAGE3_ANALYSIS.json", "STAGE3_ANALYSIS.log"]},
-    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["STAGE4_AUDIT.log"]},
-    {"phase": "r2", "status": "done", "prefix": "r2:genrec/472/", "files": 56, "evidence": ["R2_UPLOAD.log"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "contract",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ]
+    },
+    {
+      "phase": "tests",
+      "status": "done",
+      "full_passed": 66,
+      "evidence": [
+        "PYTEST_FULL.log"
+      ]
+    },
+    {
+      "phase": "stage2",
+      "status": "done",
+      "run_id": "stage2_a0f499a2d248406c9efe17ee501238ef",
+      "world_size": 1,
+      "accumulation": 4,
+      "global_batch": 4096,
+      "epochs": 1000,
+      "exit": 0
+    },
+    {
+      "phase": "stage2_metrics",
+      "status": "done",
+      "sid_sha256": "9f8b578eba43ab1e9edd5363adec73766eae54761aec576c1cf8b4731d674cbb",
+      "l1_unique": 246,
+      "l1_norm": 0.03906249999999851,
+      "prefix2_collision": 0.3601088490223745,
+      "triple_collision": 0.042934892158838944,
+      "l1_hard_er": 0.9877040919169522
+    },
+    {
+      "phase": "stage3",
+      "status": "done",
+      "generation": "Dec-09-2026_08-08-47",
+      "epochs": 150,
+      "beam": 20,
+      "hits": 1822,
+      "n_eval": 24772,
+      "recall_at_10": 0.07355078314225738,
+      "checkpoint_sha256": "e778fb5d3769338f4758ea139152a40da838b0fdbf777aea58b9716848aecd56"
+    },
+    {
+      "phase": "analysis",
+      "status": "done",
+      "first_loss": {
+        "L1": 14698,
+        "L2": 6990,
+        "L3": 658,
+        "full_SID": 604
+      },
+      "conditional_L2_given_L1": 0.30613460393091124,
+      "conditional_L3_given_L2": 0.7866407263294423,
+      "verdict": "NEGATIVE",
+      "evidence": [
+        "STAGE3_ANALYSIS.json",
+        "STAGE3_ANALYSIS.log"
+      ]
+    },
+    {
+      "phase": "stage4",
+      "status": "done",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": [],
+      "evidence": [
+        "STAGE4_AUDIT.log"
+      ]
+    },
+    {
+      "phase": "r2",
+      "status": "done",
+      "prefix": "r2:genrec/472/",
+      "files": 56,
+      "evidence": [
+        "R2_UPLOAD.log"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "d1a297a9bca5533f0a92103ee80acf471bf4585a",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/954#issuecomment-7532001876"
+    }
   ],
-  "next": "commit evidence, push, comment, close #954"
+  "next": "done: #954 closed; no open issues"
 }
