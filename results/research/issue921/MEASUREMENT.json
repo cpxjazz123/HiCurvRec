@@ -1,0 +1,54 @@
+{
+  "schema": "genrec.issue921.measurement/1",
+  "target_sha256": "a91aca5c250a1ab557236bd23dad160335e81c788a1c99476e4129b4f5ffa631",
+  "target_digest": "c9cbb301e6c2709970849a5b5ea3c3056c1688a48229f836d34ad814ed07428d",
+  "valid": 9913,
+  "motif_edges": 230728,
+  "rms_score": 0.46554439091775374,
+  "score": {
+    "min": 0.06489178852073389,
+    "q50": 0.4329593347717078,
+    "max": 0.8555552922767359,
+    "mean": 0.4484916030523267,
+    "std": 0.1248473544234576
+  },
+  "score_hat": {
+    "min": 0.13938904600012272,
+    "q25": 0.7713823743304512,
+    "q50": 0.9300065540864767,
+    "q75": 1.1217532375056332,
+    "max": 1.8377523367645603,
+    "mean": 0.9633702216198765
+  },
+  "kernel_v33": {
+    "min": 1.1495712491135026,
+    "q50": 2.5345257890693134,
+    "max": 6.2824016565813485,
+    "mean": 2.7218240645229907,
+    "dynamic_range": 5.464995459329774,
+    "enhanced_share": 1.0,
+    "damped_share": 0.0
+  },
+  "kernel_v28": {
+    "min": 0.41829754019838794,
+    "q50": 1.0000000000004916,
+    "max": 1.7062098947885738,
+    "mean": 0.95098173750302,
+    "dynamic_range": 4.078938389117377,
+    "enhanced_share": 0.5,
+    "damped_share": 0.5
+  },
+  "dynamic_range_ratio_v33_over_v28": 1.3398082878403856,
+  "range_ge_3": true,
+  "k_lt_one_share": 0.0,
+  "k_gt_one_share": 1.0,
+  "k_lt_one_edges": 0,
+  "g_prior": 1.0,
+  "g_prior_basis": "a-priori unit gain after RMS normalisation; not tuned on any split",
+  "negative_block_weight": 0.14184212840073654,
+  "positive_block_weight_sum": 0.8581578715992635,
+  "v33_vs_v28_coords_max_abs": 52.14837980270386,
+  "v33_vs_v28_sign_aligned_mean_abs": 0.7041801422883995,
+  "v33_vs_v28_procrustes": 0.7212454625147601,
+  "note": "RMS normalisation lifts the dynamic range to 5.465x (>= v28 4.079x) but keeps K>1 on every edge: S is positive on all motif edges because the single negative-curvature block carries weight 0.1418 against 0.8582 for the three positive blocks, and a positive scale cannot change the sign of S. No test-tuned parameter was used; g_prior=1.0 is a fixed a-priori gain."
+}

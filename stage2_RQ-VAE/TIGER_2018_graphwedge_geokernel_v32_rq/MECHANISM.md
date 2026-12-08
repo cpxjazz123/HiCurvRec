@@ -24,7 +24,7 @@ inside one exponential — no `K_- * K_+` product, no motif branch, no lookup.
 CSR order, self-loops are dropped, and the result is symmetrised with a zero
 diagonal.
 
-## Measured range at the frozen gain (9,913 valid items, 2,301,956 motif edges)
+## Measured range at the frozen gain (9,913 valid items, 230,728 motif edges)
 
 | quantity | v32 | v28 |
 |---|---|---|
