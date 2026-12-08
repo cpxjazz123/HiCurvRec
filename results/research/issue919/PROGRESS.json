@@ -4,17 +4,108 @@
   "infra_mode": "FROZEN",
   "verdict": "PASS (implementation/unit tests); frozen-gain dynamic range insufficient and recorded",
   "phases": [
-    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
-    {"phase": "copy", "status": "done", "source_files": 16, "destination_files": 23, "identical": 15, "modified": 1, "added": 7, "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
-    {"phase": "red", "status": "done", "evidence": ["PYTEST_RED.log"], "note": "ModuleNotFoundError before implementation"},
-    {"phase": "implementation", "status": "done", "module": "geokernel_v32_wedge.py", "formula": "K=exp(clip(g*S,-50,50)), S=sum w*sign(c)*exp(-(d/sigma)^2)"},
-    {"phase": "kernel_tests", "status": "done", "passed": 19, "evidence": ["PYTEST_KERNEL.log"]},
-    {"phase": "target", "status": "done", "target_sha256": "1b0665411dba34c6d3fe51c5608ef04c0b2b23f0f30637587b0271ab49b98d59", "target_digest": "b44c4e6f138961094dadb4c88b327899bcec931a57f41fbf2cc3694d7f28e8de", "valid": 9913, "evidence": ["BUILD_TARGET.log", "MEASUREMENT.json"]},
-    {"phase": "full_tests", "status": "done", "passed": 55, "evidence": ["PYTEST_FULL.log"]},
-    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
-    {"phase": "cuda_smoke", "status": "done", "exit": 0, "device": "NVIDIA A100-SXM4-40GB", "evidence": ["CUDA_SMOKE.log"]},
-    {"phase": "range_analysis", "status": "done", "observed_range": 1.3775310095826803, "v28_range": 4.078938389117377, "gain_for_v28_range": 1.7780468544891919, "gain_for_579_range": 7.099551938589336, "evidence": ["MEASUREMENT.json", "REPORT.md"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "freeze",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ]
+    },
+    {
+      "phase": "copy",
+      "status": "done",
+      "source_files": 16,
+      "destination_files": 23,
+      "identical": 15,
+      "modified": 1,
+      "added": 7,
+      "model_zero_diff": true,
+      "evidence": [
+        "COPY_MANIFEST.json",
+        "TREE_SHA256SUMS.txt",
+        "MECHANISM_DIFF.diff"
+      ]
+    },
+    {
+      "phase": "red",
+      "status": "done",
+      "evidence": [
+        "PYTEST_RED.log"
+      ],
+      "note": "ModuleNotFoundError before implementation"
+    },
+    {
+      "phase": "implementation",
+      "status": "done",
+      "module": "geokernel_v32_wedge.py",
+      "formula": "K=exp(clip(g*S,-50,50)), S=sum w*sign(c)*exp(-(d/sigma)^2)"
+    },
+    {
+      "phase": "kernel_tests",
+      "status": "done",
+      "passed": 19,
+      "evidence": [
+        "PYTEST_KERNEL.log"
+      ]
+    },
+    {
+      "phase": "target",
+      "status": "done",
+      "target_sha256": "1b0665411dba34c6d3fe51c5608ef04c0b2b23f0f30637587b0271ab49b98d59",
+      "target_digest": "b44c4e6f138961094dadb4c88b327899bcec931a57f41fbf2cc3694d7f28e8de",
+      "valid": 9913,
+      "evidence": [
+        "BUILD_TARGET.log",
+        "MEASUREMENT.json"
+      ]
+    },
+    {
+      "phase": "full_tests",
+      "status": "done",
+      "passed": 55,
+      "evidence": [
+        "PYTEST_FULL.log"
+      ]
+    },
+    {
+      "phase": "gloo_ddp",
+      "status": "done",
+      "world": 4,
+      "exit": 0,
+      "evidence": [
+        "DDP_GLOO.log"
+      ]
+    },
+    {
+      "phase": "cuda_smoke",
+      "status": "done",
+      "exit": 0,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "evidence": [
+        "CUDA_SMOKE.log"
+      ]
+    },
+    {
+      "phase": "range_analysis",
+      "status": "done",
+      "observed_range": 1.3775310095826803,
+      "v28_range": 4.078938389117377,
+      "gain_for_v28_range": 1.7780468544891919,
+      "gain_for_579_range": 7.099551938589336,
+      "evidence": [
+        "MEASUREMENT.json",
+        "REPORT.md"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "335eb919dae4f23e1c62afdc6f521badff368b0f",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_at_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/919#issuecomment-7508261866"
+    }
   ],
-  "next": "commit evidence, push, comment, close #919"
+  "next": "done: #919 closed; #920 is ten-mechanism repro (out of scope)"
 }
