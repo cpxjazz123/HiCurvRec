@@ -394,6 +394,15 @@ def _tokenizer_config() -> SimpleNamespace:
     )
 
 
+def is_degenerate(unique_codes: list[int]) -> bool:
+    """The known QINCo collapse: any codebook level with <=2 active codes.
+
+    Issue #941 authorises one full run on this locked version despite the known
+    collapse, so this is a recorded warning, not an abort condition.
+    """
+    return min(int(value) for value in unique_codes) <= 2
+
+
 def main(scale_audit: dict | None = None) -> None:
     # === DDP 初始化 ===
     if _single_card_mode():
@@ -559,9 +568,11 @@ def main(scale_audit: dict | None = None) -> None:
                     _probe = raw_module.get_indices(all_embeddings.to(device))
                     _unique = [int(len(torch.unique(_probe[:, level])))
                                for level in range(_probe.shape[1])]
-                    if min(_unique) <= 2:
-                        raise RuntimeError(
-                            "QINCo SID degenerated: per-level unique codes " + str(_unique))
+                    if is_degenerate(_unique):
+                        print("[QINCo] WARNING degenerated SID: per-level unique codes "
+                              + str(_unique) + "; continuing (issue #941)", flush=True)
+                        _record(rank, "degeneration_warning", epoch=epoch,
+                                per_level_unique=_unique)
                     raw_tokens = raw_module.get_indices(
                         all_embeddings.to(device), infer_use_sk=False
                     ).cpu().numpy().astype(np.int64)
@@ -618,9 +629,9 @@ def main(scale_audit: dict | None = None) -> None:
                 _probe = raw_module.get_indices(all_embeddings.to(device))
                 _unique = [int(len(torch.unique(_probe[:, level])))
                            for level in range(_probe.shape[1])]
-                if min(_unique) <= 2:
-                    raise RuntimeError(
-                        "QINCo SID degenerated: per-level unique codes " + str(_unique))
+                if is_degenerate(_unique):
+                    print("[QINCo] WARNING degenerated SID at export: per-level unique codes "
+                          + str(_unique) + "; continuing (issue #941)", flush=True)
                 raw_tokens = raw_module.get_indices(
                     all_embeddings.to(device), infer_use_sk=False
                 ).cpu().numpy().astype(np.int64)
