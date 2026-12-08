@@ -1,0 +1,68 @@
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphm4_rq/train_rqvae.py	2026-12-02 20:45:30.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v32_rq/train_rqvae.py	2026-12-08 22:31:27.000000000 +1100
+@@ -1,4 +1,4 @@
+-"""TIGER + issue #495 de-chorded 4-ring motif spectral coordinates.
++"""TIGER + issue #937 graphm4 K_geo v32 coordinates (v20-aligned kernel shape).
+ 
+ This arm replaces the frozen behaviour-contrastive term and the #376 diffusion
+ co-allocation term with one fixed item-level target.  A linear readout reads the
+@@ -49,13 +49,14 @@
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
+ import graphm4 as GM4
++import geokernel_v32_m4 as GK
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphm4_rq"
+-if ARM_NAME != "TIGER_2018_graphm4_rq":
++ARM_NAME = "TIGER_2018_graphm4_geokernel_v32_rq"
++if ARM_NAME != "TIGER_2018_graphm4_geokernel_v32_rq":
+     raise RuntimeError(
+-        f"only the 'TIGER_2018_graphm4_rq' mechanism may run in this tree; got {ARM_NAME!r}"
++        f"only the 'TIGER_2018_graphm4_geokernel_v32_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+     )
+ ARM_VARIANT = "R48C0A"
+ 
+@@ -97,7 +98,8 @@
+ OUTPUT_JSON = RESULT_DIR / "item_sids.json"
+ CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
+ LOG_DIR = RESULT_DIR / "logs"
+-MOTIF_TARGET = REPO_ROOT.joinpath(*GM4.TARGET_REL)
++MOTIF_TARGET = REPO_ROOT.joinpath(*GK.TARGET_REL)
++MOTIF_IDENTITY = REPO_ROOT.joinpath(*GK.IDENTITY_REL)
+ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
+ 
+ 
+@@ -337,8 +339,11 @@
+     if XAVIER_INIT:
+         initialize_tiger_weights(model)
+ 
+-    if _sha256_file(MOTIF_TARGET) != GM4.TARGET_SHA256:
+-        raise ValueError("square-motif coordinate target sha256 mismatch for issue #495")
++    identity = GK.load_identity(MOTIF_IDENTITY)
++    if Path(identity["target_path"]) != MOTIF_TARGET:
++        raise ValueError("geokernel v32 m4 target path disagrees with the frozen identity")
++    if _sha256_file(MOTIF_TARGET) != identity["target_sha256"]:
++        raise ValueError("geokernel v32 m4 target sha256 mismatch for issue #937")
+     target = GraphTarget(MOTIF_TARGET)
+     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
+         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+@@ -415,7 +420,7 @@
+         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
+         all_items=len(all_embeddings), train_items=len(train_embeddings),
+         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
+-        mechanism="square_motif_spectral_coordinate",
++        mechanism="v20_shape_registered_geo_kernel_v32_m4",
+         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
+         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+@@ -661,7 +666,7 @@
+         summary = {
+             "issue": 495,
+             "arm": ARM_NAME,
+-            "mechanism": "square_motif_spectral_coordinate",
++            "mechanism": "v20_shape_registered_geo_kernel_v32_m4",
+             "epochs": EPOCHS,
+             "world_size": world_size,
+             "single_card": single,
