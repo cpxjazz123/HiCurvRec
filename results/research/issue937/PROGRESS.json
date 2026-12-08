@@ -4,17 +4,125 @@
   "infra_mode": "FROZEN",
   "verdict": "PASS: v32 kernel bit-identical to v20; target Procrustes 0.004349 < 0.05",
   "phases": [
-    {"phase": "diagnosis", "status": "done", "v20_weights": [0.0, 0.5, 1.0], "v31_weights": [0.5588282989197818, 0.5, 0.5], "kernel_pearson": 0.9530016279131575, "procrustes_v20_v31": 0.04850090765777224, "evidence": ["V20_VS_V31.md", "V20_VS_V31.json", "DIAGNOSE.log"]},
-    {"phase": "copy", "status": "done", "source_files": 17, "destination_files": 26, "identical": 16, "modified": 1, "added": 9, "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
-    {"phase": "red", "status": "done", "evidence": ["PYTEST_RED.log"]},
-    {"phase": "implementation", "status": "done", "module": "geokernel_v32_m4.py", "score_weights": [0.0, 0.5, 1.0], "amplitude": "tanh(z)"},
-    {"phase": "kernel_tests", "status": "done", "passed": 28, "evidence": ["PYTEST_KERNEL.log"]},
-    {"phase": "target", "status": "done", "target_sha256": "c95e9ba9f9ab9f5a05226caea3bf7e66badba5294da91dd7b83ac5db4508f09a", "target_digest": "b99f91be9585aacfa0088744f8bb64b1f8996e9fa5a0302b00fd4a73109d360c", "valid": 9754, "kernel_min": 0.8901553646557256, "kernel_q50": 0.9936143809440281, "kernel_max": 1.1109247343651019, "kernel_mean": 0.9976895883148384, "dynamic_range": 1.2480121768347265, "evidence": ["BUILD_TARGET.log"]},
-    {"phase": "alignment", "status": "done", "procrustes_v32_v20": 0.004348682089058612, "procrustes_v31_v20": 0.0485009075834886, "target": 0.05, "pass": true},
-    {"phase": "full_tests", "status": "done", "passed": 66, "evidence": ["PYTEST_FULL.log"]},
-    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
-    {"phase": "cuda_smoke", "status": "done", "exit": 0, "device": "NVIDIA A100-SXM4-40GB", "evidence": ["CUDA_SMOKE.log"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "diagnosis",
+      "status": "done",
+      "v20_weights": [
+        0.0,
+        0.5,
+        1.0
+      ],
+      "v31_weights": [
+        0.5588282989197818,
+        0.5,
+        0.5
+      ],
+      "kernel_pearson": 0.9530016279131575,
+      "procrustes_v20_v31": 0.04850090765777224,
+      "evidence": [
+        "V20_VS_V31.md",
+        "V20_VS_V31.json",
+        "DIAGNOSE.log"
+      ]
+    },
+    {
+      "phase": "copy",
+      "status": "done",
+      "source_files": 17,
+      "destination_files": 26,
+      "identical": 16,
+      "modified": 1,
+      "added": 9,
+      "model_zero_diff": true,
+      "evidence": [
+        "COPY_MANIFEST.json",
+        "TREE_SHA256SUMS.txt",
+        "MECHANISM_DIFF.diff"
+      ]
+    },
+    {
+      "phase": "red",
+      "status": "done",
+      "evidence": [
+        "PYTEST_RED.log"
+      ]
+    },
+    {
+      "phase": "implementation",
+      "status": "done",
+      "module": "geokernel_v32_m4.py",
+      "score_weights": [
+        0.0,
+        0.5,
+        1.0
+      ],
+      "amplitude": "tanh(z)"
+    },
+    {
+      "phase": "kernel_tests",
+      "status": "done",
+      "passed": 28,
+      "evidence": [
+        "PYTEST_KERNEL.log"
+      ]
+    },
+    {
+      "phase": "target",
+      "status": "done",
+      "target_sha256": "c95e9ba9f9ab9f5a05226caea3bf7e66badba5294da91dd7b83ac5db4508f09a",
+      "target_digest": "b99f91be9585aacfa0088744f8bb64b1f8996e9fa5a0302b00fd4a73109d360c",
+      "valid": 9754,
+      "kernel_min": 0.8901553646557256,
+      "kernel_q50": 0.9936143809440281,
+      "kernel_max": 1.1109247343651019,
+      "kernel_mean": 0.9976895883148384,
+      "dynamic_range": 1.2480121768347265,
+      "evidence": [
+        "BUILD_TARGET.log"
+      ]
+    },
+    {
+      "phase": "alignment",
+      "status": "done",
+      "procrustes_v32_v20": 0.004348682089058612,
+      "procrustes_v31_v20": 0.0485009075834886,
+      "target": 0.05,
+      "pass": true
+    },
+    {
+      "phase": "full_tests",
+      "status": "done",
+      "passed": 66,
+      "evidence": [
+        "PYTEST_FULL.log"
+      ]
+    },
+    {
+      "phase": "gloo_ddp",
+      "status": "done",
+      "world": 4,
+      "exit": 0,
+      "evidence": [
+        "DDP_GLOO.log"
+      ]
+    },
+    {
+      "phase": "cuda_smoke",
+      "status": "done",
+      "exit": 0,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "evidence": [
+        "CUDA_SMOKE.log"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "be3c56b6f99bae51386a71320899d05c82bb72b1",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/937#issuecomment-7515652226"
+    }
   ],
-  "next": "commit evidence, push, comment, close #937"
+  "next": "done: #937 closed; only #936 ten-mechanism repro remains (out of scope)"
 }
