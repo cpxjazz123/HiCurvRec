@@ -1,0 +1,412 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-08T10:28:19+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq",
+    "commit": "03abb8a65be09116bb695a80aad442a9669ba7b7",
+    "source_digest": "530bccf3e8fb7b7e8d1fbfac22e9eb6514878d85da7c20d53b6a69b31cc99613",
+    "config_sha256": "74e8de6146ca7ceac093280a9a4fab21012258dd11a73312068309db1254dc7b",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 4096,
+      "BETA": 0.25,
+      "CODEBOOK_DIM": 96,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        64,
+        64,
+        64
+      ],
+      "EMA_DECAY": 0.99,
+      "EPOCHS": 1000,
+      "EVAL_INTERVAL": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "LR": 0.0001,
+      "NUM_WORKERS": 0,
+      "OPTIMIZER": "Adam",
+      "PCA_DIM": 0,
+      "SEED": 42,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "VQ_TYPE": "vq",
+      "WARMUP_EPOCHS": 50,
+      "WEIGHT_DECAY": 0.0001,
+      "XAVIER_INIT": true
+    }
+  },
+  "reference": {
+    "id": "arXiv:2404.14774v2",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/02_CoST.md",
+        "sha256": "8c43b5fddc2dfee8a214bb61d5361f84854c5e7c6324272ffdb95a2ac4c3872d"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": [
+      "Eq. 3: L_rq = codebook + beta*commitment",
+      "Eq. 4: L_cl = -log(exp(<x0,xhat0>/tau) / sum_i exp(<x0,xhat_i>/tau)), tau=0.1",
+      "L_co = 0.1 L_cl + L_rq; L_re + L_co = L_mse + 2 L_rq + 0.1 L_cl"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The paper uses batch 256 and an unspecified epoch budget; the candidate keeps the project's per-rank batch 4096, 1000 epochs, 50-epoch warmup and weight decay 1e-4. The CoST mechanism itself -- shared 64x96 codebook, unique three-code assignment, Eq. 4 cosine InfoNCE at tau=0.1, alpha=0.1 and beta=0.25 -- is retained unchanged. The paper does not disclose a neural-tokenizer initialisation; the candidate keeps the project KMeans/shared-table initialisation.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 256,
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card global 4096"
+      },
+      "lr": {
+        "paper": 0.0001,
+        "candidate": 0.0001,
+        "reason": "paper sec. 4"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=3000, warmup_steps=150",
+        "reason": "v2 per-batch contract; one unique-triple assignment per epoch window is retained"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "L_mse"
+        },
+        "quantization": {
+          "paper": 2.0,
+          "candidate": 2.0,
+          "reason": "L_mse + 2 L_rq + 0.1 L_cl"
+        },
+        "cost": {
+          "paper": 0.1,
+          "candidate": 0.1,
+          "reason": "alpha=0.1 on Eq. 4"
+        }
+      },
+      "optimizer": {
+        "paper": "Adam",
+        "candidate": "Adam"
+      },
+      "weight_decay": {
+        "paper": "not disclosed",
+        "candidate": 0.0001,
+        "reason": "project-frozen weight decay"
+      },
+      "beta": {
+        "paper": 0.25,
+        "candidate": 0.25
+      },
+      "tau": {
+        "paper": 0.1,
+        "candidate": 0.1
+      },
+      "epochs": {
+        "paper": "not disclosed",
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      },
+      "hidden_sizes": {
+        "paper": [
+          512,
+          256,
+          128
+        ],
+        "candidate": [
+          512,
+          256,
+          128
+        ]
+      },
+      "codebook_dim": {
+        "paper": 96,
+        "candidate": 96
+      },
+      "codebook_size": {
+        "paper": 64,
+        "candidate": [
+          64,
+          64,
+          64
+        ]
+      },
+      "codebook_num": {
+        "paper": 3,
+        "candidate": 3
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "contrastive_loss_matches_paper_eq4",
+        "input": "300 random 16-d inputs and decoder outputs; group 256 then 44",
+        "reference": "Eq. (4): cosine similarity, tau=0.1, positive at the diagonal, negatives the other reconstructions of the same <=256 item group",
+        "candidate": "tensor(7.9471)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "group_sizes": [
+          256,
+          44
+        ],
+        "value": 7.947052478790283
+      },
+      {
+        "name": "quantization_loss_matches_paper_eq3",
+        "input": "one level, 5 latents, beta=0.25",
+        "reference": "Eq. (3): sum over levels of ||sg(r)-e||^2 + beta ||r-sg(e)||^2, per-item squared norm then mean over the batch",
+        "candidate": "tensor(2.8746, grad_fn=<AddBackward0>)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "value": 2.8745861053466797,
+        "beta": 0.25
+      },
+      {
+        "name": "composite_objective_is_the_paper_variant",
+        "input": "32-item forward through the real 64-d tokenizer config",
+        "reference": "Sec. 4 rows: L_re + L_co = L_mse + 2 L_rq + alpha L_cl (alpha=0.1); L_co alone is alpha L_cl + L_rq",
+        "candidate": "tensor(828.2824, grad_fn=<AddBackward0>)",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "alpha": 0.1,
+        "quantization_coefficient": 2.0,
+        "components": {
+          "reconstruction": 64.88606262207031,
+          "quantization": 381.52490234375,
+          "cost": 0.3465736210346222
+        },
+        "total": 828.2824096679688,
+        "l_co_subexpression": 381.8714904785156
+      },
+      {
+        "name": "shared_codebook_and_unique_triples",
+        "input": "256 random 64-d items, full unique-triple search on the real path",
+        "reference": "Sec. 4.1: one shared 64-entry table across the three levels; each item gets a unique 3-tuple semantic token",
+        "candidate": "shared=True unique=256/256 table_uses=1",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "shared_parameter": true,
+        "parameter_occurrences": 1,
+        "unique_triples": 256,
+        "items": 256,
+        "max_code": 62
+      },
+      {
+        "name": "real_path_forward_backward_finite",
+        "input": "64 random 768-d items, eval mode, shared 64-entry table",
+        "reference": "the 768-d RQVAE forward with item ids, the registered composite loss, and backward; encoder, decoder and the shared table all move",
+        "candidate": "enc=8.205e+03 dec=9.349e+03 code=9.613e+02 loss=1732.133301",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue657/cost_alignment.md",
+        "encoder_grad": 8204.55031490326,
+        "decoder_grad": 9348.80784368515,
+        "codebook_grad": 961.319091796875,
+        "finite": true,
+        "unused_codes": 34,
+        "tokens_shape": [
+          64,
+          3
+        ]
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "v2 contract: optimizer.step() and scheduler.step() every mini-batch",
+        "candidate": "train_rqvae.train_epoch with counting Adam / LambdaLR",
+        "input": "8 vectors / batch 4",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue926/alignment_metrics.json"
+      },
+      {
+        "name": "paper_optimizer_and_loss_alignment",
+        "reference": "paper: Adam lr=1e-4, L_mse + 2 L_rq + 0.1 L_cl, tau=0.1, beta=0.25",
+        "candidate": "config/train_config.json + losses/__init__.py + losses/cost.py",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue926/alignment_metrics.json"
+      },
+      {
+        "name": "cost_loss_eq4",
+        "reference": "paper Eq. 4 in-batch cosine InfoNCE at tau=0.1",
+        "candidate": "losses/cost.py cost_reconstruction_loss",
+        "input": "4x8 content/reconstruction",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue926/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64x8 latent",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue926/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch Adam updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue926/scale_audit.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "saved checkpoint reproduces the exported unique-triple SID",
+        "candidate": "model.get_indices(item_ids=global row order) + item_sids.json",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue926/sentinel/reload.json"
+      },
+      {
+        "name": "unique_assignment_fills_all_level0_codes",
+        "reference": "paper requires unique 3-tuples; every shared level-0 code must stay occupied",
+        "candidate": "model.layers.RQLayer._dedupe_triples",
+        "input": "32 items, K=4, all greedy level-0 = 0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq/tests/test_per_batch_and_audit.py"
+      },
+      {
+        "name": "level0_usage_regularizer",
+        "reference": "issue 926: raw first-level assignment must stay spread over the shared table",
+        "candidate": "train_rqvae._level0_usage_loss, weight 0.1",
+        "input": "50-epoch control and 1000-epoch run",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue926/REPORT.md"
+      },
+      {
+        "name": "pytest_suite",
+        "reference": "the candidate's CoST alignment and issue 917 suite",
+        "candidate": "18 tests",
+        "input": "pytest tests -q",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq/tests"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.42031465470790863,
+      "quantization": 0.21831624954938889,
+      "cost": 0.5552850365638733
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.6448275616833392,
+      "quantization": 0.31624720480528346,
+      "cost": 0.03892523351137736
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "The paper uses Adam at lr 1e-4, batch 256, hidden sizes 512/256/128, codebook dim 96 with 64 entries per level, tau=0.1, alpha=0.1 and beta=0.25; the composite is L_mse + 2 L_rq + 0.1 L_cl. The candidate matches lr/optimizer/tau/weights, keeps the project batch 4096 and 1000 epochs, and keeps weight decay 1e-4 (paper not disclosed). Measured 1-epoch losses: reconstruction 0.420315, quantization 0.218316, cost 0.555285. The gradient shares on encoder/rq/decoder are reconstruction 0.645, quantization 0.316 (already includes the objective coefficient 2.0) and cost 0.039. normalization_checked=true confirms raw stage1 embeddings (not L2-normalised), F.mse_loss reconstruction, and the paper's cost weight 0.1; no term exceeds the 0.9/10 imbalance bounds, so no imbalance exemption was needed.",
+    "artifact": "results/research/issue926/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 50,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 64,
+          "perplexity": 59.97276345940971,
+          "O_pi": 0.09847945429995396,
+          "K_eff": 10.15440232796322,
+          "sigma2": 0.0003267879947088659
+        },
+        {
+          "level": 1,
+          "used_codes": 54,
+          "perplexity": 4.796783495066268,
+          "O_pi": 0.5688722748995158,
+          "K_eff": 1.7578638371445288,
+          "sigma2": 0.0003267879947088659
+        },
+        {
+          "level": 2,
+          "used_codes": 64,
+          "perplexity": 61.38551431634997,
+          "O_pi": 0.1378888053308145,
+          "K_eff": 7.252220349584293,
+          "sigma2": 0.0003267879947088659
+        }
+      ],
+      "sigma2": 0.0003267879947088659,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        64,
+        54,
+        64
+      ],
+      "perplexity": [
+        59.97276345940971,
+        4.796783495066268,
+        61.38551431634997
+      ],
+      "O_pi_per_level": [
+        0.09847945429995396,
+        0.5688722748995158,
+        0.1378888053308145
+      ],
+      "K_eff_per_level": [
+        10.15440232796322,
+        1.7578638371445288,
+        7.252220349584293
+      ],
+      "O_pi": 0.5688722748995158,
+      "K_eff": 1.7578638371445288,
+      "collision": 0.0,
+      "raw_unique": 9922,
+      "items": 9922,
+      "assignment": "unique-triple dedupe (item_ids=global row order)"
+    },
+    "trend_artifact": "results/research/issue926/dynamics_sentinel.json",
+    "risk": "The 0.1 * negative-entropy regularizer on the raw first-level soft assignment keeps raw occupancy 64/64 from epoch 1 through epoch 1000, with L1 64 and L2 58-62. At the final checkpoint raw L0 has 64 active codes, perplexity 62.50, K_eff 61.41; L1 perplexity 50.42 / K_eff 42.78; L2 perplexity 16.87 / K_eff 11.46. The raw three-code table still has 5,066 unique triples before the unique-triple export, so the export adds the 4th counter column; raw L0 occupancy no longer collapses."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #917 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "metrics": {
+      "one_epoch_collision": 0.0,
+      "sentinel_collision": 0.0
+    }
+  }
+}
