@@ -1,0 +1,325 @@
+{
+  "schema": "genrec.issue951.stage3_analysis/1",
+  "generation": "Dec-09-2026_05-08-43",
+  "candidate": {
+    "arm": "TIGER_2018_graphm3_geokernel_v34_rq",
+    "generation": "Dec-09-2026_05-08-43",
+    "test_final_recall@10": 0.08000968835782335,
+    "test_final_recall@5": 0.06559825609559179,
+    "test_final_ndcg@10": 0.06212165179249403,
+    "n_eval": 24772,
+    "stage3_checkpoint_sha256": "d66adb493f3ceffa098e473f1f50324a3fe4586b680c8ad1be658415b1fbc008",
+    "archive_binding_sha256": "84a68f8129713abbaa90c69ed00a4cd33795717f80e2c279f833b3d1658ffc78",
+    "stage2_l1_hard_er": 0.973291675065511,
+    "stage2_l1_collision": 0.9809514210844588,
+    "stage2_l1_unique": 189,
+    "stage2_l1_norm_guard": "OK",
+    "stage2_prefix2_collision": 0.4623059866962306,
+    "stage2_triple_collision": 0.061277968151582374,
+    "stage2_kernel": {
+      "kernel_min": 0.6974893152287491,
+      "kernel_q50": 0.9909263362097543,
+      "kernel_max": 1.1652670980327784,
+      "kernel_mean": 0.9811804774914958,
+      "enhanced_share": 0.4760575653192098,
+      "damped_share": 0.5239424346807903
+    },
+    "stage2_kernel_range": 1.6706594245828934,
+    "hits": 1982,
+    "rows": 24772,
+    "recall_at_10": 0.08000968835782335,
+    "first_loss": {
+      "L1": 11792,
+      "L2": 9224,
+      "L3": 1206,
+      "full_SID": 568
+    },
+    "conditional_L2_given_L1": 0.2893682588597843,
+    "conditional_L3_given_L2": 0.6789137380191693,
+    "zero_hit_share": {
+      "L1": 0.47602131438721135,
+      "L2": 0.848377200064589,
+      "L3": 0.8970611981269175,
+      "full": 0.9199903116421767
+    },
+    "rank_mismatches": 0
+  },
+  "references": {
+    "single_card_baseline_R1": {
+      "arm": "TIGER_2018_graphm3_singlecard_calib_rq",
+      "generation": "Dec-09-2026_01-49-18",
+      "hits": 1872,
+      "rows": 24772,
+      "recall_at_10": 0.07556919102212176,
+      "first_loss": {
+        "L1": 14475,
+        "L2": 7108,
+        "L3": 766,
+        "full_SID": 551
+      },
+      "conditional_L2_given_L1": 0.3097018549091968,
+      "conditional_L3_given_L2": 0.7597993101285669,
+      "zero_hit_share": {
+        "L1": 0.5843290812207331,
+        "L2": 0.8712659454222509,
+        "L3": 0.902187954141773,
+        "full": 0.9244308089778782
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 1872,
+      "hits_match_expected": true
+    },
+    "single_card_baseline_R2": {
+      "arm": "TIGER_2018_graphm3_singlecard_calib_rq",
+      "generation": "Dec-09-2026_02-30-23",
+      "hits": 1847,
+      "rows": 24772,
+      "recall_at_10": 0.07455998708218957,
+      "first_loss": {
+        "L1": 14592,
+        "L2": 7035,
+        "L3": 702,
+        "full_SID": 596
+      },
+      "conditional_L2_given_L1": 0.30893909626719057,
+      "conditional_L3_given_L2": 0.7767885532591415,
+      "zero_hit_share": {
+        "L1": 0.5890521556596157,
+        "L2": 0.8730421443565316,
+        "L3": 0.9013805909898273,
+        "full": 0.9254400129178104
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 1847,
+      "hits_match_expected": true
+    },
+    "single_card_baseline_R3": {
+      "arm": "TIGER_2018_graphm3_singlecard_calib_rq",
+      "generation": "Dec-09-2026_03-11-00",
+      "hits": 1687,
+      "rows": 24772,
+      "recall_at_10": 0.06810108186662361,
+      "first_loss": {
+        "L1": 15154,
+        "L2": 6821,
+        "L3": 660,
+        "full_SID": 450
+      },
+      "conditional_L2_given_L1": 0.29080889997920567,
+      "conditional_L3_given_L2": 0.7640328923846978,
+      "zero_hit_share": {
+        "L1": 0.6117390602292911,
+        "L2": 0.8870902632003875,
+        "L3": 0.9137332472145971,
+        "full": 0.9318989181333764
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 1687,
+      "hits_match_expected": true
+    },
+    "v33_single_card": {
+      "arm": "TIGER_2018_graphm3_geokernel_v33_rq",
+      "generation": "Dec-09-2026_04-15-49",
+      "hits": 1888,
+      "rows": 24772,
+      "recall_at_10": 0.07621508154367834,
+      "first_loss": {
+        "L1": 14163,
+        "L2": 7348,
+        "L3": 691,
+        "full_SID": 682
+      },
+      "conditional_L2_given_L1": 0.3073805259685173,
+      "conditional_L3_given_L2": 0.7881018092609628,
+      "zero_hit_share": {
+        "L1": 0.5717342160503794,
+        "L2": 0.8683594380752463,
+        "L3": 0.8962538349749718,
+        "full": 0.9237849184563216
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 1888,
+      "hits_match_expected": true
+    },
+    "v23_four_card": {
+      "arm": "TIGER_2018_graphm3_geokernel_v23_rq",
+      "generation": "Dec-08-2026_01-12-45",
+      "hits": 2414,
+      "rows": 24772,
+      "recall_at_10": 0.09744873243985144,
+      "first_loss": {
+        "L1": 12292,
+        "L2": 8174,
+        "L3": 1047,
+        "full_SID": 845
+      },
+      "conditional_L2_given_L1": 0.3450320512820513,
+      "conditional_L3_given_L2": 0.7568509057129587,
+      "zero_hit_share": {
+        "L1": 0.496205393185855,
+        "L2": 0.8261747133860811,
+        "L3": 0.8684401743904409,
+        "full": 0.9025512675601486
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2414,
+      "hits_match_expected": true
+    },
+    "base_rq": {
+      "arm": "TIGER_2018_base_rq",
+      "generation": "Nov-29-2026_17-30-44",
+      "hits": 2093,
+      "rows": 24772,
+      "recall_at_10": 0.08449055385112224,
+      "first_loss": {
+        "L1": 13845,
+        "L2": 7484,
+        "L3": 718,
+        "full_SID": 632
+      },
+      "conditional_L2_given_L1": 0.31509105884506267,
+      "conditional_L3_given_L2": 0.7914609352309033,
+      "zero_hit_share": {
+        "L1": 0.5588971419344421,
+        "L2": 0.86101243339254,
+        "L3": 0.8899967705473922,
+        "full": 0.9155094461488777
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2093,
+      "hits_match_expected": true
+    },
+    "r2_163_graphcoord": {
+      "arm": "TIGER_2018_graphcoord_rq",
+      "generation": "Dec-01-2026_15-53-24",
+      "hits": 2550,
+      "rows": 24772,
+      "recall_at_10": 0.10293880187308252,
+      "first_loss": {
+        "L1": 12318,
+        "L2": 8108,
+        "L3": 1038,
+        "full_SID": 758
+      },
+      "conditional_L2_given_L1": 0.34896418821262243,
+      "conditional_L3_given_L2": 0.7611596870685688,
+      "zero_hit_share": {
+        "L1": 0.4972549652833845,
+        "L2": 0.8245599870821896,
+        "L3": 0.8664621346681738,
+        "full": 0.8970611981269175
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2550,
+      "hits_match_expected": true
+    },
+    "r2_123_beh": {
+      "arm": "TIGER_2018_beh_rq",
+      "generation": "Nov-29-2026_19-23-18",
+      "hits": 2566,
+      "rows": 24772,
+      "recall_at_10": 0.1035846923946391,
+      "first_loss": {
+        "L1": 12117,
+        "L2": 8353,
+        "L3": 995,
+        "full_SID": 741
+      },
+      "conditional_L2_given_L1": 0.3399446858949032,
+      "conditional_L3_given_L2": 0.7687122268712226,
+      "zero_hit_share": {
+        "L1": 0.48914096560632975,
+        "L2": 0.8263361860164702,
+        "L3": 0.866502502825771,
+        "full": 0.8964153076053609
+      },
+      "rank_mismatches": 0,
+      "expected_hits": 2566,
+      "hits_match_expected": true
+    }
+  },
+  "paired": {
+    "single_card_baseline_R1": {
+      "candidate_hits": 1982,
+      "reference_hits": 1872,
+      "delta_hits": 110,
+      "delta_pp": 0.4440497335701593,
+      "gained_rows": 707,
+      "lost_rows": 597
+    },
+    "single_card_baseline_R2": {
+      "candidate_hits": 1982,
+      "reference_hits": 1847,
+      "delta_hits": 135,
+      "delta_pp": 0.544970127563378,
+      "gained_rows": 718,
+      "lost_rows": 583
+    },
+    "single_card_baseline_R3": {
+      "candidate_hits": 1982,
+      "reference_hits": 1687,
+      "delta_hits": 295,
+      "delta_pp": 1.1908606491199736,
+      "gained_rows": 805,
+      "lost_rows": 510
+    },
+    "v33_single_card": {
+      "candidate_hits": 1982,
+      "reference_hits": 1888,
+      "delta_hits": 94,
+      "delta_pp": 0.37946068141450073,
+      "gained_rows": 691,
+      "lost_rows": 597
+    },
+    "v23_four_card": {
+      "candidate_hits": 1982,
+      "reference_hits": 2414,
+      "delta_hits": -432,
+      "delta_pp": -1.7439044082028095,
+      "gained_rows": 504,
+      "lost_rows": 936
+    },
+    "base_rq": {
+      "candidate_hits": 1982,
+      "reference_hits": 2093,
+      "delta_hits": -111,
+      "delta_pp": -0.44808654932988884,
+      "gained_rows": 620,
+      "lost_rows": 731
+    },
+    "r2_163_graphcoord": {
+      "candidate_hits": 1982,
+      "reference_hits": 2550,
+      "delta_hits": -568,
+      "delta_pp": -2.292911351525917,
+      "gained_rows": 471,
+      "lost_rows": 1039
+    },
+    "r2_123_beh": {
+      "candidate_hits": 1982,
+      "reference_hits": 2566,
+      "delta_hits": -584,
+      "delta_pp": -2.3575004036815757,
+      "gained_rows": 464,
+      "lost_rows": 1048
+    }
+  },
+  "reference_totals_without_trace": {
+    "graphm3_four_card_653": 2301.33,
+    "issue488": 2468,
+    "issue579": 2366
+  },
+  "verdict": "ADOPTED",
+  "thresholds": {
+    "S_single": 1902,
+    "v33": 1888,
+    "baseline_ref_single": 1872,
+    "four_card_653": 2301.33,
+    "issue488": 2468,
+    "v23": 2414,
+    "issue579": 2366,
+    "base_rq": 2093,
+    "r2_163": 2550,
+    "r2_123": 2566
+  }
+}
