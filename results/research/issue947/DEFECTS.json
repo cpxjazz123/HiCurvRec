@@ -1,0 +1,8 @@
+{
+  "schema": "genrec.issue947.defects/1",
+  "items": [
+    {"id": "D1", "severity": "target-construction", "status": "resolved", "detail": "The fresh graphm3 graphcoord.py lacks the degenerate-subspace canonicalisation (DEGENERATE_RTOL=0.01) that v23 used; building the target with it gave Procrustes 0.353003. v33 copies the v23 snapshot graphcoord.py (graph-only, deterministic) and the residual drops to 2.9e-14. Recorded in COPY_MANIFEST.json."}
+  ],
+  "mechanism_changes": "v33 registers the v23 alpha-gated centering formula; no dual kernel, motif branch, #604 or beh",
+  "result": {"procrustes_v33_v23": 2.898466107584024e-14, "kernel_bit_identical_to_v23": true}
+}

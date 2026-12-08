@@ -1,0 +1,42 @@
+--- stage2_RQ-VAE/kgeo_v23_unified/TIGER_2018_graphm3_geokernel_v23_rq/train_rqvae.py	2026-12-08 00:55:24.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v33_rq/train_rqvae.py	2026-12-09 03:47:19.000000000 +1100
+@@ -49,14 +49,14 @@
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
+ import graphm3 as GM3
+-import geokernel_v23_m3 as GK
++import geokernel_v33_m3 as GK
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphm3_geokernel_v23_rq"
+-if ARM_NAME != "TIGER_2018_graphm3_geokernel_v23_rq":
++ARM_NAME = "TIGER_2018_graphm3_geokernel_v33_rq"
++if ARM_NAME != "TIGER_2018_graphm3_geokernel_v33_rq":
+     raise RuntimeError(
+-        f"only the 'TIGER_2018_graphm3_geokernel_v23_rq' mechanism may run in this tree; got {ARM_NAME!r}"
++        f"only the 'TIGER_2018_graphm3_geokernel_v33_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+     )
+ ARM_VARIANT = "R48C0A"
+ 
+@@ -341,9 +341,9 @@
+ 
+     identity = GK.load_identity(MOTIF_IDENTITY)
+     if Path(identity["target_path"]) != MOTIF_TARGET:
+-        raise ValueError("geokernel v23 m3 target identity path mismatch")
++        raise ValueError("geokernel v33 m3 target identity path mismatch")
+     if _sha256_file(MOTIF_TARGET) != identity["target_sha256"]:
+-        raise ValueError("geokernel v23 m3 target sha256 mismatch for issue #839")
++        raise ValueError("geokernel v33 m3 target sha256 mismatch for issue #839")
+     target = GraphTarget(MOTIF_TARGET)
+     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
+         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+@@ -620,7 +620,7 @@
+             head_path,
+         )
+         head_meta = {
+-            "schema": "genrec.issue839.graphm3_geokernel_v23_head/1",
++            "schema": "genrec.issue947.graphm3_geokernel_v33_head/1",
+             "head": str(head_path),
+             "head_sha256": _sha256_file(head_path),
+             "input_dim": CODEBOOK_DIM,

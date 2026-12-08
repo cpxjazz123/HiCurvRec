@@ -1,0 +1,20 @@
+{
+  "schema": "genrec.issue947.progress/1",
+  "issue": 947,
+  "infra_mode": "FROZEN",
+  "verdict": "PASS: v33 kernel bit-identical to v23; target Procrustes 2.9e-14 < 0.05",
+  "phases": [
+    {"phase": "diagnosis", "status": "done", "v23_weights": [2.0, 0.5, 0.2], "v32_shell_weights": [2.0, 0.5, 0.2], "kernel_pearson": 0.9998678599825704, "median_shift": -0.1003616844737184, "procrustes_fresh_graphcoord": 0.3530030943435428, "evidence": ["V23_VS_V32_M3.md", "V23_VS_V32_M3.json", "DIAGNOSE.log"]},
+    {"phase": "copy", "status": "done", "source_files": 17, "destination_files": 26, "identical": 16, "modified": 2, "added": 9, "model_zero_diff": true, "v23_helpers_identical": true, "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
+    {"phase": "red", "status": "done", "evidence": ["PYTEST_RED.log"]},
+    {"phase": "implementation", "status": "done", "module": "geokernel_v33_m3.py", "score_weights": [2.0, 0.5, 0.2], "amplitude": "uncentred balanced branch (alpha-gated centering)"},
+    {"phase": "kernel_tests", "status": "done", "passed": 29, "evidence": ["PYTEST_KERNEL.log"]},
+    {"phase": "target", "status": "done", "target_sha256": "2ba339f3496a18b71c4b335e1703113f0fa14250895c570e68e533a37e3ce835", "target_digest": "789fe5d7e7cdc4a43e7869635b146d7d892da3af6ef0e45d5d3762f70fd17f35", "valid": 7852, "motif_edges": 146894, "kernel_min": 0.6974893152287491, "kernel_q50": 0.9909263362097543, "kernel_max": 1.1652670980327784, "kernel_mean": 0.9811804774914958, "dynamic_range": 1.6706594245828934, "evidence": ["BUILD_TARGET.log"]},
+    {"phase": "alignment", "status": "done", "procrustes_v33_v23": 2.898466107584024e-14, "target": 0.05, "pass": true},
+    {"phase": "full_tests", "status": "done", "passed": 70, "evidence": ["PYTEST_FULL.log"]},
+    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
+    {"phase": "cuda_smoke", "status": "done", "exit": 0, "device": "NVIDIA A100-SXM4-40GB", "evidence": ["CUDA_SMOKE.log"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit evidence, push, comment, close #947"
+}

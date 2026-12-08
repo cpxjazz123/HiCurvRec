@@ -1,0 +1,11 @@
+{
+  "schema": "genrec.issue947.hypotheses/1",
+  "issue": 947,
+  "question": "Which v23 shape element is missing from the v32-style shell on m3?",
+  "hypotheses": [
+    {"id": "H1", "statement": "At the m3 calibration (anisotropy 0.1538 < transition low 0.265) both v23 and the v20 shell take w=0 and the 2.0/0.5/0.2 weights; the only shape difference is v23's alpha-gated centering z_bal = z - alpha*q50(z), which at alpha=0 keeps z uncentered while the v20/v32 shell always subtracts the median.", "prediction": "v33 = v23 module on m3 reproduces the v23 kernel bit-identically and the target Procrustes drops below 0.05; the uncentred-vs-centred amplitude differs materially while the weights are identical."},
+    {"id": "H0", "statement": "Additional v23 elements beyond centering matter (different weights, caps or target construction).", "prediction": "Reproducing the v23 module on the fresh graphm3 tree still leaves a large kernel/target residual."}
+  ],
+  "discrimination": "Copy the v23 module formula onto the fresh graphm3 tree; compare kernel statistics and target Procrustes against the v23 identity/target.",
+  "falsifiable": true
+}
