@@ -1,0 +1,327 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-08T02:16:12+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_simrq_rq",
+    "commit": "926d13cfe5794bd28e82950be4e1780ef4202831",
+    "source_digest": "3f0746c9e654118e42af63e3c1055fd5b9bcfdf424de3f6acd44d1a75b23850f",
+    "config_sha256": "097d30545718b82ae8367a4de22f66295c06c50e72b4391a523fdebc725654cc",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.0001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "simrq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2411.02038 + youngsheen/SimVQ@d8bd94d9ca30273c8bab1b4194d8e1dc0b9d3f70",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/14_SimVQ.md",
+        "sha256": "c38445102200bf64a2ccccf085d1f9799859a5b22b261967d08bab3bf267c2c7"
+      },
+      {
+        "path": "reprodce_data/code/SimVQ/taming/modules/vqvae/quantize.py",
+        "sha256": "c218f1cca9b15c27610ea95617c6dbe1db4c1d62bef87aedd5f08f24537fc55b"
+      },
+      {
+        "path": "reprodce_data/code/SimVQ/configs/imagenet_simvq_128_B.yaml",
+        "sha256": "e72903e03edc61773920ef7a7af04aaaefe84b17fd99ea2be5ff11f78f08942f"
+      }
+    ],
+    "equations": [
+      "quantize.py L28-33: frozen Gaussian base and linear projection",
+      "quantize.py L95-100 legacy=False: beta*commitment + codebook",
+      "imagenet_simvq_128_B.yaml: lr 1e-4, beta 0.25, commit_weight 1.0"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The author trains images with batch 256, while the project freezes batch 4096, 1000 epochs, L=3/K=256, the 512/256/128 item MLP and stage1 sentence-T5 embeddings; the image VQGAN decoder and the author's scheduler are not reused. The project uses 50-epoch warmup + linear decay, AdamW with the project weight decay 1e-4 (the author config does not set one), and commit_weight 1.0. SimVQ's frozen Gaussian base, bias-bearing linear projection, hard nearest selection, beta=0.25 commitment placement and per-batch update are unchanged.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 256,
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card global 4096"
+      },
+      "lr": {
+        "paper": 0.0001,
+        "candidate": 0.0001,
+        "reason": "imagenet_simvq_128_B.yaml learning_rate"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=1000*3, warmup_steps=50*3",
+        "reason": "v2 per-batch update; the old epoch-accumulated step and 1000-step schedule mismatch are removed"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "reconstruction term"
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "commit_weight=1.0; beta 0.25 inside the term"
+        }
+      },
+      "optimizer": {
+        "paper": "AdamW",
+        "candidate": "AdamW"
+      },
+      "weight_decay": {
+        "paper": "not set",
+        "candidate": 0.0001,
+        "reason": "project-frozen weight decay"
+      },
+      "beta": {
+        "paper": 0.25,
+        "candidate": 0.25
+      },
+      "commit_weight": {
+        "paper": 1.0,
+        "candidate": 1.0
+      },
+      "epochs": {
+        "paper": "author image budget",
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      },
+      "hidden_sizes": {
+        "paper": "author encoder",
+        "candidate": [
+          512,
+          256,
+          128
+        ],
+        "reason": "project-frozen tokenizer width"
+      },
+      "codebook_size": {
+        "paper": 1024,
+        "candidate": 256
+      },
+      "levels": {
+        "paper": 4,
+        "candidate": 3
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "frozen_gaussian_base_and_projection",
+        "reference": "author quantize.py: frozen Gaussian nn.Embedding(std=e_dim^-0.5) + learnable nn.Linear(e_dim, e_dim, bias=True)",
+        "candidate": "model/layers.py SimVQLayer",
+        "input": "two levels, dim=4",
+        "max_abs_error": 0.09966152906417847,
+        "threshold": 0.2,
+        "passed": true,
+        "artifact": "results/research/issue910/alignment_metrics.json"
+      },
+      {
+        "name": "codebook_is_the_projection",
+        "reference": "author quantize.py: quant_codebook = embedding_proj(embedding.weight)",
+        "candidate": "model/layers.py SimVQLayer.get_code_embs",
+        "input": "8 codewords, dim=4",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue910/alignment_metrics.json"
+      },
+      {
+        "name": "commitment_beta_placement",
+        "reference": "author quantize.py legacy=False: beta*||sg[z_q]-z||^2 + ||z_q-sg[z]||^2",
+        "candidate": "losses/quantization.py quantization_total",
+        "input": "real model forward",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue910/alignment_metrics.json"
+      },
+      {
+        "name": "loss_sum",
+        "reference": "author objective: reconstruction + quantisation (commit_weight 1.0)",
+        "candidate": "train_rqvae.CRITERION",
+        "input": "12x8 batch",
+        "max_abs_error": 4.470348358154297e-08,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue910/alignment_metrics.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64x8 latent",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue910/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "author training loop steps every mini-batch",
+        "candidate": "train_rqvae.train_epoch with counting AdamW / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue910/alignment_metrics.json"
+      },
+      {
+        "name": "author_parameter_alignment",
+        "reference": "author config: lr 1e-4, beta 0.25, commit_weight 1.0",
+        "candidate": "config/train_config.json + train_rqvae constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue910/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue910/scale_audit.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue910/sentinel/reload.json"
+      },
+      {
+        "name": "pytest_suite",
+        "reference": "the candidate's issue 910 regression suite",
+        "candidate": "7 tests",
+        "input": "pytest tests -q",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_simrq_rq/tests/test_per_batch_and_audit.py"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0012952645774930716,
+      "quantization": 0.03368858993053436
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.14970577892976963,
+      "quantization": 0.9900769848383049
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "The author objective is reconstruction + quantisation with commit_weight 1.0, beta 0.25 placed on the commitment term (legacy=False), and lr 1e-4. Measured weighted losses: reconstruction 0.00129526 and quantization 0.0336886; gradient shares on encoder/rq/decoder are reconstruction 0.150 and quantization 0.990. The auxiliary/primary scalar ratio is 26.009 (>10) and the quantisation gradient share is 0.990 (>0.9): normalization_checked=true was set after confirming the reconstruction target is the raw stage1 embedding (not L2-normalised) and the quantization term is the author's commitment+codebook pair with beta=0.25 and commit_weight=1.0. This is recorded as an imbalance/collapse risk; no parameter tuning was performed.",
+    "artifact": "results/research/issue910/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 1,
+          "perplexity": 1.0,
+          "O_pi": 1.0,
+          "K_eff": 1.0,
+          "sigma2": 5.607687126030214e-05
+        },
+        {
+          "level": 1,
+          "used_codes": 1,
+          "perplexity": 1.0,
+          "O_pi": 1.0,
+          "K_eff": 1.0,
+          "sigma2": 5.607687126030214e-05
+        },
+        {
+          "level": 2,
+          "used_codes": 1,
+          "perplexity": 1.0,
+          "O_pi": 1.0,
+          "K_eff": 1.0,
+          "sigma2": 5.607687126030214e-05
+        }
+      ],
+      "sigma2": 5.607687126030214e-05,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        1,
+        1,
+        1
+      ],
+      "perplexity": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "O_pi_per_level": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "K_eff_per_level": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "O_pi": 1.0,
+      "K_eff": 1.0,
+      "collision": 0.9998992138681717,
+      "raw_unique": 1,
+      "items": 9922
+    },
+    "trend_artifact": "results/research/issue910/dynamics_sentinel.json",
+    "risk": "The run collapses almost immediately: collision is 0.99970 at epoch 5 with 3 unique SIDs, falling to 1 unique SID by epoch 55; at 100 epochs active codes are 1/1/1, K_eff 1.0/1.0/1.0 and O_pi 1.0 under Var(Z). The v2 audit emits both the collision and K_eff degeneration warnings. This is a negative dynamics result; no formal Stage2/Stage3 was started."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #910 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "metrics": {
+      "one_epoch_collision": 0.9994960693408587,
+      "sentinel_collision": 0.9998992138681717
+    }
+  }
+}
