@@ -1,0 +1,20 @@
+{
+  "schema": "genrec.issue923.progress/1",
+  "issue": 923,
+  "infra_mode": "FROZEN",
+  "verdict": "PASS; saturation K<=1.706 enforced; K<1 share 0 recorded; L1 guard detects v33 collapse",
+  "phases": [
+    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
+    {"phase": "copy", "status": "done", "source_files": 16, "destination_files": 25, "identical": 15, "modified": 1, "added": 9, "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
+    {"phase": "red", "status": "done", "evidence": ["PYTEST_RED.log"]},
+    {"phase": "implementation", "status": "done", "modules": ["geokernel_v34_wedge.py", "l1_guard.py"], "k_max": 1.706, "g_prior": 1.0},
+    {"phase": "kernel_tests", "status": "done", "passed": 25, "evidence": ["PYTEST_KERNEL.log"]},
+    {"phase": "target", "status": "done", "target_sha256": "2cf3e5d7c5da2018463babdb762356fa00bf6832e719394bb259d3a1be7caf80", "target_digest": "67dbaf160688f31ecc8de3e52f665da590f4049b60961d77fc17604d8f208a4c", "valid": 9913, "evidence": ["BUILD_TARGET.log", "MEASUREMENT.json"]},
+    {"phase": "full_tests", "status": "done", "passed": 61, "evidence": ["PYTEST_FULL.log"]},
+    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
+    {"phase": "cuda_smoke", "status": "done", "exit": 0, "device": "NVIDIA A100-SXM4-40GB", "evidence": ["CUDA_SMOKE.log"]},
+    {"phase": "measurement", "status": "done", "kernel_max": 1.7041310300640602, "dynamic_range": 1.4869787824933296, "k_lt_one_share": 0.0, "evidence": ["MEASUREMENT.json", "L1_GUARD_ON_V33.json"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit evidence, push, comment, close #923"
+}
