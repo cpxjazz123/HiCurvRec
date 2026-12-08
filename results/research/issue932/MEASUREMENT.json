@@ -1,0 +1,56 @@
+{
+  "schema": "genrec.issue932.measurement/1",
+  "target_sha256": "ebcc9475f77070b200452df3b35d9c7b4b406dfb58d737ba28aa3b203cb9c266",
+  "target_digest": "c2ea630e52cee4933244bad28197afa635ab0b489cffa4723f406eb67adecffe",
+  "valid": 9754,
+  "motif_edges": 786506,
+  "gain": 0.11637523745540235,
+  "g_ref": 0.40509366091111926,
+  "x": 0.2872798285553424,
+  "cap_power": 1.315,
+  "x_power": 0.1939417230893945,
+  "cap_pos": 1.1939417230893945,
+  "cap_neg": 1.2909125846340919,
+  "cap_rule": "cap1=1+x^p; cap2=1+1.5*x^p, x=g/G_REF",
+  "wedge_reproduction": {
+    "caps": [
+      2.0,
+      2.5
+    ],
+    "abs_error": 0.0
+  },
+  "kernel_v30": {
+    "min": 0.8605199741457888,
+    "q50": 1.0,
+    "max": 1.1459944818854206,
+    "mean": 1.0076585005880676,
+    "dynamic_range": 1.3317465210764148,
+    "enhanced_share": 0.4999987285538826,
+    "damped_share": 0.4999987285538826
+  },
+  "kernel_v29": {
+    "min": 0.8466327101898216,
+    "q50": 1.0,
+    "max": 1.1569540521572277,
+    "mean": 1.0081721385121682,
+    "dynamic_range": 1.366535970359366
+  },
+  "kernel_v28_m4": {
+    "min": 0.7928793701655797,
+    "q50": 1.0,
+    "max": 1.2522567158480946,
+    "mean": 1.0151031671411646,
+    "dynamic_range": 1.5793786078537793
+  },
+  "v20_target_range": 1.2480121768347265,
+  "range_deviation_pct": 6.709417247358887,
+  "within_5pct": false,
+  "reachable_min_range_caps1": 1.2609099846301277,
+  "reachable_min_deviation_pct": 1.0334681051040115,
+  "p2_range": 1.2907840696978994,
+  "p2_deviation_pct": 3.4272015655851327,
+  "coords_vs_v29_procrustes": 0.007852518038949262,
+  "coords_vs_v28_procrustes": 0.03609109791620352,
+  "k_lt_one_share": 0.4999987285538826,
+  "note": "p=1.315 as fixed by the issue gives range 1.33175 (6.71% above v20's 1.24801), so the <=5% second-stage gate is NOT met. The caps family reaches 1.26091 at caps=1 (p->inf, +1.03%) and 1.29078 at p=2.0 (+3.43%); p was NOT changed because the issue fixes p=1.315 and forbids test tuning."
+}
