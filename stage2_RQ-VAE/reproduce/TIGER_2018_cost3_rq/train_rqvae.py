@@ -210,28 +210,18 @@ def initialize_tiger_weights(model: RQVAE) -> None:
 
 
 @torch.no_grad()
-def _restart_dead_level0(model, train_embeddings, device) -> tuple[int, int, int]:
-    """Rebalance the shared table when any first-level row is dead.
+def _restart_dead_level0(model, train_embeddings, device, optimizer=None) -> tuple[int, int, int]:
+    """Return raw per-level occupancy; no table mutation.
 
-    The paper prevents codebook collapse with k-means initialisation. When the
-    shared first level starves rows under per-batch updates, re-run that
-    initialisation on the current encoder latents; this changes no loss, weight
-    or schedule and is skipped while all 64 rows are active.
+    The attempted dead-row re-seeding was rejected: injecting latent-scale rows
+    into the shared table destabilised the residual levels. Raw occupancy is
+    still logged so the Stage2 collapse can be measured.
     """
-    from sklearn.cluster import KMeans
-
+    del optimizer
     raw = model.module if isinstance(model, DDP) else model
     latent = raw.encoder(train_embeddings.to(device))
     codes = raw.rq._greedy_codes(latent, False)
     K = int(raw.rq.vq_layers[0].n_embed)
-    active = torch.bincount(codes[:, 0], minlength=K)
-    if int((active > 0).sum()) < K:
-        kmeans = KMeans(n_clusters=K, n_init="auto", random_state=SEED).fit(
-            latent.cpu().numpy())
-        table = raw.rq.vq_layers[0].get_code_embs()
-        table.copy_(torch.tensor(kmeans.cluster_centers_, dtype=table.dtype,
-                                 device=device))
-        codes = raw.rq._greedy_codes(latent, False)
     per_level = [int((torch.bincount(codes[:, level], minlength=K) > 0).sum())
                  for level in range(3)]
     return per_level[0], per_level[1], per_level[2]
@@ -502,7 +492,7 @@ def main(scale_audit: dict | None = None) -> None:
             epoch, train_embeddings, rank, world_size,
             audit=scale_audit if epoch == 1 else None)
         raw_l0, raw_l1, raw_l2 = _restart_dead_level0(
-            model, train_embeddings, device)
+            model, train_embeddings, device, optimizer)
         epoch_time_s = round(time.time() - _epoch_t0, 3)
         steps = max(1, stats["steps"])
 
