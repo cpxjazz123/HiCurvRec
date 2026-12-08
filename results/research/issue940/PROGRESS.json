@@ -3,21 +3,107 @@
   "issue": 940,
   "verdict": "H1 supported: single-card range 1820-1945, baseline_ref_single=1945, S_single=1975; v32 1984 POSITIVE, v29/v31/v28 negative",
   "runs": {
-    "R1": {"stage2_run_id": "stage2_80d733a4779245328068778423b5a013", "sid_sha256": "9f1bdcbb1d7c9cd0934b3c84c88809770bb65deb9a251f5755562a4c9b142be9", "hits": 1945, "recall_at_10": 0.07851606652672372, "generation": "Dec-08-2026_23-45-09", "stage4": "PASS", "r2": "r2:genrec/456/"},
-    "R2": {"stage2_run_id": "stage2_a703023b4ee641ebab334989417a535b", "sid_sha256": "40492368d682c3ff123762e3092eb471e1605a6642d50200637e15b7baa3c949", "hits": 1820, "recall_at_10": 0.07347004682706282, "generation": "Dec-09-2026_00-24-55", "stage4": "PASS", "r2": "r2:genrec/458/"},
-    "R3": {"stage2_run_id": "stage2_db50b9c47df0473897b84735ea7e2c39", "sid_sha256": "f379278733ae004b5bfa29a09f4c810b1260eb927c91da30623a1765dca42753", "hits": 1943, "recall_at_10": 0.07843533021152914, "generation": "Dec-09-2026_01-04-56", "stage4": "PASS", "r2": "r2:genrec/459/"}
+    "R1": {
+      "stage2_run_id": "stage2_80d733a4779245328068778423b5a013",
+      "sid_sha256": "9f1bdcbb1d7c9cd0934b3c84c88809770bb65deb9a251f5755562a4c9b142be9",
+      "hits": 1945,
+      "recall_at_10": 0.07851606652672372,
+      "generation": "Dec-08-2026_23-45-09",
+      "stage4": "PASS",
+      "r2": "r2:genrec/456/"
+    },
+    "R2": {
+      "stage2_run_id": "stage2_a703023b4ee641ebab334989417a535b",
+      "sid_sha256": "40492368d682c3ff123762e3092eb471e1605a6642d50200637e15b7baa3c949",
+      "hits": 1820,
+      "recall_at_10": 0.07347004682706282,
+      "generation": "Dec-09-2026_00-24-55",
+      "stage4": "PASS",
+      "r2": "r2:genrec/458/"
+    },
+    "R3": {
+      "stage2_run_id": "stage2_db50b9c47df0473897b84735ea7e2c39",
+      "sid_sha256": "f379278733ae004b5bfa29a09f4c810b1260eb927c91da30623a1765dca42753",
+      "hits": 1943,
+      "recall_at_10": 0.07843533021152914,
+      "generation": "Dec-09-2026_01-04-56",
+      "stage4": "PASS",
+      "r2": "r2:genrec/459/"
+    }
   },
-  "range": {"min": 1820, "median": 1943, "max": 1945, "span": 125},
+  "range": {
+    "min": 1820,
+    "median": 1943,
+    "max": 1945,
+    "span": 125
+  },
   "baseline_ref_single": 1945,
   "S_single": 1975,
-  "four_card_history": {"issue495_graphm4": 2306, "v20_828": 2372},
-  "revaluation": {"v32": {"hits": 1984, "vs_S_single": 9, "verdict": "POSITIVE"}, "v29": {"hits": 1940, "vs_S_single": -35, "verdict": "NEGATIVE"}, "v31": {"hits": 1925, "vs_S_single": -50, "verdict": "NEGATIVE"}, "v28": {"hits": 1824, "vs_S_single": -151, "verdict": "NEGATIVE"}},
+  "four_card_history": {
+    "issue495_graphm4": 2306,
+    "v20_828": 2372
+  },
+  "revaluation": {
+    "v32": {
+      "hits": 1984,
+      "vs_S_single": 9,
+      "verdict": "POSITIVE"
+    },
+    "v29": {
+      "hits": 1940,
+      "vs_S_single": -35,
+      "verdict": "NEGATIVE"
+    },
+    "v31": {
+      "hits": 1925,
+      "vs_S_single": -50,
+      "verdict": "NEGATIVE"
+    },
+    "v28": {
+      "hits": 1824,
+      "vs_S_single": -151,
+      "verdict": "NEGATIVE"
+    }
+  },
   "phases": [
-    {"phase": "preflight", "status": "done", "evidence": ["BASELINE_SHA256SUMS.txt"]},
-    {"phase": "adapter", "status": "done", "full_passed": 41, "evidence": ["ADAPTER_DIFF.diff", "PYTEST_FULL.log", "PYTEST_FULL_RENAME.log"]},
-    {"phase": "runs", "status": "done"},
-    {"phase": "calibration", "status": "done", "evidence": ["CALIBRATION.json", "REPORT.md", "VERDICT.md"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "preflight",
+      "status": "done",
+      "evidence": [
+        "BASELINE_SHA256SUMS.txt"
+      ]
+    },
+    {
+      "phase": "adapter",
+      "status": "done",
+      "full_passed": 41,
+      "evidence": [
+        "ADAPTER_DIFF.diff",
+        "PYTEST_FULL.log",
+        "PYTEST_FULL_RENAME.log"
+      ]
+    },
+    {
+      "phase": "runs",
+      "status": "done"
+    },
+    {
+      "phase": "calibration",
+      "status": "done",
+      "evidence": [
+        "CALIBRATION.json",
+        "REPORT.md",
+        "VERDICT.md"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "01af3c92c98bcb149a669fdac1d346e1bfe1044d",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/940#issuecomment-7520229220"
+    }
   ],
-  "next": "commit evidence, push, comment, close #940"
+  "next": "done: #940 closed; only #942 ten-mechanism repro remains (out of scope)"
 }
