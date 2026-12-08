@@ -1,0 +1,339 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-08T13:19:21+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq",
+    "commit": "b46f744492ca2d9f541395da2764d4ea09d5b391",
+    "source_digest": "e6a5c50f3c382f1faa566d1986d885ca1cc78d49f952851778b08c591ff5a39f",
+    "config_sha256": "61525686d2c9f97673cd430a67d2a4e10b4f7bdf92918aa9bd9ef56a944865a6",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 1024,
+      "LR": 0.0001,
+      "WEIGHT_DECAY": 0.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "qinco",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 0,
+      "GRADIENT_CLIP_NORM": 0.0,
+      "OPTIMIZER": "Adam",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2401.14732",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/10_QINCo.md",
+        "sha256": "bbffd6f2a0c59116d3da8a01dd9a2af6698c8f52c5f032260e09670cca65a8a5"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/qinco_v1/train_qinco.py",
+        "sha256": "29062f5981d4b89bc583d6babc554c0cbefacbb8a08acb0bfe4a5a84912f1fb6"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/qinco_v1/model_qinco.py",
+        "sha256": "042a741b2574c32dc46e40e1ef737daaa961732b68b54e5060899b5a575a7d5a"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/qinco_v1/codec_qinco.py",
+        "sha256": "89f1686e3b0898fad796dd74766d2bfb6a3a75b3553a44de7f01a953c0b803cb"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/config/qinco_cfg.yaml",
+        "sha256": "4b913ff8c6e5a21ddbf4af44611df855103fddeb73bfaccf90c7849a2a55b94d"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/config/model_args/qinco1.yaml",
+        "sha256": "0b4f59213dec7c1a5730ceaf1d7daa6572116c1c88a4908e51d36d5120361e48"
+      },
+      {
+        "path": "reprodce_data/code/Qinco/qinco/qinco_tasks.py",
+        "sha256": "d0482e3a55941c6232c5fd5844686ca660bc2db9fa648e2f19fdb74db218f0aa"
+      }
+    ],
+    "equations": [
+      "Eq. (2)-(3): min_k ||r^m - f_theta_m(xhat^m, cbar_k^m)||^2",
+      "Algorithm 1: hard integer selection, then the differentiable prefix pass"
+    ],
+    "code_commit": "5a324954d5c9b3700d4407d6cc24c3db6e52890e"
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "QINCo1 defaults are M=8 sub-quantizers, L=16 residual blocks, hidden 256, K=256, batch 1024, lr 1e-4, Adam, no weight decay and no gradient clipping; qinco_v1 defaults to L=4, hidden 256. The project keeps the frozen 3-level SID contract (M=3, K=256, dim 32), its 4-block/64-wide conditional network, and a 768-d item input instead of an image/vector database. It holds out 10% of the training vectors (992 of 9,922) for the author's plateau MSE and measures that MSE at the encoder latent, because the project wrapper has an encoder in front of the RQ stack. The trainer keeps the baseline decoder reconstruction and quantisation terms required by the frozen RQ-VAE/decoder contract; the QINCo codebooks and conditional networks still receive gradients only through the summed prefix reconstruction (verified below).",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 1024,
+        "candidate": 1024,
+        "reason": "qinco1.yaml batch: 1024; single-card branch keeps it"
+      },
+      "lr": {
+        "paper": 0.0001,
+        "candidate": 0.0001,
+        "reason": "qinco1.yaml lr and qinco_v1 --lr default"
+      },
+      "step_per_epoch": {
+        "paper": "optimizer.step() every mini-batch in train_one_epoch; ReduceLROnPlateau stepped once per epoch on held-out MSE",
+        "candidate": "optimizer step every mini-batch (9 per epoch); scheduler step once per epoch on held-out MSE",
+        "reason": "Issue #852 removed the epoch-accumulated single update; the QINCo1 scheduler is epoch-level in the author code"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 0.0,
+          "candidate": 1.0,
+          "reason": "project decoder contract; author QINCo has no decoder"
+        },
+        "quantization": {
+          "paper": 0.0,
+          "candidate": 1.0,
+          "reason": "frozen RQ-VAE codebook/commitment wrapper; codebook side detached for QINCo parameters"
+        },
+        "prefix_reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "summed per-level MSEs, same /batch/dim normalisation"
+        }
+      },
+      "optimizer": {
+        "paper": "Adam",
+        "candidate": "Adam"
+      },
+      "weight_decay": {
+        "paper": 0.0,
+        "candidate": 0.0
+      },
+      "gradient_clip": {
+        "paper": 0.0,
+        "candidate": 0.0
+      },
+      "scheduler": {
+        "paper": "reduce_lr_plateau(factor 0.1, patience 10, min_lr 1e-2*lr, threshold 1e-10)",
+        "candidate": "same"
+      }
+    },
+    "epochs": 1000,
+    "architecture": {
+      "levels": {
+        "paper": 8,
+        "candidate": 3
+      },
+      "blocks": {
+        "paper": 16,
+        "candidate": 4
+      },
+      "hidden": {
+        "paper": 256,
+        "candidate": 64
+      },
+      "codebook_size": {
+        "paper": 256,
+        "candidate": 256
+      }
+    }
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "conditional_candidates_match_author",
+        "reference": "Qinco v1 model_qinco.py QINCoStep.decode: c + MLPconcat([c, xhat]) then L residual blocks, independently reimplemented",
+        "candidate": "model/qinco.py QincoLayer.candidate_vectors",
+        "input": "7x8 random stack, 16 codewords",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue852/alignment_metrics.json"
+      },
+      {
+        "name": "hard_two_segment_selection",
+        "reference": "paper Eq. (2)-(3): hard argmin over every candidate, integer codes fixed before the differentiable prefix pass",
+        "candidate": "model/layers.py RQLayer._qinco_forward",
+        "input": "7x8 real stack, 3 levels",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue852/alignment_metrics.json"
+      },
+      {
+        "name": "prefix_only_qinco_gradient",
+        "reference": "author trains codebooks/conditional nets only through the summed prefix reconstruction MSE",
+        "candidate": "train_rqvae loss vs prefix-only autograd",
+        "input": "8 items, real stack",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue852/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_step",
+        "reference": "qinco_v1/train_qinco.py train_one_epoch: optimizer.step() inside the mini-batch loop",
+        "candidate": "train_rqvae.train_epoch with a counting Adam",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue852/alignment_metrics.json"
+      },
+      {
+        "name": "author_parameter_alignment",
+        "reference": "qinco1.yaml / train_qinco.py: Adam, lr 1e-4, wd 0, no clip, batch 1024; reduce_lr_plateau(factor 0.1, patience 10, min_lr 1e-2*lr, 1e-10)",
+        "candidate": "config/train_config.json + train_rqvae constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue852/alignment_metrics.json"
+      },
+      {
+        "name": "plateau_scheduler_semantics",
+        "reference": "qinco/qinco_tasks.py step_scheduler: reduce_lr_plateau steps once per epoch on validation MSE",
+        "candidate": "ReduceLROnPlateau wired to the held-out vector MSE",
+        "input": "patience 10 then factor 0.1",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue852/alignment_metrics.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "the saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue852/sentinel/reload.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates, the held-out plateau metric and the SID export",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue852/scale_audit.json"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.000505636096931994,
+      "quantization": 0.001050479814875871,
+      "prefix_reconstruction": 0.0025211513973772528,
+      "total": 0.0037381118163466454
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.013365776086161667,
+      "quantization": 0.014175501998579568,
+      "prefix_reconstruction": 0.997801666892425
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "raw_auxiliary": {
+      "quantization": 0.001050479814875871,
+      "prefix_reconstruction": 0.0025211513973772528
+    },
+    "normalization_checked": true,
+    "imbalance_note": "The author's QINCo objective is the summed prefix MSE with unit weight; the project wrapper adds decoder reconstruction and the frozen RQ-VAE quantisation term. Measured losses: reconstruction 0.000506, quantisation 0.00105, prefix 0.00252; gradient shares on encoder/rq/decoder are reconstruction 0.013, quantisation 0.014, prefix 0.998. The prefix share reflects the paper's multi-prefix objective, not a scale mismatch: each prefix is an MSE in the same normalisation (sum / batch / dim).",
+    "artifact": "results/research/issue852/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 1024,
+    "steps_per_epoch": 9,
+    "metrics": {
+      "active_codes": [
+        3,
+        5,
+        14
+      ],
+      "perplexity": [
+        1.0020586387699804,
+        2.64358317816894,
+        4.802212963071074
+      ],
+      "O_pi_per_level": [
+        0.9995969164197532,
+        0.4191677519352587,
+        0.2590308791672992
+      ],
+      "K_eff_per_level": [
+        1.0004032461221375,
+        2.385679707904753,
+        3.860543589299769
+      ],
+      "O_pi": 0.9995969164197532,
+      "K_eff": 1.0004032461221375,
+      "collision": 0.9981858496270913,
+      "raw_unique": 18,
+      "items": 9922,
+      "sigma2": "per-level residual variance",
+      "level_metrics": [
+        {
+          "level": 0,
+          "used_codes": 3,
+          "perplexity": 1.0020586387699804,
+          "O_pi": 0.9995969164197532,
+          "K_eff": 1.0004032461221375,
+          "sigma2": 1.6299368326144759e-06,
+          "codebook": "embedding table"
+        },
+        {
+          "level": 1,
+          "used_codes": 5,
+          "perplexity": 2.64358317816894,
+          "O_pi": 0.4191677519352587,
+          "K_eff": 2.385679707904753,
+          "sigma2": 1.6258015875791898e-06,
+          "codebook": "base table"
+        },
+        {
+          "level": 2,
+          "used_codes": 14,
+          "perplexity": 4.802212963071074,
+          "O_pi": 0.2590308791672992,
+          "K_eff": 3.860543589299769,
+          "sigma2": 7.147561973397387e-07,
+          "codebook": "base table"
+        }
+      ],
+      "reload_differing_items": 0
+    },
+    "trend_artifact": "results/research/issue852/dynamics_sentinel.json",
+    "risk": "Per-batch Adam with the author parameters replaces the old v1 epoch-level update that collapsed to collision 0.9985; the 100-epoch sentinel records collision 0.9982, active [3, 5, 14], K_eff [1.0004032461221375, 2.385679707904753, 3.860543589299769]. The conditional codebook has no shared table, so O_pi/K_eff use the base codeword table with the selected-candidate prior."
+  },
+  "experiment_records": {
+    "stage2_run": "stage2_caac5a95cd4e461b95a6ba106bd83d0b",
+    "sid_sha256": "445bcd4005e95f1cac12e7249c596ac69f7415d386660b9cbedfea172384046d",
+    "collision": 0.9983874218907478,
+    "stage3_generation": "Dec-09-2026_00-26-18",
+    "r10": 0.07916195704828032,
+    "stage4": "PASS",
+    "r2": "r2:genrec/457",
+    "note": "authorised by issue #941; collision gate waived; guard downgraded to warning in b46f744492ca"
+  }
+}

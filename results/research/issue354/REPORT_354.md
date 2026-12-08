@@ -84,7 +84,7 @@
 | DRQ-K | 0.0481 | 0.07993 | 未过线 |
 | R3 | 0.8729（拒，越闸 waived） | **0.07759**（Issue #728；冻结 trainer a0780aa6、global batch 4096、world_size 1） | 未入场；坍缩退化测量 |
 | Rotation2 | 0.4261（越闸 waived） | **0.07860**（冻结 trainer a0780aa6、global batch 4096、world_size 1） | 未过 0.0845；对齐 ALIGNED |
-| QINCo3 | 0.9985（越闸 waived） | **0.08356**（冻结 trainer a0780aa6、global batch 4096、world_size 1） | 未过 0.0845；对齐 ALIGNED |
+| QINCo3 | **0.9984（越闸 waived）** | **0.07916** | 未过 0.0845；#941 v2 |
 
 即：十机制中 **四组**（LETTER、CoST、QuaSID、GRIT）的忠实复现实现在冻结 Stage3 上高于 0.0845；三组闸门拒；其余三组复现低于线。此前总表里的 CoST 0.0781 / QuaSID 0.0780 / GRIT 0.9998 属旧树或早期变体，被本轮同 SID 复核取代。
 
@@ -125,7 +125,7 @@
 | RQ-OPQ (OneSearch) | **ALIGNED** | #841 RQ-Kmeans 粗层 + 可学习正交 R + 两个 16-d PQ 码本、FAISS OPQ2 对照;#914 补 per-batch optimizer/orthogonalize_/scheduler step(3/3)、σ²=Var(Z) 与 max|RᵀR−I| 诊断;100-epoch sentinel collision 0.1529、正交误差 4.22e-7、K_eff 2.26/2.41/24.17; #915 正式 Stage2/Stage3 实跑 R@10 0.063580（单卡 batch 1024，非参考 4096） |
 | HyperVQ | **ALIGNED** | #790 Poincaré MLR 超平面代表点、unidirectional MLR logits、Gumbel-STE;#916 补 per-batch optimizer/scheduler step(3/3)、论文 Adam lr=3e-4、σ²=Var(Z);100-epoch sentinel collision 0.9976、K_eff 1.028/1.194/1.032,记录为坍缩负结果 |
 | GRIT | **ALIGNED** | #661 补低秩 M=AB^T、行 L2 归一化与 W 谱裁剪；#731 单卡块损失按 `chunk_items/epoch_items` 加权（2+1/1+2 误差 9.31e-8，旧 4.38e-2/2.04e-2）、式 (2) 前向/解析编码器梯度、`rank=8` 共享变换与 `||W_eff||_2<=1`、真实多层 reload；证据 `.../4e84df58a52b__89025595906a__issue731.json`，前序 `.../ed062526a4a3__89025595906a__issue661.json`；#936 v2 原地重对齐：per-batch Adam 分组 1e-3/2e-3/5e-4、τ_W=2.0、W identity 初始化、Eq. 5a 重建、Protocol 10.2 usage floor/dead reset；证据 `.../c7546a17a522__1dd94f90251c__issue936.json`，100-epoch sentinel collision 0.6035>0.40 仍告警 ；#939 正式 Stage2/3：collision 0.1979、R@10 0.080615、Stage4 PASS、R2 455 |
-| QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks；#668 基础码字先进入仿射/残差块；#669 残差 MLP 全去偏置；#670 传统残差 KMeans 初始化；#671 码本/条件网络只从前缀重建和取梯度；证据 `.../ec5d9833315d__41abb9add194__issue671.json` |
+| QINCo | **ALIGNED** | #662 条件网络 affine+L=4 residual blocks；#668 基础码字先进入仿射/残差块；#669 残差 MLP 全去偏置；#670 传统残差 KMeans 初始化；#671 码本/条件网络只从前缀重建和取梯度；证据 `.../ec5d9833315d__41abb9add194__issue671.json` ；#941 正式 Stage2/3：guard 降级为 warning 后完成，collision 0.9984 waived、R@10 0.079162、Stage4 PASS、R2 457 |
 
 ### 2026-12-05 #666：Rotation 重建路径恢复单次旋转
 
