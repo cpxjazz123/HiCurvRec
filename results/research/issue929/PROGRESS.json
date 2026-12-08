@@ -1,0 +1,19 @@
+{
+  "schema": "genrec.issue929.progress/1",
+  "issue": 929,
+  "infra_mode": "FROZEN",
+  "verdict": "PASS; wedge caps 2.0/2.5 reproduced exactly; m4 caps 1.287280/1.430920; range 1.3665x",
+  "phases": [
+    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
+    {"phase": "copy", "status": "done", "source_files": 17, "destination_files": 26, "identical": 16, "modified": 1, "added": 9, "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
+    {"phase": "red", "status": "done", "evidence": ["PYTEST_RED.log"]},
+    {"phase": "implementation", "status": "done", "module": "geokernel_v29_m4.py", "g_ref": 0.40509366091111926},
+    {"phase": "kernel_tests", "status": "done", "passed": 27, "evidence": ["PYTEST_KERNEL.log"]},
+    {"phase": "target", "status": "done", "target_sha256": "fbe0a71ce5a620dc3c9fc1ba6febed405e530327d91af3926c70afc61ae89c7a", "target_digest": "71286a2ce3843f96bbe3701982f8986ff347c6497597b8d944fbff344aa1c4ba", "valid": 9754, "cap_pos": 1.2872798285553424, "cap_neg": 1.4309197428330136, "evidence": ["BUILD_TARGET.log", "MEASUREMENT.json"]},
+    {"phase": "full_tests", "status": "done", "passed": 65, "evidence": ["PYTEST_FULL.log"]},
+    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
+    {"phase": "cuda_smoke", "status": "done", "exit": 0, "device": "NVIDIA A100-SXM4-40GB", "evidence": ["CUDA_SMOKE.log"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit evidence, push, comment, close #929"
+}

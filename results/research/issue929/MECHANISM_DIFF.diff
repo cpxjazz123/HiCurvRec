@@ -1,0 +1,84 @@
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq: curvdiff_m4.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq: geokernel_v29_m4.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq: l1_guard_capacity.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq/scripts: build_target_v29.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq/scripts: cuda_smoke.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq/tests: test_geokernel_v29_m4.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq/tests: test_l1_guard_capacity.py
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq/tests: test_v29_mutations.py
+diff -ru -x __pycache__ /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphm4_rq/train_rqvae.py /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq/train_rqvae.py
+--- /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphm4_rq/train_rqvae.py	2026-12-02 20:45:30.000000000 +1100
++++ /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq/train_rqvae.py	2026-12-08 20:30:13.000000000 +1100
+@@ -49,13 +49,14 @@
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
+ import graphm4 as GM4
++import geokernel_v29_m4 as GK
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphm4_rq"
+-if ARM_NAME != "TIGER_2018_graphm4_rq":
++ARM_NAME = "TIGER_2018_graphm4_geokernel_v29_rq"
++if ARM_NAME != "TIGER_2018_graphm4_geokernel_v29_rq":
+     raise RuntimeError(
+-        f"only the 'TIGER_2018_graphm4_rq' mechanism may run in this tree; got {ARM_NAME!r}"
++        f"only the 'TIGER_2018_graphm4_geokernel_v29_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+     )
+ ARM_VARIANT = "R48C0A"
+ 
+@@ -97,7 +98,8 @@
+ OUTPUT_JSON = RESULT_DIR / "item_sids.json"
+ CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
+ LOG_DIR = RESULT_DIR / "logs"
+-MOTIF_TARGET = REPO_ROOT.joinpath(*GM4.TARGET_REL)
++MOTIF_TARGET = REPO_ROOT.joinpath(*GK.TARGET_REL)
++MOTIF_IDENTITY = REPO_ROOT.joinpath(*GK.IDENTITY_REL)
+ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
+ 
+ 
+@@ -337,8 +339,11 @@
+     if XAVIER_INIT:
+         initialize_tiger_weights(model)
+ 
+-    if _sha256_file(MOTIF_TARGET) != GM4.TARGET_SHA256:
+-        raise ValueError("square-motif coordinate target sha256 mismatch for issue #495")
++    identity = GK.load_identity(MOTIF_IDENTITY)
++    if Path(identity["target_path"]) != MOTIF_TARGET:
++        raise ValueError("geokernel v29 m4 target path disagrees with the frozen identity")
++    if _sha256_file(MOTIF_TARGET) != identity["target_sha256"]:
++        raise ValueError("geokernel v29 m4 target sha256 mismatch for issue #929")
+     target = GraphTarget(MOTIF_TARGET)
+     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
+         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+@@ -415,7 +420,7 @@
+         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
+         all_items=len(all_embeddings), train_items=len(train_embeddings),
+         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
+-        mechanism="square_motif_spectral_coordinate",
++        mechanism="gain_adaptive_caps_geo_kernel_v29_m4",
+         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
+         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+@@ -615,7 +620,7 @@
+             head_path,
+         )
+         head_meta = {
+-            "schema": "genrec.issue495.motif_coordinate_head/1",
++            "schema": "genrec.issue929.graphm4_geokernel_v29_head/1",
+             "head": str(head_path),
+             "head_sha256": _sha256_file(head_path),
+             "input_dim": CODEBOOK_DIM,
+@@ -659,9 +664,9 @@
+         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
+         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+         summary = {
+-            "issue": 495,
++            "issue": 929,
+             "arm": ARM_NAME,
+-            "mechanism": "square_motif_spectral_coordinate",
++            "mechanism": "gain_adaptive_caps_geo_kernel_v29_m4",
+             "epochs": EPOCHS,
+             "world_size": world_size,
+             "single_card": single,
+Only in /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v29_rq: zero_diag_m4.py
