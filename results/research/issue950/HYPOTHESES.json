@@ -1,0 +1,11 @@
+{
+  "schema": "genrec.issue950.hypotheses/1",
+  "issue": 950,
+  "question": "Is the v33 L2 gap caused by L2 codebook capacity/allocation or by the absence of direct supervision on the L2 cumulative embedding?",
+  "hypotheses": [
+    {"id": "H1", "statement": "L2 capacity/allocation is healthy (256/256 codes used, balanced top1, prefix collision comparable to v23); the gap is the missing direct supervision on the L2 cumulative embedding, so a curvature-gated L2 loss should help.", "prediction": "v33 and v23 have comparable L2 occupancy and prefix collisions; the conditional L2|L1 differs while L2 codes are fully used."},
+    {"id": "H0", "statement": "L2 codes are underused or badly allocated, so supervision alone cannot help.", "prediction": "Few L2 codes used or a dominant L2 code share."}
+  ],
+  "discrimination": "Compare v33 and v23 L2 occupancy, top1 share, prefix2/triple collisions and conditional L2|L1; then implement the gated L2 loss with a bitwise g=0 degeneration test.",
+  "falsifiable": true
+}

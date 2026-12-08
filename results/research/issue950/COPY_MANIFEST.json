@@ -1,0 +1,53 @@
+{
+  "schema": "genrec.issue950.copy_manifest/1",
+  "source": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v34_rq",
+  "repo_sha": "43b551d99fee53cdb083a1f82bcc60bf5e72a0e5",
+  "source_files": 17,
+  "destination_files": 29,
+  "identical": [
+    "graphcoord.py",
+    "graphcoord_reference.py",
+    "graphm3.py",
+    "graphm3_reference.py",
+    "model/__init__.py",
+    "model/layers.py",
+    "model/model.py",
+    "model/utils.py",
+    "scripts/ddp_smoke.py",
+    "scripts/grad_check.py",
+    "tests/test_graphcoord_grad.py",
+    "tests/test_graphcoord_known.py",
+    "tests/test_graphcoord_mutation.py",
+    "tests/test_graphm3.py",
+    "tests/test_reference.py",
+    "tests/test_trainer_wiring.py"
+  ],
+  "modified": [
+    "train_rqvae.py"
+  ],
+  "added": [
+    "curvdiff_m3.py",
+    "geokernel_v34_m3.py",
+    "l1_guard_capacity.py",
+    "scripts/build_target_v34.py",
+    "scripts/cuda_smoke.py",
+    "tests/test_geokernel_v34_m3.py",
+    "tests/test_l1_guard_capacity.py",
+    "tests/test_v34_centering.py",
+    "tests/test_v34_l2.py",
+    "tests/test_v34_l2_mutations.py",
+    "tests/test_v34_mutations.py",
+    "zero_diag.py"
+  ],
+  "removed": [],
+  "model_zero_diff": true,
+  "graphcoord_zero_diff": true,
+  "graphcoord_sha256": "f29fb0be178e10080a7c663f32bb9a65a56797381890f817629b2ba697ee4222",
+  "target_sha256": "3aab7c28baa9528e043a83838fdc5094145d5c8f116e5beaabca899740c8340c",
+  "l2_supervision": {
+    "weight": 0.02,
+    "gate_source": "target identity gain",
+    "zero_curvature": "bitwise neutral"
+  }
+}

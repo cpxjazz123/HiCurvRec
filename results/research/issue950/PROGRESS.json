@@ -1,0 +1,16 @@
+{
+  "schema": "genrec.issue950.progress/1",
+  "issue": 950,
+  "verdict": "PASS: gated L2 supervision, lambda2=0.02, g=identity gain, g=0 bitwise neutral; 87 tests, gloo+CUDA OK",
+  "phases": [
+    {"phase": "diagnosis", "status": "done", "v33_l2_used": 256, "v23_l2_used": 256, "v33_prefix2": 0.4296512799838742, "v23_prefix2": 0.4297520661157025, "v33_cond_L2L1": 0.3073805259685173, "v23_cond_L2L1": 0.3450320512820513, "evidence": ["L2_DIAGNOSIS.md"]},
+    {"phase": "copy", "status": "done", "source_files": 17, "destination_files": 29, "identical": 16, "modified": 1, "added": 12, "model_zero_diff": true, "graphcoord_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
+    {"phase": "implementation", "status": "done", "module": "geokernel_v34_m3.py", "l2_weight": 0.02, "gate": 0.16092168717454267},
+    {"phase": "target", "status": "done", "target_sha256": "3aab7c28baa9528e043a83838fdc5094145d5c8f116e5beaabca899740c8340c", "target_digest": "b92e47a6d5dbca6115dbd1deccd2980d4ec0e36670b1ab67a184c4f1c8f7569c", "valid": 7852, "motif_edges": 146894, "identical_to_v33": true, "evidence": ["BUILD_TARGET.log"]},
+    {"phase": "tests", "status": "done", "full_passed": 87, "evidence": ["PYTEST_KERNEL.log", "PYTEST_FULL.log"]},
+    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
+    {"phase": "cuda_smoke", "status": "done", "exit": 0, "evidence": ["CUDA_SMOKE.log"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit evidence, push, comment, close #950"
+}

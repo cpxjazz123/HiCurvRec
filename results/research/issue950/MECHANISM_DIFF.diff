@@ -1,0 +1,209 @@
+diff --git a/stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq/train_rqvae.py b/stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v34_rq/train_rqvae.py
+index 03ff20932..74283345c 100644
+--- a/stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq/train_rqvae.py
++++ b/stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_v34_rq/train_rqvae.py
+@@ -49,13 +49,14 @@ from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
+ from model import RQVAE
+ from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
+ import graphm3 as GM3
++import geokernel_v34_m3 as GK
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphm3_rq"
+-if ARM_NAME != "TIGER_2018_graphm3_rq":
++ARM_NAME = "TIGER_2018_graphm3_geokernel_v34_rq"
++if ARM_NAME != "TIGER_2018_graphm3_geokernel_v34_rq":
+     raise RuntimeError(
+-        f"only the 'TIGER_2018_graphm3_rq' mechanism may run in this tree; got {ARM_NAME!r}"
++        f"only the 'TIGER_2018_graphm3_geokernel_v34_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+     )
+ ARM_VARIANT = "R48C0A"
+ 
+@@ -97,13 +98,15 @@ OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
+ OUTPUT_JSON = RESULT_DIR / "item_sids.json"
+ CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
+ LOG_DIR = RESULT_DIR / "logs"
+-MOTIF_TARGET = REPO_ROOT.joinpath(*GM3.TARGET_REL)
++MOTIF_TARGET = REPO_ROOT.joinpath(*GK.TARGET_REL)
++MOTIF_IDENTITY = REPO_ROOT.joinpath(*GK.IDENTITY_REL)
+ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
+ 
+ 
+ # === 硬编码超参 (原 argparse default 值, 保留原 TIGER 默认) ===
+ EPOCHS              = 1000   # owner instruction 2026-11-29: 2018 dataset runs the shortened budget
+ BATCH_SIZE_PER_RANK = 1024       # issue #380: 1024 x 4 ranks = the frozen global 4096
++GLOBAL_BATCH_SIZE   = 4096   # issue #949: single card reaches it with gradient accumulation
+ LR                  = 1e-3
+ WEIGHT_DECAY        = 1e-4
+ HIDDEN_SIZES        = (512, 256, 128)
+@@ -137,6 +140,49 @@ RAMP_START_EPOCH        = 500    # same fraction of the 1000-epoch budget as the
+ # === Single-card launch contract (issue #378 freezes this layout) ===
+ SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
+ 
++
++# === Issue #950: curvature-gated L2 residual supervision ===
++L2_WEIGHT = 0.02  # equal to the frozen GRAPH_WEIGHT_MAX; not tuned against any test
++
++
++def l2_gated_loss(aux_l2, gate, lam: float = L2_WEIGHT):
++    """lambda2 * g * L_L2; exactly zero (and bitwise neutral) when g == 0.
++
++    ``gate`` may be a tensor so the gradient with respect to g stays differentiable.
++    """
++    if not torch.is_tensor(gate) and float(gate) == 0.0:
++        return aux_l2.new_zeros(())
++    g = gate if torch.is_tensor(gate) else torch.as_tensor(
++        float(gate), dtype=aux_l2.dtype, device=aux_l2.device)
++    return float(lam) * g * aux_l2
++
++
++def quantized_prefix(raw_module, batch, levels: int = 2):
++    """Cumulative quantized embedding after the first ``levels`` residual levels."""
++    encoded = raw_module.encoder(batch)
++    residual = encoded
++    quantized = torch.zeros_like(encoded)
++    for vq_layer in raw_module.rq.vq_layers[:int(levels)]:
++        quant, _, _, _ = vq_layer(residual)
++        residual = residual - quant
++        quantized = quantized + quant
++    return quantized
++
++
++def accumulation_steps(world_size: int) -> int:
++    """Micro-batches per optimizer step so every layout keeps the global 4096 (issue #949)."""
++    world = max(1, int(world_size))
++    local = BATCH_SIZE_PER_RANK * world
++    if GLOBAL_BATCH_SIZE % local != 0:
++        raise ValueError("global batch is not divisible by the local batch")
++    return max(1, GLOBAL_BATCH_SIZE // local)
++
++
++def optimizer_step_due(batch_index: int, num_batches: int, accumulation: int) -> bool:
++    """True on the last micro-batch of each accumulation window (and the remainder)."""
++    step = int(batch_index) + 1
++    return step % int(accumulation) == 0 or step == int(num_batches)
++
+ _LAUNCHER = {
+     "script":      os.path.abspath(__file__),
+     "log":         str(LOG_DIR / "train_migrated.log"),
+@@ -337,8 +383,12 @@ def main() -> None:
+     if XAVIER_INIT:
+         initialize_tiger_weights(model)
+ 
+-    if _sha256_file(MOTIF_TARGET) != GM3.TARGET_SHA256:
+-        raise ValueError("triangle-motif coordinate target sha256 mismatch for issue #488")
++    identity = GK.load_identity(MOTIF_IDENTITY)
++    if Path(identity["target_path"]) != MOTIF_TARGET:
++        raise ValueError("geokernel v34 m3 target identity path mismatch")
++    if _sha256_file(MOTIF_TARGET) != identity["target_sha256"]:
++        raise ValueError("geokernel v34 m3 target sha256 mismatch for issue #950")
++    l2_gate = float(identity.get("gain", 0.0))
+     target = GraphTarget(MOTIF_TARGET)
+     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
+         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+@@ -397,16 +447,18 @@ def main() -> None:
+         f"train_items={len(train_embeddings)} world_size={world_size}",
+         flush=True,
+     )
++    accumulation = accumulation_steps(world_size)
++    global_batch = BATCH_SIZE_PER_RANK * world_size * accumulation
+     print(
+         f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} "
+-        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}",
++        f"accumulation_steps={accumulation} global_batch={global_batch} lr={LR}",
+         flush=True,
+     )
+     _record(
+         rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK,
+-        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=1,
+-        total_batch_size=BATCH_SIZE_PER_RANK * world_size,
+-        global_batch_size=BATCH_SIZE_PER_RANK * world_size, lr=LR, weight_decay=WEIGHT_DECAY,
++        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=accumulation,
++        total_batch_size=global_batch,
++        global_batch_size=global_batch, lr=LR, weight_decay=WEIGHT_DECAY,
+         hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM,
+         codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA,
+         vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS,
+@@ -447,7 +499,8 @@ def main() -> None:
+         epoch_weight = graph_weight(epoch)
+         _epoch_t0 = time.time()
+         optimizer.zero_grad(set_to_none=True)
+-        for batch, ids in loader:
++        num_batches = len(loader)
++        for step_index, (batch, ids) in enumerate(loader):
+             batch = batch.to(device, non_blocking=True)
+             ids = ids.to(device, non_blocking=True)
+             if epoch_weight > 0.0:
+@@ -464,22 +517,31 @@ def main() -> None:
+                 total = loss + aux
+                 graph_losses.append(float(aux.detach()))
+                 graph_valid_rows.append(int(target_valid[ids].sum().item()))
++            if l2_gate > 0.0:
++                quantized_l2 = quantized_prefix(raw_module, batch, levels=2)
++                aux_l2 = graph_coordinate_loss(
++                    head, quantized_l2, target_coords[ids], target_valid[ids],
++                    weight=1.0, delta=GRAPH_HUBER_DELTA,
++                )
++                total = total + l2_gated_loss(aux_l2, l2_gate)
++                graph_losses.append(float(aux_l2.detach()))
+             if not torch.isfinite(total):
+                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
+-            total.backward()
+-            if world_size > 1:
+-                for parameter in head.parameters():
+-                    if parameter.grad is not None:
+-                        dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
+-                        parameter.grad /= world_size
+-            if GRADIENT_CLIP_NORM > 0:
+-                torch.nn.utils.clip_grad_norm_(
+-                    list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
+-                )
+-            optimizer.step()
+-            optimizer.zero_grad(set_to_none=True)
++            (total / accumulation).backward()
+             losses.append(float(loss.detach()))
+             recons.append(float(recon_loss.detach()))
++            if optimizer_step_due(step_index, num_batches, accumulation):
++                if world_size > 1:
++                    for parameter in head.parameters():
++                        if parameter.grad is not None:
++                            dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
++                            parameter.grad /= world_size
++                if GRADIENT_CLIP_NORM > 0:
++                    torch.nn.utils.clip_grad_norm_(
++                        list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
++                    )
++                optimizer.step()
++                optimizer.zero_grad(set_to_none=True)
+         scheduler.step()
+         epoch_time_s = round(time.time() - _epoch_t0, 3)
+ 
+@@ -605,7 +667,8 @@ def main() -> None:
+                 "output_dim": GRAPH_COORD_DIM,
+                 "epoch": EPOCHS,
+                 "selection": "final_epoch",
+-                "target_path": str(target.path),
++                "l2_gate": l2_gate, "l2_weight": L2_WEIGHT,
++            "target_path": str(target.path),
+                 "target_sha256": _sha256_file(target.path),
+                 "target_digest": target.digest,
+                 "rqvae_checkpoint": str(CHECKPOINT),
+@@ -615,7 +678,7 @@ def main() -> None:
+             head_path,
+         )
+         head_meta = {
+-            "schema": "genrec.issue488.motif_coordinate_head/1",
++            "schema": "genrec.issue950.graphm3_geokernel_v34_head/1",
+             "head": str(head_path),
+             "head_sha256": _sha256_file(head_path),
+             "input_dim": CODEBOOK_DIM,
+@@ -659,7 +722,7 @@ def main() -> None:
+         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
+         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+         summary = {
+-            "issue": 488,
++            "issue": 839,
+             "arm": ARM_NAME,
+             "mechanism": "triangle_motif_spectral_coordinate",
+             "epochs": EPOCHS,
