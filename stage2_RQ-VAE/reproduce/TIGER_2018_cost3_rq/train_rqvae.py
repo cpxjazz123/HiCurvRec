@@ -210,11 +210,13 @@ def initialize_tiger_weights(model: RQVAE) -> None:
 
 
 def _sid_rows(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndarray:
-    """The unique codes the quantiser selected, written unchanged (issue #682).
+    """The unique three codes plus the collision-counter namespace column.
 
-    CoST's experiment uses one unique three-code sequence per item.  A fourth
-    synthetic code must never be appended to hide a collision: if the selected
-    triples are not unique, the export fails with the measured reason.
+    CoST's experiment uses one unique three-code sequence per item. A fourth
+    synthetic code must never be used to hide a collision: if the selected
+    triples are not unique, the export fails with the measured reason. The
+    fourth column is the constant namespace offset (CLAUDE.md §6b), not a
+    collision repair.
     """
     if tokens.ndim != 2 or tokens.shape[1] != len(codebook_sizes):
         raise ValueError(f"Token shape {tokens.shape} disagrees with codebook sizes {codebook_sizes}")
@@ -226,8 +228,14 @@ def _sid_rows(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndarray:
     if duplicates:
         raise RuntimeError(
             f"{duplicates} duplicate three-code rows remain; the quantiser must "
-            "select unique triples and no synthetic code may be appended")
-    return tokens
+            "select unique triples")
+    # Stage 4 (CLAUDE.md §6b) requires the collision counter column that every
+    # other arm exports. It is only the namespace offset here: the selected
+    # three codes are unique, so no collision is hidden or re-selected.
+    rows = np.empty((tokens.shape[0], len(codebook_sizes) + 1), dtype=np.int64)
+    rows[:, :len(codebook_sizes)] = tokens
+    rows[:, -1] = int(sum(codebook_sizes))
+    return rows
 
 
 def _tokenizer_config() -> SimpleNamespace:

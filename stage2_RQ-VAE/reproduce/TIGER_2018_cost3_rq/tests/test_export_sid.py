@@ -1,4 +1,5 @@
-"""Issue #682: the SID export carries exactly the three selected codes."""
+"""Issue #682/#920: the SID export keeps the unique three codes and adds the
+constant collision-counter namespace column required by Stage 4."""
 from __future__ import annotations
 
 import sys
@@ -12,11 +13,12 @@ sys.path.insert(0, str(TREE))
 import train_rqvae as entry  # noqa: E402
 
 
-def test_export_keeps_the_selected_three_codes():
+def test_export_keeps_the_selected_three_codes_and_adds_counter():
     tokens = np.array([[1, 2, 3], [4, 5, 6]], dtype=np.int64)
     rows = entry._sid_rows(tokens, [10, 10, 10])
-    assert rows.shape == (2, 3)
-    assert np.array_equal(rows, tokens)
+    assert rows.shape == (2, 4)
+    assert np.array_equal(rows[:, :3], tokens)
+    assert np.all(rows[:, 3] == 30)
 
 
 def test_export_rejects_duplicate_triples_instead_of_padding():
