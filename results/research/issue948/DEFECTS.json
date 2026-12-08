@@ -1,0 +1,8 @@
+{
+  "schema": "genrec.issue948.defects/1",
+  "items": [
+    {"id": "D1", "severity": "audit", "status": "fixed", "detail": "#947 replaced the candidate graphcoord.py with the v23 snapshot, breaking the frozen-build_arrays zero-curvature equivalence and copying framework code from a closed candidate. #948 restores the frozen graphcoord.py byte-identically; the target vs v23 Procrustes is now 0.353003 and is recorded as an allowed lineage difference."}
+  ],
+  "mechanism_changes": "kept only the alpha-gated centering shape; no graphcoord/model/framework change",
+  "result": {"graphcoord_zero_diff": true, "model_zero_diff": true, "target_procrustes_vs_v23": 0.3530030943435425, "zero_curvature_full_keys_equal": true}
+}

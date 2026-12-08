@@ -1,4 +1,4 @@
-"""Four-rank gloo smoke for the issue #495 square-motif coordinate readout."""
+"""Four-rank gloo smoke for the issue #488 motif coordinate readout."""
 from __future__ import annotations
 
 import sys

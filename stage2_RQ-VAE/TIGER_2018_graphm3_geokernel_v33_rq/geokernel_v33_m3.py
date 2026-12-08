@@ -1,4 +1,7 @@
-"""Issue #947: K_geo v33 re-registers the v23 alpha-gated score centering shape on graphm3.
+"""Issue #947/#948: K_geo v33 retains only the v23 alpha-gated score centering shape.
+
+The frozen graphcoord/TIGER_2018_graphm3_rq build_arrays is kept byte-identically; this
+module supplies only the curvature kernel (v20 shell + z_bal = z - alpha*q50(z)).
 
 #838 ran v22 on graphm3 and lost 90 hits vs v13.  The v22 and v13 formulas differ on an
 all-positive motif only by the balanced-branch score centering: v22 maps ``(z - q50(z))`` while
@@ -63,9 +66,9 @@ CALIBRATION_CURVATURES=(0.591745913028717,0.5432589650154114,0.5109094381332397,
 CURVATURE_REFERENCE_NORM=float(np.linalg.norm(CALIBRATION_CURVATURES))
 CALIBRATION_REL=("results","research","issue572","motif_tri_curvdiff2_coords.npz")
 CALIBRATION_STATS_REL=("results","research","issue572","curvdiff_m3_stats.json")
-TARGET_REL=("results","research","issue947","graphm3_geokernel_v33_coords.npz")
-IDENTITY_REL=("results","research","issue947","graphm3_geokernel_v33_identity.json")
-TARGET_SCHEMA="genrec.issue947.graphm3_geokernel_v33_coords/1"
+TARGET_REL=("results","research","issue948","graphm3_geokernel_v33_coords.npz")
+IDENTITY_REL=("results","research","issue948","graphm3_geokernel_v33_identity.json")
+TARGET_SCHEMA="genrec.issue948.graphm3_geokernel_v33_coords/1"
 TARGET_RULE_ID="curvature_gain.geo_kernel.alpha_gated_centering.v33.m3"
 
 def repo_root()->Path:

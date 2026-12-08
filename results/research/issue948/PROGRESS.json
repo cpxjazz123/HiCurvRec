@@ -1,0 +1,14 @@
+{
+  "schema": "genrec.issue948.progress/1",
+  "issue": 948,
+  "verdict": "PASS: frozen graphcoord restored byte-identically; alpha-gated centering kept; zero-curvature bitwise incl. content_digest; target Procrustes vs v23 0.353003 recorded as allowed lineage difference",
+  "phases": [
+    {"phase": "restore_graphcoord", "status": "done", "sha256": "f29fb0be178e10080a7c663f32bb9a65a56797381890f817629b2ba697ee4222", "zero_diff": true, "evidence": ["COPY_MANIFEST.json"]},
+    {"phase": "target", "status": "done", "target_sha256": "3aab7c28baa9528e043a83838fdc5094145d5c8f116e5beaabca899740c8340c", "target_digest": "b92e47a6d5dbca6115dbd1deccd2980d4ec0e36670b1ab67a184c4f1c8f7569c", "valid": 7852, "motif_edges": 146894, "procrustes_vs_v23": 0.3530030943435425, "allowed_lineage_difference": true, "evidence": ["BUILD_TARGET_FROZEN.log"]},
+    {"phase": "tests", "status": "done", "passed": 74, "zero_curvature_full_keys_equal": true, "centering_tests": 4, "evidence": ["PYTEST_FULL.log"]},
+    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
+    {"phase": "cuda_smoke", "status": "done", "exit": 0, "evidence": ["CUDA_SMOKE.log"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit evidence, push, comment, close #948"
+}

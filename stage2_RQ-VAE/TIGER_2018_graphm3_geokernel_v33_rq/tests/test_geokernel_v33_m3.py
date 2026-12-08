@@ -128,7 +128,7 @@ def test_zero_curvature_end_to_end_matches_graphm3_bitwise():
     cal = {"item_ids": ids, "curvatures": np.zeros(4), "gain": 0.0}
     got, ident = K.build_target(g, ids, calibration=cal, rank=4)
     plain = GM.build_arrays(g, ids, rank=4)
-    for key in ("raw", "coords", "mu", "sd", "valid", "item_ids"):
+    for key in ("raw", "coords", "mu", "sd", "valid", "item_ids", "content_digest"):
         assert np.array_equal(np.asarray(got[key]), np.asarray(plain[key])), key
     assert ident["kernel_weight_all_one"] and not ident["kernel_active"]
 

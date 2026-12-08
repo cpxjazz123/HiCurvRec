@@ -19,7 +19,6 @@ SEED = 42
 RANK = 32
 SECOND_ORDER = 0.5
 HUBER_DELTA = 1.0
-DEGENERATE_RTOL = 0.01
 
 TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
 ITEMS_SHA256 = "bec0dd070b4eb480413c84feeb7ab914ebb07ce0df6a43bfa8855aecc6143cc5"
@@ -111,26 +110,16 @@ def diffusion_matrix(adjacency) -> tuple[sparse.csr_matrix, sparse.csr_matrix, n
 
 
 def truncated_svd(matrix, rank: int = RANK, seed: int = SEED) -> np.ndarray:
-    """Deterministic truncated SVD with degenerate-subspace canonicalisation.
-
-    ``svds`` is deterministic for a fixed ``v0`` but a near-degenerate singular
-    subspace is still arbitrary: tiny edge-weight perturbations rotate it and
-    change the downstream diffusion coordinates.  Groups whose relative gap is
-    below ``DEGENERATE_RTOL`` are rotated to a canonical basis by diagonalising
-    the fixed projection ``U_g^T diag(p) U_g`` with ``p_i = 1 + 0.5 sin(2π i/n)``.
-    This is graph-only, motif-independent, and does not alter isolated singular
-    vectors.
-    """
+    """Deterministic truncated SVD coordinates ``U * Sigma`` with a sign rule."""
     from scipy.sparse.linalg import svds
 
     dense_or_sparse = matrix if sparse.issparse(matrix) else sparse.csr_matrix(np.asarray(matrix))
     n = dense_or_sparse.shape[0]
     if dense_or_sparse.shape[0] != dense_or_sparse.shape[1]:
         raise ValueError("SVD input must be square")
-    rank = int(rank)
-    if rank <= 0 or rank >= n:
+    k = min(int(rank), n - 1)
+    if k <= 0:
         raise ValueError("rank must be positive and smaller than the matrix")
-    k = min(n - 1, max(rank + 8, 2 * rank))
     rng = np.random.default_rng(int(seed))
     v0 = rng.standard_normal(n)
     u, s, _ = svds(dense_or_sparse.astype(np.float64), k=k, which="LM",
@@ -138,33 +127,13 @@ def truncated_svd(matrix, rank: int = RANK, seed: int = SEED) -> np.ndarray:
     order = np.argsort(s)[::-1]
     u = u[:, order]
     s = s[order]
-
-    groups = []
-    begin = 0
-    for index in range(1, len(s)):
-        if s[index - 1] - s[index] <= DEGENERATE_RTOL * max(s[index - 1], 1e-12):
-            continue
-        groups.append((begin, index))
-        begin = index
-    groups.append((begin, len(s)))
-    index = np.arange(n, dtype=np.float64)
-    projection = 1.0 + 0.5 * np.sin(2.0 * np.pi * index / max(n, 1))
-    for lo, hi in groups:
-        block = u[:, lo:hi]
-        if hi - lo > 1:
-            gram = block.T @ (projection[:, None] * block)
-            gram = 0.5 * (gram + gram.T)
-            values, vectors = np.linalg.eigh(gram)
-            block = block @ vectors[:, np.argsort(values)[::-1]]
-        for column in range(block.shape[1]):
-            pivot = int(np.argmax(np.abs(block[:, column])))
-            if block[pivot, column] < 0.0:
-                block[:, column] *= -1.0
-        u[:, lo:hi] = block
-    return (u * s[None, :])[:, :rank]
-
-
-
+    # Deterministic sign rule: the largest-magnitude entry of each left singular
+    # vector is positive.  Degenerate subspaces are handled by subspace tests.
+    for column in range(u.shape[1]):
+        pivot = int(np.argmax(np.abs(u[:, column])))
+        if u[pivot, column] < 0.0:
+            u[:, column] *= -1.0
+    return u * s[None, :]
 
 
 def standardize(raw: np.ndarray, valid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
