@@ -3,15 +3,104 @@
   "issue": 953,
   "verdict": "PASS: v35 kernel bit-identical to v23; target Procrustes 0.932412 explained by graphcoord generation (lineage difference); 63 tests, gloo+CUDA OK",
   "phases": [
-    {"phase": "diagnosis", "status": "done", "v23_weights": [0.0, 0.5, 1.0], "alpha": 7.64905230436034e-08, "w": 1.0, "evidence": ["V23_VS_V32_RECIP.md"]},
-    {"phase": "copy", "status": "done", "source_files": 16, "destination_files": 25, "identical": 15, "modified": 1, "added": 9, "model_zero_diff": true, "graphcoord_zero_diff": true, "closed_candidate_files_retained": [], "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
-    {"phase": "implementation", "status": "done", "modules": ["curvdiff_recip.py", "geokernel_v35_recip.py", "zero_diag.py"]},
-    {"phase": "target", "status": "done", "target_sha256": "213d8d5995fdbaf9186f0d2bd69289523826d39fb255513308c6887ebd36cdc3", "target_digest": "80620d7d81d22dc6d0461ab0e555603989e5a8cc74d4e707ba4dda674ea90a57", "valid": 2052, "motif_edges": 7156, "kernel_min": 0.6260791744829406, "kernel_q50": 0.9770542301170859, "kernel_max": 1.5967196492790272, "kernel_mean": 1.070624342168408, "evidence": ["BUILD_TARGET.log"]},
-    {"phase": "alignment", "status": "done", "procrustes_v35_v23": 0.932411839064964, "explained_by": "graphcoord generation (v23 k=64 degenerate canonicalisation vs frozen k=32)", "evidence": ["V23_VS_V32_RECIP.md"]},
-    {"phase": "tests", "status": "done", "full_passed": 63, "evidence": ["PYTEST_KERNEL.log", "PYTEST_FULL.log"]},
-    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
-    {"phase": "cuda_smoke", "status": "done", "exit": 0, "evidence": ["CUDA_SMOKE.log"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "diagnosis",
+      "status": "done",
+      "v23_weights": [
+        0.0,
+        0.5,
+        1.0
+      ],
+      "alpha": 7.64905230436034e-08,
+      "w": 1.0,
+      "evidence": [
+        "V23_VS_V32_RECIP.md"
+      ]
+    },
+    {
+      "phase": "copy",
+      "status": "done",
+      "source_files": 16,
+      "destination_files": 25,
+      "identical": 15,
+      "modified": 1,
+      "added": 9,
+      "model_zero_diff": true,
+      "graphcoord_zero_diff": true,
+      "closed_candidate_files_retained": [],
+      "evidence": [
+        "COPY_MANIFEST.json",
+        "TREE_SHA256SUMS.txt",
+        "MECHANISM_DIFF.diff"
+      ]
+    },
+    {
+      "phase": "implementation",
+      "status": "done",
+      "modules": [
+        "curvdiff_recip.py",
+        "geokernel_v35_recip.py",
+        "zero_diag.py"
+      ]
+    },
+    {
+      "phase": "target",
+      "status": "done",
+      "target_sha256": "213d8d5995fdbaf9186f0d2bd69289523826d39fb255513308c6887ebd36cdc3",
+      "target_digest": "80620d7d81d22dc6d0461ab0e555603989e5a8cc74d4e707ba4dda674ea90a57",
+      "valid": 2052,
+      "motif_edges": 7156,
+      "kernel_min": 0.6260791744829406,
+      "kernel_q50": 0.9770542301170859,
+      "kernel_max": 1.5967196492790272,
+      "kernel_mean": 1.070624342168408,
+      "evidence": [
+        "BUILD_TARGET.log"
+      ]
+    },
+    {
+      "phase": "alignment",
+      "status": "done",
+      "procrustes_v35_v23": 0.932411839064964,
+      "explained_by": "graphcoord generation (v23 k=64 degenerate canonicalisation vs frozen k=32)",
+      "evidence": [
+        "V23_VS_V32_RECIP.md"
+      ]
+    },
+    {
+      "phase": "tests",
+      "status": "done",
+      "full_passed": 63,
+      "evidence": [
+        "PYTEST_KERNEL.log",
+        "PYTEST_FULL.log"
+      ]
+    },
+    {
+      "phase": "gloo_ddp",
+      "status": "done",
+      "world": 4,
+      "exit": 0,
+      "evidence": [
+        "DDP_GLOO.log"
+      ]
+    },
+    {
+      "phase": "cuda_smoke",
+      "status": "done",
+      "exit": 0,
+      "evidence": [
+        "CUDA_SMOKE.log"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "95b1d62c96dcc9885d4146f18df28a48295a253f",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/953#issuecomment-7531033414"
+    }
   ],
-  "next": "commit evidence, push, comment, close #953"
+  "next": "done: #953 closed; no open issues"
 }
