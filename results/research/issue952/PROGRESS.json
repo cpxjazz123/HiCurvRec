@@ -3,20 +3,87 @@
   "issue": 952,
   "verdict": "H1 supported: single-card range 1791-2092 (span 301), baseline_ref_single=2092, S_single=2122",
   "runs": {
-    "R1": {"stage2_run_id": "stage2_72d994d460464f9fb48ecf6eea1876f3", "sid_sha256": "c602cff287f66501b6280f65fe730be252306c435dd04d67037b6d8ab2700ff1", "hits": 2092, "recall_at_10": 0.08445018569352494, "generation": "Dec-09-2026_05-54-36", "stage4": "PASS", "r2": "r2:genrec/469/"},
-    "R2": {"stage2_run_id": "stage2_e00de0300a1240b3aaebfc628a74f514", "sid_sha256": "48ff0b7147ced2d68dda7be7c74060a90e7e4f9e7db708935eafa855d796ba22", "hits": 1869, "recall_at_10": 0.07544808654932988, "generation": "Dec-09-2026_06-35-17", "stage4": "PASS", "r2": "r2:genrec/470/"},
-    "R3": {"stage2_run_id": "stage2_6aa4b3aad8fc4e65ab9d39c472513671", "sid_sha256": "b71e275ecb90ad7e09cd7cf9ae81acd51704b51b26e3b5712fa54ff031a6d381", "hits": 1791, "recall_at_10": 0.07229937025674148, "generation": "Dec-09-2026_07-13-30", "stage4": "PASS", "r2": "r2:genrec/471/"}
+    "R1": {
+      "stage2_run_id": "stage2_72d994d460464f9fb48ecf6eea1876f3",
+      "sid_sha256": "c602cff287f66501b6280f65fe730be252306c435dd04d67037b6d8ab2700ff1",
+      "hits": 2092,
+      "recall_at_10": 0.08445018569352494,
+      "generation": "Dec-09-2026_05-54-36",
+      "stage4": "PASS",
+      "r2": "r2:genrec/469/"
+    },
+    "R2": {
+      "stage2_run_id": "stage2_e00de0300a1240b3aaebfc628a74f514",
+      "sid_sha256": "48ff0b7147ced2d68dda7be7c74060a90e7e4f9e7db708935eafa855d796ba22",
+      "hits": 1869,
+      "recall_at_10": 0.07544808654932988,
+      "generation": "Dec-09-2026_06-35-17",
+      "stage4": "PASS",
+      "r2": "r2:genrec/470/"
+    },
+    "R3": {
+      "stage2_run_id": "stage2_6aa4b3aad8fc4e65ab9d39c472513671",
+      "sid_sha256": "b71e275ecb90ad7e09cd7cf9ae81acd51704b51b26e3b5712fa54ff031a6d381",
+      "hits": 1791,
+      "recall_at_10": 0.07229937025674148,
+      "generation": "Dec-09-2026_07-13-30",
+      "stage4": "PASS",
+      "r2": "r2:genrec/471/"
+    }
   },
-  "range": {"min": 1791, "median": 1869, "max": 2092, "span": 301},
+  "range": {
+    "min": 1791,
+    "median": 1869,
+    "max": 2092,
+    "span": 301
+  },
   "baseline_ref_single": 2092,
   "S_single": 2122,
-  "four_card_disclosure": {"baseline_719": 2234.33, "v23": 2289, "issue729": 2282, "issue500": 2132},
+  "four_card_disclosure": {
+    "baseline_719": 2234.33,
+    "v23": 2289,
+    "issue729": 2282,
+    "issue500": 2132
+  },
   "phases": [
-    {"phase": "preflight", "status": "done", "evidence": ["BASELINE_SHA256SUMS.txt"]},
-    {"phase": "adapter", "status": "done", "full_passed": 38, "evidence": ["ADAPTER_DIFF.diff", "PYTEST_FULL.log", "PYTEST_RED.log"]},
-    {"phase": "runs", "status": "done"},
-    {"phase": "calibration", "status": "done", "evidence": ["CALIBRATION.json", "REPORT.md", "VERDICT.md"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "preflight",
+      "status": "done",
+      "evidence": [
+        "BASELINE_SHA256SUMS.txt"
+      ]
+    },
+    {
+      "phase": "adapter",
+      "status": "done",
+      "full_passed": 38,
+      "evidence": [
+        "ADAPTER_DIFF.diff",
+        "PYTEST_FULL.log",
+        "PYTEST_RED.log"
+      ]
+    },
+    {
+      "phase": "runs",
+      "status": "done"
+    },
+    {
+      "phase": "calibration",
+      "status": "done",
+      "evidence": [
+        "CALIBRATION.json",
+        "REPORT.md",
+        "VERDICT.md"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "35bb18a3edb85bc511047920a9f49ef02baf653e",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/952#issuecomment-7530669610"
+    }
   ],
-  "next": "commit evidence, push, comment, close #952"
+  "next": "done: #952 closed; no open issues"
 }
