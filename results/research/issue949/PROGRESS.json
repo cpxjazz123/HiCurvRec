@@ -1,0 +1,18 @@
+{
+  "schema": "genrec.issue949.progress/1",
+  "issue": 949,
+  "arm": "TIGER_2018_graphm3_geokernel_v33_rq",
+  "verdict": "PARTIAL: 1888 hits (R@10 0.0762151), between baseline_ref_single 1872 and S_single 1902; guard OK; Stage4 PASS; R2 467",
+  "phases": [
+    {"phase": "contract", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
+    {"phase": "accumulation", "status": "done", "red": true, "full_passed": 77, "evidence": ["PYTEST_ACCUM_RED.log", "PYTEST_FULL.log", "ACCUMULATION_DIFF.diff"]},
+    {"phase": "stage2", "status": "done", "run_id": "stage2_3a4ce19397a64af9bc2b2472ecbaf31b", "world_size": 1, "accumulation": 4, "global_batch": 4096, "epochs": 1000, "exit": 0},
+    {"phase": "stage2_metrics", "status": "done", "sid_sha256": "ba4b9c60ef5c2315da8de40dc01fec13469cdbe967ce4082c91eeae42f60318c", "l1_unique": 239, "l1_norm": 0.06640624999999789, "prefix2_collision": 0.4296512799838742, "triple_collision": 0.07327151783914532, "l1_hard_er": 0.9781294093932675},
+    {"phase": "stage3", "status": "done", "generation": "Dec-09-2026_04-15-49", "epochs": 150, "beam": 20, "hits": 1888, "n_eval": 24772, "recall_at_10": 0.07621508154367834, "checkpoint_sha256": "55b0d98682378e2bce31f837dce8eff7cc6b500ff62060e95018299cbdfaa34d"},
+    {"phase": "analysis", "status": "done", "first_loss": {"L1": 14163, "L2": 7348, "L3": 691, "full_SID": 682}, "conditional_L2_given_L1": 0.3073805259685173, "conditional_L3_given_L2": 0.7881018092609628, "verdict": "PARTIAL", "evidence": ["STAGE3_ANALYSIS.json", "STAGE3_ANALYSIS.log"]},
+    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["STAGE4_AUDIT.log"]},
+    {"phase": "r2", "status": "done", "prefix": "r2:genrec/467/", "files": 58, "evidence": ["R2_UPLOAD.log"]},
+    {"phase": "commit", "status": "pending"}
+  ],
+  "next": "commit evidence, push, comment, close #949"
+}
