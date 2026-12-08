@@ -28,3 +28,9 @@ record the blocker, with single-GPU downgrade explicitly forbidden.
 
 #909 single-card result (1,770 / 24,772, R@10 0.071452) is recorded in
 `results/research/issue909/` and remains marked non-comparable to four-card references.
+
+## Re-check 2026-12-08T15:08+11:00 (after 1 h watch)
+
+- `nvidia-smi -L`: still 1 device (`GPU 0`); count = 1.
+- `dmesg` unchanged: last NVRM records remain `Xid 13` / `Xid 43` on `0000:0f:00`; no new recovery/reset events.
+- Decision unchanged: #913 stays OPEN; no training dispatched; watcher restarted for host recovery to ≥4 GPUs.
