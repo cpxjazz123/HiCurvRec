@@ -4,17 +4,117 @@
   "arm": "TIGER_2018_graphm4_geokernel_v31_rq",
   "verdict": "NEGATIVE: 1925 hits (R@10 0.0777087), AT_OR_BELOW_V20; guard OK; Stage4 PASS; R2 453",
   "phases": [
-    {"phase": "contract", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
-    {"phase": "accumulation", "status": "done", "red": true, "full_passed": 69, "evidence": ["PYTEST_ACCUM_RED.log", "PYTEST_FULL.log", "ACCUMULATION_DIFF.diff"]},
-    {"phase": "stage2", "status": "done", "run_id": "stage2_6705c20be9474a23aca7a5cf8d413bfd", "world_size": 1, "accumulation": 4, "global_batch": 4096, "epochs": 1000, "exit": 0},
-    {"phase": "stage2_metrics", "status": "done", "sid_sha256": "648d80c3143bf9ac549a7c4d655cc64031ec6ce8e17688f147ed1f69dedde796", "l1_unique": 251, "l1_collision": 0.9747026809111067, "l2_collision": 0.9741987502519653, "l3_collision": 0.9741987502519653, "three_code_collision": 0.04061681112678894, "l1_hard_er": 0.9839750050393066},
-    {"phase": "guard", "status": "done", "l1_norm": 0.019531250000001405, "verdict": "OK", "evidence": ["L1_GUARD.json"]},
-    {"phase": "stage3", "status": "done", "generation": "Dec-08-2026_21-50-28", "epochs": 150, "beam": 20, "hits": 1925, "n_eval": 24772, "recall_at_10": 0.07770870337477798, "checkpoint_sha256": "a596942caf30fcc383333c5b08e7acf4c93fbea93940759964065b9e59a4ccad"},
-    {"phase": "analysis", "status": "done", "first_loss": {"L1": 14596, "L2": 6869, "L3": 855, "full_SID": 527}, "conditional_L2_given_L1": 0.3249803459119497, "conditional_L3_given_L2": 0.7414575143634714, "verdict": "AT_OR_BELOW_V20", "evidence": ["STAGE3_ANALYSIS.json", "STAGE3_ANALYSIS.log"]},
-    {"phase": "stage4", "status": "done", "verdict": "PASS", "archive_ready": true, "issues": [], "evidence": ["STAGE4_AUDIT.log"]},
-    {"phase": "r2", "status": "done", "prefix": "r2:genrec/453/", "files": 57, "evidence": ["R2_UPLOAD.log"]},
-    {"phase": "defects", "status": "done", "evidence": ["DEFECTS.json"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "contract",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ]
+    },
+    {
+      "phase": "accumulation",
+      "status": "done",
+      "red": true,
+      "full_passed": 69,
+      "evidence": [
+        "PYTEST_ACCUM_RED.log",
+        "PYTEST_FULL.log",
+        "ACCUMULATION_DIFF.diff"
+      ]
+    },
+    {
+      "phase": "stage2",
+      "status": "done",
+      "run_id": "stage2_6705c20be9474a23aca7a5cf8d413bfd",
+      "world_size": 1,
+      "accumulation": 4,
+      "global_batch": 4096,
+      "epochs": 1000,
+      "exit": 0
+    },
+    {
+      "phase": "stage2_metrics",
+      "status": "done",
+      "sid_sha256": "648d80c3143bf9ac549a7c4d655cc64031ec6ce8e17688f147ed1f69dedde796",
+      "l1_unique": 251,
+      "l1_collision": 0.9747026809111067,
+      "l2_collision": 0.9741987502519653,
+      "l3_collision": 0.9741987502519653,
+      "three_code_collision": 0.04061681112678894,
+      "l1_hard_er": 0.9839750050393066
+    },
+    {
+      "phase": "guard",
+      "status": "done",
+      "l1_norm": 0.019531250000001405,
+      "verdict": "OK",
+      "evidence": [
+        "L1_GUARD.json"
+      ]
+    },
+    {
+      "phase": "stage3",
+      "status": "done",
+      "generation": "Dec-08-2026_21-50-28",
+      "epochs": 150,
+      "beam": 20,
+      "hits": 1925,
+      "n_eval": 24772,
+      "recall_at_10": 0.07770870337477798,
+      "checkpoint_sha256": "a596942caf30fcc383333c5b08e7acf4c93fbea93940759964065b9e59a4ccad"
+    },
+    {
+      "phase": "analysis",
+      "status": "done",
+      "first_loss": {
+        "L1": 14596,
+        "L2": 6869,
+        "L3": 855,
+        "full_SID": 527
+      },
+      "conditional_L2_given_L1": 0.3249803459119497,
+      "conditional_L3_given_L2": 0.7414575143634714,
+      "verdict": "AT_OR_BELOW_V20",
+      "evidence": [
+        "STAGE3_ANALYSIS.json",
+        "STAGE3_ANALYSIS.log"
+      ]
+    },
+    {
+      "phase": "stage4",
+      "status": "done",
+      "verdict": "PASS",
+      "archive_ready": true,
+      "issues": [],
+      "evidence": [
+        "STAGE4_AUDIT.log"
+      ]
+    },
+    {
+      "phase": "r2",
+      "status": "done",
+      "prefix": "r2:genrec/453/",
+      "files": 57,
+      "evidence": [
+        "R2_UPLOAD.log"
+      ]
+    },
+    {
+      "phase": "defects",
+      "status": "done",
+      "evidence": [
+        "DEFECTS.json"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "f9fdd7b64ea548b4cf3d2d152a5fd7e73f79793c",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/934#issuecomment-7515284287"
+    }
   ],
-  "next": "commit evidence, push, comment, close #934"
+  "next": "done: #934 closed; only #936 ten-mechanism repro remains (out of scope)"
 }
