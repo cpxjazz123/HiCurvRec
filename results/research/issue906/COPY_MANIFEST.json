@@ -1,0 +1,38 @@
+{
+  "schema": "genrec.issue906.copy_manifest/1",
+  "source": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm4_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_v28_rq",
+  "repo_sha": "8255c648d9848ad7893d0bdc846d3ca50b5caf29",
+  "source_commit": "1165c4ed228d826da81ecc8342480479afaafecd",
+  "source_files": 17,
+  "destination_files": 22,
+  "identical": [
+    "graphcoord.py",
+    "graphcoord_reference.py",
+    "graphm4.py",
+    "graphm4_reference.py",
+    "model/__init__.py",
+    "model/layers.py",
+    "model/model.py",
+    "model/utils.py",
+    "scripts/ddp_smoke.py",
+    "scripts/grad_check.py",
+    "tests/test_graphcoord_grad.py",
+    "tests/test_graphcoord_known.py",
+    "tests/test_graphcoord_mutation.py",
+    "tests/test_graphm4.py",
+    "tests/test_reference.py",
+    "tests/test_trainer_wiring.py"
+  ],
+  "modified": [
+    "train_rqvae.py"
+  ],
+  "added": [
+    "curvdiff_m4.py",
+    "geokernel_v28_m4.py",
+    "scripts/build_target_v28_m4.py",
+    "tests/test_geokernel_v28_m4.py",
+    "zero_diag_m4.py"
+  ],
+  "model_zero_diff": true
+}
