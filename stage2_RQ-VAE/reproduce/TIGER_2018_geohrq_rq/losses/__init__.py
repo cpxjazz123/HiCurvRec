@@ -67,29 +67,32 @@ class LossError(RuntimeError):
 class TotalLoss:
     """The sum of the enabled terms, with each term reported separately."""
 
-    def __init__(self, beta: float, terms=DEFAULT_TERMS) -> None:
+    def __init__(self, beta: float, terms=DEFAULT_TERMS, weights=None) -> None:
         self.beta = float(beta)
         self.terms = tuple(terms)
+        self.weights = {"reconstruction": 1.0, "quantization": 1.0}
+        if weights:
+            self.weights.update({str(k): float(v) for k, v in weights.items()})
 
     def __call__(self, reconstructed, target, quant_parts):
         components = {}
         for name in self.terms:
             if name == "reconstruction":
-                components[name] = reconstruction_loss(reconstructed, target)
+                value = reconstruction_loss(reconstructed, target)
             elif name == "quantization":
-                components[name] = quantization_total(quant_parts, self.beta)
+                value = quantization_total(quant_parts, self.beta)
             elif name == "commitment" or name == "codebook":
                 raise LossError("%r is computed inside 'quantization'; enable that instead"
-                                % name)
+                                % (name,))
             else:
                 raise LossError("unknown loss %r" % (name,))
+            components[name] = value * self.weights[name]
         total = None
         for value in components.values():
             total = value if total is None else total + value
         if total is None:
             raise LossError("no losses were enabled")
         return total, components
-
 
 def build_loss(config) -> TotalLoss:
     """Build the criterion from a config object or a plain dict.
@@ -123,4 +126,8 @@ def build_loss(config) -> TotalLoss:
     if nested:
         raise LossError("%s is computed inside 'quantization'; enable that instead"
                         % ", ".join(map(repr, nested)))
-    return TotalLoss(float(beta), tuple(terms))
+    weights = {
+        "reconstruction": read("recon_weight", 1.0),
+        "quantization": read("quant_weight", 1.0),
+    }
+    return TotalLoss(float(beta), tuple(terms), weights)

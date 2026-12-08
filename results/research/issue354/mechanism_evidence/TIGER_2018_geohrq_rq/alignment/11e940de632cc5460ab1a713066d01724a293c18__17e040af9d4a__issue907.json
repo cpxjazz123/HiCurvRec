@@ -1,0 +1,352 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "checked_at": "2026-12-08T01:47:39+00:00",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_geohrq_rq",
+    "commit": "11e940de632cc5460ab1a713066d01724a293c18",
+    "source_digest": "d54aed41a92e077da991989c26a8dfe78167697a0b2b6ace7c20411f0d7e422f",
+    "config_sha256": "17e040af9d4a0c0926c96699b4c476f14ed18943ef159192aeda0bcefc3ebadb",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.0001,
+      "WEIGHT_DECAY": 0.0001,
+      "RECON_WEIGHT": 1000.0,
+      "QUANT_WEIGHT": 0.01,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "ghrq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2609.26342v2 + Sland0r/GHRQ-VAE@58b7d1ca018d97ac7cf75febb8c10c3a4e4cc7aa",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/12_GeometryAwareHyperbolicRQVAE.md",
+        "sha256": "879c44e93780c65b29c8d3880fc94c298209dcc5d0c82f16df49f0e6b65054cf"
+      },
+      {
+        "path": "reprodce_data/code/GHRQ-VAE/recommendation/run.sh",
+        "sha256": "f40945158fe093d56b5cc1168a69862557167ac104f2e3a99a38923da66b291a"
+      },
+      {
+        "path": "reprodce_data/code/GHRQ-VAE/recommendation/train_vae.py",
+        "sha256": "3974e46addc65f909448cca4ce370909a8539840b86cf728073a276ff598938a"
+      },
+      {
+        "path": "reprodce_data/code/GHRQ-VAE/academicodec/quantization/vq.py",
+        "sha256": "54b100b5ef74059a3f454a2fc66124a4bc85eb44030872b04f38abfcaf4506e9"
+      },
+      {
+        "path": "reprodce_data/code/GHRQ-VAE/academicodec/quantization/core_vq.py",
+        "sha256": "a1c3cb6bc001100df9772d23598749b805932f09ffb6ae53a0ba3c5ef4bbfdd6"
+      }
+    ],
+    "equations": [
+      "paper Sec. 4.1: reverse-nested HRA residual aggregation",
+      "paper Sec. 4.2: block-level d-HSTE with parallel transport",
+      "recommendation/run.sh: lr 1e-4, recon 1000, quant 0.01"
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The author uses a 4-level 32-d quantizer with 128 bins and 5000 epochs on 2048-item batches; the project freezes L=3/K=256, 1000 epochs, batch 4096 and its 512/256/128 MLP with stage1 sentence-T5 embeddings. The optimizer keeps AdamW with the project weight decay 1e-4 (the script does not pass one) and adds the project's 50-epoch warmup + linear decay around the per-batch update. These do not change HRA, the d-HSTE routing, hard geodesic selection, or the reconstruction/quantisation objective checked here.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 2048,
+        "candidate": 4096,
+        "reason": "project-frozen per-rank batch; single-card global 4096"
+      },
+      "lr": {
+        "paper": 0.0001,
+        "candidate": 0.0001,
+        "reason": "recommendation/run.sh"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch (train_vae.py optimizer.step())",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=1000*3, warmup_steps=50*3",
+        "reason": "v2 per-batch update; the old epoch-accumulated step and 1000-step schedule mismatch are removed"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1000.0,
+          "candidate": 1000.0,
+          "reason": "recommendation/run.sh --recon 1000"
+        },
+        "quantization": {
+          "paper": 0.01,
+          "candidate": 0.01,
+          "reason": "recommendation/run.sh --quant 0.01; ratio 1e-5"
+        }
+      },
+      "optimizer": {
+        "paper": "AdamW / RiemannianAdam",
+        "candidate": "AdamW"
+      },
+      "weight_decay": {
+        "paper": "not passed (torch default 0.01)",
+        "candidate": 0.0001,
+        "reason": "project-frozen weight decay"
+      },
+      "beta": {
+        "paper": 0.25,
+        "candidate": 0.25
+      },
+      "gradient_clip_norm": {
+        "paper": 1.0,
+        "candidate": 1.0
+      },
+      "epochs": {
+        "paper": 5000,
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      },
+      "hidden_sizes": {
+        "paper": [
+          512,
+          256,
+          128,
+          32
+        ],
+        "candidate": [
+          512,
+          256,
+          128
+        ],
+        "reason": "project-frozen tokenizer width"
+      },
+      "codebook_size": {
+        "paper": 128,
+        "candidate": 256
+      },
+      "levels": {
+        "paper": 4,
+        "candidate": 3
+      }
+    },
+    "epochs": 1000
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "poincare_maps_mobius_and_geodesic_distance",
+        "reference": "author academicodec/quantization/core_vq.py: exp/log maps, Möbius add/sub, pairwise geodesic distance",
+        "candidate": "model/ghrq.py Poincare primitives",
+        "input": "16x4 points, c=1",
+        "max_abs_error": 3.814697265625e-06,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "results/research/issue907/alignment_metrics.json"
+      },
+      {
+        "name": "hra_reverse_nested_aggregation",
+        "reference": "paper Eq. HRA: q1 + (q2 + (... + qN)); left association is not the mechanism",
+        "candidate": "model/ghrq.py GHRQResidualVectorQuantizer.forward",
+        "input": "4x8 points, three levels",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_geohrq_rq/tests/test_ghrq.py"
+      },
+      {
+        "name": "dhste_block_gradient",
+        "reference": "paper d-HSTE: one block-level parallel-transport gradient, no lambda_x rescale",
+        "candidate": "model/ghrq.py HyperbolicSTE",
+        "input": "6x4 points, c=1",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue907/alignment_metrics.json"
+      },
+      {
+        "name": "quantizer_forward_and_loss",
+        "reference": "author academicodec/quantization/vq.py: hard geodesic selection, commitment/codebook geodesic losses",
+        "candidate": "model/ghrq.py GHRQCodebook",
+        "input": "12x8 real model forward/backward",
+        "max_abs_error": 3.835367533611134e-05,
+        "threshold": 0.0001,
+        "passed": true,
+        "artifact": "results/research/issue907/alignment_metrics.json"
+      },
+      {
+        "name": "official_loss_weights",
+        "reference": "recommendation/run.sh: recon 1000, quant 0.01 (ratio 1e-5)",
+        "candidate": "losses/ + train_rqvae.CRITERION",
+        "input": "12x8 batch",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue907/scale_audit.json"
+      },
+      {
+        "name": "sigma2_is_var_z",
+        "reference": "v2 diagnostics with sigma^2 = 1.0*Var(Z)",
+        "candidate": "diagnostics.codebook_diagnostics",
+        "input": "64x8 latent",
+        "max_abs_error": 0.0,
+        "threshold": 1e-09,
+        "passed": true,
+        "artifact": "results/research/issue907/alignment_metrics.json"
+      },
+      {
+        "name": "per_batch_optimizer_and_scheduler_steps",
+        "reference": "author train_vae.py: optimizer.step() inside the mini-batch loop",
+        "candidate": "train_rqvae.train_epoch with counting AdamW / LambdaLR",
+        "input": "6 vectors / batch 2",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue907/alignment_metrics.json"
+      },
+      {
+        "name": "official_parameter_alignment",
+        "reference": "author run.sh: lr 1e-4, recon 1000, quant 0.01, beta 0.25; batch 2048 and 5000 epochs are project-frozen",
+        "candidate": "config/train_config.json + train_rqvae constants",
+        "input": "candidate constants",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue907/alignment_metrics.json"
+      },
+      {
+        "name": "real_entry_1epoch",
+        "reference": "train_rqvae.main runs one epoch with per-batch updates and exports",
+        "candidate": "scripts/scale_audit_1epoch.py",
+        "input": "real 2018 entry",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue907/scale_audit.json"
+      },
+      {
+        "name": "checkpoint_reload",
+        "reference": "saved checkpoint reproduces the exported SID",
+        "candidate": "model.get_indices + sids_for_hgrec.npy",
+        "input": "9,922 items",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue907/sentinel/reload.json"
+      },
+      {
+        "name": "pytest_suite",
+        "reference": "the candidate's issue 907 regression suite",
+        "candidate": "13 tests",
+        "input": "pytest tests -q",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_geohrq_rq/tests/test_per_batch_and_audit.py"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.5054161548614502,
+      "quantization": 2.5666151486802846e-05
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.9999998742544504,
+      "quantization": 1.961017277160528e-05
+    },
+    "grad_norm_scope": "encoder.rq.decoder",
+    "normalization_checked": true,
+    "imbalance_note": "The author weights reconstruction by 1000 and quantisation by 0.01, a 1e-5 quant/recon ratio. The measured weighted losses are reconstruction 0.505416 and quantization 2.56662e-05; gradient shares on encoder/rq/decoder are reconstruction 1.000000 and quantization 1.96e-05. The auxiliary/primary scalar ratio is 5.08e-5 (<10) and the quantization gradient share is <0.9, so no normalization correction is needed.",
+    "artifact": "results/research/issue907/scale_audit.json"
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 4,
+          "perplexity": 2.4110787582113393,
+          "O_pi": 0.48555403087777954,
+          "K_eff": 2.0595030344866263,
+          "sigma2": 0.003546286839991808
+        },
+        {
+          "level": 1,
+          "used_codes": 10,
+          "perplexity": 5.123809248245546,
+          "O_pi": 0.3022070224801157,
+          "K_eff": 3.308989949317928,
+          "sigma2": 0.003546286839991808
+        },
+        {
+          "level": 2,
+          "used_codes": 18,
+          "perplexity": 7.455761010591957,
+          "O_pi": 0.2455994867508643,
+          "K_eff": 4.071669746665221,
+          "sigma2": 0.003546286839991808
+        }
+      ],
+      "sigma2": 0.003546286839991808,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        4,
+        10,
+        18
+      ],
+      "perplexity": [
+        2.4110787582113393,
+        5.123809248245546,
+        7.455761010591957
+      ],
+      "O_pi_per_level": [
+        0.48555403087777954,
+        0.3022070224801157,
+        0.2455994867508643
+      ],
+      "K_eff_per_level": [
+        2.0595030344866263,
+        3.308989949317928,
+        4.071669746665221
+      ],
+      "O_pi": 0.48555403087777954,
+      "K_eff": 2.0595030344866263,
+      "collision": 0.9850836524894174,
+      "raw_unique": 148,
+      "items": 9922
+    },
+    "trend_artifact": "results/research/issue907/dynamics_sentinel.json",
+    "risk": "Per-batch updates at lr 1e-4 with the author's 1000/0.01 weights collapse: collision rises from 0.0396 at epoch 5 to 0.9851 at epoch 100 (148 unique SIDs), active codes 4/10/18, K_eff 2.06/3.31/4.07 under Var(Z). The v2 audit emits the collision warning; this is recorded as a negative dynamics result and no formal Stage2/Stage3 was started."
+  },
+  "experiment_records": {
+    "formal_stage2": "NOT RUN (Issue #907 forbids it)",
+    "formal_stage3": "NOT RUN",
+    "metrics": {
+      "one_epoch_collision": 0.03638379359000199,
+      "sentinel_collision": 0.9850836524894174
+    }
+  }
+}

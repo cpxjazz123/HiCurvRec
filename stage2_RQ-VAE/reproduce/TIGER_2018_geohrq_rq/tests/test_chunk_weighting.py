@@ -46,7 +46,7 @@ def test_chunk_weighting_matches_one_full_batch_for_2_plus_1():
     full, full_grads = _run([(0, 3)])
     torch.manual_seed(23)
     chunked, chunk_grads = _run([(0, 2), (2, 3)])
-    assert abs(full - chunked) < 1e-6
+    assert abs(full - chunked) <= 1e-6 * max(1.0, abs(full))
     assert set(full_grads) == set(chunk_grads)
     for name in full_grads:
         assert torch.allclose(full_grads[name], chunk_grads[name], atol=2e-6, rtol=1e-5), name
@@ -57,7 +57,7 @@ def test_chunk_weighting_matches_one_full_batch_for_1_plus_2():
     full, full_grads = _run([(0, 3)])
     torch.manual_seed(23)
     chunked, chunk_grads = _run([(0, 1), (1, 3)])
-    assert abs(full - chunked) < 1e-6
+    assert abs(full - chunked) <= 1e-6 * max(1.0, abs(full))
     for name in full_grads:
         assert torch.allclose(full_grads[name], chunk_grads[name], atol=2e-6, rtol=1e-5), name
 
