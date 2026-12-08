@@ -1,0 +1,82 @@
+{
+  "schema": "genrec.issue919.graphwedge_geokernel_v32_coords/1",
+  "rule_id": "curvature_gain.geo_kernel.signed_curvature_exponential.v32.wedge",
+  "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue919/graphwedge_geokernel_v32_coords.npz",
+  "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue572/motif_wedge_curvdiff_coords.npz",
+  "calibration_sha256": "287502766fc879bcc6c5715c9a92f6cc6b9e214df7d6918483f5f9488b648d57",
+  "curvatures": [
+    -0.31871452927589417,
+    0.6222178339958191,
+    0.6609480381011963,
+    0.6450862288475037
+  ],
+  "weights": [
+    0.14184212840073654,
+    0.2769145859254632,
+    0.29415124782532326,
+    0.287092037848477
+  ],
+  "signed_weights": [
+    -0.14184212840073654,
+    0.2769145859254632,
+    0.29415124782532326,
+    0.287092037848477
+  ],
+  "sigmas": [
+    0.8212732672691345,
+    0.9956994652748108,
+    0.996338427066803,
+    0.9960859417915344
+  ],
+  "sigma_rule": "frozen issue572 block_scales (normalised-RBF widths)",
+  "gain": 0.40509366091111926,
+  "gain_reference": "zero_curvature_vs_adaptive_log_distortion",
+  "score_rule": "S=sum_j w_j sign(c_j) exp(-(d_j/sigma_j)^2), |S|<=1",
+  "kernel_rule": "K=exp(clip(g*S,-50,50))",
+  "kernel_bound_lo": 0.666914344128065,
+  "kernel_bound_hi": 1.4994429326713863,
+  "score_min": 0.06489178852073389,
+  "score_q50": 0.4329593347717078,
+  "score_max": 0.8555552922767359,
+  "score_mean": 0.4484916030523267,
+  "score_std": 0.1248473544234576,
+  "kernel_min": 1.026635809490822,
+  "kernel_q25": 1.1565880024437138,
+  "kernel_q50": 1.1917097991912762,
+  "kernel_q75": 1.2355922538233939,
+  "kernel_max": 1.4142226631216241,
+  "kernel_mean": 1.2007820709793597,
+  "enhanced_share": 1.0,
+  "damped_share": 0.0,
+  "kernel_active": true,
+  "kernel_weight_all_one": false,
+  "motif_edges": 230728,
+  "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+  "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+  "metadata_sha256": "7b6ccc7f6d78498aad8a269cddfd0b47bcd3467ffd9b211167c4352012c08fa2",
+  "valid": 9913,
+  "seed": 42,
+  "rank": 32,
+  "second_order": 0.5,
+  "target_digest": "b44c4e6f138961094dadb4c88b327899bcec931a57f41fbf2cc3694d7f28e8de",
+  "zero_diag": {
+    "diagonal_max_abs": 0.0,
+    "diagonal_nonzero": 0,
+    "valid_nodes": 9913,
+    "motif_edges": 230728,
+    "raw_top10": [
+      1.4709445662047855,
+      0.7121478611699634,
+      0.6839303950150403,
+      0.6172098183419555,
+      0.5821843775748442,
+      0.5013841449476636,
+      0.49172567324566985,
+      0.48779876640072173,
+      0.47993089716329884,
+      0.4735938479164428
+    ]
+  },
+  "target_sha256": "1b0665411dba34c6d3fe51c5608ef04c0b2b23f0f30637587b0271ab49b98d59"
+}
