@@ -296,8 +296,13 @@
     "risk": "The guide is 100% forced at level 0, but at 100 epochs the free residual levels collapse to active [256, 8, 10] and the three-code collision reaches 0.7848, with K_eff [1.0352620733023785, 1.0524644185031498, 1.0427724480439045] (<= 1.1). This is the v2 degeneration warning: per-batch updates at the framework lr 1e-3 drive the residual codebooks into a few codes (quantisation loss rose from 3e-5 at epoch 1 to ~1.0 at epoch 100). The local 3-level SID and category proxy also differ from the paper's 6-level/country setup, so no formal Stage2/Stage3 was started; diagnose the scale/lr before a full run."
   },
   "experiment_records": {
-    "formal_stage2": "NOT RUN (Issue #871 forbids it)",
-    "formal_stage3": "NOT RUN",
-    "note": "acceptance is mechanism alignment, not recall"
+    "stage2_run": "stage2_4e464a7934b94018abd7a69fde5e16f6",
+    "sid_sha256": "ddae76eecf344ca73200d8ef9fb5e59e44dcbb356e552b7ad77288c30880447f",
+    "collision": 0.12245515017133646,
+    "stage3_generation": "Dec-09-2026_02-34-18",
+    "r10": 0.07044243500726627,
+    "stage4": "PASS",
+    "r2": "r2:genrec/464",
+    "note": "authorised by issue #945; guided export re-check fixed to pass first_codes; full 1000-epoch Stage2 and 150-epoch Stage3 completed"
   }
 }

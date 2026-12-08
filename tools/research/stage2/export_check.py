@@ -163,8 +163,18 @@ def check(tree: Path, checkpoint: Path, sid: Path,
                          f"missing={list(missing)[:5]} unexpected={list(unexpected)[:5]}")
     model.to(device).eval()
     kwargs = {}
-    if "item_ids" in inspect.signature(model.get_indices).parameters:
+    signature = inspect.signature(model.get_indices).parameters
+    if "item_ids" in signature:
         kwargs["item_ids"] = torch.arange(len(vectors), dtype=torch.long, device=device)
+    if "first_codes" in signature:
+        # Guided SID forces level 0 from the frozen attribute buckets. A plain
+        # re-export would compare unguided argmin tokens against the trainer's
+        # guided table and rewrite it, silently destroying the mechanism
+        # (issue #945).
+        buckets_path = REPO / "results/research/issue354/guided_sid_buckets.npz"
+        if buckets_path.is_file():
+            buckets = np.load(buckets_path)["buckets"].astype(np.int64)
+            kwargs["first_codes"] = torch.from_numpy(buckets).to(device)
     tokens = infer_tokens(model, vectors, kwargs, device)
 
     exported = json.loads(Path(sid).read_text(encoding="utf-8"))
