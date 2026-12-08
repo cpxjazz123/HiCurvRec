@@ -4,15 +4,97 @@
   "infra_mode": "FROZEN",
   "verdict": "PASS; v28 functions byte-identical; capacity guard OK for v28/v35, COLLAPSE for single code",
   "phases": [
-    {"phase": "freeze", "status": "done", "evidence": ["CONTRACT.md", "RUN_LOG.md"]},
-    {"phase": "migration_audit", "status": "done", "note": "destination pre-existed from #906/#909; reused, not recreated", "source_files": 17, "destination_files": 28, "identical": 16, "modified": 1, "added": 11, "model_zero_diff": true, "evidence": ["COPY_MANIFEST.json", "TREE_SHA256SUMS.txt", "MECHANISM_DIFF.diff"]},
-    {"phase": "kernel_identity", "status": "done", "functions": ["score", "caps", "amplitude", "kernel_value", "weighted_adjacency"], "byte_identical_to_archived_v28": true},
-    {"phase": "guard", "status": "done", "module": "l1_guard_capacity.py", "k": 256, "n": 9922, "v28_norm": 0.03906, "v35_norm": 0.03125, "single_code_verdict": "COLLAPSE", "evidence": ["PYTEST_GUARD.log"]},
-    {"phase": "mutations", "status": "done", "passed": 5, "evidence": ["PYTEST_GUARD.log"]},
-    {"phase": "full_tests", "status": "done", "passed": 65, "evidence": ["PYTEST_FULL.log"]},
-    {"phase": "gloo_ddp", "status": "done", "world": 4, "exit": 0, "evidence": ["DDP_GLOO.log"]},
-    {"phase": "cuda_smoke", "status": "done", "exit": 0, "device": "NVIDIA A100-SXM4-40GB", "evidence": ["CUDA_SMOKE.log"]},
-    {"phase": "commit", "status": "pending"}
+    {
+      "phase": "freeze",
+      "status": "done",
+      "evidence": [
+        "CONTRACT.md",
+        "RUN_LOG.md"
+      ]
+    },
+    {
+      "phase": "migration_audit",
+      "status": "done",
+      "note": "destination pre-existed from #906/#909; reused, not recreated",
+      "source_files": 17,
+      "destination_files": 28,
+      "identical": 16,
+      "modified": 1,
+      "added": 11,
+      "model_zero_diff": true,
+      "evidence": [
+        "COPY_MANIFEST.json",
+        "TREE_SHA256SUMS.txt",
+        "MECHANISM_DIFF.diff"
+      ]
+    },
+    {
+      "phase": "kernel_identity",
+      "status": "done",
+      "functions": [
+        "score",
+        "caps",
+        "amplitude",
+        "kernel_value",
+        "weighted_adjacency"
+      ],
+      "byte_identical_to_archived_v28": true
+    },
+    {
+      "phase": "guard",
+      "status": "done",
+      "module": "l1_guard_capacity.py",
+      "k": 256,
+      "n": 9922,
+      "v28_norm": 0.03906,
+      "v35_norm": 0.03125,
+      "single_code_verdict": "COLLAPSE",
+      "evidence": [
+        "PYTEST_GUARD.log"
+      ]
+    },
+    {
+      "phase": "mutations",
+      "status": "done",
+      "passed": 5,
+      "evidence": [
+        "PYTEST_GUARD.log"
+      ]
+    },
+    {
+      "phase": "full_tests",
+      "status": "done",
+      "passed": 65,
+      "evidence": [
+        "PYTEST_FULL.log"
+      ]
+    },
+    {
+      "phase": "gloo_ddp",
+      "status": "done",
+      "world": 4,
+      "exit": 0,
+      "evidence": [
+        "DDP_GLOO.log"
+      ]
+    },
+    {
+      "phase": "cuda_smoke",
+      "status": "done",
+      "exit": 0,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "evidence": [
+        "CUDA_SMOKE.log"
+      ]
+    },
+    {
+      "phase": "commit",
+      "status": "done",
+      "commit": "f23e049ca390e06ebaa49be5490f1159eb1c3673",
+      "pushed": true,
+      "issue_closed": true,
+      "closed_at_comment": "https://github.com/cpxjazz123/HiCurvRec/issues/927#issuecomment-7511267332"
+    }
   ],
-  "next": "commit evidence, push, comment, close #927"
+  "next": "done: #927 closed; #926 is ten-mechanism repro (out of scope)"
 }
