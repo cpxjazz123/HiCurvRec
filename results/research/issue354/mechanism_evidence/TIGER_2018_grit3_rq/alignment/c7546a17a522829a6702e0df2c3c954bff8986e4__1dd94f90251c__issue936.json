@@ -1,0 +1,300 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq",
+    "commit": "c7546a17a522829a6702e0df2c3c954bff8986e4",
+    "source_digest": "13ed6074901c20c0ed449360739640e86544da0820e844ddbc35668ca5ee34ca",
+    "config_sha256": "1dd94f90251c33e1fcae6509e464b023d4750d2f87ec287b52610403e3b33a18",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.0005,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "grit",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "Adam",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2602.01140",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/08_GRIT-VQ.md",
+        "sha256": "12dbbd996e24920228c9ab6d3aef8c683269246dcd411793ef804140f4eb2be6"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "58c6c66070ff027be9f7f3cbc49d58dad11f6331b7179dee58f3e08ac12bfb54"
+      }
+    ],
+    "equations": "Eq. (2), Sec. 4.3 integrated transform, Appendix A.3 radius; Protocol 10.1/10.2 Adam groups, spectral bound and usage floor"
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The paper's tokenizer uses rank 32 and batch 512; the frozen ARM uses rank 8 and batch 4096. The joint E-update regime is trained with the paper's Protocol 10.2 safeguards (lambda_u=5e-4, tau_u=1/K, per-step dead-code resets) because the text leaves tau_u unspecified and our embedding-MSE decoder otherwise admits the constant-output solution. Reconstruction uses the RecBole Eq. (5a) per-item squared L2 reduction rather than coordinate-mean MSE so it is comparable with the other reproduced trees.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 512,
+        "candidate": 4096,
+        "reason": "frozen single-card global batch of the project recipe"
+      },
+      "lr": {
+        "paper": "eta_M=1e-3, eta_W=2e-3, eta_E in [1e-4, 5e-4]",
+        "candidate": "mix=1e-3, transform=2e-3, base=5e-4"
+      },
+      "step_per_epoch": {
+        "paper": "per batch",
+        "candidate": "per batch, 3 steps per epoch",
+        "reason": "issue #936 removed the once-per-epoch accumulation"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "beta=0.25 inside Eq. (5b)"
+        },
+        "usage_floor": {
+          "paper": "lambda_u in [1e-4, 5e-4]",
+          "candidate": "5e-4"
+        }
+      },
+      "spectral_bound": {
+        "paper": "tau_W in [1.5, 2.0]",
+        "candidate": 2.0
+      },
+      "rank": {
+        "paper": 32,
+        "candidate": 8,
+        "reason": "frozen ARM rank; recorded as information loss"
+      }
+    }
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "eq2_radius_surrogate",
+        "input": "3x5 random z and z_hat; upstream random cotangent; alpha=0.5",
+        "reference": "z_q=z+r*sg[(z_hat-z)/r], r=||z_hat-z||^0.5; analytic d/dz",
+        "candidate": "forward_error=1.490e-07; gradient_error=5.960e-08; radius_error=0.000e+00",
+        "max_abs_error": 1.4901161193847656e-07,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "integrated_transform",
+        "input": "GritVQLayer K=16 d=8 rank=8; shared W scaled by 20x",
+        "reference": "E'=row_normalise((A B^T) E W_eff); paper Protocol 10.1 clips ||W_eff||_2 to tau_W in [1.5, 2.0]",
+        "candidate": "formula_error=0.000e+00; spectral_bound=2.0; sigma(W_eff)<=2.0; grad_coupling=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "real_multilayer_grit_and_reload",
+        "input": "real RQVAE with two GritVQLayer levels, 48 items; init, forward, loss, reload",
+        "reference": "grit VQ type on every level; total=recon+quantization; reload SID equal",
+        "candidate": "levels=2; total_split_error=0.000e+00; reload_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true
+      },
+      {
+        "name": "single_card_chunk_shares",
+        "input": "3 non-uniform items; 2+1, 1+2, 3; GRIT RQVAE loss and all parameter gradients",
+        "reference": "#721 chunk_items/epoch_items share; one-batch reference",
+        "candidate": "2+1: new=9.313e-08, old=4.375e-02; 1+2: new=8.941e-08, old=2.042e-02; 3: new=0.000e+00, old=0.000e+00; new_worst=9.313e-08; old_worst=4.375e-02",
+        "max_abs_error": 9.313225746154785e-08,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "candidate_grit_suite",
+        "input": "full GRIT suite",
+        "reference": "all tests pass",
+        "candidate": "12 passed, 1 warning in 4.89s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      },
+      {
+        "name": "per_batch_optimizer_step",
+        "input": "small real RQVAE with a three-mini-batch loader; counting optimizer",
+        "reference": "one optimizer step per mini-batch (paper protocols)",
+        "candidate": "3 steps for 3 mini-batches; total_steps=3000, warmup_steps=150",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue936/REPORT.md",
+        "test": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/tests/test_v2_per_batch.py"
+      },
+      {
+        "name": "paper_parameter_groups",
+        "input": "build_optimizer on the real GritVQ layers",
+        "reference": "Adam: eta_M=1e-3, eta_W=2e-3, eta_E in [1e-4, 5e-4], wd=1e-4",
+        "candidate": "mix=1e-3, transform=2e-3, base=5e-4, wd=1e-4",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue936/REPORT.md"
+      },
+      {
+        "name": "identity_transform_respected_by_generic_init",
+        "input": "initialize_tiger_weights on a real GritVQ model",
+        "reference": "W starts at identity; Xavier must not overwrite it",
+        "candidate": "all transform weights remain identity",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue936/REPORT.md"
+      },
+      {
+        "name": "reconstruction_is_per_item_squared_l2",
+        "input": "random 4x8 float64 reconstruction and target",
+        "reference": "mean over items of the coordinate sum of squared errors (Eq. 5a)",
+        "candidate": "matches sum-of-squares exactly; equals coordinate MSE x 768",
+        "max_abs_error": 0.0,
+        "threshold": 1e-12,
+        "passed": true,
+        "artifact": "results/research/issue936/REPORT.md"
+      },
+      {
+        "name": "usage_floor_is_active_under_collapse",
+        "input": "GritVQLayer with all code rows equal, real forward",
+        "reference": "lambda_u * sum(max(0, 1/K - p_hat_i)) is positive when codes collapse",
+        "candidate": "usage loss 0.875 for K=8; straight-through gradient reaches the codes",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue936/REPORT.md"
+      },
+      {
+        "name": "v2_full_suite",
+        "input": "full candidate suite after the v2 changes",
+        "reference": "all tests pass",
+        "candidate": "17 passed, 1 warning in 7.85s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue936/REPORT.md",
+        "command": "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/tests -q"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.7609110474586487,
+      "quantization": 0.023706806202729542
+    },
+    "grad_norm_share": {
+      "reconstruction": 1.0001469016414661,
+      "quantization": 0.004127883519199808
+    },
+    "normalization_checked": true,
+    "imbalance_note": "Reconstruction is now per-item squared L2 (Eq. 5a), so its scalar is 0.761 vs quantisation 0.0237. The gradient shares are 1.000 and 0.004; quantisation is a primary term, not an auxiliary one, so the >0.9 auxiliary rule does not apply. The reconstruction reduction was changed because plain coordinate MSE was 768x too small and let quantisation drive the codebook to a constant.",
+    "batch_size_per_rank": 4096,
+    "world_size": 1,
+    "audit_batches": 3,
+    "per_batch_optimizer_step": true,
+    "steps_per_epoch": 3
+  },
+  "dynamics_sentinel": {
+    "epochs": 100,
+    "eval_interval": 5,
+    "metrics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 100,
+          "perplexity": 63.44749384281081,
+          "O_pi": 0.15200528905986171,
+          "K_eff": 6.578718452396657,
+          "sigma2": 0.04030073434114456
+        },
+        {
+          "level": 1,
+          "used_codes": 197,
+          "perplexity": 80.02413080586909,
+          "O_pi": 0.06861235926288364,
+          "K_eff": 14.5746336482698,
+          "sigma2": 0.04030073434114456
+        },
+        {
+          "level": 2,
+          "used_codes": 245,
+          "perplexity": 154.16448579786697,
+          "O_pi": 0.04571614937031776,
+          "K_eff": 21.874108247823525,
+          "sigma2": 0.04030073434114456
+        }
+      ],
+      "sigma2": 0.04030073434114456,
+      "sigma2_mode": "1.0*Var(Z)",
+      "active_codes": [
+        100,
+        197,
+        245
+      ],
+      "perplexity": [
+        63.44749384281081,
+        80.02413080586909,
+        154.16448579786697
+      ],
+      "O_pi_per_level": [
+        0.15200528905986171,
+        0.06861235926288364,
+        0.04571614937031776
+      ],
+      "K_eff_per_level": [
+        6.578718452396657,
+        14.5746336482698,
+        21.874108247823525
+      ],
+      "O_pi": 0.15200528905986171,
+      "K_eff": 6.578718452396657,
+      "collision": 0.6035073573876235,
+      "raw_unique": 3934,
+      "items": 9922,
+      "assignment": "raw three-code tokens before export collision extension",
+      "export_collision": 0.0,
+      "export_unique": 9922
+    },
+    "reload_differing_items": 0,
+    "note": "collision 0.6035 > 0.40 is a recorded warning: K_eff is healthy (6.58/14.57/21.87) and active codes are 100/197/245, but the three-code collision has not reached the 0.40 gate at 100 epochs. No formal 1000-epoch Stage2/Stage3 was authorised by issue #936."
+  },
+  "experiment_records": {
+    "stage2_run": null,
+    "stage3": null,
+    "note": "issue #936 forbids formal Stage2/Stage3; only 1-epoch and 100-epoch diagnostics ran"
+  },
+  "deviation": {},
+  "gap": "",
+  "checked_at": "2026-12-08T11:53:01.590222+00:00"
+}
