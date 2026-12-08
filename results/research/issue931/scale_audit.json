@@ -1,0 +1,48 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.0003,
+  "optimizer": "Adam",
+  "weight_decay": 1e-05,
+  "beta": 0.25,
+  "lambda_cl": 0.1,
+  "lambda_full": 0.2,
+  "lambda_partial": 0.1,
+  "pair_batch": 2048,
+  "per_batch_optimizer_step": true,
+  "scheduler": "per_batch_lambda",
+  "steps_per_epoch": 3,
+  "total_steps": 3,
+  "warmup_steps": 150,
+  "losses": {
+    "reconstruction": 0.3868410388628642,
+    "quantization": 0.001820166556475063,
+    "cl": 0.7630000511805216,
+    "hamr": 0.20452011128266653
+  },
+  "epoch_row_losses": {
+    "recon": 0.3868410289287567,
+    "quant": 0.0018201665952801704,
+    "cl": 0.7630000710487366,
+    "hamr": 0.2045201063156128,
+    "loss": 1.3561813831329346
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.943242201614054,
+    "quantization": 0.001753138879711704,
+    "cl": 0.4916871347351289,
+    "hamr": 0.25442832883230576
+  },
+  "grad_norm_scope": "encoder.rq.decoder",
+  "audit_batches": 3,
+  "collision_after_1_epoch": 0.037593227171941135,
+  "raw_unique_after_1_epoch": 9549,
+  "post_diagnostics": {
+    "reload_differing_items": 0,
+    "restored_items": 9922,
+    "restored_sha256": "9acaba4a00ff749beff2a04fdbf3c78ff86c1e10ab33b8c227a57197881bc337",
+    "exported_sha256": "50fb424d1e3bb640c28ad0765b47efed05d02213f705779e349a2cfd783db59f"
+  },
+  "metrics": "results/research/issue931/run/logs/training_metrics.jsonl"
+}
