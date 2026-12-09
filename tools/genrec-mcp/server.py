@@ -3266,7 +3266,6 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
         "collision": collision,
         "collision_gate_waived": waived,
         "sid_quality": quality,
-        "determinism_gate": gate,
     }
     protocol = frozen_protocol_check()
     context["protocol"] = protocol

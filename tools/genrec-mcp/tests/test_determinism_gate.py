@@ -120,6 +120,14 @@ def test_stage3_gate_file_is_visible_to_status(tmp_path, monkeypatch):
     assert server.read_stage3_determinism_gate("MISSING") is None
 
 
+def test_stage3_start_does_not_reference_the_gate_before_it_runs():
+    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    start = source[source.index("def tool_stage3_start"):source.index("def run_agent_verification")]
+    gate_at = start.index("gate = run_stage3_determinism_gate")
+    first_use = start.index('"determinism_gate": gate')
+    assert first_use > gate_at
+
+
 def test_stage3_start_gates_before_popen_and_status_exposes_it():
     source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
     start = source[source.index("def tool_stage3_start"):source.index("def run_agent_verification")]
