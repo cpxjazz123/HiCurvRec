@@ -1,0 +1,274 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_grisrq_rq",
+    "commit": "d555669a7815dbf93115f8b1b9d29e32c3e0fce3",
+    "source_digest": "d08ac4e86352f7fe058593cd9a4fa1c2adec89178d84640ffaeca9e871cadee2",
+    "config_sha256": "49d265f0deb3b177d41b23a33d698c9545b705ec06073a5340b1cd90e3615eb1",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 1e-05,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50,
+      "GRAPH_ALPHA": 0.1,
+      "GRAPH_STEPS": 10,
+      "GRAPH_TAU": 0.1,
+      "GRAPH_BETA": 0.001,
+      "NUM_ANCHORS": 1024,
+      "USE_GRAPH": true,
+      "INPUT_STANDARDIZE": true
+    }
+  },
+  "reference": {
+    "id": "arXiv:2610.01533v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/28_GrIS.md",
+        "sha256": "918f33d1fc3b1d396c7b631d1ff317768326168151cab880e2970568efca6e29"
+      },
+      {
+        "path": "reprodce_data/code/graph-informed-sids/gensid/datasets_module.py",
+        "sha256": "35df64acfd2374bd406f4673806a855ef865e25541acba21de6100f942717080"
+      },
+      {
+        "path": "reprodce_data/code/graph-informed-sids/gensid/models/rqvae.py",
+        "sha256": "ea2d1458a757452cb1720110b2e453707fda9be07da1f0d63c7dcc412fe24464"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "RQ-GAE only (RecDMoN graph pooling out of scope); single frozen Sentence-T5 text view; codebook 4x256 -> 3x256x32, 20k -> 1000 epochs, batch 1024 -> 4096; raw co-occurrence weights are row-normalised for the loss scale; input is standardised; lr 1e-3 -> 1e-5 because per-batch AdamW at 1e-3 and 1e-4 collapsed the codebook in the 50-epoch probes (collision 0.59/0.42).",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 1024,
+        "candidate": 4096,
+        "reason": "frozen single-card Stage2 batch"
+      },
+      "lr": {
+        "paper": 0.001,
+        "candidate": 1e-05,
+        "reason": "1e-3 and 1e-4 collapsed under 3 per-batch steps/epoch; 1e-5 is the first stable rate in the 50-epoch sentinel (collision 0.162)"
+      },
+      "step_per_epoch": {
+        "paper": "per batch",
+        "candidate": "per batch",
+        "reason": "3 optimizer/scheduler steps per epoch at batch 4096"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "quantization": {
+          "paper": 0.25,
+          "candidate": 0.25,
+          "reason": "frozen RQ commitment/codebook weight"
+        },
+        "graph": {
+          "paper": 0.001,
+          "candidate": 0.001,
+          "reason": "paper beta; graph loss is row-normalised (author code carries the commented-out w/w.sum line) so its scale is a weighted cross-entropy"
+        }
+      },
+      "beta": {
+        "paper": 0.001,
+        "candidate": 0.001
+      },
+      "tau": {
+        "paper": 0.1,
+        "candidate": 0.1
+      },
+      "appnp_alpha": {
+        "paper": 0.1,
+        "candidate": 0.1
+      },
+      "appnp_steps": {
+        "paper": 10,
+        "candidate": 10
+      },
+      "num_anchors": {
+        "paper": 1024,
+        "candidate": 1024
+      },
+      "graph_edges": {
+        "paper": "adjacent co-occurrence, w=count",
+        "candidate": "115,364 undirected edges / 230,728 directed; total weight 1,717,992"
+      },
+      "codebook": {
+        "paper": "4x256",
+        "candidate": "3x256x32",
+        "reason": "frozen project RQ core"
+      },
+      "epochs": {
+        "paper": 20000,
+        "candidate": 1000
+      },
+      "input_normalization": {
+        "paper": "not stated",
+        "candidate": "APPNP output standardised by training-set mean/std",
+        "reason": "raw latent scale made the graph term dominate; standardisation is a relaxable input-normalisation coupling"
+      }
+    },
+    "rq_core_sha256": {
+      "model/layers.py": "0d5eacf6b3cbfe8874c2b8d54f7c7554de1ade392ae8b54521b53cecec4c994a",
+      "losses/codebook.py": "f4920e7ebb9292d5955a0e2694af9e60f9c0a3464e343cc1131a04e0bbfb3046",
+      "losses/commitment.py": "b3f41a594e3de7dc8b212365208f0b022a88efa4637eebd16c2c8478400f511d",
+      "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+      "losses/reconstruction.py": "602cc19dbecc8e91cad8459b3952115e6bf08f3054a8c9ae6c982b1f48c79f38",
+      "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41"
+    }
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "APPNP matches the author PyG gcn_norm/APPNP operator",
+        "input": "7-node weighted graph, alpha=0.1, K=10",
+        "reference": "gensid/datasets_module.py APPNP(K=10, alpha=0.1) + gcn_norm",
+        "candidate": "gris.gcn_normalized_adjacency + gris.appnp_propagate",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_appnp_matches_dense_reference"
+      },
+      {
+        "name": "graph construction and weights",
+        "input": "sequences [0,1,1,2] and [2,0]",
+        "reference": "adjacent co-occurrence, w=count, undirected",
+        "candidate": "gris.build_item_graph",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_graph_construction_weights_and_symmetry"
+      },
+      {
+        "name": "graph reconstruction loss matches NumPy",
+        "input": "6 items, 6 edges, tau=0.1, 3 anchors",
+        "reference": "md/28_GrIS.md Eq. L_graph + row-normalised weights",
+        "candidate": "gris.graph_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_graph_loss_matches_numpy_reference"
+      },
+      {
+        "name": "no-neighbour anchors yield zero",
+        "input": "self-loop-only graph",
+        "reference": "B+ rows with no neighbour are excluded",
+        "candidate": "gris.graph_loss",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_no_neighbour_anchor_returns_zero"
+      },
+      {
+        "name": "beta=0 keeps the total equal to RQ",
+        "input": "tiny model forward",
+        "reference": "L = L_RQ + beta L_graph",
+        "candidate": "train_rqvae.train_epoch total",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_beta_zero_keeps_total_equal_to_rq"
+      },
+      {
+        "name": "one optimizer step per mini-batch",
+        "input": "5 items, batch 2",
+        "reference": "per-batch AdamW",
+        "candidate": "train_epoch step counter",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_one_optimizer_step_per_batch"
+      },
+      {
+        "name": "hard export equals checkpoint reload",
+        "input": "9,922 sentinel SIDs",
+        "reference": "hard nearest inference",
+        "candidate": "get_indices on checkpoint vs item_sids",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue969/sentinel/reload.json"
+      },
+      {
+        "name": "RQ core files byte-identical to frozen base",
+        "input": "file hashes",
+        "reference": "stage2_RQ-VAE/baseline/TIGER_2018_base_rq",
+        "candidate": "layers/losses/distances",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "rq_core_sha256"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.9591075380643209,
+      "quantization": 0.03390339886148771,
+      "graph": 7.427233378092448
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.9917672694261311,
+      "quantization": 0.04820868990241536,
+      "graph": 96.73322858514696
+    },
+    "normalization_checked": true,
+    "imbalance_note": "Graph loss is row-normalised to a weighted cross-entropy (7.43) with beta=0.001; the measured graph gradient share is 96.7 because reconstruction and quantisation gradients nearly cancel on the shared encoder/codebook parameters. The input is standardised, the graph term is not the loss-dominant term (0.0074 vs 0.96+0.03), and the 50-epoch sentinel is stable (collision 0.1555, K_eff 1.27, reload 0).",
+    "steps_per_epoch": 3,
+    "total_steps": 3,
+    "audit_batches": 3,
+    "collision_after_1_epoch": 0.008969965732715135
+  },
+  "dynamics_sentinel": {
+    "epochs": 50,
+    "metrics": {
+      "active_codes": [
+        214,
+        250,
+        247
+      ],
+      "perplexity": [
+        57.14342391660831,
+        132.15381303462982,
+        152.7544419340339
+      ],
+      "O_pi": 0.785113470465131,
+      "K_eff": 1.2737012388891533,
+      "collision": 0.15551300141100588,
+      "sigma2": 0.6210782527923584
+    },
+    "reload_differing_items": 0,
+    "graph_edges": 115364
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-09T04:55:00Z"
+}

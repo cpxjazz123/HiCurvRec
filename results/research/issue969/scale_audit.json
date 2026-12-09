@@ -1,0 +1,101 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 1e-05,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "beta": 0.25,
+  "graph_alpha": 0.1,
+  "graph_steps": 10,
+  "graph_tau": 0.1,
+  "graph_beta": 0.001,
+  "num_anchors": 1024,
+  "per_batch_optimizer_step": true,
+  "steps_per_epoch": 3,
+  "total_steps": 3,
+  "losses": {
+    "reconstruction": 0.9591075380643209,
+    "quantization": 0.03390339886148771,
+    "graph": 7.427233378092448
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.9917672694261311,
+    "quantization": 0.04820868990241536,
+    "graph": 96.73322858514696
+  },
+  "grad_norm_scope": "encoder.rq.decoder",
+  "audit_batches": 3,
+  "collision_after_1_epoch": 0.008969965732715135,
+  "raw_unique_after_1_epoch": 9833,
+  "post_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 177.06628310652934,
+        "O_pi": 0.11882989866582197,
+        "K_eff": 8.415390497068744,
+        "sigma2": 0.2779473066329956
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 184.1486286566474,
+        "O_pi": 0.5083996554615801,
+        "K_eff": 1.966956486412431,
+        "sigma2": 0.2779473066329956
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 190.67078335233919,
+        "O_pi": 0.6716680435468823,
+        "K_eff": 1.4888306948761367,
+        "sigma2": 0.2779473066329956
+      }
+    ],
+    "sigma2": 0.2779473066329956,
+    "sigma2_mode": "1.0*Var(Z)",
+    "active_codes": [
+      256,
+      256,
+      256
+    ],
+    "perplexity": [
+      177.06628310652934,
+      184.1486286566474,
+      190.67078335233919
+    ],
+    "O_pi_per_level": [
+      0.11882989866582197,
+      0.5083996554615801,
+      0.6716680435468823
+    ],
+    "K_eff_per_level": [
+      8.415390497068744,
+      1.966956486412431,
+      1.4888306948761367
+    ],
+    "O_pi": 0.6716680435468823,
+    "K_eff": 1.4888306948761367,
+    "collision": 0.008969965732715135,
+    "raw_unique": 9833,
+    "items": 9922,
+    "reload_differing_items": 0,
+    "graph": {
+      "edges": 115364,
+      "directed_edges": 230728,
+      "total_weight": 1717992.0
+    },
+    "checkpoint_graph": {
+      "alpha": 0.1,
+      "steps": 10,
+      "tau": 0.1,
+      "beta": 0.001,
+      "num_anchors": 1024
+    }
+  },
+  "sigma2_mode": "1.0*Var(Z)",
+  "metrics": "results/research/issue969/scale_audit_run/training_metrics.jsonl"
+}
