@@ -1,0 +1,104 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "beta": 0.25,
+  "commit_weight": 1.0,
+  "gradient_clip_norm": 1.0,
+  "per_batch_optimizer_step": true,
+  "scheduler": "LambdaLR(warmup+linear)",
+  "steps_per_epoch": 3,
+  "total_steps": 3,
+  "warmup_steps": 150,
+  "card_transform": "kumaraswamy",
+  "card_nuq_weight": 1.0,
+  "losses": {
+    "reconstruction": 0.0005037190276198089,
+    "quantization": 0.010644271038472652,
+    "nuq": 6.461461820012021e-16
+  },
+  "epoch_row_losses": {
+    "reconstruction": 0.0005037190276198089,
+    "quantization": 0.010644271038472652,
+    "nuq": 6.461461665604974e-16,
+    "total": 0.011147989891469479
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.16776159261404958,
+    "quantization": 0.98446975553126,
+    "nuq": 1.037419017685577e-11
+  },
+  "grad_norm_scope": "encoder.nvq.rq.decoder",
+  "audit_batches": 3,
+  "collision_after_1_epoch": 0.032553920580528084,
+  "raw_unique_after_1_epoch": 9599,
+  "post_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 209.34182110923533,
+        "O_pi": 0.005617998985109453,
+        "K_eff": 177.99932015838863,
+        "sigma2": 5.2088893426116556e-05
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 214.58883376115205,
+        "O_pi": 0.005399747540999193,
+        "K_eff": 185.19384330604382,
+        "sigma2": 5.2088893426116556e-05
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 213.6098963947909,
+        "O_pi": 0.005508639632633839,
+        "K_eff": 181.53302206880272,
+        "sigma2": 5.2088893426116556e-05
+      }
+    ],
+    "sigma2": 5.2088893426116556e-05,
+    "sigma2_mode": "1.0*Var(Z)",
+    "active_codes": [
+      256,
+      256,
+      256
+    ],
+    "perplexity": [
+      209.34182110923533,
+      214.58883376115205,
+      213.6098963947909
+    ],
+    "O_pi_per_level": [
+      0.005617998985109453,
+      0.005399747540999193,
+      0.005508639632633839
+    ],
+    "K_eff_per_level": [
+      177.99932015838863,
+      185.19384330604382,
+      181.53302206880272
+    ],
+    "O_pi": 0.005617998985109453,
+    "K_eff": 177.99932015838863,
+    "collision": 0.032553920580528084,
+    "raw_unique": 9599,
+    "items": 9922,
+    "reload_differing_items": 0,
+    "card": {
+      "a_mean": 0.6931284666061401,
+      "b_mean": 0.6931288242340088
+    },
+    "checkpoint_card": {
+      "transform": "kumaraswamy",
+      "nuq_weight": 1.0
+    }
+  },
+  "sigma2_mode": "1.0*Var(Z)",
+  "metrics": "results/research/issue961/run/training_metrics.jsonl"
+}

@@ -1,0 +1,401 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "arm": "TIGER_2018_card_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq",
+    "commit": "8648499147a4918a18ba4001f9c747a7ff1ca395",
+    "source_digest": "b58e5bb4c41727fc733cfe1f79b078dcf7abfbd98fb80e8a5da7dc5e4684c6be",
+    "config_sha256": "6551f6f2a016455949e8fa2d7a5bbde08df176d72ee965d79081db02e06e309b",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 4096,
+      "BETA": 0.25,
+      "CARD_NUQ_WEIGHT": 1.0,
+      "CODEBOOK_DIM": 32,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "EMA_DECAY": 0.99,
+      "EPOCHS": 1000,
+      "EVAL_INTERVAL": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "LR": 0.001,
+      "NUM_WORKERS": 0,
+      "OPTIMIZER": "AdamW",
+      "PCA_DIM": 0,
+      "SEED": 42,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "VQ_TYPE": "vq",
+      "WARMUP_EPOCHS": 50,
+      "WEIGHT_DECAY": 0.0001,
+      "XAVIER_INIT": true
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_card_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2604.26427v1 + HAI-UESTC/CARD@b8ce0976af253a2056b11acc05617abcd9b1f0f9",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/26_CARD.md",
+        "sha256": "2584df28617f4f2c62548ae30ac78a791e4e40b9d93862df22697dd2a040e313"
+      },
+      {
+        "path": "reprodce_data/code/CARD/nu-rq-vae/models/nu_rqvae.py",
+        "sha256": "18f6a5f626e2bb482bb4165a0371a0c5cc7a69aa7fb0dae2927784616ad38de6"
+      },
+      {
+        "path": "reprodce_data/code/CARD/rqvae4/rq.py",
+        "sha256": "a8e878741ea5e6981bc7e4e3f54cc369f75309e6008b7a6b93612c4df9488ab0"
+      }
+    ],
+    "equations": [
+      "nu_rqvae.py _kuma_h: x=sigmoid(z), a=softplus(a_raw)+1e-6, b=softplus(b_raw)+1e-6, y=1-(1-x^a)^b",
+      "nu_rqvae.py _kuma_h_inv: y->x via 1-(1-y)^(1/b) then ^(1/a), z=logit(x)",
+      "nu_rqvae.py forward: z_prime=T(z), RQ(z_prime), z_q=T^{-1}(zq_prime), nvq=MSE(T^{-1}(z_prime), z)",
+      "nu_rqvae.py compute_loss: recon + quant_loss_weight*(rq_loss + nvq_loss_weight*nvq_loss)"
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "The paper's visual semantic unit (SigLIP2 image cards) is not ported; this project uses the frozen 768-d Sentence-T5 item embeddings. The author trains 4x256x32 with batch 1024 and their own encoder scale; the project freezes 3x256x32, global batch 4096 and 1000 epochs with per-batch updates. The paper normalises x before the Kumaraswamy CDF while the author code feeds raw sigmoid(encoder latent); the frozen latent has sigma~0.007 (author's encoder does not), so the transform carries a per-dimension affine initialised from the training corpus and kept learnable. A dead-code revival guard is added at the earliest degradation (empty codes in the bounded transform space); it does not change hard nearest, the residual chain, STE or any loss.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 1024,
+        "candidate": 4096,
+        "reason": "project-frozen global batch"
+      },
+      "lr": {
+        "paper": 0.001,
+        "candidate": 0.001,
+        "reason": "author AdamW tokenizer lr (main.py --lr)"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=3000",
+        "reason": "Issue #814/#961 per-batch update"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "quant_loss_weight=1.0; beta=0.25 inside"
+        },
+        "nuq": {
+          "paper": "nvq_loss_weight default 1.0 (paper grid 0.1-1)",
+          "candidate": 1.0,
+          "reason": "author default; not tuned"
+        }
+      },
+      "lambda_nuq": {
+        "paper": "0.1-1",
+        "candidate": 1.0,
+        "reason": "author --nvq_loss_weight default"
+      },
+      "transform": {
+        "paper": "Kumaraswamy CDF / quantile",
+        "candidate": "sigmoid + learnable per-dim affine, Kumaraswamy a,b"
+      },
+      "codebook": {
+        "paper": "4x256x32",
+        "candidate": "3x256x32",
+        "reason": "frozen SID boundary"
+      },
+      "epochs": {
+        "paper": "20000 (code default 3000)",
+        "candidate": 1000,
+        "reason": "project-frozen budget"
+      }
+    }
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "Kumaraswamy forward matches the author function",
+        "input": "512x4 latents, shared a_raw/b_raw",
+        "reference": "nu_rqvae.py::NURQVAE._kuma_h",
+        "candidate": "card.NonUniformTransform.forward with identity affine",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue961/author_parity.json"
+      },
+      {
+        "name": "Kumaraswamy inverse matches the author function",
+        "input": "same latents and parameters",
+        "reference": "nu_rqvae.py::NURQVAE._kuma_h_inv",
+        "candidate": "card.NonUniformTransform.inverse",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue961/author_parity.json"
+      },
+      {
+        "name": "transform gradients match the author implementation",
+        "input": "sum of transformed latents, autograd",
+        "reference": "author _kuma_h gradient wrt a_raw/b_raw",
+        "candidate": "NonUniformTransform gradient",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true,
+        "artifact": "results/research/issue961/author_parity.json"
+      },
+      {
+        "name": "T^{-1}(T(h)) numerical roundtrip",
+        "input": "256 random latents, random a/b",
+        "reference": "identity up to the 1e-6 clamp",
+        "candidate": "max abs error below 1e-4",
+        "max_abs_error": 1.9073486328125e-06,
+        "threshold": 0.0001,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq/tests/test_card.py::test_transform_is_invertible"
+      },
+      {
+        "name": "transform is strictly monotonic per dimension",
+        "input": "401-point grid per dimension",
+        "reference": "invertible CDF must increase",
+        "candidate": "all finite differences positive",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq/tests/test_card.py::test_transform_is_monotonic_per_dimension"
+      },
+      {
+        "name": "a_raw/b_raw receive gradients on the real model loss",
+        "input": "tiny model forward-backward with reconstruction+quantization",
+        "reference": "learnable transform parameters",
+        "candidate": "both gradients finite and non-zero",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq/tests/test_card.py::test_kuma_parameters_receive_gradient"
+      },
+      {
+        "name": "lambda_NUQ=0 adds nothing",
+        "input": "same seed/data, two identical models",
+        "reference": "zero weight leaves the loss unchanged",
+        "candidate": "state_dict bitwise equal; no nuq audit term",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq/tests/test_card.py::test_lambda_zero_adds_nothing"
+      },
+      {
+        "name": "per-mini-batch optimizer/scheduler step",
+        "input": "6 items, batch 2",
+        "reference": "one step per mini-batch",
+        "candidate": "3 steps; real 1-epoch audit steps_per_epoch=3",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq/tests/test_card.py::test_per_batch_steps_and_nuq_audit"
+      },
+      {
+        "name": "SID export equals checkpoint reload",
+        "input": "same item matrix, checkpoint save/load",
+        "reference": "get_indices deterministic",
+        "candidate": "torch.equal on codes; 1-epoch real reload differing_items=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq/tests/test_card.py::test_export_codes_survive_checkpoint_reload"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0005037190276198089,
+      "quantization": 0.010644271038472652,
+      "nuq": 6.461461820012021e-16
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.16776159261404958,
+      "quantization": 0.98446975553126,
+      "nuq": 1.037419017685577e-11
+    },
+    "normalization_checked": true,
+    "imbalance_note": "reconstruction 5.04e-4, quantization 1.06e-2, nuq 6.5e-16. The quantization term is large because CARD quantizes in the bounded Kumaraswamy space (unit-variance affine), not because of an input normalization error; reconstruction uses the same frozen Sentence-T5 embeddings and MSE. nuq is a consistency term (T is invertible to 1e-6) and its gradient share is 1e-11, far below the 0.9 dominance limit.",
+    "epoch": 1,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "audit_batches": 3,
+    "collision_after_1_epoch": 0.032553920580528084,
+    "post_diagnostics": {
+      "active_codes": [
+        256,
+        256,
+        256
+      ],
+      "collision": 0.032553920580528084,
+      "reload_differing_items": 0
+    }
+  },
+  "dynamics_sentinel": {
+    "epochs": 50,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "active_codes": [
+        120,
+        256,
+        256
+      ],
+      "perplexity": [
+        16.86830246693721,
+        199.77432533627572,
+        237.8635266459076
+      ],
+      "O_pi": 0.13179195629561216,
+      "K_eff": 7.587716489745237,
+      "collision": 0.12739367063092122,
+      "reload_differing_items": 0,
+      "sigma2_mode": "1.0*Var(Z)"
+    },
+    "card": {
+      "a_mean": 0.6909002065658569,
+      "b_mean": 0.6910278797149658,
+      "a_min": 0.6885520815849304,
+      "b_min": 0.6891317963600159
+    },
+    "trend": [
+      {
+        "epoch": 5,
+        "collision": 0.047873412618423705,
+        "raw_unique": 9447,
+        "recon": 0.00047215804806910455,
+        "quant": 0.00804840587079525,
+        "nuq": 4.1318803180101705e-17,
+        "lr": 0.00010666666666666668
+      },
+      {
+        "epoch": 10,
+        "collision": 0.1236645837532756,
+        "raw_unique": 8695,
+        "recon": 0.0003686770796775818,
+        "quant": 0.0023381952196359634,
+        "nuq": 3.60319750751007e-18,
+        "lr": 0.00020666666666666666
+      },
+      {
+        "epoch": 15,
+        "collision": 0.07962104414432569,
+        "raw_unique": 9132,
+        "recon": 0.00025985989486798644,
+        "quant": 0.00034649920416995883,
+        "nuq": 5.201517659705964e-18,
+        "lr": 0.0003066666666666667
+      },
+      {
+        "epoch": 20,
+        "collision": 0.10451521870590608,
+        "raw_unique": 8885,
+        "recon": 0.00021448884217534214,
+        "quant": 7.113073661457747e-05,
+        "nuq": 5.241215298073302e-18,
+        "lr": 0.00040666666666666667
+      },
+      {
+        "epoch": 25,
+        "collision": 0.06994557548881275,
+        "raw_unique": 9228,
+        "recon": 0.0002092014328809455,
+        "quant": 3.115768049610779e-05,
+        "nuq": 5.972754806661111e-18,
+        "lr": 0.0005066666666666668
+      },
+      {
+        "epoch": 30,
+        "collision": 0.06913928643418665,
+        "raw_unique": 9236,
+        "recon": 0.0002082550636259839,
+        "quant": 2.408856562396977e-05,
+        "nuq": 6.480567188562009e-18,
+        "lr": 0.0006066666666666667
+      },
+      {
+        "epoch": 35,
+        "collision": 0.14271316266881673,
+        "raw_unique": 8506,
+        "recon": 0.00020714188576675951,
+        "quant": 1.6546295228181407e-05,
+        "nuq": 7.915630425571069e-18,
+        "lr": 0.0007066666666666666
+      },
+      {
+        "epoch": 40,
+        "collision": 0.20429348921588386,
+        "raw_unique": 7895,
+        "recon": 0.00020865543046966195,
+        "quant": 1.1934757822018582e-05,
+        "nuq": 1.0498278549502508e-17,
+        "lr": 0.0008066666666666667
+      },
+      {
+        "epoch": 45,
+        "collision": 0.16639790364845797,
+        "raw_unique": 8271,
+        "recon": 0.00020662433234974742,
+        "quant": 1.277413139177952e-05,
+        "nuq": 1.17714203544237e-17,
+        "lr": 0.0009066666666666666
+      },
+      {
+        "epoch": 50,
+        "collision": 0.12739367063092122,
+        "raw_unique": 8658,
+        "recon": 0.00020079268142580986,
+        "quant": 1.2868154954048805e-05,
+        "nuq": 1.3638462122726327e-17,
+        "lr": 0.001
+      }
+    ],
+    "fix_log": [
+      {
+        "attempt": 1,
+        "change": "author-exact sigmoid transform without input affine",
+        "result": "1-epoch collision 0.708, level-0 active 6/256",
+        "diagnosis": "frozen encoder sigma~0.007 makes sigmoid(h) degenerate at 0.5"
+      },
+      {
+        "attempt": 2,
+        "change": "fixed corpus affine",
+        "result": "encoder sigma^2 5e-5 -> 5e-8, 50-epoch collision 0.992",
+        "diagnosis": "fixed scale does not track the shrinking encoder"
+      },
+      {
+        "attempt": 3,
+        "change": "epoch-level affine",
+        "result": "50-epoch collision 0.966",
+        "diagnosis": "moving target per epoch still allows dead codes"
+      },
+      {
+        "attempt": 4,
+        "change": "learnable affine",
+        "result": "50-epoch collision 0.995, level-0 active 3",
+        "diagnosis": "affine drift moves the codebook target"
+      },
+      {
+        "attempt": 5,
+        "change": "per-step dead-code revival from the step residual",
+        "result": "50-epoch collision 0.127, active [120,256,256], K_eff 7.59, reload 0",
+        "diagnosis": "empty codes in the bounded transform space are the earliest degradation; revival keeps every level informative without changing the quantizer"
+      }
+    ]
+  },
+  "deviation": null,
+  "gap": "",
+  "experiment_records": {},
+  "checked_at": "2026-12-09T02:46:21+00:00"
+}

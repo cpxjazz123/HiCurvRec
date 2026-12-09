@@ -1,0 +1,2414 @@
+[
+  {
+    "mechanism": "LETTER",
+    "arm": "TIGER_2018_letter5_rq",
+    "reference": "arXiv:2405.07314v3",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/189143ec0e68__065134ee8433__issue841-refresh.json",
+      "candidate": {
+        "arm": "TIGER_2018_letter5_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq",
+        "commit": "189143ec0e682ece167ef401e21407140da9377a",
+        "source_digest": "f5ee7d9ef89c324b2925fc0f9bd9dab80d027643384331c6c750d81195c10038",
+        "config_sha256": "065134ee84335be4b4e73aa1b127a0b341add6f13f93078c7bda58a7f0be18ae",
+        "config": {
+          "EPOCHS": 1000,
+          "SCHEDULE_EPOCHS": 1000,
+          "LR_SCHEDULE": "none",
+          "BATCH_SIZE_PER_RANK": 1024,
+          "LR": 0.001,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "vq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 0,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_letter5_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/0f15a6b132d8__00ed04f4b50e__issue677.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2405.07314v3",
+        "checked_at": "2026-12-05T13:49:36.341800+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/189143ec0e68__065134ee8433__issue824.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "https://github.com/HonghuiBao2000/LETTER @ 8d0154e28de37dbb6e24871c508ad8ddb1921cda",
+        "checked_at": "2026-12-07T11:35:00+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/189143ec0e68__065134ee8433__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "https://github.com/HonghuiBao2000/LETTER @ 8d0154e28de37dbb6e24871c508ad8ddb1921cda",
+        "checked_at": "2026-12-07T14:50:51+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/46ef6fdbfa3c__00ed04f4b50e__issue676.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2405.07314v3",
+        "checked_at": "2026-12-05T13:32:47.927841+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/cb35e1ea20cc__00ed04f4b50e__issue656.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2405.07314v3",
+        "checked_at": "2026-12-05T06:39:55.236672+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/d474e19875af__00ed04f4b50e__issue674.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2405.07314v3",
+        "checked_at": "2026-12-05T13:20:58.496935+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/0f15a6b132d8__00ed04f4b50e__issue677.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/46ef6fdbfa3c__00ed04f4b50e__issue676.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/cb35e1ea20cc__00ed04f4b50e__issue656.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_letter5_rq/alignment/d474e19875af__00ed04f4b50e__issue674.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel K_eff 1.043 <= 1.10: codebook collapse/oversmoothing risk"
+    ]
+  },
+  {
+    "mechanism": "CoST",
+    "arm": "TIGER_2018_cost3_rq",
+    "reference": "arXiv:2404.14774v2",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_cost3_rq/alignment/03abb8a65be09116bb695a80aad442a9669ba7b7__74e8de6146ca__issue926.json",
+      "candidate": {
+        "arm": "TIGER_2018_cost3_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq",
+        "commit": "03abb8a65be09116bb695a80aad442a9669ba7b7",
+        "source_digest": "530bccf3e8fb7b7e8d1fbfac22e9eb6514878d85da7c20d53b6a69b31cc99613",
+        "config_sha256": "74e8de6146ca7ceac093280a9a4fab21012258dd11a73312068309db1254dc7b",
+        "config": {
+          "BATCH_SIZE_PER_RANK": 4096,
+          "BETA": 0.25,
+          "CODEBOOK_DIM": 96,
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            64,
+            64,
+            64
+          ],
+          "EMA_DECAY": 0.99,
+          "EPOCHS": 1000,
+          "EVAL_INTERVAL": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "LR": 0.0001,
+          "NUM_WORKERS": 0,
+          "OPTIMIZER": "Adam",
+          "PCA_DIM": 0,
+          "SEED": 42,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "VQ_TYPE": "vq",
+          "WARMUP_EPOCHS": 50,
+          "WEIGHT_DECAY": 0.0001,
+          "XAVIER_INIT": true
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_cost3_rq/alignment/03abb8a65be09116bb695a80aad442a9669ba7b7__74e8de6146ca__issue926.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2404.14774v2",
+        "checked_at": "2026-12-08T10:28:19+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_cost3_rq/alignment/8f668e64990d__df0b40f487b8__issue657.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2404.14774v2",
+        "checked_at": "2026-12-05T15:59:41.750248+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_cost3_rq/alignment/91d77d5b071dfd0e317389a3fdc3cb6b3a2c41bd__74e8de6146ca__issue920.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2404.14774v2",
+        "checked_at": "2026-12-08T07:39:48+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_cost3_rq/alignment/967fd61f1efd71bab7a4a1fa102abb0f24dea258__74e8de6146ca__issue920.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2404.14774v2",
+        "checked_at": "2026-12-08T09:27:01+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_cost3_rq/alignment/9a6a261c08ec3cdc7721fd8760c7083a0928c00d__74e8de6146ca__issue917.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2404.14774v2",
+        "checked_at": "2026-12-08T06:01:54+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_cost3_rq/alignment/8f668e64990d__df0b40f487b8__issue657.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "QuaSID",
+    "arm": "TIGER_2018_quasid2_rq",
+    "reference": "arXiv:2603.00632v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/355c698b77e7f6dc1c02c9cc8c5c042041734b85__3bfe52a3ba52__issue931.json",
+      "candidate": {
+        "arm": "TIGER_2018_quasid2_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq",
+        "commit": "355c698b77e7f6dc1c02c9cc8c5c042041734b85",
+        "source_digest": "398c2052e3f9dc856a19d94c62313bf2f295f84a776d773b9c8790fe87083b52",
+        "config_sha256": "3bfe52a3ba52071ae08028effbd6f6897920ee3210a33ab0a862c5992fb328dd",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.0003,
+          "WEIGHT_DECAY": 1e-05,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "vq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "Adam",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_quasid2_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/14b8b754df2e__00ed04f4b50e__issue693.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T19:33:18.985181+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/14b8b754df2e__00ed04f4b50e__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-07T14:50:51+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/1f00a9217946__00ed04f4b50e__issue657.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T06:51:06.447873+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/1f00a9217946__00ed04f4b50e__issue686.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T18:17:15.781587+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/355c698b77e7f6dc1c02c9cc8c5c042041734b85__3bfe52a3ba52__issue931.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-08T10:40:34.671263+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/3c9a3a941fb4__00ed04f4b50e__issue691.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T19:13:09.444985+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/550932b2b09a__00ed04f4b50e__issue690.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T19:00:35.217156+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/a925b9b6d28a__00ed04f4b50e__issue687.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T18:26:24.232908+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/e12f05b66420__00ed04f4b50e__issue692.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T19:23:42.330385+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/e63f61ab985d__00ed04f4b50e__issue689.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T18:47:50.410637+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/faa5692ad0f5__00ed04f4b50e__issue688.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2603.00632v1",
+        "checked_at": "2026-12-05T18:34:30.339330+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/1f00a9217946__00ed04f4b50e__issue657.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/1f00a9217946__00ed04f4b50e__issue686.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/a925b9b6d28a__00ed04f4b50e__issue687.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_quasid2_rq/alignment/faa5692ad0f5__00ed04f4b50e__issue688.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "HG-Rec",
+    "arm": "TIGER_2018_hgrec3_rq",
+    "reference": "ICML'26 PMLR v306 zhang26ht",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_hgrec3_rq/alignment/fee9ff0a60a95c60c7a7d33777543329a1c65583__ccf6e4c5f203__issue854.json",
+      "candidate": {
+        "arm": "TIGER_2018_hgrec3_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq",
+        "commit": "f92f176746f4122b2ef5a19c4635814fe0c8e09a",
+        "source_digest": "22881323ab09d1cb4799ef8a0239a87e53eacd60932cf4be49c2653a963d9a12",
+        "config_sha256": "ccf6e4c5f203b8bf8cda0914d37bb7208e4d9d337f081282fd2b14bcd332ac88",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.001,
+          "WEIGHT_DECAY": 0.0,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            64,
+            128,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.5,
+          "VQ_TYPE": "vq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hgrec3_rq/alignment/cc17e6a710f3__00ed04f4b50e__issue658.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "ICML'26 PMLR v306 zhang26ht",
+        "checked_at": "2026-12-05T07:01:40.558805+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hgrec3_rq/alignment/fee9ff0a60a95c60c7a7d33777543329a1c65583__ccf6e4c5f203__issue854.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "ICML'26 PMLR v306 zhang26ht",
+        "checked_at": "2026-12-07T17:30:25+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hgrec3_rq/alignment/fee9ff0a60a9__f8801a54d0af__issue724.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "ICML'26 PMLR v306 zhang26ht",
+        "checked_at": "2026-12-06T02:03:52.304058+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hgrec3_rq/alignment/fee9ff0a60a9__f8801a54d0af__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "ICML'26 PMLR v306 zhang26ht",
+        "checked_at": "2026-12-07T14:50:52+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_hgrec3_rq/alignment/cc17e6a710f3__00ed04f4b50e__issue658.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "Guided",
+    "arm": "TIGER_2018_guided_rq",
+    "reference": "arXiv:2609.22227v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/bba98ac72c778ee521ca41fbd11ecef90e5cc0e3__00ed04f4b50e__issue871.json",
+      "candidate": {
+        "arm": "TIGER_2018_guided_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq",
+        "commit": "fa5de95cef0e3a3bff6b0539271b15c4af9be04a",
+        "source_digest": "68c5ed27cd9389ae6f3039d5e9137efb9057622fca5edeb20255a93e175854f1",
+        "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.001,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "vq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_guided_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/0d200216dacf__00ed04f4b50e__issue696.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-05T20:48:13.487687+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/24f01316dca2__00ed04f4b50e__issue698.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-05T21:14:44.465917+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/5fb9f6cc8963__00ed04f4b50e__issue699.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-05T21:29:24.915927+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/72c13cc37a08__00ed04f4b50e__issue697.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-05T21:03:48.203676+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/b2670a28f2f8__00ed04f4b50e__issue701.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-05T21:44:56.613246+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/b2670a28f2f8__00ed04f4b50e__issue702.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-05T21:58:38.247905+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/b2b2c429854f__00ed04f4b50e__guided.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-05T07:07:21.725322+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/bba98ac72c778ee521ca41fbd11ecef90e5cc0e3__00ed04f4b50e__issue871.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-07T19:14:13+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/bba98ac72c77__00ed04f4b50e__issue703.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-05T22:09:35.450820+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/bba98ac72c77__00ed04f4b50e__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.22227v1",
+        "checked_at": "2026-12-07T14:50:52+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_guided_rq/alignment/b2b2c429854f__00ed04f4b50e__guided.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 0.785 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run",
+      "dynamics_sentinel K_eff 1.035 <= 1.10: codebook collapse/oversmoothing risk"
+    ]
+  },
+  {
+    "mechanism": "DRQ",
+    "arm": "TIGER_2018_drqk_rq",
+    "reference": "arXiv:2606.01844v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/38a04b05b4a6f29e3d949d4f875011109e9f64eb__noconfig__issue862.json",
+      "candidate": {
+        "arm": "TIGER_2018_drqk_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqk_rq",
+        "commit": "9d372b450b7fc854327b63b0c46a88afcb332df2",
+        "source_digest": "04980ed0bc7952c63b7735aa90004b9713bdca35a42ca5753a9d6dfbcad825df",
+        "config_sha256": null,
+        "config": {},
+        "config_path": ""
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/38a04b05b4a6__noconfig__issue713.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-05T23:50:53.072256+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/38a04b05b4a6__noconfig__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-07T14:50:52+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/38a04b05b4a6f29e3d949d4f875011109e9f64eb__noconfig__issue862.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-07T18:20:32+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/5ef715bf2775__noconfig__drq.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-05T07:16:37.520359+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/9128a086903b__noconfig__issue708.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-05T23:14:57.799725+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/badbabc45b4f__noconfig__issue712.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-05T23:42:45.332894+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/c8bc2dd6adb9__noconfig__issue707.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-05T23:04:09.451736+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/db782d186f5f__noconfig__issue711.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-05T23:33:52.620995+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/e38ad98a33c2__noconfig__issue709.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-05T23:24:25.681068+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_drqk_rq/alignment/5ef715bf2775__noconfig__drq.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "R3-VAE",
+    "arm": "TIGER_2018_r3_rq",
+    "reference": "arXiv:2604.11440v3",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/d6dbeb7fd8c26f06c39101cff403f6cb282d2ef3__noconfig__issue874.json",
+      "candidate": {
+        "arm": "TIGER_2018_r3_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_r3_rq",
+        "commit": "88030874d03f2cdf2a7b36a16ca51d83aeebc6e7",
+        "source_digest": "b2b6f940d54ead534540b83f154ffdf7384416c38af6d307f71719c5e92b099d",
+        "config_sha256": null,
+        "config": {},
+        "config_path": ""
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/111fb37e9665__noconfig__misaligned.json",
+        "verdict": [
+          "MISALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-05T07:20:27.998736+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/407ede4782ac__noconfig__issue717.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-06T00:49:55.473491+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/4f01965a5438__noconfig__issue721.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-06T01:24:55.240571+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/a30ca50253d4__noconfig__issue720.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-06T01:08:49.082393+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/a3734ebbebcf__noconfig__issue718.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-06T01:00:07.719355+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/d6dbeb7fd8c26f06c39101cff403f6cb282d2ef3__noconfig__issue874.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-07T19:28:59+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/d6dbeb7fd8c2__noconfig__issue722.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-06T01:49:27.215687+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/d6dbeb7fd8c2__noconfig__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-07T14:50:53+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/e09962af3b99__noconfig__issue660.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.11440v3",
+        "checked_at": "2026-12-05T07:41:11.678733+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_r3_rq/alignment/e09962af3b99__noconfig__issue660.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 0.983 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run"
+    ]
+  },
+  {
+    "mechanism": "HypRQ-VAE",
+    "arm": "TIGER_2018_hyprq_rq",
+    "reference": "arXiv:2609.03369v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_hyprq_rq/alignment/38e66a6cde4bad34d46376822cf2da73f08f9e73__1fe4e379f07a__issue896.json",
+      "candidate": {
+        "arm": "TIGER_2018_hyprq_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq",
+        "commit": "18c85ea1cb5ce26aa4846364086058e05fe18698",
+        "source_digest": "d25ce437825a1d52283c63640e52811811b28c219eed81672353c68517fe1e83",
+        "config_sha256": "1fe4e379f07aa843d15be75e16cac39df775e36d3bcd4947360f65dcfef70a1d",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.001,
+          "WEIGHT_DECAY": 0.0,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "hyprq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "Adam",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_hyprq_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hyprq_rq/alignment/38e66a6cde4b__b0d712f4991b__issue745.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.03369v1 + wulongfeng/HypRQ-VAE@1774564fe89e816e0de56efd9a495b9541a85793",
+        "checked_at": "2026-12-06T00:00:00+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hyprq_rq/alignment/38e66a6cde4bad34d46376822cf2da73f08f9e73__1fe4e379f07a__issue896.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2609.03369v1 + wulongfeng/HypRQ-VAE@1774564fe89e816e0de56efd9a495b9541a85793",
+        "checked_at": "2026-12-07T21:49:17+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_hyprq_rq/alignment/38e66a6cde4b__b0d712f4991b__issue745.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_hyprq_rq/alignment/38e66a6cde4bad34d46376822cf2da73f08f9e73__1fe4e379f07a__issue896.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "GRIT",
+    "arm": "TIGER_2018_grit3_rq",
+    "reference": "arXiv:2602.01140",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_grit3_rq/alignment/c7546a17a522829a6702e0df2c3c954bff8986e4__1dd94f90251c__issue936.json",
+      "candidate": {
+        "arm": "TIGER_2018_grit3_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq",
+        "commit": "c7546a17a522829a6702e0df2c3c954bff8986e4",
+        "source_digest": "13ed6074901c20c0ed449360739640e86544da0820e844ddbc35668ca5ee34ca",
+        "config_sha256": "1dd94f90251c33e1fcae6509e464b023d4750d2f87ec287b52610403e3b33a18",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.0005,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "grit",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "Adam",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_grit3_rq/alignment/111fb37e9665__89025595906a__misaligned.json",
+        "verdict": [
+          "MISALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2602.01140",
+        "checked_at": "2026-12-05T07:20:29.145125+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_grit3_rq/alignment/4e84df58a52b__89025595906a__issue731.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2602.01140",
+        "checked_at": "2026-12-06T03:42:25.847830+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_grit3_rq/alignment/4e84df58a52b__89025595906a__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2602.01140",
+        "checked_at": "2026-12-07T14:50:53+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_grit3_rq/alignment/c7546a17a522829a6702e0df2c3c954bff8986e4__1dd94f90251c__issue936.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2602.01140",
+        "checked_at": "2026-12-08T11:53:01.590222+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_grit3_rq/alignment/ed062526a4a3__89025595906a__issue661.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2602.01140",
+        "checked_at": "2026-12-05T07:27:54.728088+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_grit3_rq/alignment/ed062526a4a3__89025595906a__issue731.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2602.01140",
+        "checked_at": "2026-12-06T03:40:35.985658+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_grit3_rq/alignment/ed062526a4a3__89025595906a__issue661.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 0.604 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run"
+    ]
+  },
+  {
+    "mechanism": "Rotation",
+    "arm": "TIGER_2018_rot2_rq",
+    "reference": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/781c0cf9d9c8960112dcb1775f1a98f2d7095ac4__c3a17a03d7c7__issue850.json",
+      "candidate": {
+        "arm": "TIGER_2018_rot2_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq",
+        "commit": "1252e20cece8dd846e3723fe71079b6d837db15a",
+        "source_digest": "76a7466a9e7c1778d4054eaab5966358ce9e0475cbf7c7f16f2ed44d1025fe28",
+        "config_sha256": "c3a17a03d7c7082e60430697f9e3c64d54491e24f3209ee64992cc557c2be6ba",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 256,
+          "LR": 0.0001,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 1.0,
+          "VQ_TYPE": "rot",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 0,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_rot2_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/14f414c64696__1a236440215c__issue655.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+        "checked_at": "2026-12-05T06:27:17.523556+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/781c0cf9d9c8960112dcb1775f1a98f2d7095ac4__c3a17a03d7c7__issue850.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2410.06424v2",
+        "checked_at": "2026-12-07T16:09:06+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/7e92c727cb39__1a236440215c__issue736.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+        "checked_at": "2026-12-06T05:01:58.974875+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/83088739d872__1a236440215c__issue667.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+        "checked_at": "2026-12-05T09:05:04.325087+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/f795cdcb9095__1a236440215c__issue666.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2410.06424v2 + cfifty/rotation_trick@99104924",
+        "checked_at": "2026-12-05T08:55:06.833205+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/14f414c64696__1a236440215c__issue655.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/7e92c727cb39__1a236440215c__issue736.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/83088739d872__1a236440215c__issue667.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_rot2_rq/alignment/f795cdcb9095__1a236440215c__issue666.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "QINCo",
+    "arm": "TIGER_2018_qinco3_rq",
+    "reference": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "UNVERIFIED",
+      "reason": "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/b46f744492ca2d9f541395da2764d4ea09d5b391__61525686d2c9__issue852.json",
+      "candidate": {
+        "arm": "TIGER_2018_qinco3_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq",
+        "commit": "b46f744492ca2d9f541395da2764d4ea09d5b391",
+        "source_digest": "e6a5c50f3c382f1faa566d1986d885ca1cc78d49f952851778b08c591ff5a39f",
+        "config_sha256": "61525686d2c9f97673cd430a67d2a4e10b4f7bdf92918aa9bd9ef56a944865a6",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 1024,
+          "LR": 0.0001,
+          "WEIGHT_DECAY": 0.0,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "qinco",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 0,
+          "GRADIENT_CLIP_NORM": 0.0,
+          "OPTIMIZER": "Adam",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_qinco3_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/1e4e91c63510__41abb9add194__issue662.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+        "checked_at": "2026-12-05T07:33:22.621813+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/27e7c5a80b5c__41abb9add194__misaligned.json",
+        "verdict": [
+          "MISALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+        "checked_at": "2026-12-05T07:20:30.445205+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/37324044e5d4__41abb9add194__issue670.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+        "checked_at": "2026-12-05T11:25:54.760343+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/a230045e752a__41abb9add194__issue668.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+        "checked_at": "2026-12-05T10:22:54.024703+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/b46f744492ca2d9f541395da2764d4ea09d5b391__61525686d2c9__issue852.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2401.14732",
+        "checked_at": "2026-12-08T13:19:21+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/d5b48392f9d5__41abb9add194__issue669.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+        "checked_at": "2026-12-05T11:13:27.101173+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/ec5d9833315d88069e850d6eebe9131159a85f7a__61525686d2c9__issue852.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2401.14732",
+        "checked_at": "2026-12-07T17:17:48+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/ec5d9833315d__41abb9add194__issue671.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2401.14732 + facebookresearch/Qinco@5a324954",
+        "checked_at": "2026-12-05T11:36:11.143988+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/1e4e91c63510__41abb9add194__issue662.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/37324044e5d4__41abb9add194__issue670.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/a230045e752a__41abb9add194__issue668.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/d5b48392f9d5__41abb9add194__issue669.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_qinco3_rq/alignment/ec5d9833315d__41abb9add194__issue671.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 0.998 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run",
+      "dynamics_sentinel K_eff 1.000 <= 1.10: codebook collapse/oversmoothing risk"
+    ]
+  },
+  {
+    "mechanism": "GHRQ-VAE",
+    "arm": "TIGER_2018_geohrq_rq",
+    "reference": "arXiv:2609.26342v2",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_geohrq_rq/alignment/11e940de632cc5460ab1a713066d01724a293c18__17e040af9d4a__issue907.json",
+      "candidate": {
+        "arm": "TIGER_2018_geohrq_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_geohrq_rq",
+        "commit": "8255c648d9848ad7893d0bdc846d3ca50b5caf29",
+        "source_digest": "d54aed41a92e077da991989c26a8dfe78167697a0b2b6ace7c20411f0d7e422f",
+        "config_sha256": "17e040af9d4a0c0926c96699b4c476f14ed18943ef159192aeda0bcefc3ebadb",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.0001,
+          "WEIGHT_DECAY": 0.0001,
+          "RECON_WEIGHT": 1000.0,
+          "QUANT_WEIGHT": 0.01,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "ghrq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_geohrq_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_geohrq_rq/alignment/0c5d56cab2a3__e1bc5d9f45d3__58b7d1ca.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2609.26342v2 / Sland0r/GHRQ-VAE@58b7d1ca::academicodec/quantization/core_vq.py",
+        "checked_at": "2026-12-06T08:32:44.462471+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_geohrq_rq/alignment/11e940de632cc5460ab1a713066d01724a293c18__17e040af9d4a__issue907.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2609.26342v2 + Sland0r/GHRQ-VAE@58b7d1ca018d97ac7cf75febb8c10c3a4e4cc7aa",
+        "checked_at": "2026-12-08T01:47:39+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_geohrq_rq/alignment/0c5d56cab2a3__e1bc5d9f45d3__58b7d1ca.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_geohrq_rq/alignment/11e940de632cc5460ab1a713066d01724a293c18__17e040af9d4a__issue907.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 0.985 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run"
+    ]
+  },
+  {
+    "mechanism": "SDQ-VAE",
+    "arm": "TIGER_2018_sdq_rq",
+    "reference": "arXiv:2612.01219",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_sdq_rq/alignment/ce5da5184873c8ec7c27c91837e7d98fc42c2fd5__0ba76151c6e3__issue908.json",
+      "candidate": {
+        "arm": "TIGER_2018_sdq_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_sdq_rq",
+        "commit": "b1ee5c60c3aa0d7f45332dd25783dd42e19eb6cf",
+        "source_digest": "d3b1344161c871e3c50a4018d97f696feda69fc6fa84f8515aba3ad495677170",
+        "config_sha256": "0ba76151c6e3e0cb6b60fca435313bcff70cac836a913efc2c13b352c07671af",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.0005,
+          "WEIGHT_DECAY": 0.0,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 1.0,
+          "VQ_TYPE": "sdq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_sdq_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_sdq_rq/alignment/26b7cc654311__83c5e0f42a74__7c1eff47.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2612.01219 / MTandHJ/SDQ@7c1eff47::quantizer.py",
+        "checked_at": "2026-12-06T10:52:46.377601+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_sdq_rq/alignment/ce5da5184873c8ec7c27c91837e7d98fc42c2fd5__0ba76151c6e3__issue908.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2612.01219 + MTandHJ/SDQ@7c1eff47dd398beb2061d56236104bed382adad1",
+        "checked_at": "2026-12-08T02:06:19+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_sdq_rq/alignment/26b7cc654311__83c5e0f42a74__7c1eff47.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_sdq_rq/alignment/ce5da5184873c8ec7c27c91837e7d98fc42c2fd5__0ba76151c6e3__issue908.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 0.428 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run"
+    ]
+  },
+  {
+    "mechanism": "SimRQ / SimVQ",
+    "arm": "TIGER_2018_simrq_rq",
+    "reference": "arXiv:2411.02038",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_simrq_rq/alignment/926d13cfe5794bd28e82950be4e1780ef4202831__097d30545718__issue910.json",
+      "candidate": {
+        "arm": "TIGER_2018_simrq_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_simrq_rq",
+        "commit": "3a1005b63d2e0d5350c911c594e69dd98b170e50",
+        "source_digest": "3f0746c9e654118e42af63e3c1055fd5b9bcfdf424de3f6acd44d1a75b23850f",
+        "config_sha256": "097d30545718b82ae8367a4de22f66295c06c50e72b4391a523fdebc725654cc",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.0001,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "simrq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_simrq_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_simrq_rq/alignment/7d8387ba2a45__216cf4721dfb__d8bd94d9.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2411.02038 / youngsheen/SimVQ@d8bd94d9::taming/modules/vqvae/quantize.py::SimVQ",
+        "checked_at": "2026-12-06T11:57:00.219070+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_simrq_rq/alignment/926d13cfe5794bd28e82950be4e1780ef4202831__097d30545718__issue910.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2411.02038 + youngsheen/SimVQ@d8bd94d9ca30273c8bab1b4194d8e1dc0b9d3f70",
+        "checked_at": "2026-12-08T02:16:12+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_simrq_rq/alignment/7d8387ba2a45__216cf4721dfb__d8bd94d9.json",
+      "results/research/issue354/mechanism_evidence/TIGER_2018_simrq_rq/alignment/926d13cfe5794bd28e82950be4e1780ef4202831__097d30545718__issue910.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 1.000 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run",
+      "dynamics_sentinel K_eff 1.000 <= 1.10: codebook collapse/oversmoothing risk"
+    ]
+  },
+  {
+    "mechanism": "DIGER",
+    "arm": "TIGER_2018_diger_rq",
+    "reference": "arXiv:2601.19711",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_diger_rq/alignment/3867097baee97b3f7c784488ce4df5a23ddeb7ab__181554ca3e6f__issue911.json",
+      "candidate": {
+        "arm": "TIGER_2018_diger_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_diger_rq",
+        "commit": "8ee91f7dbb51fe19f9f407b7e670ecf96f15bcea",
+        "source_digest": "44c475e995ab66ab98ab971397dfabbf5c9dede365094d1cd50669e65c2e0d1e",
+        "config_sha256": "181554ca3e6fbc9dce355fcb4568cb5541c0196f869a644af626b97825b15ea5",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 1e-05,
+          "WEIGHT_DECAY": 0.05,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "diger",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_diger_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_diger_rq/alignment/3867097baee97b3f7c784488ce4df5a23ddeb7ab__181554ca3e6f__issue911.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2601.19711 / junchen-fu/DIGER@263487334a2cec5f5570048b0499a3722d089841::vq.py::AutoSigmaGumbel",
+        "checked_at": "2026-12-08T02:27:48+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_diger_rq/alignment/3867097baee9__0279bc86ba53__arXiv_2601_19711.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2601.19711 / junchen-fu/DIGER@263487334a2cec5f5570048b0499a3722d089841::vq.py::AutoSigmaGumbel",
+        "checked_at": "2026-12-06T13:16:17.438349+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_diger_rq/alignment/3867097baee9__0279bc86ba53__issue790sourceindex.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2601.19711 / junchen-fu/DIGER@263487334a2cec5f5570048b0499a3722d089841::vq.py::AutoSigmaGumbel",
+        "checked_at": "2026-12-07T01:43:56Z"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_diger_rq/alignment/3867097baee9__0279bc86ba53__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2601.19711 / junchen-fu/DIGER@263487334a2cec5f5570048b0499a3722d089841::vq.py::AutoSigmaGumbel",
+        "checked_at": "2026-12-07T14:50:55+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_diger_rq/alignment/3867097baee97b3f7c784488ce4df5a23ddeb7ab__181554ca3e6f__issue911.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "RQ-OPQ (OneSearch)",
+    "arm": "TIGER_2018_rqopq_rq",
+    "reference": "arXiv:2509.03236",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_rqopq_rq/alignment/7a0d9089718026533caa0dc57c2f94873e20c7d8__b401e967386c__issue914.json",
+      "candidate": {
+        "arm": "TIGER_2018_rqopq_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_rqopq_rq",
+        "commit": "514fc0d7ee37f5c4384c33fdbca2bf9e485c6d0b",
+        "source_digest": "7b11e32b952b4a6120918b578ed38d05d8a539d3504badd40e628a582348a9fb",
+        "config_sha256": "b401e967386cdd1768c927137e0018fe2870121d8f87454c2327b49533b3de5a",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.001,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "rqopq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_rqopq_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rqopq_rq/alignment/7a0d9089718026533caa0dc57c2f94873e20c7d8__b401e967386c__issue914.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2509.03236 / onesearch-family@1fbb444bad60d0548d022089981ebc4629a1afe9::rq-opq/rq_opq.py::FullDataOPQEncoder",
+        "checked_at": "2026-12-08T03:24:27+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rqopq_rq/alignment/7a0d90897180__b401e967386c__arXiv_2509_03236.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2509.03236 / onesearch-family@1fbb444bad60d0548d022089981ebc4629a1afe9::rq-opq/rq_opq.py::FullDataOPQEncoder",
+        "checked_at": "2026-12-06T14:37:42.926031+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rqopq_rq/alignment/7a0d90897180__b401e967386c__issue790sourceindex.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2509.03236 / onesearch-family@1fbb444bad60d0548d022089981ebc4629a1afe9::rq-opq/rq_opq.py::FullDataOPQEncoder",
+        "checked_at": "2026-12-07T01:43:56Z"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_rqopq_rq/alignment/7a0d90897180__b401e967386c__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2509.03236 / onesearch-family@1fbb444bad60d0548d022089981ebc4629a1afe9::rq-opq/rq_opq.py::FullDataOPQEncoder",
+        "checked_at": "2026-12-07T14:50:55+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_rqopq_rq/alignment/7a0d9089718026533caa0dc57c2f94873e20c7d8__b401e967386c__issue914.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "HyperVQ",
+    "arm": "TIGER_2018_hypervq_rq",
+    "reference": "arXiv:2403.13015",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_hypervq_rq/alignment/e4ca3ed8707fc7d204c5a621d8c1470e40b7cfd4__964c006e8e85__issue916.json",
+      "candidate": {
+        "arm": "TIGER_2018_hypervq_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq",
+        "commit": "efdc3d23b1cc0d034c970edad7ffeb758fcdb9c0",
+        "source_digest": "bc07dc707e0252a6d5c854c3684c62faf725df6af4e9adbf85baa694fe5768d1",
+        "config_sha256": "964c006e8e850a31ab737ddf1bb88185aef2c2aa7784af7d6e2a5c4d60dbe49a",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.0003,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "hypervq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "Adam",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_hypervq_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hypervq_rq/alignment/e4ca3ed8707f__49ada7707108__arXiv_2403_13015.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2403.13015 (TMLR; no official repository)",
+        "checked_at": "2026-12-06T16:09:53.421066+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hypervq_rq/alignment/e4ca3ed8707f__49ada7707108__issue790sourceindex.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2403.13015 (TMLR; no official repository)",
+        "checked_at": "2026-12-07T01:43:56Z"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hypervq_rq/alignment/e4ca3ed8707f__49ada7707108__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2403.13015 (TMLR; no official repository)",
+        "checked_at": "2026-12-07T14:50:55+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hypervq_rq/alignment/e4ca3ed8707fc7d204c5a621d8c1470e40b7cfd4__964c006e8e85__issue916.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2403.13015 (TMLR; no official repository)",
+        "checked_at": "2026-12-08T04:16:23+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hypervq_rq/alignment/e907ecd7027e__49ada7707108__arXiv_2403_13015.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2403.13015 (TMLR; no official repository)",
+        "checked_at": "2026-12-06T15:57:15.430038+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_hypervq_rq/alignment/e4ca3ed8707fc7d204c5a621d8c1470e40b7cfd4__964c006e8e85__issue916.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 0.998 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run",
+      "dynamics_sentinel K_eff 1.028 <= 1.10: codebook collapse/oversmoothing risk"
+    ]
+  },
+  {
+    "mechanism": "AdaSID",
+    "arm": "TIGER_2018_adasid_rq",
+    "reference": "arXiv:2604.23522v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_adasid_rq/alignment/0f4ac531e5fd__1c5731f603b0__issue841-refresh.json",
+      "candidate": {
+        "arm": "TIGER_2018_adasid_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_adasid_rq",
+        "commit": "0f4ac531e5fd2f4012542ee914b3ad4489a2c73c",
+        "source_digest": "da5780f157d43a1eb5ad8d0a88a370bb6e58d7eb05162602064dcabc7d2e78fa",
+        "config_sha256": "1c5731f603b07a40a7991d724ce64c231d1c306723d9610b9db6fc983e2a3fd4",
+        "config": {
+          "EPOCHS": 1000,
+          "SCHEDULE_EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.001,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "vq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_adasid_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_adasid_rq/alignment/0f4ac531e5fd__1c5731f603b0__issue829.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2604.23522v1",
+        "checked_at": "2026-12-07T12:05:00+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_adasid_rq/alignment/0f4ac531e5fd__1c5731f603b0__issue841-refresh.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2604.23522v1",
+        "checked_at": "2026-12-07T14:50:55+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_adasid_rq/alignment/57d75ad79b88__00ed04f4b50e__issue790.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2604.23522v1",
+        "checked_at": "2026-12-07T01:43:12Z"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_adasid_rq/alignment/0f4ac531e5fd__1c5731f603b0__issue841-refresh.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "MME-SID",
+    "arm": "TIGER_2018_mmesid_rq",
+    "reference": "arXiv:2509.02017v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_mmesid_rq/alignment/5bf6b3499eb93a86f5d9b7cf623e154711b0cb87__610c8e117932__issue819.json",
+      "candidate": {
+        "arm": "TIGER_2018_mmesid_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_mmesid_rq",
+        "commit": "5bf6b3499eb93a86f5d9b7cf623e154711b0cb87",
+        "source_digest": "d600b76d9666f1c48495494fe2069a535c25b6d307514b68cc5bed1e3c7e515f",
+        "config_sha256": "610c8e11793264fc7e3151322f5b3cd387f42e3177467c89d84a93a40eb05b5d",
+        "config": {
+          "EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 1024,
+          "LR": 0.0002,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.01,
+          "VQ_TYPE": "vq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50,
+          "SCHEDULE_EPOCHS": 1000
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_mmesid_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_mmesid_rq/alignment/5bf6b3499eb93a86f5d9b7cf623e154711b0cb87__610c8e117932__issue819.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "https://github.com/Applied-Machine-Learning-Lab/MME-SID @ 691b4604d548be8de4ce6f98626ce62a58480591",
+        "checked_at": "2026-12-07T20:20:00+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_mmesid_rq/alignment/5bf6b3499eb9__610c8e117932__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "https://github.com/Applied-Machine-Learning-Lab/MME-SID @ 691b4604d548be8de4ce6f98626ce62a58480591",
+        "checked_at": "2026-12-07T14:50:55+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_mmesid_rq/alignment/66b270ec5025dc7bc178368212bd72cceb333c9f__00ed04f4b50e__issue798.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2509.02017v1",
+        "checked_at": "2026-12-07T03:45:59.907720+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_mmesid_rq/alignment/5bf6b3499eb93a86f5d9b7cf623e154711b0cb87__610c8e117932__issue819.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel K_eff 1.007 <= 1.10: codebook collapse/oversmoothing risk"
+    ]
+  },
+  {
+    "mechanism": "DRQ-VAE+CL",
+    "arm": "TIGER_2018_drqcl_rq",
+    "reference": "arXiv:2606.01844v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_drqcl_rq/alignment/4ed7404f66e1__e73512ec3db9__issue841-refresh.json",
+      "candidate": {
+        "arm": "TIGER_2018_drqcl_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_drqcl_rq",
+        "commit": "4ed7404f66e1bdb43b4c75de896daa1ae136e90a",
+        "source_digest": "a29870c452e73778d5863a2a21e9c9fc23413e4acd347c42cf4f396eb1eab60e",
+        "config_sha256": "e73512ec3db9d4a46c6734d57c42831416cc1723b938f385379eee06def866d3",
+        "config": {
+          "EPOCHS": 1000,
+          "SCHEDULE_EPOCHS": 1000,
+          "BATCH_SIZE_PER_RANK": 4096,
+          "LR": 0.001,
+          "WEIGHT_DECAY": 0.0001,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "CODEBOOK_DIM": 32,
+          "BETA": 0.25,
+          "VQ_TYPE": "vq",
+          "EMA_DECAY": 0.99,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "PCA_DIM": 0,
+          "XAVIER_INIT": true,
+          "WARMUP_EPOCHS": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "OPTIMIZER": "AdamW",
+          "SEED": 42,
+          "NUM_WORKERS": 0,
+          "EVAL_INTERVAL": 50,
+          "PER_BATCH_OPTIMIZER_STEP": true,
+          "LAMBDA": 0.3,
+          "TEMPERATURE": 0.1,
+          "SIGMA2": 1.0
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_drqcl_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqcl_rq/alignment/4ed7404f66e1__e73512ec3db9__issue841-refresh.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-07T14:50:55+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqcl_rq/alignment/4ed7404f66e1bdb43b4c75de896daa1ae136e90a__e73512ec3db9__issue833.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-07T12:52:56+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqcl_rq/alignment/8a60a46b0dfbd337ca69360e30fdbb611d32d968__noconfig__issue804.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-07T05:26:56.191819+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_drqcl_rq/alignment/ed665fdb8b277fa973be446042460c59a8f3a35c__noconfig__issue804.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2606.01844v1",
+        "checked_at": "2026-12-07T06:08:48.507290+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_drqcl_rq/alignment/4ed7404f66e1__e73512ec3db9__issue841-refresh.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "HiD-VAE",
+    "arm": "TIGER_2018_hidvae_rq",
+    "reference": "arXiv:2508.04618v2",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/8e68110ddb6a50abc2b57249615817f8e748f2d0__noconfig__issue817.json",
+      "candidate": {
+        "arm": "TIGER_2018_hidvae_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hidvae_rq",
+        "commit": "93d22cdc1dbbc46584dbe204caa06085dbcbc0c0",
+        "source_digest": "0df757686a7fdcc70c7bd01e3df2cf9849caae0aac98919df213de3300b96173",
+        "config_sha256": null,
+        "config": {},
+        "config_path": ""
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/356d0074ad7c687b5714ee947ae87f4d6f4f3e86__noconfig__issue811.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2508.04618v2",
+        "checked_at": "2026-12-07T07:40:00+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/8e68110ddb6a50abc2b57249615817f8e748f2d0__noconfig__issue817.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2508.04618v2",
+        "checked_at": "2026-12-07T19:58:00+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/93d22cdc1dbb__noconfig__issue841-refresh.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2508.04618v2",
+        "checked_at": "2026-12-07T14:50:55+00:00"
+      },
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/f9036ad40de34ec8e2c4d3b6f679373a6d96d0cb__noconfig__issue811.json",
+        "verdict": [
+          "UNVERIFIED",
+          "ALIGNED evidence reference invalid: reference artifact hash mismatch: reprodce_data/SOURCES.md"
+        ],
+        "matches_current": false,
+        "reference": "arXiv:2508.04618v2",
+        "checked_at": "2026-12-07T07:45:00+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_hidvae_rq/alignment/8e68110ddb6a50abc2b57249615817f8e748f2d0__noconfig__issue817.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel collision 0.653 > 0.40: parameter/scale mismatch or codebook degeneration risk; diagnose before the full run"
+    ]
+  },
+  {
+    "mechanism": "ReSID",
+    "arm": "TIGER_2018_resid_rq",
+    "reference": "arXiv:2602.02338v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_resid_rq/alignment/d4f26d8a138542bc52796527690cd327574ab212__10a410e1de5a__issue842.json",
+      "candidate": {
+        "arm": "TIGER_2018_resid_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_resid_rq",
+        "commit": "d4f26d8a138542bc52796527690cd327574ab212",
+        "source_digest": "02013bb1abaf8a337e6217eec226877857b1b798d80032dde68341687380771f",
+        "config_sha256": "10a410e1de5a747c4dd77d5dd6fc8b8e262449f3a3317cdfab68e3ba744b4c2f",
+        "config": {
+          "EPOCHS": 1000,
+          "B1": 32,
+          "B2": 64,
+          "G2": 64,
+          "L2NORM": false,
+          "USE_BALANCED_KMEANS": true,
+          "ANCHOR_SEED": 0,
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "SEED": 42,
+          "EVAL_INTERVAL": 50,
+          "PER_BATCH_OPTIMIZER_STEP": false,
+          "MECHANISM": "resid_gaoq"
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_resid_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_resid_rq/alignment/d4f26d8a138542bc52796527690cd327574ab212__10a410e1de5a__issue842.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2602.02338v1",
+        "checked_at": "2026-12-07T14:48:56+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_resid_rq/alignment/d4f26d8a138542bc52796527690cd327574ab212__10a410e1de5a__issue842.json"
+    ],
+    "warnings": [
+      "dynamics_sentinel covers 1 epoch(s); recommend 50-100"
+    ]
+  },
+  {
+    "mechanism": "PAT",
+    "arm": "TIGER_2018_pat_rq",
+    "reference": "arXiv:2612.08742v1",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_pat_rq/alignment/d238fb4537c9__8fb1f135e1ef__issue959.json",
+      "candidate": {
+        "arm": "TIGER_2018_pat_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq",
+        "commit": "88fea060b56f466a3ca7208bbab2ea3ed7bb0234",
+        "source_digest": "d238fb4537c991aedbd7ae32fd5c4b4384f714a37d0e3f17b4902757c1f44cdb",
+        "config_sha256": "8fb1f135e1ef31345170725192c08214144d8163de134a195d163a9d987fc19d",
+        "config": {
+          "BATCH_SIZE_PER_RANK": 4096,
+          "BETA": 0.25,
+          "CODEBOOK_DIM": 32,
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "EMA_DECAY": 0.99,
+          "EPOCHS": 1000,
+          "EVAL_INTERVAL": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "LR": 0.001,
+          "NUM_WORKERS": 0,
+          "OPTIMIZER": "AdamW",
+          "PAT_KC": 32,
+          "PAT_LAMBDA": 1e-05,
+          "PAT_TAU": 1.0,
+          "PCA_DIM": 0,
+          "SEED": 42,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "VQ_TYPE": "vq",
+          "WARMUP_EPOCHS": 50,
+          "WEIGHT_DECAY": 0.0001,
+          "XAVIER_INIT": true
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_pat_rq/alignment/d238fb4537c9__8fb1f135e1ef__issue959.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2612.08742v1",
+        "checked_at": "2026-12-09T01:31:41+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_pat_rq/alignment/d238fb4537c9__8fb1f135e1ef__issue959.json"
+    ],
+    "warnings": []
+  },
+  {
+    "mechanism": "CARD / NU-RQ-VAE",
+    "arm": "TIGER_2018_card_rq",
+    "reference": "arXiv:2604.26427v1 + HAI-UESTC/CARD@b8ce0976",
+    "group_status": "ALIGNED",
+    "current": {
+      "status": "ALIGNED",
+      "reason": "",
+      "evidence": "results/research/issue354/mechanism_evidence/TIGER_2018_card_rq/alignment/b58e5bb4c417__6551f6f2a016__issue961.json",
+      "candidate": {
+        "arm": "TIGER_2018_card_rq",
+        "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq",
+        "commit": "8648499147a4918a18ba4001f9c747a7ff1ca395",
+        "source_digest": "b58e5bb4c41727fc733cfe1f79b078dcf7abfbd98fb80e8a5da7dc5e4684c6be",
+        "config_sha256": "6551f6f2a016455949e8fa2d7a5bbde08df176d72ee965d79081db02e06e309b",
+        "config": {
+          "BATCH_SIZE_PER_RANK": 4096,
+          "BETA": 0.25,
+          "CARD_NUQ_WEIGHT": 1.0,
+          "CODEBOOK_DIM": 32,
+          "CODEBOOK_NUM": 3,
+          "CODEBOOK_SIZE": [
+            256,
+            256,
+            256
+          ],
+          "EMA_DECAY": 0.99,
+          "EPOCHS": 1000,
+          "EVAL_INTERVAL": 50,
+          "GRADIENT_CLIP_NORM": 1.0,
+          "HIDDEN_SIZES": [
+            512,
+            256,
+            128
+          ],
+          "LR": 0.001,
+          "NUM_WORKERS": 0,
+          "OPTIMIZER": "AdamW",
+          "PCA_DIM": 0,
+          "SEED": 42,
+          "SK_EPSILON": 0.003,
+          "SK_ITERS": 50,
+          "VQ_TYPE": "vq",
+          "WARMUP_EPOCHS": 50,
+          "WEIGHT_DECAY": 0.0001,
+          "XAVIER_INIT": true
+        },
+        "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_card_rq/config/train_config.json"
+      }
+    },
+    "evidence_versions": [
+      {
+        "path": "results/research/issue354/mechanism_evidence/TIGER_2018_card_rq/alignment/b58e5bb4c417__6551f6f2a016__issue961.json",
+        "verdict": [
+          "ALIGNED",
+          ""
+        ],
+        "matches_current": true,
+        "reference": "arXiv:2604.26427v1 + HAI-UESTC/CARD@b8ce0976af253a2056b11acc05617abcd9b1f0f9",
+        "checked_at": "2026-12-09T02:46:21+00:00"
+      }
+    ],
+    "historical_aligned": [
+      "results/research/issue354/mechanism_evidence/TIGER_2018_card_rq/alignment/b58e5bb4c417__6551f6f2a016__issue961.json"
+    ],
+    "warnings": []
+  }
+]
