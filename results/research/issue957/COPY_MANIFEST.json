@@ -1,0 +1,26 @@
+{
+  "source": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphffl_singlecard_calib_rq",
+  "purpose": "graphffl frozen Euclidean baseline single-card calibration (issue 957)",
+  "source_files": 16,
+  "destination_files": 17,
+  "identical": 15,
+  "modified": [
+    "train_rqvae.py"
+  ],
+  "added": [
+    "tests/test_singlecard_accumulation.py"
+  ],
+  "removed": [],
+  "mechanism_files_zero_diff": [
+    "graphffl.py",
+    "graphcoord.py",
+    "graphcoord_reference.py"
+  ],
+  "model_zero_diff": true,
+  "delta": [
+    "GLOBAL_BATCH_SIZE=4096 + accumulation plumbing in train_rqvae.py",
+    "ARM_NAME/guard rename",
+    "tests/test_singlecard_accumulation.py added"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "schema": "genrec.issue957.stage2_metrics/1",
+  "tag": "R1",
+  "run_result_dir": "results/stage2_RQ-VAE/_runs/stage2_d4cb554e26ee4a4d979dacea0af66555/TIGER_2018_graphffl_singlecard_calib_rq/result",
+  "items": 9922,
+  "K": 256,
+  "sid_sha256": "82bb2996ee0ab4ce1ba6bb2cb71fd6a527302c4040a4419a67b31e5012c334fe",
+  "l1_unique": 237,
+  "l1_collision": 0.9761136867567023,
+  "l1_top1_share": 0.020761943156621648,
+  "prefix2_unique": 5633,
+  "prefix2_collision": 0.43227171941140896,
+  "triple_unique": 9166,
+  "triple_collision": 0.07619431566216484,
+  "prefix2_conditional_collision": 0.007101333349424981,
+  "full4_unique": 9922,
+  "l1_hard_er": 0.9792380568433784,
+  "occupancy": [
+    {
+      "layer": 1,
+      "used": 237,
+      "K": 256,
+      "top1_share": 0.020761943156621648
+    },
+    {
+      "layer": 2,
+      "used": 255,
+      "K": 256,
+      "top1_share": 0.03245313444869986
+    },
+    {
+      "layer": 3,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.008062890546260835
+    },
+    {
+      "layer": 4,
+      "used": 20,
+      "K": 256,
+      "top1_share": 0.9238056843378352
+    }
+  ],
+  "pnc": {
+    "L1": {
+      "P": 0.00720140376533413,
+      "N": 237,
+      "C": 0.9927985962346658
+    },
+    "L2": {
+      "P": 0.010129849349822792,
+      "N": 255,
+      "C": 0.989870150650177
+    },
+    "L3": {
+      "P": 0.00418881059809347,
+      "N": 256,
+      "C": 0.9958111894019065
+    }
+  },
+  "entropy": {
+    "L1": 5.158296400478649,
+    "L2": 4.96111107357161,
+    "L3": 5.51121718529709
+  },
+  "entropy_norm": {
+    "L1": 0.9302310795507422,
+    "L2": 0.8946712928926354,
+    "L3": 0.9938757128112679
+  },
+  "graphcoord_summary": {
+    "issue": 498,
+    "arm": "TIGER_2018_graphffl_singlecard_calib_rq",
+    "mechanism": "ffl_motif_diffusion_coordinate",
+    "epochs": 1000,
+    "world_size": 1,
+    "single_card": true,
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue498/motif_ffl_coords.npz",
+    "target_digest": "930bd7477e973a12d7029298c456998d781c9748a78f5192a4d151d6f486f7df",
+    "target_coverage": 0.7490425317476316,
+    "raw_shape": [
+      9922,
+      3
+    ],
+    "sid_shape": [
+      9922,
+      4
+    ],
+    "collision": 0.07629510179399313,
+    "raw_unique": 9165,
+    "raw_total": 9922,
+    "occupancy": {
+      "l1_unique": 237,
+      "l1_max_bucket": 206,
+      "l2_unique": 255,
+      "l2_max_bucket": 323,
+      "l3_unique": 256,
+      "l3_max_bucket": 80
+    },
+    "unique_after_extend": 9922,
+    "head_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_d4cb554e26ee4a4d979dacea0af66555/TIGER_2018_graphffl_singlecard_calib_rq/result/graphcoord_head.pth",
+    "head_sha256": "a555654d4afb6df4cd903b51c8f194d2ddc083483c08d8801e7dae37786e8e5d",
+    "head_meta": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_d4cb554e26ee4a4d979dacea0af66555/TIGER_2018_graphffl_singlecard_calib_rq/result/graphcoord_head.json",
+    "audit_loss": 0.044225290417671204,
+    "audit_swap_delta": 6.734579801559448e-05
+  },
+  "single_card": true,
+  "world_size": 1,
+  "global_batch_size": 4096,
+  "stage2_run_id": "stage2_d4cb554e26ee4a4d979dacea0af66555",
+  "stage3": {
+    "generation": "Dec-09-2026_12-02-50",
+    "test_recall@10": 0.08271435491684159,
+    "hits": 2049,
+    "checkpoint_sha256": "abe1b522a18e8dc42a33d54e2fabe720cb5c2b50eb917ac316180c46f387c427"
+  },
+  "l1_guard": {
+    "schema": "genrec.issue927.l1_guard_capacity/1",
+    "k": 256,
+    "n": 9922,
+    "capacity_floor": 0.9741987502519653,
+    "capacity": 0.02580124974803467,
+    "l1_collision": 0.9761136867567023,
+    "l1_unique": 237,
+    "l1_norm": 0.07421875000000017,
+    "l1_norm_threshold": 0.5,
+    "unique_fraction_threshold": 0.5,
+    "l1_collapse": false,
+    "counts_for_mechanism": true,
+    "verdict": "OK"
+  },
+  "graph_target": {
+    "schema": "genrec.curvature_gain.target_identity/1",
+    "path": "results/research/issue498/motif_ffl_coords.npz",
+    "sha256": "35653c7341109bd0fd29c92e6aa0483aa3bc2d81631f216a6ea415b93bfa8126",
+    "content_digest": "930bd7477e973a12d7029298c456998d781c9748a78f5192a4d151d6f486f7df",
+    "rule_id": "curvature_gain.ffl_motif_diffusion.v1"
+  }
+}

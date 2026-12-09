@@ -1,0 +1,125 @@
+{
+  "schema": "genrec.issue957.calibration/1",
+  "arm": "TIGER_2018_graphffl_singlecard_calib_rq",
+  "protocol": {
+    "world_size": 1,
+    "micro_batch": 1024,
+    "grad_accumulation": 4,
+    "global_batch": 4096,
+    "epochs": 1000,
+    "seed": 42,
+    "kmeans_random_state": 42,
+    "stage3": {
+      "epochs": 150,
+      "beam": 20,
+      "single_card": true
+    }
+  },
+  "runs": [
+    {
+      "tag": "R1",
+      "generation": "Dec-09-2026_12-02-50",
+      "hits": 2049,
+      "recall_at_10": 0.08271435491684159,
+      "sid_sha256": "82bb2996ee0ab4ce1ba6bb2cb71fd6a527302c4040a4419a67b31e5012c334fe",
+      "stage3_checkpoint_sha256": "abe1b522a18e8dc42a33d54e2fabe720cb5c2b50eb917ac316180c46f387c427",
+      "l1_unique": 237,
+      "l1_collision": 0.9761136867567023,
+      "prefix2_collision": 0.43227171941140896,
+      "triple_collision": 0.07619431566216484,
+      "l1_hard_er": 0.9792380568433784,
+      "l1_guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9761136867567023,
+        "l1_unique": 237,
+        "l1_norm": 0.07421875000000017,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "stage2_run_id": "stage2_d4cb554e26ee4a4d979dacea0af66555",
+      "r2": "r2:genrec/477/"
+    },
+    {
+      "tag": "R2",
+      "generation": "Dec-09-2026_12-39-53",
+      "hits": 1925,
+      "recall_at_10": 0.07770870337477798,
+      "sid_sha256": "93dc37183524b96377df513216d409f360655156c474bad028f893e4b375be47",
+      "stage3_checkpoint_sha256": "9d06f567898e0eda85b1d42fb5e5f3e20706330ca0d28f5f74edb25836c9463c",
+      "l1_unique": 244,
+      "l1_collision": 0.9754081838339045,
+      "prefix2_collision": 0.42914734932473286,
+      "triple_collision": 0.07216287038903446,
+      "l1_hard_er": 0.9796412013706914,
+      "l1_guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9754081838339045,
+        "l1_unique": 244,
+        "l1_norm": 0.04687500000000079,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "stage2_run_id": "stage2_45da42cdd67449f89022ee0bbceeba71",
+      "r2": "r2:genrec/478/"
+    },
+    {
+      "tag": "R3",
+      "generation": "Dec-09-2026_13-16-29",
+      "hits": 1766,
+      "recall_at_10": 0.0712901663168093,
+      "sid_sha256": "18b7eb0eda2e95760fb1a481e992eb4abf5d5841a2ac324d079fda6243f752b1",
+      "stage3_checkpoint_sha256": "315a5dbb0ff767da431ecec0216f70f3b9956da9a8dcf9517d2325f166556713",
+      "l1_unique": 241,
+      "l1_collision": 0.9757105422293892,
+      "prefix2_collision": 0.4310622858294698,
+      "triple_collision": 0.07689981858496275,
+      "l1_hard_er": 0.9778270509977827,
+      "l1_guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9757105422293892,
+        "l1_unique": 241,
+        "l1_norm": 0.05859374999999991,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "stage2_run_id": "stage2_cc2d6f49d8f34e7695548d2375c2c349",
+      "r2": "r2:genrec/480/"
+    }
+  ],
+  "range": {
+    "min": 1766,
+    "median": 1925,
+    "max": 2049,
+    "span": 283
+  },
+  "baseline_ref_single": 2049,
+  "S_single": 2079,
+  "disclosure": {
+    "four_card_700": 2279.0,
+    "v23": 2292,
+    "issue683": 2321,
+    "issue498": 2304
+  },
+  "caveat": "single-card ffl spread is large (283); S=max+30 follows the issue rule but is narrower than one run-to-run span"
+}

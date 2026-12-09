@@ -1,0 +1,22 @@
+{
+  "schema": "genrec.issue957.defects/1",
+  "mechanism_defects": [],
+  "execution_defects": [
+    {
+      "id": "D1",
+      "symptom": "first Stage2 dispatch died at epoch 801 with exited_incomplete",
+      "cause": "client wait aborted, killing the dispatched worker",
+      "fix": "relaunch; three complete runs recorded",
+      "resolved": true,
+      "affects_recorded_runs": false
+    },
+    {
+      "id": "D2",
+      "symptom": "stage4_audit FAIL stage2_target_identity: metrics lacked graph_target",
+      "fix": "add declared target identity to metrics payload",
+      "resolved": true,
+      "affects_recorded_runs": false
+    }
+  ],
+  "open": []
+}
