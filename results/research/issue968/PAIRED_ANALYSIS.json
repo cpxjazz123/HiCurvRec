@@ -1,0 +1,220 @@
+{
+  "schema": "genrec.issue968.stage3_analysis/1",
+  "candidate": {
+    "arm": "TIGER_2018_graphffl_geokernel_v38_rq",
+    "generation": "Dec-09-2026_15-21-52",
+    "test_final_recall@10": 0.07383336024543839,
+    "test_final_recall@5": 0.06265138059098983,
+    "test_final_ndcg@10": 0.058227118524709055,
+    "n_eval": 24772,
+    "stage3_checkpoint_sha256": "55ae9faf9723196df4ad9c833ed7453fd1b050fab98e432bd29b379f3faa56ca",
+    "sid_sha256": "6139db39993403d46d70ea0e29ba5235dc24abf5a206668b024b324cd4e1b0c5",
+    "er": 0.977927837129611,
+    "l1_collision": 0.9742995363837936,
+    "prefix2_collision": 0.3431767788752268,
+    "l3_collision": 0.024692602297923805,
+    "l1_unique": 255,
+    "kernel": {
+      "kernel_min": 0.8203449261891588,
+      "kernel_q50": 0.9498395818616834,
+      "kernel_max": 1.195005428035119,
+      "kernel_mean": 0.9656942057802127,
+      "enhanced_share": 0.41062964521105033,
+      "damped_share": 0.5893703547889496
+    },
+    "hits": 1829,
+    "rows": 24772,
+    "recall_at_10": 0.07383336024543839,
+    "first_loss": {
+      "L1": 17638,
+      "L2": 4711,
+      "L3": 245,
+      "full_SID": 349
+    },
+    "conditional_L2_given_L1": 0.33964115503223996,
+    "conditional_L3_given_L2": 0.8988856789104416,
+    "zero_hit_share": {
+      "L1": 0.7120135637009527,
+      "L2": 0.902187954141773,
+      "L3": 0.9120781527531083,
+      "full": 0.9261666397545616
+    },
+    "rank_mismatches": 0
+  },
+  "references": {
+    "v37_964": {
+      "hits": 1855,
+      "rows": 24772,
+      "recall_at_10": 0.07488293234296786,
+      "first_loss": {
+        "L1": 15573,
+        "L2": 6580,
+        "L3": 359,
+        "full_SID": 405
+      },
+      "conditional_L2_given_L1": 0.28470485922382865,
+      "conditional_L3_given_L2": 0.8629247804505537,
+      "zero_hit_share": {
+        "L1": 0.6286533182625546,
+        "L2": 0.8942757952527046,
+        "L3": 0.9087679638301308,
+        "full": 0.9251170676570322
+      },
+      "rank_mismatches": 0,
+      "arm": "TIGER_2018_graphffl_geokernel_v37_rq",
+      "generation": "Dec-09-2026_14-18-40",
+      "expected_hits": 1855,
+      "hits_match_expected": true,
+      "sid_sha256": "3c179de1f3dcf6f4969715db79242783f262b5c62ac4f9537bad25f063fdef2b",
+      "er": 0.9865954444668413,
+      "l1_collision": 0.9749042531747631,
+      "prefix2_collision": 0.2874420479741987,
+      "l3_collision": 0.02832090304374113,
+      "l1_unique": 249
+    },
+    "base_ffl_R1": {
+      "hits": 2049,
+      "rows": 24772,
+      "recall_at_10": 0.08271435491684159,
+      "first_loss": {
+        "L1": 13987,
+        "L2": 7276,
+        "L3": 824,
+        "full_SID": 636
+      },
+      "conditional_L2_given_L1": 0.3253592953175707,
+      "conditional_L3_given_L2": 0.7651752636078655,
+      "zero_hit_share": {
+        "L1": 0.5646294203132569,
+        "L2": 0.8583481349911191,
+        "L3": 0.8916114968512837,
+        "full": 0.9172856450831584
+      },
+      "rank_mismatches": 0,
+      "arm": "TIGER_2018_graphffl_singlecard_calib_rq",
+      "generation": "Dec-09-2026_12-02-50",
+      "expected_hits": 2049,
+      "hits_match_expected": true,
+      "sid_sha256": "82bb2996ee0ab4ce1ba6bb2cb71fd6a527302c4040a4419a67b31e5012c334fe",
+      "er": 0.9792380568433784,
+      "l1_collision": 0.9761136867567023,
+      "prefix2_collision": 0.43227171941140896,
+      "l3_collision": 0.07619431566216484,
+      "l1_unique": 237
+    },
+    "base_ffl_R2": {
+      "hits": 1925,
+      "rows": 24772,
+      "recall_at_10": 0.07770870337477798,
+      "first_loss": {
+        "L1": 14673,
+        "L2": 6843,
+        "L3": 793,
+        "full_SID": 538
+      },
+      "conditional_L2_given_L1": 0.3224081592236855,
+      "conditional_L3_given_L2": 0.7564496314496314,
+      "zero_hit_share": {
+        "L1": 0.592321976424996,
+        "L2": 0.8685612788632326,
+        "L3": 0.9005732278378815,
+        "full": 0.922291296625222
+      },
+      "rank_mismatches": 0,
+      "arm": "TIGER_2018_graphffl_singlecard_calib_rq",
+      "generation": "Dec-09-2026_12-39-53",
+      "expected_hits": 1925,
+      "hits_match_expected": true,
+      "sid_sha256": "93dc37183524b96377df513216d409f360655156c474bad028f893e4b375be47",
+      "er": 0.9796412013706914,
+      "l1_collision": 0.9754081838339045,
+      "prefix2_collision": 0.42914734932473286,
+      "l3_collision": 0.07216287038903446,
+      "l1_unique": 244
+    },
+    "base_ffl_R3": {
+      "hits": 1766,
+      "rows": 24772,
+      "recall_at_10": 0.0712901663168093,
+      "first_loss": {
+        "L1": 15131,
+        "L2": 6680,
+        "L3": 696,
+        "full_SID": 499
+      },
+      "conditional_L2_given_L1": 0.30712581682398093,
+      "conditional_L3_given_L2": 0.7649442755825735,
+      "zero_hit_share": {
+        "L1": 0.6108105926045535,
+        "L2": 0.8804698853544324,
+        "L3": 0.9085661230421443,
+        "full": 0.9287098336831907
+      },
+      "rank_mismatches": 0,
+      "arm": "TIGER_2018_graphffl_singlecard_calib_rq",
+      "generation": "Dec-09-2026_13-16-29",
+      "expected_hits": 1766,
+      "hits_match_expected": true,
+      "sid_sha256": "18b7eb0eda2e95760fb1a481e992eb4abf5d5841a2ac324d079fda6243f752b1",
+      "er": 0.9778270509977827,
+      "l1_collision": 0.9757105422293892,
+      "prefix2_collision": 0.4310622858294698,
+      "l3_collision": 0.07689981858496275,
+      "l1_unique": 241
+    }
+  },
+  "paired": {
+    "v37_964": {
+      "candidate_hits": 1829,
+      "reference_hits": 1855,
+      "delta_hits": -26,
+      "delta_pp": -0.10495720975294692,
+      "gained_rows": 580,
+      "lost_rows": 606
+    },
+    "base_ffl_R1": {
+      "candidate_hits": 1829,
+      "reference_hits": 2049,
+      "delta_hits": -220,
+      "delta_pp": -0.88809946714032,
+      "gained_rows": 515,
+      "lost_rows": 735
+    },
+    "base_ffl_R2": {
+      "candidate_hits": 1829,
+      "reference_hits": 1925,
+      "delta_hits": -96,
+      "delta_pp": -0.3875343129339584,
+      "gained_rows": 572,
+      "lost_rows": 668
+    },
+    "base_ffl_R3": {
+      "candidate_hits": 1829,
+      "reference_hits": 1766,
+      "delta_hits": 63,
+      "delta_pp": 0.25431939286290894,
+      "gained_rows": 617,
+      "lost_rows": 554
+    }
+  },
+  "disclosure": {
+    "four_card_700": 2279.0,
+    "v23_848": 2292,
+    "issue_683": 2321,
+    "issue_498": 2304,
+    "v9_774": 2437,
+    "base_rq": 2093,
+    "r2_163": 2550,
+    "r2_123": 2566
+  },
+  "thresholds": {
+    "baseline_ref_single": 2049,
+    "S_single": 2079
+  },
+  "guard": {
+    "verdict": "OK",
+    "l1_norm": 0.0039062500000011414,
+    "collapse": false
+  },
+  "verdict": "NEGATIVE"
+}

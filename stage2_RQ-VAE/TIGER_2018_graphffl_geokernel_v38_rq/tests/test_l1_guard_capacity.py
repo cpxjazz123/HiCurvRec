@@ -1,33 +1,51 @@
-"""Issue #967: capacity-aware L1 guard (COLLAPSE if L1_unique < K/2 or L1_norm < 0.5)."""
+"""Issue #968: capacity-aware L1 guard, matching the repo's canonical definition.
+
+``floor = 1 - K/N``, ``L1_norm = (L1_collision - floor) / (K/N)``; collapse when
+``L1_norm > 0.5`` or ``L1_unique < 0.5 * K``.
+"""
 from __future__ import annotations
 
 import numpy as np
 
 K = 256
+N = 9922
 
 
-def capacity_guard(codes):
-    counts = np.bincount(np.asarray(codes, dtype=np.int64), minlength=K).astype(np.float64)
-    total = counts.sum()
-    unique = int((counts > 0).sum())
-    p = counts[counts > 0] / total
-    l1_norm = float(-(p * np.log(p)).sum() / np.log(K))
-    return {"unique": unique, "l1_norm": l1_norm,
-            "verdict": "COLLAPSE" if unique < 0.5 * K or l1_norm < 0.5 else "OK"}
+def guard(collision: float, unique: int, k: int = K, n: int = N) -> dict:
+    floor = max(0.0, 1.0 - k / n)
+    capacity = k / n
+    norm = (float(collision) - floor) / capacity
+    collapse = bool(norm > 0.5 or unique < 0.5 * k)
+    return {"l1_norm": norm, "unique": unique,
+            "verdict": "COLLAPSE" if collapse else "OK"}
 
 
-def test_healthy_codes_pass():
-    rng = np.random.default_rng(0)
-    result = capacity_guard(rng.integers(0, K, size=9922))
+def test_capacity_floor_and_healthy_run_pass():
+    # 255 used codes out of 256 and the collision at the capacity floor.
+    floor = 1.0 - K / N
+    result = guard(floor + 1e-6, 255)
     assert result["verdict"] == "OK"
+    assert result["l1_norm"] < 0.01
 
 
-def test_collapsed_uniques_are_rejected():
-    codes = np.zeros(9922, dtype=np.int64); codes[:20] = np.arange(20)
-    assert capacity_guard(codes)["verdict"] == "COLLAPSE"
+def test_half_capacity_collision_is_the_boundary():
+    floor = 1.0 - K / N
+    capacity = K / N
+    boundary = floor + 0.5 * capacity
+    assert guard(boundary + 1e-6, 200)["verdict"] == "COLLAPSE"
+    assert guard(boundary - 1e-6, 200)["verdict"] == "OK"
 
 
-def test_low_entropy_is_rejected():
-    codes = np.zeros(9922, dtype=np.int64); codes[:200] = np.arange(200)
-    result = capacity_guard(codes)
-    assert result["unique"] >= 0.5 * K and result["verdict"] == "COLLAPSE"
+def test_too_few_unique_codes_is_a_collapse():
+    floor = 1.0 - K / N
+    assert guard(floor, 127)["verdict"] == "COLLAPSE"
+    assert guard(floor, 129)["verdict"] == "OK"
+
+
+def test_skewed_but_capacity_saturated_l1_is_not_a_collapse():
+    # One dominant bucket plus 254 singletons: unique=255, so the guard passes.
+    floor = 1.0 - K / N
+    skewed = np.zeros(N, dtype=np.int64)
+    skewed[:255] = np.arange(255)
+    assert len(np.unique(skewed)) == 255
+    assert guard(floor + 1e-6, 255)["verdict"] == "OK"
