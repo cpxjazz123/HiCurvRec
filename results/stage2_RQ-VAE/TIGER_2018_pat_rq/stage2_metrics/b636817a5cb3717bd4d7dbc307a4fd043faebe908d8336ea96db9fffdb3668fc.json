@@ -1,0 +1,52 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_pat_rq",
+  "run_id": "stage2_6d2ae99f390744708f238149ef41d471",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6d2ae99f390744708f238149ef41d471/TIGER_2018_pat_rq/result/item_sids.json",
+    "sha256": "b636817a5cb3717bd4d7dbc307a4fd043faebe908d8336ea96db9fffdb3668fc"
+  },
+  "stage2_run_id": "stage2_6d2ae99f390744708f238149ef41d471",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6d2ae99f390744708f238149ef41d471/TIGER_2018_pat_rq/result/item_sids.json",
+  "sid_sha256": "b636817a5cb3717bd4d7dbc307a4fd043faebe908d8336ea96db9fffdb3668fc",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 0.9831687159846805,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 5879,
+  "distinct_trigrams": 9073,
+  "distinct_full": 9922,
+  "l3_collision": 0.08556742592219313,
+  "l4_collision": 0.0,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l3_refinement_gain_bits": 2.3708234831713018,
+  "conditional_g3_bits": 5.569453765401868,
+  "entropy_bits": {
+    "L1": 7.6414705425501115,
+    "L2": 7.090342292976228,
+    "L3": 7.94027724857317
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6d2ae99f390744708f238149ef41d471/TIGER_2018_pat_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0856 < 0.40; measured quantisation error 0.050 (band 0.035-0.100) and effective rank 13.67 (limit 8.0); WARNING effective rank 13.67 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it",
+    "collision": 0.08556742592219313,
+    "quant_error": 0.05024611663972147,
+    "effective_rank": 13.673156830598499,
+    "warnings": [
+      "effective rank 13.67 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+    ],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "notes": "issue960 manual record; l1_hard_er=1-top1_share(L1); conditional_g3_bits=H(L3|L2 prefix) in bits; l3_refinement_gain_bits=H(L3)-H(L3|L2)=I(L2;L3) in bits; positive/negative prefix hits need downstream interactions and stay null"
+}
