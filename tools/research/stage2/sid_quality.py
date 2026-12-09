@@ -62,11 +62,16 @@ def _embeddings_for_sid(sid_path) -> Path:
     from pathlib import Path as _Path
 
     sid_path = _Path(sid_path).resolve()
-    candidates = [repo_root() / "stage2_RQ-VAE" / sid_path.parent.name / "train_rqvae.py"]
+    arm = sid_path.parent.name
+    candidates = [
+        repo_root() / "stage2_RQ-VAE" / arm / "train_rqvae.py",
+        repo_root() / "stage2_RQ-VAE" / "reproduce" / arm / "train_rqvae.py",
+    ]
     for parent in sid_path.parents:
         candidates.append(parent / "src" / "train_rqvae.py")
         if parent.name == "stage2_RQ-VAE":
-            candidates.append(parent / sid_path.parent.name / "train_rqvae.py")
+            candidates.append(parent / arm / "train_rqvae.py")
+            candidates.append(parent / "reproduce" / arm / "train_rqvae.py")
             break
     for candidate in candidates:
         if not candidate.is_file():
