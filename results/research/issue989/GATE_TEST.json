@@ -1,0 +1,70 @@
+{
+  "schema": "genrec.issue989.gate_test/1",
+  "issue": 989,
+  "commit": "755c7a9e526ca20e2eca2633f51ffb5875a3faae",
+  "stage2": {
+    "source": "mcp:stage2_determinism_phase_a",
+    "tree": "TIGER_2018_base_rq_deterministic_calib_rq",
+    "status": "passed",
+    "compare": {
+      "first_batch_sha": true,
+      "init_sha": true,
+      "epoch_loss_sha": true,
+      "sid_sha": true
+    },
+    "wall_s": [
+      94.006,
+      6.043
+    ],
+    "run_json": [
+      "results/research/issue989/stage2_phase_a.json"
+    ]
+  },
+  "stage3": {
+    "source": "run_stage3_determinism_gate on run_stage3_det_probe_TIGER_2018_base_rq_singlecard_calib_rq.py",
+    "status": "passed",
+    "compare": {
+      "epoch_loss_sha": true,
+      "checkpoint_sha": true
+    },
+    "exit_codes": [
+      0,
+      0
+    ],
+    "run_json": "results/research/issue989/stage3_gate.json"
+  },
+  "status_probe": {
+    "stage2": {
+      "present": true,
+      "value": null,
+      "note": "legacy completed run predates the gate; the field is null, not fabricated"
+    },
+    "stage3": {
+      "present": true,
+      "value": null,
+      "note": "legacy run; gated launches persist the value via write_stage3_determinism_gate"
+    }
+  },
+  "negative_tests": {
+    "command": "pytest tools/genrec-mcp/tests/test_determinism_gate.py -q",
+    "result": "7 passed in 0.49s",
+    "asserts": [
+      "FAIL gate returns refused and no Popen",
+      "stage2 worker gate precedes Popen",
+      "stage3 start gate precedes Popen"
+    ]
+  },
+  "model_zero_diff": {
+    "changed_model_files": [
+      "?? stage2_RQ-VAE/reproduce/TIGER_2018_grisrq_rq/model/__init__.py",
+      "?? stage2_RQ-VAE/reproduce/TIGER_2018_grisrq_rq/model/layers.py",
+      "?? stage2_RQ-VAE/reproduce/TIGER_2018_grisrq_rq/model/utils.py"
+    ],
+    "ok": false
+  },
+  "boundaries": {
+    "stage2_1000_epoch": false,
+    "stage3_150_epoch": false,
+    "stage4_r2": false
+  }
+}
