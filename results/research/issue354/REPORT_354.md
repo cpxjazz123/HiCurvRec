@@ -635,3 +635,10 @@
 - `g` min/max/mean 0.1824/0.9513/0.6026;`L_CF=0/1/2` = 130/6,841/2,951(无 L_CF=3);CF 前缀 + SEM 前缀。
 - 不可变 run `stage2_rebind_9d0fbec76fae`;Stage3 `Dec-09-2026_20-01-09`:单卡、150 epoch、beam 20;**test_R@10 = 0.075085**、R@5 0.063539、NDCG@5 0.055139、NDCG@10 0.058862;trace 24,772 行、`rank_mismatches=0`。
 - Stage4 **PASS**、`archive_ready=true`;R2 **`r2:genrec/491/`**(41 文件,六件套齐全)。低于基线 0.1036;未调参、未重跑。完整记录 `results/research/issue981/REPORT.md`。
+
+### 2026-12-09 #982:LAMIA 多面 palette + 并行 KMeans(v2 对齐,禁训练)
+
+- 机制:`arXiv:2409.07276v3`(无可用官方仓库);3 个并行 256-d palette 头读取 Sentence-T5 的三个不相交 256-d 块;块重建替代 OPT 文本重建;pairwise cosine 去相关(0.1);每 facet 独立 KMeans(K=256,seed 42),无残差。
+- 4 个机制测试通过;1-epoch scale audit:recon 0.00075186、contrastive 0.00375749;post collision 0.594033、占用 256³、reload 0。
+- 80-epoch sentinel:活跃 256/256/256,K_eff 112.07/120.81/113.88,三码 collision **0.547168**,reload **0**;palette 相关性 0.0336→0.00481。
+- collision >0.4 为 facet 分区相关性风险(非 KMeans 坍缩);本 Issue 只登记,不调参。v2 证据 ALIGNED,`audit_ten --all` **29/29 ALIGNED**(含 collision warning)。完整记录 `results/research/issue982/REPORT.md`。

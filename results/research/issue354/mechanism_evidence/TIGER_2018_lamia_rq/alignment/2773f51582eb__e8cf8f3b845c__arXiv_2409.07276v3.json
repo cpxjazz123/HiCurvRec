@@ -1,0 +1,252 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq",
+    "commit": "2773f51582eb5bfa0819ede3f61d13504e69cd33",
+    "source_digest": "e1f4ce5dfff747501a3bc1ab1e27fa6151025dd104a3ec96bae1b4faf53c51c4",
+    "config_sha256": "e8cf8f3b845c71bf448b5e8c549c9ae2080968907d2fdd76476275547c116e47",
+    "config": {
+      "EPOCHS": 80,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "PALETTE_HEADS": 3,
+      "PALETTE_DIM": 256,
+      "KMEANS_K": 256,
+      "CONTRASTIVE_WEIGHT": 0.1,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 5
+    }
+  },
+  "reference": {
+    "id": "arXiv:2409.07276v3",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/31_LAMIA.md",
+        "sha256": "d18dc4059e19b8ccf340e882842d496ed151df0d4cf6a240b42e3ce97b88c915"
+      },
+      {
+        "path": "reprodce_data/src/2409.07276/Lamia.tex",
+        "sha256": "cd6acbb84edb18445fafbe88944b9de864d81a39f8c67b7be4329a98120ae0bd"
+      },
+      {
+        "path": "reprodce_data/src/2409.07276/Content/Method.tex",
+        "sha256": "8d4e5ba0e14023cbc554dd59cda320aefcf85906839a005561d59286340202fd"
+      }
+    ]
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "three palette heads are parallel and both losses reach their parameters",
+        "input": "random 16x24 batch, palette_dim=8, 3 heads",
+        "reference": "md/31_LAMIA.md L28/L111-152: independent facets and palette learning",
+        "candidate": "LAMIA.objective",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq/tests/test_lamia.py::test_three_parallel_heads_and_reconstruction_contrastive_grads"
+      },
+      {
+        "name": "heads decorrelate under the contrastive term",
+        "input": "256 random 24-d items, 20 Adam steps",
+        "reference": "paper contrastive objective approximation (pairwise cosine decorrelation)",
+        "candidate": "mean_{l<m} |cos(p_l,p_m)| < 0.5",
+        "max_abs_error": 0.0,
+        "threshold": 0.5,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq/tests/test_lamia.py::test_heads_are_decorrelated_after_optimisation"
+      },
+      {
+        "name": "per-facet KMeans reload is exact and codes are non-residual",
+        "input": "64 random 24-d items, K=6",
+        "reference": "md/31_LAMIA.md L140-152: one KMeans per palette, no residual chain",
+        "candidate": "LAMIA.fit_kmeans/get_indices",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq/tests/test_lamia.py::test_kmeans_is_independent_per_head_and_reload_is_exact"
+      },
+      {
+        "name": "3 catalogue steps per epoch with per-batch optimizer/scheduler",
+        "input": "9,922 items, batch 4,096",
+        "reference": "Issue #982 requirement",
+        "candidate": "ceil(9922/4096)=3",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq/tests/test_lamia.py::test_per_batch_steps_match_catalogue"
+      }
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "No usable official repository and no decoder-only LLM text-generation path. The paper learns three facets through OPT-350M text reconstruction/contrastive generation; this candidate uses three disjoint 256-d views of the frozen Sentence-T5 768-d vector, each with a 256-d palette head and block reconstruction, plus a cosine decorrelation term. The facets are fixed dimension blocks rather than learned modality/text facets; text-level reconstruction and LLM-domain adaptation are therefore not implemented.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed",
+        "candidate": "4096 per step (single card; global 4096)",
+        "reason": "frozen project Stage2 batch"
+      },
+      "lr": {
+        "paper": "not disclosed",
+        "candidate": "AdamW 1e-3; 50-step warmup then linear to 0.2",
+        "reason": "paper leaves optimisation schedule unspecified"
+      },
+      "step_per_epoch": {
+        "paper": "not disclosed",
+        "candidate": 3,
+        "reason": "one catalogue pass at batch 4096"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "contrastive": {
+          "paper": "weight not disclosed",
+          "candidate": 0.1,
+          "reason": "documented adaptation assumption"
+        }
+      },
+      "palette_heads": {
+        "paper": 3,
+        "candidate": 3
+      },
+      "kmeans_K": {
+        "paper": 256,
+        "candidate": 256
+      },
+      "contrastive_weight": {
+        "paper": "not disclosed",
+        "candidate": 0.1
+      },
+      "recon_target": {
+        "paper": "text reconstruction through OPT-350M",
+        "candidate": "three disjoint 256-d Sentence-T5 blocks, block MSE",
+        "reason": "no LLM text path in this project"
+      },
+      "discretisation": {
+        "paper": "per-aspect KMeans, no residual",
+        "candidate": "same; independent KMeans, seed 42"
+      }
+    }
+  },
+  "palette_heads": 3,
+  "kmeans_K": 256,
+  "contrastive_weight": 0.1,
+  "recon_target": "disjoint 256-d Sentence-T5 blocks; L=3 parallel codes, no residual",
+  "scale_audit": {
+    "epochs": 1,
+    "batch_size_per_rank": 4096,
+    "world_size": 1,
+    "lr": 0.001,
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "per_batch_optimizer_step": true,
+    "scheduler": "LambdaLR(warmup50+linear0.2)",
+    "steps_per_epoch": 3,
+    "total_steps": 3,
+    "palette_heads": 3,
+    "kmeans_k": 256,
+    "contrastive_weight": 0.1,
+    "losses": {
+      "reconstruction": 0.0007518567144870758,
+      "contrastive": 0.003757489651131133
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.09546993404384856,
+      "contrastive": 9.969098490702269
+    },
+    "normalization_checked": true,
+    "imbalance_note": "The two terms act on the same palette heads; the contrastive term is a cosine decorrelation regulariser, not an MSE, so its raw scale is not comparable to reconstruction. The weighted objective uses contrastive_weight=0.1; shares are measured per term on the shared parameters.",
+    "post_diagnostics": {
+      "levels": [
+        {
+          "level": 0,
+          "active_codes": 256,
+          "perplexity": 149.85324096679688,
+          "O_pi": 0.009436904452741146,
+          "K_eff": 105.96695187578477,
+          "sigma2": 8.290402183774859e-05
+        },
+        {
+          "level": 1,
+          "active_codes": 256,
+          "perplexity": 157.24432373046875,
+          "O_pi": 0.008377837017178535,
+          "K_eff": 119.36255121095411,
+          "sigma2": 8.964692096924409e-05
+        },
+        {
+          "level": 2,
+          "active_codes": 256,
+          "perplexity": 149.55899047851562,
+          "O_pi": 0.009306220337748528,
+          "K_eff": 107.45501005856606,
+          "sigma2": 9.107765072258189e-05
+        }
+      ],
+      "combined": {
+        "items": 9922,
+        "raw_unique": 4028,
+        "collision": 0.5940334609957669,
+        "codebook_occupancy": [
+          256,
+          256,
+          256
+        ],
+        "reload_differing_items": 0
+      }
+    },
+    "metrics": "results/research/issue982/scale_audit_run/training_metrics.jsonl"
+  },
+  "dynamics_sentinel": {
+    "epochs": 80,
+    "eval_interval": 5,
+    "metrics": {
+      "collision": 0.5471679096956259,
+      "K_eff": 112.06971284989892,
+      "active_codes": [
+        256,
+        256,
+        256
+      ],
+      "levels": [
+        {
+          "level": 0,
+          "active_codes": 256,
+          "perplexity": 153.95497131347656,
+          "O_pi": 0.008923017419874668,
+          "K_eff": 112.06971284989892,
+          "sigma2": 6.216679321369156e-05
+        },
+        {
+          "level": 1,
+          "active_codes": 256,
+          "perplexity": 161.7190704345703,
+          "O_pi": 0.008277705870568752,
+          "K_eff": 120.8064185459263,
+          "sigma2": 8.571855869377032e-05
+        },
+        {
+          "level": 2,
+          "active_codes": 256,
+          "perplexity": 156.35040283203125,
+          "O_pi": 0.008780832402408123,
+          "K_eff": 113.88441940034663,
+          "sigma2": 6.966240471228957e-05
+        }
+      ],
+      "reload_differing_items": 0
+    },
+    "steps_per_epoch": 3,
+    "total_steps": 240
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-09T09:40:00Z"
+}

@@ -1,0 +1,65 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "per_batch_optimizer_step": true,
+  "scheduler": "LambdaLR(warmup50+linear0.2)",
+  "steps_per_epoch": 3,
+  "total_steps": 3,
+  "palette_heads": 3,
+  "kmeans_k": 256,
+  "contrastive_weight": 0.1,
+  "losses": {
+    "reconstruction": 0.0007518567144870758,
+    "contrastive": 0.003757489651131133
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.09546993404384856,
+    "contrastive": 9.969098490702269
+  },
+  "normalization_checked": true,
+  "imbalance_note": "The two terms act on the same palette heads; the contrastive term is a cosine decorrelation regulariser, not an MSE, so its raw scale is not comparable to reconstruction. The weighted objective uses contrastive_weight=0.1; shares are measured per term on the shared parameters.",
+  "post_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "active_codes": 256,
+        "perplexity": 149.85324096679688,
+        "O_pi": 0.009436904452741146,
+        "K_eff": 105.96695187578477,
+        "sigma2": 8.290402183774859e-05
+      },
+      {
+        "level": 1,
+        "active_codes": 256,
+        "perplexity": 157.24432373046875,
+        "O_pi": 0.008377837017178535,
+        "K_eff": 119.36255121095411,
+        "sigma2": 8.964692096924409e-05
+      },
+      {
+        "level": 2,
+        "active_codes": 256,
+        "perplexity": 149.55899047851562,
+        "O_pi": 0.009306220337748528,
+        "K_eff": 107.45501005856606,
+        "sigma2": 9.107765072258189e-05
+      }
+    ],
+    "combined": {
+      "items": 9922,
+      "raw_unique": 4028,
+      "collision": 0.5940334609957669,
+      "codebook_occupancy": [
+        256,
+        256,
+        256
+      ],
+      "reload_differing_items": 0
+    }
+  },
+  "metrics": "results/research/issue982/scale_audit_run/training_metrics.jsonl"
+}
