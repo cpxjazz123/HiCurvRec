@@ -218,6 +218,12 @@ SEED          = 42
 #   topk[].item 预测商品；topk[].sid_generated 模型实际生成的 SID；topk[].sid_canonical 该商品的规范 SID。
 SID_PREDICTION_DUMP = True
 PER_USER_DUMP = False
+# Issue #990: count-only test mode. It keeps the beam search and the metrics but
+# turns off every trace/prediction artifact and the merge/derived post-processing.
+COUNT_ONLY = os.environ.get("GENREC_COUNT_ONLY") == "1"
+if COUNT_ONLY:
+    SID_PREDICTION_DUMP = False
+    RECORD_DECODE_TRACE = False
 
 class RunDirectoryNotPublishedError(RuntimeError):
     """The run-directory publication file exists but has no complete value."""
@@ -545,6 +551,9 @@ def evaluate(
 
     recall_sums = {k: 0.0 for k in topk_list}
     ndcg_sums = {k: 0.0 for k in topk_list}
+    layer_counts = {"L1": 0, "L2": 0, "L3": 0, "full": 0}
+    if COUNT_ONLY and PER_USER_DUMP:
+        raise ValueError("COUNT_ONLY and PER_USER_DUMP are mutually exclusive")
     per_user = [] if PER_USER_DUMP else None
     sid_dump = None
     _trace_rows = [] if trace_dump_path else None
@@ -573,6 +582,7 @@ def evaluate(
             _batch_index += 1
             if SID_BEAM_PARITY and SID_BEAM_PARITY_LIMIT and _batch_index > SID_BEAM_PARITY_LIMIT:
                 break
+            _step_trace = None
 
             with _autocast_context(device, use_bf16):
                 # === R7-fix v7: 显式 max_new_tokens = n_digit+1 (含 SOS),
@@ -611,6 +621,8 @@ def evaluate(
                         _custom, _step_trace = _custom
                     if trace_dump_path is not None and _step_trace is None:
                         raise RuntimeError("decode trace requested without the SID beam search")
+                    if COUNT_ONLY and _step_trace is None:
+                        raise RuntimeError("COUNT_ONLY requires the SID beam search")
                     _t_custom = 0.0
                     if SID_BEAM_PARITY:
                         torch.cuda.synchronize()
@@ -695,6 +707,13 @@ def evaluate(
             has_hit = hits.any(dim=1)
             ranks_gpu = torch.where(has_hit, hits.float().argmax(dim=1), torch.full_like(targets_gpu, -1))
             ranks_cpu = ranks_gpu.cpu().tolist()
+            if COUNT_ONLY:
+                _step = _step_trace if "_step_trace" in locals() else None
+                if _step is None:
+                    raise RuntimeError("COUNT_ONLY requires the SID beam search")
+                for _layer in ("L1", "L2", "L3"):
+                    layer_counts[_layer] += int(_step[f"{_layer}_survived"].sum())
+                layer_counts["full"] += int(has_hit.sum())
             if _trace_rows is not None:
                 _target_tokens = batch["labels"][:, : eval_dataset.n_digit].to(device)
                 _match = (sid_tokens == _target_tokens.unsqueeze(1)).all(dim=-1)
@@ -762,9 +781,24 @@ def evaluate(
         np.savez(trace_dump_path, **merged)
     if n_eval == 0:
         raise ValueError("Cannot evaluate an empty split")
+    if COUNT_ONLY:
+        return recall_sums, ndcg_sums, n_eval, layer_counts
     if PER_USER_DUMP:
         return recall_sums, ndcg_sums, n_eval, per_user
     return recall_sums, ndcg_sums, n_eval
+
+
+def layer_hit_summary(counts, n_eval):
+    """Issue #990: integer layer hits plus first-loss and conditional survival."""
+    l1, l2, l3, full = (int(counts.get(k, 0)) for k in ("L1", "L2", "L3", "full"))
+    return {
+        "L1": l1, "L2": l2, "L3": l3, "full": full,
+        "L1_first_loss": int(n_eval) - l1,
+        "L2_first_loss": int(n_eval) - l2,
+        "L3_first_loss": int(n_eval) - l3,
+        "L2_given_L1": (l2 / l1) if l1 else None,
+        "L3_given_L2": (l3 / l2) if l2 else None,
+    }
 
 
 def reduce_metric_sums(shards):
@@ -1568,7 +1602,10 @@ def main():
         trace_dump_path=_trace_path,
         checkpoint_sha256=_checkpoint_sha256,
     )
-    if PER_USER_DUMP:
+    shard_layer = None
+    if COUNT_ONLY:
+        shard_recalls, shard_ndcgs, shard_n, shard_layer = _test_eval
+    elif PER_USER_DUMP:
         shard_recalls, shard_ndcgs, shard_n, shard_per_user = _test_eval
     else:
         shard_recalls, shard_ndcgs, shard_n = _test_eval
@@ -1608,6 +1645,8 @@ def main():
     }
     if PER_USER_DUMP:
         _shard_payload["per_user"] = shard_per_user
+    if COUNT_ONLY:
+        _shard_payload["layer_hits"] = shard_layer
     with open(_shard_tmp, "w", encoding="utf-8") as _fh:
         json.dump(_shard_payload, _fh, indent=2)
         _fh.flush()
@@ -1665,6 +1704,11 @@ def main():
                   f"[provenance] trainer={trainer_sha256} vs {_end_trainer_sha256}",
                   flush=True)
             raise ValueError("Stage2 input or Stage3 trainer provenance changed during execution")
+        _layer_totals = None
+        if COUNT_ONLY:
+            _layer_totals = {key: sum(int(shard.get("layer_hits", {}).get(key, 0))
+                                       for shard in _shards)
+                             for key in ("L1", "L2", "L3", "full")}
         test_result = {
             "best_checkpoint": best_checkpoint,
             "predictions": _prediction_path,
@@ -1679,6 +1723,9 @@ def main():
             "stage3_trainer_sha256": trainer_sha256,
             "stage3_checkpoint_sha256": _checkpoint_sha256,
         }
+        if COUNT_ONLY:
+            test_result["stage3_count_only"] = True
+            test_result["layer_hits"] = layer_hit_summary(_layer_totals, n_eval_total)
         logging.info("Test=%s", test_result)
         with open(os.path.join(log_path, "test_final.json"), "w", encoding="utf-8") as handle:
             json.dump(test_result, handle, indent=2)
