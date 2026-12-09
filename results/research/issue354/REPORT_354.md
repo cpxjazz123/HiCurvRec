@@ -610,3 +610,11 @@
 - 分层:L1 Hard ER 0.978936、不同 L2 前缀 4,500、不同三码 8,820、L3 collision 0.111066、refinement 2.288872 bit;记录 `results/stage2_RQ-VAE/TIGER_2018_card_rq/stage2_metrics/140427ca…json`。
 - Stage3 `Dec-09-2026_14-00-52`:单卡、per-rank 1024、150 epoch、seed 42、beam 20、checkpoint `6b9bc5c9…903e`;**test_R@10 = 0.075488**、R@5 0.063459、NDCG@5 0.055546、NDCG@10 0.059447;`n_eval=24,772`;同轮 trace 24,772 行、`rank_mismatches=0`、`sid_in_final=0.090061`。
 - Stage4 **PASS**、`archive_ready=true`;R2 **`r2:genrec/481/`**(50 文件,六件套齐全)。过 0.065 采纳线,低于基线 0.1036(-0.028112,相对 -27.1%);未重跑、未调参、未换种子。完整记录 `results/research/issue963/REPORT.md`。
+
+### 2026-12-09 #978:PRQ-KMeans post-hoc 拟合/导出 + 冻结 Stage3
+
+- 机制:`arXiv:2608.24207v2` 的 PRQ-KMeans(全局分量移除、Top-k 余弦软质心细化 k=2/β=15/25 迭代、投影残差 `v*=r−(rᵀc/‖c‖²)c` + L2 归一化);post-hoc tokenizer,无 decoder/梯度目标;候选提交 `3514cbad2ea3`、config `75e3c1fb6600`。
+- 拟合:9,922×768 → PCA 32(seed 42);`item_sids.json` `e0fbb298…`;checkpoint `96477447513f…`;导出核对 0/9,922;collision **0.054324**、active `[256,256,256]`、perplexity 237.59/250.54/253.88、`O_π` 0.01032/0.00987/0.01293、`K_eff` **96.935/101.359/77.351**;重载 0;投影恒等式 `max|v·c|=6.4e-16`、闭式解误差 0。
+- 由直接结果重建不可变 run `stage2_rebind_e0fbb298677a`(仅复制权重/加 provenance,不重训、不重导出);Stage3 使用其 SID/checkpoint;分层记录 L1 Hard ER 20.506、L3 collision 0.054324。
+- Stage3 `Dec-09-2026_18-53-22`:单卡、per-rank batch 1024、150 epoch、seed 42、beam 20、checkpoint `9575981c…`;**test_R@10 = 0.077749**、R@5 0.063822、NDCG@5 0.054537、NDCG@10 0.058991;`n_eval=24,772`;同轮 trace `rank_mismatches=0`。
+- Stage4 **PASS**、`archive_ready=true`;R2 **`r2:genrec/490/`**(37 文件,六件套齐全)。高于 0.065、低于基线 0.1036;未跑梯度 Stage2、未调参、未重跑。完整记录 `results/research/issue978/REPORT.md`。

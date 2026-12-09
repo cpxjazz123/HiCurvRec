@@ -1,0 +1,81 @@
+{
+  "arm": "TIGER_2018_prq_rq",
+  "mechanism": "PRQ-KMeans",
+  "commit": "3514cbad2ea3",
+  "config_sha256": "75e3c1fb6600eb983387b9d3a375a943df16fe0552e01e7e6542c7d97398e027",
+  "sid": {
+    "source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_prq_rq/item_sids.json",
+    "sha256": "e0fbb298677ac5927922c6ee0caad6962ac430fe05ef74950c9f0d420b6f4fc6"
+  },
+  "checkpoint": {
+    "source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_prq_rq/rqvae_best.pth",
+    "sha256": "96477447513f1fe5aa6b4558a02fe66435d119c0b88632f65750d7032f1902bb"
+  },
+  "export_manifest": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_prq_rq/export_manifest.json",
+    "sha256": "2248bc4f4f4f065e1e7e783239cd8d12d6e516d9aa59c91196d384ff0d2d7b4c",
+    "tokens_match": true,
+    "differing_items": 0
+  },
+  "rebound_run_id": "stage2_rebind_e0fbb298677a",
+  "rebound_sid_sha256": "e0fbb298677ac5927922c6ee0caad6962ac430fe05ef74950c9f0d420b6f4fc6",
+  "rebound_checkpoint_sha256": "a8bdf6399f1e86a576e0beec60f9b9a5a11c2cd4c6cf87b9138d98b1c393ba2b",
+  "collision": 0.05432372505543237,
+  "diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 237.58807450662763,
+        "O_pi": 0.01031620062877528,
+        "K_eff": 96.9349119879145,
+        "sigma2": 0.031243459903903793
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 250.53702158353178,
+        "O_pi": 0.00986594038295306,
+        "K_eff": 101.35881235688973,
+        "sigma2": 0.031243952962329728
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 253.88433401276032,
+        "O_pi": 0.012928074329950072,
+        "K_eff": 77.35104041623049,
+        "sigma2": 0.03124981486685808
+      }
+    ],
+    "active_codes": [
+      256,
+      256,
+      256
+    ],
+    "perplexity": [
+      237.58807450662763,
+      250.53702158353178,
+      253.88433401276032
+    ],
+    "O_pi": 0.012928074329950072,
+    "K_eff": 77.35104041623049,
+    "collision": 0.05432372505543237,
+    "raw_unique": 9383,
+    "items": 9922
+  },
+  "reload_diff": 0,
+  "reload_items": 9922,
+  "pca": "768->32 (sklearn PCA, random_state=42), mean/components stored and applied at reload",
+  "fit": {
+    "levels": 3,
+    "codebook_size": 256,
+    "dim": 32,
+    "topk": 2,
+    "beta": 15.0,
+    "iterations": 25,
+    "seed": 42
+  },
+  "layer_record": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_prq_rq/stage2_metrics/e0fbb298677ac5927922c6ee0caad6962ac430fe05ef74950c9f0d420b6f4fc6.json",
+  "stage2_gradient_training": "not applicable (post-hoc KMeans; fit/export only)"
+}
