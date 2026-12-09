@@ -1,0 +1,49 @@
+{
+  "schema": "genrec.issue962.copy_manifest/1",
+  "source": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v37_rq",
+  "source_files": 16,
+  "destination_files": 23,
+  "identical": [
+    "model/utils.py",
+    "tests/test_graphffl.py",
+    "graphcoord_reference.py",
+    "scripts/grad_check.py",
+    "model/__init__.py",
+    "graphffl.py",
+    "tests/test_reference.py",
+    "tests/test_trainer_wiring.py",
+    "tests/test_graphcoord_grad.py",
+    "model/layers.py",
+    "graphcoord.py",
+    "tests/test_graphcoord_known.py",
+    "tests/test_graphcoord_mutation.py",
+    "model/model.py"
+  ],
+  "modified": [
+    "scripts/ddp_smoke.py",
+    "train_rqvae.py"
+  ],
+  "added": [
+    "curvediff_v37.py",
+    "geokernel_v37_ffl.py",
+    "scripts/build_target_v37.py",
+    "scripts/cuda_smoke.py",
+    "tests/test_geokernel_v37_ffl.py",
+    "tests/test_l1_guard_capacity.py",
+    "tests/test_v37_mutations.py"
+  ],
+  "removed": [],
+  "model_zero_diff": true,
+  "frozen_module_zero_diff": {
+    "graphffl.py": true,
+    "graphcoord.py": true,
+    "graphcoord_reference.py": true
+  },
+  "forbidden_copy_sources": [
+    "#683 _archive tree",
+    "v23 tree",
+    "any closed candidate"
+  ],
+  "copied_from_closed_candidate": false
+}

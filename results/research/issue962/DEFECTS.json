@@ -1,0 +1,18 @@
+{
+  "schema": "genrec.issue962.defects/1",
+  "open": [],
+  "resolved": [
+    {
+      "id": "D1",
+      "symptom": "empty FFL adjacency raised IndexError in kernel quantiles",
+      "fix": "early return for nnz==0; covered by same-degree topology test",
+      "resolved": true
+    },
+    {
+      "id": "D2",
+      "symptom": "same-degree test compared directed out-degrees",
+      "fix": "compare undirected degrees for the orientation contrast",
+      "resolved": true
+    }
+  ]
+}
