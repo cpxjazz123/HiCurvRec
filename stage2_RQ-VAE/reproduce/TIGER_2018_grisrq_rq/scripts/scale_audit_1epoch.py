@@ -28,13 +28,9 @@ trainer.NUM_WORKERS = 0
 
 def fused_for(embeddings, frame, device):
     cache = OUT / "fused_features.pt"
+    graph = gris.load_behavior_graph(REPO)
     if cache.is_file():
-        return torch.load(cache).cpu(), gris.build_item_graph(
-            [[int(v) for v in h] + [int(t)] for h, t in
-             zip(frame["history"].to_numpy(), frame["target"].to_numpy())], len(embeddings))
-    seqs = [[int(v) for v in h] + [int(t)] for h, t in
-            zip(frame["history"].to_numpy(), frame["target"].to_numpy())]
-    graph = gris.build_item_graph(seqs, len(embeddings))
+        return torch.load(cache).cpu(), graph
     adj = gris.gcn_normalized_adjacency(
         torch.stack([graph["src"], graph["dst"]]), graph["weight"], len(embeddings), device=device)
     with torch.no_grad():

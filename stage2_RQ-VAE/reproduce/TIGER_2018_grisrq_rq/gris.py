@@ -13,9 +13,38 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+import json
+
 import numpy as np
 import torch
 import torch.nn.functional as F
+
+
+def load_behavior_graph(repo_root) -> dict:
+    """The registered 2018 behaviour graph (no self-built topology)."""
+    from pathlib import Path
+    import hashlib
+    import scipy.sparse as sp
+
+    root = Path(repo_root)
+    base = root / "assets" / "behavior_graph_2018"
+    with np.load(base / "undirected.npz", allow_pickle=True) as data:
+        matrix = sp.csr_matrix((data["data"], data["indices"], data["indptr"]),
+                               shape=tuple(data["shape"]))
+    matrix = matrix.tocoo()
+    src = torch.from_numpy(matrix.row.astype(np.int64))
+    dst = torch.from_numpy(matrix.col.astype(np.int64))
+    weight = torch.from_numpy(matrix.data.astype(np.float32))
+    metadata = json.loads((base / "metadata.json").read_text(encoding="utf-8"))
+    digest = hashlib.sha256((base / "undirected.npz").read_bytes()).hexdigest()
+    return {"src": src, "dst": dst, "weight": weight,
+            "nodes": int(matrix.shape[0]),
+            "undirected_edges": int(metadata["edges_undirected"]),
+            "directed_edges": int(len(src)),
+            "total_weight": float(weight.sum()),
+            "asset": str((base / "undirected.npz").relative_to(root)),
+            "asset_sha256": digest,
+            "metadata": metadata}
 
 
 def build_item_graph(sequences, num_items: int):

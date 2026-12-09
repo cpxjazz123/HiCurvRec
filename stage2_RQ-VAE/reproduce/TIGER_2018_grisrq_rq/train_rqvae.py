@@ -324,12 +324,9 @@ def main(scale_audit: dict | None = None) -> None:
     if train_ids.size == 0 or train_ids.max() >= len(embeddings):
         raise ValueError("training target item ids do not match embeddings")
 
-    sequences = []
-    for history, target in zip(frame["history"].to_numpy(), frame["target"].to_numpy()):
-        seq = [int(value) for value in history]
-        seq.append(int(target))
-        sequences.append(seq)
-    graph = gris.build_item_graph(sequences, len(embeddings))
+    graph = gris.load_behavior_graph(REPO_ROOT)
+    if graph["nodes"] != len(embeddings):
+        raise ValueError("behaviour graph nodes do not match the embedding table")
 
     # Offline APPNP: the graph is fixed, so propagation is computed once on CPU/GPU.
     adjacency = gris.gcn_normalized_adjacency(

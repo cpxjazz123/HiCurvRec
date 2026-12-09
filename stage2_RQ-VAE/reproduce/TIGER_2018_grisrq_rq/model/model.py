@@ -23,12 +23,11 @@ def _tree_config() -> dict:
         return {}
 
 
-def _train_file() -> Path | None:
+def _repo_root() -> Path | None:
     here = Path(__file__).resolve()
     for parent in here.parents:
-        candidate = parent / "results" / "stage0_build_parquet_2018" / "train.parquet"
-        if candidate.is_file():
-            return candidate
+        if (parent / "assets" / "behavior_graph_2018" / "undirected.npz").is_file():
+            return parent
     return None
 
 
@@ -58,22 +57,20 @@ class RQVAE(nn.Module):
         if not self._graph_autoload or self.in_dim != 768:
             self._graph = None
             return None
-        frame_path = _train_file()
-        if frame_path is None:
+        root = _repo_root()
+        if root is None:
             self._graph = None
             return None
         import sys
-        import numpy as np
         import torch
         import gris
         tree = Path(__file__).resolve().parents[1]
         if str(tree) not in sys.path:
             sys.path.insert(0, str(tree))
-        import pandas as pd
-        frame = pd.read_parquet(frame_path)
-        sequences = [[int(v) for v in h] + [int(t)] for h, t in
-                     zip(frame["history"].to_numpy(), frame["target"].to_numpy())]
-        graph = gris.build_item_graph(sequences, self._num_items)
+        graph = gris.load_behavior_graph(root)
+        if graph["nodes"] != self._num_items:
+            self._graph = None
+            return None
         cfg = _tree_config()
         device = next(self.parameters()).device
         adjacency = gris.gcn_normalized_adjacency(
