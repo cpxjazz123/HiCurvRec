@@ -70,19 +70,34 @@ def save(data):
     tmp = RESULT.with_suffix(".tmp"); tmp.write_text(json.dumps(data, indent=2) + "\n"); tmp.replace(RESULT)
 
 def wait_stage2(arm, timeout=2400):
-    started = False; deadline = time.time() + timeout; last = None
+    """Wait for a gated full run; a pre-gate completed state is not reused."""
+    deadline = time.time() + timeout
+    started = False
+    stale_run = None
+    last = None
     while time.time() < deadline:
         s = call("mcp__stage2_status", arm)
         status = s.get("status")
-        if status != last:
-            log(f"stage2 {arm}: {status} gate={(s.get('determinism_gate') or {}).get('status')}"); last = status
-        if status in ("idle", "worker_gone", "exited_incomplete") and not started:
+        gate = (s.get("determinism_gate") or {}).get("status")
+        run_id = s.get("run_id")
+        if (status, gate) != last:
+            log(f"stage2 {arm}: {status} gate={gate} run={run_id}")
+            last = (status, gate)
+        if status == "completed" and gate == "passed" and run_id != stale_run:
+            return s
+        if not started and status in ("idle", "worker_gone", "exited_incomplete", "failed", "refused"):
             r = call("mcp__stage2_start", arm, timeout=300)
             log(f"stage2 start {arm}: started={r.get('started')} status={r.get('status')} refused={r.get('refused')}")
             started = True
-        if status == "completed":
-            return s
-        if status in ("failed", "refused"):
+            stale_run = run_id
+        elif not started and status == "completed" and gate != "passed":
+            # A completed run from before the gate (or from an older generation)
+            # is not this calibration; start a fresh gated run.
+            r = call("mcp__stage2_start", arm, timeout=300)
+            log(f"stage2 restart {arm} (stale gate={gate}): started={r.get('started')} status={r.get('status')} refused={r.get('refused')}")
+            started = True
+            stale_run = run_id
+        if status in ("failed", "refused") and started:
             return s
         time.sleep(20)
     return {"status": "timeout"}
@@ -101,10 +116,12 @@ def wait_stage3(sid, arm, timeout=7200):
         status = s.get("status")
         if status != last:
             log(f"stage3 {arm}: {status} gate={(s.get('determinism_gate') or {}).get('status')} pid={s.get('pid')}"); last = status
-        if status in ("idle",) and not started:
+        if status in ("idle", "unknown") and not started:
             r = call("mcp__stage3_start", sid, timeout=1800)
             log(f"stage3 start {arm}: started={r.get('started')} refused={r.get('refused')} gate={(r.get('determinism_gate') or {}).get('status')}")
             started = True
+            if not r.get("started") and "already live" in str(r.get("refused") or ""):
+                started = False
         if status in ("finished", "exited_incomplete"):
             return s
         time.sleep(20)
@@ -150,12 +167,16 @@ def main():
             continue
         log(f"=== {key} {arm}")
         s2 = wait_stage2(arm)
+        s2 = call("mcp__stage2_status", arm)
         node["stage2"] = s2
         gate = s2.get("determinism_gate") or {}
         node["gate"] = gate.get("status")
         if s2.get("status") != "completed" or gate.get("status") != "passed":
             log(f"STOP {key}: stage2={s2.get('status')} gate={gate.get('status')}")
             save(data); return 1
+        result_dir = Path(s2.get("result_dir") or "")
+        gc = result_dir / "graphcoord_summary.json"
+        node["graphcoord_summary"] = json.loads(gc.read_text()) if gc.is_file() else None
         sid = find_sid(s2)
         node["sid"] = str(sid) if sid else None
         if sid is None:
@@ -166,12 +187,38 @@ def main():
         node["metrics"] = stage3_metrics(s3)
         if s3.get("status") != "finished":
             log(f"STOP {key}: stage3={s3.get('status')}"); save(data); return 1
-        node["r2"] = upload(arm)
         save(data)
         log(f"done {key}: {node['metrics']}")
-    audit = call("mcp__genrec_stage4_audit", timeout=1800)
-    (OUT / "STAGE4_AUDIT.json").write_text(json.dumps(audit, indent=2) + "\n")
-    data = load(); data["stage4_audit"] = audit; save(data)
+    data = load()
+    summary = {"schema": "genrec.issue991.baseline_batch_phase1/1",
+               "note": "Stage4/R2 not run by issue #991; test_final.json is the result",
+               "n_eval": 24772, "motifs": {}}
+    for key, arm in MOTIFS:
+        node = data.get(key, {})
+        metrics = node.get("metrics") or {}
+        r10 = metrics.get("test_recall@10")
+        n = metrics.get("n_eval") or 24772
+        hits = round(r10 * n) if r10 is not None else None
+        summary["motifs"][key] = {
+            "arm": arm,
+            "hits": hits,
+            "r10": r10,
+            "r5": metrics.get("test_recall@5"),
+            "ndcg10": metrics.get("test_ndcg@10"),
+            "ndcg5": metrics.get("test_ndcg@5"),
+            "sid_sha256": metrics.get("sid_sha256"),
+            "determinism_gate": node.get("gate"),
+            "guards": {"sid": node.get("sid_stats"),
+                       "graphcoord": {k: (node.get("graphcoord_summary") or {}).get(k)
+                                      for k in ("collision", "occupancy", "raw_unique",
+                                                "raw_total", "target_digest", "target_path",
+                                                "target_coverage", "audit_loss")}},
+            "test_final": (node.get("stage3") or {}).get("test_final"),
+            "baseline_ref_single": hits,
+            "S_single": (hits + 30) if hits is not None else None,
+        }
+    (OUT / "BASELINE_BATCH_PHASE1.json").write_text(json.dumps(summary, indent=2) + "\n")
+    data["summary"] = summary["motifs"]; save(data)
     log("ALL DONE")
     return 0
 

@@ -1,0 +1,23 @@
+{
+  "schema": "genrec.determinism/1",
+  "arm": "src",
+  "seed": 42,
+  "epochs": 10,
+  "mode": "STRICT",
+  "env": {
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "42"
+  },
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "deterministic_algorithms": true,
+  "tf32_matmul": false,
+  "first_batch_sha": "79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e",
+  "init_sha": "fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c",
+  "epoch_loss_sha": "c4646ff611333efc99007ce4cb670ae6f2c4e1a2b8169a6b79cda89aa6e94c2b",
+  "sid_sha": "393e4edd5f6a7350ccf7a5f44b6966ef1a63a7387600a79d0cbb84d6825a131d",
+  "wall_s": 7.654
+}
