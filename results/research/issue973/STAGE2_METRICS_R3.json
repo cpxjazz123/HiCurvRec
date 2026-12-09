@@ -1,0 +1,99 @@
+{
+  "schema": "genrec.issue973.stage2_metrics/1",
+  "tag": "R3",
+  "run_result_dir": "results/stage2_RQ-VAE/_runs/stage2_8e2140d4d49e49ee8af596079bcb8579/TIGER_2018_base_rq_singlecard_calib_rq/result",
+  "items": 9922,
+  "K": 256,
+  "sid_sha256": "900f98ce90205971f7bb43d56dbf26c32b891afec6826a6d0e87a9f331047972",
+  "l1_unique": 193,
+  "l1_collision": 0.9805482765571457,
+  "l1_top1_share": 0.031344486998588994,
+  "prefix2_unique": 5537,
+  "prefix2_collision": 0.441947188066922,
+  "triple_unique": 9105,
+  "triple_collision": 0.08234226970368874,
+  "prefix2_conditional_collision": 0.008239471994042189,
+  "full4_unique": 9922,
+  "l1_hard_er": 0.968655513001411,
+  "occupancy": [
+    {
+      "layer": 1,
+      "used": 193,
+      "K": 256,
+      "top1_share": 0.031344486998588994
+    },
+    {
+      "layer": 2,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.036283007458173755
+    },
+    {
+      "layer": 3,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.019250151179197744
+    },
+    {
+      "layer": 4,
+      "used": 31,
+      "K": 256,
+      "top1_share": 0.9176577302963113
+    }
+  ],
+  "pnc": {
+    "L1": {
+      "P": 0.008339427701359862,
+      "N": 193,
+      "C": 0.9916605722986401
+    },
+    "L2": {
+      "P": 0.010601417116804767,
+      "N": 256,
+      "C": 0.9893985828831953
+    },
+    "L3": {
+      "P": 0.005016431125894252,
+      "N": 256,
+      "C": 0.9949835688741058
+    }
+  },
+  "entropy": {
+    "L1": 5.002869126945468,
+    "L2": 4.948074375541271,
+    "L3": 5.437237541330368
+  },
+  "entropy_norm": {
+    "L1": 0.9022018099575906,
+    "L2": 0.8923202954428933,
+    "L3": 0.9805344546265777
+  },
+  "stage3": {
+    "generation": "Dec-09-2026_17-33-51",
+    "test_recall@10": 0.07270305183271436,
+    "test_recall@5": 0.06039076376554174,
+    "ndcg@10": 0.055954658804739515,
+    "hits": 1801,
+    "checkpoint_sha256": "704c4d9699f1bfd8eb3bf42e5025100512a00644fa247724b186cb235f3005f5"
+  },
+  "single_card": true,
+  "world_size": 1,
+  "micro_batch": 4096,
+  "global_batch_size": 4096,
+  "stage2_run_id": "stage2_8e2140d4d49e49ee8af596079bcb8579",
+  "l1_guard": {
+    "schema": "genrec.issue927.l1_guard_capacity/1",
+    "k": 256,
+    "n": 9922,
+    "capacity_floor": 0.9741987502519653,
+    "capacity": 0.02580124974803467,
+    "l1_collision": 0.9805482765571457,
+    "l1_unique": 193,
+    "l1_norm": 0.24609374999999875,
+    "l1_norm_threshold": 0.5,
+    "unique_fraction_threshold": 0.5,
+    "l1_collapse": false,
+    "counts_for_mechanism": true,
+    "verdict": "OK"
+  }
+}

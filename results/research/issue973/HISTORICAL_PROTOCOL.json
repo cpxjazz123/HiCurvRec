@@ -1,0 +1,20 @@
+{
+  "source_run": "results/stage2_RQ-VAE/_runs/stage2_d53fd9d9f0424bf7aa96268ca69b4f39/TIGER_2018_base_rq",
+  "train_start": {
+    "world_size": 1,
+    "batch_size_per_rank": 4096,
+    "total_batch_size": 4096,
+    "epochs": 1000,
+    "seed": 42
+  },
+  "stage3_generation": "Nov-29-2026_17-30-44",
+  "test_final": {
+    "n_eval": 24772,
+    "test_recall@10": 0.08449055385112224,
+    "test_recall@5": 0.0706442757952527
+  },
+  "hits": 2093,
+  "conclusion": "historical base_rq 2,093 was already a single-card run with micro-batch 4096 (global 4096); the issue's four-card premise is not supported by the archived train_start",
+  "matching_choice": "single card, micro-batch 4096, accum 1, global 4096 (exact historical protocol; no accumulation plumbing needed)",
+  "issue_branch": "history global 4096 -> prescribed 1024x4; eschewed in favour of exact micro-batch match, documented"
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "genrec.issue973.stage2_metrics/1",
+  "tag": "R1",
+  "run_result_dir": "results/stage2_RQ-VAE/_runs/stage2_12dbbf7178094f368bb7ae41fc286229/TIGER_2018_base_rq_singlecard_calib_rq/result",
+  "items": 9922,
+  "K": 256,
+  "sid_sha256": "27659308eb60b2f4b830b6d5e398915aae11c2ef4fdeb76cc8462e33dc5be643",
+  "l1_unique": 202,
+  "l1_collision": 0.9796412013706914,
+  "l1_top1_share": 0.029127192098367265,
+  "prefix2_unique": 5584,
+  "prefix2_collision": 0.4372102398709937,
+  "triple_unique": 9104,
+  "triple_collision": 0.08244305583551703,
+  "prefix2_conditional_collision": 0.008101961553519325,
+  "full4_unique": 9922,
+  "l1_hard_er": 0.9708728079016328,
+  "occupancy": [
+    {
+      "layer": 1,
+      "used": 202,
+      "K": 256,
+      "top1_share": 0.029127192098367265
+    },
+    {
+      "layer": 2,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.045152187059060676
+    },
+    {
+      "layer": 3,
+      "used": 256,
+      "K": 256,
+      "top1_share": 0.02348316871598468
+    },
+    {
+      "layer": 4,
+      "used": 29,
+      "K": 256,
+      "top1_share": 0.917556944164483
+    }
+  ],
+  "pnc": {
+    "L1": {
+      "P": 0.008201931119982386,
+      "N": 202,
+      "C": 0.9917980688800176
+    },
+    "L2": {
+      "P": 0.010316083268482268,
+      "N": 256,
+      "C": 0.9896839167315177
+    },
+    "L3": {
+      "P": 0.005390056957471258,
+      "N": 256,
+      "C": 0.9946099430425287
+    }
+  },
+  "entropy": {
+    "L1": 5.02719994426268,
+    "L2": 4.968892012701288,
+    "L3": 5.417588240612746
+  },
+  "entropy_norm": {
+    "L1": 0.9065895536431302,
+    "L2": 0.8960744831796161,
+    "L3": 0.9769909610387967
+  },
+  "stage3": {
+    "generation": "Dec-09-2026_16-22-36",
+    "test_recall@10": 0.08190699176489585,
+    "test_recall@5": 0.06870660423058292,
+    "ndcg@10": 0.06346983002171572,
+    "hits": 2029,
+    "checkpoint_sha256": "d81426bb83c0d3a5a26aab2de6aef644ac851f36e617f25163e796962e0c60d8"
+  },
+  "single_card": true,
+  "world_size": 1,
+  "micro_batch": 4096,
+  "global_batch_size": 4096,
+  "stage2_run_id": "stage2_12dbbf7178094f368bb7ae41fc286229",
+  "l1_guard": {
+    "schema": "genrec.issue927.l1_guard_capacity/1",
+    "k": 256,
+    "n": 9922,
+    "capacity_floor": 0.9741987502519653,
+    "capacity": 0.02580124974803467,
+    "l1_collision": 0.9796412013706914,
+    "l1_unique": 202,
+    "l1_norm": 0.2109375000000014,
+    "l1_norm_threshold": 0.5,
+    "unique_fraction_threshold": 0.5,
+    "l1_collapse": false,
+    "counts_for_mechanism": true,
+    "verdict": "OK"
+  }
+}

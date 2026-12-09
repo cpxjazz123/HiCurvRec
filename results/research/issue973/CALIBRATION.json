@@ -1,0 +1,137 @@
+{
+  "schema": "genrec.issue973.calibration/1",
+  "arm": "TIGER_2018_base_rq_singlecard_calib_rq",
+  "protocol": {
+    "world_size": 1,
+    "micro_batch": 4096,
+    "grad_accumulation": 1,
+    "global_batch": 4096,
+    "epochs": 1000,
+    "seed": 42,
+    "kmeans_random_state": 42,
+    "stage3": {
+      "epochs": 150,
+      "beam": 20,
+      "single_card": true
+    }
+  },
+  "protocol_evidence": {
+    "historical_run": "stage2_d53fd9d9f0424bf7aa96268ca69b4f39",
+    "historical_train_start": {
+      "world_size": 1,
+      "batch_size_per_rank": 4096,
+      "total_batch_size": 4096
+    },
+    "historical_hits": 2093,
+    "historical_recall_at_10": 0.08449055385112224,
+    "issue_premise_four_card": false,
+    "note": "history was already single-card micro 4096; this calibration exactly matches it"
+  },
+  "runs": [
+    {
+      "tag": "R1",
+      "generation": "Dec-09-2026_16-22-36",
+      "hits": 2029,
+      "recall_at_10": 0.08190699176489585,
+      "recall_at_5": 0.06870660423058292,
+      "ndcg_at_10": 0.06346983002171572,
+      "sid_sha256": "27659308eb60b2f4b830b6d5e398915aae11c2ef4fdeb76cc8462e33dc5be643",
+      "stage3_checkpoint_sha256": "d81426bb83c0d3a5a26aab2de6aef644ac851f36e617f25163e796962e0c60d8",
+      "l1_unique": 202,
+      "l1_collision": 0.9796412013706914,
+      "prefix2_collision": 0.4372102398709937,
+      "triple_collision": 0.08244305583551703,
+      "l1_hard_er": 0.9708728079016328,
+      "l1_guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9796412013706914,
+        "l1_unique": 202,
+        "l1_norm": 0.2109375000000014,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "stage2_run_id": "stage2_12dbbf7178094f368bb7ae41fc286229",
+      "r2": "r2:genrec/486/"
+    },
+    {
+      "tag": "R2",
+      "generation": "Dec-09-2026_16-58-48",
+      "hits": 1662,
+      "recall_at_10": 0.06709187792669143,
+      "recall_at_5": 0.056152107217826576,
+      "ndcg_at_10": 0.051615963303943434,
+      "sid_sha256": "96ef3bd3ef050ccf0a1a8e2f267cb5b8c5de763c86d4bf74750f4d08eb8254ba",
+      "stage3_checkpoint_sha256": "65201ff077cc3d575ad4ed9ea0a46d2ebb7d5fe76927718a9f8794435e98900d",
+      "l1_unique": 207,
+      "l1_collision": 0.9791372707115501,
+      "prefix2_collision": 0.44003225156218506,
+      "triple_collision": 0.07911711348518446,
+      "l1_hard_er": 0.9786333400524088,
+      "l1_guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9791372707115501,
+        "l1_unique": 207,
+        "l1_norm": 0.19140625,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "stage2_run_id": "stage2_cde4a4a7e2584831b8851f9f1260b634",
+      "r2": "r2:genrec/487/"
+    },
+    {
+      "tag": "R3",
+      "generation": "Dec-09-2026_17-33-51",
+      "hits": 1801,
+      "recall_at_10": 0.07270305183271436,
+      "recall_at_5": 0.06039076376554174,
+      "ndcg_at_10": 0.055954658804739515,
+      "sid_sha256": "900f98ce90205971f7bb43d56dbf26c32b891afec6826a6d0e87a9f331047972",
+      "stage3_checkpoint_sha256": "704c4d9699f1bfd8eb3bf42e5025100512a00644fa247724b186cb235f3005f5",
+      "l1_unique": 193,
+      "l1_collision": 0.9805482765571457,
+      "prefix2_collision": 0.441947188066922,
+      "triple_collision": 0.08234226970368874,
+      "l1_hard_er": 0.968655513001411,
+      "l1_guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9805482765571457,
+        "l1_unique": 193,
+        "l1_norm": 0.24609374999999875,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "stage2_run_id": "stage2_8e2140d4d49e49ee8af596079bcb8579",
+      "r2": "r2:genrec/488/"
+    }
+  ],
+  "range": {
+    "min": 1662,
+    "median": 1801,
+    "max": 2029,
+    "span": 367
+  },
+  "baseline_ref_single": 2029,
+  "S_single": 2059,
+  "caveat": "span 367 dwarfs the +30 margin; S_single is the issue-defined reference, not a significance threshold"
+}
