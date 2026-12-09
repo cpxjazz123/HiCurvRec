@@ -1,0 +1,385 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "arm": "TIGER_2018_pat_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq",
+    "commit": "88fea060b56f466a3ca7208bbab2ea3ed7bb0234",
+    "source_digest": "d238fb4537c991aedbd7ae32fd5c4b4384f714a37d0e3f17b4902757c1f44cdb",
+    "config_sha256": "8fb1f135e1ef31345170725192c08214144d8163de134a195d163a9d987fc19d",
+    "config": {
+      "BATCH_SIZE_PER_RANK": 4096,
+      "BETA": 0.25,
+      "CODEBOOK_DIM": 32,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "EMA_DECAY": 0.99,
+      "EPOCHS": 1000,
+      "EVAL_INTERVAL": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "LR": 0.001,
+      "NUM_WORKERS": 0,
+      "OPTIMIZER": "AdamW",
+      "PAT_KC": 32,
+      "PAT_LAMBDA": 1e-05,
+      "PAT_TAU": 1.0,
+      "PCA_DIM": 0,
+      "SEED": 42,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "VQ_TYPE": "vq",
+      "WARMUP_EPOCHS": 50,
+      "WEIGHT_DECAY": 0.0001,
+      "XAVIER_INIT": true
+    },
+    "config_path": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq/config/train_config.json"
+  },
+  "reference": {
+    "id": "arXiv:2612.08742v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/25_PAT.md",
+        "sha256": "736dc40a9518afcb86c74af52fd9e0877177aea9a751fac42073c5f2de20474a"
+      }
+    ],
+    "equations": [
+      "eq:pat-ideal-objective (md L117-121): L_pop=(1/L) sum_l KL(p_l||u_l)",
+      "eq:pat-ema (md L134-140): E^(t+1)=rho E^t+(1-rho) Ehat, rho=2^(-|B|/H), H=|I|, L1 readout",
+      "eq:pat-soft-assignment (md L138-142): q=softmax_{N_i,l}(-d/(s_l tau))",
+      "eq:pat-item-loss (md L142-148): (1/(L|B|)) sum_i pop_i sum_k q_ik log(sg(E)/(1/M))",
+      "eq:pat-objective (md L150): L_tokenizer=L_base+lambda Lhat_pop"
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "No author repository. Paper tokenizer trains 20,000 epochs with batch 1024, AdamW 1e-3 and L=4; this project freezes 1000 epochs, global batch 4096, L=3, Amazon-2018 sentence-T5 item embeddings and a 3x256x32 codebook. The paper does not disclose numeric K_c, tau, lambda or the s_l normaliser (only the search grids lambda in {1e-7..1e-4}, tau in {0.5..2.0}); K_c=32 (M/8) and s_l=level mean squared distance are explicit adaptation choices. The EMA half-life H=|I|=9922 follows the paper definition, so rho=2^(-|B|/9922) is faster than the paper's 1024-batch setting.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 1024,
+        "candidate": 4096,
+        "reason": "project-frozen global batch (single card 4096)"
+      },
+      "lr": {
+        "paper": 0.001,
+        "candidate": 0.001,
+        "reason": "paper AdamW tokenizer learning rate"
+      },
+      "step_per_epoch": {
+        "paper": "per mini-batch",
+        "candidate": "per mini-batch, 3 steps/epoch; total_steps=3000",
+        "reason": "Issue #814/#959 per-batch update; no epoch accumulation"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0,
+          "reason": "beta=0.25 inside codebook+beta*commitment"
+        },
+        "pat_pop": {
+          "paper": "search grid 1e-7..1e-4, optimum not disclosed",
+          "candidate": 1e-05,
+          "reason": "geometric midpoint of the published grid; not tuned on metrics"
+        }
+      },
+      "lambda": {
+        "paper": "grid 1e-7..1e-4",
+        "candidate": 1e-05,
+        "reason": "midpoint of the published search grid"
+      },
+      "tau": {
+        "paper": "grid 0.5..2.0",
+        "candidate": 1.0,
+        "reason": "median of the published search grid"
+      },
+      "K_c": {
+        "paper": "K_c << M, value not disclosed",
+        "candidate": 32,
+        "reason": "M/8 local neighbourhood; softmax support 12.5% of the codebook"
+      },
+      "ema_half_life": {
+        "paper": "H=|I|",
+        "candidate": "H=9922; rho=2^(-|B|/9922)",
+        "reason": "paper formula with this corpus"
+      },
+      "s_l": {
+        "paper": "normalises distances at level l (definition not disclosed)",
+        "candidate": "batch mean squared distance at that level",
+        "reason": "stable level statistic; avoids nearest-shell feedback"
+      },
+      "epochs": {
+        "paper": 20000,
+        "candidate": 1000,
+        "reason": "project-frozen Stage2 budget"
+      },
+      "codebook": {
+        "paper": "M=256, L=4 (theirs)",
+        "candidate": "3x256x32",
+        "reason": "frozen SID boundary"
+      }
+    }
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "EMA update and corpus half-life",
+        "input": "tiny codebook, known hard codes and popularity weights",
+        "reference": "E^(t+1)=rho E^t+(1-rho)Ehat, rho=2^(-|B|/H)",
+        "candidate": "pat.PATRegularizer.forward updates E after the loss; after H items the initial mass halves",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq/tests/test_pat.py::test_ema_update_and_half_life"
+      },
+      {
+        "name": "Top-K_c soft assignment and tau->0 hard limit",
+        "input": "16-code distance row, K_c=3",
+        "reference": "q=softmax_{N_i,l}(-d/(s_l tau)), support=top-K_c, q sums to 1",
+        "candidate": "support is exactly the 3 nearest codes; tau=1e-6 puts >0.999999 on the argmin",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq/tests/test_pat.py::test_topk_softmax_support_and_hard_limit"
+      },
+      {
+        "name": "stop-gradient on E, gradient through q",
+        "input": "real model forward-backward on a random batch",
+        "reference": "b=log(sg(E)/(1/M)); gradient flows only through q",
+        "candidate": "EMA buffer requires_grad=False and the encoder latent receives a non-zero gradient",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq/tests/test_pat.py::test_stop_gradient_and_encoder_gradient"
+      },
+      {
+        "name": "lambda=0 is the bitwise baseline path",
+        "input": "same seed, same data, loader with and without item ids",
+        "reference": "L_tokenizer=L_base when lambda=0",
+        "candidate": "state_dict tensors are bitwise equal; PAT is not instantiated when PAT_LAMBDA=0",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq/tests/test_pat.py::test_lambda_zero_is_bitwise_baseline_path"
+      },
+      {
+        "name": "per-mini-batch optimizer/scheduler step",
+        "input": "tiny loader of 6 items, batch 2",
+        "reference": "one optimizer and scheduler step per mini-batch",
+        "candidate": "3 steps for 3 batches; real 1-epoch audit reports steps_per_epoch=3",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq/tests/test_pat.py::test_per_batch_steps_and_pat_audit"
+      },
+      {
+        "name": "latent-returning forward equals the plain forward",
+        "input": "same batch, eval mode",
+        "reference": "same reconstruction, tokens and unused codes",
+        "candidate": "torch.equal on reconstruction/tokens; encoded equals encoder(batch)",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_pat_rq/tests/test_pat.py::test_forward_with_latent_matches_forward"
+      },
+      {
+        "name": "SID export reload identity",
+        "input": "1-epoch checkpoint and exported item_sids",
+        "reference": "argmin codes after reload equal the exported SID prefix",
+        "candidate": "differing_items=0 on the real 9922-item corpus",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue959/scale_audit.json#post_diagnostics.reload_differing_items"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0005035218588697413,
+      "quantization": 2.112038297733913e-05,
+      "pat_pop": 1.04242542420252e-06
+    },
+    "grad_norm_share": {
+      "reconstruction": 1.0004440106876178,
+      "quantization": 0.018850251845969182,
+      "pat_pop": 0.0017939214347908775
+    },
+    "normalization_checked": true,
+    "imbalance_note": "reconstruction is the primary term (5.04e-4); pat_pop is 1.04e-6 (weighted by lambda=1e-5) and quantization 2.11e-5. PAT's gradient share is 0.0018, far below the 0.9 dominance limit; no auxiliary-term imbalance. Item inputs are the same frozen sentence-T5 embeddings and MSE as the baseline, so no normalisation change was introduced by PAT.",
+    "epoch": 1,
+    "batch_size_per_rank": 4096,
+    "steps_per_epoch": 3,
+    "audit_batches": 3,
+    "collision_after_1_epoch": 0.035375932271719424,
+    "post_diagnostics": {
+      "active_codes": [
+        256,
+        255,
+        255
+      ],
+      "collision": 0.035375932271719424,
+      "reload_differing_items": 0
+    }
+  },
+  "dynamics_sentinel": {
+    "epochs": 50,
+    "steps_per_epoch": 3,
+    "metrics": {
+      "active_codes": [
+        205,
+        151,
+        256
+      ],
+      "perplexity": [
+        156.15282607445062,
+        61.5576545496552,
+        214.2259950654428
+      ],
+      "O_pi": 0.7165411875097667,
+      "K_eff": 1.3955931877068402,
+      "collision": 0.05462608345091713,
+      "reload_differing_items": 0,
+      "sigma2_mode": "1.0*Var(Z)"
+    },
+    "popularity": {
+      "entropy": [
+        4.896963112627322,
+        4.066787216158227,
+        5.285885259756773
+      ],
+      "top20_share": [
+        0.5780471342344291,
+        0.8887034747461093,
+        0.4498433671297003
+      ],
+      "pat_ema_max_share": [
+        0.056870728731155396,
+        0.047003667801618576,
+        0.014497696422040462
+      ]
+    },
+    "trend": [
+      {
+        "epoch": 5,
+        "collision": 0.19441644829671434,
+        "raw_unique": 7993,
+        "recon": 0.0004721060686279088,
+        "quant": 3.7568614061456174e-05,
+        "pat": 0.4158652424812317,
+        "lr": 0.00010666666666666668
+      },
+      {
+        "epoch": 10,
+        "collision": 0.7994355976617618,
+        "raw_unique": 1990,
+        "recon": 0.00034080445766448975,
+        "quant": 0.00011091605119872838,
+        "pat": -0.9551254510879517,
+        "lr": 0.00020666666666666666
+      },
+      {
+        "epoch": 15,
+        "collision": 0.6313243297722233,
+        "raw_unique": 3658,
+        "recon": 0.0002306408277945593,
+        "quant": 3.755835132324137e-05,
+        "pat": -1.2314516305923462,
+        "lr": 0.0003066666666666667
+      },
+      {
+        "epoch": 20,
+        "collision": 0.45948397500503935,
+        "raw_unique": 5363,
+        "recon": 0.00020090388716198504,
+        "quant": 1.4030835700395983e-05,
+        "pat": -0.8191735744476318,
+        "lr": 0.00040666666666666667
+      },
+      {
+        "epoch": 25,
+        "collision": 0.4134247127595243,
+        "raw_unique": 5820,
+        "recon": 0.0001904285600176081,
+        "quant": 9.831355782807805e-06,
+        "pat": -0.3650704324245453,
+        "lr": 0.0005066666666666668
+      },
+      {
+        "epoch": 30,
+        "collision": 0.2757508566821205,
+        "raw_unique": 7186,
+        "recon": 0.00018115152488462627,
+        "quant": 9.56656367634423e-06,
+        "pat": -0.18474771082401276,
+        "lr": 0.0006066666666666667
+      },
+      {
+        "epoch": 35,
+        "collision": 0.18534569643217091,
+        "raw_unique": 8083,
+        "recon": 0.00017045879212673753,
+        "quant": 1.2007131772406865e-05,
+        "pat": -0.6195622086524963,
+        "lr": 0.0007066666666666666
+      },
+      {
+        "epoch": 40,
+        "collision": 0.1183229187663778,
+        "raw_unique": 8748,
+        "recon": 0.00016396558203268796,
+        "quant": 1.0032773388957139e-05,
+        "pat": -0.09713910520076752,
+        "lr": 0.0008066666666666667
+      },
+      {
+        "epoch": 45,
+        "collision": 0.07387623463011495,
+        "raw_unique": 9189,
+        "recon": 0.00015861119027249515,
+        "quant": 1.0545714758336544e-05,
+        "pat": -0.056042272597551346,
+        "lr": 0.0009066666666666666
+      },
+      {
+        "epoch": 50,
+        "collision": 0.05462608345091713,
+        "raw_unique": 9380,
+        "recon": 0.00015434910892508924,
+        "quant": 1.2035508916596882e-05,
+        "pat": -0.03709804266691208,
+        "lr": 0.001
+      }
+    ],
+    "fix_log": [
+      {
+        "attempt": 1,
+        "s_l": "batch mean of each item's nearest squared distance",
+        "result": "collision=0.771, active_codes=[46,69,227], K_eff=2.63 at epoch 50",
+        "diagnosis": "nearest-shell scale shrinks as codes die, so softmax gradients grew and blocked codebook recovery"
+      },
+      {
+        "attempt": 2,
+        "s_l": "batch mean squared distance over the level's full distance matrix",
+        "result": "collision=0.055, active_codes=[205,151,256], K_eff=1.40 at epoch 50",
+        "diagnosis": "stable level statistic removed the feedback; no collapse trigger"
+      }
+    ]
+  },
+  "deviation": null,
+  "gap": "",
+  "experiment_records": {},
+  "checked_at": "2026-12-09T01:31:41+00:00"
+}
