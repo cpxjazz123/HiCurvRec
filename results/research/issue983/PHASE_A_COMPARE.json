@@ -1,0 +1,136 @@
+{
+  "schema": "genrec.determinism.phase_a/1",
+  "seed": 42,
+  "epochs": 10,
+  "arms": {
+    "TIGER_2018_base_rq_deterministic_calib_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_base_rq_deterministic_calib_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "2fbf28cab20eb652b8c582d4b5a4b8b22b60de3cf6d48301be30456ca683e60f",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "08bdcd3aab82c1779de46ea0bf14573793a44571c31e5453c6924aba15f2b5fb",
+          "sid_sha": "8bdbffcc5e2a729b862db581ab67686b63dced9676996b8f25ea562227626639",
+          "wall_s": 6.035
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_base_rq_deterministic_calib_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "2fbf28cab20eb652b8c582d4b5a4b8b22b60de3cf6d48301be30456ca683e60f",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "08bdcd3aab82c1779de46ea0bf14573793a44571c31e5453c6924aba15f2b5fb",
+          "sid_sha": "8bdbffcc5e2a729b862db581ab67686b63dced9676996b8f25ea562227626639",
+          "wall_s": 5.966
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "pass": true
+    },
+    "TIGER_2018_simcit_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_simcit_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "ba131fb8eb5d28407a49a8ff0334bb8d8e2ccc446ab545ad230b91a2276884cd",
+          "init_sha": "18e03f792c45d87c808899565a530e9cc83fa155f213be381005aa44d228c0a8",
+          "epoch_loss_sha": "e8e28807f46b8e69d838fc6e821b891c80a04a2a09e345438caacbfe98361007",
+          "sid_sha": "58881ffb498435f3e4516cb2b3032bb32d4f97aff4a2b58991b8d89c99484ee7",
+          "wall_s": 5.502
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_simcit_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "ba131fb8eb5d28407a49a8ff0334bb8d8e2ccc446ab545ad230b91a2276884cd",
+          "init_sha": "18e03f792c45d87c808899565a530e9cc83fa155f213be381005aa44d228c0a8",
+          "epoch_loss_sha": "e8e28807f46b8e69d838fc6e821b891c80a04a2a09e345438caacbfe98361007",
+          "sid_sha": "58881ffb498435f3e4516cb2b3032bb32d4f97aff4a2b58991b8d89c99484ee7",
+          "wall_s": 5.53
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "pass": true
+    }
+  },
+  "verdict": "PASS",
+  "runtime": {
+    "strict_10_epoch_s": {
+      "base_r1": 6.035,
+      "base_r2": 5.966,
+      "simcit_r1": 5.502,
+      "simcit_r2": 5.53
+    },
+    "fast_tf32_10_epoch_s": {
+      "base": 5.771
+    },
+    "strict_vs_fast_pct": 3.97,
+    "per_epoch_strict_base_s": 0.6,
+    "note": "Stage2 item-catalogue epochs; KMeans single-thread is included. #975 measured Stage3 deterministic ~2.5x FAST/compile."
+  }
+}
