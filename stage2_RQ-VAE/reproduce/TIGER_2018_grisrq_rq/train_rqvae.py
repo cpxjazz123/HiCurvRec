@@ -296,6 +296,32 @@ def _launch_via_torchrun() -> None:
         env_extra=env_extra))
 
 
+
+def build_fused_input(embeddings: np.ndarray, graph: dict):
+    """Offline APPNP graph input (fused), standardised like the trainer.
+
+    The propagation runs on CPU: CUDA sparse SpMM accumulates in a
+    non-deterministic order, which made the pre-run determinism gate see
+    different first batches across identical runs (Issue #995).  The operator
+    and its arithmetic are unchanged; only the execution device is pinned.
+    """
+    cpu = torch.device("cpu")
+    adjacency = gris.gcn_normalized_adjacency(
+        torch.stack([graph["src"], graph["dst"]]), graph["weight"],
+        len(embeddings), device=cpu)
+    x = torch.from_numpy(embeddings)
+    with torch.no_grad():
+        fused = gris.appnp_propagate(x, adjacency, GRAPH_ALPHA, GRAPH_STEPS)
+    fused = fused.cpu()
+    input_mean = fused.mean(dim=0)
+    input_std = fused.std(dim=0, unbiased=False).clamp_min(1e-6)
+    if INPUT_STANDARDIZE:
+        fused = (fused - input_mean) / input_std
+    if not USE_GRAPH:
+        fused = torch.from_numpy(embeddings)
+    return fused, input_mean, input_std
+
+
 def main(scale_audit: dict | None = None) -> None:
     global BATCH_SIZE_PER_RANK
     if _single_card_mode():
@@ -327,20 +353,7 @@ def main(scale_audit: dict | None = None) -> None:
     if graph["nodes"] != len(embeddings):
         raise ValueError("behaviour graph nodes do not match the embedding table")
 
-    # Offline APPNP: the graph is fixed, so propagation is computed once on CPU/GPU.
-    adjacency = gris.gcn_normalized_adjacency(
-        torch.stack([graph["src"], graph["dst"]]), graph["weight"],
-        len(embeddings), device=device)
-    x = torch.from_numpy(embeddings).to(device)
-    with torch.no_grad():
-        fused = gris.appnp_propagate(x, adjacency, GRAPH_ALPHA, GRAPH_STEPS)
-    fused = fused.cpu()
-    input_mean = fused.mean(dim=0)
-    input_std = fused.std(dim=0, unbiased=False).clamp_min(1e-6)
-    if INPUT_STANDARDIZE:
-        fused = (fused - input_mean) / input_std
-    if not USE_GRAPH:
-        fused = torch.from_numpy(embeddings)
+    fused, input_mean, input_std = build_fused_input(embeddings, graph)
 
     all_embeddings = torch.from_numpy(embeddings)
     train_ids_t = torch.from_numpy(train_ids.astype(np.int64))
