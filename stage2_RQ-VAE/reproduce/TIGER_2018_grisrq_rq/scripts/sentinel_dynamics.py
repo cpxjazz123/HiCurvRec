@@ -55,8 +55,8 @@ def reload_check():
     model.load_state_dict(ck["state_dict"])
     model.eval()
     with torch.no_grad():
-        live = diagnostics.codebook_diagnostics(model, fused)
-        restored = model.get_indices(fused.to(device)).cpu().numpy().astype(np.int64)
+        live = diagnostics.codebook_diagnostics(model, torch.from_numpy(embeddings))
+        restored = model.get_indices(torch.from_numpy(embeddings).to(device)).cpu().numpy().astype(np.int64)
     payload = json.loads(trainer.OUTPUT_JSON.read_text())
     official = np.asarray([payload[str(i)][:3] for i in range(len(payload))])
     result = {"items": int(len(official)),

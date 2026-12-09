@@ -456,7 +456,7 @@ def main(scale_audit: dict | None = None) -> None:
         model.eval()
         if rank == 0:
             with torch.no_grad():
-                tokens = raw_module.get_indices(fused.to(device)).cpu().numpy().astype(np.int64)
+                tokens = raw_module.get_indices(all_embeddings.to(device)).cpu().numpy().astype(np.int64)
             unique = int(len(np.unique(tokens, axis=0)))
             final_collision = 1.0 - unique / len(tokens)
             final_raw_unique = unique
@@ -491,7 +491,7 @@ def main(scale_audit: dict | None = None) -> None:
                 raw_unique=final_raw_unique)
         raw_module.eval()
         with torch.no_grad():
-            tokens = raw_module.get_indices(fused.to(device)).cpu().numpy().astype(np.int64)
+            tokens = raw_module.get_indices(all_embeddings.to(device)).cpu().numpy().astype(np.int64)
         sid = _extend_collisions(tokens, list(CODEBOOK_SIZE))
         if len(np.unique(sid, axis=0)) != len(sid):
             raise RuntimeError("SID extension failed to make item codes unique")

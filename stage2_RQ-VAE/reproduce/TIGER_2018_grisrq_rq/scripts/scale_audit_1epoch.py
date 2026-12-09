@@ -55,8 +55,8 @@ def post_diagnostics():
     model.load_state_dict(ck["state_dict"])
     model.eval()
     with torch.no_grad():
-        live = diagnostics.codebook_diagnostics(model, fused)
-        restored = model.get_indices(fused.to(device)).cpu().numpy().astype(np.int64)
+        live = diagnostics.codebook_diagnostics(model, torch.from_numpy(embeddings))
+        restored = model.get_indices(torch.from_numpy(embeddings).to(device)).cpu().numpy().astype(np.int64)
     exported = np.load(trainer.OUTPUT_SID).astype(np.int64)[:, :3]
     live["reload_differing_items"] = int((restored != exported).any(axis=1).sum())
     live["graph"] = {"edges": graph["undirected_edges"],
