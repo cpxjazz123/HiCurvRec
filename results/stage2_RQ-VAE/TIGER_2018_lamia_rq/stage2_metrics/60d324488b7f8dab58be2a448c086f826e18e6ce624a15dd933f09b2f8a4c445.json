@@ -1,0 +1,85 @@
+{
+  "schema": "genrec.issue981.flexcode_layer_metrics/1",
+  "arm": "TIGER_2018_lamia_rq",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_lamia_rq/item_sids.json",
+    "sha256": "60d324488b7f8dab58be2a448c086f826e18e6ce624a15dd933f09b2f8a4c445"
+  },
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "catalogue": {
+    "items": 9922,
+    "distinct_l2_prefixes": 1367,
+    "distinct_l3_triples": 7594,
+    "l3_collision": 0.23463011489619023,
+    "l3_refinement_gain_bits": 3.811803114274783,
+    "prefix_entropy_bits": [
+      7.323159820769606,
+      8.853058130618075,
+      12.664861244892858
+    ],
+    "codebook_occupancy": [
+      256,
+      256,
+      256
+    ]
+  },
+  "validation": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2166,
+      1697,
+      871
+    ],
+    "expected_negative_mass_by_level": [
+      204.29605287952148,
+      111.56886129304802,
+      5.455637600066425
+    ],
+    "positive_hit_rates_by_level": [
+      0.08743742935572421,
+      0.06850476344259648,
+      0.035160665267237205
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.008247055259144254,
+      0.004503829375627644,
+      0.0002202340384331675
+    ],
+    "l1_positive_hit_rate": 0.08743742935572421,
+    "l1_negative_hit_probability": 0.008247055259144254,
+    "l1_hard_er": 10.602260638277455,
+    "negative_sampling": false,
+    "conditional_g3": {
+      "status": "MISSING",
+      "reason": "legacy defining implementation removed; no surviving formula, not invented"
+    },
+    "conditional_log_enrichment_bits": 3.391800863997243,
+    "conditional_prefix_survival_difference": 0.4643594063199401
+  },
+  "l1_hard_er": 10.602260638277455,
+  "l1_pos_prefix_hit": 0.08743742935572421,
+  "l1_neg_prefix_hit": 0.008247055259144254,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 1367,
+  "distinct_trigrams": 7594,
+  "distinct_full": 7594,
+  "l3_collision": 0.23463011489619023,
+  "l4_collision": 0.0,
+  "l3_refinement_gain_bits": 3.811803114274783,
+  "conditional_g3_bits": null,
+  "codebook_occupancy": [
+    256,
+    256,
+    256
+  ],
+  "read_stage3_scores": false
+}

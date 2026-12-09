@@ -648,3 +648,10 @@
 - 同 ARM 修复:2 个 384-d 正交旋转语义 facet + 1 个 32-d 冻结 SASRec 协同 facet;新增码级 HSIC 软分配去相关(`lambda_code=0.1`,`tau=0.1`),保留 L=3/K=256/独立 KMeans/无残差。
 - 确定性 Phase A(run_det,2×10 epoch):first_batch/init/loss/SID 逐位一致;80-epoch sentinel 三码 **collision 0.547168→0.148760**,active 256³,K_eff 106.26/119.33/70.76,reload 0。
 - v2 证据新提交 `3feac6349859`/config `c9f84367996d`,ALIGNED;`audit_ten --all` **29/29 ALIGNED**,无 collision warning。完整记录 `results/research/issue984/REPORT.md`。
+
+### 2026-12-09 #985:LAMIA 正式 Stage2 / Stage3
+
+- 锁定 `3feac6349859`、config `c9f84367996d`;config `EPOCHS=80` 为诊断预算,#985 经 `run_det --epochs 1000` 运行期覆盖为 1000(其余字节不变);单卡 batch 4096、3 步/epoch、seed 42,54.4 s。
+- 原始 3 码 SID `c0a6d5c9…`,collision **0.234630**、占用 256³、语义 K_eff 115.93/117.46、协同 58.88,reload 0;导出侧追加第 4 个碰撞计数器得唯一 SID `60d32448…`(9,922)。
+- 不可变 run `stage2_rebind_60d324488b7f`;Stage3 确定性模式 `Dec-09-2026_21-59-39`:单卡、150 epoch、beam 20;**test_R@10 = 0.065719**、R@5 0.053932、NDCG@5 0.045386、NDCG@10 0.049174;trace 24,772 行、`rank_mismatches=0`。
+- Stage4 **PASS**、`archive_ready=true`;R2 **`r2:genrec/495/`**(42 文件,六件套齐全)。低于基线;未调参、未重跑。完整记录 `results/research/issue985/REPORT.md`。
