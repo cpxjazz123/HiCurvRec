@@ -22,6 +22,7 @@ REPO_ROOT = _root()
 ARM_NAME = "TIGER_2018_lamia_rq"
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
+COLLAB_FILE = REPO_ROOT / "reprodce_data" / "code" / "LETTER" / "RQ-VAE" / "ckpt" / "Instruments-32d-sasrec.pt"
 OUTPUT_JSON = RESULT_DIR / "item_sids.json"
 OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
 CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
@@ -61,7 +62,13 @@ def load_embeddings(path=EMBEDDING_FILE):
 
 def _config():
     return SimpleNamespace(palette_heads=CONFIG.PALETTE_HEADS, palette_dim=CONFIG.PALETTE_DIM,
-                           kmeans_k=CONFIG.KMEANS_K, contrastive_weight=CONFIG.CONTRASTIVE_WEIGHT)
+                           kmeans_k=CONFIG.KMEANS_K, contrastive_weight=CONFIG.CONTRASTIVE_WEIGHT,
+                           lambda_code=CONFIG.LAMBDA_CODE, soft_temperature=CONFIG.SOFT_TEMPERATURE,
+                           orthogonal_seed=CONFIG.ORTHOGONAL_SEED)
+
+def load_collaborative(path=COLLAB_FILE):
+    data = torch.load(path, map_location="cpu", weights_only=False)
+    return data.detach().float().numpy()
 
 def _grad_norm(loss, params):
     grads = torch.autograd.grad(loss, params, retain_graph=True, allow_unused=True)
@@ -69,8 +76,8 @@ def _grad_norm(loss, params):
 
 def _palette_correlation(parts):
     vals = []
-    for i in range(len(parts)):
-        for j in range(i + 1, len(parts)):
+    for i in range(min(2, len(parts))):
+        for j in range(i + 1, min(2, len(parts))):
             a = F.normalize(parts[i], dim=-1); b = F.normalize(parts[j], dim=-1)
             vals.append(float((a * b).sum(-1).abs().mean()))
     return float(np.mean(vals))
@@ -82,26 +89,35 @@ def _extend(tokens):
 def main(scale_audit=None):
     set_seed(SEED)
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    embeddings_np = load_embeddings(); embeddings = torch.from_numpy(embeddings_np).to(device)
-    model = RQVAE(_config(), in_dim=embeddings.shape[1]).to(device)
+    embeddings_np = load_embeddings(); collab_np = load_collaborative()
+    embeddings = torch.from_numpy(embeddings_np).to(device)
+    collaborative = torch.from_numpy(collab_np).to(device)
+    model = RQVAE(_config(), in_dim=embeddings.shape[1], col_dim=collab_np.shape[1]).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
     steps_per_epoch = max(1, math.ceil(len(embeddings) / BATCH)); total_steps = EPOCHS * steps_per_epoch
     warmup = min(total_steps, max(50, int(0.1 * total_steps)))
     scheduler = torch.optim.lr_scheduler.LambdaLR(
         optimizer, lambda step: min(1.0, (step + 1) / warmup) * max(0.2, 1 - 0.8 * step / max(1, total_steps)))
+    model.fit_kmeans(embeddings, collaborative, SEED)
     _record("train_start", config_sha256=CONFIG.sha256, config_path=CONFIG.path, epochs=EPOCHS,
             batch_size_per_rank=BATCH, world_size=1, total_batch_size=BATCH, lr=LR,
             weight_decay=WEIGHT_DECAY, optimizer="AdamW", scheduler="LambdaLR(warmup50+linear0.2)",
             per_batch_optimizer_step=True, steps_per_epoch=steps_per_epoch, total_steps=total_steps,
             seed=SEED, palette_heads=CONFIG.PALETTE_HEADS, palette_dim=CONFIG.PALETTE_DIM,
             kmeans_k=CONFIG.KMEANS_K, contrastive_weight=CONFIG.CONTRASTIVE_WEIGHT,
-            discretisation="independent KMeans per facet, no residual")
+            lambda_code=CONFIG.LAMBDA_CODE, discretisation="independent KMeans per facet, no residual")
     step = 0; final_unique = 0; final_collision = float("inf"); last = {}
     for epoch in range(1, EPOCHS + 1):
         model.train(); order = torch.randperm(len(embeddings), device=device); running = 0.0; t0 = time.time()
+        if epoch == 1:
+            try:
+                from tools.research.determinism import core as _detcore
+                _detcore.record_first_batch(order[:BATCH])
+            except Exception:
+                pass
         for start in range(0, len(order), BATCH):
             idx = order[start:start + BATCH]; optimizer.zero_grad(set_to_none=True)
-            loss, terms, _ = model.objective(embeddings[idx])
+            loss, terms, _ = model.objective(embeddings[idx], collaborative[idx])
             if not torch.isfinite(loss): raise RuntimeError("non-finite LAMIA loss at %d" % step)
             if scale_audit is not None and epoch == 1:
                 recon_params = list(model.parameters())
@@ -109,7 +125,8 @@ def main(scale_audit=None):
                 # Same parameters feed both terms; measure each term's own gradient.
                 total = _grad_norm(loss, recon_params)
                 shares = {"reconstruction": _grad_norm(terms["reconstruction"], recon_params) / total if total else 0.0,
-                          "contrastive": _grad_norm(terms["contrastive"], recon_params) / total if total else 0.0}
+                          "contrastive": _grad_norm(terms["contrastive"], recon_params) / total if total else 0.0,
+                          "code_independence": _grad_norm(terms["code_independence"], recon_params) / total if total else 0.0}
                 scale_audit.setdefault("batches", []).append({
                     "step": step, "losses": {k: float(v.detach()) for k, v in terms.items()},
                     "grad_norm_share": shares})
@@ -120,11 +137,11 @@ def main(scale_audit=None):
         elapsed = round(time.time() - t0, 3); avg = running / steps_per_epoch
         model.eval()
         with torch.no_grad():
-            parts = model.palettes(embeddings)
+            parts = model.palettes(embeddings, collaborative)
             corr = _palette_correlation(parts)
-            if epoch == 1 or epoch % EVAL_INTERVAL == 0 or epoch == EPOCHS:
-                model.fit_kmeans(embeddings, SEED)
-            tokens = model.get_indices(embeddings).cpu().numpy().astype(np.int64)
+            if epoch == 1:
+                model.fit_kmeans(embeddings, collaborative, SEED)
+            tokens = model.get_indices(embeddings, collaborative).cpu().numpy().astype(np.int64)
         unique = int(len(np.unique(tokens, axis=0))); collision = 1 - unique / len(tokens)
         final_unique, final_collision = unique, collision
         _record("train", epoch=epoch, loss=avg, **last, lr=optimizer.param_groups[0]["lr"],
@@ -133,10 +150,10 @@ def main(scale_audit=None):
         if epoch == 1 or epoch % EVAL_INTERVAL == 0 or epoch == EPOCHS:
             print(f"[LAMIA] epoch={epoch}/{EPOCHS} loss={avg:.6f} collision={collision:.6f} corr={corr:.4f}", flush=True)
     # Fit the final KMeans on the training palettes and export on CPU.
-    model.cpu().eval(); embeddings_cpu = embeddings.cpu()
+    model.cpu().eval(); embeddings_cpu = embeddings.cpu(); collab_cpu = collaborative.cpu()
     with torch.no_grad():
-        model.fit_kmeans(embeddings_cpu, SEED)
-        tokens = model.get_indices(embeddings_cpu).numpy().astype(np.int64)
+        model.fit_kmeans(embeddings_cpu, collab_cpu, SEED)
+        tokens = model.get_indices(embeddings_cpu, collab_cpu).numpy().astype(np.int64)
     CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": model.state_dict(), "epoch": EPOCHS, "collision": final_collision,
                 "selection": "final_epoch", "mechanism": "lamia",

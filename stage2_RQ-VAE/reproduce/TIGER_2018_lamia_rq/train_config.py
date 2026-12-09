@@ -5,8 +5,8 @@ from pathlib import Path
 from types import SimpleNamespace
 FIELDS = {"EPOCHS": int, "BATCH_SIZE_PER_RANK": int, "LR": float, "WEIGHT_DECAY": float,
           "PALETTE_HEADS": int, "PALETTE_DIM": int, "KMEANS_K": int,
-          "CONTRASTIVE_WEIGHT": float, "GRADIENT_CLIP_NORM": float,
-          "SEED": int, "NUM_WORKERS": int, "EVAL_INTERVAL": int}
+          "CONTRASTIVE_WEIGHT": float, "LAMBDA_CODE": float, "SOFT_TEMPERATURE": float, "GRADIENT_CLIP_NORM": float,
+          "SEED": int, "ORTHOGONAL_SEED": int, "NUM_WORKERS": int, "EVAL_INTERVAL": int}
 class ConfigError(RuntimeError):
     pass
 def load_train_config(path: Path) -> SimpleNamespace:

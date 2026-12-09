@@ -13,10 +13,10 @@ trainer.CHECKPOINT=OUT/'rqvae_best.pth'; trainer.LOG_DIR=OUT/'logs'; trainer.MET
 trainer.EPOCHS=80; trainer.EVAL_INTERVAL=5; trainer.NUM_WORKERS=0
 
 def reload():
-    e=torch.from_numpy(trainer.load_embeddings()); m=RQVAE(trainer._config(),in_dim=e.shape[1])
+    e=torch.from_numpy(trainer.load_embeddings()); c=torch.from_numpy(trainer.load_collaborative()); m=RQVAE(trainer._config(),in_dim=e.shape[1],col_dim=c.shape[1])
     ck=torch.load(trainer.CHECKPOINT,map_location='cpu',weights_only=False); m.load_state_dict(ck['state_dict']); m.eval()
     with torch.no_grad():
-        d=diagnostics.all_diagnostics(m,e); tok=m.get_indices(e).numpy().astype(np.int64)
+        d=diagnostics.all_diagnostics(m,e,c); tok=m.get_indices(e,c).numpy().astype(np.int64)
     exp=np.load(trainer.OUTPUT_SID).astype(np.int64)
     d['combined']['reload_differing_items']=int((tok!=exp).any(1).sum()); return d,ck
 def main():
