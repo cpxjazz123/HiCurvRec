@@ -1,0 +1,283 @@
+{
+  "25_PAT": {
+    "arxiv": "2612.08742",
+    "main_tex": "main.tex",
+    "display_blocks": 16,
+    "matched": 16,
+    "commented_blocks": 0,
+    "blocks": [
+      {
+        "label": "eq:gr-loss",
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\mathrm{GR}} = -\\sum_{u \\in \\mathcal{U}} \\sum_{l=1}^{L} \\log P_\\theta\\!\\left(s_{i_N}^{(l)} \\;\\middle|\\; s_{"
+      },
+      {
+        "label": "eq:rq-step",
+        "matched": true,
+        "prefix": "s_{i,l} = \\arg\\min_{k \\in \\{1, \\ldots, M\\}} \\big\\| \\mathbf{r}_i^{(l-1)} - \\mathbf{c}_{k}^{(l)} \\big\\|_2^2, \\quad \\mathbf"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\mathrm{rq}} = \\sum_{l=1}^L \\Big( \\big\\| \\operatorname{sg}[\\mathbf{r}_i^{(l-1)}] - \\mathbf{c}_{s_{i,l}}^{(l"
+      },
+      {
+        "label": "eq:rq-loss",
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\mathrm{RQ\\text{-}VAE}} = \\mathcal{L}_{\\mathrm{recon}} + \\mathcal{L}_{\\mathrm{rq}}."
+      },
+      {
+        "label": "eq:item-pop",
+        "matched": true,
+        "prefix": "\\mathrm{pop}_i = \\sum_{u \\in \\mathcal{U}} \\sum_{i' \\in S_u} \\mathbf{1}\\!\\left[i' = i\\right],"
+      },
+      {
+        "label": "eq:fair-alpha",
+        "matched": true,
+        "prefix": "\\mathrm{Fair}\\text{-}\\alpha@K = \\frac{1}{|\\mathcal{U}|K} \\sum_{u\\in\\mathcal{U}} \\sum_{i\\in\\mathcal{R}_u^K} \\mathbf{1}\\!\\"
+      },
+      {
+        "label": "eq:token-popularity-mass",
+        "matched": true,
+        "prefix": "\\mathrm{pop}_{l,k} = \\sum_{i\\in\\mathcal{I}} \\mathrm{pop}_i \\cdot \\mathbf{1}\\!\\left[s_i^{(l)} = k\\right]."
+      },
+      {
+        "label": "eq:pat-ideal-objective",
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\mathrm{pop}} = \\frac{1}{L}\\sum_{l=1}^L D_{\\mathrm{KL}}\\!\\left(p_l \\,\\|\\, u_l\\right) = \\frac{1}{L}\\sum_{l=1"
+      },
+      {
+        "label": "eq:pat-ema",
+        "matched": true,
+        "prefix": "\\begin{aligned} \\hat{E}_{l,k}^{(B_t)} &= \\frac{1}{|B_t|} \\sum_{i\\in B_t} \\overline{\\mathrm{pop}}_i \\, \\mathbf{1}\\big[s_i"
+      },
+      {
+        "label": "eq:pat-soft-assignment",
+        "matched": true,
+        "prefix": "q_{i,l,k} = \\frac{\\exp\\!\\left[-d_{i,l,k} / (s_l \\tau)\\right]}{\\sum_{j\\in\\mathcal{N}_{i,l}} \\exp\\!\\left[-d_{i,l,j} / (s_l"
+      },
+      {
+        "label": "eq:pat-item-loss",
+        "matched": true,
+        "prefix": "\\hat{\\mathcal{L}}_{\\mathrm{pop}} = \\frac{1}{L|B_t|} \\sum_{l=1}^{L} \\sum_{i\\in B_t} \\overline{\\mathrm{pop}}_i \\sum_{k\\in\\"
+      },
+      {
+        "label": "eq:pat-objective",
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\mathrm{tokenizer}} = \\mathcal{L}_{\\mathrm{base}} + \\lambda \\hat{\\mathcal{L}}_{\\mathrm{pop}},"
+      },
+      {
+        "label": "eq:pat-ema-properties",
+        "matched": true,
+        "prefix": "\\lim_{t\\to\\infty} \\mathbb{E}\\!\\left[E_{l,k}^{(t)}\\right] = p_{l,k}, \\qquad \\lim_{t\\to\\infty} \\operatorname{Var}\\!\\left(E"
+      },
+      {
+        "label": "eq:pat-ema-expansion",
+        "matched": true,
+        "prefix": "E_{l,k}^{(t)} = \\rho^t E_{l,k}^{(0)} + (1 - \\rho) \\sum_{s=0}^{t-1} \\rho^{t-1-s} \\hat{E}_{l,k}^{(B_s)}."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathbb{E}\\!\\left[E_{l,k}^{(t)}\\right] = \\rho^t E_{l,k}^{(0)} + (1 - \\rho) p_{l,k} \\sum_{s=0}^{t-1} \\rho^{t-1-s} = \\rho^"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\begin{aligned} \\operatorname{Var}\\!\\left(E_{l,k}^{(t)}\\right) &= (1 - \\rho)^2 \\sum_{s=0}^{t-1} \\rho^{2(t-1-s)} \\operato"
+      }
+    ]
+  },
+  "26_CARD": {
+    "arxiv": "2604.26427",
+    "main_tex": "sample-sigconf.tex",
+    "display_blocks": 12,
+    "matched": 12,
+    "commented_blocks": 0,
+    "blocks": [
+      {
+        "label": "eq:ann_search",
+        "matched": true,
+        "prefix": "\\mathcal{N}(i) = \\underset{\\mathcal{N} \\subset \\mathcal{I} \\setminus \\{i\\}, |\\mathcal{N}|=K_{\\text{neighbors}}}{\\operato"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathbf{z} = f(\\mathcal{G}_i) \\in \\mathbb{R}^m ."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\left\\{ \\begin{aligned} &c_k=\\mathop{\\arg\\min}_{i}\\|\\boldsymbol{r}_{k-1}-\\boldsymbol{e}_i\\|^2, \\quad \\boldsymbol{e}_i\\in"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\left\\{ \\begin{aligned} &\\mathcal{L}_{\\text{Recon}} = \\|\\boldsymbol{z} - \\hat{\\boldsymbol{z}}\\|^{2}, \\\\ &\\mathcal{L}_{\\t"
+      },
+      {
+        "label": "eq:kumaraswamy_cdf",
+        "matched": true,
+        "prefix": "F_{\\text{KS}}(x; a,b) &= 1 - \\left(1 - x^{a}\\right)^{b}, \\\\ F_{\\text{KS}}^{-1}(y; a,b) &= \\left(1 - \\left(1 - y\\right)^{"
+      },
+      {
+        "label": "eq:logistic",
+        "matched": true,
+        "prefix": "\\operatorname{logistic} (x; \\alpha, x_0) &=\\left( 1 + \\exp(-\\alpha (x - x_0)) \\right)^{-1} , \\\\ \\operatorname{logit} (y;"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\begin{array}{l} \\displaystyle \\operatorname{logistic}_{\\text{scaled}}(x;\\alpha,x_0) = \\\\[3pt] \\displaystyle \\frac{ \\ope"
+      },
+      {
+        "label": "eq:logit_scaled",
+        "matched": true,
+        "prefix": "\\operatorname{logit}_{\\text{scaled}}(y; \\alpha, x_0) = \\delta\\, \\operatorname{logit}\\!\\left( \\Delta y + \\operatorname{lo"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{T}(\\cdot),\\; \\mathcal{T}^{-1}(\\cdot) = \\begin{cases} \\big(F_{\\text{KS}}(\\cdot; a,b),\\; F_{\\text{KS}}^{-1}(\\cdot"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\text{NUQ}} = \\left\\| \\mathcal{T}^{-1}(\\mathcal{T}(\\boldsymbol{h})) - \\boldsymbol{h} \\right\\|_2^2."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\text{overall}} =\\mathcal{L}_{\\text{Sem}} + \\lambda_{\\text{NUQ}} \\, \\mathcal{L}_{\\text{NUQ}},"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L} = -\\sum_{t=1}^{K} \\log P_{\\theta}\\!\\left( y_t^{(\\xi)} \\mid y_{<t}^{(\\xi)},\\, x^{(\\xi)} \\right),"
+      }
+    ]
+  },
+  "27_SimCIT": {
+    "arxiv": "2506.16683",
+    "main_tex": "SimCIT.tex",
+    "display_blocks": 11,
+    "matched": 11,
+    "commented_blocks": 6,
+    "blocks": [
+      {
+        "label": "eq:genrec",
+        "matched": true,
+        "prefix": "p(i_{n+1}|S) = \\prod_{l=1}^L p(c_l^{n+1}|S,c_l^{n+1},...,c_{l-1}^{n+1})"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "p_m = \\text{softmax} \\left( \\boldsymbol{q}^T \\boldsymbol{z}_m \\right)"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\boldsymbol{z} = \\sum_{m=1}^{|\\mathcal{M}|} p_m \\cdot \\boldsymbol{z}_m"
+      },
+      {
+        "label": "eq:hard_assign",
+        "matched": true,
+        "prefix": "\\begin{gathered} c_l = \\arg\\min_k \\left\\| \\boldsymbol{r}_l - \\boldsymbol{e}_k^l \\right\\|_2^2, \\\\ \\boldsymbol{r}_{l+1} = "
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\begin{gathered} d_k^l= -\\left\\|\\boldsymbol{r}_l-\\boldsymbol{e}_k^l\\right\\|_2^2 + \\epsilon_l \\\\ c_l^k = \\frac{\\exp(d_k^l"
+      },
+      {
+        "label": "eq:soft_assign_2",
+        "matched": true,
+        "prefix": "\\boldsymbol{r}_{l+1} = \\boldsymbol{r}_l - \\sum_{k=1}^K c_l^k \\cdot \\boldsymbol{e}_k^l"
+      },
+      {
+        "label": "eq:soft_assign_3",
+        "matched": true,
+        "prefix": "\\hat{\\boldsymbol{z}} = \\sum_{l=1}^{L}\\sum_{k=1}^{K} c_l^k \\cdot \\boldsymbol{e}_k^l"
+      },
+      {
+        "label": "eq:loss",
+        "matched": true,
+        "prefix": "\\mathcal{L} = - \\sum_{m=1}^{|\\mathcal{M}|}\\log \\frac{\\exp \\left(\\hat{\\boldsymbol{h}} \\cdot \\boldsymbol{h}_m^+ /\\tau \\rig"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L} = - \\sum_{m=1}^{|\\mathcal{M}|} \\log \\frac{\\exp \\left( \\hat{\\boldsymbol{h}} \\cdot \\boldsymbol{h}_m^+ /\\tau \\r"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "I(\\boldsymbol{z}_{m_i};\\boldsymbol{z}_{m_j}) \\geq I(\\boldsymbol{z}_{m_i};\\boldsymbol{y}), \\forall m_i,m_j \\in \\{1,...,\\m"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L} = \\min_{\\hat{\\boldsymbol{z}}}I(\\left\\{\\boldsymbol{z}_m\\right\\}_{m=1}^{\\mathcal{M}}; \\hat{\\boldsymbol{z}})"
+      }
+    ]
+  },
+  "28_GrIS": {
+    "arxiv": "2610.01533",
+    "main_tex": "main.tex",
+    "display_blocks": 10,
+    "matched": 10,
+    "commented_blocks": 0,
+    "blocks": [
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathrm{SID} &: \\mathcal{I} \\rightarrow \\mathcal{C}^1 \\times \\cdots \\times \\mathcal{C}^L, \\\\ &\\phantom{:}\\ i \\mapsto (c_"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "H = f_{GNN}(G, X)"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "H^{k+1} = \\phi(\\hat{A} H^k W^k),\\qquad H^0 = X"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "H^{k+1} = \\phi(\\hat{A} H^k)"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "c_i^l = \\mathop{\\mathrm{arg\\,min}}_{k \\in \\mathcal{C}^l} \\left|\\left| r_i^l - b_k^l\\right|\\right|_2^2"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "r_i^{l+1} = r_i^l - b_{c_i^l}^l."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "S = \\operatorname{softmax}(g_\\theta(X, A)) \\in \\mathbb{R}^{n \\times K},"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "B = A - \\frac{d d^\\top}{2m},"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L} = - \\frac{1}{2m} \\operatorname{Tr}\\!\\left(S^\\top B S\\right) + \\frac{\\sqrt{K}}{n} \\left\\| \\sum_{i=1}^{n} S_i "
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "c_i^l = \\operatorname*{arg\\,max}_{k \\in \\{1,\\ldots,K\\}} S_{ik}."
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-# 二十四篇论文 Markdown 公式审计（2026-12-08）
+# 二十八篇论文 Markdown 公式审计（2026-12-09）
 
 转换口径：
 - 15 篇有 arXiv LaTeX 源码（LETTER、CoST、QuaSID、CAT-ID2/Guided、DRQ、R3-VAE、GRIT、Rotation Trick、QINCo、HypRQ、GHRQ、SDQ、SimVQ、DIGER、RQ-OPQ）：
@@ -13,6 +13,14 @@
 - #841 新增 22–24 篇（ReSID、CARE、AST）均有 arXiv LaTeX 源码，用 `tex2md.py` 转 Markdown；
   ReSID 另克隆官方仓库 `code/ReSID@45c1c6a2…`。AST 的公式以行内为主（1 个展示块 + 142 个行内公式），
   `check_md.py` 把它列为 `INLINE_HEAVY`，不按展示块数量判失败。
+- #958 新增 25–28 篇（PAT、CARD、SimCIT、GrIS）均有 arXiv LaTeX 源码，用
+  `results/research/issue958/convert_batch.py`（tex2md + pandoc 3.14）转 Markdown。
+  PAT 的 `content/main_content.tex` 在二级嵌套里使用根相对 `\input`，转换脚本为此增加
+  “包括文件目录 + 主 tex 根”双路径解析；四篇的每个展示公式块都由
+  `results/research/issue958/verify_formulas.py` 与 LaTeX 源逐块比对（结果
+  `FORMULA_CHECK.json`）：25/26/28 为 16/16、12/12、10/10 逐字一致；SimCIT 有 6 个整块
+  注释环境（`%` 开头）不计入，有效块 11/11 一致。CARD 的 12 个源环境中 `eq:logit_scaled`
+  与相邻公式在 Markdown 合并为同一 `$$` 块，故展示块计 11。
 
 | 文件 | 展示公式块 | 行内公式 | 表格行 | 标题 | 关键公式抽样 |
 |---|---|---|---|---|---|
@@ -40,6 +48,11 @@
 | 22_ReSID.md | 26 | 245 | 0 | 43 | OK（GAOQ 目标/正交匹配、FAMAE 掩码重建；Hungarian 与 `\mathbf` 在） |
 | 23_CARE.md | 11 | 184 | 18 | 24 | OK（CARE-SID 对比/锚定、CARE-LR listwise；`\mathcal{L}`、`\lambda` 在） |
 | 24_AST.md | 1 | 142 | 10 | 23 | OK（silhouette 自适应分支、MILP 质量约束；`\mathrm{Sil}`、`\mathcal{I}`、MILP 在；行内为主） |
+| 25_PAT.md | 16 | 323 | 0 | 18 | OK（理想 popularity KL、EMA 更新、逐商品代理损失；源 16 环境逐块一致） |
+| 26_CARD.md | 11 | 113 | 20 | 26 | OK（非均匀变换 `\mathcal{T}/\mathcal{T}^{-1}`、`L_NUQ`、`L_overall`；源 12 环境逐块一致，含相邻合并） |
+| 27_SimCIT.md | 11 | 117 | 23 | 29 | OK（hard/soft 分配、对比损失 `\tau`；源 17 环境中 6 个整块注释排除，11 个有效块一致） |
+| 28_GrIS.md | 14 | 157 | 50 | 26 | OK（RQ 步、图对比损失、DMoN；源 10 环境逐块一致，`\argmin` 按 `\DeclareMathOperator` 展开） |
 
 平衡性检查：所有文件的 `$` 总数为偶数；展示公式块的 `{}` 与 `\left/\right` 配平；
-无残留 `\begin{equation}/align`、`\label`。HG-Rec 的 24 个块与 PDF 式 (1)–(22) 一一对应；22–24 篇的块数与行内数见上表。
+无残留 `\begin{equation}/align`、`\label`。HG-Rec 的 24 个块与 PDF 式 (1)–(22) 一一对应；22–28 篇的块数与行内数见上表。
+25–28 篇的逐块比对以 `results/research/issue958/verify_formulas.py` 复算，匹配明细见同目录 `FORMULA_CHECK.json`。

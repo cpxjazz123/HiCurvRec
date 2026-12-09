@@ -40,6 +40,10 @@ EXPECT = {
     "22_ReSID": ["H", "\\mathbf", "\\sum", "Hungarian"],
     "23_CARE": ["\\mathcal{L}", "\\sum", "\\lambda", "contrastive"],
     "24_AST": ["\\mathrm{Sil}", "\\sum", "\\mathcal{I}", "MILP"],
+    "25_PAT": ["\\mathcal{L}_{\\mathrm{pop}}", "\\hat{\\mathcal{L}}_{\\mathrm{pop}}", "E_{l,k}", "\\mathrm{pop}_{l,k}"],
+    "26_CARD": ["\\mathcal{L}_{\\text{NUQ}}", "\\mathcal{T}^{-1}", "\\mathcal{L}_{\\text{overall}}", "\\boldsymbol{r}_{k-1}"],
+    "27_SimCIT": ["\\boldsymbol{r}_{l+1}", "\\boldsymbol{e}_{c_l}^l", "\\hat{\\boldsymbol{z}}", "\\tau"],
+    "28_GrIS": ["\\mathcal{L}_{\\mathrm{graph}}", "\\mathcal{L}_{\\mathrm{RQ}}", "\\operatorname{Tr}", "\\beta"],
 }
 
 # AST is genuinely inline-heavy: the silhouette and capacity bounds are inline
