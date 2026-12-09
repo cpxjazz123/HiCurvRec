@@ -1,0 +1,107 @@
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/train_rqvae.py	2026-12-02 21:39:26.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/train_rqvae.py	2026-12-09 14:56:26.000000000 +1100
+@@ -49,13 +49,14 @@
+ from model import RQVAE
+ from graphcoord import build_readout, graph_coordinate_loss
+ import graphffl as GFFL
++import geokernel_v38_ffl as V38
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphffl_rq"
+-if ARM_NAME != "TIGER_2018_graphffl_rq":
++ARM_NAME = "TIGER_2018_graphffl_geokernel_v38_rq"
++if ARM_NAME != "TIGER_2018_graphffl_geokernel_v38_rq":
+     raise RuntimeError(
+-        f"only the 'TIGER_2018_graphffl_rq' mechanism may run in this tree; got {ARM_NAME!r}"
++        f"only the 'TIGER_2018_graphffl_geokernel_v38_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+     )
+ ARM_VARIANT = "R48C0A"
+ 
+@@ -97,7 +98,7 @@
+ OUTPUT_JSON = RESULT_DIR / "item_sids.json"
+ CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
+ LOG_DIR = RESULT_DIR / "logs"
+-FFL_TARGET = REPO_ROOT.joinpath(*GFFL.TARGET_REL)
++FFL_TARGET = REPO_ROOT.joinpath(*V38.TARGET_REL)
+ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
+ 
+ 
+@@ -137,6 +138,30 @@
+ # === Single-card launch contract (issue #378 freezes this layout) ===
+ SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
+ 
++# === Curvature-gated L2 residual supervision (issue #967) ===
++L2_WEIGHT = 0.02  # equal to the frozen GRAPH_WEIGHT_MAX; not tuned against any test
++
++
++def l2_gated_loss(aux_l2, gate, lam: float = L2_WEIGHT):
++    """``lambda2 * g * L_L2``; exactly zero (and bitwise neutral) when ``g == 0``."""
++    if not torch.is_tensor(gate) and float(gate) == 0.0:
++        return aux_l2.new_zeros(())
++    g = gate if torch.is_tensor(gate) else torch.as_tensor(
++        float(gate), dtype=aux_l2.dtype, device=aux_l2.device)
++    return float(lam) * g * aux_l2
++
++
++def quantized_prefix(raw_module, batch, levels: int = 2):
++    """Cumulative quantized embedding after the first ``levels`` residual levels."""
++    encoded = raw_module.encoder(batch)
++    residual = encoded
++    quantized = torch.zeros_like(encoded)
++    for vq_layer in raw_module.rq.vq_layers[:int(levels)]:
++        quant, _, _, _ = vq_layer(residual)
++        residual = residual - quant
++        quantized = quantized + quant
++    return quantized
++
+ _LAUNCHER = {
+     "script":      os.path.abspath(__file__),
+     "log":         str(LOG_DIR / "train_migrated.log"),
+@@ -337,9 +362,11 @@
+     if XAVIER_INIT:
+         initialize_tiger_weights(model)
+ 
+-    if _sha256_file(FFL_TARGET) != GFFL.TARGET_SHA256:
+-        raise ValueError("FFL coordinate target sha256 mismatch for issue #498")
++    v38_identity = V38.load_identity()
++    if _sha256_file(FFL_TARGET) != v38_identity["target_sha256"]:
++        raise ValueError("FFL coordinate target sha256 mismatch for issue #967")
+     target = GFFL.FFLTarget(FFL_TARGET)
++    l2_gate = float(v38_identity["gain"])
+     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
+         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+     target_coords, target_valid = target.tensors(device)
+@@ -399,7 +426,8 @@
+     )
+     print(
+         f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} "
+-        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}",
++        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR} "
++        f"l2_gate={l2_gate}",
+         flush=True,
+     )
+     _record(
+@@ -411,6 +439,7 @@
+         codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA,
+         vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS,
+         pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS,
++        l2_gate=l2_gate, l2_weight=L2_WEIGHT,
+         gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED,
+         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
+         all_items=len(all_embeddings), train_items=len(train_embeddings),
+@@ -464,6 +493,14 @@
+                 total = loss + aux
+                 graph_losses.append(float(aux.detach()))
+                 graph_valid_rows.append(int(target_valid[ids].sum().item()))
++            if l2_gate > 0.0:
++                quantized_l2 = quantized_prefix(raw_module, batch, levels=2)
++                aux_l2 = graph_coordinate_loss(
++                    head, quantized_l2, target_coords[ids], target_valid[ids],
++                    weight=1.0, delta=GRAPH_HUBER_DELTA,
++                )
++                total = total + l2_gated_loss(aux_l2, l2_gate)
++                graph_losses.append(float(aux_l2.detach()))
+             if not torch.isfinite(total):
+                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
+             total.backward()

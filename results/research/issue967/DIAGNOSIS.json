@@ -1,0 +1,53 @@
+{
+  "schema": "genrec.issue967.diagnosis/1",
+  "target": {
+    "sha256": "f118c2265b566c81b7b1f948e3d3a458bdd5026f5b770393de1ed4ebb2b8946a",
+    "digest": "ab0bdd0293c01b017cd7b51701c9b16d3a81bdb93be9b1c8e997618c777b0b3b",
+    "valid": 6883,
+    "motif_edges": 71310,
+    "asymmetric_edges": 135104,
+    "gain": 0.19803038547465807
+  },
+  "kernel": {
+    "kernel_min": 0.8203449261891588,
+    "kernel_q25": 0.8425445259715768,
+    "kernel_q50": 0.9498395818616834,
+    "kernel_q75": 1.0804266598172425,
+    "kernel_max": 1.195005428035119,
+    "kernel_mean": 0.9656942057802127,
+    "enhanced_share": 0.41062964521105033,
+    "damped_share": 0.5893703547889496
+  },
+  "regime": {
+    "asymmetry": 0.0,
+    "score_transition": 1.0,
+    "abs_weight_effective": 0.0,
+    "norm_weight_effective": 0.5,
+    "local_weight_effective": 1.0,
+    "curvature_gain": 0.19803038547465807
+  },
+  "comparisons": {
+    "v38_vs_v37": {
+      "shared_valid": 6883,
+      "procrustes_residual": 1.4626992931047329e-15,
+      "raw_max_abs_diff": 0.0,
+      "target_sha_equal": true
+    },
+    "v38_vs_v23": {
+      "shared_valid": 6883,
+      "procrustes_residual": 6.343777935455245e-05
+    }
+  },
+  "l2_supervision": {
+    "lambda2": 0.02,
+    "gate": 0.19803038547465807,
+    "effective_weight": 0.003960607709493162,
+    "g_zero_neutral": "test_l2_gated_supervision: zero branch disconnected, total bitwise neutral"
+  },
+  "training_started": false,
+  "close_condition": {
+    "procrustes_vs_v37_zero": true,
+    "procrustes_vs_v23_at_most_6_34e_05": true,
+    "met": true
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "genrec.issue967.copy_manifest/1",
+  "source": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq",
+  "purpose": "graphffl v38 = v37 directed kernel + curvature-gated L2 residual supervision (issue 967)",
+  "source_files": 16,
+  "destination_files": 24,
+  "identical": [
+    "model/model.py",
+    "model/__init__.py",
+    "model/layers.py",
+    "tests/test_graphffl.py",
+    "graphffl.py",
+    "graphcoord_reference.py",
+    "tests/test_graphcoord_grad.py",
+    "scripts/grad_check.py",
+    "tests/test_graphcoord_mutation.py",
+    "tests/test_trainer_wiring.py",
+    "tests/test_graphcoord_known.py",
+    "model/utils.py",
+    "tests/test_reference.py",
+    "graphcoord.py"
+  ],
+  "modified": [
+    "scripts/ddp_smoke.py",
+    "train_rqvae.py"
+  ],
+  "added": [
+    "curvediff_v38.py",
+    "geokernel_v38_ffl.py",
+    "scripts/build_target_v38.py",
+    "scripts/cuda_smoke.py",
+    "tests/test_geokernel_v38_ffl.py",
+    "tests/test_l1_guard_capacity.py",
+    "tests/test_l2_gated_supervision.py",
+    "tests/test_v38_mutations.py"
+  ],
+  "removed": [],
+  "model_zero_diff": true,
+  "frozen_module_zero_diff": {
+    "graphffl.py": true,
+    "graphcoord.py": true,
+    "graphcoord_reference.py": true
+  },
+  "copied_from_v37_or_closed_candidate": false,
+  "delta": [
+    "train_rqvae.py: v38 ARM/target binding + L2_WEIGHT/l2_gated_loss/quantized_prefix + gated L2 term",
+    "new kernel/curvature modules and tests, written in this tree"
+  ]
+}

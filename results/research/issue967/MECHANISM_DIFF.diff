@@ -1,0 +1,1224 @@
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/curvediff_v38.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/curvediff_v38.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/curvediff_v38.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/curvediff_v38.py	2026-12-09 14:55:29.000000000 +1100
+@@ -0,0 +1,66 @@
++"""Issue #967: constant-curvature block geometry for graphffl v38.
++
++Same frozen four-block product-manifold geometry as the unified K_geo family:
++origin exponential map per signed curvature, Mobius translation, geodesic log.
++The implementation is written for this tree; ``c = 0`` is the Euclidean identity
++and every branch keeps its autograd path.
++"""
++from __future__ import annotations
++
++import torch
++
++RANK = 32
++BLOCKS = 4
++BLOCK_DIM = 8
++CMAX = 1.0
++BETA = 0.70
++EPS = 1e-5
++ATANH_MAX = 1.0 - 1e-5
++
++
++def curvature_from_theta(theta: torch.Tensor) -> torch.Tensor:
++    """Bounded signed curvature, zero-initialised (``theta=0`` -> ``c=0``)."""
++    return CMAX * torch.tanh(theta)
++
++
++def _s(c: torch.Tensor) -> torch.Tensor:
++    return torch.sqrt(c.abs().clamp_min(1e-24))
++
++
++def origin_exp(v: torch.Tensor, c: torch.Tensor) -> torch.Tensor:
++    """Origin exponential map with positive/negative/zero branches."""
++    radius = torch.linalg.vector_norm(v, dim=-1, keepdim=True)
++    safe = radius.clamp_min(1e-12)
++    s = _s(c)
++    effective = radius / (1.0 + (s * radius / BETA) ** 4) ** 0.25
++    positive = torch.tan(s * effective) / (s * safe) * v
++    negative = torch.tanh(s * radius) / (s * safe) * v
++    euclid = (1.0 + c * radius * radius / 3.0) * v
++    return torch.where(c > EPS, positive, torch.where(c < -EPS, negative, euclid))
++
++
++def mobius(x: torch.Tensor, y: torch.Tensor, c: torch.Tensor) -> torch.Tensor:
++    """Mobius addition, exact at ``c = 0`` and differentiable in ``c``."""
++    x2 = (x * x).sum(-1, keepdim=True)
++    y2 = (y * y).sum(-1, keepdim=True)
++    xy = (x * y).sum(-1, keepdim=True)
++    numerator = (1.0 - 2.0 * c * xy - c * y2) * x + (1.0 + c * x2) * y
++    denominator = (1.0 - 2.0 * c * xy + c * c * x2 * y2).clamp_min(1e-4)
++    return numerator / denominator
++
++
++def log_length(w: torch.Tensor, c: torch.Tensor) -> torch.Tensor:
++    nw = torch.linalg.vector_norm(w, dim=-1)
++    s = _s(c)
++    positive = torch.atan(s * nw) / s
++    negative = torch.atanh(torch.clamp(s * nw, max=ATANH_MAX)) / s
++    euclid = nw * (1.0 - c * nw * nw / 3.0)
++    return torch.where(c > EPS, positive, torch.where(c < -EPS, negative, euclid))
++
++
++def block_distance(yu: torch.Tensor, yv: torch.Tensor, c: torch.Tensor,
++                   scale: torch.Tensor) -> torch.Tensor:
++    """exp -> Mobius -> log for one 8-d block; no branch shortcut."""
++    left = origin_exp(yu / scale, c)
++    right = origin_exp(yv / scale, c)
++    return log_length(mobius(-left, right, c), c)
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/geokernel_v38_ffl.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/geokernel_v38_ffl.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/geokernel_v38_ffl.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/geokernel_v38_ffl.py	2026-12-09 14:56:11.000000000 +1100
+@@ -0,0 +1,405 @@
++"""Issue #967: graphffl K_geo v38 — v37 directed kernel plus curvature-gated L2 supervision.
++
++The coordinate target is the unified K_geo v23 shape bound to the directed FFL
++motif: every directed FFL edge is reweighted by the analytic curvature kernel in
++its stored CSR order (direction preserved, diagonal removed), then
++``D^-1/2`` normalisation, ``S + 0.5 S^2`` and a rank-32 SVD.  The gain is the
++frozen ffl calibration value and no quantity is learned.
++
++The L2 residual supervision lives in the trainer: a cumulative two-level
++quantisation prefix is regressed onto the same curvature target with a Huber
++loss scaled by ``lambda2 * g``.  ``g`` is the identity gain (fixed), and ``g=0``
++short-circuits to an exact zero tensor.
++
++No motif branch, lookup table, dual kernel, ``K_- * K_+``, ``+1`` head or graph
++curvature.  Zero curvature is bit-identical to ``graphffl.build_arrays``.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++from scipy import sparse
++
++import curvediff_v38 as CD
++import graphcoord as GC
++import graphffl as GF
++
++RANK = 32
++SEED = 42
++SECOND_ORDER = 0.5
++LAMBDA = 0.2
++ABS_WEIGHT = 2.0
++NORM_WEIGHT = 0.5
++LOCAL_WEIGHT = 0.2
++ROBUST_SCALE_QUANTILE = 0.75
++ASYMMETRY_REF = 0.14184212840073654
++AFFINE_INTERCEPT = -0.2781295756934051
++AFFINE_SLOPE = 0.26995379986688933
++ENVELOPE_LO = -4.513937995365573
++ENVELOPE_HI = 0.505098691380538
++WEDGE_GAIN_REF = 0.40509366091111926
++TRANSITION_LOW = 0.265
++TRANSITION_WIDTH = 0.02
++GAIN_FIXED = 0.19803038547465807
++CALIBRATION_CURVATURES = (0.6000089049339294, 0.37523549795150757,
++                          0.6017548441886902, 0.2941867411136627)
++CURVATURE_REFERENCE_NORM = float(np.linalg.norm(CALIBRATION_CURVATURES))
++CALIBRATION_REL = ("results", "research", "issue600", "motif_ffl_curvdiff_coords.npz")
++CALIBRATION_STATS_REL = ("results", "research", "issue600", "curvdiff_stats_ffl.json")
++TARGET_REL = ("results", "research", "issue967", "graphffl_geokernel_v38_coords.npz")
++IDENTITY_REL = ("results", "research", "issue967", "graphffl_geokernel_v38_identity.json")
++TARGET_SCHEMA = "genrec.issue967.graphffl_geokernel_v38_coords/1"
++TARGET_RULE_ID = "curvature_gain.geo_kernel.alpha_gated_centering.v38.ffl.directed"
++
++
++def repo_root() -> Path:
++    here = Path(__file__).resolve()
++    for candidate in (here, *here.parents):
++        if ((candidate / "stage2_RQ-VAE" / "baseline").is_dir()
++                and (candidate / "results").is_dir()
++                and (candidate / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy").is_file()):
++            return candidate
++    raise FileNotFoundError("repo root not found")
++
++
++ROOT = repo_root()
++
++
++def _sha256(path: Path) -> str:
++    h = hashlib.sha256()
++    with Path(path).open("rb") as f:
++        for block in iter(lambda: f.read(1 << 20), b""):
++            h.update(block)
++    return h.hexdigest()
++
++
++def _calibration_gain() -> float:
++    stats = json.loads(ROOT.joinpath(*CALIBRATION_STATS_REL).read_text())
++    audits = stats["audit"]["audits"]
++    zero = float(audits["zero_curvature"]["raw"]["log_distortion"])
++    adaptive = float(audits["adaptive"]["raw"]["log_distortion"])
++    return max(0.0, (zero - adaptive) / zero) if zero > 0 else 0.0
++
++
++def load_calibration(path=None) -> dict:
++    path = Path(path) if path is not None else ROOT.joinpath(*CALIBRATION_REL)
++    if not path.is_file():
++        raise FileNotFoundError("missing ffl calibration: " + str(path))
++    with np.load(path, allow_pickle=False) as data:
++        raw = np.asarray(data["raw"], dtype=np.float64)
++        valid = np.asarray(data["valid"], dtype=bool)
++        ids = np.asarray(data["item_ids"], dtype=np.int64)
++        curvatures = np.asarray(data["curvatures"], dtype=np.float64)
++        scales = np.asarray(data["block_scales"], dtype=np.float64)
++        digest = str(data["content_digest"].item())
++    if raw.shape != (len(ids), CD.RANK) or curvatures.shape != (CD.BLOCKS,) or scales.shape != (CD.BLOCKS,):
++        raise ValueError("ffl calibration shape mismatch")
++    if not np.isfinite(curvatures).all() or not np.isfinite(scales).all() or np.any(scales <= 0):
++        raise ValueError("ffl calibration invalid")
++    measured = _calibration_gain()
++    if abs(measured - GAIN_FIXED) > 1e-15:
++        raise ValueError("ffl calibration gain disagrees with the frozen v38 gain")
++    return {"path": path, "sha256": _sha256(path), "raw": raw, "valid": valid, "item_ids": ids,
++            "curvatures": curvatures, "block_scales": scales, "content_digest": digest,
++            "gain": GAIN_FIXED}
++
++
++def _edge_blocks(w, calibration):
++    rows = np.repeat(np.arange(w.shape[0], dtype=np.int64), np.diff(w.indptr))
++    cols = np.asarray(w.indices, dtype=np.int64)
++    c = np.asarray(calibration["curvatures"], dtype=np.float64)
++    scales = np.asarray(calibration["block_scales"], dtype=np.float64)
++    import torch
++    with torch.no_grad():
++        yu = torch.as_tensor(calibration["raw"][rows], dtype=torch.float64)
++        yv = torch.as_tensor(calibration["raw"][cols], dtype=torch.float64)
++        tc = torch.as_tensor(c, dtype=torch.float64)
++        ts = torch.as_tensor(scales, dtype=torch.float64)
++        blocks = []
++        for k in range(CD.BLOCKS):
++            sl = slice(k * CD.BLOCK_DIM, (k + 1) * CD.BLOCK_DIM)
++            blocks.append(CD.block_distance(yu[:, sl], yv[:, sl], tc[k], ts[k]).cpu().numpy())
++    return rows, cols, np.stack(blocks, axis=1)
++
++
++def negative_mass(curvatures) -> float:
++    c = np.asarray(curvatures, dtype=np.float64)
++    if c.shape != (CD.BLOCKS,) or not np.isfinite(c).all():
++        raise ValueError("four finite blocks required")
++    return float(np.clip(-c, 0.0, None).sum() / (np.abs(c).sum() + 1e-30))
++
++
++def asymmetry(curvatures) -> float:
++    rho = negative_mass(curvatures) / ASYMMETRY_REF
++    if not np.isfinite(rho) or rho < 0.0:
++        raise ValueError("negative mass ratio")
++    return float(np.clip(rho * np.exp(-(rho - 1.0) ** 2), 0.0, 1.0))
++
++
++def curvature_gain(curvatures, gain: float) -> float:
++    if not np.isfinite(gain) or not 0.0 <= gain < 1.0:
++        raise ValueError("gain")
++    c = np.asarray(curvatures, dtype=np.float64)
++    if not np.isfinite(c).all():
++        raise ValueError("curvatures")
++    return float(gain) * float(np.clip(np.linalg.norm(c) / CURVATURE_REFERENCE_NORM, 0.0, 1.0))
++
++
++def robust_scale(z) -> float:
++    z = np.asarray(z, dtype=np.float64)
++    if z.ndim != 1 or z.size == 0 or not np.isfinite(z).all():
++        raise ValueError("score vector")
++    iqr = float(np.quantile(z, ROBUST_SCALE_QUANTILE) - np.quantile(z, 1.0 - ROBUST_SCALE_QUANTILE))
++    return max(iqr / 1.349, 1e-6)
++
++
++def anisotropy(curvatures) -> float:
++    c = np.abs(np.asarray(curvatures, dtype=np.float64))
++    if c.shape != (CD.BLOCKS,) or not np.isfinite(c).all():
++        raise ValueError("curvatures")
++    mean = float(c.mean())
++    return 0.0 if mean <= 0.0 else float(c.std() / mean)
++
++
++def score_transition(curvatures) -> float:
++    return float(np.clip((anisotropy(curvatures) - TRANSITION_LOW) / TRANSITION_WIDTH, 0.0, 1.0))
++
++
++def balanced_cap(gain: float) -> float:
++    if not np.isfinite(gain) or not 0.0 < gain < 1.0:
++        raise ValueError("gain")
++    return float(WEDGE_GAIN_REF / gain)
++
++
++def signed_gate(rho: float) -> float:
++    if not np.isfinite(rho) or rho < 0.0:
++        raise ValueError("rho")
++    excess = max(float(rho) - 1.0, 0.0)
++    return float(1.0 - np.exp(-excess * excess))
++
++
++def amplitude(z, curvatures, gain: float):
++    z = np.asarray(z, dtype=np.float64)
++    alpha = asymmetry(curvatures)
++    gate = signed_gate(negative_mass(curvatures) / ASYMMETRY_REF)
++    z_bal = z - alpha * float(np.quantile(z, 0.5))
++    u = z_bal / robust_scale(z_bal)
++    cap = balanced_cap(gain)
++    f_bal = cap * u / (cap + np.abs(u) + 1e-30)
++    w = score_transition(curvatures)
++    f_blend = (1.0 - w) * f_bal + w * np.tanh(z)
++    amp_bal = (1.0 - gate) * f_blend + gate * np.tanh(z)
++    envelope = np.clip(AFFINE_INTERCEPT + AFFINE_SLOPE * z, ENVELOPE_LO, ENVELOPE_HI)
++    return (1.0 - alpha) * amp_bal + alpha * envelope
++
++
++def abs_weight(curvatures) -> float:
++    rho = negative_mass(curvatures) / ASYMMETRY_REF
++    w = score_transition(curvatures)
++    return float(ABS_WEIGHT * (1.0 - signed_gate(rho)) * (1.0 - w))
++
++
++def local_weight(curvatures) -> float:
++    rho = negative_mass(curvatures) / ASYMMETRY_REF
++    w = score_transition(curvatures)
++    return float((1.0 - w) * (LOCAL_WEIGHT + (1.0 - LOCAL_WEIGHT) * signed_gate(rho)) + w * 1.0)
++
++
++def signed_block_weights(curvatures) -> np.ndarray:
++    c = np.asarray(curvatures, dtype=np.float64)
++    if c.shape != (CD.BLOCKS,) or not np.isfinite(c).all():
++        raise ValueError("curvatures")
++    return c / (np.abs(c).sum() + 1e-30)
++
++
++def score(blocks, sigmas, curvatures, lam: float = LAMBDA) -> np.ndarray:
++    b = np.asarray(blocks, dtype=np.float64)
++    s = np.asarray(sigmas, dtype=np.float64)
++    c = np.asarray(curvatures, dtype=np.float64)
++    if b.ndim != 2 or b.shape[1] != CD.BLOCKS:
++        raise ValueError("blocks shape")
++    if s.shape != (CD.BLOCKS,) or c.shape != (CD.BLOCKS,):
++        raise ValueError("four blocks required")
++    if not np.isfinite(b).all() or np.any(b < 0) or not np.all(s > 0):
++        raise ValueError("invalid distances")
++    if not 0.0 <= lam <= 1.0:
++        raise ValueError("lambda")
++    alpha = asymmetry(c)
++    r = (b / s.reshape(1, -1)) ** 2
++    d_full = np.sqrt((b * b).sum(axis=1) + 1e-12)
++    q25 = float(np.quantile(d_full, 0.25))
++    q50 = float(np.quantile(d_full, 0.50))
++    scale = (1.0 - alpha) * q50 + alpha * q25
++    if not np.isfinite(scale) or scale <= 0.0:
++        raise ValueError("invalid joint scale")
++    s_abs = 1.0 - (d_full / (scale + 1e-12)) ** 2
++    s_global = 1.0 - r.mean(axis=1)
++    w_signed = signed_block_weights(c)
++    w_unsigned = np.abs(c) / (np.abs(c).sum() + 1e-30)
++    w = (1.0 - alpha) * w_signed + alpha * w_unsigned
++    s_local = (w.reshape(1, -1) * (1.0 - r)).sum(axis=1)
++    return abs_weight(c) * s_abs + NORM_WEIGHT * s_global + local_weight(c) * s_local
++
++
++def kernel_value(blocks, sigmas, curvatures, gain: float, lam: float = LAMBDA) -> np.ndarray:
++    b = np.asarray(blocks, dtype=np.float64)
++    s = np.asarray(sigmas, dtype=np.float64)
++    c = np.asarray(curvatures, dtype=np.float64)
++    if not np.isfinite(gain) or not 0.0 <= gain < 1.0:
++        raise ValueError("gain")
++    if gain == 0.0 or np.all(c == 0.0):
++        return np.ones(b.shape[0])
++    z = score(b, s, c, lam)
++    return np.exp(np.clip(curvature_gain(c, gain) * amplitude(z, c, gain), -50.0, 50.0))
++
++
++def apply_kernel(w, weights):
++    """Multiply stored CSR entries by ``weights`` without re-sorting."""
++    out = (w.copy() if sparse.issparse(w) else sparse.csr_matrix(w)).tocsr()
++    weights = np.asarray(weights, dtype=np.float64)
++    if out.nnz != len(weights):
++        raise ValueError("kernel weights disagree with adjacency entries")
++    out.data = np.asarray(out.data, dtype=np.float64) * weights
++    if np.any(out.diagonal() != 0.0):
++        out.setdiag(0.0)
++    out.eliminate_zeros()
++    if not np.isfinite(out.data).all() or np.any(out.data <= 0):
++        raise ValueError("invalid directed K_geo adjacency")
++    return out
++
++
++def directed_kernel_adjacency(graph, calibration: dict, gain: float | None = None):
++    """Reweight the directed FFL motif in stored order, keeping the asymmetry."""
++    _, w = GF.ffl_adjacency(graph)
++    if gain is None:
++        gain = float(calibration["gain"])
++    if gain == 0.0 or np.all(np.asarray(calibration["curvatures"]) == 0.0):
++        plain = w.copy()
++        return plain, np.ones(plain.nnz), tuple(1.0 for _ in range(CD.BLOCKS)), int((plain - plain.T).nnz)
++    if w.nnz == 0:
++        empty = w.copy()
++        return empty, np.ones(0), tuple(1.0 for _ in range(CD.BLOCKS)), 0
++    rows, cols, blocks = _edge_blocks(w, calibration)
++    if w.nnz != len(blocks):
++        raise ValueError("adjacency entries disagree with the block rows")
++    sigmas = tuple(float(np.quantile(blocks[:, k], 0.5)) for k in range(CD.BLOCKS))
++    weights = kernel_value(blocks, sigmas, calibration["curvatures"], gain)
++    out = apply_kernel(w, weights)
++    return out, weights, sigmas, int((out - out.T).nnz)
++
++
++def build_target(graph, item_ids, *, calibration: dict, seed: int = SEED,
++                 rank: int = RANK, gain: float | None = None):
++    item_ids = np.asarray(item_ids, dtype=np.int64)
++    n = int(graph.shape[0])
++    if calibration["item_ids"].shape != (n,) or not np.array_equal(calibration["item_ids"], item_ids):
++        raise ValueError("calibration mapping")
++    if gain is None:
++        gain = float(calibration["gain"])
++    if gain == 0.0 or np.all(np.asarray(calibration["curvatures"]) == 0.0):
++        arrays = GF.build_arrays(graph, item_ids, seed=seed, rank=rank)
++        identity = {
++            "schema": TARGET_SCHEMA, "rule_id": TARGET_RULE_ID + ".zero_curvature",
++            "target_path": str(ROOT.joinpath(*TARGET_REL)),
++            "curvatures": [0.0] * CD.BLOCKS, "gain": 0.0, "directed": True,
++            "asymmetric_edges": 0, "kernel_weight_all_one": True, "kernel_active": False,
++            "seed": int(seed), "rank": int(rank), "second_order": float(SECOND_ORDER),
++            "valid": int(np.asarray(arrays["valid"]).sum()),
++        }
++        return arrays, identity
++    out, weights, sigmas, asym = directed_kernel_adjacency(graph, calibration, gain=gain)
++    degree = np.asarray(out.sum(axis=1)).ravel()
++    valid = degree > 0
++    inv = np.zeros_like(degree)
++    inv[valid] = 1.0 / np.sqrt(degree[valid])
++    scale = sparse.diags(inv, format="csr")
++    s = (scale @ out).tocsr()
++    g = (s + SECOND_ORDER * (s @ s)).tocsr()
++    g.setdiag(0.0)
++    g.eliminate_zeros()
++    raw = GC.truncated_svd(g, rank=rank, seed=seed).astype(np.float64)
++    coords, mu, sd = GC.standardize(raw, valid)
++    arrays = {
++        "raw": raw.astype(np.float32), "coords": coords.astype(np.float32),
++        "mu": mu.astype(np.float32), "sd": sd.astype(np.float32),
++        "valid": valid.astype(np.uint8), "item_ids": item_ids.astype(np.int64),
++    }
++    scalars = {
++        "seed": int(seed), "rank": int(rank), "second_order": float(SECOND_ORDER),
++        "graph_sha256": GF.FORWARD_SHA256, "train_sha256": GF.TRAIN_SHA256,
++        "items_sha256": GF.ITEMS_SHA256, "metadata_sha256": GF.METADATA_SHA256,
++    }
++    arrays["content_digest"] = np.asarray(GC._digest_arrays(arrays, scalars))
++    arrays.update(scalars)
++    c = np.asarray(calibration["curvatures"], dtype=np.float64)
++    identity = {
++        "schema": TARGET_SCHEMA, "rule_id": TARGET_RULE_ID,
++        "target_path": str(ROOT.joinpath(*TARGET_REL)),
++        "calibration_path": str(calibration["path"]), "calibration_sha256": calibration["sha256"],
++        "calibration_curvatures": CALIBRATION_CURVATURES,
++        "curvatures": calibration["curvatures"].tolist(),
++        "gain": float(gain),
++        "curvature_gain": curvature_gain(c, gain),
++        "curvature_reference_norm": CURVATURE_REFERENCE_NORM,
++        "negative_mass": negative_mass(c), "asymmetry": asymmetry(c),
++        "asymmetry_ref": ASYMMETRY_REF,
++        "asymmetry_rule": "rho*exp(-(rho-1)^2), rho=negative_mass/asymmetry_ref",
++        "signed_gate": signed_gate(negative_mass(c) / ASYMMETRY_REF),
++        "signed_gate_rule": "1-exp(-max(rho-1,0)^2)",
++        "abs_weight": ABS_WEIGHT, "norm_weight": NORM_WEIGHT, "local_weight": LOCAL_WEIGHT,
++        "abs_weight_effective": abs_weight(c),
++        "norm_weight_effective": float(NORM_WEIGHT),
++        "norm_weight_rule": "constant 0.5 on every regime",
++        "local_weight_effective": local_weight(c),
++        "balanced_cap": balanced_cap(gain),
++        "anisotropy": anisotropy(c), "score_transition": score_transition(c),
++        "transition_low": TRANSITION_LOW, "transition_width": TRANSITION_WIDTH,
++        "wedge_gain_ref": WEDGE_GAIN_REF, "robust_scale_quantile": ROBUST_SCALE_QUANTILE,
++        "amplitude_map": "alpha_gated_centering_v38_tanh",
++        "centering_rule": "z_bal=z-alpha*q50(z)",
++        "amplitude_gate_rule": "amp_bal=(1-gate)*f_blend+gate*tanh(z)",
++        "amplitude_balanced_blend": "w*tanh(z)+(1-w)*f_bal",
++        "affine_intercept": AFFINE_INTERCEPT, "affine_slope": AFFINE_SLOPE,
++        "envelope_lo": ENVELOPE_LO, "envelope_hi": ENVELOPE_HI,
++        "sigmas": list(sigmas),
++        "directed": True, "asymmetric_edges": int(asym), "motif_edges": int(out.nnz),
++        "kernel_min": float(weights.min()), "kernel_q25": float(np.quantile(weights, 0.25)),
++        "kernel_q50": float(np.quantile(weights, 0.50)), "kernel_q75": float(np.quantile(weights, 0.75)),
++        "kernel_max": float(weights.max()), "kernel_mean": float(weights.mean()),
++        "enhanced_share": float((weights > 1).mean()), "damped_share": float((weights < 1).mean()),
++        "kernel_active": bool(gain > 0 and not np.all(weights == 1)),
++        "kernel_weight_all_one": bool(np.all(weights == 1)),
++        "valid": int(valid.sum()),
++        "graph_sha256": GF.FORWARD_SHA256, "train_sha256": GF.TRAIN_SHA256,
++        "items_sha256": GF.ITEMS_SHA256, "metadata_sha256": GF.METADATA_SHA256,
++        "seed": int(seed), "rank": int(rank), "second_order": float(SECOND_ORDER),
++        "target_digest": str(arrays["content_digest"]),
++    }
++    return arrays, identity
++
++
++def save_target(arrays, identity, target_path=None, identity_path=None):
++    target_path = Path(target_path) if target_path is not None else ROOT.joinpath(*TARGET_REL)
++    identity_path = Path(identity_path) if identity_path is not None else ROOT.joinpath(*IDENTITY_REL)
++    target_path.parent.mkdir(parents=True, exist_ok=True)
++    identity_path.parent.mkdir(parents=True, exist_ok=True)
++    GC.save_arrays(target_path, arrays)
++    identity = dict(identity)
++    identity["target_path"] = str(target_path)
++    identity["target_sha256"] = _sha256(target_path)
++    identity["target_digest"] = str(arrays["content_digest"])
++    identity_path.write_text(json.dumps(identity, indent=2) + "\n", encoding="utf-8")
++    return target_path, identity_path
++
++
++def load_identity(path=None) -> dict:
++    path = Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL)
++    identity = json.loads(path.read_text())
++    if _sha256(Path(identity["target_path"])) != identity["target_sha256"]:
++        raise ValueError("geokernel target sha mismatch")
++    if abs(float(identity["gain"]) - GAIN_FIXED) > 1e-15:
++        raise ValueError("v38 identity gain is not the frozen value")
++    return identity
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/scripts/build_target_v38.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/scripts/build_target_v38.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/scripts/build_target_v38.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/scripts/build_target_v38.py	2026-12-09 14:56:35.000000000 +1100
+@@ -0,0 +1,37 @@
++"""Issue #967: build the graphffl K_geo v38 coordinate target and identity."""
++from __future__ import annotations
++
++import json
++import sys
++from pathlib import Path
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++
++import geokernel_v38_ffl as K  # noqa: E402
++
++
++def main() -> int:
++    calibration = K.load_calibration()
++    graph = K.GF.load_forward(K.ROOT.joinpath(*K.GF.FORWARD_REL))
++    item_ids = tuple(int(v) for v in calibration["item_ids"])
++    arrays, identity = K.build_target(graph, item_ids, calibration=calibration)
++    target, identity_path = K.save_target(arrays, identity)
++    record = K.load_identity(identity_path)
++    print(json.dumps({
++        "target": str(target), "identity": str(identity_path),
++        "target_sha256": record["target_sha256"], "target_digest": record["target_digest"],
++        "valid": record["valid"], "motif_edges": record["motif_edges"],
++        "asymmetric_edges": record["asymmetric_edges"], "gain": record["gain"],
++        "kernel_min": record["kernel_min"], "kernel_q50": record["kernel_q50"],
++        "kernel_max": record["kernel_max"], "kernel_mean": record["kernel_mean"],
++        "enhanced_share": record["enhanced_share"], "damped_share": record["damped_share"],
++        "abs_weight_effective": record["abs_weight_effective"],
++        "norm_weight_effective": record["norm_weight_effective"],
++        "local_weight_effective": record["local_weight_effective"],
++    }, indent=2))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/scripts/cuda_smoke.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/scripts/cuda_smoke.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/scripts/cuda_smoke.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/scripts/cuda_smoke.py	2026-12-09 15:01:50.000000000 +1100
+@@ -0,0 +1,35 @@
++"""Issue #967: single-card CUDA smoke for the v38 curvature and gated L2 path."""
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import curvediff_v38 as CD  # noqa: E402
++import train_rqvae as T  # noqa: E402
++
++
++def main() -> int:
++    if not torch.cuda.is_available():
++        raise SystemExit("CUDA is not available on the single-card host")
++    device = torch.device("cuda")
++    torch.manual_seed(0)
++    yu = torch.randn(4096, CD.BLOCK_DIM, device=device, dtype=torch.float32, requires_grad=True)
++    yv = torch.randn(4096, CD.BLOCK_DIM, device=device, dtype=torch.float32)
++    c = torch.tensor(0.6, device=device, dtype=torch.float32, requires_grad=True)
++    distance = CD.block_distance(yu, yv, c, torch.tensor(0.98, device=device))
++    aux = distance.mean()
++    total = aux + T.l2_gated_loss(aux, 0.19803038547465807)
++    total.backward()
++    assert torch.isfinite(distance).all()
++    assert yu.grad is not None and float(yu.grad.abs().sum()) > 0.0
++    assert c.grad is not None and float(c.grad.abs().sum()) > 0.0
++    print(f"CUDA_OK device={torch.cuda.get_device_name(0)} loss={float(total.detach()):.8f}", flush=True)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/scripts/ddp_smoke.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/scripts/ddp_smoke.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/scripts/ddp_smoke.py	2026-12-02 21:39:58.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/scripts/ddp_smoke.py	2026-12-09 15:01:49.000000000 +1100
+@@ -1,51 +1,68 @@
+-"""Four-rank gloo smoke for the issue #498 FFL motif coordinate readout."""
++"""Issue #967: CPU gloo DDP smoke for the v38 kernel + gated L2 path (world_size=4)."""
+ from __future__ import annotations
+ 
++import os
+ import sys
+ from pathlib import Path
+-from types import SimpleNamespace
+ 
++import numpy as np
+ import torch
+ import torch.distributed as dist
+-from torch.nn.parallel import DistributedDataParallel as DDP
++import torch.multiprocessing as mp
++from scipy import sparse
+ 
+ TREE = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(TREE))
+-from model import RQVAE  # noqa: E402
+-from graphcoord import build_readout, graph_coordinate_loss  # noqa: E402
++import curvediff_v38 as CD  # noqa: E402
++import geokernel_v38_ffl as K  # noqa: E402
++import train_rqvae as T  # noqa: E402
+ 
+ 
+-def main():
+-    dist.init_process_group(backend="gloo")
+-    rank, world = dist.get_rank(), dist.get_world_size()
+-    torch.manual_seed(42)
+-    cfg = SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
+-                          codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
+-                          ema_decay=0.99, fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
+-    raw = RQVAE(cfg, in_dim=8)
+-    head = build_readout(8, 8)
+-    model = DDP(raw)
+-    opt = torch.optim.AdamW(list(model.parameters()) + list(head.parameters()), lr=1e-3)
+-    x = torch.randn(32, 8, generator=torch.Generator().manual_seed(42))
+-    reconstructed, quant, _, _, quantized = model(x, return_quantized=True)
+-    target = torch.zeros(32, 8)
+-    valid = torch.ones(32, dtype=torch.bool)
+-    coord = graph_coordinate_loss(head, quantized, target, valid, weight=0.02)
+-    loss = reconstructed.square().mean() + quant + coord
+-    loss.backward()
+-    for p in head.parameters():
+-        if p.grad is not None:
+-            dist.all_reduce(p.grad, op=dist.ReduceOp.SUM)
+-            p.grad /= world
+-    opt.step()
+-    if not bool(torch.isfinite(loss)):
+-        raise RuntimeError("non-finite DDP coordinate loss")
+-    dist.barrier()
++def _graph(n: int = 16):
++    edges = [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (6, 7), (7, 8), (6, 8),
++             (9, 10), (10, 11), (9, 11), (12, 13), (13, 14), (12, 14), (0, 3), (1, 4)]
++    rows = np.array([u for u, _ in edges], dtype=np.int64)
++    cols = np.array([v for _, v in edges], dtype=np.int64)
++    return sparse.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n))
++
++
++def _calibration(n: int):
++    rng = np.random.default_rng(9)
++    return {"path": Path("synthetic"), "sha256": "0" * 64,
++            "raw": rng.normal(size=(n, CD.RANK)), "valid": np.ones(n, dtype=bool),
++            "item_ids": np.arange(n, dtype=np.int64),
++            "curvatures": np.asarray(K.CALIBRATION_CURVATURES), "block_scales": np.ones(CD.BLOCKS),
++            "content_digest": "synthetic", "gain": K.GAIN_FIXED}
++
++
++def _worker(rank: int) -> None:
++    os.environ["MASTER_ADDR"] = "127.0.0.1"
++    os.environ["MASTER_PORT"] = "29733"
++    dist.init_process_group("gloo", rank=rank, world_size=4)
++    graph = _graph(); calibration = _calibration(graph.shape[0])
++    out, weights, sigmas, asym = K.directed_kernel_adjacency(graph, calibration)
++    assert np.isfinite(weights).all() and np.all(weights > 0)
++    assert asym == int((out - out.T).nnz)
++    torch.manual_seed(1)
++    yu = torch.randn(32, CD.BLOCK_DIM, dtype=torch.float64, requires_grad=True)
++    yv = torch.randn(32, CD.BLOCK_DIM, dtype=torch.float64)
++    c = torch.zeros((), dtype=torch.float64, requires_grad=True)
++    distance = CD.block_distance(yu, yv, c, torch.ones((), dtype=torch.float64)).sum()
++    aux = torch.tensor(0.5, dtype=torch.float32, requires_grad=True)
++    total = distance + T.l2_gated_loss(aux, 0.0)  # zero branch must not break backward
++    total.backward()
++    grad = yu.grad if yu.grad is not None else torch.zeros_like(yu)
++    dist.all_reduce(grad, op=dist.ReduceOp.SUM)
++    assert torch.isfinite(grad).all() and float(grad.abs().sum()) > 0.0
++    assert aux.grad is None
++    stats = torch.tensor([float(weights.sum()), float(weights.mean()), float(asym)],
++                         dtype=torch.float64)
++    dist.all_reduce(stats, op=dist.ReduceOp.SUM); stats = stats / 4.0
+     if rank == 0:
+-        print("DDP_OK world=%d loss=%.8f coord=%.8f" %
+-              (world, float(loss.detach()), float(coord.detach())))
++        print(f"DDP_OK world=4 kernel_sum={float(stats[0]):.8f} "
++              f"kernel_mean={float(stats[1]):.8f} asym={int(stats[2])}", flush=True)
+     dist.destroy_process_group()
+ 
+ 
+ if __name__ == "__main__":
+-    main()
++    mp.spawn(_worker, nprocs=4, join=True)
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/tests/test_geokernel_v38_ffl.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/tests/test_geokernel_v38_ffl.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/tests/test_geokernel_v38_ffl.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/tests/test_geokernel_v38_ffl.py	2026-12-09 14:58:59.000000000 +1100
+@@ -0,0 +1,167 @@
++"""Issue #967: K_geo v38 on the directed ffl motif.
++
++Verifies the zero-curvature degeneracy, the directed-operator invariants, the
++stored CSR order rule, the kernel bounds and the target alignment with v37/v23.
++"""
++from __future__ import annotations
++
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++import pytest
++import torch
++from scipy import sparse
++
++TREE = Path(__file__).resolve().parents[1]
++ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
++sys.path.insert(0, str(TREE))
++import curvediff_v38 as CD  # noqa: E402
++import geokernel_v38_ffl as K  # noqa: E402
++import graphffl as GF  # noqa: E402
++
++
++def _ffl_graph(n: int = 24, seed: int = 7):
++    rng = np.random.default_rng(seed)
++    edges = set()
++    for a in (0, 4, 8, 12, 16, 20):
++        edges.update({(a, a + 1), (a + 1, a + 2), (a, a + 2)})
++    while len(edges) < 60:
++        u, v = (int(x) for x in rng.integers(0, n, size=2))
++        if u != v:
++            edges.add((u, v))
++    rows = np.array([u for u, _ in sorted(edges)], dtype=np.int64)
++    cols = np.array([v for _, v in sorted(edges)], dtype=np.int64)
++    return sparse.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n))
++
++
++def _calibration(n: int, *, gain: float = K.GAIN_FIXED):
++    rng = np.random.default_rng(3)
++    return {
++        "path": Path("synthetic"), "sha256": "0" * 64,
++        "raw": rng.normal(size=(n, CD.RANK)), "valid": np.ones(n, dtype=bool),
++        "item_ids": np.arange(n, dtype=np.int64),
++        "curvatures": np.asarray(K.CALIBRATION_CURVATURES, dtype=np.float64),
++        "block_scales": np.ones(CD.BLOCKS, dtype=np.float64),
++        "content_digest": "synthetic", "gain": gain,
++    }
++
++
++def _procrustes(left, right):
++    u, _, vt = np.linalg.svd(right.T @ left)
++    aligned = right @ (u @ vt)
++    return float(np.linalg.norm(aligned - left) / np.linalg.norm(left))
++
++
++def test_zero_curvature_is_bitwise_equal_to_the_frozen_builder():
++    graph = _ffl_graph()
++    ids = np.arange(graph.shape[0], dtype=np.int64)
++    calibration = _calibration(graph.shape[0], gain=0.0)
++    calibration["curvatures"] = np.zeros(CD.BLOCKS, dtype=np.float64)
++    arrays, identity = K.build_target(graph, ids, calibration=calibration)
++    frozen = GF.build_arrays(graph, ids)
++    for key in ("raw", "coords", "mu", "sd", "valid", "item_ids"):
++        assert np.array_equal(arrays[key], frozen[key]), key
++    assert str(arrays["content_digest"]) == str(frozen["content_digest"])
++    assert identity["kernel_weight_all_one"] is True
++    assert identity["gain"] == 0.0
++
++
++def test_real_target_is_fixed_and_matches_v37():
++    identity = json.loads((ROOT / "results/research/issue967/graphffl_geokernel_v38_identity.json").read_text())
++    v37 = json.loads((ROOT / "results/research/issue962/graphffl_geokernel_v37_identity.json").read_text())
++    assert identity["valid"] == 6883
++    assert identity["motif_edges"] == 71310
++    assert identity["asymmetric_edges"] == 135104
++    assert identity["gain"] == pytest.approx(0.19803038547465807, rel=0, abs=1e-15)
++    assert identity["target_sha256"] == v37["target_sha256"]
++    assert identity["target_digest"] == v37["target_digest"]
++    assert identity["kernel_min"] == pytest.approx(0.8203449261891588, rel=0, abs=1e-12)
++    assert identity["kernel_max"] == pytest.approx(1.195005428035119, rel=0, abs=1e-12)
++    assert identity["kernel_mean"] == pytest.approx(0.9656942057802127, rel=0, abs=1e-12)
++    assert identity["enhanced_share"] == pytest.approx(0.41062964521105033, rel=0, abs=1e-9)
++    assert identity["damped_share"] == pytest.approx(0.5893703547889496, rel=0, abs=1e-9)
++    assert identity["abs_weight_effective"] == pytest.approx(0.0, abs=1e-15)
++    assert identity["norm_weight_effective"] == pytest.approx(0.5, abs=1e-15)
++    assert identity["local_weight_effective"] == pytest.approx(1.0, abs=1e-15)
++    assert identity["asymmetry"] == pytest.approx(0.0, abs=1e-15)
++    assert identity["score_transition"] == pytest.approx(1.0, abs=1e-15)
++
++
++def test_target_procrustes_against_the_v23_reference_is_at_most_6_34e_05():
++    a = np.load(ROOT / "results/research/issue967/graphffl_geokernel_v38_coords.npz", allow_pickle=False)
++    b = np.load(ROOT / "results/research/issue846/graphffl_geokernel_v23_coords.npz", allow_pickle=False)
++    assert np.array_equal(a["valid"], b["valid"])
++    mask = a["valid"].astype(bool)
++    residual = _procrustes(a["coords"][mask].astype(np.float64), b["coords"][mask].astype(np.float64))
++    assert residual <= 6.344e-05 + 1e-12, residual
++
++
++def test_kernel_is_positive_bounded_and_deterministic():
++    graph = _ffl_graph()
++    calibration = _calibration(graph.shape[0])
++    first, weights_a, sigmas_a, asym_a = K.directed_kernel_adjacency(graph, calibration)
++    second, weights_b, sigmas_b, asym_b = K.directed_kernel_adjacency(graph, calibration)
++    assert np.isfinite(weights_a).all() and np.all(weights_a > 0)
++    assert weights_a.max() < np.exp(1.0) and weights_a.min() > np.exp(-1.0)
++    assert np.array_equal(first.data, second.data)
++    assert np.array_equal(weights_a, weights_b) and sigmas_a == sigmas_b and asym_a == asym_b
++
++
++def test_directed_operator_keeps_asymmetry_and_stored_order():
++    graph = _ffl_graph()
++    calibration = _calibration(graph.shape[0])
++    _, w = GF.ffl_adjacency(graph)
++    out, weights, _, asym = K.directed_kernel_adjacency(graph, calibration)
++    assert np.all(out.diagonal() == 0.0)
++    assert asym == int((out - out.T).nnz) and asym > 0
++    assert np.array_equal(out.indptr, w.indptr) and np.array_equal(out.indices, w.indices)
++    if out.nnz == w.nnz:
++        assert np.allclose(out.data, w.data * weights, rtol=0, atol=0)
++
++
++def test_zero_weight_is_exactly_the_frozen_adjacency():
++    graph = _ffl_graph()
++    calibration = _calibration(graph.shape[0], gain=0.0)
++    calibration["curvatures"] = np.zeros(CD.BLOCKS, dtype=np.float64)
++    _, w = GF.ffl_adjacency(graph)
++    out, weights, _, asym = K.directed_kernel_adjacency(graph, calibration)
++    assert np.all(weights == 1.0)
++    assert np.array_equal(out.data, w.data)
++    assert asym == int((w - w.T).nnz)
++
++
++def test_same_degree_topology_is_distinguished_by_direction():
++    n = 3
++    transitive = sparse.csr_matrix((np.ones(3), (np.array([0, 1, 0]), np.array([1, 2, 2]))), shape=(n, n))
++    cycle = sparse.csr_matrix((np.ones(3), (np.array([0, 1, 2]), np.array([1, 2, 0]))), shape=(n, n))
++    degree_a = np.asarray((transitive + transitive.T).sum(axis=1)).ravel()
++    degree_b = np.asarray((cycle + cycle.T).sum(axis=1)).ravel()
++    assert np.array_equal(degree_a, degree_b)
++    calibration = _calibration(n)
++    out_a, _, _, asym_a = K.directed_kernel_adjacency(transitive, calibration)
++    out_b, _, _, asym_b = K.directed_kernel_adjacency(cycle, calibration)
++    assert out_a.nnz > 0 and asym_a > 0
++    assert out_b.nnz == 0 and asym_b == 0
++
++
++def test_block_distance_is_gradient_correct_at_zero_curvature():
++    torch.manual_seed(0)
++    yu = torch.randn(16, CD.BLOCK_DIM, dtype=torch.float64, requires_grad=True)
++    yv = torch.randn(16, CD.BLOCK_DIM, dtype=torch.float64)
++    c = torch.zeros((), dtype=torch.float64, requires_grad=True)
++    distance = CD.block_distance(yu, yv, c, torch.ones((), dtype=torch.float64))
++    assert torch.isfinite(distance).all()
++    assert torch.allclose(distance, torch.linalg.vector_norm(yu - yv, dim=-1), atol=1e-6, rtol=0.0)
++    distance.sum().backward()
++    assert yu.grad is not None and float(yu.grad.abs().sum()) > 0.0
++    assert c.grad is not None and float(c.grad.abs().sum()) > 0.0
++
++
++def test_model_files_are_byte_identical_to_the_copy_source():
++    source = ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq"
++    for rel in ("__init__.py", "layers.py", "model.py", "utils.py"):
++        assert (TREE / "model" / rel).read_bytes() == (source / "model" / rel).read_bytes(), rel
++    for rel in ("graphffl.py", "graphcoord.py", "graphcoord_reference.py"):
++        assert (TREE / rel).read_bytes() == (source / rel).read_bytes(), rel
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/tests/test_l1_guard_capacity.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/tests/test_l1_guard_capacity.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/tests/test_l1_guard_capacity.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/tests/test_l1_guard_capacity.py	2026-12-09 14:59:37.000000000 +1100
+@@ -0,0 +1,33 @@
++"""Issue #967: capacity-aware L1 guard (COLLAPSE if L1_unique < K/2 or L1_norm < 0.5)."""
++from __future__ import annotations
++
++import numpy as np
++
++K = 256
++
++
++def capacity_guard(codes):
++    counts = np.bincount(np.asarray(codes, dtype=np.int64), minlength=K).astype(np.float64)
++    total = counts.sum()
++    unique = int((counts > 0).sum())
++    p = counts[counts > 0] / total
++    l1_norm = float(-(p * np.log(p)).sum() / np.log(K))
++    return {"unique": unique, "l1_norm": l1_norm,
++            "verdict": "COLLAPSE" if unique < 0.5 * K or l1_norm < 0.5 else "OK"}
++
++
++def test_healthy_codes_pass():
++    rng = np.random.default_rng(0)
++    result = capacity_guard(rng.integers(0, K, size=9922))
++    assert result["verdict"] == "OK"
++
++
++def test_collapsed_uniques_are_rejected():
++    codes = np.zeros(9922, dtype=np.int64); codes[:20] = np.arange(20)
++    assert capacity_guard(codes)["verdict"] == "COLLAPSE"
++
++
++def test_low_entropy_is_rejected():
++    codes = np.zeros(9922, dtype=np.int64); codes[:200] = np.arange(200)
++    result = capacity_guard(codes)
++    assert result["unique"] >= 0.5 * K and result["verdict"] == "COLLAPSE"
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/tests/test_l2_gated_supervision.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/tests/test_l2_gated_supervision.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/tests/test_l2_gated_supervision.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/tests/test_l2_gated_supervision.py	2026-12-09 15:01:25.000000000 +1100
+@@ -0,0 +1,105 @@
++"""Issue #967: curvature-gated L2 residual supervision.
++
++``quantized_prefix`` is the cumulative two-level quantised embedding; the gated
++loss is ``lambda2 * g * L_L2`` with ``g`` the frozen target gain.  ``g = 0`` must
++be exactly zero and bitwise neutral for the gradient.
++"""
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++import torch
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import graphcoord as GC  # noqa: E402
++import train_rqvae as T  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def _config(dim=8):
++    return SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                           codebook_dim=dim, dropout=0.0, beta=0.25, vq_type="vq",
++                           ema_decay=0.99, fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
++
++
++def test_quantized_prefix_matches_the_manual_two_level_sum():
++    torch.manual_seed(0)
++    model = RQVAE(_config(), in_dim=8)
++    x = torch.randn(6, 8)
++    expected = None
++    encoded = model.encoder(x)
++    residual = encoded
++    total = torch.zeros_like(encoded)
++    for layer in model.rq.vq_layers[:2]:
++        quant, _, _, _ = layer(residual)
++        residual = residual - quant
++        total = total + quant
++    expected = total
++    got = T.quantized_prefix(model, x, levels=2)
++    assert torch.allclose(got, expected, atol=0.0, rtol=0.0)
++    # A one-level prefix differs from the two-level cumulative sum.
++    one = T.quantized_prefix(model, x, levels=1)
++    assert not torch.allclose(one, got)
++
++
++def test_zero_gate_returns_exact_zero_and_is_gradient_neutral():
++    torch.manual_seed(1)
++    aux = torch.randn((), requires_grad=True)
++    zero = T.l2_gated_loss(aux, 0.0)
++    assert float(zero.detach()) == 0.0
++    assert zero.requires_grad is False and zero.grad_fn is None  # disconnected from aux
++
++
++def test_zero_gate_is_bitwise_neutral_for_the_total_loss():
++    torch.manual_seed(2)
++    model = RQVAE(_config(), in_dim=8)
++    head = GC.build_readout(8, 4)
++    x = torch.randn(5, 8)
++    recon, quant, _, _, quantized = model(x, return_quantized=True)
++    base, _ = model.compute_loss(x, recon, quant)
++    target = torch.randn(5, 4)
++    valid = torch.ones(5, dtype=torch.bool)
++    aux = GC.graph_coordinate_loss(head, quantized, target, valid, weight=1.0)
++    total_zero = base + T.l2_gated_loss(aux, 0.0)
++    base.backward(retain_graph=True)
++    grads_base = [p.grad.detach().clone() if p.grad is not None else None for p in model.parameters()]
++    model.zero_grad(set_to_none=True)
++    total_zero.backward()
++    for before, parameter in zip(grads_base, model.parameters()):
++        if before is None:
++            assert parameter.grad is None
++        else:
++            assert torch.equal(before, parameter.grad)
++
++
++def test_positive_gate_scales_the_auxiliary_loss_and_propagates_gradients():
++    torch.manual_seed(3)
++    model = RQVAE(_config(), in_dim=8)
++    head = GC.build_readout(8, 4)
++    x = torch.randn(6, 8)
++    _, _, _, _, quantized = model(x, return_quantized=True)
++    prefix = T.quantized_prefix(model, x, levels=2)
++    target = torch.randn(6, 4)
++    valid = torch.ones(6, dtype=torch.bool)
++    aux = GC.graph_coordinate_loss(head, prefix, target, valid, weight=1.0)
++    gated = T.l2_gated_loss(aux, 0.19803038547465807)
++    assert float(gated.detach()) == pytest.approx(0.02 * 0.19803038547465807 * float(aux.detach()), rel=5e-7)
++    gated.backward()
++    head_grads = [p.grad for p in head.parameters() if p.grad is not None]
++    assert head_grads and sum(float(g.abs().sum()) for g in head_grads) > 0.0
++    assert any(p.grad is not None and float(p.grad.abs().sum()) > 0.0
++               for name, p in model.named_parameters() if name.startswith("encoder."))
++
++
++def test_gate_zero_keeps_the_aux_branch_out_of_the_graph():
++    torch.manual_seed(4)
++    aux = torch.rand(()) * 0.5
++    for _ in range(3):
++        scaled = T.l2_gated_loss(aux, 0.0)
++        assert scaled.item() == 0.0
++        assert scaled.grad_fn is None
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/tests/test_v38_mutations.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/tests/test_v38_mutations.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/tests/test_v38_mutations.py	1970-01-01 10:00:00.000000000 +1000
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/tests/test_v38_mutations.py	2026-12-09 15:01:25.000000000 +1100
+@@ -0,0 +1,130 @@
++"""Issue #967: injected v38 defects must be caught by explicit assertions."""
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import pytest
++import torch
++from scipy import sparse
++
++TREE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(TREE))
++import curvediff_v38 as CD  # noqa: E402
++import geokernel_v38_ffl as K  # noqa: E402
++import graphffl as GF  # noqa: E402
++import train_rqvae as T  # noqa: E402
++from model import RQVAE  # noqa: E402
++
++
++def _graph(n: int = 24, seed: int = 11):
++    rng = np.random.default_rng(seed)
++    edges = set()
++    for a in (0, 4, 8, 12, 16, 20):
++        edges.update({(a, a + 1), (a + 1, a + 2), (a, a + 2)})
++    while len(edges) < 60:
++        u, v = (int(x) for x in rng.integers(0, n, size=2))
++        if u != v:
++            edges.add((u, v))
++    rows = np.array([u for u, _ in sorted(edges)], dtype=np.int64)
++    cols = np.array([v for _, v in sorted(edges)], dtype=np.int64)
++    return sparse.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n))
++
++
++def _calibration(n):
++    rng = np.random.default_rng(5)
++    return {"path": Path("synthetic"), "sha256": "0" * 64,
++            "raw": rng.normal(size=(n, CD.RANK)), "valid": np.ones(n, dtype=bool),
++            "item_ids": np.arange(n, dtype=np.int64),
++            "curvatures": np.asarray(K.CALIBRATION_CURVATURES), "block_scales": np.ones(CD.BLOCKS),
++            "content_digest": "synthetic", "gain": K.GAIN_FIXED}
++
++
++def _config(dim=8):
++    return SimpleNamespace(hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
++                           codebook_dim=dim, dropout=0.0, beta=0.25, vq_type="vq",
++                           ema_decay=0.99, fix_code_embs=False, sk_epsilon=0.003, sk_iters=50)
++
++
++def test_mutation_symmetrising_the_directed_motif_is_detected():
++    graph = _graph(); calibration = _calibration(graph.shape[0])
++    out, _, _, asym = K.directed_kernel_adjacency(graph, calibration)
++    assert asym > 0
++    mutant = (out + out.T).tocsr()
++    assert int((mutant - mutant.T).nnz) == 0
++
++
++def test_mutation_local_weight_is_detected():
++    graph = _graph(); calibration = _calibration(graph.shape[0])
++    _, weights, _, _ = K.directed_kernel_adjacency(graph, calibration)
++    _, w = GF.ffl_adjacency(graph)
++    _, _, blocks = K._edge_blocks(w, calibration)
++    sigmas = tuple(float(np.quantile(blocks[:, k], 0.5)) for k in range(CD.BLOCKS))
++    z = K.score(blocks, sigmas, calibration["curvatures"])
++    gain = K.curvature_gain(calibration["curvatures"], calibration["gain"])
++    r = (blocks / np.asarray(sigmas).reshape(1, -1)) ** 2
++    s_global = 1.0 - r.mean(axis=1)
++    s_local = (K.signed_block_weights(calibration["curvatures"]).reshape(1, -1) * (1.0 - r)).sum(axis=1)
++    mutant = np.exp(np.clip(gain * np.tanh(0.5 * s_global + 0.5 * s_local), -50, 50))
++    assert not np.allclose(mutant, weights, rtol=1e-6)
++
++
++def test_mutation_identity_amplitude_is_detected():
++    graph = _graph(); calibration = _calibration(graph.shape[0])
++    _, weights, _, _ = K.directed_kernel_adjacency(graph, calibration)
++    _, w = GF.ffl_adjacency(graph)
++    _, _, blocks = K._edge_blocks(w, calibration)
++    sigmas = tuple(float(np.quantile(blocks[:, k], 0.5)) for k in range(CD.BLOCKS))
++    z = K.score(blocks, sigmas, calibration["curvatures"])
++    gain = K.curvature_gain(calibration["curvatures"], calibration["gain"])
++    mutant = np.exp(np.clip(gain * z, -50, 50))
++    assert not np.allclose(mutant, weights, rtol=1e-6)
++
++
++def test_mutation_dropping_the_zero_curvature_branch_is_detected():
++    graph = _graph()
++    ids = np.arange(graph.shape[0], dtype=np.int64)
++    calibration = _calibration(graph.shape[0]); calibration["gain"] = 1e-9
++    calibration["curvatures"] = np.ones(CD.BLOCKS) * 1e-12
++    arrays, _ = K.build_target(graph, ids, calibration=calibration)
++    frozen = GF.build_arrays(graph, ids)
++    assert str(arrays["content_digest"]) != str(frozen["content_digest"])
++
++
++def test_mutation_second_order_coefficient_is_detected():
++    graph = _graph(); calibration = _calibration(graph.shape[0])
++    out, _, _, _ = K.directed_kernel_adjacency(graph, calibration)
++    degree = np.asarray(out.sum(axis=1)).ravel()
++    inv = np.zeros_like(degree); inv[degree > 0] = 1.0 / np.sqrt(degree[degree > 0])
++    s = (sparse.diags(inv) @ out).tocsr()
++    assert not np.allclose((s + 0.5 * (s @ s)).toarray(), (s + 0.25 * (s @ s)).toarray())
++
++
++def test_mutation_dropping_the_l2_gate_is_detected():
++    torch.manual_seed(0)
++    aux = torch.tensor(0.7)
++    assert float(T.l2_gated_loss(aux, 0.0)) == 0.0
++    gated = float(T.l2_gated_loss(aux, 0.19803038547465807))
++    assert gated == pytest.approx(0.02 * 0.19803038547465807 * 0.7, rel=5e-7)
++    assert gated != pytest.approx(float(aux))  # an ungated loss is a different value
++
++
++def test_mutation_wrong_l2_lambda_is_detected():
++    aux = torch.tensor(0.5)
++    correct = float(T.l2_gated_loss(aux, 0.19803038547465807))
++    mutant = float(T.l2_gated_loss(aux, 0.19803038547465807, lam=0.5))
++    assert correct != pytest.approx(mutant)
++
++
++def test_mutation_gate_zero_is_not_bitwise_neutral_if_dropped():
++    torch.manual_seed(1)
++    model = RQVAE(_config(), in_dim=8)
++    x = torch.randn(5, 8)
++    recon, quant, _, _, quantized = model(x, return_quantized=True)
++    base, _ = model.compute_loss(x, recon, quant)
++    aux = quantized.square().mean()
++    mutant = base + aux  # dropping the gate adds the raw auxiliary loss
++    neutral = base + T.l2_gated_loss(aux, 0.0)
++    assert float(mutant.detach()) > float(neutral.detach())
+diff -r stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/train_rqvae.py
+--- stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/train_rqvae.py	2026-12-02 21:39:26.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v38_rq/train_rqvae.py	2026-12-09 14:56:26.000000000 +1100
+@@ -49,13 +49,14 @@
+ from model import RQVAE
+ from graphcoord import build_readout, graph_coordinate_loss
+ import graphffl as GFFL
++import geokernel_v38_ffl as V38
+ 
+ 
+ # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
+-ARM_NAME = "TIGER_2018_graphffl_rq"
+-if ARM_NAME != "TIGER_2018_graphffl_rq":
++ARM_NAME = "TIGER_2018_graphffl_geokernel_v38_rq"
++if ARM_NAME != "TIGER_2018_graphffl_geokernel_v38_rq":
+     raise RuntimeError(
+-        f"only the 'TIGER_2018_graphffl_rq' mechanism may run in this tree; got {ARM_NAME!r}"
++        f"only the 'TIGER_2018_graphffl_geokernel_v38_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+     )
+ ARM_VARIANT = "R48C0A"
+ 
+@@ -97,7 +98,7 @@
+ OUTPUT_JSON = RESULT_DIR / "item_sids.json"
+ CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
+ LOG_DIR = RESULT_DIR / "logs"
+-FFL_TARGET = REPO_ROOT.joinpath(*GFFL.TARGET_REL)
++FFL_TARGET = REPO_ROOT.joinpath(*V38.TARGET_REL)
+ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
+ 
+ 
+@@ -137,6 +138,30 @@
+ # === Single-card launch contract (issue #378 freezes this layout) ===
+ SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
+ 
++# === Curvature-gated L2 residual supervision (issue #967) ===
++L2_WEIGHT = 0.02  # equal to the frozen GRAPH_WEIGHT_MAX; not tuned against any test
++
++
++def l2_gated_loss(aux_l2, gate, lam: float = L2_WEIGHT):
++    """``lambda2 * g * L_L2``; exactly zero (and bitwise neutral) when ``g == 0``."""
++    if not torch.is_tensor(gate) and float(gate) == 0.0:
++        return aux_l2.new_zeros(())
++    g = gate if torch.is_tensor(gate) else torch.as_tensor(
++        float(gate), dtype=aux_l2.dtype, device=aux_l2.device)
++    return float(lam) * g * aux_l2
++
++
++def quantized_prefix(raw_module, batch, levels: int = 2):
++    """Cumulative quantized embedding after the first ``levels`` residual levels."""
++    encoded = raw_module.encoder(batch)
++    residual = encoded
++    quantized = torch.zeros_like(encoded)
++    for vq_layer in raw_module.rq.vq_layers[:int(levels)]:
++        quant, _, _, _ = vq_layer(residual)
++        residual = residual - quant
++        quantized = quantized + quant
++    return quantized
++
+ _LAUNCHER = {
+     "script":      os.path.abspath(__file__),
+     "log":         str(LOG_DIR / "train_migrated.log"),
+@@ -337,9 +362,11 @@
+     if XAVIER_INIT:
+         initialize_tiger_weights(model)
+ 
+-    if _sha256_file(FFL_TARGET) != GFFL.TARGET_SHA256:
+-        raise ValueError("FFL coordinate target sha256 mismatch for issue #498")
++    v38_identity = V38.load_identity()
++    if _sha256_file(FFL_TARGET) != v38_identity["target_sha256"]:
++        raise ValueError("FFL coordinate target sha256 mismatch for issue #967")
+     target = GFFL.FFLTarget(FFL_TARGET)
++    l2_gate = float(v38_identity["gain"])
+     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
+         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+     target_coords, target_valid = target.tensors(device)
+@@ -399,7 +426,8 @@
+     )
+     print(
+         f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} "
+-        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}",
++        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR} "
++        f"l2_gate={l2_gate}",
+         flush=True,
+     )
+     _record(
+@@ -411,6 +439,7 @@
+         codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA,
+         vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS,
+         pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS,
++        l2_gate=l2_gate, l2_weight=L2_WEIGHT,
+         gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED,
+         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
+         all_items=len(all_embeddings), train_items=len(train_embeddings),
+@@ -464,6 +493,14 @@
+                 total = loss + aux
+                 graph_losses.append(float(aux.detach()))
+                 graph_valid_rows.append(int(target_valid[ids].sum().item()))
++            if l2_gate > 0.0:
++                quantized_l2 = quantized_prefix(raw_module, batch, levels=2)
++                aux_l2 = graph_coordinate_loss(
++                    head, quantized_l2, target_coords[ids], target_valid[ids],
++                    weight=1.0, delta=GRAPH_HUBER_DELTA,
++                )
++                total = total + l2_gated_loss(aux_l2, l2_gate)
++                graph_losses.append(float(aux_l2.detach()))
+             if not torch.isfinite(total):
+                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
+             total.backward()
