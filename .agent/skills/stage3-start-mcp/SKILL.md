@@ -130,20 +130,17 @@ must not override it. In deterministic mode the trainer keeps `FAST=False`
 - `GENREC_ALLOW_NONDETERMINISTIC=1` is the explicit throughput opt-out and shows
   up in status; never use it for a result that will be compared.
 
-## Post-run determinism smoke (Issue #988)
+## Pre-run determinism gate (Issue #988)
 
-After a Stage3 launch, `stage3_start` spawns a detached
-`tools/genrec-mcp/stage3_postrun_checker.py` that waits for the training PID:
+`stage3_start` runs the generated `run_stage3_det_probe_<variant>.py` twice at
+2 epochs **before** spawning the formal 150-epoch process (deterministic,
+single-GPU, scratch paths under `results/research/issue988/gate/<variant>/`).
+It compares the ordered `(epoch, loss)` hash and the checkpoint tree hash.
 
-- if this launch wrote no `test_final.json`, it writes
-  `results/stage3_T5Train/<variant>/postrun_determinism.json` with
-  `status: skipped` (never a fake PASS);
-- otherwise it runs the generated `run_stage3_det_probe_<variant>.py` twice at
-  2 epochs (deterministic, single-GPU, scratch paths under
-  `results/research/issue988/probes/<variant>/`), compares
-  `epoch_loss_sha` and `checkpoint_sha`, and writes
-  `status: passed|failed` with both runs;
-- `stage3_status` returns the file as `postrun_determinism` (or `pending` while
-  the run is live, `not_run` before the checker writes);
-- the formal run's own status is never rewritten by the probe;
-- the probe never runs the 150-epoch protocol.
+- `failed` => returns `started: false`, `refused: "determinism gate failed"` and
+  the gate payload; no training process is created;
+- `passed` => the formal run starts and state/`stage3_status` carry
+  `determinism_gate = {status, gate: pre_run, epochs: 2, compare, runs}`;
+- no post-run probe and no 150-epoch re-run;
+- cost is about 1-2 minutes on one card; fix determinism instead of bypassing
+  the gate.

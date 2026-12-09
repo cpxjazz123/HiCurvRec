@@ -140,18 +140,18 @@ injects a fixed DataLoader generator when a loader shuffles without one.
 - Infrastructure changes require `/mcp reconnect genrec` (or killing the stage2
   server) before they take effect.
 
-## Post-run determinism smoke (Issue #988)
+## Pre-run determinism gate (Issue #988)
 
-When a formal Stage2 run completes, the worker runs a two-by-ten-epoch
-deterministic probe of the frozen run source under
-`results/research/issue987/postrun/<run_id>/` and writes the result **before**
-the completion receipt:
+Before the formal Stage2 trainer is spawned, the worker runs a two-by-ten-epoch
+probe of the frozen run source under
+`results/research/issue988/gate/<run_id>/`:
 
-- `completion_receipt.json` and the status payload carry
-  `postrun_determinism = {status: passed|failed, epochs: 10, seed: 42,
-  compare: {first_batch_sha, init_sha, epoch_loss_sha, sid_sha}, runs: [...]}`;
-- a probe fault is recorded as `failed` with `error` and does **not** change the
-  run's `completed` status;
-- warm cost is roughly 15 s per probe pair (measured 7-8 s per 10-epoch run);
-- a `failed` result means read `compare` first, then decide whether the run can be
-  cited; never rerun the formal training as a fix.
+- `stage2_status` and the state expose `determinism_gate = {status: passed|failed,
+  gate: pre_run, epochs: 10, seed: 42, compare: {...}, runs: [...]}`;
+- `failed` => the worker writes `status: refused`, a receipt with
+  `determinism_gate`, and **does not create the training process**;
+- `passed` => the formal run starts and the gate is written into the completion
+  receipt; there is no post-run repeat probe;
+- warm cost is roughly 15 s per probe pair (7-8 s per 10-epoch run);
+- a `failed` gate means fix determinism (env/bootstrap), never bypass MCP or
+  hand-start the trainer.

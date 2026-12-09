@@ -1,68 +1,55 @@
-# Issue #988 post-run determinism smoke
+# Issue #988 pre-run determinism gate
 
-## Implementation
+The issue was revised: the deterministic smoke is a **PRE-run, fail-closed
+gate**. The earlier post-run draft was replaced; no post-run probe remains.
 
-### Stage2
-- `run_stage2_determinism_probe(tree_path, out_root, seed=42, epochs=10)` is the
-  low-level probe; `stage2_determinism_phase_a` wraps it.
-- `stage2_postrun_determinism(source, run_id, complete)` runs the probe on the
-  frozen run source under `results/research/issue987/postrun/<run_id>/`; a probe
-  exception becomes `{status: failed, error: ...}` and never flips completion.
-- `stage2_worker_main` calls it after the completion verdict and before writing
-  `completion_receipt.json`; the receipt and state carry `postrun_determinism`.
-- `stage2_status` returns `postrun_determinism` next to `completion_receipt`.
+## Stage2
 
-### Stage3
+- `run_stage2_determinism_probe(tree_path, out_root, seed=42, epochs=10)`:
+  two fresh 10-epoch runs, comparing `first_batch_sha`, `init_sha`,
+  `epoch_loss_sha`, `sid_sha`.
+- `stage2_determinism_gate(source, run_id, probe=None)` runs it on the frozen
+  `run["source"]` under `results/research/issue988/gate/<run_id>/`.
+- `stage2_worker_main` order: admission -> `freeze_run` -> **gate** -> training
+  Popen. A failed gate writes `status: refused`, a receipt with
+  `determinism_gate`, and returns **before** any training process exists. A
+  passed gate is written to state and the completion receipt.
+- `stage2_status` returns `determinism_gate` (also in the refused state).
+- No post-run probe.
+
+## Stage3
+
 - `write_stage3_determinism_harness(sid, variant, out_root)` generates
-  `run_stage3_det_probe_<variant>.py` under `results/research/_mcp_runtime/`:
-  loads `train_HG-Rec.py`, sets `NUM_EPOCHS=2`, `NO_EVAL=True`, `SKIP_TEST=True`,
-  `LOG_PATH`/`SAVE_PATH` to scratch, and exports `GENREC_DETERMINISTIC=1`,
+  `run_stage3_det_probe_<variant>.py`: `NUM_EPOCHS=2`, `NO_EVAL=True`,
+  `SKIP_TEST=True`, scratch `LOG_PATH`/`SAVE_PATH`, `GENREC_DETERMINISTIC=1`,
   `GENREC_SINGLE_GPU=1`, `GENREC_STAGE3_LAUNCHED=1`.
-- `stage3_start` spawns detached `tools/genrec-mcp/stage3_postrun_checker.py`:
-  waits for the training PID, looks for a launch-scoped `test_final.json`, skips
-  with a reason when absent, otherwise runs the harness twice with separate
-  `GENREC_DET_PROBE_OUT`, compares `epoch_loss_sha` and `checkpoint_sha`, writes
-  `results/stage3_T5Train/<variant>/postrun_determinism.json`.
-- `stage3_status` returns the file as `postrun_determinism` (`pending` while
-  live, `not_run` before the checker writes).
+- `run_stage3_determinism_gate(harness, probe_root)` runs the harness twice and
+  compares the ordered `(epoch, loss)` hash and the checkpoint tree hash.
+- `stage3_start` computes the gate **before** `subprocess.Popen` of the formal
+  trainer. `failed` -> `started: false`, `refused: "determinism gate failed"`,
+  no training process. `passed` -> formal run starts; state/status carry
+  `determinism_gate`.
+- The detached post-run checker and `postrun_determinism` were removed.
 
 ## Tests
 
-`tools/genrec-mcp/tests/test_postrun_determinism.py` (5 tests) plus the #987
-files:
+`tools/genrec-mcp/tests/test_determinism_gate.py` (5 tests):
+gate PASS/FAIL with a mocked Stage2 probe; worker source order proves the gate
+runs before the trainer Popen and the refusal path has no Popen; Stage3 harness
+is 2-epoch/scratch; Stage3 gate passes on identical and fails on diverged fake
+probes; `stage3_start` gates before Popen and status exposes it.
 
-```
-tools/genrec-mcp/tests/test_postrun_determinism.py
-tools/genrec-mcp/tests/test_deterministic_mcp.py
-tools/research/determinism/tests
-12 passed
-```
+Together with `test_deterministic_mcp.py` and the determinism-core tests:
+12 passed.
 
-Covered: mocked Stage2 probe attaches without changing completion and reports a
-probe fault; the Stage3 harness is 2-epoch/scratch; status reads the JSON; the
-checker passes on two identical fake probes and reports `skipped` without a
-launch-scoped `test_final.json`.
+## Real smoke
 
-## End-to-end smoke
-
-- Stage2 (worker hook): the probe is invoked from `stage2_worker_main` on the
-  frozen run source after the completion verdict; unit tests mock it and assert
-  the receipt/state fields. A formal 1000-epoch run was not started (issue
-  boundary), so the receipt path was verified structurally, not by a 1000-epoch
-  replay.
-- Stage2 (10-epoch gate): the #987 MCP tool ran two 10-epoch probes on
-  `base_rq_deterministic_calib_rq`, `graphm4_geokernel_v32_rq`,
-  `graphffl_geokernel_v40_rq`; all four hashes matched (see
-  `results/research/issue987/PHASE_A_EVIDENCE.json`).
-- Stage3: real 2-epoch probe harness run twice on the finished base-RQ SID
-  (`sid = results/stage2_RQ-VAE/_runs/stage2_8e.../TIGER_2018_base_rq_singlecard_calib_rq/result/item_sids.json`),
-  both exit 0 in 133 s total (~66 s/run, single card, 2 epochs). Comparison from
-  `E2E_STAGE3.json`: `epoch_loss_sha` equal (`9b11d028...`) and `checkpoint_sha`
-  equal (`840e2edf...`). The hash covers the ordered (epoch, loss) stream, not
-  timestamps; the checkpoint hash covers every file under `ckpt/`.
-  No 150-epoch run and no formal Stage2 run was started.
-
-## Boundaries
-
-No `model/*.py` change, no mechanism/hyperparameter/protocol/eval change, no
-1000-epoch Stage2, no 150-epoch Stage3, no Stage4/R2.
+- Stage2 gate on `TIGER_2018_base_rq_deterministic_calib_rq` (2x10 epoch):
+  `passed`, all four hashes equal; wall 77.9 s cold / 6.2 s warm.
+- Stage3 gate with the real 2-epoch harness on the finished base-RQ SID:
+  `passed`, `epoch_loss_sha` and `checkpoint_sha` equal; 138 s for the pair
+  (2x2 epoch, one card). Checkpoint binaries were deleted after recording their
+  hashes (regenerable, not evidence).
+- Results: `GATE_E2E.json`; gate probe outputs under
+  `results/research/issue988/gate/`. No 1000-epoch Stage2, no 150-epoch Stage3, no
+  Stage4/R2; no `model/*.py` change.

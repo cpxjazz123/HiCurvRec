@@ -1,0 +1,104 @@
+{
+  "schema": "genrec.issue988.gate_e2e/1",
+  "stage2": {
+    "status": "passed",
+    "tree": "TIGER_2018_base_rq_deterministic_calib_rq",
+    "seed": 42,
+    "epochs": 10,
+    "compare": {
+      "first_batch_sha": true,
+      "init_sha": true,
+      "epoch_loss_sha": true,
+      "sid_sha": true
+    },
+    "deterministic_env": true,
+    "runs": [
+      {
+        "run": 1,
+        "exit_code": 0,
+        "block": {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_base_rq_deterministic_calib_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "2fbf28cab20eb652b8c582d4b5a4b8b22b60de3cf6d48301be30456ca683e60f",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "08bdcd3aab82c1779de46ea0bf14573793a44571c31e5453c6924aba15f2b5fb",
+          "sid_sha": "8bdbffcc5e2a729b862db581ab67686b63dced9676996b8f25ea562227626639",
+          "wall_s": 77.909
+        },
+        "log_tail": " process, one rank, per-process batch 4096\n[RecBole RQ-VAE] device=cuda:0 all_items=9922 train_items=9892 world_size=1\n[RecBole RQ-VAE] config: epochs=10 batch_size_per_rank=4096 total_batch=4096 lr=0.001\n[RecBole RQ-VAE] initializing codebooks with KMeans\n[RQ-VAE] epoch=1 loss=0.00052615 recon=0.00050538 lr=1.333e-05 time=8.725s\n[RQ-VAE] epoch=2 loss=0.00052749 recon=0.00050676 lr=2.000e-05 time=0.08s\n[RQ-VAE] epoch=3 loss=0.00052606 recon=0.00050512 lr=2.667e-05 time=0.078s\n[RQ-VAE] epoch=4 loss=0.00052578 recon=0.00050426 lr=3.333e-05 time=0.076s\n[RQ-VAE] epoch=5 loss=0.00052260 recon=0.00050019 lr=4.000e-05 time=0.078s\n[RQ-VAE] epoch=6 loss=0.00052215 recon=0.00049853 lr=4.667e-05 time=0.18s\n[RQ-VAE] epoch=7 loss=0.00051868 recon=0.00049342 lr=5.333e-05 time=0.08s\n[RQ-VAE] epoch=8 loss=0.00051920 recon=0.00049173 lr=6.000e-05 time=0.08s\n[RQ-VAE] epoch=9 loss=0.00052040 recon=0.00049045 lr=6.667e-05 time=0.078s\n[RQ-VAE] epoch=10 loss=0.00051936 recon=0.00048695 lr=7.333e-05 raw_unique=7902/9922 collision=0.203588 time=0.078s\n[RecBole RQ-VAE] exported raw_shape=(9922, 3) sid_shape=(9922, 4) unique=9922 -> /fs04/ar57/wenyu/GeneRec/results/research/issue988/gate/gate_e2e_base/run1/sids_for_hgrec.npy\n{\n  \"schema\": \"genrec.determinism/1\",\n  \"arm\": \"TIGER_2018_base_rq_deterministic_calib_rq\",\n  \"seed\": 42,\n  \"epochs\": 10,\n  \"mode\": \"STRICT\",\n  \"env\": {\n    \"CUBLAS_WORKSPACE_CONFIG\": \":4096:8\",\n    \"OMP_NUM_THREADS\": \"1\",\n    \"OPENBLAS_NUM_THREADS\": \"1\",\n    \"MKL_NUM_THREADS\": \"1\",\n    \"PYTHONHASHSEED\": \"42\"\n  },\n  \"torch\": \"2.8.0+cu128\",\n  \"cuda\": \"12.8\",\n  \"deterministic_algorithms\": true,\n  \"tf32_matmul\": false,\n  \"first_batch_sha\": \"2fbf28cab20eb652b8c582d4b5a4b8b22b60de3cf6d48301be30456ca683e60f\",\n  \"init_sha\": \"bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839\",\n  \"epoch_loss_sha\": \"08bdcd3aab82c1779de46ea0bf14573793a44571c31e5453c6924aba15f2b5fb\",\n  \"sid_sha\": \"8bdbffcc5e2a729b862db581ab67686b63dced9676996b8f25ea562227626639\",\n  \"wall_s\": 77.909\n}\n"
+      },
+      {
+        "run": 2,
+        "exit_code": 0,
+        "block": {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_base_rq_deterministic_calib_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "2fbf28cab20eb652b8c582d4b5a4b8b22b60de3cf6d48301be30456ca683e60f",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "08bdcd3aab82c1779de46ea0bf14573793a44571c31e5453c6924aba15f2b5fb",
+          "sid_sha": "8bdbffcc5e2a729b862db581ab67686b63dced9676996b8f25ea562227626639",
+          "wall_s": 6.206
+        },
+        "log_tail": "ocess, one rank, per-process batch 4096\n[RecBole RQ-VAE] device=cuda:0 all_items=9922 train_items=9892 world_size=1\n[RecBole RQ-VAE] config: epochs=10 batch_size_per_rank=4096 total_batch=4096 lr=0.001\n[RecBole RQ-VAE] initializing codebooks with KMeans\n[RQ-VAE] epoch=1 loss=0.00052615 recon=0.00050538 lr=1.333e-05 time=0.693s\n[RQ-VAE] epoch=2 loss=0.00052749 recon=0.00050676 lr=2.000e-05 time=0.076s\n[RQ-VAE] epoch=3 loss=0.00052606 recon=0.00050512 lr=2.667e-05 time=0.077s\n[RQ-VAE] epoch=4 loss=0.00052578 recon=0.00050426 lr=3.333e-05 time=0.075s\n[RQ-VAE] epoch=5 loss=0.00052260 recon=0.00050019 lr=4.000e-05 time=0.074s\n[RQ-VAE] epoch=6 loss=0.00052215 recon=0.00049853 lr=4.667e-05 time=0.177s\n[RQ-VAE] epoch=7 loss=0.00051868 recon=0.00049342 lr=5.333e-05 time=0.074s\n[RQ-VAE] epoch=8 loss=0.00051920 recon=0.00049173 lr=6.000e-05 time=0.074s\n[RQ-VAE] epoch=9 loss=0.00052040 recon=0.00049045 lr=6.667e-05 time=0.075s\n[RQ-VAE] epoch=10 loss=0.00051936 recon=0.00048695 lr=7.333e-05 raw_unique=7902/9922 collision=0.203588 time=0.074s\n[RecBole RQ-VAE] exported raw_shape=(9922, 3) sid_shape=(9922, 4) unique=9922 -> /fs04/ar57/wenyu/GeneRec/results/research/issue988/gate/gate_e2e_base/run2/sids_for_hgrec.npy\n{\n  \"schema\": \"genrec.determinism/1\",\n  \"arm\": \"TIGER_2018_base_rq_deterministic_calib_rq\",\n  \"seed\": 42,\n  \"epochs\": 10,\n  \"mode\": \"STRICT\",\n  \"env\": {\n    \"CUBLAS_WORKSPACE_CONFIG\": \":4096:8\",\n    \"OMP_NUM_THREADS\": \"1\",\n    \"OPENBLAS_NUM_THREADS\": \"1\",\n    \"MKL_NUM_THREADS\": \"1\",\n    \"PYTHONHASHSEED\": \"42\"\n  },\n  \"torch\": \"2.8.0+cu128\",\n  \"cuda\": \"12.8\",\n  \"deterministic_algorithms\": true,\n  \"tf32_matmul\": false,\n  \"first_batch_sha\": \"2fbf28cab20eb652b8c582d4b5a4b8b22b60de3cf6d48301be30456ca683e60f\",\n  \"init_sha\": \"bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839\",\n  \"epoch_loss_sha\": \"08bdcd3aab82c1779de46ea0bf14573793a44571c31e5453c6924aba15f2b5fb\",\n  \"sid_sha\": \"8bdbffcc5e2a729b862db581ab67686b63dced9676996b8f25ea562227626639\",\n  \"wall_s\": 6.206\n}\n"
+      }
+    ],
+    "gate": "pre_run"
+  },
+  "stage3": {
+    "schema": "genrec.stage3.determinism_gate/1",
+    "gate": "pre_run",
+    "status": "passed",
+    "epochs": 2,
+    "seed": 42,
+    "compare": {
+      "epoch_loss_sha": true,
+      "checkpoint_sha": true
+    },
+    "runs": [
+      {
+        "run": 1,
+        "exit_code": 0,
+        "epoch_loss_sha": "93d465f054687ea54a290e162b510f7b9678f48fc30765eb411be9475b717647",
+        "checkpoint_sha": "1ee9a8b2882fb2182348770b71707388cc0c6f8c912cf1abbca5d1fbe2b4b43a",
+        "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue988/gate/E2E_STAGE3_RETRY/run1",
+        "log_tail": "2,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588     | 114/129 [00:14<00:01,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e    | 115/129 [00:14<00:01,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b    | 116/129 [00:15<00:01,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588    | 117/129 [00:15<00:01,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 118/129 [00:15<00:01,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 119/129 [00:15<00:01,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 120/129 [00:15<00:01,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 121/129 [00:15<00:01,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 122/129 [00:15<00:00,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 123/129 [00:16<00:00,  7.77it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 124/129 [00:16<00:00,  7.77it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 125/129 [00:16<00:00,  7.77it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 126/129 [00:16<00:00,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 127/129 [00:16<00:00,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 128/129 [00:16<00:00,  7.76it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 129/129 [00:16<00:00,  7.70it/s]\u001b[0m\n[train] epoch=2/2 done loss=2.734121 lr=6.000e-04 best_recall@10=-1.000000\n[RecBole-aligned] final test skipped (--skip_test)\n"
+      },
+      {
+        "run": 2,
+        "exit_code": 0,
+        "epoch_loss_sha": "93d465f054687ea54a290e162b510f7b9678f48fc30765eb411be9475b717647",
+        "checkpoint_sha": "1ee9a8b2882fb2182348770b71707388cc0c6f8c912cf1abbca5d1fbe2b4b43a",
+        "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue988/gate/E2E_STAGE3_RETRY/run2",
+        "log_tail": "2,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588     | 114/129 [00:15<00:01,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e    | 115/129 [00:15<00:01,  7.75it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b    | 116/129 [00:15<00:01,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588    | 117/129 [00:15<00:01,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 118/129 [00:15<00:01,  7.75it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 119/129 [00:15<00:01,  7.75it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 120/129 [00:15<00:01,  7.75it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 121/129 [00:16<00:01,  7.75it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 122/129 [00:16<00:00,  7.73it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 123/129 [00:16<00:00,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 124/129 [00:16<00:00,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 125/129 [00:16<00:00,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 126/129 [00:16<00:00,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 127/129 [00:16<00:00,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 128/129 [00:16<00:00,  7.74it/s]\u001b[0m\n\u001b[1;35mTraining Epoch 2\u001b[0m: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 129/129 [00:17<00:00,  7.57it/s]\u001b[0m\n[train] epoch=2/2 done loss=2.734121 lr=6.000e-04 best_recall@10=-1.000000\n[RecBole-aligned] final test skipped (--skip_test)\n"
+      }
+    ]
+  }
+}

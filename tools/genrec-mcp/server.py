@@ -1477,35 +1477,91 @@ def write_stage3_determinism_harness(sid, variant: str, out_root) -> Path:
     return target
 
 
-def stage3_postrun_path(variant: str) -> Path:
-    return RESULT3_ROOT / variant / "postrun_determinism.json"
+def write_stage3_determinism_gate(variant: str, gate: dict, sid) -> Path:
+    """Persist the gate result so status can expose a refusal too."""
+    path = RESULT3_ROOT / variant / "determinism_gate.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {**gate, "variant": variant, "sid": str(sid), "checked_at": time.time()}
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
 
 
-def read_stage3_postrun(variant: str) -> dict | None:
-    path = stage3_postrun_path(variant)
+def read_stage3_determinism_gate(variant: str) -> dict | None:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads((RESULT3_ROOT / variant / "determinism_gate.json").read_text())
     except (OSError, ValueError):
         return None
 
 
-def spawn_stage3_postrun_checker(variant: str, sid, pid: int, launched_at: float,
-                                 harness: Path) -> Path:
-    """Detached checker: waits for the run, then runs the 2x2-epoch probe."""
-    log = RESULT3_ROOT / variant / "logs" / "_postrun_determinism.log"
-    log.parent.mkdir(parents=True, exist_ok=True)
-    out = RESULT3_ROOT / variant / "postrun_determinism.json"
-    probe_root = REPO / "results" / "research" / "issue988" / "probes" / variant
-    checker = REPO / "tools" / "genrec-mcp" / "stage3_postrun_checker.py"
-    cmd = [PY3, str(checker), "--pid", str(int(pid)), "--variant", variant,
-           "--sid", str(sid), "--launched-at", repr(float(launched_at)),
-           "--harness", str(harness), "--out", str(out),
-           "--probe-root", str(probe_root), "--result-root", str(RESULT3_ROOT)]
-    with log.open("ab") as sink:
-        subprocess.Popen(cmd, cwd=str(REPO), stdout=sink, stderr=subprocess.STDOUT,
-                         stdin=subprocess.DEVNULL, start_new_session=True,
-                         env=stage3_child_env(STAGE3_DIR, probe_gpu_layout()))
-    return out
+def _probe_loss_sha(root: Path) -> str | None:
+    """Ordered (epoch, loss) hash; timestamps must not enter the comparison."""
+    import hashlib
+    files = list(root.rglob("training_metrics.jsonl"))
+    if not files:
+        return None
+    digest = hashlib.sha256()
+    seen = 0
+    path = max(files, key=lambda p: p.stat().st_mtime)
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if row.get("event") == "train" and "loss" in row:
+            digest.update(repr((row.get("epoch"), row["loss"])).encode("utf-8"))
+            digest.update(b"\n")
+            seen += 1
+    return digest.hexdigest() if seen else None
+
+
+def _probe_tree_sha(root: Path) -> str | None:
+    import hashlib
+    if not root.is_dir():
+        return None
+    digest = hashlib.sha256()
+    files = 0
+    for path in sorted(root.rglob("*")):
+        if path.is_file():
+            files += 1
+            digest.update(path.name.encode("utf-8"))
+            digest.update(path.read_bytes())
+    return digest.hexdigest() if files else None
+
+
+def run_stage3_determinism_gate(harness: Path, probe_root: Path,
+                                seed: int = 42, timeout: float = 3600) -> dict:
+    """Issue #988: two 2-epoch probes before the formal run; FAIL is fail-closed."""
+    harness = Path(harness).resolve()
+    probe_root = Path(probe_root).resolve()
+    runs = []
+    for index in (1, 2):
+        out = Path(probe_root) / f"run{index}"
+        out.mkdir(parents=True, exist_ok=True)
+        env = {**os.environ, "GENREC_DETERMINISTIC": "1", "GENREC_SINGLE_GPU": "1",
+               "GENREC_STAGE3_LAUNCHED": "1", "DETERMINISM_SEED": str(int(seed)),
+               "GENREC_DET_PROBE_OUT": str(out)}
+        try:
+            done = subprocess.run([PY3, str(harness)], env=env, cwd=str(Path(harness).parent),
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, timeout=timeout)
+            code, tail = done.returncode, done.stdout[-2000:]
+        except (OSError, subprocess.SubprocessError) as exc:
+            code, tail = -1, str(exc)
+        runs.append({"run": index, "exit_code": code,
+                     "epoch_loss_sha": _probe_loss_sha(out),
+                     "checkpoint_sha": _probe_tree_sha(out / "ckpt"),
+                     "out": str(out), "log_tail": tail})
+    first, second = runs[0], runs[1]
+    compare = {
+        "epoch_loss_sha": first["epoch_loss_sha"] is not None
+        and first["epoch_loss_sha"] == second["epoch_loss_sha"],
+        "checkpoint_sha": first["checkpoint_sha"] is not None
+        and first["checkpoint_sha"] == second["checkpoint_sha"],
+    }
+    passed = all(compare.values()) and all(r["exit_code"] == 0 for r in runs)
+    return {"schema": "genrec.stage3.determinism_gate/1", "gate": "pre_run",
+            "status": "passed" if passed else "failed",
+            "epochs": 2, "seed": int(seed), "compare": compare, "runs": runs}
 
 
 def stage3_processes() -> list[dict]:
@@ -2414,6 +2470,26 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
                 or graph.get("status") not in ("PASS", "NOT_APPLICABLE")):
             raise ValueError("source/runtime/graph generation changed after machine admission")
         check_run_admission(REPO, run)
+        gate = stage2_determinism_gate(run["source"], run["run_id"])
+        state["determinism_gate"] = gate
+        save_state(state_key, state)
+        if gate.get("status") != "passed":
+            refusal_receipt = {
+                "schema": "genrec.stage2.completion/1",
+                "run_id": run["run_id"], "arm": state["arm"],
+                "status": "refused", "exit_code": -1,
+                "source_digest": state.get("source_digest"),
+                "source_tree": str(run["source"]), "entrypoint": str(run["entry"]),
+                "result_dir": str(result_dir),
+                "refused": "determinism gate failed",
+                "determinism_gate": gate,
+            }
+            receipt_path = result_dir / "completion_receipt.json"
+            receipt_path.write_text(json.dumps(refusal_receipt, indent=2), encoding="utf-8")
+            state.update(status="refused", refused="determinism gate failed",
+                         completion_receipt=str(receipt_path), exit_code=-1)
+            save_state(state_key, state)
+            return 1
         cmd = [spec["python"], str(entry)]
         state.update(cmd=" ".join(cmd), cwd=str(result_dir))
         Path(run["logs"]["run_log"]).parent.mkdir(parents=True, exist_ok=True)
@@ -2452,7 +2528,7 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
                     child.kill()
                 returncode = 1
         complete = returncode == 0 and _stage2_finished(result_dir, tree)
-        postrun = stage2_postrun_determinism(run["source"], run["run_id"], complete)
+        gate = state.get("determinism_gate")
         metrics_path = Path(run["logs"]["metrics"])
         rows = 0
         last_epoch = None
@@ -2484,13 +2560,13 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             "global_batch_size": first_train.get("global_batch_size"),
             "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
                                 if (result_dir / name).is_file()),
-            "postrun_determinism": postrun,
+            "determinism_gate": gate,
         }
         receipt_path = result_dir / "completion_receipt.json"
         receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
         state.update(status=receipt["status"], exit_code=int(returncode),
                      completion_receipt=str(receipt_path),
-                     completed_at=time.time(), postrun_determinism=postrun)
+                     completed_at=time.time(), determinism_gate=gate)
         save_state(state_key, state)
         return 0 if complete else 1
     except Exception as exc:
@@ -2640,16 +2716,17 @@ def tool_stage2_stop(source_dir: str) -> dict:
 DETERMINISM_KEYS = ("first_batch_sha", "init_sha", "epoch_loss_sha", "sid_sha")
 
 
-def stage2_postrun_determinism(source, run_id: str, complete: bool, probe=None) -> dict | None:
-    """Issue #988: the run's own 2x10-epoch smoke; a probe fault never flips completion."""
-    if not complete:
-        return None
-    out_root = REPO / "results" / "research" / "issue987" / "postrun" / run_id
+def stage2_determinism_gate(source, run_id: str, probe=None) -> dict:
+    """Issue #988: the 2x10-epoch pre-run gate on the frozen source; FAIL is fail-closed."""
+    out_root = REPO / "results" / "research" / "issue988" / "gate" / run_id
     try:
-        return (probe or run_stage2_determinism_probe)(source, out_root, 42, 10)
+        result = (probe or run_stage2_determinism_probe)(source, out_root, 42, 10)
     except Exception as exc:
         return {"status": "failed", "error": type(exc).__name__ + ": " + str(exc),
                 "seed": 42, "epochs": 10}
+    result = dict(result)
+    result.setdefault("gate", "pre_run")
+    return result
 
 
 def run_stage2_determinism_probe(tree_path, out_root, seed: int = 42, epochs: int = 10) -> dict:
@@ -2785,7 +2862,8 @@ def tool_stage2_status(source_dir: str) -> dict:
         "status": status,
         "completion_evidence": completion_evidence,
         "completion_receipt": state.get("completion_receipt"),
-        "postrun_determinism": state.get("postrun_determinism"),
+        "determinism_gate": state.get("determinism_gate")
+        or read_stage3_determinism_gate(variant),
         "exit_code": state.get("exit_code"),
         "tree": str(tree),
         "arm": run["arm"] if run else tree_arm(tree),
@@ -3014,8 +3092,8 @@ def tool_stage3_status(item_sids: str | None = None) -> dict:
         "metrics": str(metrics) if metrics else None,
         "test_final": str(test_final) if test_final else None,
         "test_final_stale": str(stale_test) if (stale_test is not None and test_final is None) else None,
-        "postrun_determinism": read_stage3_postrun(variant) or {
-            "status": "pending" if live else "not_run"},
+        "determinism_gate": state.get("determinism_gate")
+        or read_stage3_determinism_gate(variant),
         "test_result": test_result,
         "ckpt_dir": str(paths["ckpt"]),
         "ckpt_files": sorted(item.name for item in paths["ckpt"].glob("**/*") if item.is_file())[:20]
@@ -3189,6 +3267,7 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
         "collision": collision,
         "collision_gate_waived": waived,
         "sid_quality": quality,
+        "determinism_gate": gate,
     }
     protocol = frozen_protocol_check()
     context["protocol"] = protocol
@@ -3224,6 +3303,17 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
             return {"started": False, "refused": binding.get("reason") or
                     "archive binding changed before Stage3 dispatch", **context}
     harness = write_stage3_harness(sid_logical, chosen_variant, STAGE3_PER_USER_DUMP)
+    det_harness = write_stage3_determinism_harness(
+        sid_logical, chosen_variant,
+        REPO / "results" / "research" / "issue988" / "gate" / chosen_variant)
+    gate = run_stage3_determinism_gate(
+        det_harness,
+        REPO / "results" / "research" / "issue988" / "gate" / chosen_variant
+        / f"launch_{int(time.time())}")
+    write_stage3_determinism_gate(chosen_variant, gate, sid_logical)
+    if gate["status"] != "passed":
+        return {"started": False, "refused": "determinism gate failed",
+                "determinism_gate": gate, **context}
     run_log.parent.mkdir(parents=True, exist_ok=True)
     with run_log.open("wb") as sink:
         child = subprocess.Popen(
@@ -3256,14 +3346,8 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
         "collision": collision,
         "collision_gate_waived": waived,
         "sid_quality": quality,
+        "determinism_gate": gate,
     }
-    save_state(f"stage3__{chosen_variant}", state)
-    det_harness = write_stage3_determinism_harness(
-        sid_logical, chosen_variant,
-        REPO / "results" / "research" / "issue988" / "probes" / chosen_variant / "run")
-    postrun_path = spawn_stage3_postrun_checker(
-        chosen_variant, sid_logical, child.pid, state["launched_at"], det_harness)
-    state["postrun_determinism_path"] = str(postrun_path)
     save_state(f"stage3__{chosen_variant}", state)
     return {"started": True, **state, "protocol": protocol}
 

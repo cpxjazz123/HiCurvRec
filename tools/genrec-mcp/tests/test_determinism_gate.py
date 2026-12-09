@@ -1,0 +1,127 @@
+"""Issue #988: the deterministic smoke is a fail-closed PRE-run gate."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+PY3 = sys.executable
+
+
+def _server():
+    before = dict(os.environ)
+    spec = importlib.util.spec_from_file_location(
+        "mcp_server_issue988", REPO / "tools" / "genrec-mcp" / "server.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    os.environ.clear()
+    os.environ.update(before)
+    return module
+
+
+def test_stage2_gate_passes_and_fails_closed(tmp_path, monkeypatch):
+    server = _server()
+    seen = {}
+
+    def probe(source, out_root, seed, epochs):
+        seen.update(source=source, out=out_root, seed=seed, epochs=epochs)
+        return {"status": "passed", "seed": seed, "epochs": epochs,
+                "compare": {"sid_sha": True}, "runs": []}
+
+    monkeypatch.setattr(server, "run_stage2_determinism_probe", probe)
+    gate = server.stage2_determinism_gate(tmp_path / "src", "run123")
+    assert gate["status"] == "passed" and gate["gate"] == "pre_run"
+    assert seen["out"].parts[-3:] == ("issue988", "gate", "run123")
+    assert (seen["seed"], seen["epochs"]) == (42, 10)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("probe broke")
+
+    monkeypatch.setattr(server, "run_stage2_determinism_probe", broken)
+    failed = server.stage2_determinism_gate(tmp_path / "src", "run123")
+    assert failed["status"] == "failed" and "probe broke" in failed["error"]
+
+
+def test_stage2_worker_refuses_before_creating_the_trainer():
+    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    worker = source[source.index("def stage2_worker_main"):]
+    gate_at = worker.index("gate = stage2_determinism_gate")
+    popen_at = worker.index("child = subprocess.Popen")
+    assert gate_at < popen_at
+    refusal = worker[gate_at:popen_at]
+    assert '"status": "refused"' in refusal
+    assert '"determinism_gate": gate' in refusal
+    postrun_at = source.index("def stage2_determinism_gate")
+    assert "postrun_determinism" not in source[postrun_at:]
+    assert '"determinism_gate": gate' in source[postrun_at:]
+
+
+def test_stage3_probe_harness_is_two_epoch_scratch(tmp_path, monkeypatch):
+    server = _server()
+    monkeypatch.setattr(server, "HARNESS_DIR", tmp_path / "harness")
+    out = tmp_path / "probe_out"
+    harness = server.write_stage3_determinism_harness(
+        Path("/data/item_sids.json"), "ARM_V", out)
+    text = harness.read_text()
+    assert harness.name == "run_stage3_det_probe_ARM_V.py"
+    assert "trainer.NUM_EPOCHS = 2" in text
+    assert "trainer.NO_EVAL = True" in text
+    assert "trainer.SKIP_TEST = True" in text
+    assert "GENREC_DETERMINISTIC" in text and "GENREC_SINGLE_GPU" in text
+    assert "trainer.LOG_PATH = os.path.join(OUT" in text
+    assert "trainer.SAVE_PATH = os.path.join(OUT" in text
+
+
+def _fake_harness(path: Path, varying: bool) -> None:
+    path.write_text(
+        "import os, pathlib\n"
+        "root = pathlib.Path(os.environ['GENREC_DET_PROBE_OUT'])\n"
+        "(root / 'logs').mkdir(parents=True, exist_ok=True)\n"
+        "(root / 'ckpt').mkdir(parents=True, exist_ok=True)\n"
+        "loss = 2.0 if " + repr(varying) + " and root.name.endswith('2') else 1.0\n"
+        "(root / 'logs' / 'training_metrics.jsonl').write_text("
+        "f'{{\"event\": \"train\", \"epoch\": 1, \"loss\": {loss}}}\\n')\n"
+        "(root / 'ckpt' / 'rqvae_best.pth').write_bytes(b'weights')\n")
+
+
+def test_stage3_gate_passes_on_identical_and_fails_on_diverged(tmp_path):
+    server = _server()
+    for varying, expected in ((False, "passed"), (True, "failed")):
+        harness = tmp_path / f"harness_{varying}.py"
+        _fake_harness(harness, varying)
+        gate = server.run_stage3_determinism_gate(
+            harness, tmp_path / f"probes_{varying}", timeout=60)
+        assert gate["status"] == expected, gate
+        assert gate["gate"] == "pre_run"
+        if varying:
+            assert gate["compare"]["epoch_loss_sha"] is False
+            assert gate["compare"]["checkpoint_sha"] is True
+
+
+def test_stage3_gate_file_is_visible_to_status(tmp_path, monkeypatch):
+    server = _server()
+    monkeypatch.setattr(server, "RESULT3_ROOT", tmp_path)
+    gate = {"status": "failed", "compare": {"epoch_loss_sha": False}}
+    path = server.write_stage3_determinism_gate("ARM_V", gate, "/data/item_sids.json")
+    assert path == tmp_path / "ARM_V" / "determinism_gate.json"
+    stored = server.read_stage3_determinism_gate("ARM_V")
+    assert stored["status"] == "failed" and stored["variant"] == "ARM_V"
+    assert server.read_stage3_determinism_gate("MISSING") is None
+
+
+def test_stage3_start_gates_before_popen_and_status_exposes_it():
+    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    start = source[source.index("def tool_stage3_start"):source.index("def run_agent_verification")]
+    gate_at = start.index("gate = run_stage3_determinism_gate")
+    popen_at = start.index("child = subprocess.Popen")
+    assert gate_at < popen_at
+    assert 'refused": "determinism gate failed"' in start[gate_at:popen_at]
+    assert '"determinism_gate": gate' in start
+    status = source[source.index("def tool_stage3_status"):]
+    assert '"determinism_gate": state.get("determinism_gate")' in status
+    assert "postrun_determinism" not in source
+    assert "spawn_stage3_postrun_checker" not in source
