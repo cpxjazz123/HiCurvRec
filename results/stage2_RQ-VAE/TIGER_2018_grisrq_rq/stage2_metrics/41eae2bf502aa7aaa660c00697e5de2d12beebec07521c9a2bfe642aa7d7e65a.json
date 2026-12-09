@@ -1,0 +1,106 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_grisrq_rq",
+  "run_id": "stage2_7c35c1aff8d04c139f628e22bfb5364e",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_7c35c1aff8d04c139f628e22bfb5364e/TIGER_2018_grisrq_rq/result/item_sids.json",
+    "sha256": "41eae2bf502aa7aaa660c00697e5de2d12beebec07521c9a2bfe642aa7d7e65a"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_7c35c1aff8d04c139f628e22bfb5364e/TIGER_2018_grisrq_rq/result/item_sids.json",
+  "sid_sha256": "41eae2bf502aa7aaa660c00697e5de2d12beebec07521c9a2bfe642aa7d7e65a",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 0.9706712356379762,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 6260,
+  "distinct_trigrams": 9664,
+  "distinct_full": 9922,
+  "l3_collision": 0.02600282201169124,
+  "l4_collision": 0.0,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l3_refinement_gain_bits": 2.0673267714971484,
+  "conditional_g3_bits": 5.323196887363977,
+  "entropy_bits": {
+    "L1": 7.03006009981222,
+    "L2": 7.285578549442127,
+    "L3": 7.390523658861126
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_7c35c1aff8d04c139f628e22bfb5364e/TIGER_2018_grisrq_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0260 < 0.40; measured quantisation error 5.588 (band 0.035-0.100) and effective rank 1.94 (limit 8.0); WARNING quantisation error 5.588 is above 0.100: the vectors are pressed together",
+    "collision": 0.02600282201169124,
+    "quant_error": 5.58838331072207,
+    "effective_rank": 1.943743156843511,
+    "warnings": [
+      "quantisation error 5.588 is above 0.100: the vectors are pressed together"
+    ],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "codebook_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 256,
+        "perplexity": 130.69499647129362,
+        "O_pi": 0.011160789290511546,
+        "K_eff": 89.5993978535335,
+        "sigma2": 0.00015630314010195434
+      },
+      {
+        "level": 1,
+        "used_codes": 256,
+        "perplexity": 156.01906796015743,
+        "O_pi": 0.008212576540880995,
+        "K_eff": 121.76446636718056,
+        "sigma2": 0.00015630314010195434
+      },
+      {
+        "level": 2,
+        "used_codes": 256,
+        "perplexity": 167.79124827827346,
+        "O_pi": 0.007410533465201114,
+        "K_eff": 134.94305162993567,
+        "sigma2": 0.00015630314010195434
+      }
+    ],
+    "sigma2": 0.00015630314010195434,
+    "sigma2_mode": "1.0*Var(Z)",
+    "active_codes": [
+      256,
+      256,
+      256
+    ],
+    "perplexity": [
+      130.69499647129362,
+      156.01906796015743,
+      167.79124827827346
+    ],
+    "O_pi_per_level": [
+      0.011160789290511546,
+      0.008212576540880995,
+      0.007410533465201114
+    ],
+    "K_eff_per_level": [
+      89.5993978535335,
+      121.76446636718056,
+      134.94305162993567
+    ],
+    "O_pi": 0.011160789290511546,
+    "K_eff": 89.5993978535335,
+    "collision": 0.02600282201169124,
+    "raw_unique": 9664,
+    "items": 9922
+  },
+  "notes": "issue970 manual layer record; official checkpoint-exported SID"
+}

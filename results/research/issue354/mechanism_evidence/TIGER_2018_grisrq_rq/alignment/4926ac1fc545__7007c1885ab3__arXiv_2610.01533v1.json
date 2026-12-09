@@ -1,0 +1,293 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_grisrq_rq",
+    "commit": "4926ac1fc5450c4781157506c1295b9d01fcc860",
+    "source_digest": "74802be6d2cf2438a1350be68e6b9c7f6e6f84ec26e799f0943e8709cfa2783a",
+    "config_sha256": "7007c1885ab3e85cdf91d3455d25742a12a5002002a4b55c53fa2c57b6e65c06",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 1e-06,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50,
+      "GRAPH_ALPHA": 0.1,
+      "GRAPH_STEPS": 10,
+      "GRAPH_TAU": 0.1,
+      "GRAPH_BETA": 0.001,
+      "NUM_ANCHORS": 1024,
+      "USE_GRAPH": true,
+      "INPUT_STANDARDIZE": true,
+      "REFIT_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2610.01533v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/28_GrIS.md",
+        "sha256": "918f33d1fc3b1d396c7b631d1ff317768326168151cab880e2970568efca6e29"
+      },
+      {
+        "path": "reprodce_data/code/graph-informed-sids/gensid/datasets_module.py",
+        "sha256": "35df64acfd2374bd406f4673806a855ef865e25541acba21de6100f942717080"
+      },
+      {
+        "path": "reprodce_data/code/graph-informed-sids/gensid/models/rqvae.py",
+        "sha256": "ea2d1458a757452cb1720110b2e453707fda9be07da1f0d63c7dcc412fe24464"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "RQ-GAE only (RecDMoN out of scope); single frozen Sentence-T5 text view; codebook 4x256 -> 3x256x32, 20k -> 1000 epochs, batch 1024 -> 4096; the registered 2018 behaviour graph is deduplicated (w=1), so the paper count weights are unavailable; lr 1e-3 -> 1e-6 and periodic residual-KMeans refit every 50 epochs are stability adaptations for the per-batch schedule (1e-3/1e-4/1e-5 still drifted to collision >0.40 over 1000 epochs).",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 1024,
+        "candidate": 4096,
+        "reason": "frozen single-card Stage2 batch"
+      },
+      "lr": {
+        "paper": 0.001,
+        "candidate": 1e-06,
+        "reason": "1e-3/1e-4 collapsed in 50 epochs; 1e-5 drifted to 0.4276 by epoch 1000; 1e-6 plus refit is stable"
+      },
+      "step_per_epoch": {
+        "paper": "per batch",
+        "candidate": "per batch",
+        "reason": "3 optimizer/scheduler steps per epoch"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "quantization": {
+          "paper": 0.25,
+          "candidate": 0.25,
+          "reason": "frozen RQ commitment/codebook weight"
+        },
+        "graph": {
+          "paper": 0.001,
+          "candidate": 0.001,
+          "reason": "row-normalised graph loss; graph term contribution 0.0074 at 1 epoch"
+        }
+      },
+      "beta": {
+        "paper": 0.001,
+        "candidate": 0.001
+      },
+      "tau": {
+        "paper": 0.1,
+        "candidate": 0.1
+      },
+      "appnp_alpha": {
+        "paper": 0.1,
+        "candidate": 0.1
+      },
+      "appnp_steps": {
+        "paper": 10,
+        "candidate": 10
+      },
+      "num_anchors": {
+        "paper": 1024,
+        "candidate": 1024
+      },
+      "graph_edges": {
+        "paper": "adjacent co-occurrence, w=count",
+        "candidate": "registered assets/behavior_graph_2018/undirected.npz: 115,364 edges / 230,728 directed entries, binary weights (deduplicated)"
+      },
+      "refit_interval": {
+        "paper": "none",
+        "candidate": "50 epochs",
+        "reason": "periodic residual KMeans keeps triple collision at 0.008 over the 50-epoch sentinel and 0.026 at the 1000-epoch endpoint; RQ equations unchanged"
+      },
+      "codebook": {
+        "paper": "4x256",
+        "candidate": "3x256x32",
+        "reason": "frozen project RQ core"
+      },
+      "epochs": {
+        "paper": 20000,
+        "candidate": 1000
+      }
+    },
+    "rq_core_sha256": {
+      "model/layers.py": "0d5eacf6b3cbfe8874c2b8d54f7c7554de1ade392ae8b54521b53cecec4c994a",
+      "losses/codebook.py": "f4920e7ebb9292d5955a0e2694af9e60f9c0a3464e343cc1131a04e0bbfb3046",
+      "losses/commitment.py": "b3f41a594e3de7dc8b212365208f0b022a88efa4637eebd16c2c8478400f511d",
+      "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+      "losses/reconstruction.py": "602cc19dbecc8e91cad8459b3952115e6bf08f3054a8c9ae6c982b1f48c79f38",
+      "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41"
+    }
+  },
+  "alignment": {
+    "path": "code",
+    "behaviors": [
+      {
+        "name": "APPNP matches the author PyG gcn_norm/APPNP operator",
+        "input": "7-node weighted graph, alpha=0.1, K=10",
+        "reference": "gensid/datasets_module.py APPNP + gcn_norm",
+        "candidate": "gris.gcn_normalized_adjacency + appnp_propagate",
+        "max_abs_error": 1.1920928955078125e-07,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_appnp_matches_dense_reference"
+      },
+      {
+        "name": "graph construction weights and symmetry (synthetic reference)",
+        "input": "sequences [0,1,1,2], [2,0]",
+        "reference": "adjacent co-occurrence, undirected",
+        "candidate": "gris.build_item_graph",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_graph_construction_weights_and_symmetry"
+      },
+      {
+        "name": "graph loss matches NumPy reference",
+        "input": "6 items, tau=0.1, 3 anchors",
+        "reference": "md/28_GrIS.md L_graph + row-normalised weights",
+        "candidate": "gris.graph_loss",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_graph_loss_matches_numpy_reference"
+      },
+      {
+        "name": "no-neighbour anchors yield zero",
+        "input": "self-loop-only graph",
+        "reference": "B+ excludes zero-mass rows",
+        "candidate": "gris.graph_loss",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_no_neighbour_anchor_returns_zero"
+      },
+      {
+        "name": "beta=0 total equals RQ",
+        "input": "tiny forward",
+        "reference": "L=L_RQ+beta L_graph",
+        "candidate": "train_epoch total",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_beta_zero_keeps_total_equal_to_rq"
+      },
+      {
+        "name": "one optimizer step per mini-batch",
+        "input": "5 items, batch 2",
+        "reference": "per-batch AdamW",
+        "candidate": "train_epoch counter",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_one_optimizer_step_per_batch"
+      },
+      {
+        "name": "periodic refit leaves distinct centres",
+        "input": "200 random 6-d embeddings",
+        "reference": "residual KMeans refit",
+        "candidate": "RQVAE.refit_codebooks",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_gris.py::test_refit_reinitialises_each_level_with_distinct_centres"
+      },
+      {
+        "name": "hard export equals checkpoint reload",
+        "input": "9,922 items",
+        "reference": "hard nearest inference",
+        "candidate": "get_indices on checkpoint vs item_sids",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue969/sentinel/reload.json"
+      },
+      {
+        "name": "RQ core byte-identical to frozen base",
+        "input": "file hashes",
+        "reference": "baseline/TIGER_2018_base_rq",
+        "candidate": "layers/losses/distances",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "rq_core_sha256"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 1.0242612957954407,
+      "quantization": 0.036526439090569816,
+      "graph": 7.4035875002543134
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.9932999288546593,
+      "quantization": 0.047946751124526,
+      "graph": 93.03878576722634
+    },
+    "normalization_checked": true,
+    "imbalance_note": "Graph loss is row-normalised (7.40) with beta=0.001; the graph gradient share is 93.0 because reconstruction/quantisation gradients nearly cancel on shared parameters. The loss contribution is 0.0074 vs 1.024+0.037; the 50-epoch sentinel is stable (collision 0.0087, K_eff 153, reload 0).",
+    "steps_per_epoch": 3,
+    "total_steps": 3,
+    "audit_batches": 3,
+    "collision_after_1_epoch": 0.00796210441443257
+  },
+  "dynamics_sentinel": {
+    "epochs": 50,
+    "metrics": {
+      "active_codes": [
+        256,
+        256,
+        256
+      ],
+      "perplexity": [
+        183.8709074530224,
+        185.9133442994298,
+        193.81138472444917
+      ],
+      "O_pi": 0.0065347647550917315,
+      "K_eff": 153.02769686098097,
+      "collision": 0.008667607337230376,
+      "sigma2": 5.174949546926655e-05
+    },
+    "reload_differing_items": 0
+  },
+  "experiment_records": {
+    "stage2_run_id": "stage2_7c35c1aff8d04c139f628e22bfb5364e",
+    "sid_sha256": "41eae2bf502aa7aaa660c00697e5de2d12beebec07521c9a2bfe642aa7d7e65a",
+    "collision_official": 0.02600282201169124,
+    "collision_trainer_final": 0.02590203587986295,
+    "stage3_generation": "results/stage3_T5Train/TIGER_2018_grisrq_rq/logs/Amazon_2018_Instruments/Dec-09-2026_16-16-54",
+    "test_recall_at_10": 0.07645729048926207,
+    "r2": "r2:genrec/485/",
+    "stage4": "PASS"
+  },
+  "checked_at": "2026-12-09T05:45:00Z"
+}
