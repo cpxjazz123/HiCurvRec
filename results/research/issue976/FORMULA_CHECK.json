@@ -1,0 +1,343 @@
+{
+  "29_PRQ-KMeans": {
+    "arxiv": "2608.24207",
+    "main_tex": "main.tex",
+    "display_blocks": 23,
+    "matched": 5,
+    "commented_blocks": 5,
+    "blocks": [
+      {
+        "label": "eq:rq-kmeans-fitting",
+        "matched": false,
+        "prefix": "\\begin{aligned} z_i^{(\\ell)} &=\\arg\\min_j \\norm{\\vr_i^{(\\ell)}-\\vc_j^{(\\ell)}}^2,\\\\ \\vc_j^{(\\ell)} &\\leftarrow \\frac{1}{"
+      },
+      {
+        "label": "eq:standard-rq",
+        "matched": false,
+        "prefix": "\\vr_i^{(\\ell+1)} =\\vr_i^{(\\ell)}-\\vc_{z_i^{(\\ell)}}^{(\\ell)}."
+      },
+      {
+        "label": "eq:centroid-decomp",
+        "matched": false,
+        "prefix": "\\begin{aligned} \\vr &= \\alpha\\hat{\\vc}+\\vu, \\\\ \\vr-\\vc &= (\\alpha-\\rho)\\hat{\\vc}+\\vu. \\end{aligned}"
+      },
+      {
+        "label": "eq:kuaishou-parallel-fraction",
+        "matched": false,
+        "prefix": "m_i^{(\\ell)} = \\frac{ \\left|\\alpha_i^{(\\ell)}-\\rho_i^{(\\ell)}\\right| }{ \\norm{ \\vr_i^{(\\ell)} - \\vc_{z_i^{(\\ell)}}^{(\\el"
+      },
+      {
+        "label": "eq:carryover-retention",
+        "matched": false,
+        "prefix": "\\vr_i^{(2)}(\\eta) = \\normalize{ \\eta\\left(\\alpha_i^{(1)}-\\rho_i^{(1)}\\right) \\hat{\\vc}_i^{(1)}+\\vu_i^{(1)} }."
+      },
+      {
+        "label": "eq:orthogonal-residual-opt",
+        "matched": false,
+        "prefix": "\\vv^\\star =\\underset{\\vv}{\\arg\\min}\\;\\norm{\\vv-\\vr}^{2} \\quad\\text{s.t.}\\quad \\vv^\\top\\vc=0."
+      },
+      {
+        "label": "eq:general-projection-residual",
+        "matched": false,
+        "prefix": "\\vv^\\star =\\vr-\\frac{\\vr^\\top\\vc}{\\norm{\\vc}^{2}}\\vc."
+      },
+      {
+        "label": "eq:global-mean",
+        "matched": false,
+        "prefix": "\\vmu=\\frac{1}{N}\\sum_{i=1}^{N}\\bar{\\vx}_i."
+      },
+      {
+        "label": "eq:global-removal",
+        "matched": false,
+        "prefix": "\\vr_i^{(1)} = \\normalize{ \\bar{\\vx}_i- \\frac{\\bar{\\vx}_i^\\top\\vmu}{\\norm{\\vmu}^{2}}\\vmu }."
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\begin{aligned} s_{ij}^{(\\ell)} &= \\operatorname{cos} \\left(\\vr_i^{(\\ell)},\\vc_j^{(\\ell)}\\right),\\\\ \\mathcal{N}_k(\\vr_i^"
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "w_{ij}^{(\\ell)}= \\frac{\\exp\\!\\left(\\beta s_{ij}^{(\\ell)}\\right)} {\\sum_{t\\in\\mathcal{N}_k(\\vr_i^{(\\ell)})} \\exp\\!\\left(\\"
+      },
+      {
+        "label": "eq:centroid-update",
+        "matched": false,
+        "prefix": "\\vc_j^{(\\ell)}\\leftarrow \\frac{\\sum_i w_{ij}^{(\\ell)}\\vr_i^{(\\ell)}} {\\sum_i w_{ij}^{(\\ell)}}."
+      },
+      {
+        "label": "eq:hard-assignment",
+        "matched": false,
+        "prefix": "z_i^{(\\ell)}= \\arg\\max_j \\operatorname{cos} \\left(\\vr_i^{(\\ell)},\\vc_j^{(\\ell)}\\right)."
+      },
+      {
+        "label": "eq:local-projection-recursion",
+        "matched": false,
+        "prefix": "\\vr_i^{(\\ell+1)} = \\normalize{ \\vr_i^{(\\ell)} - \\frac{ \\vr_i^{(\\ell)\\top} \\vc_i^{(\\ell)} }{ \\norm{\\vc_i^{(\\ell)}}^{2} } "
+      },
+      {
+        "label": "eq:cluster-coefficient-variance",
+        "matched": true,
+        "prefix": "\\frac{1}{|\\mathcal{I}_j|} \\sum_{i\\in\\mathcal{I}_j}(\\alpha_i-\\rho)^2 = \\operatorname{Var}_{\\mathcal{I}_j}(\\alpha) +(\\bar\\"
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\vv^\\star =\\vr-\\frac{\\vr^\\top\\vc}{\\norm{\\vc}^{2}}\\vc."
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\vc^\\top\\vv^\\star = \\vc^\\top\\vr- \\frac{\\vr^\\top\\vc}{\\norm{\\vc}^{2}}\\norm{\\vc}^{2} =0."
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\norm{\\vv-\\vr}^{2} = \\norm{\\vv-\\vv^\\star}^{2} +\\norm{\\vv^\\star-\\vr}^{2}."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\operatorname{ICR} = \\frac{|\\{s\\in\\mathcal{S}:n(s)=1\\}|}{|\\mathcal{S}|}."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\operatorname{Util}_{\\ell} = \\frac{|\\mathcal{P}_\\ell|} {\\prod_{t=1}^{\\ell}K_t}."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\operatorname{Gini}_\\ell = \\frac{2\\sum_{q=1}^{M_\\ell}qf_{(q)}} {M_\\ell\\sum_{q=1}^{M_\\ell}f_{(q)}} -\\frac{M_\\ell+1}{M_\\el"
+      },
+      {
+        "label": "eq:isotropic-absolute-cosine",
+        "matched": true,
+        "prefix": "\\mathbb E\\!\\left[|\\mathbf u^\\top\\mathbf v|\\right] = \\frac{\\Gamma(d/2)} {\\sqrt{\\pi}\\Gamma((d+1)/2)}, \\qquad \\mathbf u,\\ma"
+      },
+      {
+        "label": "eq:appendix-carryover-retention",
+        "matched": false,
+        "prefix": "\\begin{aligned} \\vr_i^{(2)}(\\eta) &= \\normalize{ \\vr_i^{(1)}- \\left[ \\eta\\vc_i + (1-\\eta) \\frac{\\vr_i^{(1)\\top}\\vc_i} {\\"
+      }
+    ]
+  },
+  "30_FlexCode": {
+    "arxiv": "2511.20673",
+    "main_tex": "acl_latex.tex",
+    "display_blocks": 7,
+    "matched": 7,
+    "commented_blocks": 0,
+    "blocks": [
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\mathrm{SCL}} &= \\mathbb{E}_{\\mathbf{e}_i^{\\mathrm{sem}} \\sim D_{\\mathrm{sem}}} \\left[ \\left\\| \\mathbf{e}_i"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\mathrm{CCL}} &= \\mathbb{E}_{\\mathbf{e}_i^{\\mathrm{col}} \\sim D_{\\mathrm{col}}} \\left[ \\left\\| \\mathbf{e}_i"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\resizebox{0.9\\columnwidth}{!}{$ \\mathcal{L}_{\\mathrm{CCA}} = - \\log \\frac{ \\exp\\left(\\text{sim}(P_{\\mathrm{sem}}(\\tilde"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\bar{L}_i^{\\mathrm{col}} &= \\alpha_i L_{\\mathrm{total}}, & \\bar{L}_i^{\\mathrm{sem}} &= (1 - \\alpha_i) L_{\\mathrm{total}}"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "m_{k}^{\\mathrm{col}}(\\alpha_i) &= \\sigma\\!\\left(\\frac{\\bar{L}_i^{\\mathrm{col}} - (k - \\tfrac{1}{2})}{\\tau_m}\\right), \\\\ "
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\begin{aligned} \\mathcal{L}_{\\mathrm{ARG}} = - \\sum_{t=1}^{N_{\\mathrm{seq}}-1} \\sum_{k=1}^{L_{\\mathrm{total}}} \\log P(&\\"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_{\\mathrm{total}} ={}& \\mathcal{L}_{\\mathrm{SCL}} + \\mathcal{L}_{\\mathrm{CCL}} + \\lambda_{\\mathrm{CCA}}\\mathc"
+      }
+    ]
+  },
+  "31_LAMIA": {
+    "arxiv": "2409.07276",
+    "main_tex": "Lamia.tex",
+    "display_blocks": 13,
+    "matched": 7,
+    "commented_blocks": 0,
+    "blocks": [
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\texttt{<content>} = [\\mathbf{a}_1; \\mathbf{a}_2; \\cdots, \\mathbf{a}_r],"
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\texttt{<LaP>} = [\\textdto{}, \\textdtt{}, \\textdtr{}]."
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\texttt{<LdP>} = [\\textpho{}, \\textpht{}, \\textphr{}."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\texttt{<task>} = [t_i; \\mathbf{a}_i],"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_\\text{gen} = -\\log P(a_{i,j+1} | a_{i,1}, a_{i,2}, \\dots, a_{i,j}),"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\bar{\\mathbf{B}}_{i,j} = \\frac{\\mathbf{B}_{i,j}}{\\|\\mathbf{B}_{i,j}\\|_2}, \\\\ \\mathcal{L}_\\text{intra} = \\sum_{i=1}^{B} \\"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_\\text{inter} = \\sum_{i=1}^{B} \\sum_{k=1, k \\neq i}^{B} \\sum_{j=1}^{L} \\max(0, \\mathbf{s}(\\bar{\\mathbf{B}}_{i"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_\\text{LAMIA} = \\mathcal{L}_{\\text{gen}} + \\gamma \\mathcal{L}_{\\text{cl}} = \\mathcal{L}_{\\text{gen}} + \\gamma"
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\mathbf{E} = \\begin{bmatrix} \\mathdto{e}_{1,1} & \\mathdto{e}_{1,2} & \\cdots & \\mathdto{e}_{1,n} \\\\ \\mathdtt{e}_{2,1} & \\"
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\mathbf{C} = \\begin{bmatrix} \\palette{$c_{1,1}$}{pc1} & \\palette{$c_{1,2}$}{pc1} & \\cdots & \\palette{$c_{1,n}$}{pc1} \\\\ "
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\mathrm{u} = [\\palette{$u_{1,1}$}{pc1}, \\palette{$u_{1,2}$}{pc2}, \\ldots, \\palette{$u_{1,v}$}{white}, \\palette{$u_{2,1}$"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_\\text{nip} = -\\sum_{i=1}^{l} \\sum_{j=1}^{L} \\log P(u_{i,j+1} | u_{1,k}, \\cdots, u_{i-1, k}, u_{i, 1}, \\dots,"
+      },
+      {
+        "label": null,
+        "matched": false,
+        "prefix": "\\mathcal{L}_\\text{align} = -\\sum_{i=1}^{v} \\log P(c_{i+1} | s_k, \\cdots, \\palette{$c_1$}{pc1}, \\dots, \\palette{$c_i$}{wh"
+      }
+    ]
+  },
+  "32_Tlow": {
+    "arxiv": "2608.24176",
+    "main_tex": "main.tex",
+    "display_blocks": 18,
+    "matched": 18,
+    "commented_blocks": 0,
+    "blocks": [
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_f = -\\frac{1}{\\vert \\mathcal{X}\\vert}\\sum_{\\mathbf{x}\\in \\mathcal{X}}\\log p_{\\boldsymbol{\\theta}}(\\mathbf{x}"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\log p_{\\boldsymbol{\\theta}}(\\mathbf{x}) = \\log p_{\\boldsymbol{\\theta}}(\\mathbf{z}) + \\log\\vert\\det(\\text{d}\\mathbf{z}/\\"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathbf{x}_1 = \\mathbf{s}\\odot (\\mathbf{x}_0 + \\mathbf{t}),"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\log\\vert\\det(\\text{d}\\mathbf{x}_1/\\text{d}\\mathbf{x}_0)\\vert = \\sum_{j=1}^d\\log\\vert \\mathbf{s}_j \\vert."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathbf{x}_2 = \\mathbf{W}\\mathbf{x}_1 = (\\mathbf{P}\\mathbf{L}\\mathbf{U})\\mathbf{x}_1."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\begin{aligned} \\log\\vert\\det(\\text{d}\\mathbf{x}_2/\\text{d}\\mathbf{x}_1)\\vert &= \\log\\vert\\det(\\mathbf{W})\\vert \\\\ &= \\l"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\begin{aligned} &\\mathbf{x}_3 = [\\mathbf{x}_2^a, \\mathbf{s}^b\\odot (\\mathbf{x}_2^b + \\mathbf{t}^b)], \\\\ &[\\mathbf{s}^b, "
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\log\\vert\\det(\\text{d}\\mathbf{x}_3/\\text{d}\\mathbf{x}_2)\\vert = \\sum_{j=1}^{d/2}\\log\\vert \\mathbf{s}_j^b \\vert."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\Delta = \\log\\vert\\det(\\text{d}\\mathbf{x}_1/\\text{d}\\mathbf{x}_0)\\vert + \\log\\vert\\det(\\text{d}\\mathbf{x}_2/\\text{d}\\mat"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\begin{aligned} &\\log p(\\mathbf{z}_n^b) = \\log \\mathcal{N}(\\mathbf{z}_n^b; \\boldsymbol{\\mu}_n, \\boldsymbol{\\sigma}_n^2),"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\log p_{\\boldsymbol{\\theta}}(\\mathbf{z}) = \\sum_{n=1}^N \\log p(\\mathbf{z}_n^b)."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\log\\vert\\det(\\text{d}\\mathbf{z}/\\text{d}\\mathbf{x})\\vert = \\sum_{n=1}^N \\sum_{m=1}^M \\Delta_{n,m},"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "c_k = \\mathop{\\mathrm{arg\\,min}}_{j\\in \\{1, 2, \\cdots, S\\}}\\Vert \\mathbf{z}_k - \\mathbf{c}_k^j\\Vert^2."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathbf{e} = \\frac{1}{C}\\sum_{k=1}^C \\mathbf{E}_{k, c_k}."
+      },
+      {
+        "label": "eq:pmodel",
+        "matched": true,
+        "prefix": "\\log p(i_t\\vert \\mathbf{h}) = \\sum_{k=1}^C\\log p\\left(c_k^t\\vert \\mathbf{h}\\right) = \\sum_{k=1}^C\\log \\frac{\\exp{\\left(\\"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_{rec} = -\\sum_{(\\mathbf{h}, i_t)} \\log p(i_t\\vert \\mathbf{h})."
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathbf{\\Phi}_{k,i,j} = \\frac{\\mathbf{E}_{k, i}^\\top \\mathbf{E}_{k, j}}{\\Vert\\mathbf{E}_{k, i}\\Vert\\cdot \\Vert\\mathbf{E}"
+      },
+      {
+        "label": null,
+        "matched": true,
+        "prefix": "\\mathcal{L}_{sim} = \\text{MSE}\\left(\\vert\\mathbf{\\Phi} - \\mathbf{\\Psi}\\vert\\right)."
+      }
+    ]
+  }
+}

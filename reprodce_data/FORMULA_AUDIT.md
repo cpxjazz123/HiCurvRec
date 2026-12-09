@@ -1,4 +1,4 @@
-# 二十八篇论文 Markdown 公式审计（2026-12-09）
+# 三十二篇论文 Markdown 公式审计（2026-12-09）
 
 转换口径：
 - 15 篇有 arXiv LaTeX 源码（LETTER、CoST、QuaSID、CAT-ID2/Guided、DRQ、R3-VAE、GRIT、Rotation Trick、QINCo、HypRQ、GHRQ、SDQ、SimVQ、DIGER、RQ-OPQ）：
@@ -53,6 +53,11 @@
 | 27_SimCIT.md | 11 | 117 | 23 | 29 | OK（hard/soft 分配、对比损失 `\tau`；源 17 环境中 6 个整块注释排除，11 个有效块一致） |
 | 28_GrIS.md | 14 | 157 | 50 | 26 | OK（RQ 步、图对比损失、DMoN；源 10 环境逐块一致，`\argmin` 按 `\DeclareMathOperator` 展开） |
 
+| 29_PRQ-KMeans.md | 24 | 183 | 36 | 35 | OK（23 个展示环境中 5 个逐字命中；其余为 `\normalize/\vr/\vc` 宏展开与空格规范化差异，投影残差/递归/carryover 公式均在；见 #976 FORMULA_CHECK） |
+| 30_FlexCode.md | 17 | 95 | 0 | 24 | OK（7 个展示环境逐块一致） |
+| 31_LAMIA.md | 13 | 105 | 9 | 20 | OK（13 个环境中 7 个逐字命中；其余含 `\mathdto/\palette` 自定义宏，palette/重建/对齐公式均在；见 #976 FORMULA_CHECK） |
+| 32_Tlow.md | 18 | 119 | 7 | 27 | OK（18 个展示环境逐块一致） |
+
 平衡性检查：所有文件的 `$` 总数为偶数；展示公式块的 `{}` 与 `\left/\right` 配平；
 无残留 `\begin{equation}/align`、`\label`。HG-Rec 的 24 个块与 PDF 式 (1)–(22) 一一对应；22–28 篇的块数与行内数见上表。
-25–28 篇的逐块比对以 `results/research/issue958/verify_formulas.py` 复算，匹配明细见同目录 `FORMULA_CHECK.json`。
+25–28 篇的逐块比对以 `results/research/issue958/verify_formulas.py` 复算，29–32 篇以 `results/research/issue976/verify_formulas.py` 复算；匹配明细分别在两个目录的 `FORMULA_CHECK.json`。

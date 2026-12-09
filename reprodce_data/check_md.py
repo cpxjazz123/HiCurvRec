@@ -44,6 +44,10 @@ EXPECT = {
     "26_CARD": ["\\mathcal{L}_{\\text{NUQ}}", "\\mathcal{T}^{-1}", "\\mathcal{L}_{\\text{overall}}", "\\boldsymbol{r}_{k-1}"],
     "27_SimCIT": ["\\boldsymbol{r}_{l+1}", "\\boldsymbol{e}_{c_l}^l", "\\hat{\\boldsymbol{z}}", "\\tau"],
     "28_GrIS": ["\\mathcal{L}_{\\mathrm{graph}}", "\\mathcal{L}_{\\mathrm{RQ}}", "\\operatorname{Tr}", "\\beta"],
+    "29_PRQ-KMeans": ["\\mathbf{r}", "\\operatorname{norm}", "\\mathbf{c}", "\\top"],
+    "30_FlexCode": ["\\mathcal{L}", "\\sum", "\\mathrm", "\\tau"],
+    "31_LAMIA": ["\\mathbf", "\\texttt", "\\mathcal{L}", "\\sum"],
+    "32_Tlow": ["\\log", "\\det", "\\mathbb", "\\mathbf"],
 }
 
 # AST is genuinely inline-heavy: the silhouette and capacity bounds are inline
