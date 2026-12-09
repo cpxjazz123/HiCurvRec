@@ -61,10 +61,13 @@ print("OK")
 def test_dispatch_reports_deterministic_on_status():
     import importlib.util
 
+    before = dict(os.environ)
     spec = importlib.util.spec_from_file_location(
         "mcp_server_issue987", REPO / "tools" / "genrec-mcp" / "server.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    os.environ.clear()
+    os.environ.update(before)
     added = "stage3_status" not in module.TOOLS
     if added:
         module.TOOLS["stage3_status"] = {"fn": lambda **_: {"status": "idle"}, "args": {}}

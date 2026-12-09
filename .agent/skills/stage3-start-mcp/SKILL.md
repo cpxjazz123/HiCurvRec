@@ -129,3 +129,21 @@ must not override it. In deterministic mode the trainer keeps `FAST=False`
   Stage4/R2.
 - `GENREC_ALLOW_NONDETERMINISTIC=1` is the explicit throughput opt-out and shows
   up in status; never use it for a result that will be compared.
+
+## Post-run determinism smoke (Issue #988)
+
+After a Stage3 launch, `stage3_start` spawns a detached
+`tools/genrec-mcp/stage3_postrun_checker.py` that waits for the training PID:
+
+- if this launch wrote no `test_final.json`, it writes
+  `results/stage3_T5Train/<variant>/postrun_determinism.json` with
+  `status: skipped` (never a fake PASS);
+- otherwise it runs the generated `run_stage3_det_probe_<variant>.py` twice at
+  2 epochs (deterministic, single-GPU, scratch paths under
+  `results/research/issue988/probes/<variant>/`), compares
+  `epoch_loss_sha` and `checkpoint_sha`, and writes
+  `status: passed|failed` with both runs;
+- `stage3_status` returns the file as `postrun_determinism` (or `pending` while
+  the run is live, `not_run` before the checker writes);
+- the formal run's own status is never rewritten by the probe;
+- the probe never runs the 150-epoch protocol.

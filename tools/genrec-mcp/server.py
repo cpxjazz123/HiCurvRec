@@ -1427,6 +1427,87 @@ def write_stage3_harness(sid: Path, variant: str, per_user_dump: bool) -> Path:
     return target
 
 
+STAGE3_DET_TEMPLATE = '''"""Issue #988: two-epoch deterministic Stage3 probe for one SID."""
+import importlib.util
+import os
+import sys
+
+SID = {sid!r}
+VARIANT = {variant!r}
+STAGE3_DIR = {stage3_dir!r}
+OUT = os.environ.get("GENREC_DET_PROBE_OUT", {out!r})
+
+os.environ["GENREC_DETERMINISTIC"] = "1"
+os.environ["GENREC_SINGLE_GPU"] = "1"
+os.environ["GENREC_STAGE3_LAUNCHED"] = "1"
+
+
+def main():
+    if STAGE3_DIR not in sys.path:
+        sys.path.insert(0, STAGE3_DIR)
+    spec = importlib.util.spec_from_file_location(
+        "genrec_stage3_det_probe", os.path.join(STAGE3_DIR, "train_HG-Rec.py"))
+    if spec is None or spec.loader is None:
+        raise RuntimeError("could not load the Stage3 trainer")
+    trainer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(trainer)
+    trainer.CODE_PATH = SID
+    trainer.RQVAE_VARIANT = VARIANT
+    trainer.NUM_EPOCHS = 2
+    trainer.NO_EVAL = True
+    trainer.SKIP_TEST = True
+    trainer.LOG_PATH = os.path.join(OUT, "logs") + os.sep
+    trainer.SAVE_PATH = os.path.join(OUT, "ckpt") + os.sep
+    trainer.main()
+
+
+if __name__ == "__main__":
+    main()
+'''
+
+
+def write_stage3_determinism_harness(sid, variant: str, out_root) -> Path:
+    """Generate the 2-epoch probe harness used by the post-run checker."""
+    HARNESS_DIR.mkdir(parents=True, exist_ok=True)
+    target = HARNESS_DIR / ("run_stage3_det_probe_"
+                            + re.sub(r"[^A-Za-z0-9._-]+", "_", variant) + ".py")
+    target.write_text(STAGE3_DET_TEMPLATE.format(
+        sid=str(sid), variant=variant, stage3_dir=str(STAGE3_DIR),
+        out=str(out_root)), encoding="utf-8")
+    return target
+
+
+def stage3_postrun_path(variant: str) -> Path:
+    return RESULT3_ROOT / variant / "postrun_determinism.json"
+
+
+def read_stage3_postrun(variant: str) -> dict | None:
+    path = stage3_postrun_path(variant)
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def spawn_stage3_postrun_checker(variant: str, sid, pid: int, launched_at: float,
+                                 harness: Path) -> Path:
+    """Detached checker: waits for the run, then runs the 2x2-epoch probe."""
+    log = RESULT3_ROOT / variant / "logs" / "_postrun_determinism.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    out = RESULT3_ROOT / variant / "postrun_determinism.json"
+    probe_root = REPO / "results" / "research" / "issue988" / "probes" / variant
+    checker = REPO / "tools" / "genrec-mcp" / "stage3_postrun_checker.py"
+    cmd = [PY3, str(checker), "--pid", str(int(pid)), "--variant", variant,
+           "--sid", str(sid), "--launched-at", repr(float(launched_at)),
+           "--harness", str(harness), "--out", str(out),
+           "--probe-root", str(probe_root), "--result-root", str(RESULT3_ROOT)]
+    with log.open("ab") as sink:
+        subprocess.Popen(cmd, cwd=str(REPO), stdout=sink, stderr=subprocess.STDOUT,
+                         stdin=subprocess.DEVNULL, start_new_session=True,
+                         env=stage3_child_env(STAGE3_DIR, probe_gpu_layout()))
+    return out
+
+
 def stage3_processes() -> list[dict]:
     """Any live Stage3 process, whichever launcher started it.
 
@@ -2371,6 +2452,7 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
                     child.kill()
                 returncode = 1
         complete = returncode == 0 and _stage2_finished(result_dir, tree)
+        postrun = stage2_postrun_determinism(run["source"], run["run_id"], complete)
         metrics_path = Path(run["logs"]["metrics"])
         rows = 0
         last_epoch = None
@@ -2402,12 +2484,13 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             "global_batch_size": first_train.get("global_batch_size"),
             "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
                                 if (result_dir / name).is_file()),
+            "postrun_determinism": postrun,
         }
         receipt_path = result_dir / "completion_receipt.json"
         receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
         state.update(status=receipt["status"], exit_code=int(returncode),
                      completion_receipt=str(receipt_path),
-                     completed_at=time.time())
+                     completed_at=time.time(), postrun_determinism=postrun)
         save_state(state_key, state)
         return 0 if complete else 1
     except Exception as exc:
@@ -2554,18 +2637,29 @@ def tool_stage2_stop(source_dir: str) -> dict:
     }
 
 
-def tool_stage2_determinism_phase_a(tree: str, seed: int = 42, epochs: int = 10) -> dict:
-    """Run two 10-epoch deterministic Stage2 probes of one tree and compare their hashes."""
-    resolved, problem = resolve_stage2_tree(tree)
-    if resolved is None:
-        return {"status": "refused", "refused": problem}
-    out_root = REPO / "results" / "research" / "issue987" / "phase_a" / resolved.name
+DETERMINISM_KEYS = ("first_batch_sha", "init_sha", "epoch_loss_sha", "sid_sha")
+
+
+def stage2_postrun_determinism(source, run_id: str, complete: bool, probe=None) -> dict | None:
+    """Issue #988: the run's own 2x10-epoch smoke; a probe fault never flips completion."""
+    if not complete:
+        return None
+    out_root = REPO / "results" / "research" / "issue987" / "postrun" / run_id
+    try:
+        return (probe or run_stage2_determinism_probe)(source, out_root, 42, 10)
+    except Exception as exc:
+        return {"status": "failed", "error": type(exc).__name__ + ": " + str(exc),
+                "seed": 42, "epochs": 10}
+
+
+def run_stage2_determinism_probe(tree_path, out_root, seed: int = 42, epochs: int = 10) -> dict:
+    """Two fresh short runs of one frozen tree; compare the four deterministic hashes."""
     runs = []
     for index in (1, 2):
-        out = out_root / f"run{index}"
+        out = Path(out_root) / f"run{index}"
         out.mkdir(parents=True, exist_ok=True)
         cmd = [PY2, str(REPO / "tools" / "research" / "determinism" / "run_det.py"),
-               "--tree", str(resolved), "--seed", str(int(seed)),
+               "--tree", str(tree_path), "--seed", str(int(seed)),
                "--epochs", str(int(epochs)), "--out", str(out)]
         env = {**os.environ, "GENREC_DETERMINISTIC": "1",
                "DETERMINISM_SEED": str(int(seed)), "GENREC_SINGLE_GPU": "1"}
@@ -2578,15 +2672,25 @@ def tool_stage2_determinism_phase_a(tree: str, seed: int = 42, epochs: int = 10)
         run_json = out / "run.json"
         block = json.loads(run_json.read_text()) if run_json.is_file() else {}
         runs.append({"run": index, "exit_code": code, "block": block, "log_tail": tail})
-    keys = ("first_batch_sha", "init_sha", "epoch_loss_sha", "sid_sha")
     first, second = runs[0]["block"], runs[1]["block"]
     compare = {key: (first.get(key) is not None and first.get(key) == second.get(key))
-               for key in keys}
+               for key in DETERMINISM_KEYS}
     passed = all(compare.values()) and all(run["exit_code"] == 0 for run in runs)
-    return {"status": "passed" if passed else "failed", "tree": resolved.name,
-            "seed": int(seed), "epochs": int(epochs), "compare": compare,
+    return {"status": "passed" if passed else "failed",
+            "tree": Path(tree_path).name, "seed": int(seed), "epochs": int(epochs),
+            "compare": compare,
             "deterministic_env": os.environ.get("GENREC_DETERMINISTIC") == "1",
             "runs": runs}
+
+
+def tool_stage2_determinism_phase_a(tree: str, seed: int = 42, epochs: int = 10) -> dict:
+    """Run two 10-epoch deterministic Stage2 probes of one tree and compare their hashes."""
+    resolved, problem = resolve_stage2_tree(tree)
+    if resolved is None:
+        return {"status": "refused", "refused": problem}
+    return run_stage2_determinism_probe(
+        resolved, REPO / "results" / "research" / "issue987" / "phase_a" / resolved.name,
+        seed, epochs)
 
 
 def tool_stage2_status(source_dir: str) -> dict:
@@ -2681,6 +2785,7 @@ def tool_stage2_status(source_dir: str) -> dict:
         "status": status,
         "completion_evidence": completion_evidence,
         "completion_receipt": state.get("completion_receipt"),
+        "postrun_determinism": state.get("postrun_determinism"),
         "exit_code": state.get("exit_code"),
         "tree": str(tree),
         "arm": run["arm"] if run else tree_arm(tree),
@@ -2909,6 +3014,8 @@ def tool_stage3_status(item_sids: str | None = None) -> dict:
         "metrics": str(metrics) if metrics else None,
         "test_final": str(test_final) if test_final else None,
         "test_final_stale": str(stale_test) if (stale_test is not None and test_final is None) else None,
+        "postrun_determinism": read_stage3_postrun(variant) or {
+            "status": "pending" if live else "not_run"},
         "test_result": test_result,
         "ckpt_dir": str(paths["ckpt"]),
         "ckpt_files": sorted(item.name for item in paths["ckpt"].glob("**/*") if item.is_file())[:20]
@@ -3150,6 +3257,13 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
         "collision_gate_waived": waived,
         "sid_quality": quality,
     }
+    save_state(f"stage3__{chosen_variant}", state)
+    det_harness = write_stage3_determinism_harness(
+        sid_logical, chosen_variant,
+        REPO / "results" / "research" / "issue988" / "probes" / chosen_variant / "run")
+    postrun_path = spawn_stage3_postrun_checker(
+        chosen_variant, sid_logical, child.pid, state["launched_at"], det_harness)
+    state["postrun_determinism_path"] = str(postrun_path)
     save_state(f"stage3__{chosen_variant}", state)
     return {"started": True, **state, "protocol": protocol}
 
