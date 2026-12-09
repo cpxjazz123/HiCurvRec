@@ -642,3 +642,9 @@
 - 4 个机制测试通过;1-epoch scale audit:recon 0.00075186、contrastive 0.00375749;post collision 0.594033、占用 256³、reload 0。
 - 80-epoch sentinel:活跃 256/256/256,K_eff 112.07/120.81/113.88,三码 collision **0.547168**,reload **0**;palette 相关性 0.0336→0.00481。
 - collision >0.4 为 facet 分区相关性风险(非 KMeans 坍缩);本 Issue 只登记,不调参。v2 证据 ALIGNED,`audit_ten --all` **29/29 ALIGNED**(含 collision warning)。完整记录 `results/research/issue982/REPORT.md`。
+
+### 2026-12-09 #984:LAMIA facet 独立性最小修复
+
+- 同 ARM 修复:2 个 384-d 正交旋转语义 facet + 1 个 32-d 冻结 SASRec 协同 facet;新增码级 HSIC 软分配去相关(`lambda_code=0.1`,`tau=0.1`),保留 L=3/K=256/独立 KMeans/无残差。
+- 确定性 Phase A(run_det,2×10 epoch):first_batch/init/loss/SID 逐位一致;80-epoch sentinel 三码 **collision 0.547168→0.148760**,active 256³,K_eff 106.26/119.33/70.76,reload 0。
+- v2 证据新提交 `3feac6349859`/config `c9f84367996d`,ALIGNED;`audit_ten --all` **29/29 ALIGNED**,无 collision warning。完整记录 `results/research/issue984/REPORT.md`。

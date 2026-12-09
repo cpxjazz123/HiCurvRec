@@ -49,6 +49,7 @@ def main() -> None:
         "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
         "PYTHONHASHSEED": str(args.seed), "GENREC_SINGLE_GPU": "1",
         "DETERMINISM_SEED": str(args.seed), "DETERMINISM_EPOCHS": str(args.epochs),
+        "GENREC_DETERMINISM_OUT": str(out),
     }
     os.environ.update(env)
     sys.path.insert(0, str(REPO))
@@ -90,7 +91,13 @@ def main() -> None:
     started = time.time()
     if not hasattr(module, "main"):
         raise SystemExit("ARM has no main(): " + str(entry))
-    module.main()
+    import inspect
+    audit = {"batches": []}
+    if "scale_audit" in inspect.signature(module.main).parameters:
+        module.main(scale_audit=audit)
+        (out / "scale_audit_raw.json").write_text(json.dumps(audit, indent=2) + "\n")
+    else:
+        module.main()
     wall = time.time() - started
     metrics = out / "logs" / "training_metrics.jsonl"
     sid = out / "item_sids.json"

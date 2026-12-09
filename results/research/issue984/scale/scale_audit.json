@@ -1,0 +1,91 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "per_batch_optimizer_step": true,
+  "scheduler": "LambdaLR(warmup50+linear0.2)",
+  "steps_per_epoch": 3,
+  "total_steps": 3,
+  "palette_heads": 3,
+  "kmeans_k": 256,
+  "contrastive_weight": 0.1,
+  "lambda_code": 0.1,
+  "soft_temperature": 0.1,
+  "losses": {
+    "reconstruction": 0.009864911437034607,
+    "contrastive": 0.008412646440168222,
+    "code_independence": 2.2243079600414717e-09
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.42011032375702967,
+    "contrastive": 7.624951463051846,
+    "code_independence": 8.976414921917741e-07
+  },
+  "normalization_checked": true,
+  "imbalance_note": "The reconstruction MSE, cosine decorrelation and code HSIC are different scales; contrastive/code are regularisers with weights 0.1 and 0.1, not comparable raw MSE. Shares are per-term gradients wrt the shared palette parameters.",
+  "post_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "active_codes": 256,
+        "perplexity": 150.6554718017578,
+        "O_pi": 0.009133277460932732,
+        "K_eff": 109.48972088907452,
+        "sigma2": 8.69505456648767e-05
+      },
+      {
+        "level": 1,
+        "active_codes": 256,
+        "perplexity": 152.93844604492188,
+        "O_pi": 0.008861416950821877,
+        "K_eff": 112.84876962112162,
+        "sigma2": 7.421399641316384e-05
+      },
+      {
+        "level": 2,
+        "active_codes": 256,
+        "perplexity": 230.74346923828125,
+        "O_pi": 0.013873346149921417,
+        "K_eff": 72.08066382785844,
+        "sigma2": 0.00572916679084301
+      }
+    ],
+    "combined": {
+      "items": 9922,
+      "raw_unique": 8691,
+      "collision": 0.12406772828058854,
+      "codebook_occupancy": [
+        256,
+        256,
+        256
+      ]
+    }
+  },
+  "determinism": {
+    "schema": "genrec.determinism/1",
+    "arm": "TIGER_2018_lamia_rq",
+    "seed": 42,
+    "epochs": 1,
+    "mode": "STRICT",
+    "env": {
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "42"
+    },
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "deterministic_algorithms": true,
+    "tf32_matmul": false,
+    "first_batch_sha": "a98f6fed41a3e8abb93fcff05b24b75c037dd728dfa802ae039ac221a53821f4",
+    "init_sha": "dca05e6cf365f11e79e1ac70da424bc18d8794cd7aa9c798707548abe2d6701a",
+    "epoch_loss_sha": "790fc4cbfd05ade28f2faacea4503c734f1855d40894a0902fe6f1786fbf41a4",
+    "sid_sha": "6263131c9e95884ef690202fecbc16658894f007f42359df889b33e8aa5ce74e",
+    "wall_s": 21.852
+  },
+  "facet_views": "2 semantic blocks of orthogonal rotation + 32-d SASRec collaborative facet"
+}

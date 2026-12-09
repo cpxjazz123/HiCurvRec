@@ -168,6 +168,12 @@ def hash_file(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def record_first_batch(tensor: torch.Tensor) -> None:
+    with _LOCK:
+        if _CAPTURE["first_batch_sha"] is None:
+            _CAPTURE["first_batch_sha"] = hash_tensors([tensor.detach().cpu()])
+
+
 def first_batch_sha() -> str | None:
     with _LOCK:
         return _CAPTURE["first_batch_sha"]

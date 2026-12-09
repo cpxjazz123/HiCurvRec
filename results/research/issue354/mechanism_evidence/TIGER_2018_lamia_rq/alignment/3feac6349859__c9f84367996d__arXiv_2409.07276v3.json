@@ -1,0 +1,342 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq",
+    "commit": "3feac6349859d7395f24239f636141cc4f60716d",
+    "source_digest": "c0b8eebca2048d79913222bf0fd57078fa5799b733d534cdeee1eb84f502ee35",
+    "config_sha256": "c9f84367996d2d4af7c7d5a1b12bcd5f2988045331173f0bac4ba0f6f5ec71b4",
+    "config": {
+      "EPOCHS": 80,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "PALETTE_HEADS": 3,
+      "PALETTE_DIM": 384,
+      "KMEANS_K": 256,
+      "CONTRASTIVE_WEIGHT": 0.1,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 5,
+      "ORTHOGONAL_SEED": 42,
+      "LAMBDA_CODE": 0.1,
+      "SOFT_TEMPERATURE": 0.1
+    }
+  },
+  "reference": {
+    "id": "arXiv:2409.07276v3",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/31_LAMIA.md",
+        "sha256": "d18dc4059e19b8ccf340e882842d496ed151df0d4cf6a240b42e3ce97b88c915"
+      },
+      {
+        "path": "reprodce_data/src/2409.07276/Lamia.tex",
+        "sha256": "cd6acbb84edb18445fafbe88944b9de864d81a39f8c67b7be4329a98120ae0bd"
+      },
+      {
+        "path": "reprodce_data/src/2409.07276/Content/Method.tex",
+        "sha256": "8d4e5ba0e14023cbc554dd59cda320aefcf85906839a005561d59286340202fd"
+      }
+    ]
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "three palette facets (two semantic + collaborative) and reconstruction/contrastive/code gradients",
+        "input": "random 16x16 semantic + 16x4 collaborative; palette_dim=8",
+        "reference": "md/31_LAMIA.md L28/L111-152; Issue #984 code-level independence",
+        "candidate": "LAMIA.objective",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq/tests/test_lamia.py::test_three_parallel_heads_and_reconstruction_contrastive_grads"
+      },
+      {
+        "name": "semantic heads decorrelate under the contrastive term",
+        "input": "256 random semantic views, 20 Adam steps",
+        "reference": "pairwise cosine decorrelation approximation",
+        "candidate": "mean |cos(p0,p1)| < 0.5",
+        "max_abs_error": 0.0,
+        "threshold": 0.5,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq/tests/test_lamia.py::test_heads_are_decorrelated_after_optimisation"
+      },
+      {
+        "name": "per-facet KMeans reload exact and parallel/non-residual",
+        "input": "64 items, K=6",
+        "reference": "md/31_LAMIA.md L140-152; no residual chain",
+        "candidate": "LAMIA.fit_kmeans/get_indices",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq/tests/test_lamia.py::test_kmeans_is_independent_per_head_and_reload_is_exact"
+      },
+      {
+        "name": "3 catalogue steps with per-batch optimizer/scheduler",
+        "input": "9,922 items, batch 4,096",
+        "reference": "Issue #982/#984 requirement",
+        "candidate": "ceil(9922/4096)=3",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_lamia_rq/tests/test_lamia.py::test_per_batch_steps_match_catalogue"
+      }
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "No official repository or OPT-350M text path. Two semantic facets are 384-d blocks of a deterministic orthogonal rotation of frozen Sentence-T5; the third facet is the frozen 32-d LETTER SASRec collaborative embedding. This replaces the paper's text-generation facets with semantic+collaborative views. Text-level reconstruction and LLM-domain adaptation are not implemented.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed",
+        "candidate": "4096 per step (single card)",
+        "reason": "frozen project Stage2 batch"
+      },
+      "lr": {
+        "paper": "not disclosed",
+        "candidate": "AdamW 1e-3; 50-step warmup then linear to 0.2",
+        "reason": "paper leaves optimisation schedule unspecified"
+      },
+      "step_per_epoch": {
+        "paper": "not disclosed",
+        "candidate": 3,
+        "reason": "one catalogue pass at batch 4096"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "contrastive": {
+          "paper": "weight not disclosed",
+          "candidate": 0.1
+        },
+        "code_independence": {
+          "paper": "not in paper (Issue #984 minimal fix)",
+          "candidate": 0.1,
+          "reason": "HSIC-style code-level decorrelation added after collision diagnosis"
+        }
+      },
+      "palette_heads": {
+        "paper": 3,
+        "candidate": "3 (2 semantic + 1 collaborative)"
+      },
+      "kmeans_K": {
+        "paper": 256,
+        "candidate": 256
+      },
+      "contrastive_weight": {
+        "paper": "not disclosed",
+        "candidate": 0.1
+      },
+      "recon_target": {
+        "paper": "text reconstruction through OPT-350M",
+        "candidate": "two 384-d orthogonal-rotation blocks + 32-d frozen SASRec",
+        "reason": "no LLM text path; collaborative facet removes shared identity signal"
+      },
+      "discretisation": {
+        "paper": "per-aspect KMeans, no residual",
+        "candidate": "same; independent KMeans seed 42"
+      }
+    }
+  },
+  "palette_heads": 3,
+  "kmeans_K": 256,
+  "contrastive_weight": 0.1,
+  "lambda_code": 0.1,
+  "soft_temperature": 0.1,
+  "recon_target": "two 384-d orthogonal-rotation blocks + 32-d frozen SASRec collaborative embedding",
+  "facet_views": "Q=QR(Gaussian seed 42); semantic blocks (eQ)[0:384], (eQ)[384:768]; collaborative = frozen Instruments-32d-sasrec.pt",
+  "collision_before": 0.547168,
+  "collision_after": 0.14876033057851235,
+  "determinism": {
+    "phase_a": {
+      "schema": "genrec.determinism/1",
+      "arm": "TIGER_2018_lamia_rq",
+      "seed": 42,
+      "epochs": 10,
+      "mode": "STRICT",
+      "env": {
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "42"
+      },
+      "torch": "2.8.0+cu128",
+      "cuda": "12.8",
+      "deterministic_algorithms": true,
+      "tf32_matmul": false,
+      "first_batch_sha": "a98f6fed41a3e8abb93fcff05b24b75c037dd728dfa802ae039ac221a53821f4",
+      "init_sha": "dca05e6cf365f11e79e1ac70da424bc18d8794cd7aa9c798707548abe2d6701a",
+      "epoch_loss_sha": "dfbfab6cbd31f8addbbac68407e521e6b2d6ebe44f20928b607800c716d02513",
+      "sid_sha": "9a7747c14d8907963d069853654037374fcdee55c8625d2c594e9a25d1ba7f60",
+      "wall_s": 21.534
+    },
+    "sentinel": {
+      "schema": "genrec.determinism/1",
+      "arm": "TIGER_2018_lamia_rq",
+      "seed": 42,
+      "epochs": 80,
+      "mode": "STRICT",
+      "env": {
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "42"
+      },
+      "torch": "2.8.0+cu128",
+      "cuda": "12.8",
+      "deterministic_algorithms": true,
+      "tf32_matmul": false,
+      "first_batch_sha": "a98f6fed41a3e8abb93fcff05b24b75c037dd728dfa802ae039ac221a53821f4",
+      "init_sha": "dca05e6cf365f11e79e1ac70da424bc18d8794cd7aa9c798707548abe2d6701a",
+      "epoch_loss_sha": "52a11741c730707feef409ac23633adf91ecab0d6542ae214748282948ae2164",
+      "sid_sha": "e5bad50f749ff44aab6703e49af5ef02bf210711dc0b5e64b75c035717e5a8ed",
+      "wall_s": 24.389
+    },
+    "phase_a_equal": {
+      "first_batch_sha": true,
+      "init_sha": true,
+      "epoch_loss_sha": true,
+      "sid_sha": true
+    }
+  },
+  "scale_audit": {
+    "epochs": 1,
+    "batch_size_per_rank": 4096,
+    "world_size": 1,
+    "lr": 0.001,
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "per_batch_optimizer_step": true,
+    "scheduler": "LambdaLR(warmup50+linear0.2)",
+    "steps_per_epoch": 3,
+    "total_steps": 3,
+    "palette_heads": 3,
+    "kmeans_k": 256,
+    "contrastive_weight": 0.1,
+    "lambda_code": 0.1,
+    "soft_temperature": 0.1,
+    "losses": {
+      "reconstruction": 0.009864911437034607,
+      "contrastive": 0.008412646440168222,
+      "code_independence": 2.2243079600414717e-09
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.42011032375702967,
+      "contrastive": 7.624951463051846,
+      "code_independence": 8.976414921917741e-07
+    },
+    "normalization_checked": true,
+    "imbalance_note": "The reconstruction MSE, cosine decorrelation and code HSIC are different scales; contrastive/code are regularisers with weights 0.1 and 0.1, not comparable raw MSE. Shares are per-term gradients wrt the shared palette parameters.",
+    "post_diagnostics": {
+      "levels": [
+        {
+          "level": 0,
+          "active_codes": 256,
+          "perplexity": 150.6554718017578,
+          "O_pi": 0.009133277460932732,
+          "K_eff": 109.48972088907452,
+          "sigma2": 8.69505456648767e-05
+        },
+        {
+          "level": 1,
+          "active_codes": 256,
+          "perplexity": 152.93844604492188,
+          "O_pi": 0.008861416950821877,
+          "K_eff": 112.84876962112162,
+          "sigma2": 7.421399641316384e-05
+        },
+        {
+          "level": 2,
+          "active_codes": 256,
+          "perplexity": 230.74346923828125,
+          "O_pi": 0.013873346149921417,
+          "K_eff": 72.08066382785844,
+          "sigma2": 0.00572916679084301
+        }
+      ],
+      "combined": {
+        "items": 9922,
+        "raw_unique": 8691,
+        "collision": 0.12406772828058854,
+        "codebook_occupancy": [
+          256,
+          256,
+          256
+        ]
+      }
+    },
+    "determinism": {
+      "schema": "genrec.determinism/1",
+      "arm": "TIGER_2018_lamia_rq",
+      "seed": 42,
+      "epochs": 1,
+      "mode": "STRICT",
+      "env": {
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "42"
+      },
+      "torch": "2.8.0+cu128",
+      "cuda": "12.8",
+      "deterministic_algorithms": true,
+      "tf32_matmul": false,
+      "first_batch_sha": "a98f6fed41a3e8abb93fcff05b24b75c037dd728dfa802ae039ac221a53821f4",
+      "init_sha": "dca05e6cf365f11e79e1ac70da424bc18d8794cd7aa9c798707548abe2d6701a",
+      "epoch_loss_sha": "790fc4cbfd05ade28f2faacea4503c734f1855d40894a0902fe6f1786fbf41a4",
+      "sid_sha": "6263131c9e95884ef690202fecbc16658894f007f42359df889b33e8aa5ce74e",
+      "wall_s": 21.852
+    },
+    "facet_views": "2 semantic blocks of orthogonal rotation + 32-d SASRec collaborative facet"
+  },
+  "dynamics_sentinel": {
+    "epochs": 80,
+    "eval_interval": 5,
+    "metrics": {
+      "collision": 0.14876033057851235,
+      "K_eff": 70.75654055706826,
+      "active_codes": [
+        256,
+        256,
+        256
+      ],
+      "levels": [
+        {
+          "level": 0,
+          "active_codes": 256,
+          "perplexity": 149.92750549316406,
+          "O_pi": 0.009411151520907879,
+          "K_eff": 106.25692273452331,
+          "sigma2": 6.731991743436083e-05
+        },
+        {
+          "level": 1,
+          "active_codes": 256,
+          "perplexity": 155.3768768310547,
+          "O_pi": 0.008380459621548653,
+          "K_eff": 119.32519756180231,
+          "sigma2": 5.7283221394754946e-05
+        },
+        {
+          "level": 2,
+          "active_codes": 256,
+          "perplexity": 230.45582580566406,
+          "O_pi": 0.014132969081401825,
+          "K_eff": 70.75654055706826,
+          "sigma2": 0.011295883916318417
+        }
+      ],
+      "reload_differing_items": 0
+    }
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-09T10:40:00Z"
+}
