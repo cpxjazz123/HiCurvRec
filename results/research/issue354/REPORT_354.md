@@ -618,3 +618,4 @@
 - 由直接结果重建不可变 run `stage2_rebind_e0fbb298677a`(仅复制权重/加 provenance,不重训、不重导出);Stage3 使用其 SID/checkpoint;分层记录 L1 Hard ER 20.506、L3 collision 0.054324。
 - Stage3 `Dec-09-2026_18-53-22`:单卡、per-rank batch 1024、150 epoch、seed 42、beam 20、checkpoint `9575981c…`;**test_R@10 = 0.077749**、R@5 0.063822、NDCG@5 0.054537、NDCG@10 0.058991;`n_eval=24,772`;同轮 trace `rank_mismatches=0`。
 - Stage4 **PASS**、`archive_ready=true`;R2 **`r2:genrec/490/`**(37 文件,六件套齐全)。高于 0.065、低于基线 0.1036;未跑梯度 Stage2、未调参、未重跑。完整记录 `results/research/issue978/REPORT.md`。
+- 备注:#979(2026-12-09T07:54Z)为同一锁定版本的重发授权;上述 #978 运行在其后完成,`#979` 直接引用,未重跑(记录 `results/research/issue979/REPORT.md`)。
