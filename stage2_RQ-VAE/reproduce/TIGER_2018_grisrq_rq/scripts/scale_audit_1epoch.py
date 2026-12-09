@@ -26,7 +26,7 @@ trainer.EVAL_INTERVAL = 1
 trainer.NUM_WORKERS = 0
 
 
-def fused_for(embeddings, frame, device):
+def fused_for(embeddings, device):
     cache = OUT / "fused_features.pt"
     graph = gris.load_behavior_graph(REPO)
     if cache.is_file():
@@ -43,9 +43,8 @@ def fused_for(embeddings, frame, device):
 
 def post_diagnostics():
     embeddings = trainer.load_embeddings(trainer.EMBEDDING_FILE)
-    frame = __import__("pandas").read_parquet(trainer.TRAIN_FILE)
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    fused, graph = fused_for(embeddings, frame, device)
+    fused, graph = fused_for(embeddings, device)
     model = RQVAE(trainer._tokenizer_config(), in_dim=embeddings.shape[1]).to(device)
     ck = torch.load(trainer.CHECKPOINT, map_location=device)
     model.load_state_dict(ck["state_dict"])

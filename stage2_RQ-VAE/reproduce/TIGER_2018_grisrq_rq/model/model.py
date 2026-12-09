@@ -119,6 +119,20 @@ class RQVAE(nn.Module):
         encoded = self.encoder(embeddings)
         self.rq.init_codebook(encoded, embeddings.device)
 
+    @torch.no_grad()
+    def refit_codebooks(self, embeddings: torch.Tensor, seed: int = 42) -> None:
+        """Periodic residual KMeans refit; the RQ equations are unchanged."""
+        from sklearn.cluster import KMeans
+        import numpy as np
+        encoded = self.encoder(embeddings)
+        residual = encoded.detach().cpu().numpy()
+        for level, layer in enumerate(self.rq.vq_layers):
+            centers = KMeans(n_clusters=layer.n_embed, n_init=10,
+                             random_state=seed + level).fit(residual).cluster_centers_
+            layer.embed.weight.data.copy_(torch.from_numpy(centers).to(layer.embed.weight))
+            codes = ((residual[:, None, :] - centers[None, :, :]) ** 2).sum(-1).argmin(1)
+            residual = residual - centers[codes]
+
     def compute_loss(
         self,
         embeddings: torch.Tensor,

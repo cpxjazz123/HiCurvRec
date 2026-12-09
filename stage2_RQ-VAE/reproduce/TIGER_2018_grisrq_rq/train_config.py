@@ -49,6 +49,7 @@ FIELDS = {
     "NUM_ANCHORS": ("int", None),
     "USE_GRAPH": ("bool", None),
     "INPUT_STANDARDIZE": ("bool", None),
+    "REFIT_INTERVAL": ("int", None),
 }
 
 #: key -> (minimum, maximum) with either bound optional. Counts are positive, the
@@ -75,6 +76,7 @@ RANGES = {
     "GRAPH_TAU": (0.0, None),
     "GRAPH_BETA": (0.0, None),
     "NUM_ANCHORS": (1, None),
+    "REFIT_INTERVAL": (0, None),
 }
 
 

@@ -161,3 +161,16 @@ def test_one_optimizer_step_per_batch(monkeypatch):
                                 grad_clip=1.0, graph_beta=0.001)
     assert int(stats["steps"]) == 3 == len(steps)
     assert math.ceil(5 / 2) == 3
+
+
+def test_refit_reinitialises_each_level_with_distinct_centres():
+    torch.manual_seed(5)
+    model = tiny_model(5)
+    embeddings = torch.randn(200, 6)
+    with torch.no_grad():
+        model.init_codebook(embeddings)
+        model.refit_codebooks(embeddings, seed=42)
+    for layer in model.rq.vq_layers:
+        table = layer.embed.weight.detach()
+        assert table.shape == (8, 4)
+        assert len(torch.unique(table, dim=0)) == 8

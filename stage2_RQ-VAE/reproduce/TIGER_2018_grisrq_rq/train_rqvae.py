@@ -46,7 +46,6 @@ REPO_ROOT = _repository_root()
 ARM_NAME = "TIGER_2018_grisrq_rq"
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
-TRAIN_FILE = REPO_ROOT / "results" / "stage0_build_parquet_2018" / "train.parquet"
 OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
 OUTPUT_JSON = RESULT_DIR / "item_sids.json"
 CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
@@ -85,6 +84,7 @@ GRAPH_BETA = CONFIG.GRAPH_BETA
 NUM_ANCHORS = CONFIG.NUM_ANCHORS
 USE_GRAPH = CONFIG.USE_GRAPH
 INPUT_STANDARDIZE = CONFIG.INPUT_STANDARDIZE
+REFIT_INTERVAL = CONFIG.REFIT_INTERVAL
 
 SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
 SINGLE_CARD_BATCH = 4096
@@ -319,10 +319,9 @@ def main(scale_audit: dict | None = None) -> None:
 
     set_seed(SEED + rank)
     embeddings = maybe_apply_pca(load_embeddings(EMBEDDING_FILE), PCA_DIM, SEED)
-    frame = pd.read_parquet(TRAIN_FILE)
-    train_ids = np.unique(frame["target"].to_numpy(dtype=np.int64))
-    if train_ids.size == 0 or train_ids.max() >= len(embeddings):
-        raise ValueError("training target item ids do not match embeddings")
+    # The graph asset already covers every item; the tokenizer trains on all
+    # item content (no user/behaviour split is read here).
+    train_ids = np.arange(len(embeddings), dtype=np.int64)
 
     graph = gris.load_behavior_graph(REPO_ROOT)
     if graph["nodes"] != len(embeddings):
@@ -345,7 +344,7 @@ def main(scale_audit: dict | None = None) -> None:
 
     all_embeddings = torch.from_numpy(embeddings)
     train_ids_t = torch.from_numpy(train_ids.astype(np.int64))
-    dataset = GraphDataset(fused[train_ids_t], train_ids_t)
+    dataset = GraphDataset(fused, train_ids_t)
     sampler = (DistributedSampler(dataset, num_replicas=world_size, rank=rank,
                                   shuffle=True, seed=SEED, drop_last=False)
                if world_size > 1 else None)
@@ -408,7 +407,7 @@ def main(scale_audit: dict | None = None) -> None:
                                                                   "quantization", "graph"])
 
     with torch.no_grad():
-        raw_module.init_codebook(fused[train_ids_t].to(device))
+        raw_module.init_codebook(fused.to(device))
     if world_size > 1:
         dist.barrier()
 
@@ -418,6 +417,10 @@ def main(scale_audit: dict | None = None) -> None:
     for epoch in range(1, EPOCHS + 1):
         if sampler is not None:
             sampler.set_epoch(epoch - 1)
+        if REFIT_INTERVAL > 0 and epoch > 1 and epoch % REFIT_INTERVAL == 0:
+            raw_module.refit_codebooks(fused.to(device), seed=SEED + epoch)
+            if rank == 0:
+                print("[GrIS] refit codebooks at epoch %d" % epoch, flush=True)
         epoch_t0 = time.time()
         stats = train_epoch(model, loader, device, optimizer, scheduler, graph,
                             step0=global_step, total_steps=total_steps,
