@@ -1,46 +1,80 @@
-# Issue #989 MCP determinism gate acceptance
+# Issue #989 Phase A: Stage3 acceleration vs determinism
 
-Short-run connectivity test of the #988 pre-run gate. No 1000-epoch Stage2, no
-150-epoch Stage3, no Stage4/R2.
+Single card, `TIGER_2018_base_rq_singlecard_calib_rq` SID, 10 epochs,
+`NO_EVAL=True`, `SKIP_TEST=True`, seed 42. Each run is a fresh process; the
+runner is `phase_a_runner.py`. No 150-epoch run, no Stage4/R2, no `model/*.py`
+change.
 
-## Stage2 gate (real MCP call)
+## Matrix
 
-`mcp:stage2_determinism_phase_a TIGER_2018_base_rq_deterministic_calib_rq --seed 42 --epochs 10`
+| Candidate | Runs | epoch-loss bitwise | init bitwise | checkpoint bitwise | s/epoch | 150-epoch est. |
+|---|---|---|---|---|---|---|
+| Baseline: deterministic, `compile=False` | 2 | yes | recorded once (r2), matches compile init | yes | 17.18 | 42.9 min |
+| A: deterministic strict + `compile=True`, mode `default` | 2 | yes | yes | yes | 18.63 (cold) / 15.62 (warm) | ~39-47 min |
+| B: inference/beam compile | not implemented | - | - | - | - | - |
+| C: infer batch 768/1024 | not rerun | - | - | - | - | - |
 
-- status `passed`;
-- `first_batch_sha`, `init_sha`, `epoch_loss_sha`, `sid_sha` all equal;
-- 94.0 s cold / 6.0 s warm per 10-epoch run;
-- evidence: `stage2_phase_a.json`.
+Raw: `phase_a/*/run.json`, `PHASE_A_SUMMARY.json`.
 
-## Stage3 gate (real 2x2-epoch)
+### Baseline
 
-`run_stage3_determinism_gate` with the generated
-`run_stage3_det_probe_TIGER_2018_base_rq_singlecard_calib_rq.py` on the finished
-base-RQ SID:
+- Two runs: `epoch_loss_sha = 42164184...`, `checkpoint_sha = f9c5504b...`,
+  both identical; `init_sha = 64c6e591...` recorded in run 2.
+- The initial-parameter hash is generated on the first `zero_grad` (before any
+  update), so it is the model's initial state; it matches the compile runs'
+  init hash, i.e. the model initialisation is seed-stable across modes.
 
-- status `passed`, both runs exit 0;
-- `epoch_loss_sha` and `checkpoint_sha` equal;
-- 438 s cold for the pair (2x2 epochs, one card); checkpoint binaries removed
-  after hashing (regenerable);
-- evidence: `stage3_gate.json`.
+### A: training compile while strict
 
-## Status visibility
+To keep `compile=True` under strict determinism, the runner leaves
+`GENREC_DETERMINISTIC` unset (the trainer's deterministic branch forces
+`compile=False`), sets `FAST=False`, `COMPILE=True`, `COMPILE_MODE="default"`,
+and applies the same strict flags itself; the persistent inductor/triton caches
+are the trainer's fixed ones.
 
-Both live status calls return the `determinism_gate` key
-(`stage2_status.json`, `stage3_status.json`). Its value is `null` for the legacy
-runs because those runs predate the gate; the gate value is persisted only by a
-gated launch (`stage2_worker_main` state/receipt, `write_stage3_determinism_gate`).
-We did not fabricate a `passed` value into a legacy run's state or a variant's
-launch-gate file.
+- A is **reproducible**: two runs give identical epoch-loss, init and checkpoint
+  hashes.
+- A is a **different numerical path** from the baseline: init is equal, but
+  epoch-loss (`30d87aed...`) and checkpoint (`ddcaa498...`) differ. Per the
+  issue, A cannot replace the existing baseline or be compared to it without
+  rebuilding the baseline.
+- Speed: 18.63 s/epoch cold (compile warmup), 15.62 s/epoch warm; no reliable
+  gain over the 17.18 s/epoch eager baseline. The issue's 6.65 s/epoch figure
+  belongs to `FAST=True` (non-deterministic), which cannot be used for a
+  deterministic comparison.
 
-## Negative control
+### B: inference/beam compile
 
-`pytest tools/genrec-mcp/tests/test_determinism_gate.py -q` -> **7 passed**
-(`gate_tests.log`). The tests assert: a failing gate refuses, the Stage2 worker
-gate precedes the trainer Popen, the Stage3 gate precedes its Popen, and a
-diverged probe pair yields `failed`.
+There is no inference-compile path in the frozen trainer: `torch.compile` is
+applied to the training model only and the log states "evaluation remains
+uncompiled" (`stage3_T5Train/train_HG-Rec.py:1188`). Adding it would change the
+frozen test protocol, so it is **unsupported in this issue** and not enabled.
+
+### C: inference batch
+
+`SINGLE_GPU_INFER_SIZE = 512` already records the 1024 experiment: 13.6 s/it x
+57 against 6.75 s/it x 113 at 512 (same total) and was rolled back. No metric
+benefit is expected; it was not rerun because that needs a full test cycle and
+would not change the conclusion. Keep 512.
+
+### D: data pipeline cache
+
+Optional and not run; no floating-point path change would be involved, but the
+measured per-epoch cost is dominated by the training step (training is 17 s/epoch,
+data pipeline was not the bottleneck in the 10-epoch runs).
+
+## Recommendation
+
+- Keep the production default: deterministic, `compile=False`.
+- Do **not** enable training compile by default: it is reproducible but changes
+  the numerical path and shows no reliable speedup in the strict mode.
+- Do **not** add inference compile (protocol change).
+- Keep inference batch 512.
+- If a faster deterministic path is required, the next candidate is a separate
+  baseline rebuild with compile accepted as "reproducible but different", not a
+  drop-in replacement.
 
 ## Boundaries
 
-`GATE_TEST.json` records the commit, hashes, wall times and checks; no `model/*.py`
-change and no formal training.
+No 150-epoch Stage3, no Stage4/R2, no mechanism/hyperparameter/protocol change,
+`model/*.py` zero diff.
