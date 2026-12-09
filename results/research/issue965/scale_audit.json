@@ -7,14 +7,14 @@
   "weight_decay": 0.0,
   "tau": 0.1,
   "alpha_init": 0.2,
-  "alpha_final": 0.0001,
+  "alpha_final": 0.01,
   "gradient_clip_norm": 1.0,
   "per_batch_optimizer_step": true,
   "scheduler": "LambdaLR(constant)",
   "steps_per_epoch": 3,
   "total_steps": 3,
   "losses": {
-    "contrastive": 89.5805892944336,
+    "contrastive": 102.96634928385417,
     "reconstruction": 0.0,
     "quantization": 0.0
   },
@@ -22,75 +22,75 @@
     "contrastive": 1.0,
     "reconstruction": 0.0,
     "quantization": 0.0,
-    "encoder": 0.9984628691874912,
-    "projection": 0.052479046021612304,
-    "quantizer": 0.0032180641077093394
+    "encoder": 0.9982538702760951,
+    "projection": 0.058321416483175154,
+    "quantizer": 0.003186477637836362
   },
   "grad_norm_scope": "encoder/projection/quantizer",
   "normalization_checked": true,
   "imbalance_note": "SimCIT has no reconstruction, commitment or quantisation loss (paper L121-126: the NT-Xent objective is final, 'without any other regularization terms'). reconstruction/quantization are therefore registered as absent zero terms, so the audit's auxiliary-vs-primary ratio is degenerate by construction; the only optimisation signal is contrastive and the encoder/projection/quantizer shares are the measured split of that single loss.",
   "audit_batches": 3,
-  "collision_after_1_epoch": 0.27182019754081843,
-  "raw_unique_after_1_epoch": 7225,
+  "collision_after_1_epoch": 0.19260229792380568,
+  "raw_unique_after_1_epoch": 8011,
   "post_diagnostics": {
     "levels": [
       {
         "level": 0,
-        "used_codes": 212,
-        "perplexity": 39.61900699263278,
-        "O_pi": 0.056946744575436845,
-        "K_eff": 17.560266305922173,
-        "sigma2": 4.569573502521962e-05
+        "used_codes": 243,
+        "perplexity": 53.259834681655036,
+        "O_pi": 0.04414164406986468,
+        "K_eff": 22.654344238226866,
+        "sigma2": 4.782021278515458e-05
       },
       {
         "level": 1,
-        "used_codes": 232,
-        "perplexity": 48.379242540338694,
-        "O_pi": 0.04521896472794184,
-        "K_eff": 22.114615096043476,
-        "sigma2": 4.569573502521962e-05
+        "used_codes": 242,
+        "perplexity": 61.09136969186451,
+        "O_pi": 0.03471678975062127,
+        "K_eff": 28.80450661432786,
+        "sigma2": 4.782021278515458e-05
       },
       {
         "level": 2,
-        "used_codes": 237,
-        "perplexity": 74.93077564988623,
-        "O_pi": 0.025206406381791682,
-        "K_eff": 39.67245409176489,
-        "sigma2": 4.569573502521962e-05
+        "used_codes": 250,
+        "perplexity": 91.22533120218053,
+        "O_pi": 0.01962812456816464,
+        "K_eff": 50.94730250601352,
+        "sigma2": 4.782021278515458e-05
       }
     ],
-    "sigma2": 4.569573502521962e-05,
+    "sigma2": 4.782021278515458e-05,
     "sigma2_mode": "1.0*Var(Z)",
     "active_codes": [
-      212,
-      232,
-      237
+      243,
+      242,
+      250
     ],
     "perplexity": [
-      39.61900699263278,
-      48.379242540338694,
-      74.93077564988623
+      53.259834681655036,
+      61.09136969186451,
+      91.22533120218053
     ],
     "O_pi_per_level": [
-      0.056946744575436845,
-      0.04521896472794184,
-      0.025206406381791682
+      0.04414164406986468,
+      0.03471678975062127,
+      0.01962812456816464
     ],
     "K_eff_per_level": [
-      17.560266305922173,
-      22.114615096043476,
-      39.67245409176489
+      22.654344238226866,
+      28.80450661432786,
+      50.94730250601352
     ],
-    "O_pi": 0.056946744575436845,
-    "K_eff": 17.560266305922173,
-    "collision": 0.27182019754081843,
-    "raw_unique": 7225,
+    "O_pi": 0.04414164406986468,
+    "K_eff": 22.654344238226866,
+    "collision": 0.19260229792380568,
+    "raw_unique": 8011,
     "items": 9922,
     "reload_differing_items": 0,
     "checkpoint_simcit": {
       "tau": 0.1,
       "alpha_init": 0.2,
-      "alpha_final": 0.0001,
+      "alpha_final": 0.01,
       "codebook_shared": false,
       "projection_hidden": [
         128

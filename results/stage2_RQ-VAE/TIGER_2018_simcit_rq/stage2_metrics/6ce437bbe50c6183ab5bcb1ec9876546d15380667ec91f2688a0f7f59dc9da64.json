@@ -1,0 +1,107 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_simcit_rq",
+  "run_id": "stage2_f452a590dc4d44a89fe689d1183c80ac",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f452a590dc4d44a89fe689d1183c80ac/TIGER_2018_simcit_rq/result/item_sids.json",
+    "sha256": "6ce437bbe50c6183ab5bcb1ec9876546d15380667ec91f2688a0f7f59dc9da64"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f452a590dc4d44a89fe689d1183c80ac/TIGER_2018_simcit_rq/result/item_sids.json",
+  "sid_sha256": "6ce437bbe50c6183ab5bcb1ec9876546d15380667ec91f2688a0f7f59dc9da64",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 0.869582745414231,
+  "l1_distinct": 138,
+  "distinct_l2_prefixes": 2751,
+  "distinct_trigrams": 7467,
+  "distinct_full": 9922,
+  "l3_collision": 0.24742995363837939,
+  "l4_collision": 0.0,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l3_refinement_gain_bits": 1.7291148654651272,
+  "conditional_g3_bits": 4.926178825130865,
+  "entropy_bits": {
+    "L1": 5.443507631547581,
+    "L2": 6.250597207509602,
+    "L3": 6.655293690595992
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f452a590dc4d44a89fe689d1183c80ac/TIGER_2018_simcit_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.2474 < 0.40; measured quantisation error 5.870 (band 0.035-0.100) and effective rank 10.87 (limit 8.0); WARNING quantisation error 5.870 is above 0.100: the vectors are pressed together | effective rank 10.87 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it",
+    "collision": 0.24742995363837939,
+    "quant_error": 5.870012858105724,
+    "effective_rank": 10.873876751351439,
+    "warnings": [
+      "quantisation error 5.870 is above 0.100: the vectors are pressed together",
+      "effective rank 10.87 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+    ],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "codebook_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 138,
+        "perplexity": 43.517013090596116,
+        "O_pi": 0.04464340095031104,
+        "K_eff": 22.39972714249569,
+        "sigma2": 9.122728079091758e-05
+      },
+      {
+        "level": 1,
+        "used_codes": 195,
+        "perplexity": 76.14076751385943,
+        "O_pi": 0.023457916314883587,
+        "K_eff": 42.62953224730875,
+        "sigma2": 9.122728079091758e-05
+      },
+      {
+        "level": 2,
+        "used_codes": 215,
+        "perplexity": 100.79593802305762,
+        "O_pi": 0.01565535100410901,
+        "K_eff": 63.87592330172177,
+        "sigma2": 9.122728079091758e-05
+      }
+    ],
+    "sigma2": 9.122728079091758e-05,
+    "sigma2_mode": "1.0*Var(Z)",
+    "active_codes": [
+      138,
+      195,
+      215
+    ],
+    "perplexity": [
+      43.517013090596116,
+      76.14076751385943,
+      100.79593802305762
+    ],
+    "O_pi_per_level": [
+      0.04464340095031104,
+      0.023457916314883587,
+      0.01565535100410901
+    ],
+    "K_eff_per_level": [
+      22.39972714249569,
+      42.62953224730875,
+      63.87592330172177
+    ],
+    "O_pi": 0.04464340095031104,
+    "K_eff": 22.39972714249569,
+    "collision": 0.24742995363837939,
+    "raw_unique": 7467,
+    "items": 9922
+  },
+  "notes": "issue966 manual layer record; official checkpoint-exported SID; conditional_g3_bits=H(L3|L2)"
+}

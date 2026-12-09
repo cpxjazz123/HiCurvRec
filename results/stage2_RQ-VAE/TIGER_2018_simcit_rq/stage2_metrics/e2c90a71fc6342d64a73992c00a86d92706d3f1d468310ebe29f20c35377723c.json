@@ -1,0 +1,104 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_simcit_rq",
+  "run_id": "stage2_ddb490ada0194b6697eec736f1efbc2b",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ddb490ada0194b6697eec736f1efbc2b/TIGER_2018_simcit_rq/result/item_sids.json",
+    "sha256": "e2c90a71fc6342d64a73992c00a86d92706d3f1d468310ebe29f20c35377723c"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ddb490ada0194b6697eec736f1efbc2b/TIGER_2018_simcit_rq/result/item_sids.json",
+  "sid_sha256": "e2c90a71fc6342d64a73992c00a86d92706d3f1d468310ebe29f20c35377723c",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": 0.9509171537996371,
+  "l1_distinct": 163,
+  "distinct_l2_prefixes": 3843,
+  "distinct_trigrams": 8313,
+  "distinct_full": 9922,
+  "l3_collision": 0.162164886111671,
+  "l4_collision": 0.0,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l3_refinement_gain_bits": 1.8788813448204094,
+  "conditional_g3_bits": 4.742035406290127,
+  "entropy_bits": {
+    "L1": 6.414425557042842,
+    "L2": 6.797690631498776,
+    "L3": 6.620916751110537
+  },
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ddb490ada0194b6697eec736f1efbc2b/TIGER_2018_simcit_rq/result/item_sids.json",
+    "allow": false,
+    "reason": "checkpoint unreadable: ValueError('no encoder.mlp linear layers in the checkpoint')",
+    "collision": 0.162164886111671,
+    "quant_error": null,
+    "effective_rank": null,
+    "warnings": [],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "codebook_diagnostics": {
+    "levels": [
+      {
+        "level": 0,
+        "used_codes": 163,
+        "perplexity": 85.29714550699912,
+        "O_pi": 0.015704961916006736,
+        "K_eff": 63.67414358265873,
+        "sigma2": 9.830087219597772e-05
+      },
+      {
+        "level": 1,
+        "used_codes": 205,
+        "perplexity": 111.25224443529576,
+        "O_pi": 0.012848738604980975,
+        "K_eff": 77.82865156991656,
+        "sigma2": 9.830087219597772e-05
+      },
+      {
+        "level": 2,
+        "used_codes": 218,
+        "perplexity": 98.42253368982746,
+        "O_pi": 0.014682595195965337,
+        "K_eff": 68.10785059815531,
+        "sigma2": 9.830087219597772e-05
+      }
+    ],
+    "sigma2": 9.830087219597772e-05,
+    "sigma2_mode": "1.0*Var(Z)",
+    "active_codes": [
+      163,
+      205,
+      218
+    ],
+    "perplexity": [
+      85.29714550699912,
+      111.25224443529576,
+      98.42253368982746
+    ],
+    "O_pi_per_level": [
+      0.015704961916006736,
+      0.012848738604980975,
+      0.014682595195965337
+    ],
+    "K_eff_per_level": [
+      63.67414358265873,
+      77.82865156991656,
+      68.10785059815531
+    ],
+    "O_pi": 0.015704961916006736,
+    "K_eff": 63.67414358265873,
+    "collision": 0.162164886111671,
+    "raw_unique": 8313,
+    "items": 9922
+  },
+  "notes": "issue966 manual layer record; official checkpoint-exported SID; conditional_g3_bits=H(L3|L2)"
+}
