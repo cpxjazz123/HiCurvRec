@@ -1,0 +1,45 @@
+{
+  "schema": "genrec.issue971.copy_manifest/1",
+  "source": "stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_v39_rq",
+  "purpose": "graphffl v39 = v37 directed kernel with K_eff = 1 + 0.5(K_geo-1) damping (issue 971)",
+  "source_files": 16,
+  "destination_files": 23,
+  "identical": [
+    "graphffl.py",
+    "tests/test_reference.py",
+    "tests/test_graphcoord_mutation.py",
+    "model/layers.py",
+    "graphcoord.py",
+    "scripts/grad_check.py",
+    "model/__init__.py",
+    "tests/test_trainer_wiring.py",
+    "model/model.py",
+    "tests/test_graphffl.py",
+    "model/utils.py",
+    "graphcoord_reference.py",
+    "tests/test_graphcoord_known.py",
+    "tests/test_graphcoord_grad.py"
+  ],
+  "modified": [
+    "scripts/ddp_smoke.py",
+    "train_rqvae.py"
+  ],
+  "added": [
+    "curvediff_v39.py",
+    "geokernel_v39_ffl.py",
+    "scripts/build_target_v39.py",
+    "scripts/cuda_smoke.py",
+    "tests/test_geokernel_v39_ffl.py",
+    "tests/test_l1_guard_capacity.py",
+    "tests/test_v39_mutations.py"
+  ],
+  "removed": [],
+  "model_zero_diff": true,
+  "frozen_module_zero_diff": {
+    "graphffl.py": true,
+    "graphcoord.py": true,
+    "graphcoord_reference.py": true
+  },
+  "copied_from_v37_v38_or_closed_candidate": false
+}

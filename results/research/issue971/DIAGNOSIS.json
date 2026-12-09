@@ -1,0 +1,86 @@
+{
+  "schema": "genrec.issue971.diagnosis/1",
+  "target": {
+    "sha256": "dd3ffd03772805ad87efc9cf2b99d2262b6f20728183d3b9f9dfa59a75159ffd",
+    "digest": "90ff5522d598717f0450b3bbac1e623c252afe8a905ffd06f751aed696d76277",
+    "valid": 6883,
+    "motif_edges": 71310,
+    "asymmetric_edges": 135030,
+    "beta": 0.5,
+    "gain": 0.19803038547465807
+  },
+  "kernel": {
+    "kernel_min": 0.9101724630945793,
+    "kernel_q25": 0.9212722629857885,
+    "kernel_q50": 0.9749197909308417,
+    "kernel_q75": 1.0402133299086214,
+    "kernel_max": 1.0975027140175595,
+    "kernel_mean": 0.9828471028901065,
+    "enhanced_share": 0.41062964521105033,
+    "damped_share": 0.5893703547889496,
+    "kernel_undamped_min": 0.8203449261891588,
+    "kernel_undamped_q50": 0.9498395818616834,
+    "kernel_undamped_max": 1.195005428035119,
+    "kernel_undamped_mean": 0.9656942057802127
+  },
+  "spectra": {
+    "v39": {
+      "top5": [
+        2174.3675531990025,
+        189.0991689752988,
+        176.7112450792634,
+        105.74219219320372,
+        103.03111153747251
+      ],
+      "effective_rank": 4.23254409064673
+    },
+    "v37": {
+      "top5": [
+        2054.2771388817596,
+        180.59374829799236,
+        170.0875134133915,
+        98.59182426988873,
+        94.16060894369082
+      ],
+      "effective_rank": 4.2402533474654565
+    },
+    "frozen_498": {
+      "top5": [
+        1.4860990462483563,
+        1.2774833797343876,
+        1.2500000434659073,
+        1.2499999917956344,
+        1.2499999686247336
+      ],
+      "effective_rank": 31.10076625099704
+    },
+    "directed_unweighted": {
+      "top5": [
+        2296.471699072378,
+        198.8878238161704,
+        182.9229375291634,
+        114.23354904674483,
+        112.18658166351207
+      ],
+      "effective_rank": 4.24510941608063
+    }
+  },
+  "comparisons": {
+    "v39_vs_v37": {
+      "shared_valid": 6883,
+      "procrustes_residual": 0.1298919392139885
+    },
+    "v37_vs_frozen": {
+      "shared_valid": 6883,
+      "procrustes_residual": 1.3260233452666756
+    }
+  },
+  "hypothesis": {
+    "requirement": "effective rank > 4.240253346302413",
+    "observed": 4.23254409064673,
+    "met": false,
+    "action": "record and stop; no second-stage run"
+  },
+  "note_asym": "expected 135104 from v37; damping collapses 74 near-equal weight pairs into exact float equality in (out-out.T).nnz while motif_edges stays 71310",
+  "training_started": false
+}
