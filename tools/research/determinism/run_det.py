@@ -19,6 +19,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 
 
+def prepare_out(out: Path) -> None:
+    """Create the redirected result/log directories a trainer saves into."""
+    (out / "result").mkdir(parents=True, exist_ok=True)
+    (out / "logs").mkdir(parents=True, exist_ok=True)
+
+
 def parse() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tree", required=True, help="ARM tree path or reproduce/<arm>")
@@ -88,6 +94,7 @@ def main() -> None:
                     "OUTPUT_JSON": "item_sids.json", "CHECKPOINT": "rqvae_best.pth",
                     "LOG_DIR": "logs", "METRICS_PATH": "logs/training_metrics.jsonl"}[attr]
             setattr(module, attr, out / name)
+    prepare_out(out)
     started = time.time()
     if not hasattr(module, "main"):
         raise SystemExit("ARM has no main(): " + str(entry))

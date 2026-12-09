@@ -32,6 +32,19 @@ STAGE3_DIR = REPO / "stage3_T5Train"
 RESULT3_ROOT = REPO / "results/stage3_T5Train"
 
 PY2 = "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9"
+
+# Issue #987: every MCP-launched child is deterministic by default. The opt-out is
+# explicit and must be visible in the status payloads.
+if os.environ.get("GENREC_ALLOW_NONDETERMINISTIC") != "1":
+    os.environ.setdefault("GENREC_DETERMINISTIC", "1")
+    os.environ.setdefault("DETERMINISM_SEED", "42")
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+    os.environ.setdefault("MKL_NUM_THREADS", "1")
+    _det_boot = str(REPO / "tools" / "research" / "determinism")
+    if _det_boot not in os.environ.get("PYTHONPATH", "").split(os.pathsep):
+        os.environ["PYTHONPATH"] = _det_boot + os.pathsep + os.environ.get("PYTHONPATH", "")
 PY3 = "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10"
 
 STAGE2_ARTIFACTS = ("rqvae_best.pth", "sids_raw.npy", "sids_for_hgrec.npy", "item_sids.json")
@@ -1334,6 +1347,17 @@ def _stage3_parent():
     cache = prepare(sysconfig.get_paths()["purelib"])
     phase("dependency staging ready: " + (str(cache) if cache else "source fallback"))
     env = os.environ.copy()
+    if os.environ.get("GENREC_ALLOW_NONDETERMINISTIC") == "1":
+        env["GENREC_DETERMINISTIC"] = "0"
+    else:
+        # Issue #987: Stage3 harness must not lose the deterministic default.
+        env["GENREC_DETERMINISTIC"] = "1"
+        env["DETERMINISM_SEED"] = env.get("DETERMINISM_SEED", "42")
+        env["CUBLAS_WORKSPACE_CONFIG"] = env.get("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        env["OMP_NUM_THREADS"] = env.get("OMP_NUM_THREADS", "1")
+        env["OPENBLAS_NUM_THREADS"] = env.get("OPENBLAS_NUM_THREADS", "1")
+        env["MKL_NUM_THREADS"] = env.get("MKL_NUM_THREADS", "1")
+        env["PYTHONHASHSEED"] = env.get("PYTHONHASHSEED", env["DETERMINISM_SEED"])
     if cache is not None:
         env["PYTHONPATH"] = str(cache) + os.pathsep + env.get("PYTHONPATH", "")
     env.update({{
@@ -2530,6 +2554,41 @@ def tool_stage2_stop(source_dir: str) -> dict:
     }
 
 
+def tool_stage2_determinism_phase_a(tree: str, seed: int = 42, epochs: int = 10) -> dict:
+    """Run two 10-epoch deterministic Stage2 probes of one tree and compare their hashes."""
+    resolved, problem = resolve_stage2_tree(tree)
+    if resolved is None:
+        return {"status": "refused", "refused": problem}
+    out_root = REPO / "results" / "research" / "issue987" / "phase_a" / resolved.name
+    runs = []
+    for index in (1, 2):
+        out = out_root / f"run{index}"
+        out.mkdir(parents=True, exist_ok=True)
+        cmd = [PY2, str(REPO / "tools" / "research" / "determinism" / "run_det.py"),
+               "--tree", str(resolved), "--seed", str(int(seed)),
+               "--epochs", str(int(epochs)), "--out", str(out)]
+        env = {**os.environ, "GENREC_DETERMINISTIC": "1",
+               "DETERMINISM_SEED": str(int(seed)), "GENREC_SINGLE_GPU": "1"}
+        try:
+            done = subprocess.run(cmd, env=env, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, text=True, timeout=1800)
+            code, tail = done.returncode, done.stdout[-2000:]
+        except (OSError, subprocess.SubprocessError) as exc:
+            code, tail = -1, str(exc)
+        run_json = out / "run.json"
+        block = json.loads(run_json.read_text()) if run_json.is_file() else {}
+        runs.append({"run": index, "exit_code": code, "block": block, "log_tail": tail})
+    keys = ("first_batch_sha", "init_sha", "epoch_loss_sha", "sid_sha")
+    first, second = runs[0]["block"], runs[1]["block"]
+    compare = {key: (first.get(key) is not None and first.get(key) == second.get(key))
+               for key in keys}
+    passed = all(compare.values()) and all(run["exit_code"] == 0 for run in runs)
+    return {"status": "passed" if passed else "failed", "tree": resolved.name,
+            "seed": int(seed), "epochs": int(epochs), "compare": compare,
+            "deterministic_env": os.environ.get("GENREC_DETERMINISTIC") == "1",
+            "runs": runs}
+
+
 def tool_stage2_status(source_dir: str) -> dict:
     """Read-only: where the Stage2 run for one tree stands. Starts nothing."""
     tree, problem = resolve_stage2_tree(source_dir)
@@ -2839,6 +2898,9 @@ def tool_stage3_status(item_sids: str | None = None) -> dict:
             "global_train_batch": (train_start or {}).get("global_train_batch"),
             "infer_batch_per_process": (train_start or {}).get("infer_size"),
             "cuda_visible_devices": (train_start or {}).get("cuda_visible_devices"),
+            "deterministic": os.environ.get("GENREC_DETERMINISTIC") == "1",
+            "fast": os.environ.get("GENREC_DETERMINISTIC") != "1",
+            "compile": os.environ.get("GENREC_STAGE3_COMPILE", "1") != "0",
         },
         "latest_train": latest_train,
         "progress": progress,
@@ -3634,6 +3696,12 @@ TOOLS: dict[str, dict] = {
         "Python test suites with the project Stage2 interpreter; does not launch "
         "the formal Stage2 trainer.",
     },
+    "stage2_determinism_phase_a": {
+        "fn": tool_stage2_determinism_phase_a,
+        "args": {"tree": "string", "seed": "integer", "epochs": "integer"},
+        "description": "Run two 10-epoch deterministic Stage2 probes of one tree and compare "
+                       "first-batch/init/epoch-loss/SID hashes (issue #987 Phase A).",
+    },
     "stage2_stop": {
         "fn": tool_stage2_stop,
         "args": {"source_dir": "string"},
@@ -3707,6 +3775,18 @@ def tool_schema(name: str) -> dict:
     }
 
 
+def deterministic_metadata() -> dict:
+    """Issue #987: the bootstrap identity every start/status payload carries."""
+    import hashlib as _hashlib
+    keys = ("GENREC_DETERMINISTIC", "DETERMINISM_SEED", "CUBLAS_WORKSPACE_CONFIG",
+            "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "PYTHONHASHSEED")
+    snapshot = json.dumps({key: os.environ.get(key) for key in keys}, sort_keys=True)
+    return {"deterministic": os.environ.get("GENREC_DETERMINISTIC") == "1",
+            "nondeterministic_opt_out": os.environ.get("GENREC_ALLOW_NONDETERMINISTIC") == "1",
+            "bootstrap_version": "issue987.v1",
+            "bootstrap_env_sha256": _hashlib.sha256(snapshot.encode()).hexdigest()}
+
+
 def dispatch_tool(name: str, arguments: dict) -> tuple[str, bool]:
     if name not in TOOLS:
         return json.dumps({"error": f"unknown tool {name}"}), True
@@ -3722,7 +3802,13 @@ def dispatch_tool(name: str, arguments: dict) -> tuple[str, bool]:
         else:
             kwargs[arg] = None
     try:
-        return json.dumps(spec["fn"](**kwargs), indent=2, default=str), False
+        result = spec["fn"](**kwargs)
+        if isinstance(result, dict) and name in (
+                "stage2_start", "stage2_status", "stage2_stop",
+                "stage3_start", "stage3_status"):
+            for key, value in deterministic_metadata().items():
+                result.setdefault(key, value)
+        return json.dumps(result, indent=2, default=str), False
     except Exception as exc:  # a tool failure must not kill the server
         return json.dumps({"error": f"{type(exc).__name__}: {exc}"}), True
 

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT / "tools" / "genrec-mcp" / "server.py"
 
 #: The tools this server serves. Order is the order of `tools/list`.
-TOOL_NAMES = ("stage2_start", "stage2_status", "stage2_stop")
+TOOL_NAMES = ("stage2_start", "stage2_status", "stage2_stop", "stage2_determinism_phase_a")
 
 
 def load_shared():

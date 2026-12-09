@@ -118,3 +118,24 @@ write xd://mcp__stage2_stage2_status
 | `unavailable` / 工具不可见 | 请用户 `/mcp reconnect genrec` |
 
 同一任务禁止重复启动；被拒绝时不要用 `nohup` 手工补一刀。
+
+## Determinism (Issue #987)
+
+MCP now launches Stage2 deterministically by default: the server process sets
+`GENREC_DETERMINISTIC=1`, `CUBLAS_WORKSPACE_CONFIG=:4096:8`,
+`OMP/OPENBLAS/MKL_NUM_THREADS=1`, `PYTHONHASHSEED=42`, and prepends
+`tools/research/determinism` to `PYTHONPATH` so `sitecustomize.py` runs before the
+trainer imports torch. The bootstrap re-applies strict flags after the tree's own
+`set_seed`, binds sklearn KMeans to `random_state=seed, n_init=1, lloyd`, and
+injects a fixed DataLoader generator when a loader shuffles without one.
+
+- `stage2_status` reports `deterministic` and `nondeterministic_opt_out`.
+- `stage2_start` reply carries the same fields.
+- The Phase A gate is `stage2_determinism_phase_a <tree> --seed 42 --epochs 10`:
+  two fresh 10-epoch runs; `first_batch_sha`, `init_sha`, `epoch_loss_sha`,
+  `sid_sha` must all compare equal. Output lands under
+  `results/research/issue987/phase_a/<tree>/run{1,2}`.
+- Old path only with `GENREC_ALLOW_NONDETERMINISTIC=1`; status then shows
+  `nondeterministic_opt_out: true`.
+- Infrastructure changes require `/mcp reconnect genrec` (or killing the stage2
+  server) before they take effect.

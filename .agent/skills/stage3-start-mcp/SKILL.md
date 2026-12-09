@@ -115,3 +115,17 @@ write xd://mcp__stage3_stage3_start
 | `error_markers` 非空 / 日志有 CUDA OOM | 与别的训练抢卡（4 卡布局每卡约 28 GB） | 先腾出 GPU 再重试 |
 | 单卡跑到 test 阶段 OOM（`[test]` 之前就 `cuda out of memory`） | 单卡显存小于 4 卡的 46 GB 卡，`INFER_SIZE=1024` 的 beam 生成装不下 | 调小 trainer 的 `SINGLE_GPU_INFER_SIZE` 后重连 MCP 再跑；infer batch 不影响指标，调它不改 `test_final.json` 的数字 |
 | 单卡 train 阶段就 OOM | 单卡显存小于 4 卡每 rank 的 train 峰值 | 同样下调 `SINGLE_GPU_INFER_SIZE` 之外的 batch 需要改 `BATCH_SIZE`，那会改全局 batch 语义——先报给用户再动 |
+
+## Determinism (Issue #987)
+
+`stage3_start` sets `GENREC_DETERMINISTIC=1` in the harness/trainer environment
+unless `GENREC_ALLOW_NONDETERMINISTIC=1`; the harness copies `os.environ` and
+must not override it. In deterministic mode the trainer keeps `FAST=False`
+(compile stays enabled) and the #975 bitwise behaviour applies.
+
+- `stage3_status`'s `launch` block reports `deterministic`, `fast`, `compile`.
+- Behaviour evidence is #975's three identical runs (1,744 hits x3, checkpoint
+  `b5e6d415...` x3, span 0). Issue #987 does not rerun Stage3 and does no
+  Stage4/R2.
+- `GENREC_ALLOW_NONDETERMINISTIC=1` is the explicit throughput opt-out and shows
+  up in status; never use it for a result that will be compared.

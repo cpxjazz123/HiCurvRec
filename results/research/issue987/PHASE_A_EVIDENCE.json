@@ -1,0 +1,265 @@
+{
+  "schema": "genrec.issue987.phase_a/1",
+  "issue": 987,
+  "epochs": 10,
+  "seed": 42,
+  "trees": {
+    "TIGER_2018_base_rq_deterministic_calib_rq": {
+      "model_zero_diff_vs_source": true,
+      "source": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_2018_base_rq/model",
+      "source_files": {
+        "__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "layers.py": "0d5eacf6b3cbfe8874c2b8d54f7c7554de1ade392ae8b54521b53cecec4c994a",
+        "model.py": "f00683ecbc87888890b587cd34eb496c779360ea7c724f6f0e53cd8aaa4d23c1",
+        "utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac"
+      },
+      "files": {
+        "__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "layers.py": "0d5eacf6b3cbfe8874c2b8d54f7c7554de1ade392ae8b54521b53cecec4c994a",
+        "model.py": "f00683ecbc87888890b587cd34eb496c779360ea7c724f6f0e53cd8aaa4d23c1",
+        "utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac"
+      },
+      "runs": [
+        {
+          "run": 1,
+          "run_json": "/fs04/ar57/wenyu/GeneRec/results/research/issue987/phase_a/TIGER_2018_base_rq_deterministic_calib_rq/run1/run.json",
+          "block": {
+            "schema": "genrec.determinism/1",
+            "arm": "TIGER_2018_base_rq_deterministic_calib_rq",
+            "seed": 42,
+            "epochs": 10,
+            "mode": "STRICT",
+            "env": {
+              "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "42"
+            },
+            "torch": "2.8.0+cu128",
+            "cuda": "12.8",
+            "deterministic_algorithms": true,
+            "tf32_matmul": false,
+            "first_batch_sha": "2fbf28cab20eb652b8c582d4b5a4b8b22b60de3cf6d48301be30456ca683e60f",
+            "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+            "epoch_loss_sha": "08bdcd3aab82c1779de46ea0bf14573793a44571c31e5453c6924aba15f2b5fb",
+            "sid_sha": "8bdbffcc5e2a729b862db581ab67686b63dced9676996b8f25ea562227626639",
+            "wall_s": 57.651
+          },
+          "metrics_bytes": 4019
+        },
+        {
+          "run": 2,
+          "run_json": "/fs04/ar57/wenyu/GeneRec/results/research/issue987/phase_a/TIGER_2018_base_rq_deterministic_calib_rq/run2/run.json",
+          "block": {
+            "schema": "genrec.determinism/1",
+            "arm": "TIGER_2018_base_rq_deterministic_calib_rq",
+            "seed": 42,
+            "epochs": 10,
+            "mode": "STRICT",
+            "env": {
+              "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "42"
+            },
+            "torch": "2.8.0+cu128",
+            "cuda": "12.8",
+            "deterministic_algorithms": true,
+            "tf32_matmul": false,
+            "first_batch_sha": "2fbf28cab20eb652b8c582d4b5a4b8b22b60de3cf6d48301be30456ca683e60f",
+            "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+            "epoch_loss_sha": "08bdcd3aab82c1779de46ea0bf14573793a44571c31e5453c6924aba15f2b5fb",
+            "sid_sha": "8bdbffcc5e2a729b862db581ab67686b63dced9676996b8f25ea562227626639",
+            "wall_s": 7.333
+          },
+          "metrics_bytes": 3993
+        }
+      ],
+      "compare": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "bitwise_identical": true,
+      "wall_s": [
+        57.651,
+        7.333
+      ]
+    },
+    "TIGER_2018_graphm4_geokernel_v32_rq": {
+      "model_zero_diff_vs_source": true,
+      "source": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphm4_rq/model",
+      "source_files": {
+        "__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+        "model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+        "utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c"
+      },
+      "files": {
+        "__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+        "model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+        "utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c"
+      },
+      "runs": [
+        {
+          "run": 1,
+          "run_json": "/fs04/ar57/wenyu/GeneRec/results/research/issue987/phase_a/TIGER_2018_graphm4_geokernel_v32_rq/run1/run.json",
+          "block": {
+            "schema": "genrec.determinism/1",
+            "arm": "TIGER_2018_graphm4_geokernel_v32_rq",
+            "seed": 42,
+            "epochs": 10,
+            "mode": "STRICT",
+            "env": {
+              "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "42"
+            },
+            "torch": "2.8.0+cu128",
+            "cuda": "12.8",
+            "deterministic_algorithms": true,
+            "tf32_matmul": false,
+            "first_batch_sha": "79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e",
+            "init_sha": "fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c",
+            "epoch_loss_sha": "c4646ff611333efc99007ce4cb670ae6f2c4e1a2b8169a6b79cda89aa6e94c2b",
+            "sid_sha": "393e4edd5f6a7350ccf7a5f44b6966ef1a63a7387600a79d0cbb84d6825a131d",
+            "wall_s": 7.946
+          },
+          "metrics_bytes": 6429
+        },
+        {
+          "run": 2,
+          "run_json": "/fs04/ar57/wenyu/GeneRec/results/research/issue987/phase_a/TIGER_2018_graphm4_geokernel_v32_rq/run2/run.json",
+          "block": {
+            "schema": "genrec.determinism/1",
+            "arm": "TIGER_2018_graphm4_geokernel_v32_rq",
+            "seed": 42,
+            "epochs": 10,
+            "mode": "STRICT",
+            "env": {
+              "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "42"
+            },
+            "torch": "2.8.0+cu128",
+            "cuda": "12.8",
+            "deterministic_algorithms": true,
+            "tf32_matmul": false,
+            "first_batch_sha": "79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e",
+            "init_sha": "fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c",
+            "epoch_loss_sha": "c4646ff611333efc99007ce4cb670ae6f2c4e1a2b8169a6b79cda89aa6e94c2b",
+            "sid_sha": "393e4edd5f6a7350ccf7a5f44b6966ef1a63a7387600a79d0cbb84d6825a131d",
+            "wall_s": 7.239
+          },
+          "metrics_bytes": 6428
+        }
+      ],
+      "compare": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "bitwise_identical": true,
+      "wall_s": [
+        7.946,
+        7.239
+      ]
+    },
+    "TIGER_2018_graphffl_geokernel_v40_rq": {
+      "model_zero_diff_vs_source": true,
+      "source": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq/model",
+      "source_files": {
+        "__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+        "model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+        "utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c"
+      },
+      "files": {
+        "__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+        "model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+        "utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c"
+      },
+      "runs": [
+        {
+          "run": 1,
+          "run_json": "/fs04/ar57/wenyu/GeneRec/results/research/issue987/phase_a/TIGER_2018_graphffl_geokernel_v40_rq/run1/run.json",
+          "block": {
+            "schema": "genrec.determinism/1",
+            "arm": "TIGER_2018_graphffl_geokernel_v40_rq",
+            "seed": 42,
+            "epochs": 10,
+            "mode": "STRICT",
+            "env": {
+              "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "42"
+            },
+            "torch": "2.8.0+cu128",
+            "cuda": "12.8",
+            "deterministic_algorithms": true,
+            "tf32_matmul": false,
+            "first_batch_sha": "79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e",
+            "init_sha": "fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c",
+            "epoch_loss_sha": "c4646ff611333efc99007ce4cb670ae6f2c4e1a2b8169a6b79cda89aa6e94c2b",
+            "sid_sha": "393e4edd5f6a7350ccf7a5f44b6966ef1a63a7387600a79d0cbb84d6825a131d",
+            "wall_s": 7.163
+          },
+          "metrics_bytes": 6425
+        },
+        {
+          "run": 2,
+          "run_json": "/fs04/ar57/wenyu/GeneRec/results/research/issue987/phase_a/TIGER_2018_graphffl_geokernel_v40_rq/run2/run.json",
+          "block": {
+            "schema": "genrec.determinism/1",
+            "arm": "TIGER_2018_graphffl_geokernel_v40_rq",
+            "seed": 42,
+            "epochs": 10,
+            "mode": "STRICT",
+            "env": {
+              "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "42"
+            },
+            "torch": "2.8.0+cu128",
+            "cuda": "12.8",
+            "deterministic_algorithms": true,
+            "tf32_matmul": false,
+            "first_batch_sha": "79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e",
+            "init_sha": "fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c",
+            "epoch_loss_sha": "c4646ff611333efc99007ce4cb670ae6f2c4e1a2b8169a6b79cda89aa6e94c2b",
+            "sid_sha": "393e4edd5f6a7350ccf7a5f44b6966ef1a63a7387600a79d0cbb84d6825a131d",
+            "wall_s": 7.719
+          },
+          "metrics_bytes": 6424
+        }
+      ],
+      "compare": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "bitwise_identical": true,
+      "wall_s": [
+        7.163,
+        7.719
+      ]
+    }
+  },
+  "all_bitwise_identical": true,
+  "all_model_zero_diff": true
+}

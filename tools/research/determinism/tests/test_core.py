@@ -15,3 +15,10 @@ def test_hash_helpers():
     import torch
     assert core.hash_tensors([torch.tensor([1, 2])]) == core.hash_tensors([torch.tensor([1, 2])])
     assert core.hash_tensors([torch.tensor([1, 2])]) != core.hash_tensors([torch.tensor([1, 3])])
+
+
+def test_prepare_out_creates_trainer_save_directories(tmp_path):
+    from tools.research.determinism import run_det
+    run_det.prepare_out(tmp_path)
+    assert (tmp_path / "result").is_dir()
+    assert (tmp_path / "logs").is_dir()
