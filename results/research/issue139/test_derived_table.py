@@ -155,3 +155,46 @@ def test_handcrafted_beam_gap_sign_and_sibling_count():
     assert math.isfinite(failed_gap.item()) and failed_gap.item() > 0
     assert module.sibling_count(torch.tensor([[0, 0, 1, 1]]), slot_fill,
                                 torch.tensor([0])).item() == 2
+
+
+def _reference_rows(arrays, item_sids, checkpoint_sha, sid_sha):
+    """The pre-vectorisation row logic, kept as the exactness oracle."""
+    rows = []
+    for index in range(len(arrays["global_row"])):
+        values = [int(arrays[column][index]) for column in module.DERIVED_COLUMNS]
+        target = module._target_codes(int(arrays["target_item"][index]), item_sids)
+        head = [int(arrays[f"L{step}_gap"][index]) for step in (1, 2, 3)]
+        head += [int(arrays[f"L{step}_sib"][index]) for step in (1, 2, 3)]
+        head += list(target)
+        head += [int(arrays[f"L{step}_beam"][index]) for step in (1, 2, 3)]
+        rows.append(values + head + [checkpoint_sha, sid_sha])
+    return rows
+
+
+def test_vectorised_table_matches_the_row_reference_exactly(tmp_path):
+    rng = np.random.default_rng(7)
+    n = 257
+    arrays = {column: rng.integers(-1000, 1000, size=n, dtype=np.int64)
+              for column in module.DERIVED_COLUMNS}
+    arrays["global_row"] = np.arange(n, dtype=np.int64)
+    arrays["identity_json"] = np.array(json.dumps({
+        "checkpoint_sha256": "a" * 64, "sid_sha256": "b" * 64}))
+    arrays["target_item"] = rng.integers(-2, 40, size=n, dtype=np.int64)
+    for step in (1, 2, 3):
+        arrays[f"L{step}_gap"] = rng.integers(-5000, 5000, size=n, dtype=np.int64)
+        arrays[f"L{step}_sib"] = rng.integers(0, 20, size=n, dtype=np.int64)
+        arrays[f"L{step}_beam"] = rng.integers(-1, 20, size=n, dtype=np.int64)
+    item_sids = {str(item): [item, item + 1, item + 2, 9] for item in range(30)}
+    item_sids["31"] = [1, 2]  # too short: must fall back to -1/-1/-1
+    output = tmp_path / "decode_trace.npz"
+    np.savez_compressed(output, **arrays)
+    identity = {"checkpoint_sha256": "a" * 64, "sid_sha256": "b" * 64}
+    table = module.write_derived_table(output, arrays, identity, item_sids)
+    with table.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.reader(handle))
+    expected_header = (list(module.DERIVED_COLUMNS) + list(module.COMPETITION_COLUMNS)
+                       + ["checkpoint_sha256", "sid_sha256"])
+    assert rows[0] == expected_header
+    expected = _reference_rows(arrays, item_sids, "a" * 64, "b" * 64)
+    assert rows[1:] == [[str(value) for value in row] for row in expected]
+    assert len(rows) - 1 == n

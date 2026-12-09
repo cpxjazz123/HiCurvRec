@@ -69,7 +69,12 @@ def _target_codes(target_item: int, item_sids: dict) -> tuple[int, int, int]:
 
 def write_derived_table(output: Path, arrays: dict, identity: dict,
                         item_sids: dict | None = None) -> Path:
-    """Write the compact per-row table and its self-describing sidecar."""
+    """Write the compact per-row table and its self-describing sidecar.
+
+    Vectorised: every numeric column is assembled as one int64 matrix and emitted
+    with ``csv.writerows``; there is no per-cell Python loop over the rows.  The
+    raw trace is the one captured by the in-test beam search (no replay).
+    """
     missing = [key for key in (*DERIVED_COLUMNS, "identity_json") if key not in arrays]
     if missing:
         raise ValueError("decode trace lacks derived-table arrays: " + ", ".join(missing))
@@ -80,27 +85,44 @@ def write_derived_table(output: Path, arrays: dict, identity: dict,
                    if not key.startswith("target_")) and bool(item_sids)
     columns = (*DERIVED_COLUMNS, *(COMPETITION_COLUMNS if extended else ()))
     rows = len(arrays["global_row"])
+    base = np.column_stack([np.asarray(arrays[column], dtype=np.int64)
+                            for column in DERIVED_COLUMNS])
+    if extended:
+        gaps = np.column_stack([np.asarray(arrays[f"L{step}_gap"], dtype=np.int64)
+                                for step in (1, 2, 3)])
+        sibs = np.column_stack([np.asarray(arrays[f"L{step}_sib"], dtype=np.int64)
+                                for step in (1, 2, 3)])
+        beams = np.column_stack([np.asarray(arrays[f"L{step}_beam"], dtype=np.int64)
+                                 for step in (1, 2, 3)])
+        target_items = np.asarray(arrays["target_item"], dtype=np.int64)
+        target_codes = np.full((rows, 3), -1, dtype=np.int64)
+        known = []
+        for key, value in (item_sids or {}).items():
+            try:
+                item = int(key)
+            except (TypeError, ValueError):
+                continue
+            if len(value) >= 3:
+                known.append((item, value))
+        if known:
+            max_item = int(target_items.max()) if target_items.size else -1
+            width = max(max(item for item, _ in known), max_item) + 1
+            lookup = np.full((width, 3), -1, dtype=np.int64)
+            for item, value in known:
+                if 0 <= item < width:
+                    lookup[item] = (int(value[0]), int(value[1]), int(value[2]))
+            valid = (target_items >= 0) & (target_items < width)
+            target_codes[valid] = lookup[target_items[valid]]
+        matrix = np.column_stack([base, gaps, sibs, target_codes, beams])
+    else:
+        matrix = base
     destination = Path(output).with_name(DERIVED_TABLE)
+    checkpoint_sha = str(identity.get("checkpoint_sha256", ""))
+    sid_sha = str(identity.get("sid_sha256", ""))
     with destination.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow((*columns, "checkpoint_sha256", "sid_sha256"))
-        checkpoint_sha = str(identity.get("checkpoint_sha256", ""))
-        sid_sha = str(identity.get("sid_sha256", ""))
-        for index in range(rows):
-            values = [[int(np.asarray(arrays[column][index]).item()) for column in DERIVED_COLUMNS]]
-            if extended:
-                target = _target_codes(int(arrays["target_item"][index]), item_sids)
-                head = []
-                for step in (1, 2, 3):
-                    head.append(int(np.asarray(arrays[f"L{step}_gap"][index]).item()))
-                for step in (1, 2, 3):
-                    head.append(int(np.asarray(arrays[f"L{step}_sib"][index]).item()))
-                head.extend(target)
-                for step in (1, 2, 3):
-                    head.append(int(np.asarray(arrays[f"L{step}_beam"][index]).item()))
-                values.append(head)
-            row_values = values[0] + (values[1] if extended else [])
-            writer.writerow((*row_values, checkpoint_sha, sid_sha))
+        writer.writerows((*row, checkpoint_sha, sid_sha) for row in matrix.tolist())
     meta = {
         "schema": "genrec.decode_trace_table/1",
         "columns": [*columns, "checkpoint_sha256", "sid_sha256"],
