@@ -121,6 +121,7 @@ def main():
         "epoch_loss_sha": epoch_loss_sha(out),
         "init_sha": capture["init_sha"],
         "checkpoint_sha": tree_sha(out / "ckpt"),
+        "sid_sha": hashlib.sha256(Path(SID).read_bytes()).hexdigest(),
         "out": str(out),
     }
     (out / "run.json").write_text(json.dumps(payload, indent=2) + "\n")

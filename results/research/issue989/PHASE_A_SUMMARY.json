@@ -1,37 +1,43 @@
 {
   "baseline_two_run_equal": {
     "epoch_loss_sha": true,
-    "checkpoint_sha": true
+    "init_sha": true,
+    "checkpoint_sha": true,
+    "sid_sha": true
   },
   "compile_two_run_equal": {
     "epoch_loss_sha": true,
     "init_sha": true,
-    "checkpoint_sha": true
+    "checkpoint_sha": true,
+    "sid_sha": true
   },
   "compile_vs_baseline_equal": {
     "epoch_loss_sha": false,
     "init_sha": true,
-    "checkpoint_sha": false
+    "checkpoint_sha": false,
+    "sid_sha": true
   },
   "baseline": {
-    "s_per_epoch": 17.176,
-    "est_150_epoch_min": 42.9
+    "s_per_epoch": 17.351,
+    "est_150_epoch_min": 43.4
   },
   "compile": {
-    "s_per_epoch": 18.63,
-    "est_150_epoch_min": 46.6,
-    "mode": "compile"
+    "s_per_epoch_cold": 18.63,
+    "s_per_epoch_warm": 15.624,
+    "est_150_epoch_min": 39.1
   },
+  "sid_sha256": "900f98ce90205971f7bb43d56dbf26c32b891afec6826a6d0e87a9f331047972",
   "runs": {
     "baseline_r1": {
       "schema": "genrec.issue989.phase_a_run/1",
       "mode": "baseline",
       "epochs": 10,
-      "wall_s": 171.758,
-      "s_per_epoch": 17.176,
+      "wall_s": 173.513,
+      "s_per_epoch": 17.351,
       "epoch_loss_sha": "42164184350ec071cc00b4e0fef97a11e2a7dee9b6b8173a0e09407528b0830d",
-      "init_sha": null,
+      "init_sha": "64c6e591422a7083b096e0af372172685fc3c5e3cd183497e939bdeed980dd8c",
       "checkpoint_sha": "f9c5504bc71a6be0a34bb1d3066cb6e25bff2ddc47e470afde5c404566e07019",
+      "sid_sha": "900f98ce90205971f7bb43d56dbf26c32b891afec6826a6d0e87a9f331047972",
       "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue989/phase_a/baseline_r1"
     },
     "baseline_r2": {
@@ -43,7 +49,8 @@
       "epoch_loss_sha": "42164184350ec071cc00b4e0fef97a11e2a7dee9b6b8173a0e09407528b0830d",
       "init_sha": "64c6e591422a7083b096e0af372172685fc3c5e3cd183497e939bdeed980dd8c",
       "checkpoint_sha": "f9c5504bc71a6be0a34bb1d3066cb6e25bff2ddc47e470afde5c404566e07019",
-      "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue989/phase_a/baseline_r2"
+      "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue989/phase_a/baseline_r2",
+      "sid_sha": "900f98ce90205971f7bb43d56dbf26c32b891afec6826a6d0e87a9f331047972"
     },
     "compile_r1": {
       "schema": "genrec.issue989.phase_a_run/1",
@@ -54,7 +61,8 @@
       "epoch_loss_sha": "30d87aed426502bfc6aa0ba50a276ca6de3f79724292003c9c555e4b45fd7515",
       "init_sha": "64c6e591422a7083b096e0af372172685fc3c5e3cd183497e939bdeed980dd8c",
       "checkpoint_sha": "ddcaa498be89d69aa0b777db57ae4bce0a7e26d87985b130c5f8c1569bb2849c",
-      "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue989/phase_a/compile_r1"
+      "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue989/phase_a/compile_r1",
+      "sid_sha": "900f98ce90205971f7bb43d56dbf26c32b891afec6826a6d0e87a9f331047972"
     },
     "compile_r2": {
       "schema": "genrec.issue989.phase_a_run/1",
@@ -65,7 +73,8 @@
       "epoch_loss_sha": "30d87aed426502bfc6aa0ba50a276ca6de3f79724292003c9c555e4b45fd7515",
       "init_sha": "64c6e591422a7083b096e0af372172685fc3c5e3cd183497e939bdeed980dd8c",
       "checkpoint_sha": "ddcaa498be89d69aa0b777db57ae4bce0a7e26d87985b130c5f8c1569bb2849c",
-      "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue989/phase_a/compile_r2"
+      "out": "/fs04/ar57/wenyu/GeneRec/results/research/issue989/phase_a/compile_r2",
+      "sid_sha": "900f98ce90205971f7bb43d56dbf26c32b891afec6826a6d0e87a9f331047972"
     }
   }
 }

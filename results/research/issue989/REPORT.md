@@ -1,80 +1,64 @@
-# Issue #989 Phase A: Stage3 acceleration vs determinism
+# Issue #989: Stage3 acceleration vs determinism (Phase A)
 
-Single card, `TIGER_2018_base_rq_singlecard_calib_rq` SID, 10 epochs,
-`NO_EVAL=True`, `SKIP_TEST=True`, seed 42. Each run is a fresh process; the
-runner is `phase_a_runner.py`. No 150-epoch run, no Stage4/R2, no `model/*.py`
-change.
+Single card, `TIGER_2018_base_rq_singlecard_calib_rq` SID
+(`sha256 900f98ce...`). No 150-epoch run, no Stage4/R2, no `model/*.py` change.
+Runners: `phase_a_runner.py` (training), `phase_bc_runner.py` (test-only, same
+SID + checkpoint `704c4d96...`, `NUM_EPOCHS=0`, `TEST_ONLY_CKPT`).
 
-## Matrix
+## 0. Baseline and A (2x10 epoch, seed 42, NO_EVAL/SKIP_TEST)
 
-| Candidate | Runs | epoch-loss bitwise | init bitwise | checkpoint bitwise | s/epoch | 150-epoch est. |
+| Candidate | epoch-loss | init | checkpoint | sid | s/epoch | 150-epoch est. |
 |---|---|---|---|---|---|---|
-| Baseline: deterministic, `compile=False` | 2 | yes | recorded once (r2), matches compile init | yes | 17.18 | 42.9 min |
-| A: deterministic strict + `compile=True`, mode `default` | 2 | yes | yes | yes | 18.63 (cold) / 15.62 (warm) | ~39-47 min |
-| B: inference/beam compile | not implemented | - | - | - | - | - |
-| C: infer batch 768/1024 | not rerun | - | - | - | - | - |
+| Baseline: deterministic, compile=False | 2/2 equal | 2/2 equal | 2/2 equal | equal | 17.35 | 43.4 min |
+| A: strict + compile=True, mode default | 2/2 equal | 2/2 equal | 2/2 equal | equal | 18.63 cold / 15.62 warm | 39.1 min warm |
 
+A is **reproducible** (all four hashes across its two runs) but a **different
+numerical path** from the baseline: init and sid are equal, epoch-loss and
+checkpoint differ. Per the issue it cannot replace or be compared with the
+existing baseline; it would need a baseline rebuild.
 Raw: `phase_a/*/run.json`, `PHASE_A_SUMMARY.json`.
 
-### Baseline
+## 1. B: inference/beam compile
 
-- Two runs: `epoch_loss_sha = 42164184...`, `checkpoint_sha = f9c5504b...`,
-  both identical; `init_sha = 64c6e591...` recorded in run 2.
-- The initial-parameter hash is generated on the first `zero_grad` (before any
-  update), so it is the model's initial state; it matches the compile runs'
-  init hash, i.e. the model initialisation is seed-stable across modes.
+`HG_Rec.model`'s encoder/decoder/lm_head were wrapped with
+`torch.compile(mode="default", dynamic=False)` for the test only; training
+skipped (`NUM_EPOCHS=0`). Same checkpoint and SID as the eager reference.
 
-### A: training compile while strict
+| Mode | n_eval | R@5 | R@10 | NDCG@5 | NDCG@10 | wall |
+|---|---|---|---|---|---|---|
+| eager | 24,772 | 0.0603908 | 0.0727031 | 0.0520101 | 0.0559547 | 14.9 s |
+| inference compile | 24,772 | 0.0605522 | 0.0727031 | 0.0521160 | 0.0560028 | 159.4 s |
 
-To keep `compile=True` under strict determinism, the runner leaves
-`GENREC_DETERMINISTIC` unset (the trainer's deterministic branch forces
-`compile=False`), sets `FAST=False`, `COMPILE=True`, `COMPILE_MODE="default"`,
-and applies the same strict flags itself; the persistent inductor/triton caches
-are the trainer's fixed ones.
+R@10 is identical, but R@5 and both NDCG values differ, so B is **not
+metric-identical**; it is also 10.7x slower because compile re-specialises the
+changing decoder shapes. Rejected.
 
-- A is **reproducible**: two runs give identical epoch-loss, init and checkpoint
-  hashes.
-- A is a **different numerical path** from the baseline: init is equal, but
-  epoch-loss (`30d87aed...`) and checkpoint (`ddcaa498...`) differ. Per the
-  issue, A cannot replace the existing baseline or be compared to it without
-  rebuilding the baseline.
-- Speed: 18.63 s/epoch cold (compile warmup), 15.62 s/epoch warm; no reliable
-  gain over the 17.18 s/epoch eager baseline. The issue's 6.65 s/epoch figure
-  belongs to `FAST=True` (non-deterministic), which cannot be used for a
-  deterministic comparison.
+## 2. C: infer batch 1024
 
-### B: inference/beam compile
+`SINGLE_GPU_INFER_SIZE=1024` on the same checkpoint/SID:
 
-There is no inference-compile path in the frozen trainer: `torch.compile` is
-applied to the training model only and the log states "evaluation remains
-uncompiled" (`stage3_T5Train/train_HG-Rec.py:1188`). Adding it would change the
-frozen test protocol, so it is **unsupported in this issue** and not enabled.
+| Mode | n_eval | R@5 | R@10 | NDCG@5 | NDCG@10 | wall |
+|---|---|---|---|---|---|---|
+| eager 512 | 24,772 | 0.0603908 | 0.0727031 | 0.0520101 | 0.0559547 | 14.9 s |
+| batch 1024 | 24,772 | 0.0603908 | 0.0727031 | 0.0520101 | 0.0559547 | 13.8 s |
 
-### C: inference batch
+All metrics are **bit-identical**; wall drops by 1.17 s (~8% of the test-only
+process including model/data setup). Optional, memory permitting; the default
+stays 512 per the issue's no-protocol-change boundary.
+Raw: `phase_bc/*/run.json`, `PHASE_BC_SUMMARY.json`.
 
-`SINGLE_GPU_INFER_SIZE = 512` already records the 1024 experiment: 13.6 s/it x
-57 against 6.75 s/it x 113 at 512 (same total) and was rolled back. No metric
-benefit is expected; it was not rerun because that needs a full test cycle and
-would not change the conclusion. Keep 512.
+## 3. D: data pipeline cache
 
-### D: data pipeline cache
-
-Optional and not run; no floating-point path change would be involved, but the
-measured per-epoch cost is dominated by the training step (training is 17 s/epoch,
-data pipeline was not the bottleneck in the 10-epoch runs).
+Optional and not run; training is the 17 s/epoch cost and the test-only path
+already builds its loaders once. No floating-point change would be involved.
 
 ## Recommendation
 
-- Keep the production default: deterministic, `compile=False`.
-- Do **not** enable training compile by default: it is reproducible but changes
-  the numerical path and shows no reliable speedup in the strict mode.
-- Do **not** add inference compile (protocol change).
-- Keep inference batch 512.
-- If a faster deterministic path is required, the next candidate is a separate
-  baseline rebuild with compile accepted as "reproducible but different", not a
-  drop-in replacement.
+| Candidate | Verdict |
+|---|---|
+| Training compile (A) | Reproducible but different numerical path; no reliable speedup (warm ~10% at best, cold slower). Not default; would need a new baseline. |
+| Inference compile (B) | Reject: metrics differ and 10.7x slower. |
+| Infer batch 1024 (C) | Optional only: metrics bit-identical, ~8% test wall saving, more memory. Default stays 512. |
+| Data cache (D) | Not run; optional. |
 
-## Boundaries
-
-No 150-epoch Stage3, no Stage4/R2, no mechanism/hyperparameter/protocol change,
-`model/*.py` zero diff.
+Production default remains deterministic, `compile=False`, infer batch 512.
