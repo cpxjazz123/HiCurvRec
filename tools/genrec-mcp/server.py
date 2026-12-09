@@ -790,13 +790,14 @@ def stage2_trees() -> list[Path]:
         item for item in STAGE2_ROOT.iterdir()
         if item.is_dir() and (item / "train_rqvae.py").is_file()
     ]
-    reproduce = STAGE2_ROOT / "reproduce"
-    if reproduce.is_dir():
-        trees.extend(
-            item
-            for item in reproduce.iterdir()
-            if item.is_dir() and (item / "train_rqvae.py").is_file()
-        )
+    for group in ("reproduce", "kgeo_v23_unified"):
+        container = STAGE2_ROOT / group
+        if container.is_dir():
+            trees.extend(
+                item
+                for item in container.iterdir()
+                if item.is_dir() and (item / "train_rqvae.py").is_file()
+            )
     return sorted(trees, key=lambda item: item.name)
 
 
@@ -810,6 +811,10 @@ def resolve_stage2_tree(source_dir: str | None) -> tuple[Path | None, str | None
     trees = stage2_trees()
     names = [tree.name for tree in trees]
     if source_dir:
+        if "/" not in str(source_dir):
+            by_name = [tree for tree in trees if tree.name == source_dir]
+            if len(by_name) == 1:
+                return by_name[0], None
         given = Path(source_dir)
         if not given.is_absolute():
             given = STAGE2_ROOT / given
