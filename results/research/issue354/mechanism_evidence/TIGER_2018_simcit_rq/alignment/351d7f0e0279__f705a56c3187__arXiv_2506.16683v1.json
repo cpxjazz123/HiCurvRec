@@ -1,0 +1,250 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_simcit_rq",
+    "commit": "351d7f0e027978195ccb4179a0a01844a35a9e0b",
+    "source_digest": "738b1e545a0fbe2e0018e0ed80b16ebd4491a28e47f4ad8fe6e01b9058d3ae79",
+    "config_sha256": "f705a56c3187c5b0b0e34a9fff7722e5c67d3f5033f4a03860346c14e005cc90",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.0001,
+      "WEIGHT_DECAY": 0.0,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "PROJECTION_HIDDEN": [
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": 256,
+      "CODEBOOK_DIM": 32,
+      "TAU": 0.1,
+      "ALPHA_INIT": 0.2,
+      "ALPHA_FINAL": 0.0001,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    }
+  },
+  "reference": {
+    "id": "arXiv:2506.16683v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/27_SimCIT.md",
+        "sha256": "f55f0fe6d2d0bd528be2e88d7d66c99c390f1780fd73e00a31cfe283acb90c1b"
+      },
+      {
+        "path": "reprodce_data/src/2506.16683/SimCIT.tex",
+        "sha256": "d2ba570671794d05b8137f35fc9f3b4ece0897408ab2cd4551b4dce18f80f362"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "Paper uses four views (image/text/collaborative/spatial) with a modality attention fusion and K=48 codes, 96-d latent. Amazon-2018 provides only the frozen Sentence-T5 768-d text view, so multi-view fusion and the collaborative/spatial encoders are absent; the frozen project codebook is 3x256x32, the latent is 32-d, and batch is 4096 instead of 256.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": 256,
+        "candidate": 4096,
+        "reason": "single-card frozen Stage2 batch; paper batch 256 is codebook-learning only"
+      },
+      "lr": {
+        "paper": 0.0001,
+        "candidate": 0.0001
+      },
+      "step_per_epoch": {
+        "paper": "per batch",
+        "candidate": "per batch",
+        "reason": "Adam step and scheduler step inside every mini-batch; 3 steps/epoch at batch 4096"
+      },
+      "loss_weights": {
+        "contrastive": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "reconstruction": {
+          "paper": 0.0,
+          "candidate": 0.0,
+          "reason": "paper drops L_mse; no decoder in the candidate"
+        },
+        "commitment": {
+          "paper": 0.0,
+          "candidate": 0.0,
+          "reason": "paper keeps no commitment loss"
+        },
+        "quantization": {
+          "paper": 0.0,
+          "candidate": 0.0,
+          "reason": "no codebook/quantisation regulariser; NT-Xent is the final objective"
+        }
+      },
+      "tau": {
+        "paper": 0.1,
+        "candidate": 0.1
+      },
+      "alpha_schedule": {
+        "paper": "0.2 -> 0 exponentially over training",
+        "candidate": "alpha(t)=0.2*(1e-4/0.2)^(t/2999) over the frozen 3000-step budget",
+        "reason": "diagnostics sample the frozen 1000-epoch schedule instead of compressing it"
+      },
+      "projection_head": {
+        "paper": "g, width not specified",
+        "candidate": "32 -> 128 -> 32 MLP with ReLU"
+      },
+      "codebook": {
+        "paper": "K=48, 3 levels, shared across the three levels",
+        "candidate": "3 x 256 x 32, one 256x32 codebook per level",
+        "reason": "the shared matrix collapsed at levels 1-2 with 256 codes in 32-d (sentinel active [48,13,7]); per-level books are the minimal fix and keep the paper residual equations"
+      },
+      "epochs": {
+        "paper": 1000,
+        "candidate": 1000
+      },
+      "latent_dim": {
+        "paper": 96,
+        "candidate": 32,
+        "reason": "frozen project codebook dimension"
+      }
+    },
+    "input_normalization": {
+      "paper": "frozen modal encoders; normalisation not stated",
+      "candidate": "encoder latent standardised by the training-set mean/std (checkpoint buffers)",
+      "reason": "the frozen Sentence-T5 latent has std 7e-3, so softmax(d/0.2) was uniform and the codebook received no gradient; standardisation is a relaxable input-normalisation coupling"
+    }
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "soft assignment is normalised and the residual chain telescopes",
+        "input": "random 11x4 latent, alpha=0.2, no Gumbel noise",
+        "reference": "sum_k c_l^k = 1 and z_hat = z - r_L (md/27_SimCIT.md L104-116)",
+        "candidate": "SimCITQuantizer.soft_quantize",
+        "max_abs_error": 1.1641532182693481e-07,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_simcit_rq/tests/test_simcit.py::test_soft_assignment_normalised_and_residual_telescopes"
+      },
+      {
+        "name": "alpha -> 0 reduces the soft assignment to hard argmin",
+        "input": "random 11x4 latent, alpha=1e-8",
+        "reference": "md/27_SimCIT.md L108-114: exponential decay to hard assignment",
+        "candidate": "assign_soft(..., alpha=1e-8).argmax == hard_quantize",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_simcit_rq/tests/test_simcit.py::test_alpha_to_zero_reduces_to_hard_argmin"
+      },
+      {
+        "name": "NT-Xent matches an independent NumPy implementation",
+        "input": "random 5x7 anchors/positives, tau=0.1",
+        "reference": "-mean_i log softmax_i(h_hat . h / tau) (md/27_SimCIT.md L124)",
+        "candidate": "simcit.nt_xent (raw dot product, no L2 normalisation)",
+        "max_abs_error": 1.9073486328125e-06,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_simcit_rq/tests/test_simcit.py::test_nt_xent_matches_independent_numpy"
+      },
+      {
+        "name": "encoder, projection head and codebook all receive gradient",
+        "input": "random 12x6 embeddings on the real forward path",
+        "reference": "md/27_SimCIT.md L126: end-to-end training of model and codebooks",
+        "candidate": "loss.backward() gradient norms on encoder/projection/codebook",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_simcit_rq/tests/test_simcit.py::test_projection_head_and_encoder_receive_gradient"
+      },
+      {
+        "name": "hard export equals checkpoint reload",
+        "input": "9,922 exported SIDs, 50-epoch checkpoint",
+        "reference": "inference uses hard argmin (md/27_SimCIT.md L98-101, L108)",
+        "candidate": "model.get_indices reloaded from rqvae_best.pth",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/research/issue965/sentinel/reload.json"
+      },
+      {
+        "name": "one optimizer step per mini-batch",
+        "input": "5 embeddings, batch 2",
+        "reference": "per-batch codebook learning (md/27_SimCIT.md L250, Adam)",
+        "candidate": "train_epoch step counter",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_simcit_rq/tests/test_simcit.py::test_one_optimizer_step_per_batch"
+      },
+      {
+        "name": "no reconstruction or decoder path",
+        "input": "tiny model forward",
+        "reference": "paper: no L_mse/L_rq and NT-Xent is the final objective (md/27_SimCIT.md L89-126)",
+        "candidate": "model has no decoder; forward returns only the contrastive loss",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_simcit_rq/tests/test_simcit.py::test_no_reconstruction_or_decoder_path"
+      },
+      {
+        "name": "encoder latent standardisation",
+        "input": "101 random 6-d embeddings",
+        "reference": "input-normalisation adaptation (ACCEPTANCE alignment_policy)",
+        "candidate": "set_input_scale then encode",
+        "max_abs_error": 0.0,
+        "threshold": 1e-05,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_simcit_rq/tests/test_simcit.py::test_input_scale_standardises_the_latent"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "contrastive": 89.5805892944336,
+      "reconstruction": 0.0,
+      "quantization": 0.0
+    },
+    "grad_norm_share": {
+      "contrastive": 1.0,
+      "reconstruction": 0.0,
+      "quantization": 0.0,
+      "encoder": 0.9984628691874912,
+      "projection": 0.052479046021612304,
+      "quantizer": 0.0032180641077093394
+    },
+    "normalization_checked": true,
+    "imbalance_note": "SimCIT has no reconstruction, commitment or quantisation loss (paper L121-126: the NT-Xent objective is final, 'without any other regularization terms'). reconstruction/quantization are therefore registered as absent zero terms, so the audit's auxiliary-vs-primary ratio is degenerate by construction; the only optimisation signal is contrastive and the encoder/projection/quantizer shares are the measured split of that single loss.",
+    "steps_per_epoch": 3,
+    "total_steps": 3,
+    "audit_batches": 3,
+    "collision_after_1_epoch": 0.27182019754081843,
+    "grad_norm_scope": "encoder/projection/quantizer"
+  },
+  "dynamics_sentinel": {
+    "epochs": 50,
+    "metrics": {
+      "active_codes": [
+        116,
+        162,
+        204
+      ],
+      "perplexity": [
+        23.550971909677685,
+        42.45288031137484,
+        82.49100715484217
+      ],
+      "O_pi": 0.06790752591032467,
+      "K_eff": 14.725908308315498,
+      "collision": 0.35506954243096145,
+      "sigma2": 2.3762106138747185e-05
+    },
+    "reload_differing_items": 0,
+    "alpha_at_epoch_50": 0.1370958064538875
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-09T04:05:00Z"
+}
