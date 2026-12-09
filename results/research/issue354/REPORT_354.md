@@ -627,3 +627,11 @@
 - 7 个机制测试通过;1-epoch scale audit:recon 1.992149、quant 0.841816、CCA 8.039007、lb 0.035395;grad share 0.7711/0.0318/0.1688/0.0283;collision 0.050091、reload 0。
 - 80-epoch sentinel:语义活跃 194/208/232、K_eff 18.84/17.35/14.31;协同 253/255/256、K_eff 33.51/17.18/11.41;混合 collision **0.065108**、reload **0**;无坍缩。
 - v2 证据 `genrec.alignment/2` ALIGNED,7 behaviours;`audit_ten --all` **28/28 ALIGNED**。未启动正式 Stage2/Stage3,未调参/重跑。完整记录 `results/research/issue980/REPORT.md`。
+
+### 2026-12-09 #981:FlexCode 正式 Stage2 / Stage3
+
+- 锁定提交 `10a204522eaa`、config `3288fc1c076d`;config 的 `EPOCHS=80` 为 #980 诊断预算,#981 运行期设为 **1000**(唯一预算口径偏差,其余配置字节不变);单卡 batch 4096、3 步/epoch、seed 42,475 s。
+- SID `9d0fbec76f…`、checkpoint `2639b577…`;重载 0/9,922;collision **0.042935**、占用 `[256,256,255]`;语义活跃 245/249/256、K_eff 51.82/30.55/22.06;协同 256/256/256、K_eff 26.54/16.92/16.62。
+- `g` min/max/mean 0.1824/0.9513/0.6026;`L_CF=0/1/2` = 130/6,841/2,951(无 L_CF=3);CF 前缀 + SEM 前缀。
+- 不可变 run `stage2_rebind_9d0fbec76fae`;Stage3 `Dec-09-2026_20-01-09`:单卡、150 epoch、beam 20;**test_R@10 = 0.075085**、R@5 0.063539、NDCG@5 0.055139、NDCG@10 0.058862;trace 24,772 行、`rank_mismatches=0`。
+- Stage4 **PASS**、`archive_ready=true`;R2 **`r2:genrec/491/`**(41 文件,六件套齐全)。低于基线 0.1036;未调参、未重跑。完整记录 `results/research/issue981/REPORT.md`。
