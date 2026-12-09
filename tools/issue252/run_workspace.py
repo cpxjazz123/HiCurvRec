@@ -15,6 +15,7 @@ ENTRY_NAME = 'execution_entry.py'
 # Deliberately path-only: neither the trainer recipe nor its data is rewritten.
 ENTRY = '''"""Framework path adapter for one immutable formal Stage2 generation."""
 from pathlib import Path
+import os
 import sys
 
 SOURCE = Path(__file__).resolve().parent
@@ -33,6 +34,9 @@ if __name__ == "__main__":
     if not launcher.is_child_rank():
         raise SystemExit(launcher.launch(Path(__file__), RESULT, python=sys.executable))
     import train_rqvae as t
+    _budget = os.environ.get("GENREC_STAGE2_EPOCHS")
+    if _budget:
+        t.EPOCHS = int(_budget)
     t.RUN_ID = run["run_id"]
     t.RESULT_DIR = RESULT
     t.LOG_DIR = RESULT / "logs"

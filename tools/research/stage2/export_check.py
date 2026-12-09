@@ -117,6 +117,41 @@ def agreement(tokens, expected):
     return same_l1, same_l3, int(round((1 - same_l3) * tokens.shape[0]))
 
 
+def prepare_model_inputs(trainer, signature, payload, vectors):
+    """Standardise the semantic input and load any extra tensors the model needs.
+
+    FlexCode's ``get_indices(sem, col, pop)`` needs the collaborative matrix and
+    item popularity, and its semantic input is standardised with the statistics
+    stored in the checkpoint.  A signature that names an input the tree cannot
+    load refuses rather than silently inferring from the wrong tensor.
+    """
+    import numpy as np
+    import torch
+
+    stats = payload.get("flexcode", {}).get("input_stats") \
+        if isinstance(payload, dict) and isinstance(payload.get("flexcode"), dict) else None
+    if stats:
+        raw = vectors.numpy()
+        vectors = torch.from_numpy(
+            ((raw - np.asarray(stats["semantic_mean"], dtype=np.float32))
+             / np.asarray(stats["semantic_std"], dtype=np.float32)).astype(np.float32))
+    extra = {}
+    if "col" in signature:
+        if not hasattr(trainer, "load_collaborative"):
+            raise SystemExit("the model needs collaborative inputs but the tree has no loader")
+        col = np.asarray(trainer.load_collaborative(), dtype=np.float32)
+        if stats:
+            col = ((col - np.asarray(stats["collaborative_mean"], dtype=np.float32))
+                   / np.asarray(stats["collaborative_std"], dtype=np.float32))
+        extra["col"] = torch.from_numpy(col.astype(np.float32))
+    if "pop" in signature:
+        if not hasattr(trainer, "item_popularity"):
+            raise SystemExit("the model needs popularity inputs but the tree has no loader")
+        extra["pop"] = torch.from_numpy(
+            np.asarray(trainer.item_popularity(), dtype=np.float32))
+    return vectors, extra
+
+
 def infer_tokens(model, vectors, kwargs: dict, device) -> "np.ndarray":
     """Token inference that tolerates host-index ``item_ids`` surfaces.
 
@@ -139,6 +174,22 @@ def infer_tokens(model, vectors, kwargs: dict, device) -> "np.ndarray":
             return model.get_indices(vectors.to(device), **kwargs).cpu().numpy().astype(np.int64)
 
 
+def load_into_model(model, state) -> None:
+    """Load the checkpoint, tolerating only the aliases the model declares.
+
+    Some tokenizers keep compatibility aliases beside their canonical weights
+    (FlexCode writes ``encoder.mlp.*`` / ``rq.levels.*`` aliases).  The keys the
+    model itself returns from ``semantic_aliases()`` are not an export mismatch;
+    every other unexpected key, and every missing key, still refuses.
+    """
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    aliases = set(model.semantic_aliases()) if hasattr(model, "semantic_aliases") else set()
+    unexpected = [name for name in unexpected if name not in aliases]
+    if missing or unexpected:
+        raise SystemExit("checkpoint does not fit this tree's model: "
+                         f"missing={list(missing)[:5]} unexpected={list(unexpected)[:5]}")
+
+
 def check(tree: Path, checkpoint: Path, sid: Path,
           embeddings: Path = EMBEDDINGS, rewrite: bool = False) -> dict:
     """Re-export and compare; returns the manifest that goes beside the SID.
@@ -158,13 +209,11 @@ def check(tree: Path, checkpoint: Path, sid: Path,
     model = _build_model(tree, trainer, len(vectors), features=vectors)
     payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
     state = payload["state_dict"] if "state_dict" in payload else payload
-    missing, unexpected = model.load_state_dict(state, strict=False)
-    if missing or unexpected:
-        raise SystemExit("checkpoint does not fit this tree's model: "
-                         f"missing={list(missing)[:5]} unexpected={list(unexpected)[:5]}")
+    load_into_model(model, state)
     model.to(device).eval()
-    kwargs = {}
     signature = inspect.signature(model.get_indices).parameters
+    vectors, extra_inputs = prepare_model_inputs(trainer, signature, payload, vectors)
+    kwargs = {name: value.to(device) for name, value in extra_inputs.items()}
     if "item_ids" in signature:
         kwargs["item_ids"] = torch.arange(len(vectors), dtype=torch.long, device=device)
     if "first_codes" in signature:

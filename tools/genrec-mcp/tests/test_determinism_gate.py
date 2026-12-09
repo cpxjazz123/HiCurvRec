@@ -199,3 +199,81 @@ def test_post_hoc_completion_uses_train_end_not_1000_epochs(tmp_path):
     assert server._stage2_finished(result, tree) is True
     # Without a post-hoc tree the 1000-epoch proof still governs.
     assert server._stage2_finished(result, None) is False
+
+
+def test_declared_formal_epochs_requires_the_explicit_file(tmp_path):
+    server = _server()
+    tree = tmp_path / "tree"
+    (tree / "config").mkdir(parents=True)
+    assert server.declared_epochs(tree) is None
+    (tree / "config" / "formal_epochs.json").write_text('{"epochs": 80}', encoding="utf-8")
+    assert server.declared_epochs(tree) is None
+    (tree / "config" / "formal_epochs.json").write_text('{"epochs": 1000}', encoding="utf-8")
+    assert server.declared_epochs(tree) == 1000
+
+
+def test_finished_predicate_uses_the_declared_budget(tmp_path):
+    server = _server()
+    tree = tmp_path / "tree"
+    (tree / "config").mkdir(parents=True)
+    (tree / "config" / "formal_epochs.json").write_text('{"epochs": 1000}', encoding="utf-8")
+    result = tmp_path / "result"
+    (result / "logs").mkdir(parents=True)
+    for name in server.STAGE2_REQUIRED_ARTIFACTS:
+        (result / name).write_bytes(b"x")
+    metrics = result / "logs" / "training_metrics.jsonl"
+    metrics.write_text("\n".join('{"event": "train", "epoch": %d}' % i
+                                 for i in range(1, 81)), encoding="utf-8")
+    assert server._stage2_finished(result, tree) is False
+    metrics.write_text("\n".join('{"event": "train", "epoch": %d}' % i
+                                 for i in range(1, 1001)), encoding="utf-8")
+    assert server._stage2_finished(result, tree) is True
+
+
+def test_runtime_epoch_override_is_wired_through_the_snapshot_entry():
+    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    worker = source[source.index("def stage2_worker_main"):]
+    assert 'env["GENREC_STAGE2_EPOCHS"] = str(formal)' in worker
+    entry = (REPO / "tools" / "issue252" / "run_workspace.py").read_text()
+    assert "GENREC_STAGE2_EPOCHS" in entry
+    assert "t.EPOCHS = int(_budget)" in entry
+
+
+def test_worker_reads_the_single_card_contract_from_the_accepted_entry(tmp_path):
+    server = _server()
+    tree = tmp_path / "tree"
+    (tree / "scripts").mkdir(parents=True)
+    (tree / "train_rqvae.py").write_text("def main():\n    pass\n", encoding="utf-8")
+    (tree / "scripts" / "run_stage2_formal.py").write_text(
+        'SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"\nimport train_rqvae\n', encoding="utf-8")
+    entry, _ = server.tree_entrypoint(tree)
+    assert entry == tree / "scripts" / "run_stage2_formal.py"
+    assert server.stage2_supports_single_gpu(entry) is True
+    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    worker = source[source.index("def stage2_worker_main"):]
+    assert "entry_check" in worker and "stage2_supports_single_gpu(entry_check" in worker
+
+
+def test_declared_no_batch_entry_skips_only_the_batch_capture(tmp_path):
+    server = _server()
+    tree = tmp_path / "tree"
+    (tree / "scripts").mkdir(parents=True)
+    (tree / "train_rqvae.py").write_text("def main():\n    pass\n", encoding="utf-8")
+    script = tree / "scripts" / "run_stage2_formal.py"
+    script.write_text("import train_rqvae\n", encoding="utf-8")
+    assert server.declared_no_batch_entry(tree) is False
+    script.write_text("DETERMINISM_NO_BATCH_CAPTURE = True\nimport train_rqvae\n",
+                      encoding="utf-8")
+    assert server.declared_no_batch_entry(tree) is True
+    first = {"first_batch_sha": None, "init_sha": "i",
+             "epoch_loss_sha": "l", "sid_sha": "s"}
+    compare = server.determinism_compare(first, dict(first), post_hoc=False, no_batch=True)
+    assert compare == {"first_batch_sha": None, "init_sha": True,
+                       "epoch_loss_sha": True, "sid_sha": True}
+    assert server.determinism_gate_passed(compare, [0, 0]) is True
+    plain = server.determinism_compare(first, dict(first), post_hoc=False, no_batch=False)
+    assert plain["first_batch_sha"] is False
+    assert server.determinism_gate_passed(plain, [0, 0]) is False
+    # A missing optimizer capture is still a failure when only the batch is waived.
+    lost = dict(first, init_sha=None)
+    assert server.determinism_compare(lost, dict(lost), no_batch=True)["init_sha"] is False

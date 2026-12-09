@@ -522,6 +522,23 @@ def stage3_running() -> bool:
     return False
 
 
+def declared_epochs(tree) -> int | None:
+    """The explicit formal Stage2 budget a tree declares, or None.
+
+    The locked ``config/train_config.json`` may carry a diagnostic budget (for
+    example 80 epochs).  An issue that authorises the formal 1000-epoch rerun
+    says so in a separate ``config/formal_epochs.json``; config bytes and
+    mechanism constants stay frozen, and the run-time budget is raised only
+    through this declaration.  A value below the frozen budget is ignored.
+    """
+    try:
+        payload = json.loads((Path(tree) / "config" / "formal_epochs.json").read_text())
+        value = int(payload.get("epochs"))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+    return value if value >= STAGE2_FROZEN_EPOCHS else None
+
+
 def _stage2_finished(result_dir: Path, tree: Path = None) -> bool:
     """Whether the Stage 2 run of this arm reached its last epoch.
 
@@ -561,7 +578,8 @@ def _stage2_finished(result_dir: Path, tree: Path = None) -> bool:
                 last_epoch = max(last_epoch, int(row["epoch"]))
     except OSError:
         return False
-    return last_epoch >= STAGE2_FROZEN_EPOCHS
+    target = declared_epochs(tree) if tree is not None else None
+    return last_epoch >= (target if target is not None else STAGE2_FROZEN_EPOCHS)
 
 
 def _stop_stage2_job(job: dict) -> None:
@@ -2447,7 +2465,10 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
     state = {**pending, "tree": str(tree), "arm": spec.get("arm") or tree.name,
              "gpu_probe": gpu_probe}
     try:
-        refusal = stage2_launch_decision(gpu_probe, single_card_ok=stage2_supports_single_gpu(tree / "train_rqvae.py"))
+        entry_check, _ = tree_entrypoint(tree)
+        refusal = stage2_launch_decision(
+            gpu_probe,
+            single_card_ok=stage2_supports_single_gpu(entry_check or (tree / "train_rqvae.py")))
         if refusal:
             raise ValueError(refusal)
         admitted = machine_admission(tree)
@@ -2503,11 +2524,15 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
         cmd = [spec["python"], str(entry)]
         state.update(cmd=" ".join(cmd), cwd=str(result_dir))
         Path(run["logs"]["run_log"]).parent.mkdir(parents=True, exist_ok=True)
+        child_env = stage2_child_env(result_dir, gpu_probe)
+        formal = declared_epochs(tree)
+        if formal is not None:
+            child_env["GENREC_STAGE2_EPOCHS"] = str(formal)
         with Path(run["logs"]["run_log"]).open("xb") as sink:
             child = subprocess.Popen(
                 cmd, cwd=str(result_dir), stdout=sink, stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL, start_new_session=True,
-                env=stage2_child_env(result_dir, gpu_probe))
+                env=child_env)
         state.update(status="running", pid=child.pid, launched_at=time.time())
         save_state(state_key, state)
         if not _wait_for_the_ranks(result_dir, STAGE2_LIVENESS_TIMEOUT_S):
@@ -2731,6 +2756,11 @@ DETERMINISM_KEYS = ("first_batch_sha", "init_sha", "epoch_loss_sha", "sid_sha")
 #: this marker; every other tree keeps the original fail-closed comparison.
 POST_HOC_MARKER = re.compile(r"POST_HOC_ENTRYPOINT\s*=\s*True")
 
+#: A tree that builds its batches without a DataLoader can declare that the
+#: first-batch capture is not applicable.  Only that one capture is waived; the
+#: optimizer-init, epoch-loss and SID hashes stay required.
+NO_BATCH_MARKER = re.compile(r"DETERMINISM_NO_BATCH_CAPTURE\s*=\s*True")
+
 
 def declared_post_hoc_entry(tree_path) -> bool:
     """True only for an accepted scripts/run_stage2*.py that declares post-hoc."""
@@ -2744,13 +2774,29 @@ def declared_post_hoc_entry(tree_path) -> bool:
     return POST_HOC_MARKER.search(text) is not None
 
 
-def determinism_compare(first: dict, second: dict, post_hoc: bool = False) -> dict:
+def declared_no_batch_entry(tree_path) -> bool:
+    """True only for an accepted scripts/ entry that waives the batch capture."""
+    entry, _ = tree_entrypoint(Path(tree_path))
+    if entry is None or entry.parent.name != "scripts":
+        return False
+    try:
+        text = entry.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return NO_BATCH_MARKER.search(text) is not None
+
+
+def determinism_compare(first: dict, second: dict, post_hoc: bool = False,
+                        no_batch: bool = False) -> dict:
     """Compare the four deterministic hashes; None marks an inapplicable capture."""
     compare = {}
     for key in DETERMINISM_KEYS:
         left, right = first.get(key), second.get(key)
         if post_hoc and key in ("first_batch_sha", "init_sha") \
                 and left is None and right is None:
+            compare[key] = None
+            continue
+        if no_batch and key == "first_batch_sha" and left is None and right is None:
             compare[key] = None
             continue
         compare[key] = left is not None and left == right
@@ -2800,11 +2846,13 @@ def run_stage2_determinism_probe(tree_path, out_root, seed: int = 42, epochs: in
         runs.append({"run": index, "exit_code": code, "block": block, "log_tail": tail})
     first, second = runs[0]["block"], runs[1]["block"]
     post_hoc = declared_post_hoc_entry(tree_path)
-    compare = determinism_compare(first, second, post_hoc=post_hoc)
+    no_batch = declared_no_batch_entry(tree_path)
+    compare = determinism_compare(first, second, post_hoc=post_hoc, no_batch=no_batch)
     passed = determinism_gate_passed(compare, [run["exit_code"] for run in runs])
     return {"status": "passed" if passed else "failed",
             "tree": Path(tree_path).name, "seed": int(seed), "epochs": int(epochs),
             "post_hoc": post_hoc,
+            "no_batch_capture": no_batch,
             "compare": compare,
             "deterministic_env": os.environ.get("GENREC_DETERMINISTIC") == "1",
             "runs": runs}
