@@ -21,5 +21,8 @@
 
 - 修复前 v1 三次 SID:`9555ae8f / 4eb7e01a / b56bac81`(各不相同);
 - 修复后三次 SID **逐位一致**;checkpoint 仍不同(权重末位残余),详见 `DIVERGENCE.md` §3;
-- Stage3 以 per-arm `DETERMINISTIC` 标记启动(FAST/compile 关闭、严格 deterministic),
-  三代际结果与 Stage4/R2 见 `PHASE_B_STAGE3.json` 与 `REPORT.md`。
+- Stage3 以 per-arm `DETERMINISTIC` 标记启动(FAST/compile 关闭、严格 deterministic):
+  - R1 `Dec-09-2026_20-01-45`:1,744 hits,R@10 `0.07040207`,ckpt `b5e6d415…`,Stage4 PASS,R2 `492`;
+  - R2 `Dec-09-2026_20-53-20`:1,744 hits,R@10 `0.07040207`,ckpt `b5e6d415…`,Stage4 PASS,R2 `493`;
+  - R1 与 R2 的 test_final/checkpoint **逐位一致**;
+  - R3 运行中,三代际比较见 `PHASE_B_STAGE3.json`。

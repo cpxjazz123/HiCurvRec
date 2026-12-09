@@ -45,5 +45,10 @@ Phase A 第一次对比:模型初始化与首个 batch 哈希一致,但 10-epoch
 
 ## 运行时代价
 
-确定性模式关闭 TF32 与 compile、强制同步 cuBLAS workspace;Phase B 的三次 1000-epoch Stage2 与
-Stage3 用时将与 `FAST=True` 对照记录在 `REPORT.md`。
+- Stage3 确定性模式关闭 `torch.compile` 后,实测第 1–10 epoch 约 **17 s/epoch**(`cumulative_time_s`
+  `27.6 → 181.9`);CLAUDE §0 记录的 `FAST=True + compile` 为 `6.65 s/epoch`。即单次 150-epoch
+  Stage3 约 **2.5×** 时间,尚未计 eval/生成阶段。
+- Stage2 确定性模式强制 CPU BLAS 单线程与严格 deterministic;训练主要在 GPU,KMeans 单线程代价约
+  数十秒,相对 1000-epoch(约 5–6 min)可接受。
+- 若后续需要吞吐,可在保留 SID 确定性的前提下去掉 Stage3 deterministic 标记(Stage3 只影响 hits,
+  SID 由 Stage2 决定),两者 trade-off 已在 `REPORT.md` 记录。
