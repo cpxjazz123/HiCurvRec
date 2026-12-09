@@ -32,13 +32,32 @@ import torch.nn as nn
 from torch.nn import functional as F
 
 
-def _mlp(sizes: list[int]) -> nn.Sequential:
-    modules: list[nn.Module] = []
-    for index, (source, target) in enumerate(zip(sizes[:-1], sizes[1:])):
-        modules.append(nn.Linear(int(source), int(target)))
-        if index + 1 < len(sizes) - 1:
-            modules.append(nn.ReLU())
-    return nn.Sequential(*modules)
+class _MLP(nn.Module):
+    """Sequential MLP exposed as ``mlp`` (the framework's checkpoint contract)."""
+
+    def __init__(self, sizes: list[int]) -> None:
+        super().__init__()
+        modules: list[nn.Module] = []
+        for index, (source, target) in enumerate(zip(sizes[:-1], sizes[1:])):
+            modules.append(nn.Linear(int(source), int(target)))
+            if index + 1 < len(sizes) - 1:
+                modules.append(nn.ReLU())
+        self.mlp = nn.Sequential(*modules)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.mlp(x)
+
+
+class _Codebook(nn.Module):
+    """One level's table; ``embed.weight`` is the framework's checkpoint key."""
+
+    def __init__(self, size: int, dim: int) -> None:
+        super().__init__()
+        self.embed = nn.Embedding(int(size), int(dim))
+
+
+def _mlp(sizes: list[int]) -> _MLP:
+    return _MLP(sizes)
 
 
 class SimCITQuantizer(nn.Module):
@@ -51,11 +70,13 @@ class SimCITQuantizer(nn.Module):
         self.dim = int(codebook_dim)
         # One 256x32 codebook per level (frozen project spec). A single matrix
         # shared by all levels collapsed at levels 1-2 under 256 codes in 32-d.
-        self.codebook = nn.Parameter(torch.empty(self.levels, self.n_embed, self.dim))
-        nn.init.normal_(self.codebook, std=0.02)
+        self.layers = nn.ModuleList([_Codebook(self.n_embed, self.dim)
+                                     for _ in range(self.levels)])
+        for layer in self.layers:
+            nn.init.normal_(layer.embed.weight, std=0.02)
 
     def code_embs(self, level: int = 0) -> torch.Tensor:
-        return self.codebook[int(level)]
+        return self.layers[int(level)].embed.weight
 
     def assign_soft(self, residual: torch.Tensor, alpha: float, gumbel: bool,
                     level: int) -> tuple[torch.Tensor, torch.Tensor]:
@@ -98,10 +119,10 @@ class SimCITQuantizer(nn.Module):
         z_cpu = z.detach().cpu()
         centers = KMeans(n_clusters=self.n_embed, n_init=10, random_state=seed).fit(
             z_cpu.numpy()).cluster_centers_
-        self.codebook.data.copy_(torch.from_numpy(centers).to(self.codebook))
+        self.code_embs(0).data.copy_(torch.from_numpy(centers).to(self.code_embs(0)))
         residual = z_cpu
         centers = torch.from_numpy(centers)
-        self.codebook.data[0].copy_(centers)
+        self.code_embs(0).data.copy_(centers)
         for level in range(self.levels):
             if level == 0:
                 current = centers
@@ -109,7 +130,7 @@ class SimCITQuantizer(nn.Module):
                 current = torch.from_numpy(
                     KMeans(n_clusters=self.n_embed, n_init=10, random_state=seed).fit(
                         residual.numpy()).cluster_centers_)
-                self.codebook.data[level].copy_(current)
+                self.code_embs(level).data.copy_(current)
             codes = torch.cdist(residual, current).pow(2).argmin(dim=-1)
             residual = residual - current[codes]
 

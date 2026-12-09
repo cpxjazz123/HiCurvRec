@@ -71,9 +71,9 @@ def test_each_level_has_its_own_codebook():
     layers = model.rq.vq_layers
     assert len(layers) == 3
     assert all(layer.n_embed == 8 for layer in layers)
-    assert model.quantizer.codebook.shape == (3, 8, 4)
+    assert len(model.quantizer.layers) == 3
     for level, layer in enumerate(layers):
-        assert torch.equal(layer.get_code_embs(), model.quantizer.codebook[level])
+        assert torch.equal(layer.get_code_embs(), model.quantizer.layers[level].embed.weight)
 
 
 def test_alpha_schedule_endpoints_and_monotonicity():
@@ -92,7 +92,7 @@ def test_projection_head_and_encoder_receive_gradient():
     loss.backward()
     encoder_grads = [p.grad.abs().sum() for p in model.encoder.parameters() if p.grad is not None]
     projection_grads = [p.grad.abs().sum() for p in model.projection.parameters() if p.grad is not None]
-    codebook_grad = model.quantizer.codebook.grad
+    codebook_grad = model.quantizer.layers[0].embed.weight.grad
     assert encoder_grads and float(sum(encoder_grads)) > 0
     assert projection_grads and float(sum(projection_grads)) > 0
     assert codebook_grad is not None and float(codebook_grad.abs().sum()) > 0
