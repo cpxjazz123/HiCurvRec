@@ -140,3 +140,62 @@ def test_stage3_start_gates_before_popen_and_status_exposes_it():
     assert '"determinism_gate": state.get("determinism_gate")' in status
     assert "postrun_determinism" not in source
     assert "spawn_stage3_postrun_checker" not in source
+
+
+def _post_hoc_tree(root: Path, declared: bool = True) -> Path:
+    tree = root / "src"
+    (tree / "scripts").mkdir(parents=True)
+    (tree / "train_rqvae.py").write_text("def main():\n    pass\n", encoding="utf-8")
+    marker = "POST_HOC_ENTRYPOINT = True\n" if declared else ""
+    (tree / "scripts" / "run_stage2_fit.py").write_text(
+        marker + "import train_rqvae\n\ntrain_rqvae.main()\n", encoding="utf-8")
+    return tree
+
+
+def test_declared_post_hoc_entrypoint_is_accepted(tmp_path):
+    server = _server()
+    tree = _post_hoc_tree(tmp_path, declared=True)
+    entry, verdicts = server.tree_entrypoint(tree)
+    assert entry == tree / "scripts" / "run_stage2_fit.py", verdicts
+    assert server.declared_post_hoc_entry(tree) is True
+
+
+def test_post_hoc_comparison_requires_applicable_hashes(tmp_path):
+    server = _server()
+    first = {"first_batch_sha": None, "init_sha": None,
+             "epoch_loss_sha": "loss", "sid_sha": "sid"}
+    second = dict(first)
+    compare = server.determinism_compare(first, second, post_hoc=True)
+    assert compare == {"first_batch_sha": None, "init_sha": None,
+                       "epoch_loss_sha": True, "sid_sha": True}
+    assert server.determinism_gate_passed(compare, [0, 0]) is True
+    assert server.determinism_gate_passed(compare, [0, 1]) is False
+    assert server.determinism_compare(first, dict(first, sid_sha="other"),
+                                      post_hoc=True)["sid_sha"] is False
+    # Without the explicit post-hoc declaration a missing capture stays a failure.
+    plain = server.determinism_compare(first, second, post_hoc=False)
+    assert plain["first_batch_sha"] is False and plain["init_sha"] is False
+    assert server.determinism_gate_passed(plain, [0, 0]) is False
+
+
+def test_undeclared_script_keeps_the_gate_fail_closed(tmp_path):
+    server = _server()
+    tree = _post_hoc_tree(tmp_path, declared=False)
+    entry, _ = server.tree_entrypoint(tree)
+    assert entry == tree / "scripts" / "run_stage2_fit.py"
+    assert server.declared_post_hoc_entry(tree) is False
+
+
+def test_post_hoc_completion_uses_train_end_not_1000_epochs(tmp_path):
+    server = _server()
+    tree = _post_hoc_tree(tmp_path / "tree", declared=True)
+    result = tmp_path / "result"
+    (result / "logs").mkdir(parents=True)
+    (result / "logs" / "training_metrics.jsonl").write_text(
+        '{"event": "train", "epoch": 1, "loss": 0.0}\n'
+        '{"event": "train_end", "total_wall_time_s": 1.0}\n', encoding="utf-8")
+    for name in server.STAGE2_REQUIRED_ARTIFACTS:
+        (result / name).write_bytes(b"x")
+    assert server._stage2_finished(result, tree) is True
+    # Without a post-hoc tree the 1000-epoch proof still governs.
+    assert server._stage2_finished(result, None) is False

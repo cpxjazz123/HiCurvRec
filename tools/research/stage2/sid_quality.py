@@ -347,6 +347,19 @@ def measure_vectors(embeddings, layers, tables, tokens, opq=None) -> tuple:
     return error / max(count, 1), effective_rank
 
 
+def _declared_post_hoc(root, state: dict) -> bool:
+    """The explicit PRQ-KMeans post-hoc checkpoint, or False for every other arm.
+
+    The declaration lives in the checkpoint itself and must be complete: the
+    PCA basis, the level means and the codebooks.  A checkpoint that claims the
+    mechanism but lacks its tables still falls through to the encoder check and
+    is refused there.
+    """
+    if not isinstance(root, dict) or root.get("mechanism") != "prq_kmeans":
+        return False
+    return all(key in state for key in ("pca_mean", "pca_components", "mu", "codebooks"))
+
+
 def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
              waive_collision: bool = False) -> dict:
     """Judge one SID table for Stage 3 entry.
@@ -403,10 +416,13 @@ def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
     import torch
 
     try:
-        state = torch.load(checkpoint, map_location="cpu", weights_only=False)
-        state = state.get("state_dict", state)
-        gaoq = _gaoq_state(state)
-        if gaoq is None:
+        root = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        state = root.get("state_dict", root)
+        post_hoc = _declared_post_hoc(root, state)
+        gaoq = _gaoq_state(state) if not post_hoc else None
+        if post_hoc:
+            layers = tables = opq = None
+        elif gaoq is None:
             layers = _encoder_layers(state)
             tables = _codebook_tables(state)
             if not tables:
@@ -428,6 +444,17 @@ def evaluate(sid_path, embeddings_path=None, checkpoint_path=None,
     if embeddings.shape[0] != len(tokens):
         verdict["reason"] = ("%d embeddings cannot describe %d SID rows"
                              % (embeddings.shape[0], len(tokens)))
+        return verdict
+    if post_hoc:
+        # Post-hoc tokenizers assign from fitted tables, not an encoder forward;
+        # the vector diagnostics are not defined for them.  The collision is
+        # measured above and remains the hard condition.
+        verdict["diagnostics"] = "not_applicable_post_hoc"
+        verdict["allow"] = True
+        verdict["reason"] = ("%scollision %.4f < %.2f; post-hoc checkpoint declares no neural "
+                             "encoder, so quantisation error and effective rank are not applicable"
+                             % ("" if waiver_note is None else waiver_note + "; ",
+                                collision, COLLISION_LIMIT))
         return verdict
     try:
         if gaoq is not None:

@@ -532,6 +532,16 @@ def _stage2_finished(result_dir: Path, tree: Path = None) -> bool:
     others -- so both places are read.
     """
     candidates = [Path(result_dir) / "logs" / "training_metrics.jsonl"]
+    if tree is not None and declared_post_hoc_entry(tree):
+        # A declared post-hoc tree fits once and records train_end; it never
+        # writes the frozen 1000 train rows, so that proof cannot apply.
+        metrics = candidates[0]
+        if not metrics.is_file():
+            return False
+        if _last_record(metrics, "train_end") is None:
+            return False
+        return all((Path(result_dir) / name).is_file()
+                   for name in STAGE2_REQUIRED_ARTIFACTS)
     if tree is not None:
         try:
             candidates.append(Path(tree_log_paths(Path(tree))["metrics"]))
@@ -2715,6 +2725,45 @@ def tool_stage2_stop(source_dir: str) -> dict:
 
 DETERMINISM_KEYS = ("first_batch_sha", "init_sha", "epoch_loss_sha", "sid_sha")
 
+#: Explicit opt-in for post-hoc Stage2 entries: such a tree has no DataLoader
+#: batch or optimizer step, so those two capture hashes cannot exist.  A missing
+#: capture is only "not applicable" when the accepted scripts/ entry declares
+#: this marker; every other tree keeps the original fail-closed comparison.
+POST_HOC_MARKER = re.compile(r"POST_HOC_ENTRYPOINT\s*=\s*True")
+
+
+def declared_post_hoc_entry(tree_path) -> bool:
+    """True only for an accepted scripts/run_stage2*.py that declares post-hoc."""
+    entry, _ = tree_entrypoint(Path(tree_path))
+    if entry is None or entry.parent.name != "scripts":
+        return False
+    try:
+        text = entry.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return POST_HOC_MARKER.search(text) is not None
+
+
+def determinism_compare(first: dict, second: dict, post_hoc: bool = False) -> dict:
+    """Compare the four deterministic hashes; None marks an inapplicable capture."""
+    compare = {}
+    for key in DETERMINISM_KEYS:
+        left, right = first.get(key), second.get(key)
+        if post_hoc and key in ("first_batch_sha", "init_sha") \
+                and left is None and right is None:
+            compare[key] = None
+            continue
+        compare[key] = left is not None and left == right
+    return compare
+
+
+def determinism_gate_passed(compare: dict, exit_codes) -> bool:
+    """Loss and SID are always required; N/A captures are skipped only when marked."""
+    required = ("epoch_loss_sha", "sid_sha")
+    return (all(int(code) == 0 for code in exit_codes)
+            and all(compare.get(key) is True for key in required)
+            and all(value is True for value in compare.values() if value is not None))
+
 
 def stage2_determinism_gate(source, run_id: str, probe=None) -> dict:
     """Issue #988: the 2x10-epoch pre-run gate on the frozen source; FAIL is fail-closed."""
@@ -2750,11 +2799,12 @@ def run_stage2_determinism_probe(tree_path, out_root, seed: int = 42, epochs: in
         block = json.loads(run_json.read_text()) if run_json.is_file() else {}
         runs.append({"run": index, "exit_code": code, "block": block, "log_tail": tail})
     first, second = runs[0]["block"], runs[1]["block"]
-    compare = {key: (first.get(key) is not None and first.get(key) == second.get(key))
-               for key in DETERMINISM_KEYS}
-    passed = all(compare.values()) and all(run["exit_code"] == 0 for run in runs)
+    post_hoc = declared_post_hoc_entry(tree_path)
+    compare = determinism_compare(first, second, post_hoc=post_hoc)
+    passed = determinism_gate_passed(compare, [run["exit_code"] for run in runs])
     return {"status": "passed" if passed else "failed",
             "tree": Path(tree_path).name, "seed": int(seed), "epochs": int(epochs),
+            "post_hoc": post_hoc,
             "compare": compare,
             "deterministic_env": os.environ.get("GENREC_DETERMINISTIC") == "1",
             "runs": runs}

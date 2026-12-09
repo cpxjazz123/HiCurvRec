@@ -20,16 +20,27 @@ import prq
 from train_config import load_train_config
 
 
-def _repository_root() -> Path:
-    here = Path(__file__).resolve()
+def _repository_root(start: Path | None = None) -> Path:
+    """Locate the repository root by the full marker set.
+
+    The immutable run snapshot lives under ``results/stage2_RQ-VAE/_runs/...``;
+    the repository's ``results`` directory itself contains ``results/`` and
+    ``stage2_RQ-VAE/``, so two markers would resolve to ``<repo>/results`` and
+    point the embedding path at a non-existent file.  Requiring
+    ``stage1_GeneEmbedding`` too (the same marker set as the other Stage2
+    trees) makes the snapshot resolve to the real root.
+    """
+    here = Path(start).resolve() if start is not None else Path(__file__).resolve()
+    markers = ("stage2_RQ-VAE", "results", "stage1_GeneEmbedding")
     for parent in here.parents:
-        if (parent / "stage2_RQ-VAE").is_dir() and (parent / "results").is_dir():
+        if all((parent / marker).is_dir() for marker in markers):
             return parent
     raise RuntimeError("repository root above this tree not found")
 
 
 REPO_ROOT = _repository_root()
 ARM_NAME = "TIGER_2018_prq_rq"
+SINGLE_GPU_ENV = "GENREC_SINGLE_GPU"
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
 OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
