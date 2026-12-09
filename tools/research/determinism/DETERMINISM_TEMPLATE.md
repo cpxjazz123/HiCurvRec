@@ -39,6 +39,17 @@ be followed by one re-run and the same four hashes.
  "phase_a":"PASS","accepted_ops":[]}}
 ```
 
+## Legacy field
+
+For a result produced before deterministic integration, add:
+
+```json
+{"determinism":{"legacy":"non-deterministic","integration_issue":"#986"}}
+```
+
+Never treat a legacy result as a Phase A receipt; it may be reported as a prior
+experiment record only.
+
 ## DETERMINISM_AUDIT.md
 
 List every random source as `fixed` (removed), `inherent` (library/hardware,

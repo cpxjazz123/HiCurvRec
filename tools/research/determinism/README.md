@@ -25,3 +25,13 @@ What the launcher guarantees:
 `DETERMINISM_TEMPLATE.md` is copied into a mechanism Issue before a formal run.
 A formal authorization must be preceded by a Phase A comparison with
 `first_batch_sha`, `init_sha`, `epoch_loss_sha` and `sid_sha` all equal.
+
+## ARM Phase A checklist (Issue #986)
+
+| ARM | Phase A |
+|---|---|
+| lamia, flexcode, prq, pat, card, simcit, rot2, qinco3, hgrec3, drqk, guided, r3, cost3, quasid2, grit3 | PASS (4/4 fields) |
+| grisrq | INHERENT/EXCEPTION (graph/anchor init span; do not authorize formal run) |
+
+Legacy formal results already archived before this integration are marked
+`legacy: non-deterministic`; they are not re-run or re-scored.

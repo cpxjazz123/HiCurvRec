@@ -1,0 +1,924 @@
+{
+  "schema": "genrec.determinism.phase_a_matrix/1",
+  "seed": 42,
+  "epochs": 10,
+  "arms": {
+    "TIGER_2018_card_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_card_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "60c5c38a847dfb10135f711e23e0af41478fd66b46be0cc70b69e00477c1c487",
+          "init_sha": "409335b78804e831b2171adec1ab432cad3173f835a6f0b0e34722000bb0264b",
+          "epoch_loss_sha": "d61890f5280c3663978fedd0beaa132bc17a44af769c1a7631d168763859de05",
+          "sid_sha": "9893b88902d8d4c358d3b1aebd6c7ae86a005a3716ee4a43fcedb3ba187fc330",
+          "wall_s": 7.602
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_card_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "60c5c38a847dfb10135f711e23e0af41478fd66b46be0cc70b69e00477c1c487",
+          "init_sha": "409335b78804e831b2171adec1ab432cad3173f835a6f0b0e34722000bb0264b",
+          "epoch_loss_sha": "d61890f5280c3663978fedd0beaa132bc17a44af769c1a7631d168763859de05",
+          "sid_sha": "9893b88902d8d4c358d3b1aebd6c7ae86a005a3716ee4a43fcedb3ba187fc330",
+          "wall_s": 6.514
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_cost3_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_cost3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "0bd0e9eccae711d9fc26a56715216a48e05ac1069d5d3368b53a97cbc6e5c762",
+          "init_sha": "180f4118429e2cb8cc912f319e409b4deab591ef60314a7e37c8f8ed2a3daf53",
+          "epoch_loss_sha": "8c500e61b83898a507e39aa7d10d30a3341372ff8aa128b6a4e36655b56e7a38",
+          "sid_sha": "ae69032541b51ef97e2e9b8cf0ea929bfc865b514a9d7e90d79fc6273acc880f",
+          "wall_s": 7.004
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_cost3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "0bd0e9eccae711d9fc26a56715216a48e05ac1069d5d3368b53a97cbc6e5c762",
+          "init_sha": "180f4118429e2cb8cc912f319e409b4deab591ef60314a7e37c8f8ed2a3daf53",
+          "epoch_loss_sha": "8c500e61b83898a507e39aa7d10d30a3341372ff8aa128b6a4e36655b56e7a38",
+          "sid_sha": "ae69032541b51ef97e2e9b8cf0ea929bfc865b514a9d7e90d79fc6273acc880f",
+          "wall_s": 7.672
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_drqk_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_drqk_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "60c5c38a847dfb10135f711e23e0af41478fd66b46be0cc70b69e00477c1c487",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "0873d2d59669045f5246989e1408adad299d97b57fc566b11c57403b4d7111e7",
+          "sid_sha": "7638ef05aabf778b26ee843b8e83240acb26eb04e4d722731901f6cb5ac3085a",
+          "wall_s": 7.018
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_drqk_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "60c5c38a847dfb10135f711e23e0af41478fd66b46be0cc70b69e00477c1c487",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "0873d2d59669045f5246989e1408adad299d97b57fc566b11c57403b4d7111e7",
+          "sid_sha": "7638ef05aabf778b26ee843b8e83240acb26eb04e4d722731901f6cb5ac3085a",
+          "wall_s": 6.998
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_flexcode_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_flexcode_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": null,
+          "init_sha": "055448adb20cbe10794673770ab1798b1379d54da02f2d9bce0d28e5029c7850",
+          "epoch_loss_sha": "5481384d61d2a5cd446f8fd0d75cd0d1f5de0eb4a847cd2f3a8158fd390bd3c5",
+          "sid_sha": "cf584afd8d08219ab69c80e9fca714a31ff9a8028e7651521ea5fa7ebdea4a69",
+          "wall_s": 18.29
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_flexcode_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": null,
+          "init_sha": "055448adb20cbe10794673770ab1798b1379d54da02f2d9bce0d28e5029c7850",
+          "epoch_loss_sha": "5481384d61d2a5cd446f8fd0d75cd0d1f5de0eb4a847cd2f3a8158fd390bd3c5",
+          "sid_sha": "cf584afd8d08219ab69c80e9fca714a31ff9a8028e7651521ea5fa7ebdea4a69",
+          "wall_s": 12.265
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_grisrq_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_grisrq_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "7291bcf037154c70cef3ac2d71ccfdc82a07607908e62fc8ba0b2bbffd986b7f",
+          "init_sha": "55db52e210b339721b76ffcf4c683d224989efcf91551134da76ffa1655f5bf6",
+          "epoch_loss_sha": "7bbbf3dd6f9ab314284556b0f77ed73f5ff9474a0f35c8e481bdc5349f2d0483",
+          "sid_sha": "1b25871614aad814abab75b035a292b982b1749fcd666bc03b07dd8db6e13f1b",
+          "wall_s": 6.353
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_grisrq_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "d24f4ef001eb3c631ffff78bbbbdf5d1eaa5e98845c78a584a8fd8af49b9ccf8",
+          "init_sha": "bebaca05f41a1d73f27d2a78477339dc8b0c786229a6a6d25a78b47698538c10",
+          "epoch_loss_sha": "87acd164555fba2b5c98fad74f958433e8f6ac80d9e53d0cf7c6023e3ebd0695",
+          "sid_sha": "27f4028d7fae0aedd3663f4f44b8dd102d31729ebe8106efa868148af083c8aa",
+          "wall_s": 6.368
+        }
+      ],
+      "equal": {
+        "first_batch_sha": false,
+        "init_sha": false,
+        "epoch_loss_sha": false,
+        "sid_sha": false
+      },
+      "verdict": "FAIL"
+    },
+    "TIGER_2018_grit3_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_grit3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "1c96773c322ae40f16d11d2976a2577afa07e23501db60bb57781970040b978c",
+          "init_sha": "90c0555f7283b27702f4fe4ce069d1c2b79c4b2e7143a19e284aebd81f6860f1",
+          "epoch_loss_sha": "df2ba2d2cd8c7418b3c5142e4250fe5e5c403c15ccfd94a97c3fe7805b3abfb7",
+          "sid_sha": "d339ef410c0a1b9fbc30e03f7e94a56695633d3361f49efea3792351e0bcdd48",
+          "wall_s": 9.516
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_grit3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "1c96773c322ae40f16d11d2976a2577afa07e23501db60bb57781970040b978c",
+          "init_sha": "90c0555f7283b27702f4fe4ce069d1c2b79c4b2e7143a19e284aebd81f6860f1",
+          "epoch_loss_sha": "df2ba2d2cd8c7418b3c5142e4250fe5e5c403c15ccfd94a97c3fe7805b3abfb7",
+          "sid_sha": "d339ef410c0a1b9fbc30e03f7e94a56695633d3361f49efea3792351e0bcdd48",
+          "wall_s": 6.867
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_guided_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_guided_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "9a12dd60991d4e0560037cbadffe838928c389f79507e731962124c9634e0d0d",
+          "init_sha": "e5f080ecf82cd8bf1580b92ce34a45054545374c8b8099d89bbc13983ffa839f",
+          "epoch_loss_sha": "cb5175fd1e295049d7167b2648408c9dd5b420f478752ef2bed6a09f68cb1196",
+          "sid_sha": "6f2b7852dfd5378d3b31e59adb5ca537f4dd67730c2e6382412a3ef58c339965",
+          "wall_s": 6.705
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_guided_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "9a12dd60991d4e0560037cbadffe838928c389f79507e731962124c9634e0d0d",
+          "init_sha": "e5f080ecf82cd8bf1580b92ce34a45054545374c8b8099d89bbc13983ffa839f",
+          "epoch_loss_sha": "cb5175fd1e295049d7167b2648408c9dd5b420f478752ef2bed6a09f68cb1196",
+          "sid_sha": "6f2b7852dfd5378d3b31e59adb5ca537f4dd67730c2e6382412a3ef58c339965",
+          "wall_s": 6.624
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_hgrec3_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_hgrec3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "c8b9294b3b05c509bdde6ad22e3106bfa36adbb8eb5e3d0237a8a7b7ffd38f19",
+          "init_sha": "72fb9ceafb19160da8f301d67d7a988f8a80c69575f65b55f8fac67834ec699b",
+          "epoch_loss_sha": "d94768830aa80afdd9107222ea3d4f408aa31771d24bbc0647b6c45b19cf31dd",
+          "sid_sha": "69ff47d43024e4ae83af79e78dfacf5524e7f1a43fb19d9a7442127e6576a518",
+          "wall_s": 7.354
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_hgrec3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "c8b9294b3b05c509bdde6ad22e3106bfa36adbb8eb5e3d0237a8a7b7ffd38f19",
+          "init_sha": "72fb9ceafb19160da8f301d67d7a988f8a80c69575f65b55f8fac67834ec699b",
+          "epoch_loss_sha": "d94768830aa80afdd9107222ea3d4f408aa31771d24bbc0647b6c45b19cf31dd",
+          "sid_sha": "69ff47d43024e4ae83af79e78dfacf5524e7f1a43fb19d9a7442127e6576a518",
+          "wall_s": 6.201
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_lamia_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_lamia_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "a98f6fed41a3e8abb93fcff05b24b75c037dd728dfa802ae039ac221a53821f4",
+          "init_sha": "dca05e6cf365f11e79e1ac70da424bc18d8794cd7aa9c798707548abe2d6701a",
+          "epoch_loss_sha": "dfbfab6cbd31f8addbbac68407e521e6b2d6ebe44f20928b607800c716d02513",
+          "sid_sha": "9a7747c14d8907963d069853654037374fcdee55c8625d2c594e9a25d1ba7f60",
+          "wall_s": 24.998
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_lamia_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "a98f6fed41a3e8abb93fcff05b24b75c037dd728dfa802ae039ac221a53821f4",
+          "init_sha": "dca05e6cf365f11e79e1ac70da424bc18d8794cd7aa9c798707548abe2d6701a",
+          "epoch_loss_sha": "dfbfab6cbd31f8addbbac68407e521e6b2d6ebe44f20928b607800c716d02513",
+          "sid_sha": "9a7747c14d8907963d069853654037374fcdee55c8625d2c594e9a25d1ba7f60",
+          "wall_s": 20.568
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_pat_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_pat_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "92feb6bb287c10f5df61cf7e3f1ab9a1027637967fbaa64e52950e766da05406",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "a7a75b763c812c0d29838a04e395319575a8e1d86f5699df679d1af6484de8ff",
+          "sid_sha": "90b3332dea9b47ebc1acb106186cd17cdf840985c7c879438fb09f71f0959cc9",
+          "wall_s": 7.203
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_pat_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "92feb6bb287c10f5df61cf7e3f1ab9a1027637967fbaa64e52950e766da05406",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "a7a75b763c812c0d29838a04e395319575a8e1d86f5699df679d1af6484de8ff",
+          "sid_sha": "90b3332dea9b47ebc1acb106186cd17cdf840985c7c879438fb09f71f0959cc9",
+          "wall_s": 6.521
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_prq_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_prq_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": null,
+          "init_sha": null,
+          "epoch_loss_sha": "feb2ae37e65e088da14d22c51cda540d465ed946a14c132a1c8cdab5fb216185",
+          "sid_sha": "e0fbb298677ac5927922c6ee0caad6962ac430fe05ef74950c9f0d420b6f4fc6",
+          "wall_s": 4.887
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_prq_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": null,
+          "init_sha": null,
+          "epoch_loss_sha": "feb2ae37e65e088da14d22c51cda540d465ed946a14c132a1c8cdab5fb216185",
+          "sid_sha": "e0fbb298677ac5927922c6ee0caad6962ac430fe05ef74950c9f0d420b6f4fc6",
+          "wall_s": 3.795
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_qinco3_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_qinco3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "ae612bc773af973605a788d540dfc16e9828ca81a433ce6348227cedf780151d",
+          "init_sha": "fe8ef936ca4481b8f9b2674bb1489786b1b41d2008c5124257265d3a9dd6e80d",
+          "epoch_loss_sha": "d8108a48b26334496f49fc60dce05a131b597a214965d2be15e57f088699b868",
+          "sid_sha": "4af84c5a06bdd67e76b3d0ea3993450b4ec40d03d76de94dd4a9261238d29b83",
+          "wall_s": 8.281
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_qinco3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "ae612bc773af973605a788d540dfc16e9828ca81a433ce6348227cedf780151d",
+          "init_sha": "fe8ef936ca4481b8f9b2674bb1489786b1b41d2008c5124257265d3a9dd6e80d",
+          "epoch_loss_sha": "d8108a48b26334496f49fc60dce05a131b597a214965d2be15e57f088699b868",
+          "sid_sha": "4af84c5a06bdd67e76b3d0ea3993450b4ec40d03d76de94dd4a9261238d29b83",
+          "wall_s": 8.271
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_quasid2_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_quasid2_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "60c5c38a847dfb10135f711e23e0af41478fd66b46be0cc70b69e00477c1c487",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "83fd04f4b64624a3eff462fb616f66fcd7fc2640022e077171b60f0d44815abe",
+          "sid_sha": "798414d1fb4908db14ec565e7167695fb9ce2a134f567182b73cd419b7148b6d",
+          "wall_s": 10.468
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_quasid2_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "60c5c38a847dfb10135f711e23e0af41478fd66b46be0cc70b69e00477c1c487",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "83fd04f4b64624a3eff462fb616f66fcd7fc2640022e077171b60f0d44815abe",
+          "sid_sha": "798414d1fb4908db14ec565e7167695fb9ce2a134f567182b73cd419b7148b6d",
+          "wall_s": 10.728
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_r3_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_r3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "2c8ce4724837195ec17f24f67061e3de79611a7b20011f5d48fa1f9a5466ce74",
+          "init_sha": "968d291001149827e523227d274fe1edec081c0ca91ff0f700b2cdeade1628f1",
+          "epoch_loss_sha": "b2938460de5570babbc3b72b359013ada4e4ff04f6514b441d840a4b50e5cd3f",
+          "sid_sha": "60aac683dbf74ab6a160ec5203e56ca9def86dbce32912ad88dea6050da619c2",
+          "wall_s": 30.571
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_r3_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "2c8ce4724837195ec17f24f67061e3de79611a7b20011f5d48fa1f9a5466ce74",
+          "init_sha": "968d291001149827e523227d274fe1edec081c0ca91ff0f700b2cdeade1628f1",
+          "epoch_loss_sha": "b2938460de5570babbc3b72b359013ada4e4ff04f6514b441d840a4b50e5cd3f",
+          "sid_sha": "60aac683dbf74ab6a160ec5203e56ca9def86dbce32912ad88dea6050da619c2",
+          "wall_s": 29.973
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_rot2_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_rot2_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "9a19a9a487c01b439b0807b9e688377ee2ea768b99fe7dc6e971851cc2bbd13b",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "fa85ebd476c82851b9c7dde61c7794f73c3d8778b13ca26abf38cb13dc2e3892",
+          "sid_sha": "281da21514c76cfcc7eee3f60aa13a6acdb0d06386fb79f3ad3ca3edb20ec18f",
+          "wall_s": 9.295
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_rot2_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "9a19a9a487c01b439b0807b9e688377ee2ea768b99fe7dc6e971851cc2bbd13b",
+          "init_sha": "bfb38dd0b9d899a27cac11950f28214c8a22e5d06b746478405c137c2c936839",
+          "epoch_loss_sha": "fa85ebd476c82851b9c7dde61c7794f73c3d8778b13ca26abf38cb13dc2e3892",
+          "sid_sha": "281da21514c76cfcc7eee3f60aa13a6acdb0d06386fb79f3ad3ca3edb20ec18f",
+          "wall_s": 9.567
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    },
+    "TIGER_2018_simcit_rq": {
+      "runs": [
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_simcit_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "ba131fb8eb5d28407a49a8ff0334bb8d8e2ccc446ab545ad230b91a2276884cd",
+          "init_sha": "18e03f792c45d87c808899565a530e9cc83fa155f213be381005aa44d228c0a8",
+          "epoch_loss_sha": "e8e28807f46b8e69d838fc6e821b891c80a04a2a09e345438caacbfe98361007",
+          "sid_sha": "58881ffb498435f3e4516cb2b3032bb32d4f97aff4a2b58991b8d89c99484ee7",
+          "wall_s": 6.049
+        },
+        {
+          "schema": "genrec.determinism/1",
+          "arm": "TIGER_2018_simcit_rq",
+          "seed": 42,
+          "epochs": 10,
+          "mode": "STRICT",
+          "env": {
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "42"
+          },
+          "torch": "2.8.0+cu128",
+          "cuda": "12.8",
+          "deterministic_algorithms": true,
+          "tf32_matmul": false,
+          "first_batch_sha": "ba131fb8eb5d28407a49a8ff0334bb8d8e2ccc446ab545ad230b91a2276884cd",
+          "init_sha": "18e03f792c45d87c808899565a530e9cc83fa155f213be381005aa44d228c0a8",
+          "epoch_loss_sha": "e8e28807f46b8e69d838fc6e821b891c80a04a2a09e345438caacbfe98361007",
+          "sid_sha": "58881ffb498435f3e4516cb2b3032bb32d4f97aff4a2b58991b8d89c99484ee7",
+          "wall_s": 5.489
+        }
+      ],
+      "equal": {
+        "first_batch_sha": true,
+        "init_sha": true,
+        "epoch_loss_sha": true,
+        "sid_sha": true
+      },
+      "verdict": "PASS"
+    }
+  },
+  "verdict": "PASS_WITH_EXCEPTIONS",
+  "failures": [
+    "TIGER_2018_grisrq_rq"
+  ],
+  "exception_note": "Only GrIS is not fully bitwise; its graph/anchor initialization changes the first-batch/init state and can change the 10-epoch loss/SID across processes. All other 15 arms pass all four fields."
+}

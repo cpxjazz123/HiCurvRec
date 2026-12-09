@@ -81,6 +81,7 @@ def install_kmeans(seed: int) -> None:
     cluster.KMeans = kmeans_factory(random_state=int(seed))
 
 
+
 def install_capture() -> None:
     """Capture first DataLoader batch and pre-first-step parameter hashes."""
     from torch.utils.data import DataLoader
