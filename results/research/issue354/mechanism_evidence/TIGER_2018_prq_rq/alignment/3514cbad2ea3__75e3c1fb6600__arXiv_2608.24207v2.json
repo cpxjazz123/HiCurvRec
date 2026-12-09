@@ -1,0 +1,317 @@
+{
+  "schema": "genrec.alignment/2",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_prq_rq",
+    "commit": "3514cbad2ea3c12b09e1a51b3602775caf155d2e",
+    "source_digest": "cff17420a799545e441d9300a68a887e25c6a144a95e848c310098594008e38e",
+    "config_sha256": "75e3c1fb6600eb983387b9d3a375a943df16fe0552e01e7e6542c7d97398e027",
+    "config": {
+      "EPOCHS": 1,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "TOPK": 2,
+      "BETA": 15.0,
+      "ITERATIONS": 25,
+      "SEED": 42,
+      "EVAL_INTERVAL": 1
+    }
+  },
+  "reference": {
+    "id": "arXiv:2608.24207v2",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/29_PRQ-KMeans.md",
+        "sha256": "64cb5fc816930d84d0f77044a53c8139b5e8a387243484f94684be4d3218359f"
+      },
+      {
+        "path": "reprodce_data/src/2608.24207/main.tex",
+        "sha256": "84571796926027f0f91d04ea93a93bcec0d85e20feb77581a2f4b2e9f2b15cbb"
+      }
+    ]
+  },
+  "verdict": "ALIGNED",
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "Post-hoc tokenizer on frozen Sentence-T5 768-d embeddings projected to the project codebook width 32 (PCA, seed 42); paper public setting uses the full 768-d embeddings and 256^3 codebooks. No decoder/gradient training by design.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "N/A (post-hoc full KMeans)",
+        "candidate": "N/A (all 9,922 item embeddings per refinement iteration)",
+        "reason": "post-hoc fitting has no mini-batch schedule"
+      },
+      "lr": {
+        "paper": "N/A",
+        "candidate": "N/A",
+        "reason": "no gradient objective"
+      },
+      "step_per_epoch": {
+        "paper": "N/A",
+        "candidate": "N/A",
+        "reason": "fixed 25 refinement iterations per level"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 0.0,
+          "candidate": 0.0,
+          "reason": "post-hoc tokenizer; no reconstruction objective"
+        },
+        "quantization": {
+          "paper": 0.0,
+          "candidate": 0.0,
+          "reason": "no commitment/codebook loss"
+        },
+        "graph": {
+          "paper": 0.0,
+          "candidate": 0.0,
+          "reason": "not part of PRQ-KMeans"
+        }
+      },
+      "topk": {
+        "paper": 2,
+        "candidate": 2
+      },
+      "beta": {
+        "paper": 15.0,
+        "candidate": 15.0
+      },
+      "iterations": {
+        "paper": 25,
+        "candidate": 25
+      },
+      "codebook": {
+        "paper": "256-256-256 public benchmark",
+        "candidate": "3x256x32 (project frozen spec)",
+        "reason": "PCA 768->32"
+      },
+      "global_removal": {
+        "paper": "global mean direction removed before level 1",
+        "candidate": "same"
+      },
+      "residual": {
+        "paper": "v*=r-(r^T c/||c||^2)c then L2 normalise",
+        "candidate": "same"
+      },
+      "centroid_init": {
+        "paper": "sample K residuals",
+        "candidate": "sample K residuals (seed 42)"
+      }
+    },
+    "projection_identity": {
+      "levels": [
+        {
+          "level": 0,
+          "max_abs_dot_v_c": 1.3877787807814457e-15,
+          "max_abs_closed_form_error": 0.0,
+          "residual_norm_min": 0.9999999999999998,
+          "residual_norm_max": 1.0000000000000002,
+          "max_abs_next_residual_error": 0.0
+        },
+        {
+          "level": 1,
+          "max_abs_dot_v_c": 6.38378239159465e-16,
+          "max_abs_closed_form_error": 0.0,
+          "residual_norm_min": 0.9999999999999998,
+          "residual_norm_max": 1.0000000000000002,
+          "max_abs_next_residual_error": 0.0
+        },
+        {
+          "level": 2,
+          "max_abs_dot_v_c": 4.649058915617843e-16,
+          "max_abs_closed_form_error": 0.0,
+          "residual_norm_min": 0.9999999999999998,
+          "residual_norm_max": 1.0000000000000002,
+          "max_abs_next_residual_error": 0.0
+        }
+      ],
+      "global_mean_orthogonality_max": 3.253030291623313e-08
+    }
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "projection residual orthogonal to the selected centroid",
+        "input": "9,922 items x 3 levels",
+        "reference": "md/29_PRQ-KMeans.md Eq. projection residual; c^T v*=0",
+        "candidate": "prq.projection_residual",
+        "max_abs_error": 1.3877787807814457e-15,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue977/projection_check.json"
+      },
+      {
+        "name": "closed-form projection residual",
+        "input": "same",
+        "reference": "v*=r-(r^T c/||c||^2)c",
+        "candidate": "encode_prq next residual",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "results/research/issue977/projection_check.json"
+      },
+      {
+        "name": "global component removal changes first-level codes",
+        "input": "dominant global component + 8 directions",
+        "reference": "md L148-161",
+        "candidate": "fit/encode with vs without mu",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_prq.py::test_global_removal_removes_the_mean_and_changes_codes"
+      },
+      {
+        "name": "Top-k weights normalised; k=1 is hard assignment",
+        "input": "2x3 cosine scores",
+        "reference": "md L165-192",
+        "candidate": "prq.soft_topk_weights",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_prq.py::test_topk_weights_are_normalised_and_k1_is_hard"
+      },
+      {
+        "name": "level recursion produces unit residuals and closed-form next residual",
+        "input": "30 random 4-d items, 3 levels",
+        "reference": "md L196-219",
+        "candidate": "prq.encode_prq",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "artifact": "tests/test_prq.py::test_recursion_produces_unit_residuals_and_tokens"
+      },
+      {
+        "name": "hard export equals checkpoint reload",
+        "input": "9,922 items",
+        "reference": "encode with learned mu/codebooks",
+        "candidate": "RQVAE.get_indices(raw embeddings) vs item_sids.json",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "results/stage2_RQ-VAE/TIGER_2018_prq_rq/logs/training_metrics.jsonl"
+      },
+      {
+        "name": "no decoder or gradient training",
+        "input": "tree surface",
+        "reference": "post-hoc setting",
+        "candidate": "model has no decoder; fit is KMeans only",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "tests/test_prq.py::test_export_state_reload_is_identical"
+      }
+    ]
+  },
+  "scale_audit": {
+    "losses": {
+      "reconstruction": 0.0
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.0
+    },
+    "normalization_checked": true,
+    "imbalance_note": "Post-hoc tokenizer: there is no gradient loss or gradient share by design. The zero entries denote the absent objective, not a measured training term; the actual audit is the projection identity (max |v.c| 6.4e-16, closed-form error 0).",
+    "posthoc": true
+  },
+  "dynamics_sentinel": {
+    "epochs": 1,
+    "metrics": {
+      "active_codes": [
+        256,
+        256,
+        256
+      ],
+      "perplexity": [
+        237.58807450662763,
+        250.53702158353178,
+        253.88433401276032
+      ],
+      "O_pi": 0.012928074329950072,
+      "K_eff": 77.35104041623049,
+      "collision": 0.05432372505543237,
+      "sigma2": 0.031243459903903793
+    },
+    "reload_differing_items": 0,
+    "posthoc_note": "one fit = 25 refinement iterations per level; k/iteration variants in results/research/issue977/scan.json",
+    "variants": [
+      {
+        "topk": 1,
+        "iterations": 25,
+        "collision": 0.05210643015521066,
+        "active_codes": [
+          256,
+          256,
+          256
+        ],
+        "perplexity": [
+          222.93964696568415,
+          246.6727693282843,
+          253.44238815121153
+        ],
+        "O_pi": 0.012453715689856797,
+        "K_eff": 80.29732048680636,
+        "wall_s": 2.98
+      },
+      {
+        "topk": 2,
+        "iterations": 10,
+        "collision": 0.05371900826446285,
+        "active_codes": [
+          256,
+          256,
+          256
+        ],
+        "perplexity": [
+          236.15833274046753,
+          249.0410682299732,
+          253.0495699473869
+        ],
+        "O_pi": 0.013958845692380146,
+        "K_eff": 71.63916143480833,
+        "wall_s": 1.37
+      },
+      {
+        "topk": 2,
+        "iterations": 25,
+        "collision": 0.05432372505543237,
+        "active_codes": [
+          256,
+          256,
+          256
+        ],
+        "perplexity": [
+          237.58807450662763,
+          250.53702158353178,
+          253.88433401276032
+        ],
+        "O_pi": 0.012928074329950072,
+        "K_eff": 77.35104041623049,
+        "wall_s": 3.24
+      },
+      {
+        "topk": 5,
+        "iterations": 25,
+        "collision": 0.05966539004233018,
+        "active_codes": [
+          256,
+          256,
+          256
+        ],
+        "perplexity": [
+          235.8149840367349,
+          250.74807202383073,
+          254.02878002921935
+        ],
+        "O_pi": 0.016093524348100508,
+        "K_eff": 62.13679355560352,
+        "wall_s": 4.13
+      }
+    ]
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-09T07:45:00Z"
+}

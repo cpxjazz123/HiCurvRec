@@ -17,7 +17,7 @@
         "name": "squared_l2_reconstruction_and_rq_backbone",
         "passed": true,
         "reference": "paper Sec. 3.4 / appendix 8.1: L_recon = ||x - D(z_q^(L))||_2^2; z_q^(l) = sum_{j<=l} e^(j)",
-        "threshold": 0.000001
+        "threshold": 1e-06
       },
       {
         "artifact": "results/research/issue811/alignment_metrics.json",
@@ -27,7 +27,7 @@
         "name": "codebook_and_commitment_stop_gradient",
         "passed": true,
         "reference": "paper appendix 8.1: L_commit = sum_l ||r_{l-1} - sg[e^(l)]||_2^2, beta=0.25; standard RQ-VAE codebook term sum_l ||sg[r_{l-1}] - e^(l)||^2 retained",
-        "threshold": 0.000001
+        "threshold": 1e-06
       },
       {
         "artifact": "results/research/issue811/alignment_metrics.json",
@@ -37,7 +37,7 @@
         "name": "tag_alignment_infonce_tau_0.07",
         "passed": true,
         "reference": "paper Eq. (3): -log exp(sim(z_q^(l), P_l(t^(l)))/tau) / sum_j exp(sim(z_q^(l), P_l(t_j^(l)))/tau), tau=0.07",
-        "threshold": 0.000001
+        "threshold": 1e-06
       },
       {
         "artifact": "results/research/issue811/alignment_metrics.json",
@@ -47,7 +47,7 @@
         "name": "tag_prediction_focal_gamma_2",
         "passed": true,
         "reference": "paper Sec. 3.4: L_pred = CE(C_l(z_q^(l)), c^(l)); focal extension -alpha(1-p_t)^gamma log p_t, gamma=2.0, alpha=1",
-        "threshold": 0.000001
+        "threshold": 1e-06
       },
       {
         "artifact": "results/research/issue811/alignment_metrics.json",
@@ -57,7 +57,7 @@
         "name": "uniqueness_pairs_margin_0.9_and_zero_case",
         "passed": true,
         "reference": "paper Eq. (5): mean max(0, cos(z0_i,z0_j)-m), pairs i!=j with equal full ID, m=0.9, beta_unique=2.0, |P|=0 -> 0",
-        "threshold": 0.000001
+        "threshold": 1e-06
       },
       {
         "artifact": "results/research/issue811/alignment_metrics.json",
@@ -67,17 +67,17 @@
         "name": "total_loss_paper_weights",
         "passed": true,
         "reference": "paper Eq. (8): recon + beta_commit*commit + beta_sup*(align+pred) + beta_unique*unique, beta_commit=0.25, beta_sup=1.0, beta_unique=2.0",
-        "threshold": 0.000001
+        "threshold": 1e-06
       },
       {
         "artifact": "results/research/issue811/alignment_metrics.json",
         "candidate": "HiDVAEStack.forward on the real RQ-VAE path",
         "input": "6x8 embeddings, 3-level 4x4 codebooks, real encoder/RQ/decoder forward-backward",
-        "max_abs_error": 1.1920928955078125E-7,
+        "max_abs_error": 1.1920928955078125e-07,
         "name": "real_path_cumulative_and_gradient_flow",
         "passed": true,
         "reference": "cumulative z_q^(l) equals the manual sum of selected codewords; encoder, decoder and codebook receive finite non-zero gradients",
-        "threshold": 0.000001
+        "threshold": 1e-06
       },
       {
         "artifact": "results/research/issue811/smoke/reload.json",
@@ -159,7 +159,7 @@
       },
       {
         "path": "reprodce_data/SOURCES.md",
-        "sha256": "07e9da553710f9a364de6457f788c761b1f75bcd817a824978e66dcd2049b627"
+        "sha256": "8e0c2a28938221a4e9ba662c4d0d2feb0604386f340e677d62522eb4286b8f44"
       }
     ],
     "id": "arXiv:2508.04618v2"

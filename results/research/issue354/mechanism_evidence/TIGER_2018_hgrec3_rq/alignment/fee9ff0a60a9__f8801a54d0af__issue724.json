@@ -1,133 +1,133 @@
 {
- "candidate": {
-  "arm": "TIGER_2018_hgrec3_rq",
-  "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq",
-  "commit": "fee9ff0a60a95c60c7a7d33777543329a1c65583",
-  "source_digest": "916404183f4a6e67e3a6db65d159485bdf3c0dee0c432db89be53a618237684f",
-  "config_sha256": "f8801a54d0af270c36c0da8931664c83f40865d04170940f4a90915008f88729",
-  "config": {
-   "EPOCHS": 1000,
-   "BATCH_SIZE_PER_RANK": 4096,
-   "LR": 0.001,
-   "WEIGHT_DECAY": 0.0001,
-   "HIDDEN_SIZES": [
-    512,
-    256,
-    128
-   ],
-   "CODEBOOK_NUM": 3,
-   "CODEBOOK_SIZE": [
-    64,
-    128,
-    256
-   ],
-   "CODEBOOK_DIM": 32,
-   "BETA": 0.25,
-   "VQ_TYPE": "vq",
-   "EMA_DECAY": 0.99,
-   "SK_EPSILON": 0.003,
-   "SK_ITERS": 50,
-   "PCA_DIM": 0,
-   "XAVIER_INIT": true,
-   "WARMUP_EPOCHS": 50,
-   "GRADIENT_CLIP_NORM": 1.0,
-   "OPTIMIZER": "AdamW",
-   "SEED": 42,
-   "NUM_WORKERS": 0,
-   "EVAL_INTERVAL": 50
+  "candidate": {
+    "arm": "TIGER_2018_hgrec3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq",
+    "commit": "fee9ff0a60a95c60c7a7d33777543329a1c65583",
+    "source_digest": "916404183f4a6e67e3a6db65d159485bdf3c0dee0c432db89be53a618237684f",
+    "config_sha256": "f8801a54d0af270c36c0da8931664c83f40865d04170940f4a90915008f88729",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        64,
+        128,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/config/train_config.json"
   },
-  "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/config/train_config.json"
- },
- "reference": {
-  "id": "ICML'26 PMLR v306 zhang26ht",
-  "artifacts": [
-   {
-    "path": "reprodce_data/md/04_HG-Rec.md",
-    "sha256": "e2c911203297abd6b93183adf597c5bf39b18f4dd3768abb0fbd5837b1ebcf89"
-   },
-   {
-    "path": "reprodce_data/SOURCES.md",
-    "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
-   }
+  "reference": {
+    "id": "ICML'26 PMLR v306 zhang26ht",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/04_HG-Rec.md",
+        "sha256": "e2c911203297abd6b93183adf597c5bf39b18f4dd3768abb0fbd5837b1ebcf89"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "8e0c2a28938221a4e9ba662c4d0d2feb0604386f340e677d62522eb4286b8f44"
+      }
+    ],
+    "equations": "Sec 3.1 Eq. (6)-(8); author zar123123/HG-Rec@a81964a7253fcdfd0a24b06ede9362ccb71c43c4 model/utils.py:224-329; author train_hrqvae.py:26-39"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "differential_capacity_config",
+        "input": "merged PR #723 config [64,128,256], CODEBOOK_DIM=32",
+        "reference": "paper Sec 3.2 differential-length codebook [64,128,256]",
+        "candidate": "config=[64, 128, 256]; weights=[(64, 32), (128, 32), (256, 32)]",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      },
+      {
+        "name": "differential_capacity_init_export",
+        "input": "256x32 latents; real KMeans init, forward SID, collision extension, reload",
+        "reference": "layer shapes [64,128,256]; raw ranges <64,<128,<256; extension base 448",
+        "candidate": "init=[{'level_unique': 64, 'max_cluster_share': 0.03515625}, {'level_unique': 128, 'max_cluster_share': 0.2109375}, {'level_unique': 163, 'max_cluster_share': 0.33203125}]; max_tokens=[63, 127, 255]; extended_tail=[448, 449, 448]; reload_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      },
+      {
+        "name": "single_card_chunk_shares",
+        "input": "3 non-uniform items; 2+1, 1+2, 3; candidate vs one-batch loss and gradients",
+        "reference": "#721 chunk_items/epoch_items share around the Eq. (8) total",
+        "candidate": "2+1: 9.537e-07; 2+1-old: 6.420e-01; 1+2: 9.537e-07; 1+2-old: 3.265e-01; 3: 0.000e+00; 3-old: 0.000e+00; new_worst=9.537e-07; old_worst=6.420e-01",
+        "max_abs_error": 9.5367431640625e-07,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "poincare_maps_selection_and_boundary",
+        "input": "random tangent vectors; zero point; near-boundary point with backward",
+        "reference": "Eq. (6)-(7): exp/log inverses, ball bound, argmin selection, finite gradients",
+        "candidate": "inverse_error=5.960e-08; inside_ball=True; zero_finite=True; argmin=True; boundary_grad_finite=True",
+        "max_abs_error": 5.960464477539063e-08,
+        "threshold": 1e-05,
+        "passed": true
+      },
+      {
+        "name": "ste_gain_documented_adaptation",
+        "input": "3-layer tangent stack, fixed codebooks, scalar sum of cumulative output",
+        "reference": "Eq. (7) forward; author direct STE x+(q-x).detach(); candidate 1/n gain",
+        "candidate": "forward_error=6.054e-09; candidate_grad_mean=0.703704; author_grad_mean=1.000000; both_finite=True",
+        "max_abs_error": 6.05359673500061e-09,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "loss_scale_and_eq8_sum",
+        "input": "real D=4 hyperbolic layer; reconstruction D=8; two synthetic level pairs",
+        "reference": "Eq. (8): reconstruction exp0 scale 1; quant both sides use calibrated scale; paper sum of Q+beta*C; paper Instruments beta=0.25",
+        "candidate": "recon_error=0.000e+00; quant_error=0.000e+00; paper=7.000000; author_mean=2.750000; beta=0.25; scale=1.008254",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "candidate_hgrec_suite",
+        "input": "full HG-Rec suite including #405/#473/#658/#724",
+        "reference": "all tests pass",
+        "candidate": "29 passed, 2 warnings in 5.61s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "changed_files": [
+    "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/losses/__init__.py",
+    "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/losses/quantization.py",
+    "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/tests/test_hgrec4.py",
+    "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/train_rqvae.py"
   ],
-  "equations": "Sec 3.1 Eq. (6)-(8); author zar123123/HG-Rec@a81964a7253fcdfd0a24b06ede9362ccb71c43c4 model/utils.py:224-329; author train_hrqvae.py:26-39"
- },
- "verdict": "ALIGNED",
- "alignment": {
-  "path": "paper",
-  "behaviors": [
-   {
-    "name": "differential_capacity_config",
-    "input": "merged PR #723 config [64,128,256], CODEBOOK_DIM=32",
-    "reference": "paper Sec 3.2 differential-length codebook [64,128,256]",
-    "candidate": "config=[64, 128, 256]; weights=[(64, 32), (128, 32), (256, 32)]",
-    "max_abs_error": 0.0,
-    "threshold": 0.0,
-    "passed": true
-   },
-   {
-    "name": "differential_capacity_init_export",
-    "input": "256x32 latents; real KMeans init, forward SID, collision extension, reload",
-    "reference": "layer shapes [64,128,256]; raw ranges <64,<128,<256; extension base 448",
-    "candidate": "init=[{'level_unique': 64, 'max_cluster_share': 0.03515625}, {'level_unique': 128, 'max_cluster_share': 0.2109375}, {'level_unique': 163, 'max_cluster_share': 0.33203125}]; max_tokens=[63, 127, 255]; extended_tail=[448, 449, 448]; reload_equal=True",
-    "max_abs_error": 0.0,
-    "threshold": 0.0,
-    "passed": true
-   },
-   {
-    "name": "single_card_chunk_shares",
-    "input": "3 non-uniform items; 2+1, 1+2, 3; candidate vs one-batch loss and gradients",
-    "reference": "#721 chunk_items/epoch_items share around the Eq. (8) total",
-    "candidate": "2+1: 9.537e-07; 2+1-old: 6.420e-01; 1+2: 9.537e-07; 1+2-old: 3.265e-01; 3: 0.000e+00; 3-old: 0.000e+00; new_worst=9.537e-07; old_worst=6.420e-01",
-    "max_abs_error": 9.5367431640625e-07,
-    "threshold": 1e-06,
-    "passed": true
-   },
-   {
-    "name": "poincare_maps_selection_and_boundary",
-    "input": "random tangent vectors; zero point; near-boundary point with backward",
-    "reference": "Eq. (6)-(7): exp/log inverses, ball bound, argmin selection, finite gradients",
-    "candidate": "inverse_error=5.960e-08; inside_ball=True; zero_finite=True; argmin=True; boundary_grad_finite=True",
-    "max_abs_error": 5.960464477539063e-08,
-    "threshold": 1e-05,
-    "passed": true
-   },
-   {
-    "name": "ste_gain_documented_adaptation",
-    "input": "3-layer tangent stack, fixed codebooks, scalar sum of cumulative output",
-    "reference": "Eq. (7) forward; author direct STE x+(q-x).detach(); candidate 1/n gain",
-    "candidate": "forward_error=6.054e-09; candidate_grad_mean=0.703704; author_grad_mean=1.000000; both_finite=True",
-    "max_abs_error": 6.05359673500061e-09,
-    "threshold": 1e-06,
-    "passed": true
-   },
-   {
-    "name": "loss_scale_and_eq8_sum",
-    "input": "real D=4 hyperbolic layer; reconstruction D=8; two synthetic level pairs",
-    "reference": "Eq. (8): reconstruction exp0 scale 1; quant both sides use calibrated scale; paper sum of Q+beta*C; paper Instruments beta=0.25",
-    "candidate": "recon_error=0.000e+00; quant_error=0.000e+00; paper=7.000000; author_mean=2.750000; beta=0.25; scale=1.008254",
-    "max_abs_error": 0.0,
-    "threshold": 1e-06,
-    "passed": true
-   },
-   {
-    "name": "candidate_hgrec_suite",
-    "input": "full HG-Rec suite including #405/#473/#658/#724",
-    "reference": "all tests pass",
-    "candidate": "29 passed, 2 warnings in 5.61s",
-    "max_abs_error": 0.0,
-    "threshold": 0.0,
-    "passed": true
-   }
-  ]
- },
- "deviation": {},
- "gap": "",
- "changed_files": [
-  "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/losses/__init__.py",
-  "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/losses/quantization.py",
-  "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/tests/test_hgrec4.py",
-  "stage2_RQ-VAE/reproduce/TIGER_2018_hgrec3_rq/train_rqvae.py"
- ],
- "checked_at": "2026-12-06T02:03:52.304058+00:00"
+  "checked_at": "2026-12-06T02:03:52.304058+00:00"
 }

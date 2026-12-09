@@ -1,113 +1,113 @@
 {
- "candidate": {
-  "arm": "TIGER_2018_grit3_rq",
-  "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq",
-  "commit": "4e84df58a52b9340193cf7f5a8b1689adcc5f3e8",
-  "source_digest": "a45a423ffe1b21d6c4a41ad3c58b710771b129aedc8cdfa46a57ac11a716f753",
-  "config_sha256": "89025595906aa434821729af0da39e155bbdaa17894ed1500bb43d71cc0c1daf",
-  "config": {
-   "EPOCHS": 1000,
-   "BATCH_SIZE_PER_RANK": 4096,
-   "LR": 0.001,
-   "WEIGHT_DECAY": 0.0001,
-   "HIDDEN_SIZES": [
-    512,
-    256,
-    128
-   ],
-   "CODEBOOK_NUM": 3,
-   "CODEBOOK_SIZE": [
-    256,
-    256,
-    256
-   ],
-   "CODEBOOK_DIM": 32,
-   "BETA": 0.25,
-   "VQ_TYPE": "grit",
-   "EMA_DECAY": 0.99,
-   "SK_EPSILON": 0.003,
-   "SK_ITERS": 50,
-   "PCA_DIM": 0,
-   "XAVIER_INIT": true,
-   "WARMUP_EPOCHS": 50,
-   "GRADIENT_CLIP_NORM": 1.0,
-   "OPTIMIZER": "AdamW",
-   "SEED": 42,
-   "NUM_WORKERS": 0,
-   "EVAL_INTERVAL": 50
+  "candidate": {
+    "arm": "TIGER_2018_grit3_rq",
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq",
+    "commit": "4e84df58a52b9340193cf7f5a8b1689adcc5f3e8",
+    "source_digest": "a45a423ffe1b21d6c4a41ad3c58b710771b129aedc8cdfa46a57ac11a716f753",
+    "config_sha256": "89025595906aa434821729af0da39e155bbdaa17894ed1500bb43d71cc0c1daf",
+    "config": {
+      "EPOCHS": 1000,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "grit",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "PCA_DIM": 0,
+      "XAVIER_INIT": true,
+      "WARMUP_EPOCHS": 50,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "OPTIMIZER": "AdamW",
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 50
+    },
+    "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/config/train_config.json"
   },
-  "config_path": "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/config/train_config.json"
- },
- "reference": {
-  "id": "arXiv:2602.01140",
-  "artifacts": [
-   {
-    "path": "reprodce_data/md/08_GRIT-VQ.md",
-    "sha256": "12dbbd996e24920228c9ab6d3aef8c683269246dcd411793ef804140f4eb2be6"
-   },
-   {
-    "path": "reprodce_data/SOURCES.md",
-    "sha256": "775ece354603d6103fb4e31b719ee209f68131e8a6e695095d35b7162438eb05"
-   }
+  "reference": {
+    "id": "arXiv:2602.01140",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/08_GRIT-VQ.md",
+        "sha256": "12dbbd996e24920228c9ab6d3aef8c683269246dcd411793ef804140f4eb2be6"
+      },
+      {
+        "path": "reprodce_data/SOURCES.md",
+        "sha256": "8e0c2a28938221a4e9ba662c4d0d2feb0604386f340e677d62522eb4286b8f44"
+      }
+    ],
+    "equations": "Sec 4.1-4.3 Eq. (2), Appendix A.3; integrated transform and spectral clip"
+  },
+  "verdict": "ALIGNED",
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "eq2_radius_surrogate",
+        "input": "3x5 random z and z_hat; upstream random cotangent; alpha=0.5",
+        "reference": "z_q=z+r*sg[(z_hat-z)/r], r=||z_hat-z||^0.5; analytic d/dz",
+        "candidate": "forward_error=1.490e-07; gradient_error=5.960e-08; radius_error=0.000e+00",
+        "max_abs_error": 1.4901161193847656e-07,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "integrated_transform",
+        "input": "GritVQLayer K=16 d=8 rank=8; shared W scaled by 20x",
+        "reference": "E'=row_normalise((A B^T) E W_eff), ||W_eff||_2<=1",
+        "candidate": "formula_error=0.000e+00; sigma=1.000000000; grad_coupling=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "real_multilayer_grit_and_reload",
+        "input": "real RQVAE with two GritVQLayer levels, 48 items; init, forward, loss, reload",
+        "reference": "grit VQ type on every level; total=recon+quantization; reload SID equal",
+        "candidate": "levels=2; total_split_error=0.000e+00; reload_equal=True",
+        "max_abs_error": 0.0,
+        "threshold": 1e-07,
+        "passed": true
+      },
+      {
+        "name": "single_card_chunk_shares",
+        "input": "3 non-uniform items; 2+1, 1+2, 3; GRIT RQVAE loss and all parameter gradients",
+        "reference": "#721 chunk_items/epoch_items share; one-batch reference",
+        "candidate": "2+1: new=9.313e-08, old=4.375e-02; 1+2: new=8.941e-08, old=2.042e-02; 3: new=0.000e+00, old=0.000e+00; new_worst=9.313e-08; old_worst=4.375e-02",
+        "max_abs_error": 9.313225746154785e-08,
+        "threshold": 1e-06,
+        "passed": true
+      },
+      {
+        "name": "candidate_grit_suite",
+        "input": "full GRIT suite",
+        "reference": "all tests pass",
+        "candidate": "12 passed, 1 warning in 4.89s",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true
+      }
+    ]
+  },
+  "deviation": {},
+  "gap": "",
+  "changed_files": [
+    "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/tests/test_grit_issue731.py",
+    "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/train_rqvae.py"
   ],
-  "equations": "Sec 4.1-4.3 Eq. (2), Appendix A.3; integrated transform and spectral clip"
- },
- "verdict": "ALIGNED",
- "alignment": {
-  "path": "paper",
-  "behaviors": [
-   {
-    "name": "eq2_radius_surrogate",
-    "input": "3x5 random z and z_hat; upstream random cotangent; alpha=0.5",
-    "reference": "z_q=z+r*sg[(z_hat-z)/r], r=||z_hat-z||^0.5; analytic d/dz",
-    "candidate": "forward_error=1.490e-07; gradient_error=5.960e-08; radius_error=0.000e+00",
-    "max_abs_error": 1.4901161193847656e-07,
-    "threshold": 1e-06,
-    "passed": true
-   },
-   {
-    "name": "integrated_transform",
-    "input": "GritVQLayer K=16 d=8 rank=8; shared W scaled by 20x",
-    "reference": "E'=row_normalise((A B^T) E W_eff), ||W_eff||_2<=1",
-    "candidate": "formula_error=0.000e+00; sigma=1.000000000; grad_coupling=True",
-    "max_abs_error": 0.0,
-    "threshold": 1e-06,
-    "passed": true
-   },
-   {
-    "name": "real_multilayer_grit_and_reload",
-    "input": "real RQVAE with two GritVQLayer levels, 48 items; init, forward, loss, reload",
-    "reference": "grit VQ type on every level; total=recon+quantization; reload SID equal",
-    "candidate": "levels=2; total_split_error=0.000e+00; reload_equal=True",
-    "max_abs_error": 0.0,
-    "threshold": 1e-07,
-    "passed": true
-   },
-   {
-    "name": "single_card_chunk_shares",
-    "input": "3 non-uniform items; 2+1, 1+2, 3; GRIT RQVAE loss and all parameter gradients",
-    "reference": "#721 chunk_items/epoch_items share; one-batch reference",
-    "candidate": "2+1: new=9.313e-08, old=4.375e-02; 1+2: new=8.941e-08, old=2.042e-02; 3: new=0.000e+00, old=0.000e+00; new_worst=9.313e-08; old_worst=4.375e-02",
-    "max_abs_error": 9.313225746154785e-08,
-    "threshold": 1e-06,
-    "passed": true
-   },
-   {
-    "name": "candidate_grit_suite",
-    "input": "full GRIT suite",
-    "reference": "all tests pass",
-    "candidate": "12 passed, 1 warning in 4.89s",
-    "max_abs_error": 0.0,
-    "threshold": 0.0,
-    "passed": true
-   }
-  ]
- },
- "deviation": {},
- "gap": "",
- "changed_files": [
-  "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/tests/test_grit_issue731.py",
-  "stage2_RQ-VAE/reproduce/TIGER_2018_grit3_rq/train_rqvae.py"
- ],
- "checked_at": "2026-12-06T03:42:25.847830+00:00"
+  "checked_at": "2026-12-06T03:42:25.847830+00:00"
 }
