@@ -619,3 +619,11 @@
 - Stage3 `Dec-09-2026_18-53-22`:单卡、per-rank batch 1024、150 epoch、seed 42、beam 20、checkpoint `9575981c…`;**test_R@10 = 0.077749**、R@5 0.063822、NDCG@5 0.054537、NDCG@10 0.058991;`n_eval=24,772`;同轮 trace `rank_mismatches=0`。
 - Stage4 **PASS**、`archive_ready=true`;R2 **`r2:genrec/490/`**(37 文件,六件套齐全)。高于 0.065、低于基线 0.1036;未跑梯度 Stage2、未调参、未重跑。完整记录 `results/research/issue978/REPORT.md`。
 - 备注:#979(2026-12-09T07:54Z)为同一锁定版本的重发授权;上述 #978 运行在其后完成,`#979` 直接引用,未重跑(记录 `results/research/issue979/REPORT.md`)。
+
+### 2026-12-09 #980:FlexCode 双码本 + PATA + CCA(v2 对齐,禁训练)
+
+- 机制:`arXiv:2511.20673v1`(无官方仓库);语义/协同双 RQ-VAE(3×256×32)、`g(i)=σ(w·log1p(pop)+b)` 预算、`L_CF=floor(g·3)`、MLP+τ_m 掩码、解码向量 CCA、分层 lb 与流行度相邻 smooth;CF 前缀 + SEM 前缀拼接。
+- 协同分支用冻结 LETTER 官方 SASRec `Instruments-32d-sasrec.pt`(9,922×32);λ/tau/LR/batch 论文未披露,登记 adaptation。原始 Sentence-T5 跨商品方差 2.6e-7 致首步码本退化,最小修复为输入 z-score + 分支 BatchNorm(评估用 batch 统计);CPU 导出使重载 0。
+- 7 个机制测试通过;1-epoch scale audit:recon 1.992149、quant 0.841816、CCA 8.039007、lb 0.035395;grad share 0.7711/0.0318/0.1688/0.0283;collision 0.050091、reload 0。
+- 80-epoch sentinel:语义活跃 194/208/232、K_eff 18.84/17.35/14.31;协同 253/255/256、K_eff 33.51/17.18/11.41;混合 collision **0.065108**、reload **0**;无坍缩。
+- v2 证据 `genrec.alignment/2` ALIGNED,7 behaviours;`audit_ten --all` **28/28 ALIGNED**。未启动正式 Stage2/Stage3,未调参/重跑。完整记录 `results/research/issue980/REPORT.md`。

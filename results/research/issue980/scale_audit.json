@@ -1,0 +1,109 @@
+{
+  "epochs": 1,
+  "batch_size_per_rank": 4096,
+  "world_size": 1,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "per_batch_optimizer_step": true,
+  "scheduler": "LambdaLR(warmup50+linear0.2)",
+  "steps_per_epoch": 3,
+  "total_steps": 3,
+  "tau": 0.1,
+  "tau_m": 0.1,
+  "lambda_cca": 0.1,
+  "lambda_lb": 0.01,
+  "lambda_smooth": 0.01,
+  "losses": {
+    "reconstruction": 1.9921493132909138,
+    "quantization": 0.8418156504631042,
+    "cca": 8.03900702794393,
+    "lb": 0.035395084569851555,
+    "smooth": 3.0168213622043063e-06
+  },
+  "grad_norm_share": {
+    "reconstruction": 0.7711063080922204,
+    "quantization": 0.03179860663536663,
+    "cca": 0.16883399239460514,
+    "router": 0.028261092877807856
+  },
+  "normalization_checked": true,
+  "imbalance_note": "CCA operates on decoded reconstruction vectors in the 768-d semantic and 32-d collaborative spaces; its raw MSE-scale loss is not comparable to the two reconstruction MSEs or to the quantisation loss. The audit compares the weighted terms actually optimised (lambda_cca=0.1, lambda_lb=0.01, lambda_smooth=0.01); no input or MSE normalisation beyond the paper's own projection heads is applied, so the absolute auxiliary/primary ratio is reported rather than hidden.",
+  "audit_batches": 3,
+  "post_diagnostics": {
+    "semantic": {
+      "levels": [
+        {
+          "level": 0,
+          "active_codes": 240,
+          "perplexity": 93.59684753417969,
+          "entropy": 4.538996696472168,
+          "O_pi": 0.08022569864988327,
+          "K_eff": 12.464833798009623,
+          "sigma2": 0.9936619400978088
+        },
+        {
+          "level": 1,
+          "active_codes": 209,
+          "perplexity": 82.77678680419922,
+          "entropy": 4.416147708892822,
+          "O_pi": 0.07125060260295868,
+          "K_eff": 14.034969017349406,
+          "sigma2": 0.37481632828712463
+        },
+        {
+          "level": 2,
+          "active_codes": 229,
+          "perplexity": 115.54973602294922,
+          "entropy": 4.749701023101807,
+          "O_pi": 0.05578561872243881,
+          "K_eff": 17.9257669431883,
+          "sigma2": 0.27143120765686035
+        }
+      ]
+    },
+    "collaborative": {
+      "levels": [
+        {
+          "level": 0,
+          "active_codes": 255,
+          "perplexity": 183.53497314453125,
+          "entropy": 5.212405204772949,
+          "O_pi": 0.01631039008498192,
+          "K_eff": 61.31061211839242,
+          "sigma2": 0.9900375604629517
+        },
+        {
+          "level": 1,
+          "active_codes": 254,
+          "perplexity": 200.50294494628906,
+          "entropy": 5.30082893371582,
+          "O_pi": 0.011151939630508423,
+          "K_eff": 89.67049976349357,
+          "sigma2": 0.3955959975719452
+        },
+        {
+          "level": 2,
+          "active_codes": 251,
+          "perplexity": 217.98912048339844,
+          "entropy": 5.3844451904296875,
+          "O_pi": 0.012822771444916725,
+          "K_eff": 77.9862609495723,
+          "sigma2": 0.26801127195358276
+        }
+      ]
+    },
+    "combined": {
+      "items": 9922,
+      "raw_unique": 9425,
+      "collision": 0.050090707518645416,
+      "codebook_occupancy": [
+        255,
+        256,
+        248
+      ],
+      "reload_differing_items": 0
+    }
+  },
+  "metrics": "results/research/issue980/scale_audit_run/training_metrics.jsonl"
+}

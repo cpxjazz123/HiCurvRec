@@ -1,0 +1,411 @@
+{
+  "schema": "genrec.alignment/2",
+  "verdict": "ALIGNED",
+  "candidate": {
+    "tree": "stage2_RQ-VAE/reproduce/TIGER_2018_flexcode_rq",
+    "commit": "10a204522eaa3d354ea75859ee40a058f7665c31",
+    "source_digest": "52b6891050ab83bc61b8e542ba90898c7490f81550a73af293e68c8942c52792",
+    "config_sha256": "3288fc1c076d26deb36c911ea81e82fc59c3b0aa97c371447239d17b99179ce5",
+    "config": {
+      "EPOCHS": 80,
+      "BATCH_SIZE_PER_RANK": 4096,
+      "LR": 0.001,
+      "WEIGHT_DECAY": 0.0001,
+      "HIDDEN_SIZES": [
+        512,
+        256,
+        128
+      ],
+      "DROPOUT": 0.0,
+      "CODEBOOK_NUM": 3,
+      "CODEBOOK_SIZE": [
+        256,
+        256,
+        256
+      ],
+      "CODEBOOK_DIM": 32,
+      "BETA": 0.25,
+      "VQ_TYPE": "vq",
+      "EMA_DECAY": 0.99,
+      "SK_EPSILON": 0.003,
+      "SK_ITERS": 50,
+      "TOTAL_TOKENS": 3,
+      "TAU": 0.1,
+      "TAU_M": 0.1,
+      "LAMBDA_CCA": 0.1,
+      "LAMBDA_LB": 0.01,
+      "LAMBDA_SMOOTH": 0.01,
+      "GATE_INIT_W": 0.5,
+      "GATE_INIT_B": -1.5,
+      "GRADIENT_CLIP_NORM": 1.0,
+      "SEED": 42,
+      "NUM_WORKERS": 0,
+      "EVAL_INTERVAL": 5
+    }
+  },
+  "reference": {
+    "id": "arXiv:2511.20673v1",
+    "artifacts": [
+      {
+        "path": "reprodce_data/md/30_FlexCode.md",
+        "sha256": "5c2e0db6aa83754be913d8bb4dbbf81be4b60e1d7616948cf692d04d55c56509"
+      },
+      {
+        "path": "reprodce_data/src/2511.20673/content/method.tex",
+        "sha256": "f913292589d42f96ddf9f6e918a975869588b9135366f1a7d9ae8067b5193a29"
+      },
+      {
+        "path": "reprodce_data/src/2511.20673/acl_latex.tex",
+        "sha256": "8940d1ae14d3d44082d83d0c4ee6fcf36c75fba3818ee0aa1385539791d3c45a"
+      }
+    ]
+  },
+  "alignment": {
+    "path": "paper",
+    "behaviors": [
+      {
+        "name": "popularity gate is monotone and the hard split sums to L_total",
+        "input": "pop 0,1,10,100,1000; L_total=3",
+        "reference": "md/30_FlexCode.md Eq. g(i); L_CF=floor(gL)",
+        "candidate": "FlexCode.budget + hard_split",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_flexcode_rq/tests/test_flexcode.py::test_budget_is_monotone_and_sums_to_total"
+      },
+      {
+        "name": "sigmoid masks normalise and tau_m -> 0 becomes hard",
+        "input": "alpha 0/0.1/0.9/1; tau_m 0.1 and 0.001",
+        "reference": "md/30_FlexCode.md Eq. m_k; tau_m=0.1",
+        "candidate": "FlexCode.masks",
+        "max_abs_error": 0.0,
+        "threshold": 0.02,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_flexcode_rq/tests/test_flexcode.py::test_soft_masks_normalise_and_converge_to_hard_steps"
+      },
+      {
+        "name": "CCA InfoNCE prefers paired decoded items",
+        "input": "8 paired vs shuffled reconstructions, tau=0.1",
+        "reference": "md/30_FlexCode.md Eq. L_CCA (InfoNCE, cosine)",
+        "candidate": "_info_nce on projected decoded vectors",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_flexcode_rq/tests/test_flexcode.py::test_cca_prefers_paired_items"
+      },
+      {
+        "name": "lambda=0 reduces exactly to the two RQ-VAE branches",
+        "input": "random 9x6/9x4 batch; lambdas=0",
+        "reference": "md/30_FlexCode.md total objective: SCL+CCL only when lambdas vanish",
+        "candidate": "FlexCode.objective",
+        "max_abs_error": 0.0,
+        "threshold": 1e-08,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_flexcode_rq/tests/test_flexcode.py::test_zero_lambdas_reduce_to_two_rqvae_branches"
+      },
+      {
+        "name": "CCA acts on decoded vectors and reaches the decoder",
+        "input": "random 6-item batch; gradient of L_CCA wrt semantic.decoder",
+        "reference": "md/30_FlexCode.md L130: reconstructed embeddings, not pre-quantisation latents",
+        "candidate": "FlexCode.objective + autograd",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_flexcode_rq/tests/test_flexcode.py::test_cca_uses_decoded_vectors_and_trains_the_decoder"
+      },
+      {
+        "name": "export/reload is exact and checkpoint carries framework aliases",
+        "input": "11 items; state_dict round trip",
+        "reference": "frozen Stage2 export contract (CLAUDE.md 66)",
+        "candidate": "FlexCode.get_indices",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_flexcode_rq/tests/test_flexcode.py::test_export_and_reload_are_identical"
+      },
+      {
+        "name": "per-batch scheduler has 3 catalogue steps per epoch",
+        "input": "9,922 items, batch 4,096",
+        "reference": "Issue #980 requirement: optimizer.step()/scheduler.step() per mini-batch",
+        "candidate": "steps_per_epoch=ceil(9922/4096)",
+        "max_abs_error": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "artifact": "stage2_RQ-VAE/reproduce/TIGER_2018_flexcode_rq/tests/test_flexcode.py::test_steps_per_epoch_comes_from_catalogue_batches"
+      }
+    ]
+  },
+  "adaptation": {
+    "adaptation_level": "approximate_adaptation",
+    "information_loss": "No official FlexCode repository. Semantic inputs are frozen Sentence-T5 768-d; collaborative inputs are the frozen 32-d LETTER SASRec matrix (paper says SASRec d_col but gives no dimension), so the collaborative encoder is not trained from raw sequences. Codebook width is the project 3x256x32; router features are reduced to log1p(popularity); input per-dimension standardisation and BatchNorm are added because the raw sentence embeddings have across-item variance 2.6e-7 and degenerate otherwise.",
+    "parameter_alignment": {
+      "batch_size": {
+        "paper": "not disclosed in the paper text (public and industrial batches differ)",
+        "candidate": "4096 per step (single card; global 4096)",
+        "reason": "frozen project Stage2 batch"
+      },
+      "lr": {
+        "paper": "not disclosed",
+        "candidate": "AdamW 1e-3; 50-step warmup then linear to 0.2",
+        "reason": "paper leaves optimisation schedule unspecified"
+      },
+      "step_per_epoch": {
+        "paper": "not disclosed",
+        "candidate": 3,
+        "reason": "one pass over 9,922 item embeddings at batch 4096"
+      },
+      "loss_weights": {
+        "reconstruction": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "quantization": {
+          "paper": 1.0,
+          "candidate": 1.0
+        },
+        "cca": {
+          "paper": "lambda_CCA not disclosed",
+          "candidate": 0.1,
+          "reason": "documented adaptation assumption"
+        },
+        "lb": {
+          "paper": "lambda_lb not disclosed",
+          "candidate": 0.01,
+          "reason": "documented adaptation assumption"
+        },
+        "smooth": {
+          "paper": "lambda_smooth not disclosed",
+          "candidate": 0.01,
+          "reason": "documented adaptation assumption"
+        }
+      },
+      "tau": {
+        "paper": "not disclosed",
+        "candidate": 0.1
+      },
+      "tau_m": {
+        "paper": 0.1,
+        "candidate": 0.1
+      },
+      "budget_split": {
+        "paper": "L_CF=floor(g*L), L_SEM=L-L_CF",
+        "candidate": "same; CF tokens first, then SEM prefixes; L_total=3"
+      },
+      "codebook": {
+        "paper": "public setting K=256, L_total=3",
+        "candidate": "3x256x32 (project frozen spec)"
+      },
+      "collaborative_embedding": {
+        "paper": "SASRec context embedding, d_col not disclosed",
+        "candidate": "reprodce_data/code/LETTER/RQ-VAE/ckpt/Instruments-32d-sasrec.pt (9,922x32, SHA-256 2197f883...)",
+        "reason": "official LETTER artifact for the same Instruments catalogue; no project SASRec head exists"
+      },
+      "router_features": {
+        "paper": "[log(1+f), age, sparsity, uncertainty]",
+        "candidate": "log1p(popularity) only",
+        "reason": "age/sparsity/uncertainty are not available in the 2018 inputs"
+      },
+      "input_standardisation": {
+        "paper": "not described",
+        "candidate": "per-dimension z-score + BatchNorm1d(track_running_stats=False) in each branch",
+        "reason": "raw Sentence-T5 across-item variance 2.6e-7; without normalisation the codebooks degenerate on the first step (recorded in REPORT.md)"
+      }
+    }
+  },
+  "tau": 0.1,
+  "lambda_cca": 0.1,
+  "lambda_lb": 0.01,
+  "lambda_smooth": 0.01,
+  "tau_m": 0.1,
+  "budget_split": {
+    "total": 3,
+    "cf": "floor(g*3)",
+    "sem": "3-floor(g*3)",
+    "order": "CF prefix then SEM prefix"
+  },
+  "scale_audit": {
+    "epochs": 1,
+    "batch_size_per_rank": 4096,
+    "world_size": 1,
+    "lr": 0.001,
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "per_batch_optimizer_step": true,
+    "scheduler": "LambdaLR(warmup50+linear0.2)",
+    "steps_per_epoch": 3,
+    "total_steps": 3,
+    "tau": 0.1,
+    "tau_m": 0.1,
+    "lambda_cca": 0.1,
+    "lambda_lb": 0.01,
+    "lambda_smooth": 0.01,
+    "losses": {
+      "reconstruction": 1.9921493132909138,
+      "quantization": 0.8418156504631042,
+      "cca": 8.03900702794393,
+      "lb": 0.035395084569851555,
+      "smooth": 3.0168213622043063e-06
+    },
+    "grad_norm_share": {
+      "reconstruction": 0.7711063080922204,
+      "quantization": 0.03179860663536663,
+      "cca": 0.16883399239460514,
+      "router": 0.028261092877807856
+    },
+    "normalization_checked": true,
+    "imbalance_note": "CCA operates on decoded reconstruction vectors in the 768-d semantic and 32-d collaborative spaces; its raw MSE-scale loss is not comparable to the two reconstruction MSEs or to the quantisation loss. The audit compares the weighted terms actually optimised (lambda_cca=0.1, lambda_lb=0.01, lambda_smooth=0.01); no input or MSE normalisation beyond the paper's own projection heads is applied, so the absolute auxiliary/primary ratio is reported rather than hidden.",
+    "audit_batches": 3,
+    "post_diagnostics": {
+      "semantic": {
+        "levels": [
+          {
+            "level": 0,
+            "active_codes": 240,
+            "perplexity": 93.59684753417969,
+            "entropy": 4.538996696472168,
+            "O_pi": 0.08022569864988327,
+            "K_eff": 12.464833798009623,
+            "sigma2": 0.9936619400978088
+          },
+          {
+            "level": 1,
+            "active_codes": 209,
+            "perplexity": 82.77678680419922,
+            "entropy": 4.416147708892822,
+            "O_pi": 0.07125060260295868,
+            "K_eff": 14.034969017349406,
+            "sigma2": 0.37481632828712463
+          },
+          {
+            "level": 2,
+            "active_codes": 229,
+            "perplexity": 115.54973602294922,
+            "entropy": 4.749701023101807,
+            "O_pi": 0.05578561872243881,
+            "K_eff": 17.9257669431883,
+            "sigma2": 0.27143120765686035
+          }
+        ]
+      },
+      "collaborative": {
+        "levels": [
+          {
+            "level": 0,
+            "active_codes": 255,
+            "perplexity": 183.53497314453125,
+            "entropy": 5.212405204772949,
+            "O_pi": 0.01631039008498192,
+            "K_eff": 61.31061211839242,
+            "sigma2": 0.9900375604629517
+          },
+          {
+            "level": 1,
+            "active_codes": 254,
+            "perplexity": 200.50294494628906,
+            "entropy": 5.30082893371582,
+            "O_pi": 0.011151939630508423,
+            "K_eff": 89.67049976349357,
+            "sigma2": 0.3955959975719452
+          },
+          {
+            "level": 2,
+            "active_codes": 251,
+            "perplexity": 217.98912048339844,
+            "entropy": 5.3844451904296875,
+            "O_pi": 0.012822771444916725,
+            "K_eff": 77.9862609495723,
+            "sigma2": 0.26801127195358276
+          }
+        ]
+      },
+      "combined": {
+        "items": 9922,
+        "raw_unique": 9425,
+        "collision": 0.050090707518645416,
+        "codebook_occupancy": [
+          255,
+          256,
+          248
+        ],
+        "reload_differing_items": 0
+      }
+    },
+    "metrics": "results/research/issue980/scale_audit_run/training_metrics.jsonl"
+  },
+  "dynamics_sentinel": {
+    "epochs": 80,
+    "eval_interval": 5,
+    "metrics": {
+      "collision": 0.06510784116105628,
+      "K_eff": 11.404867586753067,
+      "active_codes": [
+        253,
+        256,
+        240
+      ],
+      "semantic": [
+        {
+          "level": 0,
+          "active_codes": 194,
+          "perplexity": 87.98670196533203,
+          "entropy": 4.4771857261657715,
+          "O_pi": 0.05308568477630615,
+          "K_eff": 18.837470105430988,
+          "sigma2": 1.059370517730713
+        },
+        {
+          "level": 1,
+          "active_codes": 208,
+          "perplexity": 119.79081726074219,
+          "entropy": 4.785747051239014,
+          "O_pi": 0.05762492120265961,
+          "K_eff": 17.35360290529727,
+          "sigma2": 0.47229912877082825
+        },
+        {
+          "level": 2,
+          "active_codes": 232,
+          "perplexity": 168.52236938476562,
+          "entropy": 5.127068519592285,
+          "O_pi": 0.06990474462509155,
+          "K_eff": 14.30518064779627,
+          "sigma2": 0.3292304575443268
+        }
+      ],
+      "collaborative": [
+        {
+          "level": 0,
+          "active_codes": 253,
+          "perplexity": 195.81039428710938,
+          "entropy": 5.277146816253662,
+          "O_pi": 0.029844673350453377,
+          "K_eff": 33.50681671926588,
+          "sigma2": 1.309410572052002
+        },
+        {
+          "level": 1,
+          "active_codes": 255,
+          "perplexity": 237.24951171875,
+          "entropy": 5.469112396240234,
+          "O_pi": 0.05821175128221512,
+          "K_eff": 17.17866200506358,
+          "sigma2": 0.9197038412094116
+        },
+        {
+          "level": 2,
+          "active_codes": 256,
+          "perplexity": 229.44049072265625,
+          "entropy": 5.435643672943115,
+          "O_pi": 0.0876818597316742,
+          "K_eff": 11.404867586753067,
+          "sigma2": 0.6872006058692932
+        }
+      ],
+      "reload_differing_items": 0
+    },
+    "steps_per_epoch": 3,
+    "total_steps": 240
+  },
+  "experiment_records": {},
+  "checked_at": "2026-12-09T08:40:00Z"
+}
