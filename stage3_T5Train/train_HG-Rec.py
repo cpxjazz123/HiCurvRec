@@ -46,6 +46,8 @@ from pathlib import Path
 # the project imports) makes the traced/lowered graphs and the triton kernels actually persist in
 # results/research/torch_compile_cache and be reused across launches.
 COMPILE_CACHE_DIR = Path(__file__).resolve().parents[1] / "results" / "research" / "torch_compile_cache"
+# issue #975: cuBLAS reads this before torch initialises its handles.
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(COMPILE_CACHE_DIR / "inductor"))
 os.environ.setdefault("TRITON_CACHE_DIR", str(COMPILE_CACHE_DIR / "triton"))
 # Kernel-only caching still re-runs dynamo tracing + lowering every process; the FX graph cache
@@ -930,6 +932,20 @@ def main():
     if config["screen_min_ndcg_gain"] < 0 or config["screen_min_recall_gain"] < 0:
         raise ValueError("screen gains must be non-negative")
 
+    # issue #975: deterministic opt-in per arm (marker file) or per process (env).
+    deterministic_mode = (os.environ.get("GENREC_DETERMINISTIC") == "1"
+                          or (Path(__file__).resolve().parents[1] / "results" / "stage3_T5Train"
+                              / str(RQVAE_VARIANT) / "DETERMINISTIC").is_file())
+    config["deterministic"] = bool(deterministic_mode)
+    if deterministic_mode:
+        config["fast"] = False
+        config["compile"] = False
+        torch.use_deterministic_algorithms(True)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        torch.set_float32_matmul_precision("highest")
     if config["fast"]:
         # The default remains deterministic for reproducibility.  This opt-in
         # path is useful on A100 when throughput is the priority.

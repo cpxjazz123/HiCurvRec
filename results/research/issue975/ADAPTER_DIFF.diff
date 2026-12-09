@@ -1,0 +1,120 @@
+Only in stage2_RQ-VAE/TIGER_2018_base_rq_deterministic_calib_rq: scripts
+diff -r stage2_RQ-VAE/baseline/TIGER_2018_base_rq/train_rqvae.py stage2_RQ-VAE/TIGER_2018_base_rq_deterministic_calib_rq/train_rqvae.py
+--- stage2_RQ-VAE/baseline/TIGER_2018_base_rq/train_rqvae.py	2026-11-29 17:21:18.000000000 +1100
++++ stage2_RQ-VAE/TIGER_2018_base_rq_deterministic_calib_rq/train_rqvae.py	2026-12-09 19:39:06.000000000 +1100
+@@ -25,6 +25,14 @@
+ from types import SimpleNamespace
+ from typing import Any
+ 
++# issue #975: set the deterministic CUDA workspaces before torch is initialised.
++os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
++os.environ.setdefault("PYTHONHASHSEED", "42")
++# issue #975: sklearn KMeans uses OpenMP reductions that are not bitwise across runs.
++os.environ.setdefault("OMP_NUM_THREADS", "1")
++os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
++os.environ.setdefault("MKL_NUM_THREADS", "1")
++
+ import numpy as np
+ import pandas as pd
+ import torch
+@@ -37,6 +45,7 @@
+ from distances import build_distance
+ from losses import build_loss
+ from model import RQVAE
++import model.layers as _model_layers
+ from train_config import load_train_config
+ 
+ 
+@@ -62,7 +71,7 @@
+ 
+ REPO_ROOT = _repository_root()
+ # The arm name is this tree's promoted name; a candidate copy changes only this line.
+-ARM_NAME = "TIGER_2018_base_rq"
++ARM_NAME = "TIGER_2018_base_rq_deterministic_calib_rq"
+ RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
+ 
+ EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
+@@ -152,6 +161,46 @@
+                 pass
+ 
+ 
++def _pin_kmeans() -> None:
++    """Issue #975: force sklearn KMeans to a fixed seed/initialisation inside the frozen model.
++
++    ``model/layers.py`` calls ``KMeans(n_clusters=..., n_init="auto")`` without a
++    ``random_state``; its centres differ across processes. Patching the module
++    binding keeps ``model/*.py`` byte-identical while making the codebook
++    initialisation deterministic.
++    """
++    real = getattr(_model_layers, "_REAL_KMEANS", None) or _model_layers.KMeans
++
++    def _fixed_kmeans(*args, **kwargs):
++        kwargs["random_state"] = SEED
++        kwargs["n_init"] = 1
++        kwargs["algorithm"] = "lloyd"
++        return real(*args, **kwargs)
++
++    try:
++        import threadpoolctl
++        original_fit = real.fit
++
++        def _fit(self, *args, **kwargs):
++            with threadpoolctl.threadpool_limits(limits=1):
++                return original_fit(self, *args, **kwargs)
++
++        real.fit = _fit
++    except Exception:
++        pass
++    _model_layers._REAL_KMEANS = real
++    _model_layers.KMeans = _fixed_kmeans
++
++
++def _worker_init(worker_id: int) -> None:
++    """Deterministic per-worker seeding for the (unused) multi-worker path (issue #975)."""
++    base = torch.initial_seed() % (2 ** 32)
++    seed = (base + worker_id) % (2 ** 32)
++    random.seed(seed)
++    np.random.seed(seed)
++    torch.manual_seed(seed)
++
++
+ def set_seed(seed: int) -> None:
+     random.seed(seed)
+     np.random.seed(seed)
+@@ -160,8 +209,10 @@
+         torch.cuda.manual_seed_all(seed)
+     torch.backends.cudnn.deterministic = True
+     torch.backends.cudnn.benchmark = False
+-    torch.use_deterministic_algorithms(True, warn_only=True)
+-    torch.set_float32_matmul_precision("high")
++    torch.backends.cuda.matmul.allow_tf32 = False
++    torch.backends.cudnn.allow_tf32 = False
++    torch.use_deterministic_algorithms(True)
++    torch.set_float32_matmul_precision("highest")
+ 
+ 
+ def load_embeddings(path: Path) -> np.ndarray:
+@@ -275,6 +326,7 @@
+         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+ 
+     set_seed(SEED + rank)
++    _pin_kmeans()
+     embeddings = maybe_apply_pca(load_embeddings(EMBEDDING_FILE), PCA_DIM, SEED)
+     train_frame = pd.read_parquet(TRAIN_FILE)
+     train_ids = np.unique(train_frame["target"].to_numpy(dtype=np.int64))
+@@ -292,11 +344,15 @@
+ 
+     train_dataset = TensorDataset(train_embeddings)
+     train_sampler = DistributedSampler(train_dataset, num_replicas=world_size, rank=rank, shuffle=True, seed=SEED, drop_last=False) if world_size > 1 else None
++    shuffle_generator = torch.Generator(device="cpu")
++    shuffle_generator.manual_seed(SEED + rank)
+     loader = DataLoader(
+         train_dataset,
+         batch_size=BATCH_SIZE_PER_RANK,
+         shuffle=(train_sampler is None),
+         sampler=train_sampler,
++        generator=shuffle_generator if train_sampler is None else None,
++        worker_init_fn=_worker_init,
+         num_workers=NUM_WORKERS,
+         pin_memory=device.type == "cuda",
+         persistent_workers=False,  # 2026-09-24: 关闭避免每个 epoch 都 fork 一次
