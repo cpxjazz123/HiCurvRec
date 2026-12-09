@@ -601,3 +601,12 @@
 - 100-epoch 哨兵:collision **0.784822**、active **256/8/10**、perplexity 162.95/4.70/5.49、`O_π` 0.966/0.950/0.959、`K_eff` **1.035/1.053/1.043**、`σ²=0.891618`;quantization loss 从 3e-5 升到 ~1.0;重载 0 差异。
 - 审计给出 collision 与 `K_eff` 双重退化 warning;v2 证据(paper path,9/9)→ Guided **ALIGNED**,全仓 **21/21**。
 - 按 Issue 未启动正式 Stage2/Stage3;未调参、未重跑。
+
+### 2026-12-09 #963:CARD / NU-RQ-VAE 单卡正式 Stage2/Stage3
+
+- 机制:`arXiv:2604.26427v1` 的 NU-RQ-VAE(量化前可学习可逆非均匀变换 + `a·x+b`、`y=sigmoid(log_scale·(z-shift))`、CodeSim `(1-cos)/π` 辅助项与死码复活);CARD 官方仓库 `b8ce0976` 只读核对。
+- Stage2 `stage2_db3d2e910f02422bb0d41fea8a84ae9c`:单卡、micro-batch 1024、grad accumulation 4 -> global 4096、1000 epoch、seed 42、`final_epoch`、**109.238 s**;官方 checkpoint 导出 SID `140427ca…c3817`,**collision 0.111066**(8,820 三码),重载 0/9,922;训练器内存 collision 0.330175,导出闸门按 checkpoint 重写 8,772 条后差异 0。
+- 码本:活跃码 **248/242/256**,perplexity 195.67/76.94/156.04,`K_eff=1.2017`;sid_quality `quant_error=3.791`、`effective_rank=1.604` 双告警(collision 硬门槛 ALLOW)。死码复活诊断 replay:4,000 次调用、**944,210** 个码复活、3,994 次调用有复活、单次最多 427。
+- 分层:L1 Hard ER 0.978936、不同 L2 前缀 4,500、不同三码 8,820、L3 collision 0.111066、refinement 2.288872 bit;记录 `results/stage2_RQ-VAE/TIGER_2018_card_rq/stage2_metrics/140427ca…json`。
+- Stage3 `Dec-09-2026_14-00-52`:单卡、per-rank 1024、150 epoch、seed 42、beam 20、checkpoint `6b9bc5c9…903e`;**test_R@10 = 0.075488**、R@5 0.063459、NDCG@5 0.055546、NDCG@10 0.059447;`n_eval=24,772`;同轮 trace 24,772 行、`rank_mismatches=0`、`sid_in_final=0.090061`。
+- Stage4 **PASS**、`archive_ready=true`;R2 **`r2:genrec/481/`**(50 文件,六件套齐全)。过 0.065 采纳线,低于基线 0.1036(-0.028112,相对 -27.1%);未重跑、未调参、未换种子。完整记录 `results/research/issue963/REPORT.md`。

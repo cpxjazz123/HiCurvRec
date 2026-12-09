@@ -1,0 +1,128 @@
+{
+  "issue": 963,
+  "arm": "TIGER_2018_card_rq",
+  "date": "2026-12-09",
+  "locks": {
+    "stage2_commit": "8648499147a4918a18ba4001f9c747a7ff1ca395",
+    "stage2_tree_git": "ddea38b53d54e9e004056f8defca760f34968cdc",
+    "train_config_sha256": "6551f6f2a016455949e8fa2d7a5bbde08df176d72ee965d79081db02e06e309b",
+    "target_sha256": "9be025665e1cf400833469274ce6c5d535c1f6d518361a2a2a2e2ecb67a1fbb9"
+  },
+  "stage2": {
+    "run_id": "stage2_db3d2e910f02422bb0d41fea8a84ae9c",
+    "result_dir": "results/stage2_RQ-VAE/_runs/stage2_db3d2e910f02422bb0d41fea8a84ae9c/TIGER_2018_card_rq/result",
+    "device": "single GPU, micro-batch 1024, grad-accum 4, global 4096",
+    "epochs": 1000,
+    "seed": 42,
+    "checkpoint_selection": "final_epoch",
+    "wall_time_s": 109.238,
+    "official_sid": {
+      "path": "results/stage2_RQ-VAE/_runs/stage2_db3d2e910f02422bb0d41fea8a84ae9c/TIGER_2018_card_rq/result/item_sids.json",
+      "sha256": "140427ca160ba48efad0515fa3c4593a5f4f4198daf6bf861a6e67c8662c3817",
+      "collision": 0.11106631727474303,
+      "distinct_trigrams": 8820,
+      "items": 9922,
+      "checkpoint_sha256": "abc4792be59ebe7f5371901e96daf5340821b81e00fe6c88f497b0d0ff37e5bc",
+      "checkpoint_reload_differences": 0
+    },
+    "trainer_sid_collision": 0.3301753678693812,
+    "export_rewrite": {
+      "original_differing_items": 8772,
+      "final_differing_items": 0,
+      "rewritten_from_checkpoint": true
+    },
+    "per_level": {
+      "active_codes": [
+        248,
+        242,
+        256
+      ],
+      "perplexity": [
+        195.6734920810561,
+        76.93853444798513,
+        156.0354898072388
+      ],
+      "top1_share": [
+        0.02106430155210643,
+        0.061177182019754084,
+        0.042934892158838944
+      ],
+      "K_eff": 1.2016761998308978
+    },
+    "dead_code_revival": {
+      "source": "instrumented deterministic replay of the locked source (not a second experimental record)",
+      "calls": 4000,
+      "revived_total": 944210,
+      "calls_with_revival": 3994,
+      "max_revived_per_call": 427,
+      "replay_checkpoint_reload_differences": 0
+    },
+    "sid_quality": {
+      "collision": 0.11106631727474303,
+      "quant_error": 3.7909301930054426,
+      "effective_rank": 1.6038962900081644,
+      "hard_gate": "collision < 0.40",
+      "result": "ALLOW with quantisation-error warning"
+    },
+    "layers": {
+      "l1_hard_er": 0.9789356984478935,
+      "l1_distinct": 248,
+      "distinct_l2_prefixes": 4500,
+      "distinct_trigrams": 8820,
+      "l3_collision": 0.11106631727474303,
+      "conditional_g3_bits": 4.996858879625259,
+      "l3_refinement_gain_bits": 2.288871513247953,
+      "record": "results/stage2_RQ-VAE/TIGER_2018_card_rq/stage2_metrics/140427ca160ba48efad0515fa3c4593a5f4f4198daf6bf861a6e67c8662c3817.json",
+      "entropy_bits": {
+        "L1": 7.612304516850992,
+        "L2": 6.265634443825748,
+        "L3": 7.285730392873212
+      },
+      "pairs": 131837
+    },
+    "transforms": {
+      "a_mean": 0.6912201046943665,
+      "b_mean": 0.6906132102012634,
+      "a_min": 0.6770042181015015,
+      "b_min": 0.6784411668777466,
+      "log_scale_mean": 4.932711124420166,
+      "shift_abs_mean": 0.024190599098801613
+    }
+  },
+  "stage3": {
+    "generation": "results/stage3_T5Train/TIGER_2018_card_rq/logs/Amazon_2018_Instruments/Dec-09-2026_14-00-52",
+    "world_size": 1,
+    "batch_size_per_rank": 1024,
+    "global_batch_size": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "n_eval": 24772,
+    "test_recall@5": 0.06345874374293557,
+    "test_recall@10": 0.07548845470692718,
+    "test_ndcg@5": 0.0555459524836814,
+    "test_ndcg@10": 0.05944671003366204,
+    "checkpoint_sha256": "6b9bc5c9c871b745c963840a8c6cc834d580fe0cdbcc05d68062a58c39d5903e",
+    "trace": {
+      "decode_trace_npz": "results/stage3_T5Train/TIGER_2018_card_rq/logs/Amazon_2018_Instruments/Dec-09-2026_14-00-52/decode_trace.npz",
+      "decode_trace_sha256": "13bff111ea83cfc102f25d0a3c010a24d30d31892df25eedec11c396fd5182f3",
+      "rows": 24772,
+      "rank_mismatches": 0,
+      "sid_in_final_rate": 0.09006135959954788,
+      "L1_rank_median": 43.0
+    }
+  },
+  "verification": {
+    "stage4": "PASS (archive_ready=true)",
+    "stage4_audit": "results/research/stage4/audits/audit_20261209T032154Z.json",
+    "r2_prefix": "r2:genrec/481/",
+    "r2_files": 50
+  },
+  "comparison": {
+    "baseline_TIGER_2018_beh_rq": 0.1036,
+    "delta_vs_baseline": -0.02811154529307282,
+    "relative": -0.27135,
+    "adoption_line": 0.065,
+    "above_adoption_line": true
+  }
+}
