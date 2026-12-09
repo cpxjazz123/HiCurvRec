@@ -102,6 +102,13 @@ def test_stage3_gate_passes_on_identical_and_fails_on_diverged(tmp_path):
             assert gate["compare"]["checkpoint_sha"] is True
 
 
+def test_stage2_status_does_not_touch_the_stage3_gate_reader():
+    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    stage2 = source[source.index("def tool_stage2_status"):source.index("def tool_stage3_status")]
+    assert "read_stage3_determinism_gate" not in stage2
+    assert '"determinism_gate": state.get("determinism_gate")' in stage2
+
+
 def test_stage3_gate_file_is_visible_to_status(tmp_path, monkeypatch):
     server = _server()
     monkeypatch.setattr(server, "RESULT3_ROOT", tmp_path)

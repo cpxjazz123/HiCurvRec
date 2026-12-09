@@ -2862,8 +2862,7 @@ def tool_stage2_status(source_dir: str) -> dict:
         "status": status,
         "completion_evidence": completion_evidence,
         "completion_receipt": state.get("completion_receipt"),
-        "determinism_gate": state.get("determinism_gate")
-        or read_stage3_determinism_gate(variant),
+        "determinism_gate": state.get("determinism_gate"),
         "exit_code": state.get("exit_code"),
         "tree": str(tree),
         "arm": run["arm"] if run else tree_arm(tree),
