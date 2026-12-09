@@ -1,0 +1,28 @@
+{
+  "schema": "genrec.issue956.defects/1",
+  "mechanism_defects": [],
+  "execution_defects": [
+    {
+      "id": "D1",
+      "symptom": "zero-curvature branch passed the directed forward graph to k64 builder -> ValueError adjacency must be symmetric",
+      "fix": "base tree: k64_coords.build_recip_arrays() uses graphrecip.motif_matrix diffusion",
+      "resolved": true,
+      "affects_recorded_runs": false
+    },
+    {
+      "id": "D2",
+      "symptom": "base target hashes used FORWARD_SHA256; GraphTarget expects graphcoord constants",
+      "fix": "bind GC.GRAPH_SHA256/TRAIN/ITEMS/METADATA",
+      "resolved": true,
+      "affects_recorded_runs": false
+    },
+    {
+      "id": "D3",
+      "symptom": "stage4_audit INCOMPLETE: no declared target identity for v36/base; metrics file placed under tree",
+      "fix": "target_identity.json sidecars + stage2_metrics under results/stage2_RQ-VAE/<arm>/",
+      "resolved": true,
+      "affects_recorded_runs": false
+    }
+  ],
+  "open": []
+}

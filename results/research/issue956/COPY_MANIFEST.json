@@ -1,0 +1,27 @@
+{
+  "source": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_v36_rq",
+  "destination": "stage2_RQ-VAE/TIGER_2018_graphrecip_k64_base_rq",
+  "purpose": "forced g=0 (K=1) k=64 Euclidean calibration baseline for issue 956",
+  "source_files": 27,
+  "destination_files": 28,
+  "identical": 22,
+  "modified": [
+    "geokernel_v36_recip.py",
+    "k64_coords.py",
+    "target_identity.json",
+    "tests/test_geokernel_v36_recip.py",
+    "train_rqvae.py"
+  ],
+  "added": [
+    "scripts/build_target_k64_base.py"
+  ],
+  "removed": [],
+  "model_zero_diff": true,
+  "graphcoord_zero_diff": true,
+  "mechanism_delta": [
+    "_load_gain() forced to 0.0",
+    "TARGET/IDENTITY paths -> results/research/issue956",
+    "zero-curvature branch -> k64_coords.build_recip_arrays (motif diffusion, GC hash binding)",
+    "ARM_NAME"
+  ]
+}
