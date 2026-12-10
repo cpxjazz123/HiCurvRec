@@ -17,11 +17,36 @@
 - 指标记录:`results/stage2_RQ-VAE/reproduce/TIGER_2018_adasid_rq/stage2_metrics/<sid_sha>.json`。
 
 ## 2. Stage3(150 epoch、beam 20、seed 42、单卡 batch 1024 / infer 512)
-(待 final test 完成后填写。)
+### 2.1 第一次尝试:被外部 trainer 变更判无效
+- 目录 `Dec-10-2026_16-16-12`:150 epoch 与 final test 均跑完,但 provenance 检查失败:
+  `ValueError: Stage2 input or Stage3 trainer provenance changed during execution`。
+- 诊断:`drift={}`(Stage2 SID/checkpoint/archive_binding 未变);
+  trainer SHA `59a6f06d24ae…` → `c7b4e0d3cb17…`。
+- 原因:运行期间外部进程修改了 `stage3_T5Train/train_HG-Rec.py`(16:53:38,来自 #1019 的 7 行
+  `normalize_test_flags` 改动)。该代际的指标无效,不采用。
+
+### 2.2 恢复重跑(trainer 稳定在 `c7b4e0d3cb17…`)
+生成目录 `results/stage3_T5Train/TIGER_2018_adasid_rq/logs/Amazon_2018_Instruments/Dec-10-2026_17-07-55/`;
+确定性门禁 passed,provenance 通过,未改机制/配置/seed。
+
+| 指标 | 值 |
+|---|---|
+| n_eval | 24,772 |
+| test_recall@5 | 0.056354 |
+| **test_recall@10** | **0.066163** |
+| test_ndcg@5 | 0.048950 |
+| test_ndcg@10 | 0.052113 |
+| stage3_world_size / completed_epochs | 1 / 150 |
+| stage3_checkpoint_sha256 | `0b07dafc2b57de371ca0e089167c75dc17a7615e4e1c876788d38d4851030a98` |
+| SID SHA-256 | `941c93d7e48d39345cab3ad3791d701183b0b5db3149acdbd86d452de3647b4c` |
+
+同轮 in-test trace:24,772 行,`hit` 求和 1,639(= 0.066163),`rank_mismatches=0`;未做 Stage4、未上传 R2。
 
 ## 3. 三列对照
-| 来源 | test_R@10 |
-|---|---|
-| legacy AdaSID | 0.074399 |
-| 新基线 | 0.070400 |
-| 本次重跑 | 待填 |
+| 来源 | test_R@10 | 差值 |
+|---|---|---|
+| legacy AdaSID | 0.074399 | 本次 -0.008236 |
+| 新基线 | 0.070400 | 本次 -0.004237 |
+| 本次重跑 | **0.066163** | — |
+
+本次低于新基线 0.004237、低于 legacy 0.008236;单次有效运行、无调参、无多种子。
