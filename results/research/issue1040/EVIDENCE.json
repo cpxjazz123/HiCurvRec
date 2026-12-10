@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.issue1040.evidence/1",
+  "code_lock": "9d13c79cca",
+  "head": "334a339b62e743a84a209d5aee6cb7f16ccea167",
+  "target": {
+    "path": "results/research/issue500/motif_recip_coords.npz",
+    "sha256": "ece35a2f67dab9b56005da86dcfcca55fd4bc8b567237f4b47d3092b1ca288f5"
+  },
+  "calk_sha256": "fe235ab87297a783fb37732c574523de9a7d33b49a30cf0440f6487e18eaea77",
+  "stage2": {
+    "run_id": "stage2_1f57bfb4fa9c4813b5cd2dd009fc0e0b",
+    "result_dir": "results/stage2_RQ-VAE/_runs/stage2_1f57bfb4fa9c4813b5cd2dd009fc0e0b/TIGER_2018_graphrecip_geokernel_u2_calk_rq/result",
+    "item_sids_sha256": "c59f8d68f522d2bfe7ff9df373e548ad497db174a19777448afaba4f2a554c05",
+    "checkpoint_sha256": "ec881d85f8dfa3db50bca8c4a5c61de87542be005faaf54d64a97986da86c308",
+    "completion_receipt_sha256": "349ce62c81399b02e79c2f576b3c1245ddc99641d1c58f70f926baedeb73d73c",
+    "metrics_sha256": "3ab37fdfadbd2ba8a0579ccf9bffacc4a3905fc87f316bafc86423fce6943c76",
+    "world_size": 1,
+    "gradient_accumulation_steps": 4,
+    "global_batch_size": 4096,
+    "epochs": 1000,
+    "determinism_gate": "passed",
+    "total_wall_time_s": 144.007,
+    "l3_collision": 0.05452529731908884,
+    "l1_hard_er": 19.085261126203488
+  },
+  "sid_admission": {
+    "allow": true,
+    "collision": 0.05452529731908884,
+    "quant_error": 0.07197546194792034,
+    "effective_rank": 6.777310526252334
+  },
+  "stage3": {
+    "generation": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_u2_calk_rq/logs/Amazon_2018_Instruments/Dec-11-2026_07-06-12",
+    "test_final_sha256": "604fe7d9a1536278fe738fade21ce0d7650fc92984275d37a57149320e5f6f5a",
+    "decode_trace_sha256": "2bc615d6236e7c7ec7be74f1f439e8d4f8db5dbc6cc3b7bf4a951b5f2518f63c",
+    "decode_trace_table_sha256": "39a0ad0291adad1d9abf59a73f03d49b6a5d632dea5e02e6022b266831eabac8",
+    "decode_trace_manifest_sha256": "d99d01a6c138fb7558d4308368f58538447f6ac02fda57e737aa3b926ca2f7a7",
+    "merge_receipt_sha256": "9f898ccd85ba9d9af45fd4016470a1de829e1e4de1761e46d1fed91efd489bbd",
+    "checkpoint_sha256": "29f1517cb151829228d8c71c2bf44b4563b5d0c31c5f9efa04acc30f3b869b6b",
+    "determinism_gate": "passed",
+    "world_size": 1,
+    "epochs": 150,
+    "n_eval": 24772,
+    "test_recall@10": 0.08323914096560633,
+    "hits@10": 2062,
+    "rank_mismatches": 0,
+    "count_only": false
+  },
+  "verdict": {
+    "baseline": 2136,
+    "s_single": 2166,
+    "delta_baseline": -74,
+    "delta_s_single": -104,
+    "label": "negative",
+    "early_stop": "no further motifs"
+  }
+}
