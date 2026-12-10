@@ -1,0 +1,20 @@
+% Issue #1033: single-card Phase 1-5 final table (hits@10, 24,772 test rows)
+\begin{table}[t]
+\centering
+\small
+\caption{Single-card same-target evaluation of the curvature-kernel graph-coordinate
+target transform. $S_{\text{single}}$ is the signed single-target reference for the
+same target lineage; ``Phase 3'' is the clean same-target comparison.}
+\label{tab:single-card-kgeo}
+\begin{tabular}{lrrrrrrl}
+\toprule
+Motif & Phase 1 & $S_{\text{single}}$ & Phase 3 & Phase 4 & Phase 5 & $\Delta$ vs $S_{\text{single}}$ & Verdict \\
+\midrule
+m3    & 1{,}778 & 1{,}808 & \textbf{1{,}822} & --- & --- & $+14$ & Positive \\
+ffl   & 1{,}769 & 1{,}799 & 1{,}796 & --- & --- & $-3$  & Partial \\
+wedge & 1{,}981 & 2{,}011 & 1{,}937 & --- & --- & $-74$ & Negative \\
+m4    & 2{,}021 & 2{,}051 & 1{,}861 & --- & --- & $-190$ & Negative \\
+recip & 2{,}136 & 2{,}166 & 1{,}802 & 1{,}786 & 1{,}742 & $-364$ & Negative \\
+\bottomrule
+\end{tabular}
+\end{table}
