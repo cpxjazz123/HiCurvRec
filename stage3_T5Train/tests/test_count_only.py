@@ -53,3 +53,19 @@ print("OK")
     done = _run(code, {})
     assert done.returncode == 0, done.stdout
     assert "OK" in done.stdout
+
+
+def test_count_only_overrides_launcher_per_user_dump():
+    code = f'''
+import importlib.util, sys
+sys.path.insert(0, {str(TRAINER.parent)!r})
+spec = importlib.util.spec_from_file_location("trainer", {str(TRAINER)!r})
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+m.PER_USER_DUMP = True
+assert m.normalize_test_flags() is False
+assert m.PER_USER_DUMP is False
+print("OK")
+'''
+    done = _run(code, {"GENREC_COUNT_ONLY": "1"})
+    assert done.returncode == 0, done.stdout
+    assert "OK" in done.stdout

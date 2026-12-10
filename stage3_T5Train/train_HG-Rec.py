@@ -225,6 +225,14 @@ if COUNT_ONLY:
     SID_PREDICTION_DUMP = False
     RECORD_DECODE_TRACE = False
 
+
+def normalize_test_flags() -> bool:
+    """COUNT_ONLY must also defeat a launcher-forced per-user dump (issue #1019)."""
+    global PER_USER_DUMP
+    if COUNT_ONLY:
+        PER_USER_DUMP = False
+    return PER_USER_DUMP
+
 class RunDirectoryNotPublishedError(RuntimeError):
     """The run-directory publication file exists but has no complete value."""
 
@@ -552,6 +560,7 @@ def evaluate(
     recall_sums = {k: 0.0 for k in topk_list}
     ndcg_sums = {k: 0.0 for k in topk_list}
     layer_counts = {"L1": 0, "L2": 0, "L3": 0, "full": 0}
+    normalize_test_flags()
     if COUNT_ONLY and PER_USER_DUMP:
         raise ValueError("COUNT_ONLY and PER_USER_DUMP are mutually exclusive")
     per_user = [] if PER_USER_DUMP else None

@@ -1,0 +1,449 @@
+{
+  "schema": "genrec.issue1019.results/1",
+  "issue": 1019,
+  "locked_sha": "1a0142e033",
+  "training_runs_per_motif": 1,
+  "stage4": false,
+  "r2": false,
+  "replay": false,
+  "motifs": {
+    "ffl": {
+      "arm": "TIGER_2018_graphffl_geokernel_phase3_sametarget_rq",
+      "sid_path": "results/stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq/item_sids.json",
+      "sid_sha256": "0a404a599ee66c0824cf2c266720d1be3182d00ef20cf1b6919374115c361c02",
+      "l3_collision": 0.07548881273936703,
+      "levels": [
+        {
+          "level": 1,
+          "unique": 248,
+          "collision": 0.9750050393065914
+        },
+        {
+          "level": 2,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        },
+        {
+          "level": 3,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        }
+      ],
+      "guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9750050393065914,
+        "l1_unique": 248,
+        "l1_norm": 0.03125000000000053,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "target": {
+        "valid": 7432,
+        "frozen_target": "results/research/issue498/motif_ffl_coords.npz"
+      },
+      "stage3": {
+        "test_final": "results/stage3_T5Train/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_20-57-54/test_final.json",
+        "count_only": true,
+        "n_eval": 24772,
+        "recall5": 0.05986597771677701,
+        "recall10": 0.07250121104472791,
+        "recall10_alt": 0.07250121104472791,
+        "ndcg5": 0.05082429832052095,
+        "ndcg10": 0.054878987330290965,
+        "layer_hits": {
+          "L1": 9882,
+          "L2": 3030,
+          "L3": 2336,
+          "full": 1796,
+          "L1_first_loss": 14890,
+          "L2_first_loss": 21742,
+          "L3_first_loss": 22436,
+          "L2_given_L1": 0.3066180935033394,
+          "L3_given_L2": 0.7709570957095709
+        },
+        "checkpoint_sha256": "c574931ec26b74a2304d053d0a1490372451bfc822aef2004f2a6edeff8b0b16",
+        "world_size": 1,
+        "test_final_sha256": "b555c8400dbe51fd7f75f4dc8266ccdf82b4cd716553249289b40fbf35af576c"
+      },
+      "hits_at_10": 1796,
+      "phase1": 1769,
+      "s_single": 1799,
+      "verdict": "PARTIAL",
+      "hit_rate": 0.07250121104472791,
+      "r5": 0.05986597771677701,
+      "ndcg10": 0.054878987330290965,
+      "ndcg5": 0.05082429832052095,
+      "layer_hits": {
+        "L1": 9882,
+        "L2": 3030,
+        "L3": 2336,
+        "full": 1796,
+        "L1_first_loss": 14890,
+        "L2_first_loss": 21742,
+        "L3_first_loss": 22436,
+        "L2_given_L1": 0.3066180935033394,
+        "L3_given_L2": 0.7709570957095709
+      }
+    },
+    "m3": {
+      "arm": "TIGER_2018_graphm3_geokernel_phase3_sametarget_rq",
+      "sid_path": "results/stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq/item_sids.json",
+      "sid_sha256": "cd6dfe800b4b42abb17f35724cb46c9b922306f3137e3b4ea2e263d14a6fad69",
+      "l3_collision": 0.07075186454343885,
+      "levels": [
+        {
+          "level": 1,
+          "unique": 247,
+          "collision": 0.9751058254384197
+        },
+        {
+          "level": 2,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        },
+        {
+          "level": 3,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        }
+      ],
+      "guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9751058254384197,
+        "l1_unique": 247,
+        "l1_norm": 0.035156250000001665,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "target": {
+        "valid": 7852,
+        "frozen_target": "results/research/issue488/motif_tri_coords.npz"
+      },
+      "stage3": {
+        "test_final": "results/stage3_T5Train/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_19-24-09/test_final.json",
+        "count_only": true,
+        "n_eval": 24772,
+        "recall5": 0.06067334086872275,
+        "recall10": 0.07355078314225738,
+        "recall10_alt": 0.07355078314225738,
+        "ndcg5": 0.05176916160735613,
+        "ndcg10": 0.055902498137874644,
+        "layer_hits": {
+          "L1": 10442,
+          "L2": 3061,
+          "L3": 2397,
+          "full": 1822,
+          "L1_first_loss": 14330,
+          "L2_first_loss": 21711,
+          "L3_first_loss": 22375,
+          "L2_given_L1": 0.29314307603907297,
+          "L3_given_L2": 0.7830774256778831
+        },
+        "checkpoint_sha256": "417c0a218bb6b4bac9cc6c87e0f84b990883da537bd7fb91eb792168045a8259",
+        "world_size": 1,
+        "test_final_sha256": "69907a45f37adee928d8f50fc83c8ef2e1e9c818bb0057f00b704f6c854823ba"
+      },
+      "hits_at_10": 1822,
+      "phase1": 1778,
+      "s_single": 1808,
+      "verdict": "POSITIVE",
+      "hit_rate": 0.07355078314225738,
+      "r5": 0.06067334086872275,
+      "ndcg10": 0.055902498137874644,
+      "ndcg5": 0.05176916160735613,
+      "layer_hits": {
+        "L1": 10442,
+        "L2": 3061,
+        "L3": 2397,
+        "full": 1822,
+        "L1_first_loss": 14330,
+        "L2_first_loss": 21711,
+        "L3_first_loss": 22375,
+        "L2_given_L1": 0.29314307603907297,
+        "L3_given_L2": 0.7830774256778831
+      }
+    },
+    "m4": {
+      "arm": "TIGER_2018_graphm4_geokernel_phase3_sametarget_rq",
+      "sid_path": "results/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_phase3_sametarget_rq/item_sids.json",
+      "sid_sha256": "f81bd8f687c7cffd3826265316da3ca78107514125b3c8c6c10919cb1c0042da",
+      "l3_collision": 0.040415238863132474,
+      "levels": [
+        {
+          "level": 1,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        },
+        {
+          "level": 2,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        },
+        {
+          "level": 3,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        }
+      ],
+      "guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9741987502519653,
+        "l1_unique": 256,
+        "l1_norm": 0.0,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "target": {
+        "valid": 9755,
+        "frozen_target": "results/research/issue495/motif_sq_coords.npz"
+      },
+      "stage3": {
+        "test_final": "results/stage3_T5Train/TIGER_2018_graphm4_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_18-13-58/test_final.json",
+        "count_only": true,
+        "n_eval": 24772,
+        "recall5": 0.06265138059098983,
+        "recall10": 0.07512514128855159,
+        "recall10_alt": 0.07512514128855159,
+        "ndcg5": 0.05452704153610084,
+        "ndcg10": 0.0585306886621323,
+        "layer_hits": {
+          "L1": 9700,
+          "L2": 3113,
+          "L3": 2372,
+          "full": 1861,
+          "L1_first_loss": 15072,
+          "L2_first_loss": 21659,
+          "L3_first_loss": 22400,
+          "L2_given_L1": 0.3209278350515464,
+          "L3_given_L2": 0.7619659492451012
+        },
+        "checkpoint_sha256": "d581e3f21c869b36f21c649790d742299c1d3880ed7b053609db8271ba5e5655",
+        "world_size": 1,
+        "test_final_sha256": "33073c2b0e2d72900ca6d8a4d2c74c327db421bfd794b1d0d6881bfa4d1fcdd9"
+      },
+      "hits_at_10": 1861,
+      "phase1": 2021,
+      "s_single": 2051,
+      "verdict": "NEGATIVE",
+      "hit_rate": 0.07512514128855159,
+      "r5": 0.06265138059098983,
+      "ndcg10": 0.0585306886621323,
+      "ndcg5": 0.05452704153610084,
+      "layer_hits": {
+        "L1": 9700,
+        "L2": 3113,
+        "L3": 2372,
+        "full": 1861,
+        "L1_first_loss": 15072,
+        "L2_first_loss": 21659,
+        "L3_first_loss": 22400,
+        "L2_given_L1": 0.3209278350515464,
+        "L3_given_L2": 0.7619659492451012
+      }
+    },
+    "recip": {
+      "arm": "TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq",
+      "sid_path": "results/stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq/item_sids.json",
+      "sid_sha256": "01c8e0bfa8398603eaa12f780144559709b4ee9a750dc6d03133240d12505a38",
+      "l3_collision": 0.042531747631525896,
+      "levels": [
+        {
+          "level": 1,
+          "unique": 253,
+          "collision": 0.9745011086474501
+        },
+        {
+          "level": 2,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        },
+        {
+          "level": 3,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        }
+      ],
+      "guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9745011086474501,
+        "l1_unique": 253,
+        "l1_norm": 0.01171874999999912,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "target": {
+        "valid": 2052,
+        "frozen_target": "results/research/issue956/graphrecip_k64_base_coords.npz"
+      },
+      "stage3": {
+        "test_final": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_20-10-49/test_final.json",
+        "count_only": true,
+        "n_eval": 24772,
+        "recall5": 0.061036654287098334,
+        "recall10": 0.07274341999031164,
+        "recall10_alt": 0.07274341999031164,
+        "ndcg5": 0.05240610558000509,
+        "ndcg10": 0.05613430930109621,
+        "layer_hits": {
+          "L1": 9849,
+          "L2": 2884,
+          "L3": 2274,
+          "full": 1802,
+          "L1_first_loss": 14923,
+          "L2_first_loss": 21888,
+          "L3_first_loss": 22498,
+          "L2_given_L1": 0.2928216062544421,
+          "L3_given_L2": 0.7884882108183079
+        },
+        "checkpoint_sha256": "90554aca76abf00861a0873b68897d93d42f284c1c7cd743f1ab11c379ae2bc4",
+        "world_size": 1,
+        "test_final_sha256": "b95f31bab95c230874bac18507851ebfbe36f518d305b5fc399f21e0912c4077"
+      },
+      "hits_at_10": 1802,
+      "phase1": 2136,
+      "s_single": 2166,
+      "verdict": "NEGATIVE",
+      "hit_rate": 0.07274341999031164,
+      "r5": 0.061036654287098334,
+      "ndcg10": 0.05613430930109621,
+      "ndcg5": 0.05240610558000509,
+      "layer_hits": {
+        "L1": 9849,
+        "L2": 2884,
+        "L3": 2274,
+        "full": 1802,
+        "L1_first_loss": 14923,
+        "L2_first_loss": 21888,
+        "L3_first_loss": 22498,
+        "L2_given_L1": 0.2928216062544421,
+        "L3_given_L2": 0.7884882108183079
+      }
+    },
+    "wedge": {
+      "arm": "TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq",
+      "sid_path": "results/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq/item_sids.json",
+      "sid_sha256": "3376efec30c44506b4f8b430d8e6c6fc8b10cf83d0f691361d8f259227283952",
+      "l3_collision": 0.03547671840354771,
+      "levels": [
+        {
+          "level": 1,
+          "unique": 254,
+          "collision": 0.9744003225156218
+        },
+        {
+          "level": 2,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        },
+        {
+          "level": 3,
+          "unique": 256,
+          "collision": 0.9741987502519653
+        }
+      ],
+      "guard": {
+        "schema": "genrec.issue927.l1_guard_capacity/1",
+        "k": 256,
+        "n": 9922,
+        "capacity_floor": 0.9741987502519653,
+        "capacity": 0.02580124974803467,
+        "l1_collision": 0.9744003225156218,
+        "l1_unique": 254,
+        "l1_norm": 0.00781249999999798,
+        "l1_norm_threshold": 0.5,
+        "unique_fraction_threshold": 0.5,
+        "l1_collapse": false,
+        "counts_for_mechanism": true,
+        "verdict": "OK"
+      },
+      "target": {
+        "valid": 9913,
+        "frozen_target": "results/research/issue501/motif_wedge_coords.npz"
+      },
+      "stage3": {
+        "test_final": "results/stage3_T5Train/TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_17-04-27/test_final.json",
+        "count_only": true,
+        "n_eval": 24772,
+        "recall5": 0.06378168900371387,
+        "recall10": 0.07819312126594542,
+        "recall10_alt": 0.07819312126594542,
+        "ndcg5": 0.054185771827148295,
+        "ndcg10": 0.05880597801299909,
+        "layer_hits": {
+          "L1": 9856,
+          "L2": 3155,
+          "L3": 2439,
+          "full": 1937,
+          "L1_first_loss": 14916,
+          "L2_first_loss": 21617,
+          "L3_first_loss": 22333,
+          "L2_given_L1": 0.32010957792207795,
+          "L3_given_L2": 0.7730586370839937
+        },
+        "checkpoint_sha256": "e71f1c07b8b7a7501c2895082c4c31f3647336aa51877121bfdb1d2871f2a05d",
+        "world_size": 1,
+        "test_final_sha256": "fbdc0b6d60088535b3bf0d097ed1fe318ea699b13c944c721f542cc77d124961"
+      },
+      "hits_at_10": 1937,
+      "phase1": 1981,
+      "s_single": 2011,
+      "verdict": "NEGATIVE",
+      "hit_rate": 0.07819312126594542,
+      "r5": 0.06378168900371387,
+      "ndcg10": 0.05880597801299909,
+      "ndcg5": 0.054185771827148295,
+      "layer_hits": {
+        "L1": 9856,
+        "L2": 3155,
+        "L3": 2439,
+        "full": 1937,
+        "L1_first_loss": 14916,
+        "L2_first_loss": 21617,
+        "L3_first_loss": 22333,
+        "L2_given_L1": 0.32010957792207795,
+        "L3_given_L2": 0.7730586370839937
+      }
+    }
+  },
+  "verdict_summary": {
+    "POSITIVE": [
+      "m3"
+    ],
+    "PARTIAL": [
+      "ffl"
+    ],
+    "NEGATIVE": [
+      "m4",
+      "recip",
+      "wedge"
+    ]
+  }
+}
