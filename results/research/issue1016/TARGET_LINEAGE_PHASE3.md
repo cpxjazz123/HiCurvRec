@@ -31,4 +31,24 @@ The zero-gain path of a same-target candidate must return the **frozen Phase 1 a
 3. for `g>0`, applies the v23 kernel to the same motif adjacency, keeping the Phase 1 target construction/lineage;
 4. adds the zero-curvature, gradcheck, mutation, DDP and CUDA tests required by the issue.
 
-Status: diagnosis complete; the five candidate trees and their test suites are not yet implemented, so this issue must remain open. Evidence: `TARGET_LINEAGE.json`.
+## Implementation status (completed)
+
+Five same-target candidates were created from the Phase 1 baselines:
+`TIGER_2018_<motif>_geokernel_phase3_sametarget_rq` for wedge/m4/m3/recip/ffl.
+Each tree keeps the Phase 1 motif builder and `model/*.py` byte-identical, adds the
+v23 kernel module with a frozen-target `g=0` branch, and wires the g=0 target plus
+global-4096 accumulation into the trainer.
+
+- `g=0` returns the frozen Phase 1 arrays and `content_digest` verbatim; tests
+  compare all keys and the digest to the frozen files.
+- `g>0` applies the v23 kernel for wedge/m4/m3/ffl (bounded, positive, finite).
+- recip `g>0` is **fail-closed**: the Phase 1 k64 graph does not converge ARPACK
+  at rank 32 on this lineage (10001 iterations, 31/32 vectors). The test records
+  the refusal; no target is fabricated.
+- Full candidate test suites: wedge 40, m4 42, m3 45, recip 54, ffl 40 passed;
+  four-rank gloo DDP smoke and single-card CUDA smoke pass for all five.
+- Capacity-aware L1 guard is present in the recip baseline (`test_l1_guard_capacity.py`)
+  and passed there; the other Phase 1 baselines do not carry that module (N/A).
+
+Evidence: `PROVENANCE.json`, `pytest_*.log`, `ddp_*.log`, `cuda_*.log`, and the
+five candidate trees. No Stage2/SID/Stage3/Stage4 was run.
