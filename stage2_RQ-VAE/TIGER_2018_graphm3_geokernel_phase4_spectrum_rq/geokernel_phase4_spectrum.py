@@ -81,12 +81,26 @@ def build_target(graph, item_ids, *, calibration=None, seed: int = SEED,
     arrays = {"raw": new_raw.astype(np.float32), "coords": coords.astype(np.float32),
                "mu": mu.astype(np.float32), "sd": sd.astype(np.float32),
                "valid": valid.astype(np.uint8), "item_ids": ids.astype(np.int64)}
+    # The Phase 1 target classes read these frozen scalars back; carry them over so
+    # the same-target lineage keeps every provenance field (issue #1029 entry check).
+    for key, value in t0.items():
+        if key not in ("raw", "coords", "mu", "sd", "valid", "item_ids", "content_digest"):
+            arrays[key] = value
+    # content_digest must follow the Phase 1 convention so the Phase 1 target
+    # classes (GraphTarget/RecipTarget) validate it; Phase 4 provenance lives in
+    # the identity JSON instead of inside the digest scalars.
+    digest_scalars = {"seed": int(arrays["seed"]), "rank": int(arrays["rank"]),
+                      "second_order": float(arrays["second_order"]),
+                      "graph_sha256": str(arrays["graph_sha256"]),
+                      "train_sha256": str(arrays["train_sha256"]),
+                      "items_sha256": str(arrays["items_sha256"]),
+                      "metadata_sha256": str(arrays["metadata_sha256"])}
+    arrays["content_digest"] = np.asarray(GC._digest_arrays(arrays, digest_scalars))
     scalars = {"seed": int(seed), "rank": int(rank), "top_k": k,
-                "t0_sha256": _sha(ROOT.joinpath(*T0_REL)), "tk_sha256": _sha(tk_path),
-                "t0_digest": str(t0["content_digest"].item()),
-                "tk_digest": str(tk["content_digest"].item()) if "content_digest" in tk else None,
-                "valid_nodes": int(valid.sum())}
-    arrays["content_digest"] = np.asarray(GC._digest_arrays(arrays, scalars))
+               "t0_sha256": _sha(ROOT.joinpath(*T0_REL)), "tk_sha256": _sha(tk_path),
+               "t0_digest": str(t0["content_digest"].item()),
+               "tk_digest": str(tk["content_digest"].item()) if "content_digest" in tk else None,
+               "valid_nodes": int(valid.sum())}
     arrays.update(scalars)
     identity = {"schema": TARGET_SCHEMA, "rule_id": TARGET_RULE_ID,
                  "target_path": str(ROOT.joinpath(*TARGET_REL)),

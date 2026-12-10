@@ -61,3 +61,13 @@ def test_model_files_byte_identical_to_phase1_source():
     source = ROOT / "stage2_RQ-VAE" / "graphcoord/TIGER_2018_graphm4_rq"
     for rel in ("__init__.py", "layers.py", "model.py", "utils.py"):
         assert (TREE / "model" / rel).read_bytes() == (source / "model" / rel).read_bytes(), rel
+
+
+def test_target_loads_through_the_phase1_target_class():
+    """The trainer constructs its motif target class, so the saved file must pass it."""
+    import importlib
+    cls = "GraphTarget"
+    module = importlib.import_module("graphcoord")
+    target = getattr(module, cls)(K.ROOT.joinpath(*K.TARGET_REL))
+    assert target.seed == 42 and target.rank == 32
+    assert target.digest == K.load_identity()["target_digest"]
