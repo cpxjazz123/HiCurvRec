@@ -1,0 +1,64 @@
+{
+  "schema": "genrec.issue1038.evidence/1",
+  "code_lock": "8498de2aa4",
+  "head_at_run": "77f38cdff7a907fe882cd8f79008cd5615c1366a",
+  "code_diff_8498de2aa4_to_head": "none for stage2_RQ-VAE/tools/stage3_T5Train/assets",
+  "targets": {
+    "recip": {
+      "npz": "results/research/issue1036/recip_u1b_target.npz",
+      "sha256": "6b75eb83097692d359c7ef79c3d194fe47f93543c44c4cafad0cc3ff5b1a5376"
+    }
+  },
+  "stage2": {
+    "run_id": "stage2_8efe61a33b0f45bcbf0c7aa5bc4f9306",
+    "result_dir": "results/stage2_RQ-VAE/_runs/stage2_8efe61a33b0f45bcbf0c7aa5bc4f9306/TIGER_2018_graphrecip_geokernel_u1_canp_rq/result",
+    "completion_receipt_sha256": "56a4a0cafd541fee69ce10109b07c45d9f9970f116d787789ddc3d1b9d853fbb",
+    "item_sids_sha256": "dd7582ca6e86544be1fd51717ea913876e88141b7701b18afbe5d60bdea6f317",
+    "checkpoint_sha256": "d9b6b1d2958f8f0346fe48978a81e6afff9ae8dc05023e1453d0025dc6b67674",
+    "graphcoord_summary_sha256": "5a519fb5957a014c8fa9b8ec9a8f8b854cbf9dd391d171b9bae678adda477b3f",
+    "metrics_sha256": "c951a7972389359dc8eac0544e7b5f337578e0bf8914fd8a174f0a36249a7af5",
+    "total_wall_time_s": 142.323,
+    "world_size": 1,
+    "global_batch_size": 4096,
+    "gradient_accumulation_steps": 4,
+    "determinism_gate": "passed",
+    "last_epoch": 1000
+  },
+  "sid_admission": {
+    "allow": true,
+    "collision": 0.07558959887119532,
+    "quant_error": 0.05259052608023245,
+    "effective_rank": 4.1071326126459144
+  },
+  "stage3": {
+    "formal_generation": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_u1_canp_rq/logs/Amazon_2018_Instruments/Dec-11-2026_05-18-25",
+    "test_final_sha256": "2a1f2ee3f5140fcd3b016083dde9fa98ab0182bf6f2200d8ad5e7e0c70dbfdfd",
+    "decode_trace_sha256": "1dd2a6451a597dcd23a8de6f5c8e0cc5442f5f3bdd6d4b2d4c132b9679805f2a",
+    "decode_trace_table_sha256": "eacb65240fe4f0fd19a2dd5a42cdfd304c0634ed3fb02e7caf70a8dcd4eace45",
+    "decode_trace_manifest_sha256": "6bfc6ee5c839d5d21d7aacb7a7a8f690566a84f50f5536b54d655042637b8f3e",
+    "merge_receipt_sha256": "718e8f30c964ddae6e65e3b0452bff93bd9c3d812e2e3fc5b26d0bbdbef8763d",
+    "stage3_checkpoint_sha256": "f594ed1892eda1724769b351bb70ca91e5feef3b13aca2e45e4636133a1bee3e",
+    "stage3_determinism_gate": "passed",
+    "world_size": 1,
+    "completed_epochs": 150,
+    "n_eval": 24772,
+    "test_recall@10": 0.07044243500726627,
+    "hits@10": 1745,
+    "rank_mismatches": 0
+  },
+  "verdict": {
+    "motif": "recip",
+    "baseline_hits": 2136,
+    "s_single": 2166,
+    "delta_vs_baseline": -391,
+    "delta_vs_s_single": -421,
+    "label": "negative",
+    "early_stop": "no further motifs"
+  },
+  "infrastructure_notes": [
+    "launch 1 (03:17) inherited GENREC_COUNT_ONLY=1 from the stage3 MCP server env; diagnostic only (layer_hits, no trace).",
+    "launch 2 (04:29) inherited GENREC_COUNT_ONLY=1 from a stale warm daemon; count-only again.",
+    "launch 3 (05:18) used a fresh warm daemon after killing the stale one; full test_final + predictions + in-test trace (count_only absent).",
+    "stage2 completion_receipt reports world_size=4 while the trainer log and graphcoord_summary report world_size=1; evidence uses the trainer record."
+  ]
+}
