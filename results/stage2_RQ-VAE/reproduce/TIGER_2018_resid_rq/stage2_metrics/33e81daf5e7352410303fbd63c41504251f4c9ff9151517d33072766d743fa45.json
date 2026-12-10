@@ -1,0 +1,58 @@
+{
+  "arm": "TIGER_2018_resid_rq",
+  "mechanism": "ReSID (GAOQ offline tokenizer)",
+  "run_id": "stage2_8b054ba1536f43ffaf13b8738b768179",
+  "entrypoint": "scripts/run_stage2_fit.py (declared POST_HOC_ENTRYPOINT + DETERMINISM_NO_BATCH_CAPTURE)",
+  "sid_path": "results/stage2_RQ-VAE/_runs/stage2_8b054ba1536f43ffaf13b8738b768179/TIGER_2018_resid_rq/result/item_sids.json",
+  "sid_sha256": "33e81daf5e7352410303fbd63c41504251f4c9ff9151517d33072766d743fa45",
+  "items": 9922,
+  "l1_unique": 32,
+  "l2_unique": 2048,
+  "l3_unique": 9922,
+  "l3_collision": 0.0,
+  "collision_definition": "1 - distinct three-code triples / items",
+  "train_metrics": {
+    "final_epoch": 1000,
+    "trainer_collision": 0.0,
+    "wall_time_s": 81.55,
+    "diagnostics": {
+      "levels": [
+        {
+          "level": 0,
+          "used_codes": 32,
+          "perplexity": 31.999990257629964,
+          "O_pi": 0.03125001905339787,
+          "K_eff": 31.999980489332472,
+          "sigma2": 0.00014777817221213848
+        },
+        {
+          "level": 1,
+          "used_codes": 64,
+          "perplexity": 63.991435275168634,
+          "O_pi": 0.015629164081325978,
+          "K_eff": 63.98294846714285,
+          "sigma2": 7.430819915731517e-05
+        },
+        {
+          "level": 2,
+          "used_codes": 5,
+          "perplexity": 4.999965837384518,
+          "O_pi": 0.2000027344917041,
+          "K_eff": 4.999931638642065,
+          "sigma2": 7.430819915731517e-05
+        }
+      ],
+      "sigma2": "per-level residual variance"
+    }
+  },
+  "export_manifest": {
+    "differing_items": 0,
+    "original_differing_items": 0,
+    "same_l1": 1.0,
+    "same_l3": 1.0,
+    "tokens_match": true,
+    "checkpoint_sha256": "7d351f87139f11180d4aeaa2b85f9290f169548424671ef20e778ac1d1c3aaf7"
+  },
+  "reload_check": "item_sids.json reload equals sids_for_hgrec.npy row-for-row",
+  "created_at": "2026-12-11T07:00:00Z"
+}
