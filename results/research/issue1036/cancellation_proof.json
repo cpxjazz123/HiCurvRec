@@ -1,0 +1,58 @@
+{
+  "schema": "genrec.issue1036.cancellation/1",
+  "statement": "The #1035 attribution was wrong. A diagonal similarity does not cancel in general (D'_i = p_i (A p)_i). The observed identity came from the motif builders binaryising the graph: graphm3.triangle_adjacency, graphwedge.wedge_adjacency and graphm4.square_motif_adjacency set all data to 1, so D_p A D_p loses its weights before the motif is formed.",
+  "fix": "Apply the rank-1 kernel to the already normalised operator: S' = D_p S D_p.",
+  "rows": [
+    {
+      "motif": "m3",
+      "kappa": 0.5063053231980023,
+      "p_min": 0.7158897241330087,
+      "p_max": 1.557399055651334,
+      "unique_p": 6628,
+      "procrustes_vs_phase1": 0.06794459227321238,
+      "operator_delta_nnz": 146894,
+      "kernel_active": true
+    },
+    {
+      "motif": "ffl",
+      "kappa": 0.4935185626651122,
+      "p_min": 0.655206711215749,
+      "p_max": 1.5400713435484248,
+      "unique_p": 6296,
+      "procrustes_vs_phase1": 0.05329082134449682,
+      "operator_delta_nnz": 136034,
+      "kernel_active": true
+    },
+    {
+      "motif": "wedge",
+      "kappa": 0.536678278767008,
+      "p_min": 0.625256387150997,
+      "p_max": 1.5993439180310267,
+      "unique_p": 9819,
+      "procrustes_vs_phase1": 0.4352681091416039,
+      "operator_delta_nnz": 230724,
+      "kernel_active": true
+    },
+    {
+      "motif": "m4",
+      "kappa": 0.3779524534292595,
+      "p_min": 0.8977694308884812,
+      "p_max": 1.391953834860558,
+      "unique_p": 8264,
+      "procrustes_vs_phase1": 0.3699463538038482,
+      "operator_delta_nnz": 786506,
+      "kernel_active": true
+    },
+    {
+      "motif": "recip",
+      "kappa": 0.6004726578403302,
+      "p_min": 0.5913107620802339,
+      "p_max": 1.691158125520996,
+      "unique_p": 1952,
+      "procrustes_vs_phase1": 1.0336190212696037,
+      "operator_delta_nnz": 7156,
+      "kernel_active": true
+    }
+  ],
+  "all_active": true
+}

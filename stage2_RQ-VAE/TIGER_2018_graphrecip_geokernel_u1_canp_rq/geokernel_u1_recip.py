@@ -1,4 +1,4 @@
-"""Issue #1035 U1 wrapper for the recip motif (CANP; constants live in canp.py)."""
+"""Issue #1035/#1036 U1b wrapper for the recip motif (CANP; constants live in canp.py)."""
 from __future__ import annotations
 from pathlib import Path
 import numpy as np
@@ -7,8 +7,8 @@ import graphcoord as GC
 import graphrecip as M
 
 CALIBRATION_REL = ('results', 'research', 'issue729', 'motif_recip_mixed_coords.npz')
-TARGET_REL = ("results", "research", "issue1035", "recip_canp_target.npz")
-IDENTITY_REL = ("results", "research", "issue1035", "recip_canp_identity.json")
+TARGET_REL = ("results", "research", "issue1036", "recip_u1b_target.npz")
+IDENTITY_REL = ("results", "research", "issue1036", "recip_u1b_identity.json")
 LOADER = 'forward'
 
 
@@ -53,7 +53,7 @@ def build_target(graph=None, *, calibration: dict | None = None, gamma: float = 
                "graph_sha256": M.FORWARD_SHA256, "train_sha256": M.TRAIN_SHA256,
                "items_sha256": M.ITEMS_SHA256, "metadata_sha256": M.METADATA_SHA256}
     arrays, identity = C.build_target(
-        graph, cal["item_ids"], builder=M.build_arrays, raw_operator=M.reciprocal_adjacency,
+        graph, cal["item_ids"], builder=M.build_arrays, normalized_operator=lambda graph: M.motif_matrix(graph)[2],
         scalars=scalars,
         raw=cal["raw"], valid=cal["valid"],
         curvatures=cal["curvatures"], block_scales=cal["block_scales"],

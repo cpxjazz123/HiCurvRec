@@ -131,22 +131,22 @@ def normalised_operator(operator_adjacency):
     return s, g, degree
 
 
-def build_target(adjacency, item_ids, *, builder, raw_operator, scalars: dict,
+def build_target(adjacency, item_ids, *, builder, normalized_operator, scalars: dict,
                  raw: np.ndarray, valid: np.ndarray,
                  curvatures: np.ndarray, block_scales: np.ndarray,
                  gamma: float = GAMMA, seed: int = SEED, rank: int = RANK):
     """Return (arrays, identity).
 
-    ``raw_operator(graph)`` is the graph operator *before* degree normalisation;
-    ``builder(graph, item_ids, seed=..., rank=...)`` is the frozen Phase 1 pipeline
-    and is used verbatim when curvature or gamma is zero.
+    ``normalized_operator(graph)`` returns the Phase 1 normalised operator ``S``
+    (graph operator after degree normalisation). ``builder(graph, item_ids, ...)``
+    is the frozen Phase 1 pipeline and is used verbatim for the degenerate cases.
     """
     item_ids = np.asarray(item_ids, dtype=np.int64)
     c = np.asarray(curvatures, dtype=np.float64)
     if is_degenerate(c, gamma):
         arrays = builder(adjacency, item_ids, seed=seed, rank=rank)
         identity = {
-            "rule_id": "canp.u1.node_potential.degenerate",
+            "rule_id": "canp.u1b.node_potential.degenerate",
             "kernel_active": False,
             "kappa": 0.0,
             "gamma": float(gamma),
@@ -162,10 +162,13 @@ def build_target(adjacency, item_ids, *, builder, raw_operator, scalars: dict,
     score = curvature_score(raw, c, block_scales)
     z = robust_z(score, valid)
     p = np.exp(kappa(c) * float(gamma) * z)
-    operator = raw_operator(adjacency)
-    weighted = weighted_adjacency(operator, p)
-    _, g, degree = normalised_operator(weighted)
-    new_valid = degree > 0
+    s = normalized_operator(adjacency)
+    s = ((s + s.T) * 0.5).tocsr()
+    sprime = weighted_adjacency(s, p)  # S' = D_p S D_p, zero diagonal, symmetric
+    g = (sprime + 0.5 * (sprime @ sprime)).tocsr()
+    g.setdiag(0.0)
+    g.eliminate_zeros()
+    new_valid = np.asarray(g.sum(axis=1)).ravel() > 0
     raw_coords = GC.truncated_svd(g, rank=rank, seed=seed).astype(np.float64)
     coords, mu, sd = GC.standardize(raw_coords, new_valid)
     arrays = {
@@ -179,20 +182,21 @@ def build_target(adjacency, item_ids, *, builder, raw_operator, scalars: dict,
     arrays["content_digest"] = np.asarray(GC._digest_arrays(arrays, scalars))
     arrays.update(scalars)
     identity = {
-        "rule_id": "canp.u1.node_potential",
+        "rule_id": "canp.u1b.node_potential.normalized_operator",
         "kernel_active": True,
         "kappa": kappa(c),
         "gamma": float(gamma),
         "c0": C0,
         "z_clip": Z,
         "degenerate": False,
-        "potential_stage": "operator_before_normalisation",
+        "potential_stage": "normalized_operator",
         "constants": {"C0": C0, "gamma": GAMMA, "Z": Z, "EPS": EPS},
         "p_min": float(p.min()), "p_median": float(np.median(p)), "p_max": float(p.max()),
         "z_abs_max": float(np.abs(z).max()),
-        "weights_min": float(weighted.data.min()) if weighted.nnz else 0.0,
-        "weights_max": float(weighted.data.max()) if weighted.nnz else 0.0,
-        "edges": int(weighted.nnz),
+        "weights_min": float(sprime.data.min()) if sprime.nnz else 0.0,
+        "weights_max": float(sprime.data.max()) if sprime.nnz else 0.0,
+        "operator_delta_nnz": int((sprime - s).nnz),
+        "edges": int(sprime.nnz),
         "valid": int(new_valid.sum()),
         "score_min": float(score.min()), "score_max": float(score.max()),
         "target_digest": str(arrays["content_digest"]),

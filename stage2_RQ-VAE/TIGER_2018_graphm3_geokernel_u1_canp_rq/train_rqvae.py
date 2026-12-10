@@ -52,10 +52,10 @@ import graphm3 as GM3
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
-ARM_NAME = "TIGER_2018_graphm3_rq"
-if ARM_NAME != "TIGER_2018_graphm3_rq":
+ARM_NAME = "TIGER_2018_graphm3_geokernel_u1_canp_rq"
+if ARM_NAME != "TIGER_2018_graphm3_geokernel_u1_canp_rq":
     raise RuntimeError(
-        f"only the 'TIGER_2018_graphm3_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+        f"only the 'TIGER_2018_graphm3_geokernel_u1_canp_rq' mechanism may run in this tree; got {ARM_NAME!r}"
     )
 ARM_VARIANT = "R48C0A"
 
@@ -97,13 +97,14 @@ OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
 OUTPUT_JSON = RESULT_DIR / "item_sids.json"
 CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
 LOG_DIR = RESULT_DIR / "logs"
-MOTIF_TARGET = REPO_ROOT.joinpath(*GM3.TARGET_REL)
+MOTIF_TARGET = REPO_ROOT.joinpath("results","research","issue1036","m3_u1b_target.npz")
 METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 
 
 # === 硬编码超参 (原 argparse default 值, 保留原 TIGER 默认) ===
 EPOCHS              = 1000   # owner instruction 2026-11-29: 2018 dataset runs the shortened budget
-BATCH_SIZE_PER_RANK = 1024       # issue #380: 1024 x 4 ranks = the frozen global 4096
+BATCH_SIZE_PER_RANK = 1024       # issue #1036: micro-batch; global 4096 via accumulation
+GLOBAL_BATCH_SIZE   = 4096
 LR                  = 1e-3
 WEIGHT_DECAY        = 1e-4
 HIDDEN_SIZES        = (512, 256, 128)
@@ -337,7 +338,9 @@ def main() -> None:
     if XAVIER_INIT:
         initialize_tiger_weights(model)
 
-    if _sha256_file(MOTIF_TARGET) != GM3.TARGET_SHA256:
+    _identity = json.loads(REPO_ROOT.joinpath("results","research","issue1036","m3_u1b_identity.json").read_text())
+
+    if _sha256_file(MOTIF_TARGET) != _identity["target_sha256"]:
         raise ValueError("triangle-motif coordinate target sha256 mismatch for issue #488")
     target = GraphTarget(MOTIF_TARGET)
     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
@@ -399,14 +402,14 @@ def main() -> None:
     )
     print(
         f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} "
-        f"accumulation_steps=1 global_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}",
+        f"accumulation_steps={accumulation} global_batch={BATCH_SIZE_PER_RANK*world_size*accumulation} lr={LR}",
         flush=True,
     )
     _record(
         rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK,
-        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=1,
-        total_batch_size=BATCH_SIZE_PER_RANK * world_size,
-        global_batch_size=BATCH_SIZE_PER_RANK * world_size, lr=LR, weight_decay=WEIGHT_DECAY,
+        local_batch_size=BATCH_SIZE_PER_RANK, gradient_accumulation_steps=accumulation,
+        total_batch_size=BATCH_SIZE_PER_RANK * world_size * accumulation,
+        global_batch_size=BATCH_SIZE_PER_RANK * world_size * accumulation, lr=LR, weight_decay=WEIGHT_DECAY,
         hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM,
         codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA,
         vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS,
@@ -435,6 +438,7 @@ def main() -> None:
     final_occupancy: dict[str, int] = {}
     codebook_sizes = list(config.codebook_size)
 
+    accumulation = accumulation_steps(world_size)
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
@@ -447,7 +451,8 @@ def main() -> None:
         epoch_weight = graph_weight(epoch)
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
-        for batch, ids in loader:
+        num_batches = len(loader)
+        for step_index, (batch, ids) in enumerate(loader):
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
             if epoch_weight > 0.0:
@@ -466,18 +471,19 @@ def main() -> None:
                 graph_valid_rows.append(int(target_valid[ids].sum().item()))
             if not torch.isfinite(total):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            total.backward()
-            if world_size > 1:
-                for parameter in head.parameters():
-                    if parameter.grad is not None:
-                        dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
-                        parameter.grad /= world_size
-            if GRADIENT_CLIP_NORM > 0:
-                torch.nn.utils.clip_grad_norm_(
-                    list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
-                )
-            optimizer.step()
-            optimizer.zero_grad(set_to_none=True)
+            (total / accumulation).backward()
+            if optimizer_step_due(step_index, num_batches, accumulation):
+                if world_size > 1:
+                    for parameter in head.parameters():
+                        if parameter.grad is not None:
+                            dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
+                            parameter.grad /= world_size
+                if GRADIENT_CLIP_NORM > 0:
+                    torch.nn.utils.clip_grad_norm_(
+                        list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
+                    )
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
         scheduler.step()

@@ -1,4 +1,4 @@
-"""Issue #1035 U1 wrapper for the m3 motif (CANP; constants live in canp.py)."""
+"""Issue #1035/#1036 U1b wrapper for the m3 motif (CANP; constants live in canp.py)."""
 from __future__ import annotations
 from pathlib import Path
 import numpy as np
@@ -7,8 +7,8 @@ import graphcoord as GC
 import graphm3 as M
 
 CALIBRATION_REL = ('results', 'research', 'issue572', 'motif_tri_curvdiff2_coords.npz')
-TARGET_REL = ("results", "research", "issue1035", "m3_canp_target.npz")
-IDENTITY_REL = ("results", "research", "issue1035", "m3_canp_identity.json")
+TARGET_REL = ("results", "research", "issue1036", "m3_u1b_target.npz")
+IDENTITY_REL = ("results", "research", "issue1036", "m3_u1b_identity.json")
 LOADER = 'adjacency'
 
 
@@ -53,7 +53,7 @@ def build_target(graph=None, *, calibration: dict | None = None, gamma: float = 
                "graph_sha256": GC.GRAPH_SHA256, "train_sha256": GC.TRAIN_SHA256,
                "items_sha256": GC.ITEMS_SHA256, "metadata_sha256": GC.METADATA_SHA256}
     arrays, identity = C.build_target(
-        graph, cal["item_ids"], builder=M.build_arrays, raw_operator=M.triangle_adjacency,
+        graph, cal["item_ids"], builder=M.build_arrays, normalized_operator=lambda graph: M.motif_matrix(graph)[0],
         scalars=scalars,
         raw=cal["raw"], valid=cal["valid"],
         curvatures=cal["curvatures"], block_scales=cal["block_scales"],
