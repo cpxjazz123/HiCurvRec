@@ -9,7 +9,7 @@ TOP_K = 8
 RANK = 32
 SEED = 42
 T0_REL = ('results', 'research', 'issue495', 'motif_sq_coords.npz')
-TK_REL = ('results', 'research', 'issue1025', 'm4_tk.npz')
+TK_REL = ("results","research","issue1027","m4_tk_gain.npz")
 TARGET_REL = ("results","research","issue1025","m4_phase4_coords.npz")
 IDENTITY_REL = ("results","research","issue1025","m4_phase4_identity.json")
 TARGET_SCHEMA = "genrec.issue1025.phase4_spectrum_m4/1"
@@ -58,8 +58,14 @@ def build_target(graph, item_ids, *, calibration=None, seed: int = SEED,
     tk = _load(tk_path)
     if not np.array_equal(np.asarray(tk["item_ids"], dtype=np.int64), ids):
         raise ValueError("v23 target item ids differ")
+    if "gain" not in tk:
+        raise ValueError("calibrated Tk gain is missing; issue #1027 forbids a fixed gain")
+    tk_gain = float(np.asarray(tk["gain"]).item())
+    if "tk_native_valid" not in tk:
+        raise ValueError("Tk native valid mask is missing; issue #1027 requires it")
+    tk_valid = np.asarray(tk["tk_native_valid"], dtype=bool)
+    fallback_rows = int(np.asarray(tk["fallback_rows"]).item()) if "fallback_rows" in tk else 0
     valid = np.asarray(t0["valid"], dtype=bool)
-    tk_valid = np.asarray(tk["valid"], dtype=bool)
     valid_mask_forced = not np.array_equal(valid, tk_valid)
     raw0 = np.asarray(t0["raw"], dtype=np.float64)
     rawk = np.asarray(tk["raw"], dtype=np.float64)
@@ -87,9 +93,10 @@ def build_target(graph, item_ids, *, calibration=None, seed: int = SEED,
                  "t0_path": str(ROOT.joinpath(*T0_REL)), "tk_path": str(tk_path),
                  "top_k": k, "seed": int(seed), "rank": int(rank),
                  "valid": int(valid.sum()), "kernel_active": True,
-                 "tk_valid": int(tk_valid.sum()), "valid_mask_forced": bool(valid_mask_forced),
-                 "tk_valid_dropped": int((tk_valid & ~valid).sum()),
-                 "tk_valid_added": int((valid & ~tk_valid).sum()),
+                 "tk_gain": tk_gain, "tk_gain_source": "phase3_calibration",
+                 "fallback_rows": fallback_rows,
+                 "tk_valid_native": int(tk_valid.sum()),
+                 "valid_mask_forced": bool(valid_mask_forced),
                  "singular_values_top10": [float(x) for x in s[:10]],
                  "projected_frobenius": float(np.linalg.norm(projected)),
                  "residual_frobenius": float(np.linalg.norm(residual)),
