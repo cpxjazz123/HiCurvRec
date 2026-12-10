@@ -40,6 +40,13 @@ print("OK")
     assert "OK" in done.stdout
 
 
+def test_bootstrap_does_not_initialize_cuda_for_the_warm_daemon():
+    code = "import torch; assert not torch.cuda.is_initialized(); print('OK')"
+    done = _run_python(code)
+    assert done.returncode == 0, done.stdout
+    assert "OK" in done.stdout
+
+
 def test_bootstrap_kmeans_and_dataloader_are_seeded():
     code = r'''
 import numpy as np

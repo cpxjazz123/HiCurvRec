@@ -217,6 +217,31 @@ def main():
             "baseline_ref_single": hits,
             "S_single": (hits + 30) if hits is not None else None,
         }
+    phase1_path = OUT.parent / "issue991" / "BASELINE_BATCH_PHASE1.json"
+    phase1 = json.loads(phase1_path.read_text())["motifs"] if phase1_path.is_file() else {}
+    for key, node in summary["motifs"].items():
+        ref = phase1.get(key, {})
+        base, target, hits = ref.get("hits"), ref.get("S_single"), node.get("hits")
+        node["phase1"] = {"hits": base, "S_single": target, "r10": ref.get("r10"),
+                          "sid_sha256": ref.get("sid_sha256"),
+                          "target_path": (ref.get("guards", {}).get("graphcoord") or {}).get("target_path"),
+                          "target_digest": (ref.get("guards", {}).get("graphcoord") or {}).get("target_digest")}
+        node["delta_hits_vs_phase1"] = (hits - base) if (hits is not None and base is not None) else None
+        if hits is None or base is None or target is None:
+            verdict = "incomplete"
+        elif hits >= target:
+            verdict = "positive"
+        elif hits > base:
+            verdict = "partial"
+        else:
+            verdict = "negative"
+        node["verdict_vs_S_single"] = verdict
+        t2 = node.get("guards", {}).get("graphcoord") or {}
+        node["target_lineage"] = {
+            "phase2_path": t2.get("target_path"), "phase2_digest": t2.get("target_digest"),
+            "phase1_path": node["phase1"]["target_path"], "phase1_digest": node["phase1"]["target_digest"],
+            "same_digest": t2.get("target_digest") == node["phase1"]["target_digest"]}
+    summary["phase1_source"] = str(phase1_path)
     (OUT / "PHASE2_RESULTS.json").write_text(json.dumps(summary, indent=2) + "\n")
     data["summary"] = summary["motifs"]; save(data)
     log("ALL DONE")
