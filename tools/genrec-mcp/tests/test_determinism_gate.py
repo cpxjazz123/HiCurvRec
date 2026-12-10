@@ -277,3 +277,44 @@ def test_declared_no_batch_entry_skips_only_the_batch_capture(tmp_path):
     # A missing optimizer capture is still a failure when only the batch is waived.
     lost = dict(first, init_sha=None)
     assert server.determinism_compare(lost, dict(lost), no_batch=True)["init_sha"] is False
+
+
+def test_declared_scripts_entry_wins_over_a_runnable_trainer(tmp_path):
+    """Issue #1028: a runnable trainer must not hide the tree's own N/A declaration."""
+    server = _server()
+    tree = tmp_path / "tree"
+    (tree / "scripts").mkdir(parents=True)
+    (tree / "train_rqvae.py").write_text(
+        'def _launch_via_torchrun():\n    pass\n\nif __name__ == "__main__":\n'
+        "    _launch_via_torchrun()\n    main()\n", encoding="utf-8")
+    script = tree / "scripts" / "run_stage2_fit.py"
+    script.write_text("import train_rqvae\n\nPOST_HOC_ENTRYPOINT = True\n"
+                      "DETERMINISM_NO_BATCH_CAPTURE = True\n", encoding="utf-8")
+    entry, _ = server.tree_entrypoint(tree)
+    assert entry == script
+    assert server.declared_post_hoc_entry(tree) is True
+    assert server.declared_no_batch_entry(tree) is True
+    first = {"first_batch_sha": None, "init_sha": None,
+             "epoch_loss_sha": "l", "sid_sha": "s"}
+    compare = server.determinism_compare(first, dict(first), post_hoc=True, no_batch=True)
+    assert compare == {"first_batch_sha": None, "init_sha": None,
+                       "epoch_loss_sha": True, "sid_sha": True}
+    assert server.determinism_gate_passed(compare, [0, 0]) is True
+    assert server.determinism_gate_passed(
+        server.determinism_compare(first, dict(first, sid_sha="x"), post_hoc=True, no_batch=True),
+        [0, 0]) is False
+
+
+def test_undeclared_scripts_leave_a_runnable_trainer_as_the_entry(tmp_path):
+    server = _server()
+    tree = tmp_path / "tree"
+    (tree / "scripts").mkdir(parents=True)
+    (tree / "train_rqvae.py").write_text(
+        'def _launch_via_torchrun():\n    pass\n\nif __name__ == "__main__":\n'
+        "    _launch_via_torchrun()\n    main()\n", encoding="utf-8")
+    (tree / "scripts" / "run_stage2_formal.py").write_text(
+        "import train_rqvae\n", encoding="utf-8")
+    entry, _ = server.tree_entrypoint(tree)
+    assert entry == tree / "train_rqvae.py"
+    assert server.declared_post_hoc_entry(tree) is False
+    assert server.declared_no_batch_entry(tree) is False

@@ -869,6 +869,12 @@ def tree_entrypoint(tree: Path) -> tuple[Path | None, list[dict]]:
             unwired = ("not wired" in text) or re.search(r'getattr\(\s*train_rqvae\s*,\s*"run_', text) is not None
             imports_trainer = ("import train_rqvae" in text) or ("spec_from_file_location" in text)
             ok = imports_trainer and not unwired
+            # An explicit declaration in scripts/ wins over the generic trainer:
+            # only that accepted entry can carry the gate's N/A opt-ins, so a tree
+            # whose trainer is runnable otherwise hides its own declaration
+            # (#1028).  An undeclared script changes nothing.
+            declares = (POST_HOC_MARKER.search(text) is not None
+                        or NO_BATCH_MARKER.search(text) is not None)
             verdicts.append(
                 {
                     "candidate": str(path),
@@ -880,6 +886,9 @@ def tree_entrypoint(tree: Path) -> tuple[Path | None, list[dict]]:
                     ),
                 }
             )
+            if ok and declares:
+                accepted = path
+                break
             if ok and accepted is None:
                 accepted = path
     return accepted, verdicts
