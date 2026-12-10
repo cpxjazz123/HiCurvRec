@@ -1276,6 +1276,23 @@ def _stage3_worker():
     trainer.main()
 
 
+def _stage3_daemon_env(mode):
+    """Environment for the resident Stage3 daemon.
+
+    The daemon imports torch; the deterministic bootstrap must not probe CUDA in
+    the parent or every forked trainer dies at its first CUDA call (#1014).
+    """
+    env = os.environ.copy()
+    env["GENREC_WARM_DAEMON"] = "1"
+    if mode == "single-gpu":
+        env["GENREC_SINGLE_GPU"] = "1"
+        env["CUDA_VISIBLE_DEVICES"] = "0"
+    else:
+        env["GENREC_SINGLE_GPU"] = "0"
+        env["CUDA_VISIBLE_DEVICES"] = "0,1,2,3"
+    return env
+
+
 def _ensure_warm_daemon(log, mode):
     """Ensure the mode-specific resident daemon; one socket per layout (issue #369).
 
@@ -1310,13 +1327,7 @@ def _ensure_warm_daemon(log, mode):
             os.kill(int(pid_text), 15)
         except Exception:
             pass
-    daemon_env = os.environ.copy()
-    if mode == "single-gpu":
-        daemon_env["GENREC_SINGLE_GPU"] = "1"
-        daemon_env["CUDA_VISIBLE_DEVICES"] = "0"
-    else:
-        daemon_env["GENREC_SINGLE_GPU"] = "0"
-        daemon_env["CUDA_VISIBLE_DEVICES"] = "0,1,2,3"
+    daemon_env = _stage3_daemon_env(mode)
     daemon_log = os.path.join(os.path.dirname(log), "warm_daemon_" + mode + ".log")
     with open(daemon_log, "ab") as handle:
         _sp.Popen([sys.executable, daemon, mode], stdout=handle, stderr=_sp.STDOUT,

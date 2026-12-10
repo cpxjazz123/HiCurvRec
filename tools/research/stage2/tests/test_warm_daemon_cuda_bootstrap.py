@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = Path(__file__).resolve().parents[4]
 DET = REPO / "tools" / "research" / "determinism"
 
 
@@ -41,3 +41,20 @@ def test_launcher_marks_the_daemon_environment():
     from tools.research.stage2 import launcher
     env = launcher.warm_daemon_env()
     assert env.get("GENREC_WARM_DAEMON") == "1"
+
+
+def test_stage3_daemon_env_marks_the_parent():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "genrec_mcp_server_for_test", REPO / "tools" / "genrec-mcp" / "server.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    src = module.HARNESS_TEMPLATE.format(
+        sid="/nonexistent/item_sids.json", variant="test", stage3_dir=str(REPO / "stage3_T5Train"),
+        result_root=str(REPO / "results" / "stage3_T5Train"), per_user_dump=False,
+        repo_root=str(REPO))
+    namespace = {}
+    exec(compile(src, "<harness>", "exec"), namespace)
+    for mode in ("single-gpu", "ddp4"):
+        env = namespace["_stage3_daemon_env"](mode)
+        assert env.get("GENREC_WARM_DAEMON") == "1"
