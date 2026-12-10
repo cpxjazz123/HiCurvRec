@@ -37,7 +37,8 @@ def build_arrays(adjacency, item_ids, *, seed: int = SEED, rank: int = RANK):
         raise ValueError("item ids must be the frozen contiguous 0..N-1 mapping")
     _, g, degree = zero_diag_diffusion_matrix(adjacency)
     valid = degree > 0
-    raw = GC.truncated_svd(g, rank=rank, seed=seed).astype(np.float64)
+    raw, svd_solver = GC.truncated_svd_with_solver(g, rank=rank, seed=seed, valid=valid)
+    raw = raw.astype(np.float64)
     coords, mu, sd = GC.standardize(raw, valid)
     arrays = {
         "raw": raw.astype(np.float32),
@@ -57,6 +58,7 @@ def build_arrays(adjacency, item_ids, *, seed: int = SEED, rank: int = RANK):
         "diagonal_max_abs": float(np.max(np.abs(g.diagonal()))),
         "diagonal_nonzero": int(np.count_nonzero(g.diagonal())),
         "valid_nodes": int(valid.sum()),
+        "svd_solver": str(svd_solver),
         "motif_edges": int(sparse.csr_matrix(adjacency).nnz),
         "raw_top10": [float(x) for x in np.linalg.norm(raw, axis=0)[:10]],
     }

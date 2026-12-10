@@ -43,21 +43,20 @@ def test_g0_matches_zero_curvature_branch():
     assert np.array_equal(np.asarray(arrays_a["coords"]), np.asarray(arrays_b["coords"]))
 
 
-def test_positive_gain_is_fail_closed_on_this_lineage():
-    """The k64 Phase 1 graph does not converge ARPACK at rank 32; record, do not fake."""
+def test_positive_gain_activates_a_deterministic_bounded_kernel():
+    """Propack rank-32 converges where ARPACK stopped; repeated builds are identical."""
     ref = _frozen(); ids = np.asarray(ref["item_ids"], dtype=np.int64)
-    with pytest.raises(Exception):
-        K.build_target(_graph(), ids, calibration=K.load_calibration(), gain=0.01)
-
-
-def _unused_positive_gain_activates_a_bounded_kernel():
-    ref = _frozen(); ids = np.asarray(ref["item_ids"], dtype=np.int64)
-    arrays, identity = K.build_target(_graph(), ids, calibration=K.load_calibration(), gain=0.01)
-    assert identity["kernel_active"] and not identity["kernel_weight_all_one"]
-    assert identity["kernel_min"] > 0 and identity["kernel_max"] < 1e6
-    assert identity["kernel_min"] < 1.0 < identity["kernel_max"]
-    assert np.all(np.isfinite(np.asarray(arrays["coords"])))
-    assert identity["target_digest"] == str(arrays["content_digest"].item())
+    arrays_a, id_a = K.build_target(_graph(), ids, calibration=K.load_calibration(), gain=0.01)
+    arrays_b, id_b = K.build_target(_graph(), ids, calibration=K.load_calibration(), gain=0.01)
+    assert id_a["kernel_active"] and not id_a["kernel_weight_all_one"]
+    assert id_a["kernel_min"] > 0 and id_a["kernel_max"] < 1e6
+    assert id_a["kernel_min"] < 1.0 < id_a["kernel_max"]
+    assert id_a["svd_solver"] == "propack"
+    assert id_a["valid"] == int(np.asarray(ref["valid"]).sum()) == 2052
+    assert np.isfinite(np.asarray(arrays_a["coords"])).all()
+    assert id_a["target_digest"] == id_b["target_digest"]
+    assert np.array_equal(np.asarray(arrays_a["coords"]), np.asarray(arrays_b["coords"]))
+    assert id_a["target_digest"] == str(arrays_a["content_digest"].item())
 
 
 def test_model_files_byte_identical_to_phase1_source():

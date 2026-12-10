@@ -1,0 +1,11 @@
+{
+  "schema": "genrec.issue1017.hypotheses/1",
+  "issue": 1017,
+  "hypotheses": [
+    {"id": "H1", "claim": "ARPACK alone fails at rank 32 on the k64 diffusion matrix because 31/32 vectors converge; another sparse solver converges without changing the matrix.", "status": "CONFIRMED", "evidence": "arpack 10001 iterations 31/32; propack converged in 0.71 s with the same fixed v0"},
+    {"id": "H2", "claim": "Propack is deterministic for a fixed seed/v0 and repeated builds have identical coordinates and digest.", "status": "CONFIRMED", "evidence": "two builds: digest e732bfaa41e7f832, coords_equal=True"},
+    {"id": "H3", "claim": "The valid node set is unchanged from Phase 1 (2052), so the repair does not alter the target support.", "status": "CONFIRMED", "evidence": "valid=2052 for g>0 and the frozen target"},
+    {"id": "H4", "claim": "A dense SVD of the 2052x2052 valid submatrix is a feasible fallback if propack is unavailable.", "status": "NOT_RUN", "evidence": "propack succeeded; fallback implemented but not exercised in the accepted path"},
+    {"id": "H5", "claim": "The capacity-aware L1 guard is motif-independent and can run unchanged in all five candidates.", "status": "CONFIRMED", "evidence": "guard module and test copied; suites pass"}
+  ]
+}

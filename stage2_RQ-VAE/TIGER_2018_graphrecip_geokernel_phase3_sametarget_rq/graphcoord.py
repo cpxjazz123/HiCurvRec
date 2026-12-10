@@ -109,8 +109,42 @@ def diffusion_matrix(adjacency) -> tuple[sparse.csr_matrix, sparse.csr_matrix, n
     return s, g, degree
 
 
-def truncated_svd(matrix, rank: int = RANK, seed: int = SEED) -> np.ndarray:
-    """Deterministic truncated SVD coordinates ``U * Sigma`` with a sign rule."""
+def _signed_coordinates(u: np.ndarray, s: np.ndarray) -> np.ndarray:
+    order = np.argsort(s)[::-1]
+    u = np.asarray(u)[:, order]
+    s = np.asarray(s)[order]
+    # Deterministic sign rule: the largest-magnitude entry of each left singular
+    # vector is positive.  A fixed input therefore has a fixed sign pattern.
+    for column in range(u.shape[1]):
+        pivot = int(np.argmax(np.abs(u[:, column])))
+        if u[pivot, column] < 0.0:
+            u[:, column] *= -1.0
+    return u * s[None, :]
+
+
+def _dense_valid_svd(matrix, rank: int, valid: np.ndarray) -> np.ndarray:
+    """Dense SVD on the valid submatrix, embedded back into the full row space."""
+    dense = matrix.toarray() if sparse.issparse(matrix) else np.asarray(matrix)
+    sub = np.asarray(dense)[valid][:, valid]
+    u, s, _ = np.linalg.svd(sub, full_matrices=False)
+    k = min(int(rank), sub.shape[0] - 1)
+    if k <= 0:
+        raise ValueError("rank must be positive and smaller than the valid submatrix")
+    coords = _signed_coordinates(u[:, :k], s[:k])
+    full = np.zeros((dense.shape[0], k), dtype=np.float64)
+    full[valid] = coords
+    return full
+
+
+def truncated_svd_with_solver(matrix, rank: int = RANK, seed: int = SEED,
+                              valid: np.ndarray | None = None) -> tuple[np.ndarray, str]:
+    """Deterministic rank-``rank`` coordinates plus the solver that produced them.
+
+    ``propack`` converges on the reciprocal k64 diffusion matrix where ARPACK
+    stops at 31/32 vectors; a fixed ``v0`` makes it reproducible.  If propack is
+    unavailable or fails, the valid submatrix is factorised densely, which is
+    deterministic and only 2,052 rows for the frozen graph.
+    """
     from scipy.sparse.linalg import svds
 
     dense_or_sparse = matrix if sparse.issparse(matrix) else sparse.csr_matrix(np.asarray(matrix))
@@ -122,18 +156,23 @@ def truncated_svd(matrix, rank: int = RANK, seed: int = SEED) -> np.ndarray:
         raise ValueError("rank must be positive and smaller than the matrix")
     rng = np.random.default_rng(int(seed))
     v0 = rng.standard_normal(n)
-    u, s, _ = svds(dense_or_sparse.astype(np.float64), k=k, which="LM",
-                   v0=v0, tol=1e-10, maxiter=10000)
-    order = np.argsort(s)[::-1]
-    u = u[:, order]
-    s = s[order]
-    # Deterministic sign rule: the largest-magnitude entry of each left singular
-    # vector is positive.  Degenerate subspaces are handled by subspace tests.
-    for column in range(u.shape[1]):
-        pivot = int(np.argmax(np.abs(u[:, column])))
-        if u[pivot, column] < 0.0:
-            u[:, column] *= -1.0
-    return u * s[None, :]
+    try:
+        u, s, _ = svds(dense_or_sparse.astype(np.float64), k=k, which="LM",
+                       v0=v0, tol=1e-10, maxiter=10000, solver="propack")
+        return _signed_coordinates(u, s), "propack"
+    except Exception:
+        if valid is None:
+            raise
+        valid = np.asarray(valid, dtype=bool)
+        if valid.shape != (n,) or int(valid.sum()) <= k:
+            raise
+        return _dense_valid_svd(dense_or_sparse, k, valid), "dense_valid_submatrix"
+
+
+def truncated_svd(matrix, rank: int = RANK, seed: int = SEED,
+                  valid: np.ndarray | None = None) -> np.ndarray:
+    """Deterministic truncated SVD coordinates ``U * Sigma`` with a sign rule."""
+    return truncated_svd_with_solver(matrix, rank=rank, seed=seed, valid=valid)[0]
 
 
 def standardize(raw: np.ndarray, valid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

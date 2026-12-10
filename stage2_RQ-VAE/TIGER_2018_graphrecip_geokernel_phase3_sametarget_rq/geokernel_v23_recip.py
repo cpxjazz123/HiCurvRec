@@ -292,7 +292,8 @@ def build_target(graph,item_ids,*,calibration:dict,seed:int=SEED,rank:int=RANK,g
               "items_sha256":GR.ITEMS_SHA256,"metadata_sha256":GR.METADATA_SHA256,
               "valid":int(np.asarray(arrays["valid"]).sum()),
               "seed":int(seed),"rank":int(rank),"second_order":float(SECOND_ORDER),
-              "target_digest":str(arrays["content_digest"]),"zero_diag":diag}
+              "target_digest":str(arrays["content_digest"]),"zero_diag":diag,
+              "svd_solver":diag.get("svd_solver")}
     return arrays,identity
 
 def save_target(arrays,identity,target_path=None,identity_path=None):
