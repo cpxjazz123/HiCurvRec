@@ -1,0 +1,8 @@
+[single card] one process, the historical global batch
+[CALK] kappa=0.536678 degenerate=False
+[RecBole RQ-VAE] device=cuda:0 all_items=9922 train_items=9892 world_size=1
+[RecBole RQ-VAE] config: epochs=1 batch_size_per_rank=1024 accumulation_steps=1 global_batch=1024 lr=0.001
+[RecBole RQ-VAE] initializing codebooks with KMeans
+[RQ-VAE] epoch=1 loss=0.00052107 recon=0.00049833 graph=0.006539 w=0.0200 lr=4.000e-05 raw_unique=9383/9922 collision=0.054324 coverage=0.999093 occupancy={'l1_unique': 256, 'l1_max_bucket': 535, 'l2_unique': 254, 'l2_max_bucket': 369, 'l3_unique': 252, 'l3_max_bucket': 381} time=0.437s
+[RecBole RQ-VAE] exported raw_shape=(9922, 3) sid_shape=(9922, 4) unique=9922 occupancy={'l1_unique': 256, 'l1_max_bucket': 535, 'l2_unique': 254, 'l2_max_bucket': 369, 'l3_unique': 252, 'l3_max_bucket': 381} -> /fs04/ar57/wenyu/GeneRec/results/research/issue1039/smoke_TIGER_2018_graphwedge_geokernel_u2_calk_rq_cuda/results/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_u2_calk_rq/sids_for_hgrec.npy
+SMOKE_OK {"mode": "cuda", "tree": "TIGER_2018_graphwedge_geokernel_u2_calk_rq", "weighted_calls": 10, "weighted_rows": 9892, "optimizer_steps": 10, "graph_loss": 0.006539067951962352, "graph_weight": 0.02, "epoch": 1}
