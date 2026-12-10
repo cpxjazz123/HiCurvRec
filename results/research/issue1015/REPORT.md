@@ -16,11 +16,27 @@
 - 指标记录:`results/stage2_RQ-VAE/reproduce/TIGER_2018_rqopq_rq/stage2_metrics/<sid_sha>.json`。
 
 ## 2. Stage3(150 epoch、beam 20、seed 42、单卡 batch 1024 / infer 512)
-(待 final test 完成后填写。)
+生成目录 `results/stage3_T5Train/TIGER_2018_rqopq_rq/logs/Amazon_2018_Instruments/Dec-10-2026_13-41-16/`。
+
+| 指标 | 值 |
+|---|---|
+| n_eval | 24,772 |
+| test_recall@5 | 0.061158 |
+| **test_recall@10** | **0.073833** |
+| test_ndcg@5 | 0.052545 |
+| test_ndcg@10 | 0.056605 |
+| stage3_world_size / completed_epochs | 1 / 150 |
+| stage3_checkpoint_sha256 | `700c4e8eaa1d26b84fc5798cdccafdb9915e36805b4cd3ac3f40f5b524164877` |
+| SID SHA-256 | `1596382866ab611ffee2ba1a98982be0a87e8fe0059db31eb7e154ff7797e02b` |
+
+同轮 in-test trace:`decode_trace.npz` 24,772 行,`hit` 求和 1,829(= 0.073833),`rank_mismatches=0`;
+beam 20、infer batch 512、checkpoint/SID SHA 与 `test_final.json` 一致。未做 Stage4、未上传 R2。
 
 ## 3. 三列对照
-| 来源 | test_R@10 |
-|---|---|
-| legacy RQ-OPQ | 0.063580 |
-| 新基线 | 0.070400 |
-| 本次重跑 | 待填 |
+| 来源 | test_R@10 | 相对基线 |
+|---|---|---|
+| legacy RQ-OPQ | 0.063580 | -0.006820 |
+| 新基线 | 0.070400 | 0 |
+| 本次重跑 | **0.073833** | **+0.003433** |
+
+本次重跑高于新基线 0.003433、高于 legacy 0.010253;单次运行、无调参、无多种子。
