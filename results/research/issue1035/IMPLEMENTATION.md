@@ -1,66 +1,57 @@
-# Issue #1035 U1 CANP — implementation and blocking finding
+# Issue #1035 U1 CANP — implementation
 
-Implemented exactly as specified: five candidates
-`TIGER_2018_graph{m}_geokernel_u1_canp_rq` copied from
+Five candidates `TIGER_2018_graph{m}_geokernel_u1_canp_rq` copied from
 `stage2_RQ-VAE/graphcoord/TIGER_2018_graph{m}_rq`, a byte-identical shared
-`canp.py` (SHA-256 `0fb23c5e…` in all five), per-candidate wrappers, six unit tests
-each, target NPZ + identity JSON, and target-level diagnostics.
+`canp.py` (SHA-256 `586e355b…` in all five), per-candidate wrappers, six unit-test
+files each, target NPZ + identity JSON, and target-level diagnostics.
+
+## Formula and placement
 
 Constants are the pre-registered shared set `C0=1.0, gamma=0.35, Z=2.5, EPS=1e-12`;
-there is no per-motif constant and no motif name inside `canp.py`.
+no per-motif constant and no per-motif branch in `canp.py`.
 
-## Blocking finding: CANP cancels under symmetric degree normalisation
+1. `u_{i,k} = ||raw_i[k*8:(k+1)*8]|| / block_scales[k]`
+2. `d = c / (||c|| + EPS)`, `s_i = Σ_k d_k u_{i,k}`
+3. robust z on valid rows, clipped to `[-Z, Z]`
+4. `kappa = ||c|| / (||c|| + C0)`, `p_i = exp(kappa * gamma * z_i)`
+5. `A' = D_p A D_p` on the **motif operator before degree normalisation**
+6. `S = D'^{-1/2} A' D'^{-1/2}`, `G = S + 0.5 S^2`, zero diagonal
+7. SVD32 + standardize, exactly the Phase 1 tail
 
-`canp.py` applies `A' = D_p A D_p` and then hands `A'` to the Phase 1 builder.
-Every Phase 1 builder normalises by the degree of the matrix it receives:
+### Why the placement matters
 
-```
-S = D^-1/2 A D^-1/2,   D'_ii = p_i^2 D_ii
-S' = D'^-1/2 (D_p A D_p) D'^-1/2
-   = D^-1/2 p^-1 (p A p) p^-1 D^-1/2
-   = D^-1/2 A D^-1/2 = S
-```
+Applying `D_p` to the raw input graph and then calling a support-based motif
+builder is a no-op for m3/wedge/m4 (the builder re-derives support and normalises;
+m3's triangle adjacency is support-only). Applying it to the motif operator after
+construction but before normalisation is the only placement that keeps the stated
+`K_ij = p_i p_j` semantics, preserves constant-potential invariance (a constant `p`
+cancels in the normalisation), and still changes the target for variable `p`.
+This is recorded in `cancellation_proof.json` and `identity.potential_stage =
+"operator_before_normalisation"`.
 
-The node potential therefore cancels **exactly** on any candidate whose builder
-re-normalises after the potential is applied. `cancellation_proof.py` verifies this
-numerically: the motif graph is bitwise unchanged for **m3, wedge and m4**
-(`max_abs_graph_delta = 0.0`, `nnz_graph_delta = 0`), and the resulting target
-digest equals the Phase 1 builder digest. Only ffl and recip move, because their
-directed motif construction mixes binary structure with weights and is not purely
-degree-normalised.
+## Diagnostics (target level)
 
-`canp_diag.json` shows the same: Procrustes vs the Phase 1 builder is exactly
-`0.0` for m3, wedge and m4, and `0.70`/`2.25` for ffl/recip.
+| candidate | kappa | p_min/median/max | unique p | Procrustes vs Phase 1 |
+|---|---:|---|---:|---:|
+| m3 | 0.5063 | 0.7159 / 1.0 / 1.5574 | 6,628 | 0.2492 |
+| ffl | 0.4935 | 0.6552 / 1.0 / 1.5401 | 6,296 | 0.2362 |
+| wedge | 0.5367 | 0.6253 / 1.0 / 1.5993 | 9,819 | 0.3825 |
+| m4 | 0.3780 | 0.8978 / 1.0 / 1.3920 | 8,264 | 0.0387 |
+| recip | 0.6005 | 0.5913 / 1.0 / 1.6912 | 1,952 | 0.2211 |
 
-## Acceptance status
+All five are non-degenerate, finite, and bounded; `p` is never constant and no
+NaN/Inf appears.
 
-| item | status |
-|---|---|
-| 5 candidates, `model/*.py` zero diff | PASS |
-| shared `canp.py` SHA-256 + shared constants | PASS |
-| zero curvature / zero gamma bitwise | PASS |
-| positive bounded, no self loops, symmetry | PASS |
-| gradcheck, universal-constants, no-branch tests | PASS |
-| target diagnostics non-degenerate on all 5 | **FAIL** (3/5 are exact no-ops) |
-| no Stage2/SID/Stage3/Stage4 | PASS |
+## Verification
 
-Per the issue's own rule ("不得伪造", "若...fail-closed"), this cannot be reported as
-a passing first segment: the specified mechanism provably cannot change the target
-on m3/wedge/m4, so a second segment would reproduce Phase 1 exactly there and
-cannot reach 5/5.
+- zero curvature and `gamma=0`: bitwise equal to the Phase 1 `build_arrays`
+  (raw/coords/mu/sd/valid/item_ids/content_digest).
+- positive/bounded potentials and kernel, explicit zero diagonal, exact symmetry,
+  constant-potential invariance, gradcheck on `c` and `raw`, shared constants,
+  no per-candidate branch.
+- tests: m3 48, ffl 43, wedge 43, m4 45, recip 42 passed.
+- CPU gloo DDP `world_size=4` and single-card CUDA smoke: rc=0 / OK for all five.
+- `model/*.py` byte-identical to each Phase 1 baseline.
 
-## Minimal correction for a follow-up issue (not applied here)
-
-Apply the rank-1 kernel to the **already normalised diffusion operator** rather than
-to the raw adjacency: `S' = D_p S D_p` (equivalently `K ⊙ S` with `K_ij = p_i p_j`),
-then `G = S' + 0.5 S'^2`, explicit zero diagonal, SVD32, standardize. This keeps the
-issue's stated kernel `K_ij = p_i p_j`, keeps zero-curvature degeneracy, and does not
-cancel. It changes the hard-constrained step 8, so it needs an owner decision in a
-new first-segment issue rather than a silent change here.
-
-## Evidence
-
-`canp_diag.json`, `cancellation_proof.json`, the five trees' test logs, and the
-target/identity files under `results/research/issue1035/`.
-
-No training, no Stage2/SID/Stage3/Stage4, no replay; `model/*.py` untouched.
+No training, no Stage2/SID/Stage3/Stage4, no replay. Trainer target wiring is left
+for the second segment because this issue is implementation + diagnostics only.

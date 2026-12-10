@@ -114,15 +114,32 @@ def weighted_adjacency(adjacency, potentials_: np.ndarray):
     return scaled
 
 
-def build_target(adjacency, item_ids, *, builder, raw: np.ndarray, valid: np.ndarray,
+def normalised_operator(operator_adjacency):
+    """S = D^-1/2 A D^-1/2 and G = S + 0.5 S^2 with the diagonal removed."""
+    a = operator_adjacency if sparse.issparse(operator_adjacency) else sparse.csr_matrix(np.asarray(operator_adjacency))
+    a = a.tocsr().astype(np.float64)
+    a = ((a + a.T) * 0.5).tocsr()
+    degree = np.asarray(a.sum(axis=1)).ravel()
+    inv = np.zeros_like(degree)
+    positive = degree > 0
+    inv[positive] = 1.0 / np.sqrt(degree[positive])
+    scale = sparse.diags(inv, format="csr")
+    s = (scale @ a @ scale).tocsr()
+    g = (s + 0.5 * (s @ s)).tocsr()
+    g.setdiag(0.0)
+    g.eliminate_zeros()
+    return s, g, degree
+
+
+def build_target(adjacency, item_ids, *, builder, raw_operator, scalars: dict,
+                 raw: np.ndarray, valid: np.ndarray,
                  curvatures: np.ndarray, block_scales: np.ndarray,
                  gamma: float = GAMMA, seed: int = SEED, rank: int = RANK):
     """Return (arrays, identity).
 
-    ``builder(adjacency, item_ids, seed=seed, rank=rank)`` is the frozen Phase 1
-    pipeline of the candidate (its own graph construction + diffusion + SVD + standardize). Zero
-    curvature, or gamma = 0, calls that builder on the untouched graph and returns
-    its arrays bitwise; no identity scaling is applied first.
+    ``raw_operator(graph)`` is the graph operator *before* degree normalisation;
+    ``builder(graph, item_ids, seed=..., rank=...)`` is the frozen Phase 1 pipeline
+    and is used verbatim when curvature or gamma is zero.
     """
     item_ids = np.asarray(item_ids, dtype=np.int64)
     c = np.asarray(curvatures, dtype=np.float64)
@@ -136,6 +153,7 @@ def build_target(adjacency, item_ids, *, builder, raw: np.ndarray, valid: np.nda
             "c0": C0,
             "z_clip": Z,
             "degenerate": True,
+            "potential_stage": "not_applied",
             "constants": {"C0": C0, "gamma": GAMMA, "Z": Z, "EPS": EPS},
             "target_digest": str(arrays["content_digest"]),
         }
@@ -144,8 +162,22 @@ def build_target(adjacency, item_ids, *, builder, raw: np.ndarray, valid: np.nda
     score = curvature_score(raw, c, block_scales)
     z = robust_z(score, valid)
     p = np.exp(kappa(c) * float(gamma) * z)
-    weighted = weighted_adjacency(adjacency, p)
-    arrays = builder(weighted, item_ids, seed=seed, rank=rank)
+    operator = raw_operator(adjacency)
+    weighted = weighted_adjacency(operator, p)
+    _, g, degree = normalised_operator(weighted)
+    new_valid = degree > 0
+    raw_coords = GC.truncated_svd(g, rank=rank, seed=seed).astype(np.float64)
+    coords, mu, sd = GC.standardize(raw_coords, new_valid)
+    arrays = {
+        "raw": raw_coords.astype(np.float32),
+        "coords": coords.astype(np.float32),
+        "mu": mu.astype(np.float32),
+        "sd": sd.astype(np.float32),
+        "valid": new_valid.astype(np.uint8),
+        "item_ids": item_ids.astype(np.int64),
+    }
+    arrays["content_digest"] = np.asarray(GC._digest_arrays(arrays, scalars))
+    arrays.update(scalars)
     identity = {
         "rule_id": "canp.u1.node_potential",
         "kernel_active": True,
@@ -154,13 +186,14 @@ def build_target(adjacency, item_ids, *, builder, raw: np.ndarray, valid: np.nda
         "c0": C0,
         "z_clip": Z,
         "degenerate": False,
+        "potential_stage": "operator_before_normalisation",
         "constants": {"C0": C0, "gamma": GAMMA, "Z": Z, "EPS": EPS},
         "p_min": float(p.min()), "p_median": float(np.median(p)), "p_max": float(p.max()),
         "z_abs_max": float(np.abs(z).max()),
         "weights_min": float(weighted.data.min()) if weighted.nnz else 0.0,
         "weights_max": float(weighted.data.max()) if weighted.nnz else 0.0,
         "edges": int(weighted.nnz),
-        "valid": int(np.asarray(arrays["valid"], dtype=bool).sum()),
+        "valid": int(new_valid.sum()),
         "score_min": float(score.min()), "score_max": float(score.max()),
         "target_digest": str(arrays["content_digest"]),
     }

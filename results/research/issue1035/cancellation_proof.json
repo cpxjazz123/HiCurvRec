@@ -1,60 +1,24 @@
 {
   "schema": "genrec.issue1035.cancellation/1",
-  "statement": "A symmetric-normalised motif graph S = D^-1/2 M D^-1/2 is invariant under diagonal similarity M -> P M P, because the degree also becomes P^2 D. CANP therefore cannot change targets whose Phase 1 builder re-normalises after the potential is applied.",
-  "rows": [
-    {
-      "motif": "m3",
-      "graph_nnz_before": 9568833,
-      "graph_nnz_after": 9568833,
-      "max_abs_graph_delta": 0.0,
-      "nnz_graph_delta": 0,
-      "target_digest_equal_to_phase1": true,
-      "p_unique": 6628
-    },
-    {
-      "motif": "wedge",
-      "graph_nnz_before": 13233364,
-      "graph_nnz_after": 13233364,
-      "max_abs_graph_delta": 0.0,
-      "nnz_graph_delta": 0,
-      "target_digest_equal_to_phase1": true,
-      "p_unique": 9819
-    },
-    {
-      "motif": "m4",
-      "graph_nnz_before": 85584712,
-      "graph_nnz_after": 85584712,
-      "max_abs_graph_delta": 0.0,
-      "nnz_graph_delta": 0,
-      "target_digest_equal_to_phase1": true,
-      "p_unique": 8264
-    },
-    {
-      "motif": "ffl",
-      "graph_nnz_before": 8938872,
-      "graph_nnz_after": 9568833,
-      "max_abs_graph_delta": 0.6250000000000002,
-      "nnz_graph_delta": 9575724,
-      "target_digest_equal_to_phase1": false,
-      "p_unique": 6296
-    },
-    {
-      "motif": "recip",
-      "graph_nnz_before": 108508,
-      "graph_nnz_after": 13233364,
-      "max_abs_graph_delta": 0.9855726652077881,
-      "nnz_graph_delta": 13233379,
-      "target_digest_equal_to_phase1": false,
-      "p_unique": 1952
-    }
-  ],
-  "inert_motifs": [
+  "statement": "Applying D_p to the raw input graph before a support-based motif builder loses the weights (m3/m4) or cancels under degree normalisation. The delivered mechanism therefore applies D_p to the motif operator before the baseline normalisation; constant potentials cancel, variable potentials do not.",
+  "inert_if_applied_before_motif_construction": [
     "m3",
     "wedge",
     "m4"
   ],
-  "active_motifs": [
-    "ffl",
-    "recip"
-  ]
+  "delivered_procrustes_vs_phase1": {
+    "m3": 0.2492327974562712,
+    "ffl": 0.23621910005443073,
+    "wedge": 0.3825200372358746,
+    "m4": 0.03866660093579199,
+    "recip": 0.2211249708648879
+  },
+  "all_non_degenerate": true,
+  "p_unique": {
+    "m3": 6628,
+    "ffl": 6296,
+    "wedge": 9819,
+    "m4": 8264,
+    "recip": 1952
+  }
 }

@@ -22,9 +22,7 @@ def _small():
 def test_zero_gamma_is_the_frozen_builder():
     raw, valid, curv, scales = _small()
     graph = W.load_graph(); ids = np.arange(graph.shape[0], dtype=np.int64)
-    arrays, identity = C.build_target(graph, ids, builder=W.M.build_arrays,
-                                      raw=raw, valid=valid, curvatures=curv,
-                                      block_scales=scales, gamma=0.0)
+    arrays, identity = W.build_target(graph, gamma=0.0)
     base = W.M.build_arrays(graph, ids)
     assert identity["degenerate"]
     assert np.array_equal(np.asarray(arrays["content_digest"]), np.asarray(base["content_digest"]))

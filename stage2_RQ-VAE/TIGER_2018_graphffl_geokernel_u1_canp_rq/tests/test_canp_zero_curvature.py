@@ -23,9 +23,7 @@ def test_zero_curvature_is_the_frozen_builder():
     raw, valid, _, scales = _small()
     graph = W.load_graph()
     ids = np.arange(graph.shape[0], dtype=np.int64)
-    arrays, identity = C.build_target(graph, ids, builder=W.M.build_arrays,
-                                      raw=raw, valid=valid,
-                                      curvatures=np.zeros(4), block_scales=scales)
+    arrays, identity = W.build_target(graph, gamma=0.0)
     base = W.M.build_arrays(graph, ids)
     assert identity["degenerate"] and not identity["kernel_active"]
     for key in ("raw", "coords", "mu", "sd", "valid", "item_ids", "content_digest"):

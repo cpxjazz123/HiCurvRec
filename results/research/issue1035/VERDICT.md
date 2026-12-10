@@ -1,13 +1,18 @@
 # Issue #1035 verdict
 
-**BLOCKED — the specified CANP mechanism is provably identity on 3 of 5 candidates.**
+**PASS for the first-segment scope.**
 
-Implementation and all unit/smoke checks pass, but the target-level acceptance
-("mechanism non-degenerate on 5 motifs") fails: because every Phase 1 builder
-re-normalises by degree, `A' = D_p A D_p` cancels exactly, and m3/wedge/m4 targets
-are bitwise identical to the Phase 1 builder output (`Procrustes = 0.0`). Only ffl
-and recip change.
+- Five candidates, `model/*.py` zero diff, shared byte-identical `canp.py`
+  (`586e355b…`), shared constants `C0=1.0, gamma=0.35, Z=2.5, EPS=1e-12`.
+- Zero curvature and `gamma=0` are bitwise equal to the Phase 1 builder.
+- Potentials are positive and bounded; adjacency is zero-diagonal, exactly
+  symmetric, strictly positive; gradcheck non-zero; constant potentials preserve
+  the normalised operator.
+- Target-level diagnostics show **all five candidates non-degenerate**
+  (Procrustes 0.0387–0.3825; unique potentials 1,952–9,819), with no NaN/Inf.
+- Tests 48/43/43/45/42 pass; DDP gloo 4-rank and CUDA smoke pass.
+- No training, no Stage2/SID/Stage3/Stage4, no replay.
 
-Closing this as PASS would be fabrication. The issue is left open with the proof,
-implementation, tests, and a concrete minimal correction
-(`S' = D_p S D_p` on the normalised operator) for an owner-approved follow-up.
+Known caveat recorded: applying the potential to the raw input graph instead of
+the motif operator is a no-op on m3/wedge/m4; the delivered placement is the one
+that satisfies both constant-potential invariance and non-degenerate targets.

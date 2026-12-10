@@ -48,8 +48,13 @@ def build_target(graph=None, *, calibration: dict | None = None, gamma: float = 
                  seed: int = C.SEED, rank: int = C.RANK):
     cal = load_calibration() if calibration is None else calibration
     graph = load_graph() if graph is None else graph
+    scalars = {"seed": int(seed), "rank": int(rank),
+               "second_order": float(getattr(M, "SECOND_ORDER", GC.SECOND_ORDER)),
+               "graph_sha256": M.FORWARD_SHA256, "train_sha256": M.TRAIN_SHA256,
+               "items_sha256": M.ITEMS_SHA256, "metadata_sha256": M.METADATA_SHA256}
     arrays, identity = C.build_target(
-        graph, cal["item_ids"], builder=M.build_arrays,
+        graph, cal["item_ids"], builder=M.build_arrays, raw_operator=M.reciprocal_adjacency,
+        scalars=scalars,
         raw=cal["raw"], valid=cal["valid"],
         curvatures=cal["curvatures"], block_scales=cal["block_scales"],
         gamma=gamma, seed=seed, rank=rank,
