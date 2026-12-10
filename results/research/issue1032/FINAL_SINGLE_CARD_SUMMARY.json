@@ -1,0 +1,201 @@
+{
+  "schema": "genrec.issue1032.final_single_card_summary/1",
+  "issue": 1032,
+  "scope": "Phase 1-5 single-card conclusion freeze (no training, no recompute)",
+  "protocol": {
+    "card_count": 1,
+    "stage2": {
+      "epochs": 1000,
+      "micro_batch": 1024,
+      "accumulation": 4,
+      "global_batch": 4096,
+      "seed": 42
+    },
+    "stage3": {
+      "epochs": 150,
+      "per_rank_batch": 1024,
+      "seed": 42,
+      "beam": 20,
+      "count_only": true,
+      "stage4": false,
+      "r2": false,
+      "replay": false
+    },
+    "determinism_gate": "Stage2 2x10-epoch and Stage3 2x2-epoch before each formal run",
+    "multi_seed": false
+  },
+  "phase_roles": {
+    "phase1": "Euclidean baseline (frozen)",
+    "phase2": "v23 target lineage confounded; not used for mechanism conclusions",
+    "phase3": "same-target clean comparison (the mechanism evidence)",
+    "phase4": "top-8 spectral split; stopped at recip (1,786 vs 2,136)",
+    "phase5": "degenerate-subspace protection; stopped at recip (1,742 vs 2,136)"
+  },
+  "motifs": {
+    "m3": {
+      "phase1_euclidean": 1778,
+      "s_single": 1808,
+      "phase3_same_target": 1822,
+      "phase3_verdict": "POSITIVE",
+      "phase3_r10": 0.07355078314225738,
+      "phase3_r5": 0.06067334086872275,
+      "phase3_ndcg10": 0.055902498137874644,
+      "phase3_layer_hits": {
+        "L1": 10442,
+        "L2": 3061,
+        "L3": 2397,
+        "full": 1822,
+        "L1_first_loss": 14330,
+        "L2_first_loss": 21711,
+        "L3_first_loss": 22375,
+        "L2_given_L1": 0.29314307603907297,
+        "L3_given_L2": 0.7830774256778831
+      },
+      "phase3_sid_sha256": "cd6dfe800b4b42abb17f35724cb46c9b922306f3137e3b4ea2e263d14a6fad69",
+      "phase3_test_final": "results/stage3_T5Train/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_19-24-09/test_final.json",
+      "phase3_test_final_sha256": "69907a45f37adee928d8f50fc83c8ef2e1e9c818bb0057f00b704f6c854823ba",
+      "phase4": null,
+      "phase5": null
+    },
+    "ffl": {
+      "phase1_euclidean": 1769,
+      "s_single": 1799,
+      "phase3_same_target": 1796,
+      "phase3_verdict": "PARTIAL",
+      "phase3_r10": 0.07250121104472791,
+      "phase3_r5": 0.05986597771677701,
+      "phase3_ndcg10": 0.054878987330290965,
+      "phase3_layer_hits": {
+        "L1": 9882,
+        "L2": 3030,
+        "L3": 2336,
+        "full": 1796,
+        "L1_first_loss": 14890,
+        "L2_first_loss": 21742,
+        "L3_first_loss": 22436,
+        "L2_given_L1": 0.3066180935033394,
+        "L3_given_L2": 0.7709570957095709
+      },
+      "phase3_sid_sha256": "0a404a599ee66c0824cf2c266720d1be3182d00ef20cf1b6919374115c361c02",
+      "phase3_test_final": "results/stage3_T5Train/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_20-57-54/test_final.json",
+      "phase3_test_final_sha256": "b555c8400dbe51fd7f75f4dc8266ccdf82b4cd716553249289b40fbf35af576c",
+      "phase4": null,
+      "phase5": null
+    },
+    "wedge": {
+      "phase1_euclidean": 1981,
+      "s_single": 2011,
+      "phase3_same_target": 1937,
+      "phase3_verdict": "NEGATIVE",
+      "phase3_r10": 0.07819312126594542,
+      "phase3_r5": 0.06378168900371387,
+      "phase3_ndcg10": 0.05880597801299909,
+      "phase3_layer_hits": {
+        "L1": 9856,
+        "L2": 3155,
+        "L3": 2439,
+        "full": 1937,
+        "L1_first_loss": 14916,
+        "L2_first_loss": 21617,
+        "L3_first_loss": 22333,
+        "L2_given_L1": 0.32010957792207795,
+        "L3_given_L2": 0.7730586370839937
+      },
+      "phase3_sid_sha256": "3376efec30c44506b4f8b430d8e6c6fc8b10cf83d0f691361d8f259227283952",
+      "phase3_test_final": "results/stage3_T5Train/TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_17-04-27/test_final.json",
+      "phase3_test_final_sha256": "fbdc0b6d60088535b3bf0d097ed1fe318ea699b13c944c721f542cc77d124961",
+      "phase4": null,
+      "phase5": null
+    },
+    "m4": {
+      "phase1_euclidean": 2021,
+      "s_single": 2051,
+      "phase3_same_target": 1861,
+      "phase3_verdict": "NEGATIVE",
+      "phase3_r10": 0.07512514128855159,
+      "phase3_r5": 0.06265138059098983,
+      "phase3_ndcg10": 0.0585306886621323,
+      "phase3_layer_hits": {
+        "L1": 9700,
+        "L2": 3113,
+        "L3": 2372,
+        "full": 1861,
+        "L1_first_loss": 15072,
+        "L2_first_loss": 21659,
+        "L3_first_loss": 22400,
+        "L2_given_L1": 0.3209278350515464,
+        "L3_given_L2": 0.7619659492451012
+      },
+      "phase3_sid_sha256": "f81bd8f687c7cffd3826265316da3ca78107514125b3c8c6c10919cb1c0042da",
+      "phase3_test_final": "results/stage3_T5Train/TIGER_2018_graphm4_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_18-13-58/test_final.json",
+      "phase3_test_final_sha256": "33073c2b0e2d72900ca6d8a4d2c74c327db421bfd794b1d0d6881bfa4d1fcdd9",
+      "phase4": null,
+      "phase5": null
+    },
+    "recip": {
+      "phase1_euclidean": 2136,
+      "s_single": 2166,
+      "phase3_same_target": 1802,
+      "phase3_verdict": "NEGATIVE",
+      "phase3_r10": 0.07274341999031164,
+      "phase3_r5": 0.061036654287098334,
+      "phase3_ndcg10": 0.05613430930109621,
+      "phase3_layer_hits": {
+        "L1": 9849,
+        "L2": 2884,
+        "L3": 2274,
+        "full": 1802,
+        "L1_first_loss": 14923,
+        "L2_first_loss": 21888,
+        "L3_first_loss": 22498,
+        "L2_given_L1": 0.2928216062544421,
+        "L3_given_L2": 0.7884882108183079
+      },
+      "phase3_sid_sha256": "01c8e0bfa8398603eaa12f780144559709b4ee9a750dc6d03133240d12505a38",
+      "phase3_test_final": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq/logs/Amazon_2018_Instruments/Dec-10-2026_20-10-49/test_final.json",
+      "phase3_test_final_sha256": "b95f31bab95c230874bac18507851ebfbe36f518d305b5fc399f21e0912c4077",
+      "phase4": {
+        "hits_at_10": 1786,
+        "verdict": "NEGATIVE",
+        "test_final": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_phase4_spectrum_rq/logs/Amazon_2018_Instruments/Dec-10-2026_22-44-53/test_final.json",
+        "test_final_sha256": "431fef774b1687310150d5492c2694a510f35719cc308294976f3eae36840836"
+      },
+      "phase5": {
+        "hits_at_10": 1742,
+        "verdict": "NEGATIVE",
+        "test_final": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_phase5_degen_rq/logs/Amazon_2018_Instruments/Dec-11-2026_00-11-37/test_final.json",
+        "test_final_sha256": "04fed871b00c456bd8de268f406012fc7e656e41337dfc41a137e45320cb92b3",
+        "degen_dim": 30,
+        "degen_energy_fraction": 0.9229,
+        "separated_dim": 2
+      }
+    }
+  },
+  "verdict": {
+    "m3": "POSITIVE (+44 vs S_single)",
+    "ffl": "PARTIAL (+27 vs Phase 1, 3 short of S_single; not promoted)",
+    "wedge": "NEGATIVE (-44 vs Phase 1)",
+    "m4": "NEGATIVE (-160 vs Phase 1)",
+    "recip": "NEGATIVE (-334 vs Phase 1; Phase 4 -350; Phase 5 -394)"
+  },
+  "conclusion": "v23 full-kernel K_geo is motif-dependent, not a universal mechanism. m3 is positive, ffl is partial, wedge/m4/recip are negative.",
+  "stop_rule": "No further variants of the v23 full kernel. Any future attempt must be a new first-segment mechanism implementation with a different hypothesis.",
+  "sources": {
+    "phase3": {
+      "path": "results/research/issue1019/PHASE3_RESULTS.json",
+      "sha256": "209992bbc5be502cc2e0894263d3579381122aacf3b3aeb8929a6d97a652de74"
+    },
+    "phase4": {
+      "path": "results/research/issue1029/PHASE4_RESULTS.json",
+      "sha256": "8028f5efb712aae0f8ae81509bdfbabf70a8aa3a9cd418b28c745161a28e6a19"
+    },
+    "phase5": {
+      "path": "results/research/issue1031/PHASE5_RESULTS.json",
+      "sha256": "f0c245364b0875504b6a6a8abce160350580803bfbb44fc1c14be2593a892c1b"
+    },
+    "phase5_diagnosis": {
+      "path": "results/research/issue1030/DIAGNOSIS.md",
+      "sha256": "f016e858fb02c97fa8f4747bcc86bfdacd13d2e895da2804834f5f1946d28e2c"
+    }
+  }
+}
