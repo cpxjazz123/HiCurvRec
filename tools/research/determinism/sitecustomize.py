@@ -38,8 +38,14 @@ if os.environ.get("GENREC_DETERMINISTIC") == "1":
     try:
         import torch as _torch
         _torch.manual_seed(_seed)
-        if _torch.cuda.is_available():
-            _torch.cuda.manual_seed_all(_seed)
+        # The resident Stage2 warm daemon forks its trainer children.  A CUDA
+        # context in the parent makes those forks illegal ("cannot re-initialize
+        # CUDA in forked subprocess"), so the daemon declares itself and the
+        # bootstrap keeps every CPU/Torch setting without probing CUDA.  The
+        # trainer child applies the CUDA seeds itself after the fork (#1014).
+        if os.environ.get("GENREC_WARM_DAEMON") != "1":
+            if _torch.cuda.is_available():
+                _torch.cuda.manual_seed_all(_seed)
         _torch.use_deterministic_algorithms(True)
         _torch.backends.cudnn.deterministic = True
         _torch.backends.cudnn.benchmark = False

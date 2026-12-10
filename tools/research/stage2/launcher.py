@@ -118,6 +118,16 @@ def _warm_daemon_command(daemon: Path) -> list[str]:
     return [_stage2_python(), str(daemon)]
 
 
+def warm_daemon_env() -> dict:
+    """The resident daemon's environment: mark it so the bootstrap skips CUDA.
+
+    A CUDA context in the daemon parent makes the trainer forks illegal; the
+    marker lets sitecustomize keep the CPU/Torch determinism without calling
+    ``torch.cuda.is_available()`` (#1014).
+    """
+    return {**os.environ, "GENREC_WARM_DAEMON": "1"}
+
+
 def _stage2_warm_run(entry: Path, env: dict, result_dir: Path, log_path: Path):
     """Single-card warm path: fork the trainer from the resident Stage 2 daemon.
 
@@ -159,7 +169,7 @@ def _stage2_warm_run(entry: Path, env: dict, result_dir: Path, log_path: Path):
             return None
         with open(warm_log, "ab") as handle:
             _sp.Popen(command, stdout=handle, stderr=_sp.STDOUT,
-                      start_new_session=True)
+                      start_new_session=True, env=warm_daemon_env())
         deadline = _time.time() + 180
         while _time.time() < deadline and not alive():
             _time.sleep(2.0)

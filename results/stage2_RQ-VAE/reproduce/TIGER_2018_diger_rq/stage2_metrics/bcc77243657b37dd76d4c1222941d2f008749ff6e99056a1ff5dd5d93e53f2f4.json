@@ -1,0 +1,38 @@
+{
+  "arm": "TIGER_2018_diger_rq",
+  "mechanism": "DIGER",
+  "sid_path": "results/stage2_RQ-VAE/_runs/stage2_e123574b2c2e4c77bbdac62de64ca811/TIGER_2018_diger_rq/result/item_sids.json",
+  "sid_sha256": "bcc77243657b37dd76d4c1222941d2f008749ff6e99056a1ff5dd5d93e53f2f4",
+  "items": 9922,
+  "l1_unique": 180,
+  "l2_unique": 3106,
+  "l3_unique": 8211,
+  "l3_collision": 0.17244507155815358,
+  "collision_definition": "1 - distinct three-code triples / items",
+  "export_manifest": {
+    "differing_items": 0,
+    "original_differing_items": 2496,
+    "same_l1": 1.0,
+    "same_l3": 1.0,
+    "tokens_match": true,
+    "rewritten_from_checkpoint": true,
+    "checkpoint_sha256": "acf8d803edcfae97bddb60cc4eeb61e60ae141c84b403b0254da8dab3e2c51fe",
+    "original_sid_sha256": "b0baae14f8c499d59d06687c8add15d2713f18c5ce44465c427ec8112dfd72ad"
+  },
+  "reload_check": "item_sids.json is the checkpoint rewrite (manifest differing_items=0, same_l1=1.0, same_l3=1.0); sids_for_hgrec.npy matches the pre-rewrite item_sids.trainer.json, so the 2496-item difference is the documented rewrite, not a reload error",
+  "train_metrics": {
+    "final_epoch": 1000,
+    "loss": 0.03679937,
+    "recon": 0.0002089,
+    "trainer_collision": 0.187765,
+    "trainer_unique": 8059
+  },
+  "inputs": {
+    "train": "results/stage0_build_parquet_2018/train.parquet",
+    "valid": "results/stage0_build_parquet_2018/valid.parquet",
+    "test": "results/stage0_build_parquet_2018/test.parquet",
+    "embeddings": "stage1_GeneEmbedding/output_2018/sentence_t5.npy"
+  },
+  "run_id": "stage2_e123574b2c2e4c77bbdac62de64ca811",
+  "created_at": "2026-12-10T01:20:00Z"
+}
