@@ -1,0 +1,9 @@
+MCP failure
+server: stage3
+tool: stage3_start
+transport: stdio
+stage: receive
+failure: timeout
+retryable: no
+message: Request timeout after 300000ms
+next: Raise this server's `timeout` (ms) in its MCP config or set OMP_MCP_TIMEOUT_MS; the request outcome is unknown.

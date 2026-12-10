@@ -1,0 +1,75 @@
+{
+  "schema": "genrec.issue1044.evidence/1",
+  "code_lock": "88bafb6df0",
+  "head": "5492fc133bb90fa0049d9253fa51b30eb3f4b715",
+  "trcbt": {
+    "sha256": "67d1b31229903328c6a1c59533c856ac8f00bda292d8f109c55b40c8bf318256",
+    "target": "results/research/issue1043/recip_trcbt_target.npz",
+    "target_sha256": "c8fea7294b147703c0efa8add00887f0d1f7f91ae4e0f8762e62a2c0e473b854",
+    "kappa": 0.6004726578403302,
+    "log_s": [
+      -0.14903446861960534,
+      -0.14903446861960534,
+      0.14903446861960534,
+      0.14903446861960534
+    ],
+    "s": [
+      0.8615394183126762,
+      0.8615394183126762,
+      1.1607129966943341,
+      1.1607129966943341
+    ],
+    "alpha": 0.9935631241307024,
+    "orthogonal_procrustes": 0.1498508866660345,
+    "raw_delta": 0.14999999850246748,
+    "sum_log_s": 0.0,
+    "distinct_scales": 2
+  },
+  "stage2": {
+    "run_id": "stage2_bbea4a65f4b346c2b5d1a57679ef4486",
+    "result_dir": "results/stage2_RQ-VAE/_runs/stage2_bbea4a65f4b346c2b5d1a57679ef4486/TIGER_2018_graphrecip_geokernel_u3_trcbt_rq/result",
+    "item_sids_sha256": "e18e72cf53e92b9a5c99f47b91e4eba42062aeb1230db882d1a9279d7ee1fc72",
+    "checkpoint_sha256": "7728c9cb821e89d2faba43bc9f9238efa182132dc0bb268cf7740ec9838c6b8e",
+    "completion_receipt_sha256": "d2326299e345b1e33dd197b5157f2e49c1e43ff7cef1fdb517d1f56cd67e877c",
+    "metrics_sha256": "538e33c53745407f1ff87ef1f987fe24702414a50909c6989407bb2e21c01012",
+    "world_size": 1,
+    "accumulation": 4,
+    "global_batch_size": 4096,
+    "epochs": 1000,
+    "gate": "passed",
+    "l3_collision": 0.048276557145736754,
+    "l1_hard_er": 19.112914377727346,
+    "wall_s": 144.452
+  },
+  "sid_admission": {
+    "allow": true,
+    "collision": 0.048276557145736754,
+    "quant_error": 0.06605639051127112,
+    "effective_rank": 5.586265266368862
+  },
+  "stage3": {
+    "generation": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_u3_trcbt_rq/logs/Amazon_2018_Instruments/Dec-11-2026_08-59-19",
+    "test_final_sha256": "5687568a4964dbf99383d57d6f918d728f0fbb4dfcfe6a8fc398ae9f83c21159",
+    "decode_trace_sha256": "1cfee6e5fd00655aae69ef8344550a35815feed8ca791981a1775997ade3ae67",
+    "decode_trace_table_sha256": "be736f8fc86308786adb834ec177c6c3a50df81e4f371dd366cc6ba824454301",
+    "decode_trace_manifest_sha256": "10f1a2e599c657c1d1642d30a607f90a7a817bfc58e120d270dbd3b9f1e20f9d",
+    "merge_receipt_sha256": "e3db78918052fed6fd2aad565bb2ff538bec5af53ac100e7ffc63381eb713ef7",
+    "checkpoint_sha256": "cae84ee97783abc3e98b92be97a30f3307b2252717e67dc6fb39b1d74a1647c5",
+    "gate": "passed",
+    "world_size": 1,
+    "epochs": 150,
+    "n_eval": 24772,
+    "test_recall@10": 0.07924269336347489,
+    "hits@10": 1963,
+    "rank_mismatches": 0,
+    "count_only": false
+  },
+  "verdict": {
+    "baseline": 2136,
+    "s_single": 2166,
+    "delta_baseline": -173,
+    "delta_s_single": -203,
+    "label": "negative",
+    "early_stop": "no further motifs"
+  }
+}
