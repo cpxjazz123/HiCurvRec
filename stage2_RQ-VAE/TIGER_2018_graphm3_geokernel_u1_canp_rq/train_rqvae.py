@@ -105,6 +105,19 @@ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 EPOCHS              = 1000   # owner instruction 2026-11-29: 2018 dataset runs the shortened budget
 BATCH_SIZE_PER_RANK = 1024       # issue #1036: micro-batch; global 4096 via accumulation
 GLOBAL_BATCH_SIZE   = 4096
+
+
+def accumulation_steps(world_size: int) -> int:
+    world = max(1, int(world_size))
+    local = BATCH_SIZE_PER_RANK * world
+    if GLOBAL_BATCH_SIZE % local != 0:
+        raise ValueError("global batch is not divisible by the local batch")
+    return max(1, GLOBAL_BATCH_SIZE // local)
+
+
+def optimizer_step_due(batch_index: int, num_batches: int, accumulation: int) -> bool:
+    step = int(batch_index) + 1
+    return step % int(accumulation) == 0 or step == int(num_batches)
 LR                  = 1e-3
 WEIGHT_DECAY        = 1e-4
 HIDDEN_SIZES        = (512, 256, 128)
@@ -394,6 +407,8 @@ def main() -> None:
         return max(0.0, float(total_steps - step) / float(total_steps - warmup_steps))
 
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+    accumulation = accumulation_steps(world_size)
+    optimizer_steps = 0
 
     print(
         f"[RecBole RQ-VAE] device={device} all_items={len(all_embeddings)} "
@@ -438,7 +453,6 @@ def main() -> None:
     final_occupancy: dict[str, int] = {}
     codebook_sizes = list(config.codebook_size)
 
-    accumulation = accumulation_steps(world_size)
     for epoch in range(1, EPOCHS + 1):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch - 1)
@@ -483,6 +497,7 @@ def main() -> None:
                         list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM
                     )
                 optimizer.step()
+                optimizer_steps += 1
                 optimizer.zero_grad(set_to_none=True)
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
@@ -512,7 +527,7 @@ def main() -> None:
                 rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon,
                 graph_loss=avg_graph, graph_weight=epoch_weight,
                 graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
-                lr=cur_lr, epoch_time_s=epoch_time_s,
+                lr=cur_lr, epoch_time_s=epoch_time_s, optimizer_steps=optimizer_steps,
                 cumulative_time_s=round(time.time() - _T0, 3),
             )
             continue
@@ -545,7 +560,7 @@ def main() -> None:
                 rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon,
                 graph_loss=avg_graph, graph_weight=epoch_weight,
                 graph_valid_rows=avg_graph_valid, graph_coverage=target.coverage,
-                lr=cur_lr, epoch_time_s=epoch_time_s,
+                lr=cur_lr, epoch_time_s=epoch_time_s, optimizer_steps=optimizer_steps,
                 cumulative_time_s=round(time.time() - _T0, 3),
                 raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
                 **final_occupancy,

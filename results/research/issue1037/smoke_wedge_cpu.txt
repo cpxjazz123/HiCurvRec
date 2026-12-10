@@ -1,0 +1,7 @@
+[single card] one process, the historical global batch
+[RecBole RQ-VAE] device=cpu all_items=600 train_items=600 world_size=1
+[RecBole RQ-VAE] config: epochs=1 batch_size_per_rank=256 accumulation_steps=4 global_batch=1024 lr=0.001
+[RecBole RQ-VAE] initializing codebooks with KMeans
+[RQ-VAE] epoch=1 loss=0.97436959 recon=0.97338965 graph=0.008566 w=0.0200 lr=0.000e+00 raw_unique=600/600 collision=0.000000 coverage=0.900000 occupancy={'l1_unique': 253, 'l1_max_bucket': 20, 'l2_unique': 211, 'l2_max_bucket': 41, 'l3_unique': 165, 'l3_max_bucket': 31} time=0.248s
+[RecBole RQ-VAE] exported raw_shape=(600, 3) sid_shape=(600, 4) unique=600 occupancy={'l1_unique': 253, 'l1_max_bucket': 20, 'l2_unique': 211, 'l2_max_bucket': 41, 'l3_unique': 165, 'l3_max_bucket': 31} -> /fs04/ar57/wenyu/GeneRec/results/research/issue1037/smoke_cpu/results/stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_u1_canp_rq/sids_for_hgrec.npy
+SMOKE_OK {"mode": "cpu", "accumulation": 4, "global_batch": 1024, "optimizer_steps": 1, "loss": 0.9743695855140686, "epoch": 1}

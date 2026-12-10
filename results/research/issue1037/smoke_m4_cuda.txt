@@ -1,0 +1,9 @@
+[single card] one process, the historical global batch
+[RecBole RQ-VAE] device=cuda:0 all_items=600 train_items=600 world_size=1
+[RecBole RQ-VAE] config: epochs=1 batch_size_per_rank=256 accumulation_steps=4 global_batch=1024 lr=0.001
+[RecBole RQ-VAE] initializing codebooks with KMeans
+/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/lib64/python3.9/site-packages/sklearn/base.py:1389: ConvergenceWarning: Number of distinct clusters (255) found smaller than n_clusters (256). Possibly due to duplicate points in X.
+  return fit_method(estimator, *args, **kwargs)
+[RQ-VAE] epoch=1 loss=0.98984728 recon=0.98873929 graph=0.008571 w=0.0200 lr=0.000e+00 raw_unique=600/600 collision=0.000000 coverage=0.900000 occupancy={'l1_unique': 250, 'l1_max_bucket': 14, 'l2_unique': 189, 'l2_max_bucket': 77, 'l3_unique': 150, 'l3_max_bucket': 41} time=0.32s
+[RecBole RQ-VAE] exported raw_shape=(600, 3) sid_shape=(600, 4) unique=600 occupancy={'l1_unique': 250, 'l1_max_bucket': 14, 'l2_unique': 189, 'l2_max_bucket': 77, 'l3_unique': 150, 'l3_max_bucket': 41} -> /fs04/ar57/wenyu/GeneRec/results/research/issue1037/smoke_cuda/results/stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_u1_canp_rq/sids_for_hgrec.npy
+SMOKE_OK {"mode": "cuda", "accumulation": 4, "global_batch": 1024, "optimizer_steps": 1, "loss": 0.9898472825686137, "epoch": 1}
