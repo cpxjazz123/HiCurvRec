@@ -98,7 +98,7 @@ OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
 OUTPUT_JSON = RESULT_DIR / "item_sids.json"
 CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
 LOG_DIR = RESULT_DIR / "logs"
-FFL_TARGET = REPO_ROOT.joinpath("results","research","issue1042","ffl_trcbt_target.npz")
+FFL_TARGET = REPO_ROOT.joinpath("results","research","issue1043","ffl_trcbt_target.npz")
 METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 
 

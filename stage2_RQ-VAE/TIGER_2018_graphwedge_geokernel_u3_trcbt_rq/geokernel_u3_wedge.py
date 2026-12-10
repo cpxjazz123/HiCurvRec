@@ -10,8 +10,8 @@ import trcbt
 
 CALIBRATION_REL = ('results', 'research', 'issue572', 'motif_wedge_curvdiff_coords.npz')
 FROZEN_REL = ('results', 'research', 'issue501', 'motif_wedge_coords.npz')
-TARGET_REL = ("results", "research", "issue1042", "wedge_trcbt_target.npz")
-IDENTITY_REL = ("results", "research", "issue1042", "wedge_trcbt_identity.json")
+TARGET_REL = ("results", "research", "issue1043", "wedge_trcbt_target.npz")
+IDENTITY_REL = ("results", "research", "issue1043", "wedge_trcbt_identity.json")
 
 
 def repo_root() -> Path:
@@ -43,6 +43,9 @@ def build_target():
         curvatures = data["curvatures"]
     payload = trcbt.build_arrays(frozen, curvatures)
     degenerate = trcbt.is_degenerate(curvatures)
+    log_s, s_vector, alpha, _ = trcbt.trust_region_scales(frozen, curvatures)
+    orth = trcbt.orthogonal_procrustes(payload["coords"], frozen["coords"], frozen["valid"])
+    raw_delta = trcbt.raw_delta(payload["coords"], frozen["coords"], frozen["valid"])
     target_path = ROOT.joinpath(*TARGET_REL)
     identity_path = ROOT.joinpath(*IDENTITY_REL)
     target_path.parent.mkdir(parents=True, exist_ok=True)
@@ -55,8 +58,9 @@ def build_target():
         "constants": {"C0": trcbt.C0, "gamma": trcbt.GAMMA, "L_MAX": trcbt.L_MAX,
                        "EPS": trcbt.EPS},
         "kappa": trcbt.kappa(curvatures),
-        "log_s": [float(v) for v in trcbt.log_scales(curvatures)],
-        "s": [float(v) for v in trcbt.scales(curvatures)],
+        "log_s": [float(v) for v in log_s],
+        "s": [float(v) for v in s_vector],
+        "trust_region_alpha": float(alpha),
         "calibration_path": str(calibration_path),
         "calibration_sha256": _sha256(calibration_path),
         "frozen_target_path": str(frozen_path),
@@ -64,8 +68,13 @@ def build_target():
         "target_path": str(target_path),
         "target_sha256": _sha256(target_path),
         "target_digest": str(payload["content_digest"]),
-        "procrustes_vs_frozen": trcbt.procrustes(
+        "procrustes_vs_frozen": float(orth),
+        "orthogonal_procrustes": float(orth),
+        "full_procrustes": trcbt.full_procrustes(
             payload["coords"], frozen["coords"], frozen["valid"]),
+        "raw_delta": float(raw_delta),
+        "sum_log_s": float(sum(log_s)),
+        "distinct_scales": int(len(np.unique(np.round(s_vector, 12)))),
     }
     identity_path.write_text(json.dumps(identity, indent=2) + "\n", encoding="utf-8")
     return identity

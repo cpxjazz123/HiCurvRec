@@ -1,4 +1,4 @@
-"""Issue #1042: per-motif TR-CBT target diagnostics (no training)."""
+"""Issue #1043: per-motif centred TR-CBT diagnostics (no training)."""
 from __future__ import annotations
 import json
 import sys
@@ -13,26 +13,23 @@ import trcbt  # noqa: E402
 import geokernel_u3_m4 as W  # noqa: E402
 
 identity = W.build_target()
-frozen = W.load_frozen()
-with np.load(identity["target_path"], allow_pickle=False) as data:
-    coords = data["coords"].astype(np.float64)
-base = frozen["coords"].astype(np.float64)
-delta = float(np.linalg.norm(coords - base) / np.linalg.norm(base))
 payload = {
-    "schema": "genrec.issue1042.trcbt_diag/1",
+    "schema": "genrec.issue1043.trcbt_diag/1",
     "motif": "m4",
     "rule_id": trcbt.RULE_ID,
     "kappa": identity["kappa"],
     "log_s": identity["log_s"],
     "s": identity["s"],
-    "procrustes_vs_frozen": identity["procrustes_vs_frozen"],
-    "coords_relative_delta": delta,
+    "trust_region_alpha": identity["trust_region_alpha"],
+    "sum_log_s": identity["sum_log_s"],
+    "distinct_scales": identity["distinct_scales"],
+    "orthogonal_procrustes": identity["orthogonal_procrustes"],
+    "raw_delta": identity["raw_delta"],
+    "full_procrustes": identity["full_procrustes"],
     "target_sha256": identity["target_sha256"],
     "degenerate": identity["degenerate"],
-    "finite": bool(np.isfinite(coords).all()),
-    "scales_bounded": bool(np.all(np.abs(identity["log_s"]) <= trcbt.L_MAX + 1e-12)),
 }
-out = ROOT / "results" / "research" / "issue1042" / "trcbt_diag_m4.json"
+out = ROOT / "results" / "research" / "issue1043" / "trcbt_diag_m4.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 print(json.dumps(payload, indent=1))

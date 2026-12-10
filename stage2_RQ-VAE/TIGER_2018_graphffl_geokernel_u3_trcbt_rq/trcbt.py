@@ -28,11 +28,17 @@ def kappa(curvatures) -> float:
     return norm / (norm + C0)
 
 
-def log_scales(curvatures, gamma: float = GAMMA):
+def centered_directions(curvatures):
+    """Block directions with the uniform (global-scale) component removed."""
     c = np.asarray(curvatures, dtype=np.float64)
     norm = float(np.linalg.norm(c))
     d = c / (norm + EPS)
-    return np.clip(kappa(c) * float(gamma) * d, -L_MAX, L_MAX)
+    return d - d.mean()
+
+
+def log_scales(curvatures, gamma: float = GAMMA):
+    d = centered_directions(curvatures)
+    return np.clip(kappa(curvatures) * float(gamma) * d, -L_MAX, L_MAX)
 
 
 def scales(curvatures, gamma: float = GAMMA):
@@ -44,6 +50,7 @@ def torch_scales(curvatures, gamma: float = GAMMA):
     c = torch.as_tensor(curvatures, dtype=torch.float64)
     norm = torch.linalg.vector_norm(c)
     d = c / (norm + EPS)
+    d = d - d.mean()
     return torch.exp(torch.clamp((norm / (norm + C0)) * float(gamma) * d, -L_MAX, L_MAX))
 
 
@@ -62,6 +69,56 @@ def _digest(arrays, scalars) -> str:
     return digest.hexdigest()
 
 
+def _scaled_coords(frozen: dict, scales_vector) -> np.ndarray:
+    coords = np.asarray(frozen["coords"], dtype=np.float64).copy()
+    for k, value in enumerate(scales_vector):
+        coords[:, k * BLOCK:(k + 1) * BLOCK] *= float(value)
+    return coords
+
+
+def _trust_metrics(frozen: dict, scales_vector):
+    coords = _scaled_coords(frozen, scales_vector)
+    base = np.asarray(frozen["coords"], dtype=np.float64)
+    valid = np.asarray(frozen["valid"], dtype=bool)
+    a = coords[valid]
+    b = base[valid]
+    u, _, vt = np.linalg.svd(a.T @ b)
+    orth = float(np.linalg.norm(a @ u @ vt - b) / np.linalg.norm(b))
+    raw_delta = float(np.linalg.norm(a - b) / np.linalg.norm(b))
+    return orth, raw_delta
+
+
+def trust_region_scales(frozen: dict, curvatures, gamma: float = GAMMA):
+    """Scale vector projected onto the hard region: orth <= L_MAX and raw delta <= L_MAX.
+
+    The projection multiplies the centred log-scales by one shared alpha in (0, 1];
+    alpha is 1 whenever the unprojected scales already satisfy both bounds. It adds
+    no per-block constant: only the pre-registered ``L_MAX`` enters.
+    """
+    log_s = log_scales(curvatures, gamma)
+    if is_degenerate(curvatures, gamma):
+        ones = np.ones(4)
+        return log_s, ones, 1.0, _trust_metrics(frozen, ones)
+    scales_unprojected = np.exp(log_s)
+    orth, raw_delta = _trust_metrics(frozen, scales_unprojected)
+    alpha = 1.0
+    if orth > L_MAX or raw_delta > L_MAX:
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            trial = np.exp(mid * log_s)
+            trial_orth, trial_raw = _trust_metrics(frozen, trial)
+            if trial_orth <= L_MAX and trial_raw <= L_MAX:
+                lo = mid
+            else:
+                hi = mid
+        alpha = lo
+    final_log = alpha * log_s
+    final_scales = np.exp(final_log)
+    orth, raw_delta = _trust_metrics(frozen, final_scales)
+    return final_log, final_scales, float(alpha), (orth, raw_delta)
+
+
 def build_arrays(frozen: dict, curvatures, gamma: float = GAMMA):
     """Return the target NPZ payload; degenerate inputs return the frozen payload."""
     keys = ("raw", "coords", "mu", "sd", "valid", "item_ids", "content_digest",
@@ -70,7 +127,7 @@ def build_arrays(frozen: dict, curvatures, gamma: float = GAMMA):
     payload = {key: np.array(frozen[key], copy=True) for key in keys}
     if is_degenerate(curvatures, gamma):
         return payload
-    s = scales(curvatures, gamma)
+    _, s, _, _ = trust_region_scales(frozen, curvatures, gamma)
     coords = np.asarray(frozen["coords"], dtype=np.float64)
     sd = np.asarray(frozen["sd"], dtype=np.float64)
     mu = np.asarray(frozen["mu"], dtype=np.float64)
@@ -104,15 +161,17 @@ def save_arrays(path, payload) -> None:
     np.savez(path, **payload)
 
 
-def procrustes(coords_new, coords_base, valid) -> float:
-    """Full Procrustes residual with the optimal global scale.
+def orthogonal_procrustes(coords_new, coords_base, valid) -> float:
+    """Primary metric: ``min_Q ||A Q - B|| / ||B||`` with no global scale."""
+    a = np.asarray(coords_new, dtype=np.float64)[np.asarray(valid, dtype=bool)]
+    b = np.asarray(coords_base, dtype=np.float64)[np.asarray(valid, dtype=bool)]
+    u, _, vt = np.linalg.svd(a.T @ b)
+    residual = a @ u @ vt - b
+    return float(np.linalg.norm(residual) / np.linalg.norm(b))
 
-    ``min_{c,Q} ||c A Q - B|| / ||B||``; the global scale is free, so a uniform
-    block temperature contributes zero and the residual measures only the
-    relative distortion between blocks. This is the only definition consistent
-    with ``|log s_k| <= L_MAX = 0.15``: orthogonal-only Procrustes of a uniform
-    scaling ``s`` is ``s - 1 = 0.1618 > 0.15`` by construction.
-    """
+
+def full_procrustes(coords_new, coords_base, valid) -> float:
+    """Secondary metric with a free optimal global scale (reported, not sole gate)."""
     a = np.asarray(coords_new, dtype=np.float64)[np.asarray(valid, dtype=bool)]
     b = np.asarray(coords_base, dtype=np.float64)[np.asarray(valid, dtype=bool)]
     denom = float(np.linalg.norm(a) * np.linalg.norm(b))
@@ -120,3 +179,9 @@ def procrustes(coords_new, coords_base, valid) -> float:
         return 0.0
     singular = np.linalg.svd(a.T @ b, compute_uv=False)
     return float(np.sqrt(max(0.0, 1.0 - (float(singular.sum()) ** 2) / (denom ** 2))))
+
+
+def raw_delta(coords_new, coords_base, valid) -> float:
+    a = np.asarray(coords_new, dtype=np.float64)[np.asarray(valid, dtype=bool)]
+    b = np.asarray(coords_base, dtype=np.float64)[np.asarray(valid, dtype=bool)]
+    return float(np.linalg.norm(a - b) / np.linalg.norm(b))
