@@ -1,0 +1,53 @@
+{
+  "schema": "genrec.issue1031.results/1",
+  "issue": 1031,
+  "locked_sha": "c8b1b8a7a5",
+  "order": [
+    "recip",
+    "m4",
+    "wedge",
+    "ffl",
+    "m3"
+  ],
+  "executed": [
+    "recip"
+  ],
+  "stage4": false,
+  "r2": false,
+  "replay": false,
+  "motifs": {
+    "recip": {
+      "hits_at_10": 1742,
+      "phase1": 2136,
+      "s_single": 2166,
+      "verdict": "NEGATIVE",
+      "r10": 0.07032133053447441,
+      "r5": 0.059906345874374295,
+      "ndcg10": 0.055132917471073725,
+      "layer_hits": {
+        "L1": 9615,
+        "L2": 2804,
+        "L3": 2272,
+        "full": 1742,
+        "L1_first_loss": 15157,
+        "L2_first_loss": 21968,
+        "L3_first_loss": 22500,
+        "L2_given_L1": 0.29162766510660426,
+        "L3_given_L2": 0.8102710413694721
+      },
+      "test_final": "results/stage3_T5Train/TIGER_2018_graphrecip_geokernel_phase5_degen_rq/logs/Amazon_2018_Instruments/Dec-11-2026_00-11-37/test_final.json",
+      "test_final_sha256": "04fed871b00c456bd8de268f406012fc7e656e41337dfc41a137e45320cb92b3",
+      "sid_sha256": "b71918fb1196e14271379a5b9f2704122910d855e752f6ff6d45e3da24b3fcea",
+      "checkpoint_sha256": "61aa47b579b17bc986976e1ebb95c8d977b082ddf2cafc7e0933512713283238",
+      "count_only": true,
+      "world_size": 1,
+      "degen_dim": 30,
+      "degen_energy_fraction": 0.9229,
+      "separated_dim": 2,
+      "tk_gain": 0.46827845433839166,
+      "fallback_rows": 0
+    }
+  },
+  "stopped_at": "recip",
+  "stop_reason": "negative: 1742 < Phase 1 baseline 2136"
+}
