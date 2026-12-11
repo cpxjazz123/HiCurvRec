@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1060,
+  "inherited_from": "results/research/issue1059/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A pure-manifold per-node scalar is well-defined on the frozen target and zero-safe.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v25_l1preserve_active_rq/tests/test_v25_zero_target_recip.py"],
+      "origin_issue": 1058,
+      "opened_round": "v25-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "v24's loss concentrates at L1 rather than degrading every layer uniformly.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1059/LAYER_DIAGNOSIS.md", "results/research/issue1059/STAGE3_EVIDENCE.json"],
+      "origin_issue": 1059,
+      "opened_round": "v25-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "A motif-independent mutual-top-k partition can keep local edge weights exactly 1.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v25_l1preserve_active_rq/tests/test_v25_edgeweight_recip.py"],
+      "origin_issue": 1060,
+      "opened_round": "v25-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "Restricting the curvature kernel to long-range edges preserves L1 better than v24.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1060,
+      "opened_round": "v25-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "v24's small L2|L1 and L3|L2 advantages survive when local edges are untouched.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1060,
+      "opened_round": "v25-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    }
+  ]
+}
