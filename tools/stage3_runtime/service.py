@@ -650,8 +650,6 @@ def tool_stage3_status(item_sids: str | None = None) -> dict:
         "metrics": str(metrics) if metrics else None,
         "test_final": str(test_final) if test_final else None,
         "test_final_stale": str(stale_test) if (stale_test is not None and test_final is None) else None,
-        "determinism_gate": state.get("determinism_gate")
-        or read_stage3_determinism_gate(variant),
         "test_result": test_result,
         "ckpt_dir": str(paths["ckpt"]),
         "ckpt_files": sorted(item.name for item in paths["ckpt"].glob("**/*") if item.is_file())[:20]
@@ -860,17 +858,6 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
             return {"started": False, "refused": binding.get("reason") or
                     "archive binding changed before Stage3 dispatch", **context}
     harness = write_stage3_harness(sid_logical, chosen_variant, STAGE3_PER_USER_DUMP)
-    det_harness = write_stage3_determinism_harness(
-        sid_logical, chosen_variant,
-        REPO / "results" / "research" / "issue988" / "gate" / chosen_variant)
-    gate = run_stage3_determinism_gate(
-        det_harness,
-        REPO / "results" / "research" / "issue988" / "gate" / chosen_variant
-        / f"launch_{int(time.time())}")
-    write_stage3_determinism_gate(chosen_variant, gate, sid_logical)
-    if gate["status"] != "passed":
-        return {"started": False, "refused": "determinism gate failed",
-                "determinism_gate": gate, **context}
     run_log.parent.mkdir(parents=True, exist_ok=True)
     with run_log.open("wb") as sink:
         child = subprocess.Popen(
@@ -903,7 +890,6 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
         "collision": collision,
         "collision_gate_waived": waived,
         "sid_quality": quality,
-        "determinism_gate": gate,
     }
     save_state(f"stage3__{chosen_variant}", state)
     return {"started": True, **state, "protocol": protocol}
@@ -930,14 +916,14 @@ TOOLS = {
     "stage3_status": {
         "fn": tool_stage3_status,
         "args": {"item_sids": "string, optional"},
-        "description": "Read-only status of one Stage3 run: process, metrics stream, "
-        "final test result and determinism gate.",
+        "description": "Read-only status of one Stage3 run: process, metrics stream "
+        "and final test result.",
     },
     "stage3_start": {
         "fn": tool_stage3_start,
         "args": {"item_sids": "string, optional", "waive_collision": "boolean, optional",
                  "allow_binding_drift": "boolean, optional"},
-        "description": "Start one Stage3 run for a formal Stage2 SID after the collision "
-        "gate, archive-binding check and determinism probe.",
+        "description": "Start one formal Stage3 run for a Stage2 SID after the collision "
+        "gate and archive-binding check; the trainer starts immediately.",
     },
 }

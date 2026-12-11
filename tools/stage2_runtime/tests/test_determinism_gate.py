@@ -54,17 +54,16 @@ def test_stage2_gate_passes_and_fails_closed(tmp_path, monkeypatch):
     assert failed["status"] == "failed" and "probe broke" in failed["error"]
 
 
-def test_stage2_worker_refuses_before_creating_the_trainer():
+def test_stage2_worker_launches_without_smoke_or_gate():
     source = (REPO / "tools" / "stage2_runtime" / "service.py").read_text()
     worker = source[source.index("def stage2_worker_main"):]
-    gate_at = worker.index("gate = stage2_determinism_gate")
-    popen_at = worker.index("child = subprocess.Popen")
-    assert gate_at < popen_at
-    refusal = worker[gate_at:popen_at]
-    assert '"status": "refused"' in refusal
-    assert '"determinism_gate": gate' in refusal
-    assert "postrun_determinism" not in source
-    assert '"determinism_gate": gate' in source
+    worker = worker[:worker.index("def machine_admission")]
+    assert "admitted = machine_admission" not in worker
+    assert "gate = stage2_determinism_gate" not in worker
+    assert "child = subprocess.Popen" in worker
+    assert '"smoke": "disabled"' in worker
+    assert '"status": "smoke_pending"' not in source
+    assert '"status": "starting"' in source
 
 
 def test_stage3_probe_harness_is_two_epoch_scratch(tmp_path, monkeypatch):
@@ -109,11 +108,12 @@ def test_stage3_gate_passes_on_identical_and_fails_on_diverged(tmp_path):
             assert gate["compare"]["checkpoint_sha"] is True
 
 
-def test_stage2_status_does_not_touch_the_stage3_gate_reader():
+def test_stage2_status_does_not_expose_or_touch_stage3_gates():
     source = (REPO / "tools" / "stage2_runtime" / "service.py").read_text()
     stage2 = source[source.index("def tool_stage2_status"):]
     assert "read_stage3_determinism_gate" not in stage2
-    assert '"determinism_gate": state.get("determinism_gate")' in stage2
+    assert "smoke_log" not in stage2
+    assert '"smoke": refresh_smoke_projection' not in stage2
 
 
 def test_stage3_gate_file_is_visible_to_status(tmp_path, monkeypatch):
@@ -127,24 +127,13 @@ def test_stage3_gate_file_is_visible_to_status(tmp_path, monkeypatch):
     assert server.read_stage3_determinism_gate("MISSING") is None
 
 
-def test_stage3_start_does_not_reference_the_gate_before_it_runs():
+def test_stage3_start_launches_formal_without_a_gate():
     source = (REPO / "tools" / "stage3_runtime" / "service.py").read_text()
     start = source[source.index("def tool_stage3_start"):]
-    gate_at = start.index("gate = run_stage3_determinism_gate")
-    first_use = start.index('"determinism_gate": gate')
-    assert first_use > gate_at
-
-
-def test_stage3_start_gates_before_popen_and_status_exposes_it():
-    source = (REPO / "tools" / "stage3_runtime" / "service.py").read_text()
-    start = source[source.index("def tool_stage3_start"):]
-    gate_at = start.index("gate = run_stage3_determinism_gate")
-    popen_at = start.index("child = subprocess.Popen")
-    assert gate_at < popen_at
-    assert 'refused": "determinism gate failed"' in start[gate_at:popen_at]
-    assert '"determinism_gate": gate' in start
-    status = source[source.index("def tool_stage3_status"):]
-    assert '"determinism_gate": state.get("determinism_gate")' in status
+    assert "run_stage3_determinism_gate" not in start
+    assert "write_stage3_determinism_harness" not in start
+    assert "determinism_gate" not in start
+    assert "child = subprocess.Popen" in start
     assert "postrun_determinism" not in source
     assert "spawn_stage3_postrun_checker" not in source
 

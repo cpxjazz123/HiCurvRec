@@ -647,8 +647,8 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
     The sub-agents that authored the independent verification suites were removed,
     so the agent-verification gate is gone with them: there is no longer a
     verification_id to bind.  The machine checks stay (tree resolution, a runnable
-    entrypoint, the GPU layout probe, the one-epoch smoke the worker performs);
-    a verdict string written by any model never granted access and still does not.
+    entrypoint, the GPU layout probe, the frozen source snapshot); the formal
+    trainer starts immediately, with no pre-run smoke or determinism probe.
     """
     tree, problem = resolve_stage2_tree(source_dir)
     if tree is None:
@@ -695,14 +695,14 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
     current_entry = Path(state["entrypoint"]) if state.get("run_id") and state.get("entrypoint") else entry
     existing = stage_processes(current_entry)
     worker_live = state_process_live(state.get("worker_pid"), HARNESS_DIR / "stage2_worker.py")
-    # A pending smoke owns the tree even though no trainer is running yet, so a
-    # second start must not archive and smoke it a second time.
+    # A starting worker owns the tree even though the trainer has not launched yet,
+    # so a second start must not archive and dispatch it a second time.
     pending_worker = worker_live and state.get("status") in {"starting", "smoke_pending"}
     if existing or state_process_live(state.get("pid"), current_entry) or pending_worker:
         return {
             "started": False,
             "refused": (
-                "a stage2 smoke worker for this tree is already live; poll stage2_status"
+                "a stage2 worker for this tree is already live; poll stage2_status"
                 if pending_worker and not existing
                 else "a stage2 process for this tree is already live"
             ),
@@ -751,7 +751,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
         )
     pending = {
         **claim,
-        "status": "smoke_pending",
+        "status": "starting",
         "worker_pid": worker_process.pid,
         "worker_log": str(worker_log),
     }
@@ -765,7 +765,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
     }
 
 
-STAGE2_WORKER_TEMPLATE = '''"""Detached Stage2 worker: run the smoke, then launch when it passes.
+STAGE2_WORKER_TEMPLATE = '''"""Detached Stage2 worker: freeze the source and launch the formal trainer.
 
 Started by the Stage2 runtime stage2_start so the tool call returns immediately. This
 process owns nothing but the sequence after the archive step; the verdict is
@@ -784,7 +784,7 @@ sys.exit(server.stage2_worker_main(sys.argv[1], json.loads(sys.argv[2])))
 
 
 def write_stage2_worker() -> Path:
-    """Write the detached worker next to the smoke driver, outside the repository."""
+    """Write the detached formal worker outside the repository."""
     HARNESS_DIR.mkdir(parents=True, exist_ok=True)
     worker = HARNESS_DIR / "stage2_worker.py"
     worker.write_text(
@@ -826,56 +826,40 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             single_card_ok=stage2_supports_single_gpu(entry_check or (tree / "train_rqvae.py")))
         if refusal:
             raise ValueError(refusal)
-        admitted = machine_admission(tree)
-        state["admission"] = admitted
-        state["smoke"] = {
-            "passed": admitted["passed"], "checks": admitted.get("checks", []),
-            "source_digest": admitted.get("source_digest"),
-            "graph_identity": admitted.get("graph_identity"),
+        digest = source_digest(tree)
+        graph = check_behavior_graph(tree)
+        if graph.get("status") not in ("PASS", "NOT_APPLICABLE"):
+            raise ValueError("behavior graph contract failed: " + str(graph.get("detail")))
+        graph_identity = graph.get("identity")
+        fingerprint = _checks_fingerprint()
+        state["admission"] = {
+            "source_digest": digest,
+            "graph_identity": graph_identity,
+            "checks_fingerprint": fingerprint,
+            "smoke": "disabled",
         }
-        if not admitted["passed"]:
-            raise ValueError(admitted.get("refused") or "machine entry/graph admission failed")
-        # Check again after snapshotting: neither a cached entry nor copy time may
-        # authorize a different source, runtime policy or behavior graph generation.
+        # Formal launch snapshots the source directly. No one-epoch admission
+        # smoke and no pre-run determinism probe run before the trainer.
         run = freeze_run(REPO, tree, spec["run_id"], state["arm"],
-                         source_digest=admitted["source_digest"],
-                         graph_identity=admitted["graph_identity"],
-                         checks_fingerprint=admitted["checks_fingerprint"])
+                         source_digest=digest,
+                         graph_identity=graph_identity,
+                         checks_fingerprint=fingerprint)
         entry, result_dir = Path(run["entry"]), Path(run["result"])
         state.update(run_id=run["run_id"], source_tree=run["source"],
                      entrypoint=run["entry"], result_dir=run["result"],
-                     logs=run["logs"], source_digest=admitted["source_digest"],
-                     graph_identity=admitted["graph_identity"],
-                     checks_fingerprint=admitted["checks_fingerprint"], **run["logs"])
+                     logs=run["logs"], source_digest=digest,
+                     graph_identity=graph_identity,
+                     checks_fingerprint=fingerprint, **run["logs"])
         state["training_admission"] = run.get("training_admission")
-        graph = check_behavior_graph(tree)
-        if (source_digest(tree) != admitted["source_digest"]
+        graph_after = check_behavior_graph(tree)
+        if (source_digest(tree) != digest
                 or source_hashes(tree) != run["admitted_sources"]
-                or _checks_fingerprint() != admitted["checks_fingerprint"]
-                or graph.get("identity") != admitted["graph_identity"]
-                or graph.get("status") not in ("PASS", "NOT_APPLICABLE")):
-            raise ValueError("source/runtime/graph generation changed after machine admission")
+                or _checks_fingerprint() != fingerprint
+                or graph_after.get("identity") != graph_identity
+                or graph_after.get("status") not in ("PASS", "NOT_APPLICABLE")):
+            raise ValueError("source/runtime/graph generation changed after formal admission")
         check_run_admission(REPO, run)
-        gate = stage2_determinism_gate(run["source"], run["run_id"])
-        state["determinism_gate"] = gate
         save_state(state_key, state)
-        if gate.get("status") != "passed":
-            refusal_receipt = {
-                "schema": "genrec.stage2.completion/1",
-                "run_id": run["run_id"], "arm": state["arm"],
-                "status": "refused", "exit_code": -1,
-                "source_digest": state.get("source_digest"),
-                "source_tree": str(run["source"]), "entrypoint": str(run["entry"]),
-                "result_dir": str(result_dir),
-                "refused": "determinism gate failed",
-                "determinism_gate": gate,
-            }
-            receipt_path = result_dir / "completion_receipt.json"
-            receipt_path.write_text(json.dumps(refusal_receipt, indent=2), encoding="utf-8")
-            state.update(status="refused", refused="determinism gate failed",
-                         completion_receipt=str(receipt_path), exit_code=-1)
-            save_state(state_key, state)
-            return 1
         cmd = [spec["python"], str(entry)]
         state.update(cmd=" ".join(cmd), cwd=str(result_dir))
         Path(run["logs"]["run_log"]).parent.mkdir(parents=True, exist_ok=True)
@@ -918,7 +902,6 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
                     child.kill()
                 returncode = 1
         complete = returncode == 0 and _stage2_finished(result_dir, tree)
-        gate = state.get("determinism_gate")
         metrics_path = Path(run["logs"]["metrics"])
         rows = 0
         last_epoch = None
@@ -950,13 +933,12 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             "global_batch_size": first_train.get("global_batch_size"),
             "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
                                 if (result_dir / name).is_file()),
-            "determinism_gate": gate,
         }
         receipt_path = result_dir / "completion_receipt.json"
         receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
         state.update(status=receipt["status"], exit_code=int(returncode),
                      completion_receipt=str(receipt_path),
-                     completed_at=time.time(), determinism_gate=gate)
+                     completed_at=time.time())
         save_state(state_key, state)
         return 0 if complete else 1
     except Exception as exc:
@@ -1034,7 +1016,7 @@ def _gpu_processes() -> list[dict]:
 def tool_stage2_stop(source_dir: str) -> dict:
     """Stop a running Stage2 tree: the training is paused, not deleted.
 
-    The training and the smoke worker are terminated as a group (the worker owns
+    The training and the worker are terminated as a group (the worker owns
     the ranks), the state file records that the run was stopped, and everything on
     disk -- logs, metrics, partial artifacts -- is kept: the next dispatch
     archives those and starts fresh.
@@ -1315,7 +1297,6 @@ def tool_stage2_status(source_dir: str) -> dict:
         "status": status,
         "completion_evidence": completion_evidence,
         "completion_receipt": state.get("completion_receipt"),
-        "determinism_gate": state.get("determinism_gate"),
         "exit_code": state.get("exit_code"),
         "tree": str(tree),
         "arm": run["arm"] if run else tree_arm(tree),
@@ -1339,11 +1320,8 @@ def tool_stage2_status(source_dir: str) -> dict:
         "gpu_processes": _gpu_processes(),
         "latest_train": latest_train,
         "train_end": train_end,
-        "smoke_log": str(HARNESS_DIR / f"smoke_{tree.name}.log"),
-        "smoke_log_tail": _tail_text(HARNESS_DIR / f"smoke_{tree.name}.log", 4000),
         "run_log_tail": _tail_text(Path(logs["run_log"]), 4000),
         "native_log_tail": _tail_text(Path(logs["native_log"]), 4000),
-        "smoke": refresh_smoke_projection(state.get("smoke")),
         "refused": state.get("refused"),
         "traceback": state.get("traceback"),
         "artifacts": artifacts,
@@ -1363,7 +1341,7 @@ TOOLS = {
         "fn": tool_stage2_start,
         "args": {"source_dir": "string"},
         "description": "Start one Stage2 candidate: resolve the tree, probe the GPU "
-        "layout, run the one-epoch gradient smoke, then the contract-epoch training.",
+        "layout, snapshot the source, and launch the contract-epoch training directly.",
     },
     "stage2_determinism_phase_a": {
         "fn": tool_stage2_determinism_phase_a,

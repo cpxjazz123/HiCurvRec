@@ -262,28 +262,27 @@ class PersistedRunTests(unittest.TestCase):
         self.assertIsNotNone(module.stage2_launch_decision(
             {'mode':'single-gpu','visible_count':1,'entrypoint_supports_single_gpu':True}))
 
-    def test_worker_admits_then_runs_frozen_adapter_without_deleted_bootstrap(self):
+    def test_worker_launches_formal_source_without_smoke(self):
         from tools.stage2_identity.admission import source_digest
         module=self.module;saved=[]
         layout={'mode':'ddp','visible_count':4,'visible':['0','1','2','3']}
         with patch.object(module,'REPO',self.repo), \
                 patch.object(module,'load_state',return_value={}), \
                 patch.object(module,'save_state',side_effect=lambda key,value:saved.append(dict(value))), \
-                patch.object(module,'machine_admission',return_value={
-                    'passed':True,'source_digest':source_digest(self.tree),
-                    'graph_identity':None,'checks_fingerprint':module._checks_fingerprint(),
-                    'checks':[]}) as admission, \
-                patch.object(module,'_checks_fingerprint',return_value=module._checks_fingerprint()), \
+                patch.object(module,'machine_admission') as admission, \
+                patch.object(module,'stage2_determinism_gate') as gate, \
+                patch.object(module,'_checks_fingerprint',return_value='fixed'), \
                 patch('tools.stage2_runtime.checks.check_behavior_graph',
                       return_value={'status':'NOT_APPLICABLE','identity':None}), \
-                patch.object(module,'stage2_determinism_gate',return_value={'status':'passed'}), \
                 patch.object(module,'_wait_for_the_ranks',return_value=True), \
-                patch.object(module.subprocess,'Popen',return_value=SimpleNamespace(pid=123)) as spawn:
+                patch.object(module,'_stage2_finished',return_value=True,create=True), \
+                patch.object(module.subprocess,'Popen',return_value=SimpleNamespace(pid=123,poll=lambda:0)) as spawn:
             rc=module.stage2_worker_main(str(self.tree),{
                 'state_key':'stage2__Arm','run_id':'worker_run','arm':'Arm',
                 'python':sys.executable,'gpu_probe':layout})
-        self.assertEqual(rc,0)
-        admission.assert_called_once_with(self.tree)
+        self.assertEqual(rc,0, saved[-1] if saved else None)
+        admission.assert_not_called()
+        gate.assert_not_called()
         cmd=spawn.call_args.args[0]
         self.assertEqual(Path(cmd[1]).name,'execution_entry.py')
         self.assertNotIn('tools.stage2_runtime.bootstrap',' '.join(cmd))
@@ -293,24 +292,27 @@ class PersistedRunTests(unittest.TestCase):
         self.assertEqual(saved[-1]['source_tree'],
                          str(self.repo/'results/stage2_RQ-VAE/_runs/worker_run/Arm/src'))
 
-    def test_source_drift_after_admission_refuses_without_formal_spawn(self):
-        from tools.stage2_identity.admission import source_digest
-        digest=source_digest(self.tree)
+    def test_source_drift_after_formal_admission_refuses_without_spawn(self):
+        digest=None
         def drift(tree):
-            (tree/'train_rqvae.py').write_text('VALUE=99\n')
-            return {'passed':True,'source_digest':digest,'graph_identity':None,
-                    'checks_fingerprint':'fixed','checks':[]}
+            nonlocal digest
+            if digest is None:
+                from tools.stage2_identity.admission import source_digest
+                digest=source_digest(tree)
+                return {'status':'NOT_APPLICABLE','identity':None}
+            return {'status':'NOT_APPLICABLE','identity':'drifted-generation'}
         saved=[]
         with patch.object(self.module,'REPO',self.repo), \
                 patch.object(self.module,'load_state',return_value={}), \
                 patch.object(self.module,'save_state',side_effect=lambda key,value:saved.append(dict(value))), \
-                patch.object(self.module,'machine_admission',side_effect=drift), \
+                patch.object(self.module,'_checks_fingerprint',return_value='fixed'), \
+                patch('tools.stage2_runtime.checks.check_behavior_graph',side_effect=drift), \
                 patch.object(self.module.subprocess,'Popen') as spawn:
             rc=self.module.stage2_worker_main(str(self.tree),{
                 'state_key':'stage2__Arm','run_id':'drift_run','arm':'Arm',
                 'python':sys.executable,'gpu_probe':{'mode':'ddp','visible_count':4}})
         self.assertEqual(rc,1)
         spawn.assert_not_called()
-        self.assertIn('source digest changed',saved[-1]['refused'])
+        self.assertIn('source/runtime/graph generation changed',saved[-1]['refused'])
 
 if __name__=='__main__':unittest.main()

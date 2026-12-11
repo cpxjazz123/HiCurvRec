@@ -14,7 +14,7 @@
 |---|---|
 | 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py`(十机制复现为 `stage2_RQ-VAE/reproduce/<ARM>/train_rqvae.py`)→ `tools/stage2_runtime/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
 | MCP 服务 | 两个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop` + `stage2_determinism_phase_a`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`) |
-| 确定性 | MCP 子进程默认 `GENREC_DETERMINISTIC=1`;Stage2/Stage3 正式 Popen **之前**跑确定性门禁(§102),失败即 `refused`/`started:false`,不启动训练 |
+| 确定性 | MCP 子进程默认 `GENREC_DETERMINISTIC=1`;正式启动不再执行 smoke 或预跑确定性 probe,`stage2_start`/`stage3_start` 直接启动正式训练(§102) |
 | 轻量 test | `GENREC_COUNT_ONLY=1` 只写 `test_final.json` 的 `layer_hits`,不写 predictions/shard/派生表/manifest、不 merge、不 replay(§103) |
 | `tools/mcp_shared/` | MCP transport、路径/环境、GPU、确定性内核 |
 | `tools/stage2_runtime/` | Stage2 启动、准入、SID/export、图契约与运行服务 |
@@ -118,15 +118,14 @@
 
 ## 5. Stage3、准入与验证
 
-19f. **准入是机器检查的结论**:`stage2_start` 派发前执行 `tools/stage2_runtime/checks.py::run_all`,当前包含
-    `check_entry`(真实入口跑通 1 epoch 并导出 SID)与 `check_behavior_graph`(§89b 行为图契约);`FAIL`、
-    缺失或 `NOT_RUN` 一律禁止启动。其余检查(`check_constants`/`check_four_rank`/`check_encoder_gradient`/
-    `check_assignment_rule`/`check_reference_agreement` 等)在 §87/§88 之后只作独立诊断。
-19f0. **正式 run 前的确定性门禁(fail-closed)**:`stage2_worker_main` 在训练 Popen 前对冻结源码跑
-    2×10-epoch probe;`stage3_start` 在正式 Popen 前跑 2×2-epoch probe。任一门禁失败即拒绝启动
-    (Stage2 `status="refused"`、Stage3 `started:false`),不创建正式训练进程;PASS 才启动,并把
-    `determinism_gate` 写入 status/receipt/state。默认确定性由 MCP env + `tools/mcp_shared/determinism/
-    sitecustomize.py` 提供;唯一 opt-out 是 `GENREC_ALLOW_NONDETERMINISTIC=1`,且必须醒目标注。详见 §102。
+19f. **准入只保留行为图契约与冻结源码快照**:`stage2_start` 派发前检查 `check_behavior_graph`(§89b),
+    失败即禁止启动;不再执行 `check_entry` 的一轮真实入口 smoke。其余检查(`check_constants`/
+    `check_four_rank`/`check_encoder_gradient`/`check_assignment_rule`/`check_reference_agreement` 等)
+    只作独立诊断。
+19f0. **正式启动不再有预跑门禁(2026-12-11 owner 指令)**:`stage2_start`/`stage3_start` 在完成源码冻结、
+    SID/归档绑定等必要检查后直接 Popen 正式训练,不跑一轮 entry smoke、不跑 2×10/2×2-epoch 确定性 probe。
+    默认确定性仍由 MCP env + `tools/mcp_shared/determinism/sitecustomize.py` 提供;唯一 opt-out 是
+    `GENREC_ALLOW_NONDETERMINISTIC=1`,且必须醒目标注。手动复核仍可用 `stage2_determinism_phase_a`。详见 §102。
 22. Stage3 固定使用 `NUM_EPOCHS=150`、`EVAL_INTERVAL=5`、`EVAL_START_EPOCH=75`、`EARLY_EVAL_EPOCHS=(25,50,75,100,125)`、`SEED=42`、`BEAM_SIZE=20`、`NO_EVAL=True` 和 `SKIP_TEST=False`。评估路径使用向量化 SID beam search(与 `generate()` token 级一致,禁止更改语义)与 GPU 商品映射。正式/归档 run 使用严格确定性模式(`GENREC_DETERMINISTIC=1`,训练 `compile=False`);`FAST=True + compile` 只允许显式吞吐用途,其结果不得与确定性基线比较(§104)。
 23. Stage3 只能更换合法的 SID 输入路径、结果路径和变体标识,禁止修改冻结训练超参数或恢复 early-stop。
 23a. **Stage3 启动前冻结 Stage2 结果目录**:`stage3_start` 前一次性完成 `archive_binding.json`、
@@ -146,9 +145,8 @@
 26. 每个新候选必须提供数学、梯度、DDP 和真实入口四套可执行测试,不得使用仅返回成功的占位用例。
 28. 验证凭据必须绑定冻结数学提案、实际 Stage2 源码哈希、四套测试文件哈希与独立审查结论。
 29. 正式训练启动前应重跑四套测试,任一失败、缺失或执行零用例即禁止启动;当前 `stage2_start` 只机器执行
-    §19f 的两项，四套测试由人工或候选树测试直接执行。
-30. 正式 Stage2 仅允许调用 `stage2_start`(`tools/stage2/server.py`)或 `train_rqvae.py`(经 `launcher`),
-    并在启动后完成一轮真实 Trainer smoke。
+    §19f 的行为图契约，四套测试由人工或候选树测试直接执行。
+30. 正式 Stage2 仅允许调用 `stage2_start`(`tools/stage2/server.py`)或 `train_rqvae.py`(经 `launcher`)。
 31. 旧研究框架的历史 admission 记录不得作为新机制的训练准入凭据。
 32. 科研工具不得自行启动 GPU 作业;唯一启动路径是 `launcher.launch`(§68)。
 32b. **TDD 是实现与修复的强制形式**:先写一个当前代码会失败的测试(红),再写实现使其通过(绿),最后按本轮
@@ -181,8 +179,8 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 
 52. MCP Server 是 harness(`omp`)拉起的 stdio 子进程,只 import 一次代码;改了 `tools/` 下的源码后,
     已在运行的进程仍是旧代码。当前有两个服务:`stage2`、`stage3`。
-    52a. Stage2 服务当前暴露 `stage2_start/status/stop` 与 `stage2_determinism_phase_a`;后者用于手动
-    2×10-epoch Phase A,正式门禁由 worker 自动执行(§102)。`tools/mcp_shared/determinism/` 或 MCP 启动
+    52a. Stage2 服务当前暴露 `stage2_start/status/stop` 与 `stage2_determinism_phase_a`;后者只用于手动
+    2×10-epoch Phase A,正式启动不再自动跑。`tools/mcp_shared/determinism/` 或 MCP 启动
     路径改动后,必须重载对应 server 并实测一次工具调用;新增/删除工具面时在终端 `/mcp reload`。
 53. 重载方式:只对目标 server 子进程发 SIGTERM,harness 会按原命令行重新拉起(实测 3 秒内),新进程载入磁盘代码。
 54. 定位与重载:
@@ -349,27 +347,22 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 
 ---
 
-## 18. 确定性门禁与轻量 test(2026-12-10)
+## 18. 确定性与轻量 test(2026-12-11)
 
-102. **正式 run 前的确定性门禁是 fail-closed 的,默认开启。** MCP 子进程默认
+102. **正式启动不跑预跑 smoke/probe;确定性环境默认开启。** MCP 子进程默认
     `GENREC_DETERMINISTIC=1`、`DETERMINISM_SEED=42`、`CUBLAS_WORKSPACE_CONFIG=:4096:8`、
     `OMP/OPENBLAS/MKL_NUM_THREADS=1`、`PYTHONHASHSEED=42`,并把 `tools/mcp_shared/determinism/`
     加入 `PYTHONPATH`,由 `sitecustomize.py` 在 torch 导入前生效、在树自身 `set_seed` 之后再次锁定
     strict/TF32 off/matmul highest,同时固定 sklearn KMeans(`random_state=seed, n_init=1, lloyd`,
     单线程 fit)和 DataLoader generator。唯一 opt-out 是 `GENREC_ALLOW_NONDETERMINISTIC=1`,必须在
     status 中显示 `nondeterministic_opt_out: true`;没有静默降级。
-    - Stage2:`stage2_worker_main` 在训练 Popen **之前**对冻结 `run["source"]` 跑 2×10-epoch probe
-      (`results/research/issue988/gate/<run_id>/`),比较 `first_batch_sha/init_sha/epoch_loss_sha/sid_sha`;
-      失败写 `status="refused"`、receipt/state 的 `determinism_gate`,**不创建训练进程**;PASS 后
-      receipt 与 status 均带 gate。正式 run 结束后不再重复 probe。
-    - Stage3:`stage3_start` 在正式 Popen **之前**用生成的 2-epoch harness 跑两次,比较有序
-      `(epoch, loss)` 哈希与 checkpoint 树哈希;失败返回 `started:false` 并写
-      `results/stage3_T5Train/<variant>/determinism_gate.json`,不启动 150-epoch;PASS 才启动,
-      state/status 带 gate。
+    - Stage2:`stage2_start` 的 worker 冻结源码后直接 Popen 正式训练;不跑一轮 entry smoke,不跑
+      2×10-epoch probe,不写 `determinism_gate`。
+    - Stage3:`stage3_start` 在碰撞率、SID quality 和归档绑定检查后直接 Popen 正式 150-epoch;
+      不生成 2-epoch harness,不跑 2×2-epoch probe,不写 `determinism_gate`。
     - `stage2_status`/`stage3_status` 暴露 `deterministic`、`nondeterministic_opt_out`、
       `bootstrap_version=issue987.v1`、`bootstrap_env_sha256`;Stage3 的 `launch` 另报 `fast`/`compile`。
-      门禁成本约为 Stage2 2×10-epoch(冷 90 s 级、暖 6 s 级)、Stage3 2×2-epoch(约 1–2 min)。
-    - 门禁失败时先修确定性(env/bootstrap/env hash),禁止绕过 MCP 手工启动或伪造 PASS。
+    - 手动复核仍可用 `stage2_determinism_phase_a`;它不再属于正式启动路径。
 103. **`GENREC_COUNT_ONLY=1` 只保留整数层命中,不产生任何归档 trace。** 默认 `False`;开启时强制
     `SID_PREDICTION_DUMP=False`、`RECORD_DECODE_TRACE=False`,`evaluate()` 只累加
     `L1/L2/L3_survived` 与 `hit`,由 rank0 汇总写入 `test_final.json` 的 `layer_hits`(L1/L2/L3/full、
