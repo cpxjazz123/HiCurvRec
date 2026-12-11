@@ -42,3 +42,9 @@ def test_identity_loader_is_wired_for_formal_main():
     assert hasattr(T, "GK")
     identity = T.GK.load_identity(T.MOTIF_IDENTITY)
     assert identity["target_path"] == str(T.MOTIF_TARGET)
+
+
+def test_formal_trainer_uses_the_canonical_graph_alias():
+    source = (TREE / "train_rqvae.py").read_text()
+    assert "GC.load_graph" in source
+    assert "GC.load_adjacency" not in source

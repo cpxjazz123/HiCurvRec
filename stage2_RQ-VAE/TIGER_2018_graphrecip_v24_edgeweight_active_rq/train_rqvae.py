@@ -365,7 +365,7 @@ def main() -> None:
         raise ValueError("k64 base target sha256 mismatch for issue #956")
     target, edge_weight_identity = EW.build_v24_target(
         frozen_path=MOTIF_TARGET,
-        graph=GC.load_adjacency(REPO_ROOT.joinpath(*GC.GRAPH_REL)),
+        graph=GC.load_graph(REPO_ROOT.joinpath(*GC.GRAPH_REL)),
         base_build=GM3.build_arrays,
         target_cls=GM3.RecipTarget,
         zero_target_cls=GraphTarget,

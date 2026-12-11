@@ -303,3 +303,8 @@ def graph_coordinate_loss(head: nn.Module, quantized: torch.Tensor, target: torc
     absolute = diff.abs()
     huber = torch.where(absolute <= delta, 0.5 * diff * diff, absolute - 0.5 * delta)
     return float(weight) * huber.mean()
+
+
+def load_graph(path: Path | str | None = None) -> sparse.csr_matrix:
+    """Canonical-graph alias used by the formal trainer's graph contract."""
+    return load_adjacency(path)
