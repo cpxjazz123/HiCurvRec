@@ -1,4 +1,4 @@
-# Phase 3 same-target 5-motif candidates (v23 + gated v23)
+# Curvature 5-motif candidates (Phase 3 same-target v23 + gated v23)
 
 This directory is a convenience copy of the five active Phase 3 same-target
 candidates. The active originals remain directly under `stage2_RQ-VAE/` and are
