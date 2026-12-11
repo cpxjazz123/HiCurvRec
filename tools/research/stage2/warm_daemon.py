@@ -1,6 +1,6 @@
 """Resident warm daemon for the Stage 2 single-card launch path.
 
-Same contract as ``tools/stage3/warm_daemon.py``: the resident process pays the torch
+Same contract as ``tools/stage3_runtime/warm_daemon.py``: the resident process pays the torch
 import once; a launch request forks a child that runs the trainer with
 ``runpy.run_path(..., run_name="__main__")`` under ``GENREC_SINGLE_GPU=1`` and the
 request's env/cwd. The four-card DDP branch keeps using torchrun (fresh processes

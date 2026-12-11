@@ -50,7 +50,7 @@ class LayerRecordTests(unittest.TestCase):
         self.assertEqual(self.record.read_bytes(), before)
 
     def test_immutable_run_resolves_canonical_sha_keyed_record(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         tree = self.repo / 'stage2_RQ-VAE' / self.arm
         (tree / 'model').mkdir(parents=True)
         (tree / 'train_rqvae.py').write_text('from model import VALUE\n')

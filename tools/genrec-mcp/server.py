@@ -1309,7 +1309,7 @@ def _ensure_warm_daemon(log, mode):
     import socket as _socket
     import subprocess as _sp
     path = "/dev/shm/genrec-stage3-warm-" + mode + ".sock"
-    daemon = os.path.join(REPO, "tools", "stage3", "warm_daemon.py")
+    daemon = os.path.join(REPO, "tools", "stage3_runtime", "warm_daemon.py")
 
     def alive():
         if not os.path.exists(path):
@@ -1394,7 +1394,7 @@ def _stage3_parent():
     phase("warm daemon ready=" + str(_ensure_warm_daemon(log, mode)))
     if REPO not in sys.path:
         sys.path.insert(0, REPO)
-    from tools.stage3.startup_cache import prepare
+    from tools.stage3_runtime.startup_cache import prepare
     cache = prepare(sysconfig.get_paths()["purelib"])
     phase("dependency staging ready: " + (str(cache) if cache else "source fallback"))
     env = os.environ.copy()

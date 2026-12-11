@@ -33,7 +33,7 @@ def test_two_requests_answered():
         os.unlink(SOCK)
     daemon = subprocess.Popen(
         [ "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10", "-c",
-         "import sys; sys.argv=['d']; import tools.stage3.warm_daemon as w; w.SOCK_PATH=%r; w.serve()" % SOCK],
+         "import sys; sys.argv=['d']; import tools.stage3_runtime.warm_daemon as w; w.SOCK_TEMPLATE=%r; w.serve()" % SOCK],
         cwd=str(REPO), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         ready = False

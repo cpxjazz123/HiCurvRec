@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO / "tools/stage3"))
+sys.path.insert(0, str(REPO / "tools/stage3_runtime"))
 import frozen_run  # noqa: E402
 
 

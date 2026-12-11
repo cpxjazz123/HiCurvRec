@@ -20,7 +20,7 @@
 | 数据 | **Amazon-2018 Instruments(当前输入)**:`results/stage0_build_parquet_2018/`(items 9,922;train 131,837;valid/test 24,772 用户)+ `stage1_GeneEmbedding/output_2018/sentence_t5.npy`(9,922×768)。2023 版资产保留在 `stage0_build_parquet/` 与 `output/` 供历史臂复现 |
 | 活跃臂 | `stage2_RQ-VAE/TIGER_2018_rq`(2018 SID 构建源:r48k2 转录 + 单卡四卡梯度累积 + 行为对比监督;EPOCHS=1000,RAMP_START_EPOCH=500;三码碰撞率 0.0432) |
 | Stage3 模型 | 自定义轻量 T5(`T5Config` 随机初始化,**6 层 encoder / 4 层 decoder**,d=128、FFN=1024、6 头,5.48M 参数;非预训练权重) |
-| Stage3 推理栈 | 向量化 SID beam search(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致,实测 0.1–0.15 s/批 vs 7.5–7.9 s);GPU 商品映射/过滤(`gpu_selection.py`,与旧逐用户循环 200 组随机用例一致);warm-fork daemon(`tools/stage3/warm_daemon.py`,冷启动 42 s vs ~5 min)。确定性基线 `compile=False`、infer batch 512;严格模式训练 compile 约 18.6 冷 / 15.6 暖 s/epoch,且数值路径与 eager 不同,不作默认(§104) |
+| Stage3 推理栈 | 向量化 SID beam search(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致,实测 0.1–0.15 s/批 vs 7.5–7.9 s);GPU 商品映射/过滤(`gpu_selection.py`,与旧逐用户循环 200 组随机用例一致);warm-fork daemon(`tools/stage3_runtime/warm_daemon.py`,冷启动 42 s vs ~5 min)。确定性基线 `compile=False`、infer batch 512;严格模式训练 compile 约 18.6 冷 / 15.6 暖 s/epoch,且数值路径与 eager 不同,不作默认(§104) |
 | 冻结基线 | **`stage2_RQ-VAE/baseline/TIGER_2018_beh_rq`(只读,新臂唯一复制来源;2018 欧氏行为对比臂,R@10 0.1036)**+ `baseline/TIGER_2018_base_rq`(纯基线参照,R@10 0.0845) |
 | **Infra 资产** | **`assets/`**(仓库根):全量截面曲率 `v4-full-sectional-248` = 28,391,948 行三元组表(13 shard)+ 逐商品曲率分布 + 逐节点精确距离直方图 + 节点矩 + 查询索引 + `manifest.json`(62 项)+ `coverage.json`。详见 §3a |
 
@@ -131,7 +131,7 @@
 23c. **Stage3 使用当前新版 trainer,禁止解码重放**:正式 Stage3 只能使用当前仓库的
     `stage3_T5Train/train_HG-Rec.py`(`RECORD_DECODE_TRACE=True`,在 final test 内写
     `decode_trace.npz`、`decode_trace_shards/`、`decode_trace_manifest.json` 与
-    `decode_trace_table.csv`);不得使用旧冻结 trainer 或 `tools/stage3/frozen_run.py` 作为正式入口。
+    `decode_trace_table.csv`);不得使用旧冻结 trainer 或 `tools/stage3_runtime/frozen_run.py` 作为正式入口。
     Stage3 完成后禁止运行 `results/research/issue139/decode_trace.py` 或任何其他独立解码重放来补 trace;
     归档与本地复算必须直接使用 Stage3 内生成的 trace。缺少 trace/identity/`rank_mismatches=0`
     凭据时判 INCOMPLETE,修复 trainer 或重新运行,不得用重放补齐。

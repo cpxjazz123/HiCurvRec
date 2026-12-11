@@ -42,4 +42,4 @@ def test_harness_ensures_warm_daemon():
     spec = importlib.util.spec_from_file_location("genrec_harness_autostart", target)
     harness = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(harness)
-    assert harness._ensure_warm_daemon(str(HARNESS_DIR / "autostart_test.log")) is True
+    assert harness._ensure_warm_daemon(str(HARNESS_DIR / "autostart_test.log"), "ddp4") is True

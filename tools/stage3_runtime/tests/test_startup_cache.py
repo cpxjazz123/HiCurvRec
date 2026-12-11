@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def _startup():
-    import tools.stage3.startup_cache as startup
+    import tools.stage3_runtime.startup_cache as startup
     return startup
 
 
@@ -105,9 +105,11 @@ def test_parent_branch_does_not_import_torch_and_propagates_exit(tmp_path, monke
     monkeypatch.setenv("GENREC_STAGE3_MODE", "ddp")
     monkeypatch.setenv("GENREC_STAGE3_PREWARM", "0")
     monkeypatch.setattr("subprocess.call", fake_call)
-    fake_cache = types.ModuleType("tools.stage3.startup_cache")
+    fake_cache = types.ModuleType("tools.stage3_runtime.startup_cache")
     fake_cache.prepare = lambda site: None
-    monkeypatch.setitem(sys.modules, "tools.stage3.startup_cache", fake_cache)
+    monkeypatch.setattr(module, "_ensure_warm_daemon", lambda *args: False)
+    monkeypatch.setattr(module, "_warm_launch", lambda *args: None)
+    monkeypatch.setitem(sys.modules, "tools.stage3_runtime.startup_cache", fake_cache)
     try:
         module._stage3_parent()
     except SystemExit as exc:
@@ -132,9 +134,11 @@ def test_parent_single_gpu_branch_preserves_single_flag(tmp_path, monkeypatch):
     exec(compile(harness.read_text(), str(harness), "exec"), module.__dict__)
     monkeypatch.setenv("GENREC_STAGE3_MODE", "single-gpu")
     monkeypatch.setenv("GENREC_STAGE3_PREWARM", "0")
-    fake_cache = types.ModuleType("tools.stage3.startup_cache")
+    fake_cache = types.ModuleType("tools.stage3_runtime.startup_cache")
     fake_cache.prepare = lambda site: tmp_path / "cache"
-    monkeypatch.setitem(sys.modules, "tools.stage3.startup_cache", fake_cache)
+    monkeypatch.setattr(module, "_ensure_warm_daemon", lambda *args: False)
+    monkeypatch.setattr(module, "_warm_launch", lambda *args: None)
+    monkeypatch.setitem(sys.modules, "tools.stage3_runtime.startup_cache", fake_cache)
     envs = []
     monkeypatch.setattr("subprocess.call", lambda cmd, **kw: envs.append((cmd, kw["env"])) or 0)
     try:
@@ -154,7 +158,7 @@ def test_cache_is_atomic_under_concurrent_prepare(tmp_path):
     cache = tmp_path / "cache"
     code = (
         "import sys; sys.path.insert(0, %r); "
-        "from tools.stage3.startup_cache import prepare; "
+        "from tools.stage3_runtime.startup_cache import prepare; "
         "print(prepare(%r, %r, packages=('transformers',)))"
         % (str(ROOT), str(site), str(cache))
     )
