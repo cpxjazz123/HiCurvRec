@@ -80,3 +80,10 @@ def test_stage2_service_has_no_deleted_research_paths():
     assert "def machine_admission" in source
     assert "tools/mcp_shared/determinism/run_det.py" in source
     assert "tools/research/determinism" not in source
+
+
+def test_core_determinism_bootstrap_points_at_the_live_sitecustomize():
+    core = (REPO / "tools" / "mcp_shared" / "core.py").read_text(encoding="utf-8")
+    assert 'REPO / "tools" / "mcp_shared" / "determinism"' in core
+    assert "tools/research/determinism" not in core
+    assert (REPO / "tools" / "mcp_shared" / "determinism" / "sitecustomize.py").is_file()

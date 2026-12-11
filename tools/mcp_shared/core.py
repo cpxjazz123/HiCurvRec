@@ -42,7 +42,7 @@ if os.environ.get("GENREC_ALLOW_NONDETERMINISTIC") != "1":
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
     os.environ.setdefault("MKL_NUM_THREADS", "1")
-    _det_boot = str(REPO / "tools" / "research" / "determinism")
+    _det_boot = str(REPO / "tools" / "mcp_shared" / "determinism")
     if _det_boot not in os.environ.get("PYTHONPATH", "").split(os.pathsep):
         os.environ["PYTHONPATH"] = _det_boot + os.pathsep + os.environ.get("PYTHONPATH", "")
 PY3 = "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10"
