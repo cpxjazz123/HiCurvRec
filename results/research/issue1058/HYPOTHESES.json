@@ -1,0 +1,47 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1058,
+  "inherited_from": "results/research/issue1053/V23_HARM_DIAGNOSIS.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A pure-manifold per-node scalar can modulate diffusion edge weights without graph curvature and produce a non-degenerate target.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1058/TREE_MANIFEST.json"],
+      "origin_issue": 1058,
+      "opened_round": "v24-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "c=0 or g=0 returns the Phase 1 target bitwise.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphm3_v24_edgeweight_active_rq/tests/test_v24_zero_target_m3.py"],
+      "origin_issue": 1058,
+      "opened_round": "v24-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Edge weights remain positive, bounded, symmetric, and zero-diagonal.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphm3_v24_edgeweight_active_rq/tests/test_v24_edgeweight_m3.py"],
+      "origin_issue": 1058,
+      "opened_round": "v24-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "The v24 target improves Stage3 hits@10.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1058,
+      "opened_round": "v24-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    }
+  ]
+}
