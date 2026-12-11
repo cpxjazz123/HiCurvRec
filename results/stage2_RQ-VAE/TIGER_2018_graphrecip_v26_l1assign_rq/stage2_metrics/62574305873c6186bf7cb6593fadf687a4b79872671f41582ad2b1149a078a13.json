@@ -1,0 +1,73 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_graphrecip_v26_l1assign_rq",
+  "run_id": "stage2_rebind_62574305873c",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_rebind_62574305873c/TIGER_2018_graphrecip_v26_l1assign_rq/result/item_sids.json",
+    "sha256": "62574305873c6186bf7cb6593fadf687a4b79872671f41582ad2b1149a078a13"
+  },
+  "stage2_run_id": "stage2_rebind_62574305873c",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_rebind_62574305873c/TIGER_2018_graphrecip_v26_l1assign_rq/result/item_sids.json",
+  "sid_sha256": "62574305873c6186bf7cb6593fadf687a4b79872671f41582ad2b1149a078a13",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": null,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l1_distinct": 242,
+  "distinct_l2_prefixes": 5945,
+  "distinct_trigrams": 9467,
+  "distinct_full": 9922,
+  "l3_collision": 0.04585768998185846,
+  "l4_collision": 0.0,
+  "levels": [
+    {
+      "level": 1,
+      "unique": 242,
+      "collision": 0.975609756097561
+    },
+    {
+      "level": 2,
+      "unique": 254,
+      "collision": 0.9744003225156218
+    },
+    {
+      "level": 3,
+      "unique": 256,
+      "collision": 0.9741987502519653
+    }
+  ],
+  "occupancy": {
+    "l1_unique": 242,
+    "l1_max_bucket": 229,
+    "l2_unique": 254,
+    "l2_max_bucket": 309,
+    "l3_unique": 256,
+    "l3_max_bucket": 97
+  },
+  "edge_weight": {
+    "schema": "genrec.issue1062.v26_l1assign/1",
+    "enabled": true,
+    "strength": 0.1,
+    "identity": {
+      "schema": "genrec.issue1062.v26_l1assign/1",
+      "rule_id": "graph_prior.v26.phase1_target_l1_cost",
+      "strength": 0.1,
+      "local_top_k": 64,
+      "gain": 0.23458945171891962,
+      "local_edges": 138154,
+      "long_range_edges": 92574,
+      "local_share": 0.5987743143441628,
+      "weight_min": 0.8468979378470366,
+      "weight_max": 1.1956165042365114,
+      "edge_fingerprint": "fdacc0e59ca18392be659907"
+    },
+    "context_rows": 2052
+  },
+  "notes": {
+    "l1_hard_er": "unavailable without encoder outputs; Phase 1 also null",
+    "l1_prefix_hits": "diagnostic only, not measured"
+  }
+}

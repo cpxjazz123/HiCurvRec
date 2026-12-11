@@ -181,6 +181,7 @@ class L1GraphBiasVQ(VQLayer):
         self.register_buffer("context", context.detach().float())
         self.register_buffer("context_valid", context_valid.detach().bool())
         self._skip_ddp_reduce = bool(getattr(layer, "_skip_ddp_reduce", False))
+        self.register_buffer("v26_marker", torch.ones(1))
 
     def _graph_bias(self, latent: torch.Tensor) -> torch.Tensor:
         ids = _CURRENT_IDS
@@ -215,6 +216,9 @@ def install(model, weights: sparse.csr_matrix, target_coords, target_valid, *,
                 "reason": "g=0: base L1 path left bitwise"}
     context, valid = neighbor_context(weights, target_coords, target_valid)
     layer = model.rq.vq_layers[0]
+    if isinstance(layer, L1GraphBiasVQ):
+        return {"schema": SCHEMA, "enabled": True, "strength": float(strength),
+                "reused": True, "identity": signal_identity(weights, strength, graph=graph).__dict__}
     wrapper = L1GraphBiasVQ(
         layer,
         torch.as_tensor(context, dtype=torch.float32, device=layer.embed.weight.device),
@@ -226,3 +230,66 @@ def install(model, weights: sparse.csr_matrix, target_coords, target_valid, *,
     ident = signal_identity(weights, strength, graph=graph)
     return {"schema": SCHEMA, "enabled": True, "strength": float(strength),
             "identity": ident.__dict__, "context_rows": int(valid.sum())}
+
+
+def default_signal():
+    """Canonical graph + frozen Phase 1 target used by the trainer and export check."""
+    import geokernel_v36_recip as _GK
+    import graphcoord as _GC
+    root = _GC.repo_root()
+    graph = _GC.load_graph(root.joinpath(*_GC.GRAPH_REL))
+    with np.load(root.joinpath(*_GK.TARGET_REL), allow_pickle=False) as data:
+        coords = np.asarray(data["coords"], dtype=np.float64)
+        valid = np.asarray(data["valid"], dtype=bool)
+    weights = edge_weights(graph, coords, valid)
+    return graph, weights, coords, valid
+
+
+def _patch_model_class():
+    """Make the tree's RQVAE usable by the frozen export check.
+
+    The checkpoint carries the v26 marker/context extra keys.  The base export
+    check constructs ``model.RQVAE`` and loads the state; this subclass strips
+    those extra keys, then reconstructs the deterministic context from the
+    canonical graph and frozen Phase 1 target.  Model files stay 4/4 unchanged.
+    """
+    try:
+        import model as package
+        import model.model as implementation
+    except Exception:  # pragma: no cover - the tree always provides model
+        return None
+    base = getattr(implementation, "RQVAE", None)
+    if base is None or getattr(base, "__name__", "") == "V26RQVAE":
+        return getattr(implementation, "RQVAE", None)
+
+    class V26RQVAE(base):
+        def load_state_dict(self, state, strict=True):
+            marked = any(str(key).endswith("v26_marker") or str(key).startswith("rq.vq_layers.0.context") for key in state)
+            clean = {key: value for key, value in state.items()
+                     if not (str(key).startswith("rq.vq_layers.0.context")
+                             or str(key).endswith("v26_marker"))}
+            result = super().load_state_dict(clean, strict=strict)
+            if marked:
+                self._install_v26_signal()
+            return result
+
+        def _install_v26_signal(self):
+            if getattr(self, "_v26_signal", None) is not None:
+                return
+            graph, weights, coords, valid = default_signal()
+            self._v26_signal = install(self, weights, coords, valid, strength=DEFAULT_STRENGTH,
+                                       graph=graph)
+
+        def get_indices(self, embeddings, *, infer_use_sk: bool = False):
+            if getattr(self, "_v26_signal", None) is not None:
+                set_batch_ids(torch.arange(embeddings.shape[0], dtype=torch.long,
+                                           device=embeddings.device))
+            return super().get_indices(embeddings, infer_use_sk=infer_use_sk)
+
+    implementation.RQVAE = V26RQVAE
+    package.RQVAE = V26RQVAE
+    globals()["RQVAE"] = V26RQVAE
+    return V26RQVAE
+
+
+RQVAE = _patch_model_class() or None

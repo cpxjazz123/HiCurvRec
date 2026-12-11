@@ -1,0 +1,99 @@
+{
+  "schema": "genrec.issue1063.stage2/1",
+  "issue": 1063,
+  "run_id": "stage2_7a169845aa734ff5b53e7fd3714c32dc",
+  "rebound_run_id": "stage2_rebind_62574305873c",
+  "arm": "TIGER_2018_graphrecip_v26_l1assign_rq",
+  "tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphrecip_v26_l1assign_rq",
+  "immutable_source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_rebind_62574305873c/TIGER_2018_graphrecip_v26_l1assign_rq/src",
+  "epochs": 1000,
+  "world_size": 1,
+  "single_card": true,
+  "global_batch": 4096,
+  "micro_batch": 1024,
+  "accumulation": 4,
+  "seed": 42,
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_rebind_62574305873c/TIGER_2018_graphrecip_v26_l1assign_rq/result/item_sids.json",
+    "sha256": "62574305873c6186bf7cb6593fadf687a4b79872671f41582ad2b1149a078a13",
+    "items": 9922
+  },
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_rebind_62574305873c/TIGER_2018_graphrecip_v26_l1assign_rq/result/rqvae_best.pth",
+    "sha256": "2bac3a779116ed3bb40efc7a47216c3ae13851e8fe9513ade592f6d410b1f008"
+  },
+  "sids_for_hgrec": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_rebind_62574305873c/TIGER_2018_graphrecip_v26_l1assign_rq/result/sids_for_hgrec.npy",
+    "sha256": "a96033448d4788c8f61f5ac7b95bef33df561bff8f5fee88597c90756a2bcad4"
+  },
+  "export_manifest": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_rebind_62574305873c/TIGER_2018_graphrecip_v26_l1assign_rq/result/export_manifest.json",
+    "sha256": "b1a2c74a5b65aedf5a7aaed1f0b04cf5ee8dae6772d03d6ec75b46bfb88ba807"
+  },
+  "archive_binding": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_rebind_62574305873c/TIGER_2018_graphrecip_v26_l1assign_rq/result/archive_binding.json",
+    "sha256": "3b86629bde628aeff2947b1df7a680664a8d2076876bc7bde06b955d0e4d6f54"
+  },
+  "collision": 0.04585768998185846,
+  "levels": [
+    {
+      "level": 1,
+      "unique": 242,
+      "collision": 0.975609756097561
+    },
+    {
+      "level": 2,
+      "unique": 254,
+      "collision": 0.9744003225156218
+    },
+    {
+      "level": 3,
+      "unique": 256,
+      "collision": 0.9741987502519653
+    }
+  ],
+  "occupancy": {
+    "l1_unique": 242,
+    "l1_max_bucket": 229,
+    "l2_unique": 254,
+    "l2_max_bucket": 309,
+    "l3_unique": 256,
+    "l3_max_bucket": 97
+  },
+  "edge_weight": {
+    "schema": "genrec.issue1062.v26_l1assign/1",
+    "enabled": true,
+    "strength": 0.1,
+    "identity": {
+      "schema": "genrec.issue1062.v26_l1assign/1",
+      "rule_id": "graph_prior.v26.phase1_target_l1_cost",
+      "strength": 0.1,
+      "local_top_k": 64,
+      "gain": 0.23458945171891962,
+      "local_edges": 138154,
+      "long_range_edges": 92574,
+      "local_share": 0.5987743143441628,
+      "weight_min": 0.8468979378470366,
+      "weight_max": 1.1956165042365114,
+      "edge_fingerprint": "fdacc0e59ca18392be659907"
+    },
+    "context_rows": 2052
+  },
+  "curvature_pnc": {
+    "positive": 851,
+    "negative": 754,
+    "zero": 8317,
+    "total": 9922
+  },
+  "l1_hard_er": null,
+  "l1_hard_er_note": "not available without encoder outputs; Phase 1 also null",
+  "target_digest": "49c1d01c69f3eae544dd35c2f3a0760d9333f1f855856be0674c94fb11ee7130",
+  "target_coverage": 0.20681314251159041,
+  "audit_loss": 0.055335115641355515,
+  "audit_swap_delta": 0.0002586245536804199,
+  "receipt_note": "completion receipt reports world_size=4; native log and summary report world_size=1. The single-card log and metrics are authoritative.",
+  "stage2_metrics": {
+    "path": "results/stage2_RQ-VAE/TIGER_2018_graphrecip_v26_l1assign_rq/stage2_metrics/62574305873c6186bf7cb6593fadf687a4b79872671f41582ad2b1149a078a13.json",
+    "sha256": "24675084e31d0653a4112cd9aeb4a25870927f1b43cfab8af86a8c0e53d42388"
+  }
+}

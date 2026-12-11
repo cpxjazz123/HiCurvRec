@@ -354,7 +354,7 @@ def main() -> None:
     all_embeddings = torch.from_numpy(embeddings)
     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
     config = _tokenizer_config()
-    model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
+    model = V26.RQVAE(config, in_dim=embeddings.shape[1]).to(device)
     if XAVIER_INIT:
         initialize_tiger_weights(model)
 
@@ -395,16 +395,6 @@ def main() -> None:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank,
                     find_unused_parameters=False)
     raw_module = model.module if isinstance(model, DDP) else model
-    l1_graph = GC.load_graph(REPO_ROOT.joinpath(*GC.GRAPH_REL))
-    l1_weights = V26.edge_weights(
-        l1_graph, target_coords.detach().cpu().numpy(), target_valid.detach().cpu().numpy()
-    )
-    l1_signal = V26.install(
-        raw_module, l1_weights, target_coords.detach().cpu().numpy(),
-        target_valid.detach().cpu().numpy(), strength=L1_BIAS_STRENGTH,
-        graph=l1_graph,
-    )
-
     if OPTIMIZER.lower() == "adagrad":
         optimizer = torch.optim.Adagrad(
             list(model.parameters()) + list(head.parameters()), lr=LR, weight_decay=WEIGHT_DECAY
@@ -462,6 +452,15 @@ def main() -> None:
         raw_module.init_codebook(train_embeddings.to(device))
     if world_size > 1:
         dist.barrier()
+    l1_graph = GC.load_graph(REPO_ROOT.joinpath(*GC.GRAPH_REL))
+    l1_weights = V26.edge_weights(
+        l1_graph, target_coords.detach().cpu().numpy(), target_valid.detach().cpu().numpy()
+    )
+    l1_signal = V26.install(
+        raw_module, l1_weights, target_coords.detach().cpu().numpy(),
+        target_valid.detach().cpu().numpy(), strength=L1_BIAS_STRENGTH,
+        graph=l1_graph,
+    )
 
     # Stage3 only consumes the final-epoch weights, so tracking the best
     # collision across epochs would be misleading; keep the last evaluation.
@@ -555,6 +554,7 @@ def main() -> None:
                 layer._skip_ddp_reduce = True
             try:
                 with torch.no_grad():
+                    V26.set_batch_ids(torch.arange(all_embeddings.shape[0], dtype=torch.long, device=device))
                     raw_tokens = raw_module.get_indices(
                         all_embeddings.to(device), infer_use_sk=False
                     ).cpu().numpy().astype(np.int64)
