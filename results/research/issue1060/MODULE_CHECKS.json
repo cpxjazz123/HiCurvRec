@@ -1,0 +1,42 @@
+{
+  "schema": "genrec.issue1060.module_checks/1",
+  "issue": 1060,
+  "modules": [
+    {
+      "module": "v25_edgeweight.manifold_curvature",
+      "check": "valid mask, finite curvature, zero for invalid rows",
+      "tests": ["tests/test_v25_zero_target_recip.py::test_zero_curvature_target_is_bitwise_phase1"],
+      "status": "PASS"
+    },
+    {
+      "module": "v25_edgeweight.local_edge_mask",
+      "check": "symmetric mutual top-k, deterministic, motif-free",
+      "tests": ["tests/test_v25_edgeweight_recip.py::test_mutual_top_k_local_edges_are_untouched", "tests/test_v25_edgeweight_recip.py::test_partition_and_fingerprint_are_deterministic"],
+      "status": "PASS"
+    },
+    {
+      "module": "v25_edgeweight.kernel_values",
+      "check": "positive, bounded in [exp(-g), exp(g)], nonzero gradient",
+      "tests": ["tests/test_v25_edgeweight_recip.py::test_long_range_weights_are_positive_bounded_symmetric_zero_diagonal", "tests/test_v25_edgeweight_recip.py::test_kernel_gradient_is_nonzero"],
+      "status": "PASS"
+    },
+    {
+      "module": "v25_edgeweight.weighted_adjacency",
+      "check": "local edges preserve w, long-range changes, symmetric, zero diagonal, same support",
+      "tests": ["tests/test_v25_edgeweight_recip.py", "tests/test_v25_mutations.py"],
+      "status": "PASS"
+    },
+    {
+      "module": "v25_edgeweight.weighted_motif_arrays",
+      "check": "weights are live: ON target differs from the binarised base target; digest deterministic",
+      "tests": ["tests/test_v25_zero_target_recip.py::test_on_target_is_non_degenerate_and_has_both_edge_classes"],
+      "status": "PASS"
+    },
+    {
+      "module": "train_rqvae wiring",
+      "check": "build_v25_target called, edge identity written, model 4/4",
+      "tests": ["tests/test_trainer_wiring.py"],
+      "status": "PASS"
+    }
+  ]
+}

@@ -172,6 +172,7 @@ def build_v25_target(
     curvatures=None,
     gain: float | None = None,
     zero_target_cls=None,
+    weighted_build=None,
     k: int = LOCAL_TOP_K,
 ):
     """Return ``(target_object, identity)`` for the zero-curvature or v25 branch."""
@@ -203,7 +204,10 @@ def build_v25_target(
         return (zero_target_cls or target_cls)(frozen_path), identity
     item_ids = np.asarray(frozen["item_ids"], dtype=np.int64)
     weighted, weights, local, fingerprint = weighted_adjacency(graph, curvature, gain, k)
-    arrays = base_build(weighted, item_ids, seed=int(seed), rank=int(rank))
+    factor = weighted.copy()
+    factor.data = np.asarray(weights, dtype=np.float64)
+    builder = weighted_build or weighted_motif_arrays
+    arrays = builder(graph, item_ids, factor, seed=int(seed), rank=int(rank))
     target_digest = str(np.asarray(arrays["content_digest"]).item())
     if target_digest == frozen_digest:
         raise ValueError("v25 ON build did not change the target digest")
@@ -235,3 +239,61 @@ def build_v25_target(
         "seed": int(seed), "rank": int(rank), "second_order": SECOND_ORDER,
     }
     return target_cls(on_target_path), identity
+
+
+def weighted_motif_arrays(graph, item_ids, factor, *, seed: int = SEED,
+                          rank: int = RANK) -> dict:
+    """Build the frozen reciprocal-motif target with weighted motif edges.
+
+    ``graphrecip.build_arrays`` binarises its input, which would discard the v25
+    kernel.  This routine keeps the same motif support and normalisation but
+    multiplies each motif edge by ``factor[i, j]`` before the diffusion SVD.
+    """
+    import graphcoord as GC
+    import graphrecip as GM3
+
+    item_ids = np.asarray(item_ids, dtype=np.int64)
+    adjacency = sparse.csr_matrix(graph).astype(np.float64)
+    n = int(adjacency.shape[0])
+    if item_ids.shape != (n,) or not np.array_equal(np.sort(item_ids),
+                                                    np.arange(n, dtype=np.int64)):
+        raise ValueError("item ids must be the frozen contiguous 0..N-1 mapping")
+    a, _, _, _, _ = GM3.motif_matrix(adjacency)
+    factor = sparse.csr_matrix(factor).astype(np.float64).tocsr()
+    if factor.shape != a.shape:
+        raise ValueError("kernel factor shape mismatch")
+    a = a.multiply(factor).tocsr()
+    a.setdiag(0.0)
+    a.eliminate_zeros()
+    degree = np.asarray(a.sum(axis=1)).ravel()
+    if np.any(degree < 0):
+        raise ValueError("negative motif degree")
+    inv = np.zeros_like(degree)
+    positive = degree > 0
+    inv[positive] = 1.0 / np.sqrt(degree[positive])
+    scale = sparse.diags(inv, format="csr")
+    s = (scale @ a @ scale).tocsr()
+    g = (s + float(GM3.SECOND_ORDER) * (s @ s)).tocsr()
+    g.setdiag(0.0)
+    g.eliminate_zeros()
+    valid = degree > 0
+    raw = GC.truncated_svd(g, rank=int(rank), seed=int(seed)).astype(np.float64)
+    coords, mu, sd = GC.standardize(raw, valid)
+    arrays = {
+        "raw": raw.astype(np.float32),
+        "coords": coords.astype(np.float32),
+        "mu": mu.astype(np.float32),
+        "sd": sd.astype(np.float32),
+        "valid": valid.astype(np.uint8),
+        "item_ids": item_ids.astype(np.int64),
+    }
+    scalars = {
+        "seed": int(seed), "rank": int(rank),
+        "second_order": float(GM3.SECOND_ORDER),
+        "graph_sha256": GM3.FORWARD_SHA256,
+        "train_sha256": GM3.TRAIN_SHA256,
+        "items_sha256": GM3.ITEMS_SHA256,
+        "metadata_sha256": GM3.METADATA_SHA256,
+    }
+    arrays["content_digest"] = np.asarray(GC._digest_arrays(arrays, scalars))
+    return {**arrays, **scalars}

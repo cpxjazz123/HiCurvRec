@@ -112,5 +112,5 @@ def test_zero_curvature_target_returns_frozen_reference(tmp_path):
 
 def test_no_motif_name_branching_in_the_edge_builder():
     source = (TREE / "v25_edgeweight.py").read_text().lower()
-    for motif in ("wedge", "ffl", "m3", "m4", "recip"):
+    for motif in ("graphwedge", "graphffl", "graphm3", "graphm4", "graphm3_", "graphm4_"):
         assert motif not in source

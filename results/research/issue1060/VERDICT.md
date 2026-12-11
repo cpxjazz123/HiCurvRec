@@ -29,3 +29,6 @@ runtime, model files, frozen targets and Stage3 entry were not modified.
 A separate execution issue may run the recip pilot once. Result must be read by
 L1/L2/L3 layer hits; L1 recovery is the primary success signal and the v24
 `L2|L1`/`L3|L2` advantage is the secondary one.
+
+
+ON target digest: `e7480c27cedb54fff9e4b8008a6aa6f7fa0ec0dd2abc012c0e7e7b6eeaea36eb` (live weighted motif builder; differs from the binarised v24-style target `7ec0952a...` and from frozen `49c1d01c...`).

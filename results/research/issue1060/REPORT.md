@@ -34,3 +34,6 @@ Trainer wiring is minimal: `import v25_edgeweight as EW`,
 
 No Stage2, SID export, Stage3, Stage4, R2, replay, second seed, or other motif.
 This issue is implementation-only by its own text.
+
+
+ON target digest: `e7480c27cedb54fff9e4b8008a6aa6f7fa0ec0dd2abc012c0e7e7b6eeaea36eb` (live weighted motif builder; differs from the binarised v24-style target `7ec0952a...` and from frozen `49c1d01c...`).

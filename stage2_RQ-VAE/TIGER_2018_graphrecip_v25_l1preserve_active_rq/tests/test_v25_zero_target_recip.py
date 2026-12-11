@@ -40,6 +40,7 @@ def test_zero_curvature_target_is_bitwise_phase1(tmp_path):
 def test_on_target_is_non_degenerate_and_has_both_edge_classes(tmp_path):
     frozen, reference = _frozen()
     graph = GC.load_adjacency(ROOT / "assets" / "behavior_graph_2018" / "undirected.npz")
+    binarized = GM3.build_arrays(graph, reference["item_ids"], seed=42, rank=32)
     target, identity = EW.build_v25_target(
         frozen_path=frozen, graph=graph,
         base_build=GM3.build_arrays, target_cls=GM3.RecipTarget,
@@ -53,6 +54,9 @@ def test_on_target_is_non_degenerate_and_has_both_edge_classes(tmp_path):
     assert identity["local_edges"] + identity["long_range_edges"] == graph.nnz
     assert 0.0 < identity["local_share"] < 1.0
     assert identity["target_digest"] != identity["frozen_digest"]
+    # The v24-style base builder binarises the graph; v25 must not silently
+    # reduce to that inert target.
+    assert identity["target_digest"] != str(binarized["content_digest"].item())
     assert Path(identity["target_path"]).is_file()
     assert target.digest == identity["target_digest"]
     assert target.coverage > 0.0
