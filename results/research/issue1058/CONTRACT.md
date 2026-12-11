@@ -1,10 +1,15 @@
-# Issue #1058 contract — v24 pure-manifold edge-weight curvature
+# Issue #1058 contract — v24 pilot-first pure-manifold edge-weight curvature
 
-## Source boundary
+## Scope
 
-Each candidate starts from the corresponding Phase 1 single-card Euclidean tree
-under `stage2_RQ-VAE/euclidean_5motif/`. No `_archive`, `graphcoord`,
-`graphcoord_curvature`, or `curvature_5motif` file is copied.
+Pilot-first (2026-12-11): only the first pilot motif is implemented now, using
+the existing order default: **recip**. The other four motifs are not
+implemented and no further active trees are created.
+
+Source boundary: the pilot tree is copied file-by-file from
+`stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq`. No
+`_archive`, `graphcoord`, `graphcoord_curvature`, or `curvature_5motif` file is
+used as a copy source.
 
 ## Mechanism
 
@@ -45,5 +50,6 @@ digest without running the edge builder. The zero path is bitwise, not an
 
 ## Budget
 
-Forbidden in this issue: formal Stage2, SID export/admission, Stage3, Stage4,
-and formal 2x520 graph-regime probes. The only optional gate is not used here.
+Forbidden: formal Stage2, SID export/admission, Stage3, Stage4, and formal
+2x520 graph-regime probes. No additional motif is implemented until the pilot
+passes whitebox audit and the next-segment gate.

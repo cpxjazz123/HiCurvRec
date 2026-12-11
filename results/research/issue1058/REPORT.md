@@ -1,19 +1,11 @@
-# Issue #1058 report — v24 pure-manifold edge-weight curvature
+# Issue #1058 report — v24 recip pilot
 
-## What was implemented
+## Scope
 
-Five active trees were copied file-by-file from the corresponding Phase 1
-Euclidean single-card trees:
-
-- `TIGER_2018_graphm3_v24_edgeweight_active_rq`
-- `TIGER_2018_graphm4_v24_edgeweight_active_rq`
-- `TIGER_2018_graphffl_v24_edgeweight_active_rq`
-- `TIGER_2018_graphwedge_v24_edgeweight_active_rq`
-- `TIGER_2018_graphrecip_v24_edgeweight_active_rq`
-
-Each has `v24_edgeweight.py` (identical SHA across trees), trainer wiring, and
-`RESEARCH_ALWAYS_ON = True`. No file from `graphcoord/`, `_archive/`, or
-`curvature_5motif/` was used as a copy source.
+Pilot-first: only **recip** is implemented. No other motif active tree was
+created. The pilot tree is
+`stage2_RQ-VAE/TIGER_2018_graphrecip_v24_edgeweight_active_rq`, copied
+file-by-file from the Phase 1 Euclidean reciprocal tree.
 
 ## Mechanism
 
@@ -26,18 +18,18 @@ g = 1 / (1 + std_valid(c))
 ```
 
 `c=0` or `g=0` returns frozen Phase 1 arrays and digest without running the
-builder. Non-zero branch symmetrises, zeroes the diagonal, and validates
+builder. The non-zero branch symmetrises, zeroes the diagonal, and validates
 positive finite weights before the frozen diffusion/SVD path.
 
 ## Evidence
 
-- `TREE_MANIFEST.json`: 5/5 resolver visibility, model 20/20, source/trainer
-  hashes, frozen target SHA, ON target identities.
-- `TREE_MANIFEST.json.records[*].target_identity`: gain, edge fingerprint,
+- `TREE_MANIFEST.json`: resolver visibility, model 4/4, module/trainer hashes,
+  frozen target SHA, ON target identity.
+- `TREE_MANIFEST.json.records[0].target_identity`: gain, edge fingerprint,
   kernel activity, target digest.
-- `smoke/*_ddp.log`: gloo world=4.
-- `smoke/*_cuda.log`: single-card CUDA.
-- `DIAGNOSIS.md`, `HYPOTHESES.json`, `RUN_LOG.md`, `VERDICT.md`.
+- `smoke/graphrecip_ddp.log`: gloo world=4.
+- `smoke/graphrecip_cuda.log`: single-card CUDA.
+- `DIAGNOSIS.md`, `HYPOTHESES.json`, `RUN_LOG.md`, `TEST_LOG.md`, `VERDICT.md`.
 
 ## Not run
 

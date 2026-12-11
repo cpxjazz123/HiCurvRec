@@ -1,28 +1,20 @@
 # Issue #1058 test and smoke log
 
-## Active-tree pytest
-
-Each command was run from its tree with `genrec_env_v2`:
+## Recip pilot pytest
 
 ```text
 pytest tests -q
-m3:    49 passed
-m4:    46 passed
-ffl:   44 passed
-wedge: 44 passed
-recip: 69 passed (one NumPy deprecation warning)
+69 passed, 1 warning in 8.04s
 ```
 
-The v24-specific tests are `tests/test_v24_edgeweight_<motif>.py`,
-`tests/test_v24_zero_target_<motif>.py`, and the existing tree suites.
+The v24-specific tests are `tests/test_v24_edgeweight_graphrecip.py` and
+`tests/test_v24_zero_target_recip.py`; both passed.
 
 ## Single-card CUDA
 
 ```text
 V24_CUDA_OK device=NVIDIA A100-SXM4-80GB loss=4.65176811
 ```
-
-Run for graphm3, graphm4, graphffl, graphwedge, graphrecip.
 
 ## CPU gloo DDP
 
@@ -32,7 +24,7 @@ Command:
 python -m torch.distributed.run --nproc_per_node=4 scripts/v24_smoke.py --ddp
 ```
 
-Output for each tree:
+Output:
 
 ```text
 V24_DDP_OK world=4 loss=4.65176811
@@ -40,9 +32,9 @@ V24_DDP_OK world=4 loss=4.65176811
 
 All ranks connected to 3 peer ranks; no non-finite or zero gradients.
 
-## Target builds
+## Target build
 
-All five builds produced `branch=ON`, `kernel_active=true`,
-`kernel_weight_all_one=false`, positive bounded kernels, edge fingerprints, and
-target digests different from the frozen Phase 1 digests. Full values are in
-`TREE_MANIFEST.json`.
+The pilot produced `branch=ON`, `kernel_active=true`,
+`kernel_weight_all_one=false`, positive bounded edge weights, an edge
+fingerprint, and a target digest different from the frozen Phase 1 digest.
+Full values are in `TREE_MANIFEST.json`.

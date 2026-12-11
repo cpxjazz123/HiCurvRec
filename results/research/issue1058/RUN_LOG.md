@@ -1,16 +1,16 @@
-# Issue #1058 run log
+# Issue #1058 run log — recip pilot
 
 ## Commands and results
 
 | command | result |
 |---|---|
-| `pytest <each>/tests/test_v24_edgeweight_<motif>.py -q` | 20 passed |
-| `pytest <each>/tests/test_v24_zero_target_<motif>.py -q` | 5 passed |
-| `pytest tests -q` in each v24 tree | m3 49, m4 46, ffl 44, wedge 44, recip 69 passed |
-| `python scripts/v24_smoke.py` | CUDA OK on A100 for all five |
-| `python -m torch.distributed.run --nproc_per_node=4 scripts/v24_smoke.py --ddp` | DDP_OK world=4 for all five |
-| `stage2_trees()` | five v24 arms visible |
-| model comparison | 20/20 byte-identical |
-| target build | five ON identities; each digest differs from frozen |
+| `pytest tests -q` in the recip pilot | 69 passed (one NumPy deprecation warning) |
+| `pytest tests/test_v24_edgeweight_graphrecip.py -q` | included; core invariants and gradcheck |
+| `pytest tests/test_v24_zero_target_recip.py -q` | included; zero-curvature target is bitwise Phase 1 |
+| `python scripts/v24_smoke.py` | CUDA OK on A100 |
+| `python -m torch.distributed.run --nproc_per_node=4 scripts/v24_smoke.py --ddp` | DDP_OK world=4 |
+| `stage2_trees()` | one v24 pilot arm visible |
+| model comparison | 4/4 byte-identical |
+| target build | ON identity; digest differs from frozen |
 
 No Stage2/SID/Stage3/Stage4 training or formal probe was launched.
