@@ -1,0 +1,90 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_graphrecip_v27_l3refine_rq",
+  "run_id": "stage2_b1879720c2204a1e923a03212d9de622",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b1879720c2204a1e923a03212d9de622/TIGER_2018_graphrecip_v27_l3refine_rq/result/item_sids.json",
+    "sha256": "e571c60c87256a0e1aa255c21562b8124df0262f207c7e321d4b4f45407ef040"
+  },
+  "stage2_run_id": "stage2_b1879720c2204a1e923a03212d9de622",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b1879720c2204a1e923a03212d9de622/TIGER_2018_graphrecip_v27_l3refine_rq/result/item_sids.json",
+  "sid_sha256": "e571c60c87256a0e1aa255c21562b8124df0262f207c7e321d4b4f45407ef040",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": null,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l1_distinct": 254,
+  "distinct_l2_prefixes": 6240,
+  "distinct_trigrams": 9479,
+  "distinct_full": 9922,
+  "l3_collision": 0.04464825639991932,
+  "l4_collision": 0.0,
+  "levels": [
+    {
+      "level": 1,
+      "unique": 254,
+      "collision": 0.9744003225156218
+    },
+    {
+      "level": 2,
+      "unique": 255,
+      "collision": 0.9742995363837936
+    },
+    {
+      "level": 3,
+      "unique": 256,
+      "collision": 0.9741987502519653
+    }
+  ],
+  "occupancy": {
+    "l1_unique": 254,
+    "l1_max_bucket": 239,
+    "l2_unique": 255,
+    "l2_max_bucket": 254,
+    "l3_unique": 256,
+    "l3_max_bucket": 102
+  },
+  "l1_signal": {
+    "schema": "genrec.issue1062.v26_l1assign/1",
+    "enabled": true,
+    "strength": 0.1,
+    "identity": {
+      "schema": "genrec.issue1062.v26_l1assign/1",
+      "rule_id": "graph_prior.v26.phase1_target_l1_cost",
+      "strength": 0.1,
+      "local_top_k": 64,
+      "gain": 0.23458945171891962,
+      "local_edges": 138154,
+      "long_range_edges": 92574,
+      "local_share": 0.5987743143441628,
+      "weight_min": 0.8468979378470366,
+      "weight_max": 1.1956165042365114,
+      "edge_fingerprint": "fdacc0e59ca18392be659907"
+    },
+    "context_rows": 2052
+  },
+  "l3_signal": {
+    "schema": "genrec.issue1064.v27_l3refine/1",
+    "enabled": true,
+    "strength": 0.08,
+    "identity": {
+      "schema": "genrec.issue1064.v27_l3refine/1",
+      "rule_id": "graph_prior.v27.gated_l3_refinement",
+      "strength": 0.08,
+      "gate_scale": 1.0,
+      "context_rows": 1026,
+      "gate_mean": 0.46223567324285697,
+      "gate_max": 1.0,
+      "local_edges": 142348,
+      "long_range_edges": 88380
+    },
+    "context_rows": 1026
+  },
+  "notes": {
+    "l1_hard_er": "unavailable without encoder outputs; Phase 1 also null",
+    "l1_prefix_hits": "diagnostic only, not measured"
+  }
+}
