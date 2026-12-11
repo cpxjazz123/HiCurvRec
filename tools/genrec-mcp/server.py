@@ -790,7 +790,7 @@ def stage2_trees() -> list[Path]:
         item for item in STAGE2_ROOT.iterdir()
         if item.is_dir() and (item / "train_rqvae.py").is_file()
     ]
-    for group in ("reproduce", "kgeo_v23_unified"):
+    for group in ("reproduce",):
         container = STAGE2_ROOT / group
         if container.is_dir():
             trees.extend(

@@ -80,11 +80,10 @@ def _paths(repo, run_id, arm):
     }
 
 
-FORMAL_CONTAINERS = ("", "reproduce", "kgeo_v23_unified")
+FORMAL_CONTAINERS = ("", "reproduce")
 
 
 def is_formal_source(repo, tree) -> bool:
-    """Issue #1004: grouped K_geo v23 arms are formal candidates too."""
     root = Path(repo).resolve() / "stage2_RQ-VAE"
     return Path(tree).resolve().parent in {root / name for name in FORMAL_CONTAINERS}
 
