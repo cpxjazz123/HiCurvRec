@@ -1,0 +1,85 @@
+{
+  "schema": "genrec.issue1074.stage2/1",
+  "issue": 1074,
+  "run_id": "stage2_6a5b8806fe4b4217919cc3a4ce42d267",
+  "arm": "TIGER_2018_graphrecip_v32_trigram_rq",
+  "tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphrecip_v32_trigram_rq",
+  "immutable_source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6a5b8806fe4b4217919cc3a4ce42d267/TIGER_2018_graphrecip_v32_trigram_rq/src",
+  "epochs": 1000,
+  "world_size": 1,
+  "single_card": true,
+  "seed": 42,
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6a5b8806fe4b4217919cc3a4ce42d267/TIGER_2018_graphrecip_v32_trigram_rq/result/item_sids.json",
+    "sha256": "5e65664cc289794bf4c3bb7233ebb8b6aa8b6690ee99f9271caa4c4e81fbc0f8",
+    "items": 9922
+  },
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6a5b8806fe4b4217919cc3a4ce42d267/TIGER_2018_graphrecip_v32_trigram_rq/result/rqvae_best.pth",
+    "sha256": "f1ed1b66a56f09cde5b159daf1b6dab0e0735693c99cde566ff5d3d92cc5a05e"
+  },
+  "sids_for_hgrec": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6a5b8806fe4b4217919cc3a4ce42d267/TIGER_2018_graphrecip_v32_trigram_rq/result/sids_for_hgrec.npy",
+    "sha256": "f33e318045d64edbffb9eddd7ec8690929d27efd69f40b82b60ece486d9bc117"
+  },
+  "export_manifest": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_6a5b8806fe4b4217919cc3a4ce42d267/TIGER_2018_graphrecip_v32_trigram_rq/result/export_manifest.json",
+    "sha256": "1b163dc293a7fc3ca3c9db6d770a16d5f7628a53d3f2e7708537359570169d07"
+  },
+  "collision": 0.04978834912316066,
+  "raw_unique": 9428,
+  "raw_total": 9922,
+  "occupancy": {
+    "l1_unique": 251,
+    "l1_max_bucket": 206,
+    "l2_unique": 256,
+    "l2_max_bucket": 300,
+    "l3_unique": 256,
+    "l3_max_bucket": 102
+  },
+  "target": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/issue956/graphrecip_k64_base_coords.npz",
+    "digest": "49c1d01c69f3eae544dd35c2f3a0760d9333f1f855856be0674c94fb11ee7130",
+    "coverage": 0.20681314251159041
+  },
+  "trigram": {
+    "schema": "genrec.issue1073.v32_trigram/1",
+    "rule_id": "training.v32.stopgrad_full_sid_trigram_discriminability",
+    "items": 9922,
+    "distinct_trigrams": 9428,
+    "trigram_coverage": 0.9502116508768393,
+    "trigram_entropy": 9.123302497490027,
+    "trigram_entropy_normalized": 0.9913928594314114,
+    "trigram_collision": 0.04978834912316066,
+    "max_trigram_bucket": 11,
+    "prefixes": 6090,
+    "max_prefix_bucket": 20,
+    "l3_unique": 256,
+    "l3_max_bucket": 102,
+    "strength": 0.1,
+    "temperature": 0.03
+  },
+  "l1_signal": {
+    "schema": "genrec.issue1062.v26_l1assign/1",
+    "enabled": true,
+    "strength": 0.1,
+    "identity": {
+      "schema": "genrec.issue1062.v26_l1assign/1",
+      "rule_id": "graph_prior.v26.phase1_target_l1_cost",
+      "strength": 0.1,
+      "local_top_k": 64,
+      "gain": 0.23458945171891962,
+      "local_edges": 138154,
+      "long_range_edges": 92574,
+      "local_share": 0.5987743143441628,
+      "weight_min": 0.8468979378470366,
+      "weight_max": 1.1956165042365114,
+      "edge_fingerprint": "fdacc0e59ca18392be659907"
+    },
+    "context_rows": 2052
+  },
+  "layer_record": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_graphrecip_v32_trigram_rq/stage2_metrics/5e65664cc289794bf4c3bb7233ebb8b6aa8b6690ee99f9271caa4c4e81fbc0f8.json",
+    "sha256": "9ff6f22c24b34d1c37fc33dfeb0de2477a06aad48d3f8137f295e6315e327f00"
+  }
+}
