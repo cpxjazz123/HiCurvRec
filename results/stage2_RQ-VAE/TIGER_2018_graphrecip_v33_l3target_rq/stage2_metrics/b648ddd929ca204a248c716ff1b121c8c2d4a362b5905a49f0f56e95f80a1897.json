@@ -1,0 +1,104 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_graphrecip_v33_l3target_rq",
+  "run_id": "stage2_e0067909791343588e77eb1d6f46b2ba",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e0067909791343588e77eb1d6f46b2ba/TIGER_2018_graphrecip_v33_l3target_rq/result/item_sids.json",
+    "sha256": "b648ddd929ca204a248c716ff1b121c8c2d4a362b5905a49f0f56e95f80a1897"
+  },
+  "stage2_run_id": "stage2_e0067909791343588e77eb1d6f46b2ba",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e0067909791343588e77eb1d6f46b2ba/TIGER_2018_graphrecip_v33_l3target_rq/result/item_sids.json",
+  "sid_sha256": "b648ddd929ca204a248c716ff1b121c8c2d4a362b5905a49f0f56e95f80a1897",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": null,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l1_distinct": 252,
+  "distinct_l2_prefixes": 6096,
+  "distinct_trigrams": 9434,
+  "distinct_full": 9922,
+  "l3_collision": 0.04918363233219114,
+  "l4_collision": 0.0,
+  "levels": [
+    {
+      "level": 1,
+      "unique": 252,
+      "collision": 0.9746018947792784
+    },
+    {
+      "level": 2,
+      "unique": 6096,
+      "collision": 0.3856077403749244
+    },
+    {
+      "level": 3,
+      "unique": 9434,
+      "collision": 0.04918363233219114
+    },
+    {
+      "level": 4,
+      "unique": 9922,
+      "collision": 0.0
+    }
+  ],
+  "occupancy": {
+    "l1_unique": 252,
+    "l1_max_bucket": 212,
+    "l2_unique": 255,
+    "l2_max_bucket": 22,
+    "l3_unique": 256,
+    "l3_max_bucket": 12
+  },
+  "l1_signal": {
+    "schema": "genrec.issue1062.v26_l1assign/1",
+    "enabled": true,
+    "strength": 0.1,
+    "identity": {
+      "schema": "genrec.issue1062.v26_l1assign/1",
+      "rule_id": "graph_prior.v26.phase1_target_l1_cost",
+      "strength": 0.1,
+      "local_top_k": 64,
+      "gain": 0.23458945171891962,
+      "local_edges": 138154,
+      "long_range_edges": 92574,
+      "local_share": 0.5987743143441628,
+      "weight_min": 0.8468979378470366,
+      "weight_max": 1.1956165042365114,
+      "edge_fingerprint": "fdacc0e59ca18392be659907"
+    },
+    "context_rows": 2052
+  },
+  "l3_signal": {
+    "schema": "genrec.issue1075.v33_l3target/1",
+    "rule_id": "target.v33.forman_curvature_l3_residual",
+    "gain": 0.1,
+    "items": 9922,
+    "valid": 2052,
+    "frozen_digest": "bc09e02f8185bbb7896bc39a3457c9669339d759ca4dd75a54e31961e6d08d97",
+    "target_digest": "c8b1fffa3ba09fa8125fdc1a5e132f22651f6d374d486ba52fd9e9a3c42d41c7",
+    "l1_l2_bitwise_phase1": true,
+    "residual_norm": 11.182933748909859,
+    "residual_max_abs": 1.0,
+    "matrix_symmetric": true,
+    "matrix_zero_diagonal": true,
+    "matrix_max_abs": 1.0,
+    "matrix_rank": 32,
+    "matrix_eigen_min": -1.8234602922753491,
+    "matrix_eigen_max": 1.347817886617483,
+    "loss_strength": 0.01
+  },
+  "v26_prefix_comparison": {
+    "l1_equal": 0.005442451118726063,
+    "l2_prefix_equal": 0.0,
+    "l3_equal": 0.004031445273130417,
+    "full_equal": 0.0,
+    "l3_changed": 9882
+  },
+  "notes": {
+    "l1_hard_er": "unavailable without encoder outputs; Phase 1 also null",
+    "l1_prefix_hits": "diagnostic only, not measured"
+  }
+}
