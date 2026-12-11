@@ -7,7 +7,7 @@ import sys
 from tools.mcp_shared.core import REPO, PROTOCOL_VERSION, SERVER_VERSION
 
 TOOLS: dict[str, dict] = {}
-SERVER_NAME = "genrec-mcp"
+SERVER_NAME = "genrec"
 
 
 def tool_schema(name: str) -> dict:
@@ -123,11 +123,11 @@ def serve(tools: dict, server_name: str) -> None:
         try:
             message = json.loads(line)
         except ValueError as exc:
-            print(f"[genrec-mcp] bad json: {exc}", file=sys.stderr, flush=True)
+            print(f"[genrec] bad json: {exc}", file=sys.stderr, flush=True)
             continue
         try:
             handle(message)
         except Exception as exc:
-            print(f"[genrec-mcp] handler error: {exc}", file=sys.stderr, flush=True)
+            print(f"[genrec] handler error: {exc}", file=sys.stderr, flush=True)
             if message.get("id") is not None:
                 respond(message["id"], error={"code": -32603, "message": str(exc)})

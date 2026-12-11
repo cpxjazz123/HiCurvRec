@@ -13,7 +13,7 @@
 | 项 | 现状 |
 |---|---|
 | 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py`(十机制复现为 `stage2_RQ-VAE/reproduce/<ARM>/train_rqvae.py`)→ `tools/stage2_runtime/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
-| MCP 服务 | 三个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop` + `stage2_determinism_phase_a`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
+| MCP 服务 | 两个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop` + `stage2_determinism_phase_a`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`) |
 | 确定性 | MCP 子进程默认 `GENREC_DETERMINISTIC=1`;Stage2/Stage3 正式 Popen **之前**跑确定性门禁(§102),失败即 `refused`/`started:false`,不启动训练 |
 | 轻量 test | `GENREC_COUNT_ONLY=1` 只写 `test_final.json` 的 `layer_hits`,不写 predictions/shard/派生表/manifest、不 merge、不 replay(§103) |
 | `tools/mcp_shared/` | MCP transport、路径/环境、GPU、确定性内核 |
@@ -180,7 +180,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 ## 8. MCP 运维(改了 `tools/` 源码后必须做)
 
 52. MCP Server 是 harness(`omp`)拉起的 stdio 子进程,只 import 一次代码;改了 `tools/` 下的源码后,
-    已在运行的进程仍是旧代码。当前有三个服务:`genrec`、`stage2`、`stage3`。
+    已在运行的进程仍是旧代码。当前有两个服务:`stage2`、`stage3`。
     52a. Stage2 服务当前暴露 `stage2_start/status/stop` 与 `stage2_determinism_phase_a`;后者用于手动
     2×10-epoch Phase A,正式门禁由 worker 自动执行(§102)。`tools/mcp_shared/determinism/` 或 MCP 启动
     路径改动后,必须重载对应 server 并实测一次工具调用;新增/删除工具面时在终端 `/mcp reload`。
@@ -188,12 +188,12 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 54. 定位与重载:
 
     ```bash
-    OLD=$(pgrep -f 'genrec-mcp/server.py' | head -1)   # 或 tools/stage2|stage3/server.py
+    OLD=$(pgrep -f 'tools/stage2/server.py' | head -1)   # 或 tools/stage2|stage3/server.py
     ps -o pid,ppid,cmd -p "$OLD"                        # 父进程必须是 omp
     kill -TERM "$OLD"
-    for i in $(seq 10); do sleep 3; NEW=$(pgrep -f 'genrec-mcp/server.py' | head -1); \
+    for i in $(seq 10); do sleep 3; NEW=$(pgrep -f 'tools/stage2/server.py' | head -1); \
       [ -n "$NEW" ] && [ "$NEW" != "$OLD" ] && break; done
-    pgrep -f 'genrec-mcp/server.py'
+    pgrep -f 'tools/stage2/server.py'
     ```
 
     **新增或删除 server** 时,单个进程重启不会重新发现 `.omp/mcp.json`;需要在终端执行 `/mcp reload`
@@ -310,7 +310,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
       **仅在十机制复现(#354)的后续迭代中,直接在这棵树里改代码,不得重新复制新树**;历史版本由每次运行在
       `results/stage2_RQ-VAE/_runs/<run_id>/<arm>/src` 的源码快照留证。**此原地规则只适用于十机制复现**:
       其他任何新机制仍严格按 §19b 从冻结基线复制独立候选树、不得原地修改或复用已有候选树;`stage2_start`/`stage2_status` 接受 `stage2_RQ-VAE/reproduce/<ARM>/` 这一层
-      (解析实现在 `tools/genrec-mcp/server.py::stage2_trees/resolve_stage2_tree`)。
+      (解析实现在 `tools/stage2_runtime/service.py::stage2_trees/resolve_stage2_tree`)。
     其余活跃臂必须是 `stage2_RQ-VAE/<ARM>/` 的直接子目录;
     归档用 `git mv`,移动后同步所有引用该树路径的常量、提示词与文档。
 ## 15. 工具分布（2026-12-11 owner 指令）

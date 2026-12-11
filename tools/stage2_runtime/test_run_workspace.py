@@ -131,7 +131,7 @@ class RunWorkspaceTests(unittest.TestCase):
 
 def server():
     spec=importlib.util.spec_from_file_location('issue252_workspace_server',
-                                               ROOT/'tools/genrec-mcp/server.py')
+                                               ROOT/'tools/stage2_runtime/service.py')
     module=importlib.util.module_from_spec(spec)
     sys.modules['issue252_workspace_server']=module
     spec.loader.exec_module(module)

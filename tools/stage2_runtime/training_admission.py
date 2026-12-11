@@ -116,7 +116,7 @@ def _production_binding(repo, tree):
     # even when the new file is not yet a statically visible import.
     directories = {str(_runtime_tools(repo, _policy(tree)).relative_to(repo)),
                    'tools/stage2_runtime',
-                   'tools/stage2_identity', 'tools/genrec-mcp', 'tools/stage2', 'tools/stage3'}
+                   'tools/stage2_identity', 'tools/stage2', 'tools/stage3'}
     for directory in sorted(directories):
         for path in (repo / directory).rglob('*.py'):
             if {'tests', '__pycache__'} & set(path.parts) or path.name.startswith('test_'):

@@ -92,4 +92,4 @@ write xd://mcp__stage2_stage2_status
 
 按 skill `stage2-start-mcp` 走：`stage2_start(source_dir=.../TIGER_<名>)` → `smoke_pending` → 每 60 秒 `stage2_status` 到 `running`，再按该 skill 的判据盯到 `finished`。
 
-注意：启动前若改过 `tools/genrec-mcp/server.py`，需先 `/mcp reconnect genrec`，否则挂载进程仍在跑旧代码。
+注意：启动前若改过 `tools/stage2_runtime/service.py`，需先 `/mcp reconnect stage2`，否则挂载进程仍在跑旧代码。

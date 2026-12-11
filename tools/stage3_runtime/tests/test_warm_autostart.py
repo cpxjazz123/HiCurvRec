@@ -16,7 +16,7 @@ HARNESS_DIR = REPO / "results/research/_mcp_runtime"
 
 def _load_shared():
     spec = importlib.util.spec_from_file_location(
-        "genrec_shared_server", REPO / "tools/genrec-mcp/server.py")
+        "genrec_shared_server", REPO / "tools/stage3_runtime/service.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules["genrec_shared_server"] = module
     spec.loader.exec_module(module)

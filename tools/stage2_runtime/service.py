@@ -1,7 +1,7 @@
 from __future__ import annotations
 from tools.mcp_shared.core import *
 from tools.stage2_identity import *
-STAGE2_SMOKE_TEMPLATE = '''"""One-epoch gradient smoke for one Stage2 tree, run by genrec-mcp.
+STAGE2_SMOKE_TEMPLATE = '''"""One-epoch gradient smoke for one Stage2 tree, run by the Stage2 runtime.
 
 Runs the tree's own trainer for a single epoch on its real data with the
 behaviour ramps activated and every output redirected out of the repository.
@@ -767,7 +767,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
 
 STAGE2_WORKER_TEMPLATE = '''"""Detached Stage2 worker: run the smoke, then launch when it passes.
 
-Started by genrec-mcp's stage2_start so the tool call returns immediately. This
+Started by the Stage2 runtime stage2_start so the tool call returns immediately. This
 process owns nothing but the sequence after the archive step; the verdict is
 written back into the server's state file and read with stage2_status.
 """

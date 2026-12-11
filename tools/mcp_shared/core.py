@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_NAME = "genrec-mcp"
+SERVER_NAME = "genrec"
 SERVER_VERSION = "1.0.0"
 
 REPO = next(p for p in Path(__file__).resolve().parents
@@ -64,7 +64,7 @@ STAGE2_LIVENESS_TIMEOUT_S = 420
 #: The frozen default rendezvous port of a Stage 2 job (mirrors the contract).
 STAGE2_PORT_CONTRACT = 50202
 
-STATE_DIR = Path(os.path.expanduser("~/.cache/genrec-mcp"))
+STATE_DIR = Path(os.path.expanduser("~/.cache/genrec-runtime"))
 # Generated framework drivers stay inside the repository (§86).
 HARNESS_DIR = REPO / "results/research/_mcp_runtime"
 STAGE2_SMOKE_CACHE_DIR = HARNESS_DIR / "smoke_cache"

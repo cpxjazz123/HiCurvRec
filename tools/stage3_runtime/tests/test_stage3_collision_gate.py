@@ -16,9 +16,7 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "genrec-mcp"))
-
-import server  # noqa: E402
+from tools.stage3_runtime import service as server
 
 BASE = ROOT / "results" / "stage2_RQ-VAE"
 ITEMS = 24587  # the gate compares the SID against stage1's own embedding table
@@ -124,7 +122,7 @@ def test_the_launch_state_carries_the_waiver_and_the_measured_collision():
     """The persisted launch state must carry the waiver, not just the return value.
 
     A6 entered Stage 3 outside the gate; the only durable trace is
-    ``.cache/genrec-mcp/stage3__<variant>.json``.  If the waiver is missing there the
+    ``.cache/genrec-runtime/stage3__<variant>.json``.  If the waiver is missing there the
     run cannot be told apart from a normal pass after the fact, so
     ``tool_stage3_start`` must copy it into the state it saves.
     """

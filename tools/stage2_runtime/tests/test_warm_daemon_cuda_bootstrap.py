@@ -46,7 +46,7 @@ def test_launcher_marks_the_daemon_environment():
 def test_stage3_daemon_env_marks_the_parent():
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "genrec_mcp_server_for_test", REPO / "tools" / "genrec-mcp" / "server.py")
+        "genrec_mcp_server_for_test", REPO / "tools" / "stage2_runtime" / "service.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     src = module.HARNESS_TEMPLATE.format(

@@ -14,7 +14,7 @@ COUNTER=itertools.count()
 
 def server():
     name='issue251_cache_server_'+str(next(COUNTER))
-    spec=importlib.util.spec_from_file_location(name,ROOT/'tools/genrec-mcp/server.py')
+    spec=importlib.util.spec_from_file_location(name,ROOT/'tools/stage2_runtime/service.py')
     module=importlib.util.module_from_spec(spec);sys.modules[name]=module
     spec.loader.exec_module(module)
     return module

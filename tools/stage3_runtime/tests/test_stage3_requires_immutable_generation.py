@@ -15,9 +15,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "genrec-mcp"))
-
-import server  # noqa: E402
+from tools.stage3_runtime import service as server
 
 BASE = ROOT / "results" / "stage2_RQ-VAE"
 

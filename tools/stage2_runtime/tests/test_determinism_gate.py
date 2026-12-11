@@ -15,13 +15,20 @@ PY3 = sys.executable
 def _server():
     before = dict(os.environ)
     spec = importlib.util.spec_from_file_location(
-        "mcp_server_issue988", REPO / "tools" / "genrec-mcp" / "server.py")
+        "mcp_server_issue988", REPO / "tools" / "stage2_runtime" / "service.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules['mcp_server_issue988'] = module
     spec.loader.exec_module(module)
+    from tools.mcp_shared.core import _stage2_finished
+    module._stage2_finished = _stage2_finished
     os.environ.clear()
     os.environ.update(before)
     return module
+
+
+def _stage3_server():
+    from tools.stage3_runtime import service
+    return service
 
 
 def test_stage2_gate_passes_and_fails_closed(tmp_path, monkeypatch):
@@ -61,7 +68,7 @@ def test_stage2_worker_refuses_before_creating_the_trainer():
 
 
 def test_stage3_probe_harness_is_two_epoch_scratch(tmp_path, monkeypatch):
-    server = _server()
+    server = _stage3_server()
     monkeypatch.setattr(server, "HARNESS_DIR", tmp_path / "harness")
     out = tmp_path / "probe_out"
     harness = server.write_stage3_determinism_harness(
@@ -89,7 +96,7 @@ def _fake_harness(path: Path, varying: bool) -> None:
 
 
 def test_stage3_gate_passes_on_identical_and_fails_on_diverged(tmp_path):
-    server = _server()
+    server = _stage3_server()
     for varying, expected in ((False, "passed"), (True, "failed")):
         harness = tmp_path / f"harness_{varying}.py"
         _fake_harness(harness, varying)
@@ -110,7 +117,7 @@ def test_stage2_status_does_not_touch_the_stage3_gate_reader():
 
 
 def test_stage3_gate_file_is_visible_to_status(tmp_path, monkeypatch):
-    server = _server()
+    server = _stage3_server()
     monkeypatch.setattr(server, "RESULT3_ROOT", tmp_path)
     gate = {"status": "failed", "compare": {"epoch_loss_sha": False}}
     path = server.write_stage3_determinism_gate("ARM_V", gate, "/data/item_sids.json")

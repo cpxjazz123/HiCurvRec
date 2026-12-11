@@ -16,7 +16,7 @@ description: Use when starting or watching a Stage3 HG-Rec run in this repo. Sta
 
 ## 0. 前置：MCP 进程必须加载当前代码
 
-harness 由服务器内存里的模板生成，状态工具也是服务器内的实现。**改过 `tools/genrec-mcp/server.py` 后必须请用户 `/mcp reconnect genrec`**，否则生成出来的仍是旧 harness、或没有 `stage3_status` 这个工具。不要用进程内调用或手工启动替代。
+harness 由服务器内存里的模板生成，状态工具也是服务器内的实现。**改过 `tools/stage3_runtime/service.py` 后必须请用户 `/mcp reconnect stage3`**，否则生成出来的仍是旧 harness、或没有 `stage3_status` 这个工具。不要用进程内调用或手工启动替代。
 
 ## 0.5 环境检查（start 之前必做）
 
@@ -65,7 +65,7 @@ write xd://mcp__stage3_stage3_start
 ## 2. 服务器内部按序做什么
 
 1. 读 trainer 的那几个字段核对（当前实现看 `NUM_EPOCHS / NO_EVAL / SKIP_TEST / SEED / BEAM_SIZE` 以及是否还存在 early-stop 分支）。不一致 → `refused: frozen Stage3 protocol mismatch`，回包直接给出 `protocol.expected` 与 `protocol.found`。这是 MCP 自带的检查行为，不是项目规则；被拒时按回包报告差异，不要绕过 MCP。
-2. 在 `/tmp/genrec-mcp/run_stage3_param_<变体>.py` 生成 harness（仓库内不落任何东西、trainer 仍无 CLI 参数）；harness 把 `stage3_T5Train` 插入 `sys.path`、覆盖 `CODE_PATH / RQVAE_VARIANT / LOG_PATH / SAVE_PATH / PER_USER_DUMP`、注入 NCCL 环境变量，再按 `RANK` 或 `GENREC_STAGE3_LAUNCHED` 决定 `main()` 还是 `_launch_via_torchrun()`——两者都缺省时进入 launcher，由 trainer 按 `GENREC_SINGLE_GPU` 选 4 卡或单卡分支。
+2. 在 `/tmp/genrec-stage3/run_stage3_param_<变体>.py` 生成 harness（仓库内不落任何东西、trainer 仍无 CLI 参数）；harness 把 `stage3_T5Train` 插入 `sys.path`、覆盖 `CODE_PATH / RQVAE_VARIANT / LOG_PATH / SAVE_PATH / PER_USER_DUMP`、注入 NCCL 环境变量，再按 `RANK` 或 `GENREC_STAGE3_LAUNCHED` 决定 `main()` 还是 `_launch_via_torchrun()`——两者都缺省时进入 launcher，由 trainer 按 `GENREC_SINGLE_GPU` 选 4 卡或单卡分支。
 3. 探测可见卡数 → 写子进程环境（`GENREC_SINGLE_GPU=1` 走单卡）→ 活进程守卫（cmdline 含 `run_stage3_` 前缀的也算）→ 拒绝重复启动 → `Popen`（`start_new_session=True`，stdout/stderr → `logs/_stage3_run.log`）→ 落 state（`pid / launched_at / variant / sid / harness / mode / gpu_probe / 日志路径`）。
 
 ## 3. 每分钟监控

@@ -60,7 +60,7 @@ def test_missing_package_is_skipped_not_fabricated(tmp_path):
 
 
 def test_generated_harness_is_lightweight_parent():
-    spec = importlib.util.spec_from_file_location("shared_server", ROOT / "tools/genrec-mcp/server.py")
+    spec = importlib.util.spec_from_file_location("shared_server", ROOT / "tools/stage3_runtime/service.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules["shared_server"] = module
     spec.loader.exec_module(module)
@@ -87,7 +87,7 @@ def test_parent_branch_does_not_import_torch_and_propagates_exit(tmp_path, monke
     """The parent branch is stdlib-only and returns the child's exit code."""
     import types
     from unittest import mock
-    spec = importlib.util.spec_from_file_location("shared_server2", ROOT / "tools/genrec-mcp/server.py")
+    spec = importlib.util.spec_from_file_location("shared_server2", ROOT / "tools/stage3_runtime/service.py")
     server = importlib.util.module_from_spec(spec)
     sys.modules["shared_server2"] = server
     spec.loader.exec_module(server)
@@ -122,7 +122,7 @@ def test_parent_branch_does_not_import_torch_and_propagates_exit(tmp_path, monke
 
 def test_parent_single_gpu_branch_preserves_single_flag(tmp_path, monkeypatch):
     import types
-    spec = importlib.util.spec_from_file_location("shared_server3", ROOT / "tools/genrec-mcp/server.py")
+    spec = importlib.util.spec_from_file_location("shared_server3", ROOT / "tools/stage3_runtime/service.py")
     server = importlib.util.module_from_spec(spec)
     sys.modules["shared_server3"] = server
     spec.loader.exec_module(server)

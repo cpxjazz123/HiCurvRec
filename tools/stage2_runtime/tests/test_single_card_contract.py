@@ -5,7 +5,7 @@ import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-SPEC = importlib.util.spec_from_file_location("genrec_mcp_server", REPO / "tools/genrec-mcp/server.py")
+SPEC = importlib.util.spec_from_file_location("genrec_mcp_server", REPO / "tools/stage2_runtime/service.py")
 server = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(server)
 

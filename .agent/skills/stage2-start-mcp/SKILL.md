@@ -16,7 +16,7 @@ description: Use when starting or watching a Stage2 RQ-VAE run in this repo. Sta
 
 ## 0. 前置：MCP 进程必须加载当前代码
 
-服务器在挂载/重连时把 `tools/genrec-mcp/server.py` 读进内存。改过该文件后，挂载中的进程仍是旧代码——表现为回包字段是旧结构，或没有 `stage2_status` 这个工具。请用户执行 `/mcp reconnect genrec`，不要改用进程内调用，也不要反复重试旧进程。
+服务器在挂载/重连时把 `tools/stage2_runtime/service.py` 读进内存。改过该文件后，挂载中的进程仍是旧代码——表现为回包字段是旧结构，或没有 `stage2_status` 这个工具。请用户执行 `/mcp reconnect stage2`，不要改用进程内调用，也不要反复重试旧进程。
 
 ## 0.5 环境检查（start 之前必做）
 
@@ -72,7 +72,7 @@ write xd://mcp__stage2_stage2_status
 1. 从 trainer 源码的 `_OUT` 解析机制名，推出 `results/stage2_RQ-VAE/<树>/<机制>/` 与 `logs/<机制>/`；入口必须是该树的 `train_rqvae.py` 且含 `__main__` + `_launch_via_torchrun`。
 2. **活进程守卫**：真实命令行里已有 trainer，或上一轮的 worker 还活着（`status ∈ {starting, smoke_pending}` 且 `/proc/<pid>/cmdline` 确实是本 worker），都拒绝再启一次。
 3. **旧产物不阻断运行**：先 `copy2` 到 `/home/wlia0047/ar57/wenyu/artifact_archive/<树>_<unixts>/` 并逐个校验大小；原文件留到 smoke 通过之后才删（删不掉即拒绝，避免新旧混写）。
-4. 派 detached worker `/tmp/genrec-mcp/stage2_worker.py`（import 服务器模块，`start_new_session=True`）。它跑 smoke：patch 树内 `EPOCHS=1`、输出落 scratch、逐项记录 loss 与梯度、崩溃输出 traceback；smoke 的 stdout+stderr **实时**写进 `/tmp/genrec-mcp/smoke_<树>.log`（`python -u`，不再等结束）；真实 4 卡 DDP；另用**真实 ckpt + 真实 DataLoader batch** 对 `probe_model.parameters()` 求梯度。探针的 ckpt 优先用 `result_dir/rqvae_best.pth`；**若目录里没有（例如上一轮被中途结束、产物已按流程删除），回退到归档里最新的那份**，并在 `smoke.checkpoint_source` 里说明来源；归档里也没有才 fail-closed。超时会整组杀掉（`os.killpg`），不留 torchrun 孤儿 rank。
+4. 派 detached worker `/tmp/genrec-stage2/stage2_worker.py`（import 服务器模块，`start_new_session=True`）。它跑 smoke：patch 树内 `EPOCHS=1`、输出落 scratch、逐项记录 loss 与梯度、崩溃输出 traceback；smoke 的 stdout+stderr **实时**写进 `/tmp/genrec-stage2/smoke_<树>.log`（`python -u`，不再等结束）；真实 4 卡 DDP；另用**真实 ckpt + 真实 DataLoader batch** 对 `probe_model.parameters()` 求梯度。探针的 ckpt 优先用 `result_dir/rqvae_best.pth`；**若目录里没有（例如上一轮被中途结束、产物已按流程删除），回退到归档里最新的那份**，并在 `smoke.checkpoint_source` 里说明来源；归档里也没有才 fail-closed。超时会整组杀掉（`os.killpg`），不留 torchrun 孤儿 rank。
 5. smoke 通过 → worker 删原产物 → `Popen` 训练（stdout/stderr → `logs/<机制>/train_run.log`）→ 写回 `status:running / pid / launched_at / smoke`；未通过 → 写回 `status:refused` + smoke 明细 + traceback。状态文件原子写（临时文件 + `os.replace`），监控端不会读到半截 JSON。
 
 探针也会包裹树内返回张量的公开 helper（例如 `project_deep_supervision`），不只标量 loss。对多元素返回值，`probed_terms` 中的 `loss` 是绝对值均值，并附 `reduction: "mean_abs"` 与 `shape`；`grad` 来自返回张量之和对输入的求导，用于检查梯度连接，**不代表训练目标或生产反向传播的梯度**。标量返回值保持原探针语义，空张量不记项。修改该逻辑仍需重连 MCP，再经真实 smoke 验证。
@@ -115,7 +115,7 @@ write xd://mcp__stage2_stage2_status
 | `refused: ...artifacts...` | 按报错修权限/路径，不要手工删产物 |
 | `refused: ...already live` | 查 `stage2_status` 确认是真进程，别再 start |
 | `refused: ...smoke worker ... already live` | 等 worker 跑完，`stage2_status` 会转 `running` 或 `refused` |
-| `unavailable` / 工具不可见 | 请用户 `/mcp reconnect genrec` |
+| `unavailable` / 工具不可见 | 请用户 `/mcp reconnect stage2` |
 
 同一任务禁止重复启动；被拒绝时不要用 `nohup` 手工补一刀。
 
@@ -124,7 +124,7 @@ write xd://mcp__stage2_stage2_status
 MCP now launches Stage2 deterministically by default: the server process sets
 `GENREC_DETERMINISTIC=1`, `CUBLAS_WORKSPACE_CONFIG=:4096:8`,
 `OMP/OPENBLAS/MKL_NUM_THREADS=1`, `PYTHONHASHSEED=42`, and prepends
-`tools/research/determinism` to `PYTHONPATH` so `sitecustomize.py` runs before the
+`tools/mcp_shared/determinism` to `PYTHONPATH` so `sitecustomize.py` runs before the
 trainer imports torch. The bootstrap re-applies strict flags after the tree's own
 `set_seed`, binds sklearn KMeans to `random_state=seed, n_init=1, lloyd`, and
 injects a fixed DataLoader generator when a loader shuffles without one.
@@ -137,7 +137,7 @@ injects a fixed DataLoader generator when a loader shuffles without one.
   `results/research/issue987/phase_a/<tree>/run{1,2}`.
 - Old path only with `GENREC_ALLOW_NONDETERMINISTIC=1`; status then shows
   `nondeterministic_opt_out: true`.
-- Infrastructure changes require `/mcp reconnect genrec` (or killing the stage2
+- Infrastructure changes require `/mcp reconnect stage2` (or killing the stage2
   server) before they take effect.
 
 ## Pre-run determinism gate (Issue #988)
