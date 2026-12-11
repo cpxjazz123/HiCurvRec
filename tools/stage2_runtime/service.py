@@ -1,5 +1,6 @@
 from __future__ import annotations
 from tools.mcp_shared.core import *
+from tools.mcp_shared.core import _stage2_finished
 from tools.stage2_identity import *
 STAGE2_SMOKE_TEMPLATE = '''"""One-epoch gradient smoke for one Stage2 tree, run by the Stage2 runtime.
 

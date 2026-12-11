@@ -116,6 +116,11 @@ def test_stage2_status_does_not_expose_or_touch_stage3_gates():
     assert '"smoke": refresh_smoke_projection' not in stage2
 
 
+def test_service_imports_the_completion_helper():
+    server = _server()
+    assert callable(server._stage2_finished)
+
+
 def test_generated_worker_puts_the_repository_on_sys_path(tmp_path, monkeypatch):
     server = _server()
     monkeypatch.setattr(server, "HARNESS_DIR", tmp_path)
