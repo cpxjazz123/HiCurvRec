@@ -1,0 +1,9 @@
+{
+  "schema": "genrec.issue1070.hypotheses/1",
+  "hypotheses": [
+    {"id": "H1", "claim": "the usage term can be added without any gradient to encoder/L1/L2", "test": "actual-model backprop: encoder/L1/L2 grads None; L3 grad nonzero"},
+    {"id": "H2", "claim": "the term leaves the v26 objective bitwise at strength 0 and leaves the export table unchanged", "test": "strength=0 zero; export smoke bitwise v26"},
+    {"id": "H3", "claim": "v26 L3 usage is already near-uniform, so the regularizer has little headroom", "test": "usage_stats entropy 0.9961 normalized, max 97; deferred run may be neutral"}
+  ],
+  "decision": "H1/H2 verified here; H3 requires the gated run."
+}
