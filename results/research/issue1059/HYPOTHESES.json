@@ -1,0 +1,67 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1059,
+  "inherited_from": "results/research/issue1058/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A pure-manifold per-node scalar can modulate diffusion edge weights without graph curvature and produce a non-degenerate target.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1058/TREE_MANIFEST.json", "results/research/issue1059/STAGE2_EVIDENCE.json"],
+      "origin_issue": 1058,
+      "opened_round": "v24-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "c=0 or g=0 returns the Phase 1 target bitwise.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v24_edgeweight_active_rq/tests/test_v24_zero_target_recip.py"],
+      "origin_issue": 1058,
+      "opened_round": "v24-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Edge weights remain positive, bounded, symmetric, and zero-diagonal.",
+      "status": "RESOLVED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v24_edgeweight_active_rq/tests/test_v24_edgeweight_graphrecip.py"],
+      "origin_issue": 1058,
+      "opened_round": "v24-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "The v24 target improves Stage3 hits@10 over the Phase 1 recip baseline 2,136.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue1059/STAGE3_EVIDENCE.json", "results/research/issue1059/LAYER_DIAGNOSIS.md"],
+      "origin_issue": 1058,
+      "opened_round": "v24-pilot-r1",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "The v24 target produces a non-degenerate three-level SID below the Stage3 collision hard gate without changing model code.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1059/STAGE2_EVIDENCE.json"],
+      "origin_issue": 1059,
+      "opened_round": "v24-pilot-run",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "If H4 fails, the loss is attributable to a specific L1/L2/L3 layer rather than uniform noise.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1059/LAYER_DIAGNOSIS.md", "results/research/issue1059/STAGE3_EVIDENCE.json"],
+      "origin_issue": 1059,
+      "opened_round": "v24-pilot-run",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    }
+  ]
+}

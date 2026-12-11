@@ -1,0 +1,95 @@
+{
+  "status": "running",
+  "test_result_scope": "this launch",
+  "variant": "TIGER_2018_graphrecip_v24_edgeweight_active_rq",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4ef672ac6a7243b6871ef8b295517376/TIGER_2018_graphrecip_v24_edgeweight_active_rq/result/item_sids.json",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v24_edgeweight_active_rq",
+  "gpu_probe": {
+    "physical": [
+      "0"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0"
+    ],
+    "visible_count": 1,
+    "required": 4,
+    "mode": "single-gpu",
+    "entrypoint_supports_single_gpu": true
+  },
+  "current_gpu_probe": {
+    "physical": [
+      "0"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0"
+    ],
+    "visible_count": 1,
+    "required": 4,
+    "mode": "single-gpu"
+  },
+  "pid": 1162173,
+  "launched_at": 1796996738.7161965,
+  "live_processes": [
+    {
+      "pid": 1162173,
+      "role": "launcher",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_graphrecip_v24_edgeweight_active_rq.py"
+    }
+  ],
+  "gpu_processes": [
+    {
+      "pid": 1189762,
+      "used_memory_mib": "9994"
+    }
+  ],
+  "launch": {
+    "dispatch_mode": "single-gpu",
+    "reported_mode": "single-gpu",
+    "world_size": 1,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 1024,
+    "infer_batch_per_process": 512,
+    "cuda_visible_devices": "0",
+    "deterministic": true,
+    "fast": false,
+    "compile": true
+  },
+  "latest_train": {
+    "event": "train",
+    "timestamp": 1796997597.972267,
+    "wall_time_s": 451.921,
+    "epoch": 29,
+    "loss": 1.6446632581163747,
+    "lr": 0.0029368759710171957,
+    "best_recall_at_10": -1.0,
+    "best_train_loss": 1.6493424990380456,
+    "epoch_train_time_s": 15.1,
+    "cumulative_time_s": 451.921
+  },
+  "progress": "29/150",
+  "total_epochs": "150",
+  "protocol_ok": true,
+  "metrics": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v24_edgeweight_active_rq/logs/Amazon_2018_Instruments/Dec-12-2026_00-52-23/training_metrics.jsonl",
+  "test_final": null,
+  "test_final_stale": null,
+  "test_result": null,
+  "ckpt_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v24_edgeweight_active_rq/ckpt",
+  "ckpt_files": [
+    "HG_Rec_best.pth"
+  ],
+  "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v24_edgeweight_active_rq/logs/_stage3_run.log",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v24_edgeweight_active_rq/logs/_stage3_launcher.log",
+  "run_log_tail": "",
+  "native_log_tail": "aining Epoch 30\u001b[0m:   3%|\u2588\u258e                                          | 4/129 [00:00<00:15,  8.25it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:   4%|\u2588\u258b                                          | 5/129 [00:00<00:14,  8.43it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:   5%|\u2588\u2588                                          | 6/129 [00:00<00:14,  8.53it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:   5%|\u2588\u2588\u258d                                         | 7/129 [00:00<00:14,  8.60it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:   6%|\u2588\u2588\u258b                                         | 8/129 [00:00<00:13,  8.65it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:   7%|\u2588\u2588\u2588                                         | 9/129 [00:01<00:13,  8.68it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:   8%|\u2588\u2588\u2588\u258e                                       | 10/129 [00:01<00:13,  8.70it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:   9%|\u2588\u2588\u2588\u258b                                       | 11/129 [00:01<00:13,  8.72it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:   9%|\u2588\u2588\u2588\u2588                                       | 12/129 [00:01<00:13,  8.73it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  10%|\u2588\u2588\u2588\u2588\u258e                                      | 13/129 [00:01<00:13,  8.74it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  11%|\u2588\u2588\u2588\u2588\u258b                                      | 14/129 [00:01<00:13,  8.74it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  12%|\u2588\u2588\u2588\u2588\u2588                                      | 15/129 [00:01<00:13,  8.74it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  12%|\u2588\u2588\u2588\u2588\u2588\u258e                                     | 16/129 [00:01<00:12,  8.74it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  13%|\u2588\u2588\u2588\u2588\u2588\u258b                                     | 17/129 [00:01<00:12,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  14%|\u2588\u2588\u2588\u2588\u2588\u2588                                     | 18/129 [00:02<00:12,  8.74it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  15%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e                                    | 19/129 [00:02<00:12,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  16%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b                                    | 20/129 [00:02<00:12,  8.74it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  16%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588                                    | 21/129 [00:02<00:12,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  17%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e                                   | 22/129 [00:02<00:12,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  18%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b                                   | 23/129 [00:02<00:12,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  19%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                                   | 24/129 [00:02<00:12,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  19%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e                                  | 25/129 [00:02<00:11,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  20%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b                                  | 26/129 [00:03<00:11,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  21%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                                  | 27/129 [00:03<00:11,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  22%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e                                 | 28/129 [00:03<00:11,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  22%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b                                 | 29/129 [00:03<00:11,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  23%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                                 | 30/129 [00:03<00:11,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  24%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e                                | 31/129 [00:03<00:11,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  25%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b                                | 32/129 [00:03<00:11,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  26%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                                | 33/129 [00:03<00:10,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 30\u001b[0m:  26%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e                               | 34/129 [00:03<00:10,  8.76it/s]\u001b[0m",
+  "error_markers": [],
+  "deterministic": true,
+  "nondeterministic_opt_out": false,
+  "bootstrap_version": "issue987.v1",
+  "bootstrap_env_sha256": "e176678eab4ca140d89fbf7891a1ed2c20e8341ea04b3021337cdea780b5d032"
+}

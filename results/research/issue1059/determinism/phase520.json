@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "tree": "TIGER_2018_graphrecip_v24_edgeweight_active_rq",
+  "seed": 42,
+  "epochs": 520,
+  "post_hoc": false,
+  "no_batch_capture": false,
+  "compare": {
+    "first_batch_sha": true,
+    "init_sha": true,
+    "epoch_loss_sha": true,
+    "sid_sha": true
+  },
+  "deterministic_env": true,
+  "runs": [
+    {
+      "run": 1,
+      "exit_code": 0,
+      "block": {
+        "schema": "genrec.determinism/1",
+        "arm": "TIGER_2018_graphrecip_v24_edgeweight_active_rq",
+        "seed": 42,
+        "epochs": 520,
+        "mode": "STRICT",
+        "env": {
+          "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "42"
+        },
+        "torch": "2.8.0+cu128",
+        "cuda": "12.8",
+        "deterministic_algorithms": true,
+        "tf32_matmul": false,
+        "first_batch_sha": "79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e",
+        "init_sha": "fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c",
+        "epoch_loss_sha": "4f99733d44a62677b304f916bbd08ccf4d61c47016dd06c605881e38d3b69953",
+        "sid_sha": "69472c709363ea45d4fc798a953305e16df9a0904b994672ea978f448d8fc50a",
+        "wall_s": 82.299
+      },
+      "log_tail": "89 lr=1.277e-05 time=0.213s\n[RQ-VAE] epoch=515 loss=0.00018735 recon=0.00009813 graph=0.003215 w=0.0150 valid=989 lr=1.064e-05 time=0.127s\n[RQ-VAE] epoch=516 loss=0.00018913 recon=0.00009858 graph=0.003429 w=0.0160 valid=989 lr=8.511e-06 time=0.128s\n[RQ-VAE] epoch=517 loss=0.00018982 recon=0.00009854 graph=0.003641 w=0.0170 valid=989 lr=6.383e-06 time=0.127s\n[RQ-VAE] epoch=518 loss=0.00019056 recon=0.00009851 graph=0.003861 w=0.0180 valid=989 lr=4.255e-06 time=0.127s\n[RQ-VAE] epoch=519 loss=0.00019096 recon=0.00009841 graph=0.004085 w=0.0190 valid=989 lr=2.128e-06 time=0.129s\n[RQ-VAE] epoch=520 loss=0.00019210 recon=0.00009874 graph=0.004303 w=0.0200 lr=0.000e+00 raw_unique=9183/9922 collision=0.074481 coverage=0.999093 occupancy={'l1_unique': 222, 'l1_max_bucket': 199, 'l2_unique': 250, 'l2_max_bucket': 250, 'l3_unique': 256, 'l3_max_bucket': 82} time=0.128s\n[RecBole RQ-VAE] exported raw_shape=(9922, 3) sid_shape=(9922, 4) unique=9922 occupancy={'l1_unique': 222, 'l1_max_bucket': 199, 'l2_unique': 250, 'l2_max_bucket': 250, 'l3_unique': 256, 'l3_max_bucket': 82} -> /fs04/ar57/wenyu/GeneRec/results/research/issue987/phase_a/TIGER_2018_graphrecip_v24_edgeweight_active_rq/run1/sids_for_hgrec.npy\n{\n  \"schema\": \"genrec.determinism/1\",\n  \"arm\": \"TIGER_2018_graphrecip_v24_edgeweight_active_rq\",\n  \"seed\": 42,\n  \"epochs\": 520,\n  \"mode\": \"STRICT\",\n  \"env\": {\n    \"CUBLAS_WORKSPACE_CONFIG\": \":4096:8\",\n    \"OMP_NUM_THREADS\": \"1\",\n    \"OPENBLAS_NUM_THREADS\": \"1\",\n    \"MKL_NUM_THREADS\": \"1\",\n    \"PYTHONHASHSEED\": \"42\"\n  },\n  \"torch\": \"2.8.0+cu128\",\n  \"cuda\": \"12.8\",\n  \"deterministic_algorithms\": true,\n  \"tf32_matmul\": false,\n  \"first_batch_sha\": \"79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e\",\n  \"init_sha\": \"fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c\",\n  \"epoch_loss_sha\": \"4f99733d44a62677b304f916bbd08ccf4d61c47016dd06c605881e38d3b69953\",\n  \"sid_sha\": \"69472c709363ea45d4fc798a953305e16df9a0904b994672ea978f448d8fc50a\",\n  \"wall_s\": 82.299\n}\n"
+    },
+    {
+      "run": 2,
+      "exit_code": 0,
+      "block": {
+        "schema": "genrec.determinism/1",
+        "arm": "TIGER_2018_graphrecip_v24_edgeweight_active_rq",
+        "seed": 42,
+        "epochs": 520,
+        "mode": "STRICT",
+        "env": {
+          "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "42"
+        },
+        "torch": "2.8.0+cu128",
+        "cuda": "12.8",
+        "deterministic_algorithms": true,
+        "tf32_matmul": false,
+        "first_batch_sha": "79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e",
+        "init_sha": "fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c",
+        "epoch_loss_sha": "4f99733d44a62677b304f916bbd08ccf4d61c47016dd06c605881e38d3b69953",
+        "sid_sha": "69472c709363ea45d4fc798a953305e16df9a0904b994672ea978f448d8fc50a",
+        "wall_s": 79.408
+      },
+      "log_tail": "89 lr=1.277e-05 time=0.209s\n[RQ-VAE] epoch=515 loss=0.00018735 recon=0.00009813 graph=0.003215 w=0.0150 valid=989 lr=1.064e-05 time=0.124s\n[RQ-VAE] epoch=516 loss=0.00018913 recon=0.00009858 graph=0.003429 w=0.0160 valid=989 lr=8.511e-06 time=0.124s\n[RQ-VAE] epoch=517 loss=0.00018982 recon=0.00009854 graph=0.003641 w=0.0170 valid=989 lr=6.383e-06 time=0.124s\n[RQ-VAE] epoch=518 loss=0.00019056 recon=0.00009851 graph=0.003861 w=0.0180 valid=989 lr=4.255e-06 time=0.124s\n[RQ-VAE] epoch=519 loss=0.00019096 recon=0.00009841 graph=0.004085 w=0.0190 valid=989 lr=2.128e-06 time=0.127s\n[RQ-VAE] epoch=520 loss=0.00019210 recon=0.00009874 graph=0.004303 w=0.0200 lr=0.000e+00 raw_unique=9183/9922 collision=0.074481 coverage=0.999093 occupancy={'l1_unique': 222, 'l1_max_bucket': 199, 'l2_unique': 250, 'l2_max_bucket': 250, 'l3_unique': 256, 'l3_max_bucket': 82} time=0.127s\n[RecBole RQ-VAE] exported raw_shape=(9922, 3) sid_shape=(9922, 4) unique=9922 occupancy={'l1_unique': 222, 'l1_max_bucket': 199, 'l2_unique': 250, 'l2_max_bucket': 250, 'l3_unique': 256, 'l3_max_bucket': 82} -> /fs04/ar57/wenyu/GeneRec/results/research/issue987/phase_a/TIGER_2018_graphrecip_v24_edgeweight_active_rq/run2/sids_for_hgrec.npy\n{\n  \"schema\": \"genrec.determinism/1\",\n  \"arm\": \"TIGER_2018_graphrecip_v24_edgeweight_active_rq\",\n  \"seed\": 42,\n  \"epochs\": 520,\n  \"mode\": \"STRICT\",\n  \"env\": {\n    \"CUBLAS_WORKSPACE_CONFIG\": \":4096:8\",\n    \"OMP_NUM_THREADS\": \"1\",\n    \"OPENBLAS_NUM_THREADS\": \"1\",\n    \"MKL_NUM_THREADS\": \"1\",\n    \"PYTHONHASHSEED\": \"42\"\n  },\n  \"torch\": \"2.8.0+cu128\",\n  \"cuda\": \"12.8\",\n  \"deterministic_algorithms\": true,\n  \"tf32_matmul\": false,\n  \"first_batch_sha\": \"79e4161cb5732ce62881a42d80b5a75c7639787c2672045582ccb0d1dc7edd7e\",\n  \"init_sha\": \"fc3a6337a45175196c5201c7406c6faacfdc60fc06dd81979c38b49f0768394c\",\n  \"epoch_loss_sha\": \"4f99733d44a62677b304f916bbd08ccf4d61c47016dd06c605881e38d3b69953\",\n  \"sid_sha\": \"69472c709363ea45d4fc798a953305e16df9a0904b994672ea978f448d8fc50a\",\n  \"wall_s\": 79.408\n}\n"
+    }
+  ]
+}

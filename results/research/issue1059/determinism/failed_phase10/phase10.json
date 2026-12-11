@@ -1,0 +1,29 @@
+{
+  "status": "failed",
+  "tree": "TIGER_2018_graphrecip_v24_edgeweight_active_rq",
+  "seed": 42,
+  "epochs": 10,
+  "post_hoc": false,
+  "no_batch_capture": false,
+  "compare": {
+    "first_batch_sha": false,
+    "init_sha": false,
+    "epoch_loss_sha": false,
+    "sid_sha": false
+  },
+  "deterministic_env": true,
+  "runs": [
+    {
+      "run": 1,
+      "exit_code": 1,
+      "block": {},
+      "log_tail": "[single card] one process, the historical global batch\nTraceback (most recent call last):\n  File \"/fs04/ar57/wenyu/GeneRec/tools/mcp_shared/determinism/run_det.py\", line 120, in <module>\n    main()\n  File \"/fs04/ar57/wenyu/GeneRec/tools/mcp_shared/determinism/run_det.py\", line 107, in main\n    module.main()\n  File \"/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphrecip_v24_edgeweight_active_rq/train_rqvae.py\", line 360, in main\n    identity = GK.load_identity(MOTIF_IDENTITY)\nNameError: name 'GK' is not defined\n"
+    },
+    {
+      "run": 2,
+      "exit_code": 1,
+      "block": {},
+      "log_tail": "[single card] one process, the historical global batch\nTraceback (most recent call last):\n  File \"/fs04/ar57/wenyu/GeneRec/tools/mcp_shared/determinism/run_det.py\", line 120, in <module>\n    main()\n  File \"/fs04/ar57/wenyu/GeneRec/tools/mcp_shared/determinism/run_det.py\", line 107, in main\n    module.main()\n  File \"/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphrecip_v24_edgeweight_active_rq/train_rqvae.py\", line 360, in main\n    identity = GK.load_identity(MOTIF_IDENTITY)\nNameError: name 'GK' is not defined\n"
+    }
+  ]
+}
