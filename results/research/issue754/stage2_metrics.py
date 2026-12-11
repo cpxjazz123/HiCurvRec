@@ -17,7 +17,7 @@ RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM / "result"
 SID = RUN / "item_sids.json"
 sys.path.insert(0, str(REPO))
 from tools.issue252.layer_metrics import catalogue_metrics, validation_metrics  # noqa: E402
-from tools.stage4.target_identity import declared_target  # noqa: E402
+from tools.stage2.target_identity import declared_target  # noqa: E402
 
 
 def sha256(path: Path) -> str:

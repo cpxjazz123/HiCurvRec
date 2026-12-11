@@ -1,4 +1,4 @@
-"""Issue #991 Phase 1: serial Stage2 -> Stage3 -> R2 -> Stage4 for five motifs."""
+"""Issue #991 Phase 1: serial Stage2 -> Stage3 for five motifs."""
 import json, os, subprocess, sys, time
 from pathlib import Path
 
@@ -23,7 +23,6 @@ def log(msg):
 SERVERS = {
     "stage2": ROOT / "tools/stage2/server.py",
     "stage3": ROOT / "tools/stage3/server.py",
-    "stage4": ROOT / "tools/stage4/server.py",
 }
 
 def call(tool, *args, timeout=1200):
@@ -36,8 +35,7 @@ def call(tool, *args, timeout=1200):
         server, name = SERVERS["stage3"], tool
         arguments = {"item_sids": str(args[0])}
     else:
-        server, name = SERVERS["stage4"], "stage4_audit"
-        arguments = {}
+        return {"error": "unsupported", "tool": tool}
     req = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
            "params": {"name": name, "arguments": arguments}}
     try:
@@ -191,7 +189,7 @@ def main():
         log(f"done {key}: {node['metrics']}")
     data = load()
     summary = {"schema": "genrec.issue1004.phase2_results/1",
-               "note": "Stage4/R2 not run by issue #1004; test_final.json is the result; compare against issue #991 Phase 1",
+               "note": "test_final.json is the result; compare against issue #991 Phase 1",
                "n_eval": 24772, "motifs": {}}
     for key, arm in MOTIFS:
         node = data.get(key, {})

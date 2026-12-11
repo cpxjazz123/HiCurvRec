@@ -10,7 +10,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
-from tools.stage4.target_identity import TargetIdentityError, declared_target  # noqa: E402
+from tools.stage2.target_identity import TargetIdentityError, declared_target  # noqa: E402
 
 ARM = "TIGER_sidecar_rq"
 

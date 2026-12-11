@@ -3932,27 +3932,7 @@ def tool_research_verify_status(run_id: str) -> dict:
     return _research_endpoints()[1].research_verify_status(run_id)
 
 
-def tool_stage4_audit(arm: str | None = None, generation: str | None = None,
-                      include_passing: bool = False) -> dict:
-    """Audit every completed Stage3 generation; never trains or mutates a run."""
-    from tools.stage4.audit import audit
-    return audit(arm=arm or None, generation=generation or None,
-                 include_passing=bool(include_passing))
-
-
 TOOLS: dict[str, dict] = {
-    "stage4_audit": {
-        "fn": tool_stage4_audit,
-        "args": {"arm": "string optional", "generation": "string optional",
-                 "include_passing": "boolean optional"},
-        "description": "Read-only Stage 4 audit over every completed Stage3 generation. "
-        "Checks the SID/checkpoint/export/archive bindings, per-user predictions, "
-        "the in-test decode-trace shards and manifest, the merged decode_trace.npz "
-        "identity/recall/rank reproduction, the metrics stream and the frozen protocol. "
-        "Writes results/research/stage4/audits/<timestamp>.json plus latest.json and "
-        "returns PASS/INCOMPLETE/FAIL per run. Optional arm/generation narrow the scan; "
-        "include_passing also returns clean runs.",
-    },
     "research_start": {
         "fn": tool_research_start, "args": {},
         "description": "Create a fresh Issue117 research run with a real run_id and "

@@ -1,9 +1,9 @@
-"""Issue #793: finish a frozen Stage3 generation for the Stage4 audit.
+"""Issue #793: finish a frozen Stage3 generation for archive validation.
 
 The frozen #424 trainer predates the ``stage3_checkpoint_sha256`` field and the
 per-rank trace-shard writer.  The merged replay already reproduces every
 archived ``target_rank`` with zero mismatches, so this script derives the
-missing Stage4 inputs from that same replay and records the derivation in the
+missing trace inputs from that same replay and records the derivation in the
 manifest.  It never changes a metric or a rank.
 """
 from __future__ import annotations

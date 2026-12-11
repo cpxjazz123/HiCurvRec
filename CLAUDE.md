@@ -13,9 +13,9 @@
 | 项 | 现状 |
 |---|---|
 | 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py`(十机制复现为 `stage2_RQ-VAE/reproduce/<ARM>/train_rqvae.py`)→ `tools/research/stage2/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
-| MCP 服务 | 四个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop` + `stage2_determinism_phase_a`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`stage4`(`tools/stage4/server.py` → `stage4_audit`,只读检查所有 Stage3 产物)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
+| MCP 服务 | 三个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop` + `stage2_determinism_phase_a`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
 | 确定性 | MCP 子进程默认 `GENREC_DETERMINISTIC=1`;Stage2/Stage3 正式 Popen **之前**跑确定性门禁(§102),失败即 `refused`/`started:false`,不启动训练 |
-| 轻量 test | `GENREC_COUNT_ONLY=1` 只写 `test_final.json` 的 `layer_hits`,不写 predictions/shard/派生表/manifest、不 merge、不 replay、不进 Stage4(§103) |
+| 轻量 test | `GENREC_COUNT_ONLY=1` 只写 `test_final.json` 的 `layer_hits`,不写 predictions/shard/派生表/manifest、不 merge、不 replay(§103) |
 | `tools/research/` | 只保留启动与准入内核(§94),没有轮次、Agent、差分与科学分析模块 |
 | 数据 | **Amazon-2018 Instruments(当前输入)**:`results/stage0_build_parquet_2018/`(items 9,922;train 131,837;valid/test 24,772 用户)+ `stage1_GeneEmbedding/output_2018/sentence_t5.npy`(9,922×768)。2023 版资产保留在 `stage0_build_parquet/` 与 `output/` 供历史臂复现 |
 | 活跃臂 | `stage2_RQ-VAE/TIGER_2018_rq`(2018 SID 构建源:r48k2 转录 + 单卡四卡梯度累积 + 行为对比监督;EPOCHS=1000,RAMP_START_EPOCH=500;三码碰撞率 0.0432) |
@@ -129,17 +129,12 @@
     `stage2_metrics/<sid_sha256>.json` 及其他归档所需文件的生成;Stage3 运行期间禁止向 Stage2 结果的
     任何目录写入、改名或删除文件。Stage3 的 provenance 校验覆盖 Stage2 目录状态,运行中变更会在
     final test 阶段失败并作废整轮 150 epochs。
-23b. **Stage3 启动前先做 Stage4 前置检查**:正式 Stage3 前必须核对 Stage4 audit 的必需字段
-    (至少 `stage3_checkpoint_sha256`、`stage3_world_size`、`stage3_completed_epochs`、
-    `stage3_input_config`)与 trace/shard/manifest 的身份字段。正式 Stage3 必须由当前 trainer 在
-    同一次 final test 内直接产出全部字段；缺少字段即阻断启动或修复 trainer,不得等 150 epochs
-    跑完再发现 `MISSING` 或用运行后 finalize/重放补齐。
 23c. **Stage3 使用当前新版 trainer,禁止解码重放**:正式 Stage3 只能使用当前仓库的
     `stage3_T5Train/train_HG-Rec.py`(`RECORD_DECODE_TRACE=True`,在 final test 内写
     `decode_trace.npz`、`decode_trace_shards/`、`decode_trace_manifest.json` 与
     `decode_trace_table.csv`);不得使用旧冻结 trainer 或 `tools/stage3/frozen_run.py` 作为正式入口。
     Stage3 完成后禁止运行 `results/research/issue139/decode_trace.py` 或任何其他独立解码重放来补 trace;
-    Stage4 审计必须直接使用 Stage3 内生成的 trace。缺少 trace/identity/`rank_mismatches=0`
+    归档与本地复算必须直接使用 Stage3 内生成的 trace。缺少 trace/identity/`rank_mismatches=0`
     凭据时判 INCOMPLETE,修复 trainer 或重新运行,不得用重放补齐。
 24. Stage2 的端口基数为 `50202`(逐臂叠加确定性偏移 `crc32(ARM)%1000`,保证并行臂互不抢绑定),Stage3 使用端口 `50201`。
 25. 当前实验的最终采纳标准为 Stage3 的 `test_R@10 > 0.065`,不得自动套用已关闭研究 Issue 的旧指标门槛。
@@ -161,7 +156,7 @@
 R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Train/<variant>/`;`test_final.json`、
 `HG_Rec.log`、`training_metrics.jsonl`、`decode_trace.npz`、`decode_trace_shards/`、
 `decode_trace_manifest.json` 与 `decode_trace_table.csv` 仍由当前 trainer 在 final test 内生成,供
-Stage4 审计与本地复算使用。禁止事后运行 `decode_trace.py` 或其他独立重放补齐;缺少 in-test trace 时
+本地复算使用。禁止事后运行 `decode_trace.py` 或其他独立重放补齐;缺少 in-test trace 时
 该次结果判 INCOMPLETE,重新运行 Stage3。不再有上传器、bucket、`r2_apikey` 或 ledger。
 
 ## 7. Git 与交付
@@ -181,7 +176,7 @@ Stage4 审计与本地复算使用。禁止事后运行 `decode_trace.py` 或其
 ## 8. MCP 运维(改了 `tools/` 源码后必须做)
 
 52. MCP Server 是 harness(`omp`)拉起的 stdio 子进程,只 import 一次代码;改了 `tools/` 下的源码后,
-    已在运行的进程仍是旧代码。当前有四个服务:`genrec`、`stage2`、`stage3`、`stage4`。
+    已在运行的进程仍是旧代码。当前有三个服务:`genrec`、`stage2`、`stage3`。
     52a. Stage2 服务当前暴露 `stage2_start/status/stop` 与 `stage2_determinism_phase_a`;后者用于手动
     2×10-epoch Phase A,正式门禁由 worker 自动执行(§102)。`tools/research/determinism/` 或 MCP 启动
     路径改动后,必须重载对应 server 并实测一次工具调用;新增/删除工具面时在终端 `/mcp reload`。
@@ -368,18 +363,17 @@ Stage4 审计与本地复算使用。禁止事后运行 `decode_trace.py` 或其
     checkpoint 前让其他 rank 进入测试。任何修改必须同时保留以下四条归档契约，缺一即不得提交、
     不得启动归档用 Stage3：
     (a) `BATCH_SIZE = 1024`（每 rank；四卡 global 4096；单卡 40GB 允许 1024，80GB 允许
-        4096，均 `gradient_accumulation=1`；Stage4 manifest 接受这两种单卡口径）；
+        4096，均 `gradient_accumulation=1`）；
     (b) `RECORD_DECODE_TRACE = True`，测试同轮写出 `decode_trace_shards/rank*.npz`、
         逐 rank identity、`decode_trace.npz`、`decode_trace_manifest.json` 与派生表；这些必须是
         final test 同轮产物，禁止事后运行 `decode_trace.py` 或其他独立重放补齐；
     (c) `test_final.json` 写入 `stage3_checkpoint_sha256`；
     (d) rank0 保存 checkpoint 后、每个 rank 执行 `load_state_dict` 前必须有 `dist.barrier()`。
     归档用途的 Stage3 必须经 `stage3_start` 启动仓库规范 `stage3_T5Train`；私有副本只允许做诊断，
-    不得作为 Stage4 证据。
+    不得作为归档证据。
 101. **修改受保护面的提交门**：每次改动上述两个文件后必须运行
-    `python3.10 -m pytest stage3_T5Train/tests results/research/issue420/tests results/research/issue139/test_decode_trace_shards.py tools/stage4/tests -q`
-    （用 `genrec_env` 解释器），并把 passed 数量写入当次收据或报告。Stage4 因
-    `batch_size`、checkpoint SHA、trace manifest 任一缺失而 FAIL 时，该 Issue 不得标记完成、
+    `python3.10 -m pytest stage3_T5Train/tests results/research/issue420/tests results/research/issue139/test_decode_trace_shards.py -q`
+    （用 `genrec_env` 解释器），并把 passed 数量写入当次收据或报告。契约缺失时，
     先修契约并补回归测试，再重新运行正式 Stage3。回归测试至少覆盖：barrier 必须先于
     `load_state_dict`、`stage3_checkpoint_sha256` 必须存在、`BATCH_SIZE=1024`、trace/manifest 接线。
 
@@ -410,7 +404,7 @@ Stage4 审计与本地复算使用。禁止事后运行 `decode_trace.py` 或其
     `SID_PREDICTION_DUMP=False`、`RECORD_DECODE_TRACE=False`,`evaluate()` 只累加
     `L1/L2/L3_survived` 与 `hit`,由 rank0 汇总写入 `test_final.json` 的 `layer_hits`(L1/L2/L3/full、
     首失、`L2|L1`、`L3|L2`,分母 0 记 null)。不写 `decode_trace_shards/`、`decode_trace.npz`、派生表、
-    manifest、predictions,不调用 `merge_existing_trace.py`/`decode_trace.py`,不 replay,不进 Stage4。
+    manifest、predictions,不调用 `merge_existing_trace.py`/`decode_trace.py`,不 replay。
     默认 trace 路径行为不变。计数口径必须有独立对照(现有 `decode_trace.npz` 的
     `L*_survived`/`hit` 求和)并写入 `results/research/issue990/` 类证据目录。
 104. **Stage3 加速的默认与边界。** 正式/归档 Stage3 使用严格确定性、训练 `compile=False`、infer batch
@@ -419,7 +413,7 @@ Stage4 审计与本地复算使用。禁止事后运行 `decode_trace.py` 或其
     推理 compile 的 R@5/NDCG 与 eager 不一致且更慢,禁止使用。infer batch 1024 指标逐位一致、约省
     8% test-only wall,只能作为可选,默认仍 512。`FAST=True + compile` 的 6.65 s/epoch 不与确定性基线
     可比。诊断性 test-only 可用 `NUM_EPOCHS=0 + TEST_ONLY_CKPT`(现有 SID/checkpoint),但必须走
-    COUNT_ONLY 或显式关 trace,不得作为 Stage4 证据,也不得为诊断重跑 150 epoch。
+    COUNT_ONLY 或显式关 trace,不得作为归档证据,也不得为诊断重跑 150 epoch。
 
 ## 附录 A:已废止条款
 

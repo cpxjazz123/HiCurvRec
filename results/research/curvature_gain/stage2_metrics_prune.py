@@ -18,7 +18,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "stage2_RQ-VAE" / "TIGER_2018_graphprune_rq"))
 from tools.issue252.layer_metrics import catalogue_metrics, validation_metrics  # noqa: E402
 from graphcoord import GraphTarget  # noqa: E402
-from tools.stage4.target_identity import check_metrics_payload  # noqa: E402
+from tools.stage2.target_identity import check_metrics_payload  # noqa: E402
 
 
 def sha256(path: Path) -> str:

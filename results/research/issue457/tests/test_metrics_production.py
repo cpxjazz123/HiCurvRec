@@ -12,9 +12,8 @@ REPO = Path(__file__).resolve().parents[4]
 sys_path = str(REPO)
 import sys
 sys.path.insert(0, sys_path)
-sys.path.insert(0, str(REPO / "tools" / "stage4"))
 
-from tools.stage4.target_identity import TargetIdentityError  # noqa: E402
+from tools.stage2.target_identity import TargetIdentityError  # noqa: E402
 
 OLD = {
     "path": "results/research/issue378/graph_coords.npz",

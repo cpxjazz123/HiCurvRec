@@ -1,4 +1,4 @@
-"""Shared Stage2 graph-target identity contract for archive and audit.
+"""Shared Stage2 graph-target identity contract for archive and metrics.
 
 The candidate declares its target in ``stage2_RQ-VAE/<arm>/graphcoord.py``.
 Consumers must compare that declaration with the persisted Stage2 metrics, not

@@ -126,7 +126,7 @@ must not override it. In deterministic mode the trainer keeps `FAST=False`
 - `stage3_status`'s `launch` block reports `deterministic`, `fast`, `compile`.
 - Behaviour evidence is #975's three identical runs (1,744 hits x3, checkpoint
   `b5e6d415...` x3, span 0). Issue #987 does not rerun Stage3 and does no
-  Stage4/R2.
+  archive run.
 - `GENREC_ALLOW_NONDETERMINISTIC=1` is the explicit throughput opt-out and shows
   up in status; never use it for a result that will be compared.
 

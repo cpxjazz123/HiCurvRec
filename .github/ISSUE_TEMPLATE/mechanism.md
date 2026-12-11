@@ -26,7 +26,6 @@ about: 机制实现、对齐与正式运行
 - [ ] Stage2 1000 epoch(单卡 global 4096 / seed 42)
 - [ ] 至少一次复跑,核对上述四个哈希
 - [ ] Stage3 冻结协议与 in-test trace
-- [ ] Stage4 PASS + R2 六件套
 - [ ] `determinism` 证据块写入 `genrec.alignment/2`
 
 ## 验收

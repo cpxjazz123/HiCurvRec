@@ -24,7 +24,7 @@ TREE = REPO / "stage2_RQ-VAE" / ARM
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(TREE))
 from tools.issue252.layer_metrics import catalogue_metrics, validation_metrics  # noqa: E402
-from tools.stage4.target_identity import declared_target  # noqa: E402
+from tools.stage2.target_identity import declared_target  # noqa: E402
 
 import graphcoord as GC  # noqa: E402
 import graphffl as GF  # noqa: E402
