@@ -11,11 +11,11 @@ HERE = Path(__file__).resolve()
 ISSUE = HERE.parents[1]
 ROOT = HERE.parents[4]
 TREES = {
-    "wedge": ROOT / "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq",
-    "m4": ROOT / "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_phase3_sametarget_rq",
-    "m3": ROOT / "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq",
-    "recip": ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq",
-    "ffl": ROOT / "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq",
+    "wedge": ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq",
+    "m4": ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphm4_geokernel_phase3_sametarget_rq",
+    "m3": ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq",
+    "recip": ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq",
+    "ffl": ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq",
 }
 TARGETS = {
     "wedge": ROOT / "results/research/issue501/motif_wedge_coords.npz",

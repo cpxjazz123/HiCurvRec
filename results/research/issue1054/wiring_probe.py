@@ -19,11 +19,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
 TREES = {
-    "wedge": "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq",
-    "m4": "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_phase3_sametarget_rq",
-    "m3": "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq",
-    "recip": "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq",
-    "ffl": "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq",
+    "wedge": "stage2_RQ-VAE/_archive/TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq",
+    "m4": "stage2_RQ-VAE/_archive/TIGER_2018_graphm4_geokernel_phase3_sametarget_rq",
+    "m3": "stage2_RQ-VAE/_archive/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq",
+    "recip": "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq",
+    "ffl": "stage2_RQ-VAE/_archive/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq",
 }
 FROZEN = {
     "wedge": ROOT / "results/research/issue1016/wedge_sametarget_coords.npz",

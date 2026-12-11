@@ -9,7 +9,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve()
 ROOT = HERE.parents[4]
-TREE = ROOT / "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq"
+TREE = ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq"
 sys.path.insert(0, str(TREE))
 import gate  # noqa: E402
 

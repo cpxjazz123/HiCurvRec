@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve()
 ISSUE = HERE.parents[1]
 ROOT = HERE.parents[4]
-TREE = ROOT / "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq"
+TREE = ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq"
 sys.path.insert(0, str(TREE))
 
 import gated_target  # noqa: E402
