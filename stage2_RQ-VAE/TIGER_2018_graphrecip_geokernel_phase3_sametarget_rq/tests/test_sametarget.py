@@ -60,6 +60,6 @@ def test_positive_gain_activates_a_deterministic_bounded_kernel():
 
 
 def test_model_files_byte_identical_to_phase1_source():
-    source = ROOT / "stage2_RQ-VAE" / "TIGER_2018_graphrecip_k64_base_rq"
+    source = ROOT / "stage2_RQ-VAE" / "_archive" / "TIGER_2018_graphrecip_k64_base_rq"
     for rel in ("__init__.py", "layers.py", "model.py", "utils.py"):
         assert (TREE / "model" / rel).read_bytes() == (source / "model" / rel).read_bytes(), rel
