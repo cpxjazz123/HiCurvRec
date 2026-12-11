@@ -1,7 +1,5 @@
 # `assets/` — persisted graph infrastructure assets
 
-> 2026-12-11: `tools/graph_infra/` 已删除；下列代码示例不再可运行，资产本身仍按 `manifest.json` / `coverage.json` 保留。
-
 This directory holds a **flattened copy** of the issue #248 asset family
 (`v4-full-sectional-248`). The frozen issue248 build stays in
 `results/research/issue248/assets/`; every file here is byte-identical to it (same sha256),
@@ -28,22 +26,26 @@ hash from their own trees, not copied here.
 ## Reading it
 
 ```python
+import json
 from pathlib import Path
-from tools.graph_infra.full_assets import FullAssets
-assets = FullAssets(Path('.'), Path('assets'))
-assets.verify()                              # recompute every hash
-assets.item_triples(item_id)                 # every triple of one item
-assets.triple(m, b, c)                       # exact lookup
-assets.structure_class_counts()              # rows per canonical directed 3-node class
+import numpy as np
+
+root = Path("assets")
+manifest = json.loads((root / "manifest.json").read_text())
+coverage = json.loads((root / "coverage.json").read_text())
+
+with np.load(root / "index.npz") as index:
+    item_shard = index["item_shard"]
+    item_start = index["item_start"]
+    item_count = index["item_count"]
+
+with np.load(root / "shards/shard_000.npz") as shard:
+    rows = {key: shard[key] for key in shard.files}
 ```
 
-Training and evaluation stay separated:
-
-```python
-from tools.graph_infra.interfaces_v4 import TrainingView, EvaluationView
-training = TrainingView(Path('.'), Path('assets'))   # refuses any evaluation asset
-held    = EvaluationView(Path('.'), Path('assets'))  # serves only the strict banks
-```
+Hash verification is a direct sha256 of each file against `manifest.json`; there is no asset
+loader or view wrapper in the repository. Training/evaluation separation is recorded in the
+manifest's `use` field and the frozen audit files, not enforced by an in-process `FullAssets` API.
 
 ## What the curvature is
 
@@ -70,23 +72,7 @@ coverage report and this note are the committed evidence.
 training-visible standardization statistics, evaluation coverage and fidelity reports.
 The root manifest registers these additions; frozen graph targets remain unchanged.
 
-```python
-from tools.graph_infra.ego_gnn import EgoStore
-from tools.graph_infra.curvature_stream import CurvatureReader
-from tools.graph_infra.heldout_eval import HeldOutEvaluation
-store = EgoStore(Path('.'), Path('assets'))
-batch = store.collate([0, 1234], hops=1)
-chunks = store.collate_sparse([0, 1234], hops=1, chunk=1)
-reader = CurvatureReader(Path('.'), Path('assets'))
-rows = reader.item_rows(1234)
-evaluation = HeldOutEvaluation(Path('.'), Path('assets'))
-```
-
-Deterministic verification: `bash tools/graph_infra/verify_v5.sh`.
-Numerical APIs live in `diff_sectional.py`, gradient diagnostics in `grad_diag.py`,
-hard-SID decoding and metrics in `fidelity.py`. The finite-difference statistic
-is distance-induced, not intrinsic manifold curvature. Hard SID and continuous
-encoder fidelity are distinct measurements. No training is performed.
+Hard SID and continuous encoder fidelity are distinct measurements; no training is performed.
 
 ## Issue #251: version `v6-cross-attention-251`
 
@@ -130,13 +116,6 @@ cache hits. Candidate source, policy and graph generation bind the expensive
 real-entry credential. New lossless performance layouts need same-graph,
 training-only ancestry and source hashes; this is not an arm-name exemption.
 
-## v8/v9/v10 layouts (removed 2026-12-11)
-
-The `v8_runtime_layout/`, `v9_ego_operators/` and `v10_direction_ego/` asset
-families were removed with their historical issue tools. The original graph,
-features, full targets, evaluation banks and the `v7_graph_contract/` remain;
-no current training path consumes the removed layouts.
-
 ## The 2018 behavior graph (`behavior_graph_2018/`)
 
 Added 2026-11-30 (issue #336 follow-up): the **2018** training behavior graph built with the frozen
@@ -144,5 +123,4 @@ Added 2026-11-30 (issue #336 follow-up): the **2018** training behavior graph bu
 `results/stage0_build_parquet_2018/train.parquet` (9,922 nodes, 115,364 undirected edges). The
 `behavior_graph/` contract and `assets/train/` are the 2023 generation; the 2018-only rule forbids
 mixing them into 2018 analyses. The asset carries its own `behavior_graph_2018/metadata.json` (the
-source hash and the per-file sha256) and the loader
-`tools/graph_infra/behavior_graph_2018.py::load()` (which verifies the hashes).
+source hash and the per-file sha256).

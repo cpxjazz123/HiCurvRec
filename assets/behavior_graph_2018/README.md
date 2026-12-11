@@ -26,11 +26,21 @@ median 12, p90 47, max 835.
 ## Reuse
 
 ```python
-from tools.graph_infra.behavior_graph_2018 import load
-graph = load()                 # verifies every sha256 in metadata.json
-graph.forward, graph.reverse, graph.undirected, graph.item_ids, graph.metadata
+import json
+from pathlib import Path
+import numpy as np
+
+root = Path("assets/behavior_graph_2018")
+metadata = json.loads((root / "metadata.json").read_text())
+with np.load(root / "forward.npz") as forward, \
+     np.load(root / "reverse.npz") as reverse, \
+     np.load(root / "undirected.npz") as undirected:
+    forward_csr = {key: forward[key] for key in forward.files}
+    reverse_csr = {key: reverse[key] for key in reverse.files}
+    undirected_csr = {key: undirected[key] for key in undirected.files}
+item_ids = np.load(root / "item_ids.npy")
 ```
 
-The loader lives in `tools/graph_infra/behavior_graph_2018.py`; the binaries are not committed
-(§17e/§92), the metadata records their sha256. The user-level features for the 2018 items are the
-Stage1 embeddings `stage1_GeneEmbedding/output_2018/sentence_t5.npy` (already an infra asset).
+The binaries are not committed (§17e/§92); `metadata.json` records each file's sha256.
+The user-level features for the 2018 items are the Stage1 embeddings
+`stage1_GeneEmbedding/output_2018/sentence_t5.npy` (already an infra asset).
