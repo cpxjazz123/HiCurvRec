@@ -1,0 +1,14 @@
+........................................................................ [ 86%]
+...........                                                              [100%]
+=============================== warnings summary ===============================
+tests/test_geokernel_v36_recip.py::test_curvature_gradient_is_nonzero_and_gradcheck_passes
+  /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphrecip_v32_trigram_rq/tests/test_geokernel_v36_recip.py:181: DeprecationWarning: __array_wrap__ must accept context and return_scalar arguments (positionally) in the future. (Deprecated NumPy 2.0)
+    assert np.isfinite(grad).all() and float(grad.abs().sum()) > 0.0
+
+tests/test_v32_trigram.py::test_uniform_usage_has_zero_gap_and_strength_zero_is_exact
+  /fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_graphrecip_v32_trigram_rq/tests/test_v32_trigram.py:36: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+    assert abs(float(V32.soft_trigram_loss(z, prefix, layer, strength=1.0))) < 1e-5
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+83 passed, 2 warnings in 7.89s
