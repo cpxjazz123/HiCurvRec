@@ -274,6 +274,7 @@ class PersistedRunTests(unittest.TestCase):
                 patch.object(module,'_checks_fingerprint',return_value=module._checks_fingerprint()), \
                 patch('tools.research.stage2.checks.check_behavior_graph',
                       return_value={'status':'NOT_APPLICABLE','identity':None}), \
+                patch.object(module,'stage2_determinism_gate',return_value={'status':'passed'}), \
                 patch.object(module,'_wait_for_the_ranks',return_value=True), \
                 patch.object(module.subprocess,'Popen',return_value=SimpleNamespace(pid=123)) as spawn:
             rc=module.stage2_worker_main(str(self.tree),{

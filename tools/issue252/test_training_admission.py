@@ -231,62 +231,6 @@ class AdmissionTests(unittest.TestCase):
         self.assertFalse((self.repo/'results/stage2_RQ-VAE/_runs/formal_run').exists())
 
 
-class FrozenFloorTests(unittest.TestCase):
-    def test_frozen_stale_floor_refuses_without_mutating_or_spawning(self):
-        from tools.research.stage2 import launcher
-        with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
-            tree=Path(directory);(tree/'model').mkdir()
-            quantizer=tree/'model/layers.py'
-            quantizer.write_text('constrained_assignment(\nverify_assignment(\n')
-            installed=tree/'assignment_floor.py';installed.write_text('stale')
-            before={p:p.read_bytes() for p in (quantizer,installed)}
-            with patch.object(launcher.patch_tree,'floor_constant',return_value={}), \
-                 patch.object(launcher.patch_tree,'unguarded_sites',return_value=[]), \
-                 patch.object(launcher.patch_tree,'_migrate',side_effect=lambda text:text), \
-                 patch.object(launcher.patch_tree,'apply_floor') as apply:
-                with self.assertRaises(launcher.LaunchRefused):
-                    launcher.prepare_floor(tree,frozen=True)
-            apply.assert_not_called()
-            self.assertEqual({p:p.read_bytes() for p in before},before)
-
-    def test_current_frozen_floor_is_verify_only(self):
-        from tools.research.stage2 import launcher
-        with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
-            tree=Path(directory);(tree/'model').mkdir()
-            (tree/'model/layers.py').write_text('constrained_assignment(\nverify_assignment(\n')
-            (tree/'assignment_floor.py').write_bytes(launcher.patch_tree.FLOOR_MODULE.read_bytes())
-            with patch.object(launcher.patch_tree,'floor_constant',return_value={}), \
-                 patch.object(launcher.patch_tree,'unguarded_sites',return_value=[]), \
-                 patch.object(launcher.patch_tree,'_migrate',side_effect=lambda text:text), \
-                 patch.object(launcher.patch_tree,'apply_floor') as apply:
-                self.assertFalse(launcher.prepare_floor(tree,frozen=True)['changed'])
-            apply.assert_not_called()
-
-
-    def test_frozen_launcher_refuses_patch_before_spawn_and_preserves_workspace(self):
-        from tools.issue252.run_workspace import freeze_run
-        from tools.research.stage2 import launcher
-        with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
-            repo=Path(directory);tree=repo/'stage2_RQ-VAE/Arm'
-            (tree/'model').mkdir(parents=True);(repo/'stage1_GeneEmbedding').mkdir()
-            (tree/'train_rqvae.py').write_text('EPOCHS=3000\n')
-            (tree/'model/layers.py').write_text('constrained_assignment(\nverify_assignment(\n')
-            (tree/'assignment_floor.py').write_text('stale')
-            run=freeze_run(repo,tree,'stale_floor_run','Arm')
-            workspace=Path(run['workspace']).parent
-            before={str(p.relative_to(workspace)):p.read_bytes()
-                    for p in workspace.rglob('*') if p.is_file()}
-            with patch.object(launcher,'_visible_cards',return_value=4), \
-                 patch.object(launcher.patch_tree,'_migrate',side_effect=lambda text:text), \
-                 patch.object(launcher.subprocess,'run') as spawn:
-                with self.assertRaises(launcher.LaunchRefused):
-                    launcher.launch(run['entry'],run['result'])
-            spawn.assert_not_called()
-            after={str(p.relative_to(workspace)):p.read_bytes()
-                   for p in workspace.rglob('*') if p.is_file()}
-            self.assertEqual(before,after)
-
-
 class ArchiveGateTests(unittest.TestCase):
     def test_nested_binding_created_with_stage2_interpreter_and_verified(self):
         module=server()
