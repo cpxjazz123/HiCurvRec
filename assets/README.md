@@ -1,5 +1,7 @@
 # `assets/` — persisted graph infrastructure assets
 
+> 2026-12-11: `tools/graph_infra/` 已删除；下列代码示例不再可运行，资产本身仍按 `manifest.json` / `coverage.json` 保留。
+
 This directory holds a **flattened copy** of the issue #248 asset family
 (`v4-full-sectional-248`). The frozen issue248 build stays in
 `results/research/issue248/assets/`; every file here is byte-identical to it (same sha256),

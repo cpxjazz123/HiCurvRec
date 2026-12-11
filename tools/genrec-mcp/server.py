@@ -3517,7 +3517,7 @@ def _checks_fingerprint() -> str:
     """Bind admission and the shared runtime exercised by the real entry."""
     import hashlib
     digest = hashlib.sha256()
-    for directory in ("tools/research/stage2", "tools/graph_infra", "tools/issue252"):
+    for directory in ("tools/research/stage2", "tools/issue252"):
         for path in sorted((REPO / directory).rglob("*.py")):
             relative = path.relative_to(REPO)
             if {"tests", "__pycache__"} & set(relative.parts) or path.name.startswith("test_"):

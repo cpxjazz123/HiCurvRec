@@ -70,8 +70,7 @@
 
 17b. `assets/` 与 `results/research/issue248/assets/` 的文件**逐字节一致**(同一 sha256);后者是 canonical 构建位置,
 `assets/` 是对外读取位置,manifest 用 `path` 指向 `assets/`、`copy_of` 指向 canonical、`canonical_root`/`copy_root` 标明两者。
-17c. 读取入口:`tools/graph_infra/full_assets.py::FullAssets`(按商品 / 按三元组 / 按结构类查询)与
-`tools/graph_infra/interfaces_v4.py`(`TrainingView` 拒读 `evaluation` 资产,`EvaluationView` 只服务 strict bank)。
+17c. `tools/graph_infra/` 已删除(2026-12-11)；资产仍按 `assets/manifest.json`/`coverage.json` 使用，不再提供 `FullAssets` 或 `interfaces_v4` 读取入口。
 17d. **禁止重建、覆盖或手工改写 `assets/` 中的二进制**;需要新版本时写入新目录并更新 manifest。禁止把资产
 只放在临时目录或机器缓存(§86)。
 17e. `assets/` 下的二进制(`.npz`/`.npy`)按 §92 不入库,只提交 `README.md`、`manifest.json`、`coverage.json`;
@@ -320,40 +319,10 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
     stage2 的诊断模块与其 tests)。**不变**:`stage2_start/status/stop`、`stage3_start/status`、训练入口。
     **随之失效**:全部 `research_round_*` 工具、轮次工具面、自动范围/差分/参考实现检查(见附录 A)。
 
-## 16. 单 agent 迭代流水线(Issue #257 交付)
+## 16. 单 agent 迭代流水线（已删除，2026-12-11）
 
-95. **`tools/iteration/` 是轮次执行的公共入口，不新建第二套 launcher/归档器。** 模块分工：
-    `identity.py`(从 SID/test_final/结果目录解析 run 身份，无 issue/arm 硬编码)、
-    `timeline.py`(墙钟/CPU/GPU 区间合并计时)、`registry.py`(轮次状态机：
-    REGISTERED→VALIDATED→ADMITTED→STAGE2_RUNNING→STAGE2_DONE→STAGE3_RUNNING→STAGE3_DONE→
-    ANALYSED→CLOSED，禁止跳步，running 相位可幂等重入)、
-    `depgraph.py`(依赖感知验证：绝对/多级相对/包 `__init__`/字面量动态导入闭包，资产、配置、测试与
-    按单元裁剪的运行时；PASS 仅在指纹与机器证据同时有效时复用；非字面量动态导入判 unresolved 并强制实跑)、
-    `execution.py`(持久执行入口：启动前写 `command.json`，stdout/stderr 落盘，记录退出码/耗时/版本；
-    非零退出为 FAIL，超时为 INCOMPLETE)、`integrity.py`(保护路径快照与新增/删除/修改比较)、
-    `analysis.py`(以 run 身份参数化的 SID 链熵/role 条件/Stage3 指标/独立归约)、
-    `replay.py`(只读复算历史 run 并与存档数字比对)、`report.py`(RUN_MANIFEST/TIMELINE/
-    VALIDATION_PLAN/RECEIPTS/REPORT/VERDICT/ROUND_RESULT)。
-96. **调用接口**：新轮次先 `Round.register(...)` 冻结合同与 run_id，再 `depgraph.plan(specs, cache=...)`
-    得到复用/重验集合（每个 RUN 带原因），长命令用 `execution.run` 或 `execution.run_and_record`
-    执行（训练仍只经 `stage2_start`/`stage3_start` 与 `launcher.launch`），跑完由 `run_and_record`
-    把指纹、日志、输出 sha256 与退出码写入收据；结束时 `replay` + `report.write_all`。
-    `report.write_all(..., executions=[...])` 写入 `EXECUTIONS.json` 并在 REPORT 记录执行次数与耗时。
-    测试：`python3.9 -m pytest tools/iteration/tests -q`。
-97. **凭据失效规则**：指纹覆盖 (a) 测试与被测模块的传递闭包——绝对导入、多级相对导入、包 `__init__`
-    链、字面量 `importlib.import_module`/`__import__`；非字面量动态导入记 `unresolved`，plan 强制 RUN；
-    (b) 声明的资产、配置与 `extra`（目录递归展开，缺失记 `missing` 并强制 RUN）；(c) 测试文件自身；
-    (d) 运行时（解释器/Python/torch/CUDA/可见设备），按 `Spec(runtime_keys=...)` 裁剪。
-    **收据分代**：`<unit>/<digest>/<generation>.json`，不覆盖历史；复用前 `Cache.lookup_valid` 校验
-    schema/unit/digest/fingerprint/PASS/command/exit=0/日志非空/output sha256，任一不符即失效。
-    删除或改名依赖用上一份收据的闭包与 `changed` 求交，触发一次复检；新收据落盘后不再循环。
-    真实入口、行为图、admission 等门槛用 `Spec(cacheable=False)`，永不复用。
-    已实测场景见 `results/research/issue259/SCENARIOS.json`（11 个固定 fixture），
-    回归测试见 `tools/iteration/tests/test_depgraph*.py`、`test_execution.py`、`test_integrity.py`。
-98. **失败恢复**：进程中断后用 `registry.Round(root, round_id)` 读回状态与 evidence 继续；
-    `results/research/<issue>/PROGRESS.json` 只作断点，不作退出理由。
-99. **产物位置**：轮次证据 `results/research/<issue>/rounds/<round>/`，流水线复算
-    `results/research/issue257/replay/<run>/`，收据 `results/research/issue257/receipts/`。
+`tools/iteration/` 已删除；不再提供轮次状态机、依赖闭包、持久执行或报告工具。当前流程仍由
+`stage2_start`/`stage3_start` 与 `tools/research/` 的启动、准入和确定性内核承担。
 
 ## 17. Stage3 归档契约保护(2026-12-06)
 
