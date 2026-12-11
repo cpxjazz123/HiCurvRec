@@ -47,6 +47,7 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 
 from model import RQVAE
+import graphcoord as GC
 from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
 import graphrecip as GM3
 import geokernel_v36_recip as GK
@@ -363,7 +364,7 @@ def main() -> None:
         raise ValueError("k64 base target sha256 mismatch for issue #956")
     target, edge_weight_identity = EW.build_v25_target(
         frozen_path=MOTIF_TARGET,
-        graph=GC.load_adjacency(REPO_ROOT.joinpath(*GC.GRAPH_REL)),
+        graph=GC.load_graph(REPO_ROOT.joinpath(*GC.GRAPH_REL)),
         base_build=GM3.build_arrays,
         target_cls=GM3.RecipTarget,
         zero_target_cls=GraphTarget,
