@@ -8,7 +8,7 @@
 > §5 准入与验证 · §6 Stage3 结果留档 · §7 Git 与交付 · §8 MCP 运维 · §9 GPU 授权 · §10 指标与配对 · §11 工程不变量 ·
 > §12 临时文件 · §13 提交预检 · §14–§17 Stage3/归档 · §18 确定性门禁与轻量 test · 附录 A 已废止条款
 
-## 0. 现状一览(2026-12-10)
+## 0. 现状一览(2026-12-11)
 
 | 项 | 现状 |
 |---|---|
@@ -146,7 +146,7 @@
 26. 每个新候选必须提供数学、梯度、DDP 和真实入口四套可执行测试,不得使用仅返回成功的占位用例。
 28. 验证凭据必须绑定冻结数学提案、实际 Stage2 源码哈希、四套测试文件哈希与独立审查结论。
 29. 正式训练启动前应重跑四套测试,任一失败、缺失或执行零用例即禁止启动;当前 `stage2_start` 只机器执行
-    §19f 的两项,四套测试由人工或 `verification_check` 执行。
+    §19f 的两项,四套测试由人工或候选树测试直接执行;`verification_check` MCP 已随旧研究框架删除。
 30. 正式 Stage2 仅允许调用 `stage2_start`(`tools/stage2/server.py`)或 `train_rqvae.py`(经 `launcher`),
     并在启动后完成一轮真实 Trainer smoke。
 31. 旧研究框架的历史 admission 记录不得作为新机制的训练准入凭据。
@@ -188,12 +188,12 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 54. 定位与重载:
 
     ```bash
-    OLD=$(pgrep -f 'tools/stage2/server.py' | head -1)   # 或 tools/stage2|stage3/server.py
+    OLD=$(pgrep -f 'tools/stage[23]/server.py' | head -1)   # stage2 或 stage3
     ps -o pid,ppid,cmd -p "$OLD"                        # 父进程必须是 omp
     kill -TERM "$OLD"
-    for i in $(seq 10); do sleep 3; NEW=$(pgrep -f 'tools/stage2/server.py' | head -1); \
+    for i in $(seq 10); do sleep 3; NEW=$(pgrep -f 'tools/stage[23]/server.py' | head -1); \
       [ -n "$NEW" ] && [ "$NEW" != "$OLD" ] && break; done
-    pgrep -f 'tools/stage2/server.py'
+    pgrep -f 'tools/stage[23]/server.py'
     ```
 
     **新增或删除 server** 时,单个进程重启不会重新发现 `.omp/mcp.json`;需要在终端执行 `/mcp reload`
@@ -210,8 +210,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
     不必逐次询问。
 60. 该授权只替代"人工逐次批准",**不放宽任何机器闸门**:§19f 的机器检查必须通过,四套独立测试应真实执行并
     全部通过,source/test SHA 必须与冻结 manifest 一致,Stage3 冻结协议不得改动。
-61. `tools/research/integrations/preflight.py` 错误文案中的 "explicit authorization" 指的也是这一层
-    (该文件已随 §94 删除,语义保留)。
+61. 旧 `integrations/preflight.py` 的错误文案中的 "explicit authorization" 属于历史语义,该文件已删除。
 62. 授权不等于免除记录:每次 GPU 运行仍必须留下真实 run_id、Worker PID、实际模式、checkpoint 与评估工件;
     不得以"已获授权"为由伪造运行结果。
 
@@ -221,8 +220,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
     记录**:L1 Hard ER、L1 正/负前缀命中率(仅诊断)、不同二级前缀数、不同三码组合数、L3 Collision、
     L3 Refinement Gain(bits)、Conditional G3,并记录 SID 路径与 SHA-256、训练/验证输入路径与 SHA-256、口径、
     有效样本数、候选身份与输出位置;报告写在 `results/stage2_RQ-VAE/<ARM>/stage2_metrics/<sid_sha256>.json`,
-    不得覆盖历史。记录必须在读取 Stage3 成绩前产生。**注意**:自动记录脚本
-    (`tools/research/science/sid_layer_analysis.py`)已随 §94 删除,当前需手工复算或重写脚本;失败时标记缺失,
+    不得覆盖历史。记录必须在读取 Stage3 成绩前产生。**注意**:旧的自动记录脚本已删除,当前需手工复算或重写脚本;失败时标记缺失,
     不得虚构或填 0。
 64. **科研审查的准入标准**:只审查冻结提案的数学类型与可定义域、同容量对照是否只差度量、是否使用验证/测试/
     未来行为或预测时用户上下文、损失与目标分布能否唯一复算、反证能否机械判定;提案必须同时注册 Stage3 行为
