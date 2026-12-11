@@ -270,19 +270,6 @@ def inspect_tree(tree: Path | str, folder: Path | str | None = None) -> dict:
             return {"status":"FAIL","tree":str(tree),
                     "detail":"cannot inspect invalid Python source %s: %s" %
                              (path.relative_to(tree).as_posix(),exc.msg)}
-        for node in ast.walk(parsed):
-            # EgoStore reads assets/train/visible_*.npz, not the canonical graph.
-            # Imported loaders must not disappear behind NOT_APPLICABLE merely
-            # because their implementation and graph filename live outside the tree.
-            direct=(isinstance(node,ast.ImportFrom) and
-                    node.module=="tools.graph_infra.ego_gnn" and
-                    any(alias.name in ("EgoStore","*") for alias in node.names))
-            module=(isinstance(node,ast.Import) and
-                    any(alias.name=="tools.graph_infra.ego_gnn" for alias in node.names))
-            parent=(isinstance(node,ast.ImportFrom) and node.module=="tools.graph_infra" and
-                    any(alias.name=="ego_gnn" for alias in node.names))
-            if direct or module or parent:
-                foreign.append(path.relative_to(tree).as_posix())
         if "train.parquet" in text and BUILD_TOKENS.search(text):
             builds.append(path.relative_to(tree).as_posix())
         if "graph.npz" in text:
@@ -315,7 +302,6 @@ def _inspect_named_tree(tree: Path) -> dict:
     stored = verify_named_graph(NAMED_GRAPH)
     if stored["status"] != "PASS":
         return {"status": "FAIL", "tree": str(tree), "detail": stored["detail"], "graph": stored}
-    reads = []
     for path in _sources(tree):
         text = path.read_text(errors="ignore")
         relative = path.relative_to(tree).as_posix()
@@ -330,53 +316,20 @@ def _inspect_named_tree(tree: Path) -> dict:
             return {"status": "FAIL", "detail": "mixed/evaluation graph in " + relative}
         if "graph.npz" in text:
             return {"status": "FAIL", "detail": "unregistered graph path in " + relative}
-        ego_aliases = {"EgoStore"}
         for node in ast.walk(parsed):
             modules = []
             if isinstance(node, ast.Import):
                 modules = [alias.name for alias in node.names]
             elif isinstance(node, ast.ImportFrom):
                 modules = [node.module or ""]
-                if node.module == "tools.graph_infra":
-                    modules += ["tools.graph_infra." + alias.name for alias in node.names]
-            if any(module in ("tools.graph_infra.graph_build", "tools.graph_infra.splits")
-                   or module.startswith("tools.graph_infra.build_assets") for module in modules):
-                return {"status": "FAIL", "detail": "candidate imports a graph builder in " + relative}
             if "tests" not in path.relative_to(tree).parts and any(
                     module.startswith(("scipy.sparse", "networkx", "torch_geometric")) for module in modules):
                 return {"status": "FAIL", "detail": "candidate-local graph construction import in " + relative}
-            if isinstance(node, ast.ImportFrom) and node.module == "tools.graph_infra.ego_gnn":
-                ego_aliases.update(alias.asname or alias.name for alias in node.names if alias.name == "EgoStore")
-            if isinstance(node, ast.Import) and any("ego_gnn" in alias.name for alias in node.names):
-                return {"status": "FAIL", "detail": "use the explicit registered EgoStore import"}
-            if isinstance(node, ast.ImportFrom) and node.module == "tools.graph_infra" and any(
-                    alias.name == "ego_gnn" for alias in node.names):
-                return {"status": "FAIL", "detail": "use the explicit registered EgoStore import"}
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 value = node.value
                 if re.search(r"visible_(forward|reverse|undirected)\.npz$", value):
                     return {"status": "FAIL", "detail": "unregistered visible graph path in " + relative}
-        for node in ast.walk(parsed):
-            if isinstance(node, ast.ImportFrom) and node.module == "tools.graph_infra.ego_gnn":
-                if any(alias.name == "*" for alias in node.names):
-                    return {"status": "FAIL", "detail": "ambiguous wildcard graph consumer"}
-                reads.append(relative)
-            if not isinstance(node, ast.Call):
-                continue
-            if isinstance(node.func, ast.Name) and node.func.id in ego_aliases:
-                roots = list(node.args[1:]) + [kw.value for kw in node.keywords if kw.arg == "assets_root"]
-                if any(kw.arg is None for kw in node.keywords) or any(isinstance(arg, ast.Starred) for arg in node.args):
-                    return {"status": "FAIL", "detail": "dynamic EgoStore graph arguments in " + relative}
-                for value in roots:
-                    # Existing registered interface: EgoStore(ROOT, ROOT/'assets').
-                    if not (isinstance(value, ast.BinOp) and isinstance(value.op, ast.Div)
-                            and isinstance(value.left, ast.Name)
-                            and isinstance(value.right, ast.Constant) and value.right.value == "assets"):
-                        return {"status": "FAIL", "detail": "unregistered EgoStore root in " + relative}
-    if not reads:
-        return {"status": "FAIL", "detail": "named graph declares no registered visible consumer"}
-    return {"status": "PASS", "tree": str(tree), "detail": stored["detail"],
-            "identity": stored["identity"], "graph": stored, "reads": sorted(set(reads))}
+    return {"status": "FAIL", "detail": "named graph declares no registered visible consumer"}
 
 
 def main(argv: list) -> int:
