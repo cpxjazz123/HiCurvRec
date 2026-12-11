@@ -7,15 +7,12 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-SERVER = REPO / "tools/genrec-mcp/server.py"
+SERVICE = REPO / "tools/stage3_runtime/service.py"
 
 
 def load_shared():
-    sys.path.insert(0, str(REPO / "tools/stage3"))
-    spec = importlib.util.spec_from_file_location("stage3_server_test", REPO / "tools/stage3/server.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.load_shared()
+    from tools.stage3_runtime import service
+    return service
 
 
 class _Done:
@@ -26,7 +23,7 @@ class _Done:
 
 
 def test_whole_server_parses_and_has_one_gate():
-    tree = ast.parse(SERVER.read_text(encoding="utf-8"))
+    tree = ast.parse(SERVICE.read_text(encoding="utf-8"))
     names = [node.name for node in tree.body
              if isinstance(node, ast.FunctionDef) and node.name == "stage3_sid_quality"]
     assert names == ["stage3_sid_quality"]

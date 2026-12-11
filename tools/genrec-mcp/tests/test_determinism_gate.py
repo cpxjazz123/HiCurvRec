@@ -17,6 +17,7 @@ def _server():
     spec = importlib.util.spec_from_file_location(
         "mcp_server_issue988", REPO / "tools" / "genrec-mcp" / "server.py")
     module = importlib.util.module_from_spec(spec)
+    sys.modules['mcp_server_issue988'] = module
     spec.loader.exec_module(module)
     os.environ.clear()
     os.environ.update(before)
@@ -47,7 +48,7 @@ def test_stage2_gate_passes_and_fails_closed(tmp_path, monkeypatch):
 
 
 def test_stage2_worker_refuses_before_creating_the_trainer():
-    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    source = (REPO / "tools" / "stage2_runtime" / "service.py").read_text()
     worker = source[source.index("def stage2_worker_main"):]
     gate_at = worker.index("gate = stage2_determinism_gate")
     popen_at = worker.index("child = subprocess.Popen")
@@ -55,9 +56,8 @@ def test_stage2_worker_refuses_before_creating_the_trainer():
     refusal = worker[gate_at:popen_at]
     assert '"status": "refused"' in refusal
     assert '"determinism_gate": gate' in refusal
-    postrun_at = source.index("def stage2_determinism_gate")
-    assert "postrun_determinism" not in source[postrun_at:]
-    assert '"determinism_gate": gate' in source[postrun_at:]
+    assert "postrun_determinism" not in source
+    assert '"determinism_gate": gate' in source
 
 
 def test_stage3_probe_harness_is_two_epoch_scratch(tmp_path, monkeypatch):
@@ -103,8 +103,8 @@ def test_stage3_gate_passes_on_identical_and_fails_on_diverged(tmp_path):
 
 
 def test_stage2_status_does_not_touch_the_stage3_gate_reader():
-    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
-    stage2 = source[source.index("def tool_stage2_status"):source.index("def tool_stage3_status")]
+    source = (REPO / "tools" / "stage2_runtime" / "service.py").read_text()
+    stage2 = source[source.index("def tool_stage2_status"):]
     assert "read_stage3_determinism_gate" not in stage2
     assert '"determinism_gate": state.get("determinism_gate")' in stage2
 
@@ -121,16 +121,16 @@ def test_stage3_gate_file_is_visible_to_status(tmp_path, monkeypatch):
 
 
 def test_stage3_start_does_not_reference_the_gate_before_it_runs():
-    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
-    start = source[source.index("def tool_stage3_start"):source.index("def run_agent_verification")]
+    source = (REPO / "tools" / "stage3_runtime" / "service.py").read_text()
+    start = source[source.index("def tool_stage3_start"):]
     gate_at = start.index("gate = run_stage3_determinism_gate")
     first_use = start.index('"determinism_gate": gate')
     assert first_use > gate_at
 
 
 def test_stage3_start_gates_before_popen_and_status_exposes_it():
-    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
-    start = source[source.index("def tool_stage3_start"):source.index("def run_agent_verification")]
+    source = (REPO / "tools" / "stage3_runtime" / "service.py").read_text()
+    start = source[source.index("def tool_stage3_start"):]
     gate_at = start.index("gate = run_stage3_determinism_gate")
     popen_at = start.index("child = subprocess.Popen")
     assert gate_at < popen_at
@@ -231,10 +231,10 @@ def test_finished_predicate_uses_the_declared_budget(tmp_path):
 
 
 def test_runtime_epoch_override_is_wired_through_the_snapshot_entry():
-    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    source = (REPO / "tools" / "stage2_runtime" / "service.py").read_text()
     worker = source[source.index("def stage2_worker_main"):]
     assert 'env["GENREC_STAGE2_EPOCHS"] = str(formal)' in worker
-    entry = (REPO / "tools" / "issue252" / "run_workspace.py").read_text()
+    entry = (REPO / "tools" / "stage2_runtime" / "run_workspace.py").read_text()
     assert "GENREC_STAGE2_EPOCHS" in entry
     assert "t.EPOCHS = int(_budget)" in entry
 
@@ -249,7 +249,7 @@ def test_worker_reads_the_single_card_contract_from_the_accepted_entry(tmp_path)
     entry, _ = server.tree_entrypoint(tree)
     assert entry == tree / "scripts" / "run_stage2_formal.py"
     assert server.stage2_supports_single_gpu(entry) is True
-    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    source = (REPO / "tools" / "stage2_runtime" / "service.py").read_text()
     worker = source[source.index("def stage2_worker_main"):]
     assert "entry_check" in worker and "stage2_supports_single_gpu(entry_check" in worker
 

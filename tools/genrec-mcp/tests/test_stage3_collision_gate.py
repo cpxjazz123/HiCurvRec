@@ -128,7 +128,7 @@ def test_the_launch_state_carries_the_waiver_and_the_measured_collision():
     run cannot be told apart from a normal pass after the fact, so
     ``tool_stage3_start`` must copy it into the state it saves.
     """
-    source = Path(server.__file__).read_text(encoding="utf-8")
+    source = (Path(server.__file__).parents[2] / "tools" / "stage3_runtime" / "service.py").read_text(encoding="utf-8")
     function = source.index("def tool_stage3_start")
     start = source.index("    state = {", function)
     end = source.index("\n    }", start)

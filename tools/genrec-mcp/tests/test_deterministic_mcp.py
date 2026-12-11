@@ -94,10 +94,11 @@ def test_dispatch_reports_deterministic_on_status():
 
 
 def test_stage3_harness_env_is_explicit_and_not_overwritten():
-    source = (REPO / "tools" / "genrec-mcp" / "server.py").read_text()
+    source = (REPO / "tools" / "stage3_runtime" / "service.py").read_text()
     block = source[source.index("env = os.environ.copy()"):]
     block = block[:block.index("env.update(")]
     assert 'env["GENREC_DETERMINISTIC"] = "1"' in block
     assert 'env["CUBLAS_WORKSPACE_CONFIG"]' in block
     assert "GENREC_DETERMINISTIC" not in block[block.index("env.update("):] if "env.update(" in block else True
-    assert '"deterministic": os.environ.get("GENREC_DETERMINISTIC") == "1"' in source
+    transport = (REPO / "tools" / "mcp_shared" / "transport.py").read_text()
+    assert '"deterministic": os.environ.get("GENREC_DETERMINISTIC") == "1"' in transport
