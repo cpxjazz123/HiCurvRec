@@ -5,7 +5,7 @@
 > git 提交。正文描述的是 **2026-12-10** 的代码现状。
 >
 > 目录:§0 现状 · §1 仓库边界 · §2 解释器 · §3 数据与产物 · §3a 基础设施资产位置 · §4 训练预算与机制范围 ·
-> §5 准入与验证 · §6 R2 归档 · §7 Git 与交付 · §8 MCP 运维 · §9 GPU 授权 · §10 指标与配对 · §11 工程不变量 ·
+> §5 准入与验证 · §6 Stage3 结果留档 · §7 Git 与交付 · §8 MCP 运维 · §9 GPU 授权 · §10 指标与配对 · §11 工程不变量 ·
 > §12 临时文件 · §13 提交预检 · §14–§17 Stage3/归档 · §18 确定性门禁与轻量 test · 附录 A 已废止条款
 
 ## 0. 现状一览(2026-12-10)
@@ -15,7 +15,7 @@
 | 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py`(十机制复现为 `stage2_RQ-VAE/reproduce/<ARM>/train_rqvae.py`)→ `tools/research/stage2/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
 | MCP 服务 | 四个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop` + `stage2_determinism_phase_a`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`stage4`(`tools/stage4/server.py` → `stage4_audit`,只读检查所有 Stage3 产物)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
 | 确定性 | MCP 子进程默认 `GENREC_DETERMINISTIC=1`;Stage2/Stage3 正式 Popen **之前**跑确定性门禁(§102),失败即 `refused`/`started:false`,不启动训练 |
-| 轻量 test | `GENREC_COUNT_ONLY=1` 只写 `test_final.json` 的 `layer_hits`,不写 predictions/shard/派生表/manifest、不 merge、不 replay、不进 R2(§103) |
+| 轻量 test | `GENREC_COUNT_ONLY=1` 只写 `test_final.json` 的 `layer_hits`,不写 predictions/shard/派生表/manifest、不 merge、不 replay、不进 Stage4(§103) |
 | `tools/research/` | 只保留启动与准入内核(§94),没有轮次、Agent、差分与科学分析模块 |
 | 数据 | **Amazon-2018 Instruments(当前输入)**:`results/stage0_build_parquet_2018/`(items 9,922;train 131,837;valid/test 24,772 用户)+ `stage1_GeneEmbedding/output_2018/sentence_t5.npy`(9,922×768)。2023 版资产保留在 `stage0_build_parquet/` 与 `output/` 供历史臂复现 |
 | 活跃臂 | `stage2_RQ-VAE/TIGER_2018_rq`(2018 SID 构建源:r48k2 转录 + 单卡四卡梯度累积 + 行为对比监督;EPOCHS=1000,RAMP_START_EPOCH=500;三码碰撞率 0.0432) |
@@ -129,19 +129,17 @@
     `stage2_metrics/<sid_sha256>.json` 及其他归档所需文件的生成;Stage3 运行期间禁止向 Stage2 结果的
     任何目录写入、改名或删除文件。Stage3 的 provenance 校验覆盖 Stage2 目录状态,运行中变更会在
     final test 阶段失败并作废整轮 150 epochs。
-23b. **Stage3 启动前先做 Stage4/R2 前置检查**:正式 Stage3 前必须核对 Stage4 audit 的必需字段
+23b. **Stage3 启动前先做 Stage4 前置检查**:正式 Stage3 前必须核对 Stage4 audit 的必需字段
     (至少 `stage3_checkpoint_sha256`、`stage3_world_size`、`stage3_completed_epochs`、
-    `stage3_input_config`)与 R2 六件套的生成/归档契约(包括 `item_sids.json`、`rqvae_best.pth`、
-    `recall.json`、`decode_trace.npz`、`decode_trace_table.csv`、Stage2 源码归档,以及 trace shard/
-    manifest 的身份字段)。正式 Stage3 必须由当前 trainer 在同一次 final test 内直接产出全部字段；
-    缺少字段即阻断启动或修复 trainer,不得等 150 epochs 跑完再发现 `MISSING` 或用运行后 finalize/
-    重放补齐。
+    `stage3_input_config`)与 trace/shard/manifest 的身份字段。正式 Stage3 必须由当前 trainer 在
+    同一次 final test 内直接产出全部字段；缺少字段即阻断启动或修复 trainer,不得等 150 epochs
+    跑完再发现 `MISSING` 或用运行后 finalize/重放补齐。
 23c. **Stage3 使用当前新版 trainer,禁止解码重放**:正式 Stage3 只能使用当前仓库的
     `stage3_T5Train/train_HG-Rec.py`(`RECORD_DECODE_TRACE=True`,在 final test 内写
     `decode_trace.npz`、`decode_trace_shards/`、`decode_trace_manifest.json` 与
     `decode_trace_table.csv`);不得使用旧冻结 trainer 或 `tools/stage3/frozen_run.py` 作为正式入口。
     Stage3 完成后禁止运行 `results/research/issue139/decode_trace.py` 或任何其他独立解码重放来补 trace;
-    R2 归档与 Stage4 审计必须直接使用 Stage3 内生成的 trace。缺少 trace/identity/`rank_mismatches=0`
+    Stage4 审计必须直接使用 Stage3 内生成的 trace。缺少 trace/identity/`rank_mismatches=0`
     凭据时判 INCOMPLETE,修复 trainer 或重新运行,不得用重放补齐。
 24. Stage2 的端口基数为 `50202`(逐臂叠加确定性偏移 `crc32(ARM)%1000`,保证并行臂互不抢绑定),Stage3 使用端口 `50201`。
 25. 当前实验的最终采纳标准为 Stage3 的 `test_R@10 > 0.065`,不得自动套用已关闭研究 Issue 的旧指标门槛。
@@ -158,33 +156,13 @@
     代码变更的依赖闭包执行受影响测试;只有影响范围无法可靠确定时才跑候选树全量,并记录理由。
     禁止先写实现再补测试,也禁止同义反复的测试。修复缺陷同样先补复现测试。
 
-## 6b. Stage3 完成后必须归档到 R2(2026-11-08 owner 指令;2026-12-02 改为六件套)
+## 6b. Stage3 结果留档(2026-12-11 owner 指令:取消 R2)
 
-每次 Stage3 跑完,必须把该次结果所需的一切上传到 Cloudflare R2,缺一不可:①该次 Stage3 所用的 Stage2 源码
-(`train_rqvae.py`、`model/`,打包为 `stage2_source.tar.gz`);②`item_sids.json`;③导出该 SID 的
-`rqvae_best.pth`;④完整 Stage3 recall 记录(`test_final.json` 全部键值 + `HG_Rec.log` + `training_metrics.jsonl`);
-⑤**解码过程历史记录** `decode_trace.npz`:由当前 Stage3 trainer 在同一次 final test 内直接记录同一测试总体的
-逐样本解码轨迹(每步真实前缀的 vocab 排名、按步的 beam 存活/掉出、真实 SID 是否在最终 beam 内及其名次、
-商品命中名次、强制真实 L1 的诊断命中),内嵌 `identity_json`(SID/checkpoint sha256、generation、beam、batch、
-行数、R@10)与 `summary_json`(分阶段统计)。轨迹必须逐样本复现归档 `target_rank`(0 不匹配)才允许入档;
-**禁止事后运行 `decode_trace.py` 或其他独立重放补齐**。缺少 in-test trace 时该次结果判 INCOMPLETE,重新运行
-Stage3,不得用重放轨迹替代。
-⑥**派生表** `decode_trace_table.csv`(或等价的小 CSV/npz):至少含
-`global_row, hit, item_rank, L1_rank, L2_rank, L3_rank, L1_survived, L2_survived,
-L3_survived, sid_in_final, sid_final_rank`,并附 `identity_json` 中的 checkpoint/SID SHA;
-必须与同一 `decode_trace.npz` 同源生成。
-
-实现:正式 Stage3 使用当前 `stage3_T5Train/train_HG-Rec.py`,在 final test 内生成 `decode_trace.npz`、
-shard/manifest 与派生表(注:`GENREC_COUNT_ONLY=1` 只产生计数,不含上述 trace 六件套,永远不能归档或
-用于 Stage4,见 §103);`results/research/issue139/upload_stage3.py <ARM>` 只负责归档,不生成轨迹;凭证从
-仓库根 `r2_apikey` 读取(已 gitignore,禁止入库);rclone 通过环境变量配置。目标桶 `genrec`,第一层是 `01`、`02`……
-编号,每个编号目录下只有五项:`<机制名>/`(Stage2 源码)、`item_sids.json`、`rqvae_best.pth`、`recall.json`、
-`decode_trace.npz`、`decode_trace_table.csv`。编号与每个文件的
-SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐全的**,缺任一件不上传并在缺口统计里注明
-原因;`upload_stage3.py` 默认要求 `test_final.json` 与 `decode_trace.npz` 同时存在,缺件即拒绝上传;`--generation` 用于
-多代际臂指定确切 run,`--allow-binding-drift` 仅在基础设施源码在运行后漂移时重新认证并把逐文件漂移写入归档。
-`r2_apikey` 的内容不得出现在任何日志、manifest 或提交中。缺少 in-test `decode_trace.npz` 时不得调用重放脚本补齐,
-必须重新运行正式 Stage3。
+R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Train/<variant>/`;`test_final.json`、
+`HG_Rec.log`、`training_metrics.jsonl`、`decode_trace.npz`、`decode_trace_shards/`、
+`decode_trace_manifest.json` 与 `decode_trace_table.csv` 仍由当前 trainer 在 final test 内生成,供
+Stage4 审计与本地复算使用。禁止事后运行 `decode_trace.py` 或其他独立重放补齐;缺少 in-test trace 时
+该次结果判 INCOMPLETE,重新运行 Stage3。不再有上传器、bucket、`r2_apikey` 或 ledger。
 
 ## 7. Git 与交付
 
@@ -287,7 +265,7 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     `.gitignore`、移出工作区,或对确属证据的路径显式使用 `--max-paths/--max-lines` 并说明理由;不得忽略失败。
 92. **`results/research/` 下的生成数据默认不入库**:`*.csv`、`*.tsv`、`*.micro`、`*.npy`、`*.npz`、`*.pth`、
     `*.pt`、`*.bin`、`*.h5`、`*.out`、`*.in` 已被整体忽略;需要入库的小型证据用 `!` 显式放行,
-    大体积产物按 §6b 去 R2。
+    大体积产物不入库,留在本地 `results/research/` 或共享卷。
 93. **不要用 `d.show()` 查看大 draft**:先 `d.print()` 看摘要,确认路径后再对小子集 `show()`。
 
 ## 14. Stage3 入场与行为图
@@ -353,19 +331,18 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     `identity.py`(从 SID/test_final/结果目录解析 run 身份，无 issue/arm 硬编码)、
     `timeline.py`(墙钟/CPU/GPU 区间合并计时)、`registry.py`(轮次状态机：
     REGISTERED→VALIDATED→ADMITTED→STAGE2_RUNNING→STAGE2_DONE→STAGE3_RUNNING→STAGE3_DONE→
-    ANALYSED→ARCHIVED→CLOSED，禁止跳步，running 相位可幂等重入)、
+    ANALYSED→CLOSED，禁止跳步，running 相位可幂等重入)、
     `depgraph.py`(依赖感知验证：绝对/多级相对/包 `__init__`/字面量动态导入闭包，资产、配置、测试与
     按单元裁剪的运行时；PASS 仅在指纹与机器证据同时有效时复用；非字面量动态导入判 unresolved 并强制实跑)、
     `execution.py`(持久执行入口：启动前写 `command.json`，stdout/stderr 落盘，记录退出码/耗时/版本；
     非零退出为 FAIL，超时为 INCOMPLETE)、`integrity.py`(保护路径快照与新增/删除/修改比较)、
     `analysis.py`(以 run 身份参数化的 SID 链熵/role 条件/Stage3 指标/独立归约)、
     `replay.py`(只读复算历史 run 并与存档数字比对)、`report.py`(RUN_MANIFEST/TIMELINE/
-    VALIDATION_PLAN/RECEIPTS/REPORT/VERDICT/ROUND_RESULT)、`archive.py`(校验 R2 四件套与台账，
-    上传仍调用 `results/research/issue139/upload_stage3.py`)。
+    VALIDATION_PLAN/RECEIPTS/REPORT/VERDICT/ROUND_RESULT)。
 96. **调用接口**：新轮次先 `Round.register(...)` 冻结合同与 run_id，再 `depgraph.plan(specs, cache=...)`
     得到复用/重验集合（每个 RUN 带原因），长命令用 `execution.run` 或 `execution.run_and_record`
     执行（训练仍只经 `stage2_start`/`stage3_start` 与 `launcher.launch`），跑完由 `run_and_record`
-    把指纹、日志、输出 sha256 与退出码写入收据；结束时 `replay` + `report.write_all` + `archive.verify`。
+    把指纹、日志、输出 sha256 与退出码写入收据；结束时 `replay` + `report.write_all`。
     `report.write_all(..., executions=[...])` 写入 `EXECUTIONS.json` 并在 REPORT 记录执行次数与耗时。
     测试：`python3.9 -m pytest tools/iteration/tests -q`。
 97. **凭据失效规则**：指纹覆盖 (a) 测试与被测模块的传递闭包——绝对导入、多级相对导入、包 `__init__`
@@ -381,8 +358,7 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
 98. **失败恢复**：进程中断后用 `registry.Round(root, round_id)` 读回状态与 evidence 继续；
     `results/research/<issue>/PROGRESS.json` 只作断点，不作退出理由。
 99. **产物位置**：轮次证据 `results/research/<issue>/rounds/<round>/`，流水线复算
-    `results/research/issue257/replay/<run>/`，收据 `results/research/issue257/receipts/`；
-    R2 编号与逐文件校验仍在 `results/research/issue139/r2_ledger.json`。
+    `results/research/issue257/replay/<run>/`，收据 `results/research/issue257/receipts/`。
 
 ## 17. Stage3 归档契约保护(2026-12-06)
 
@@ -399,12 +375,12 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     (c) `test_final.json` 写入 `stage3_checkpoint_sha256`；
     (d) rank0 保存 checkpoint 后、每个 rank 执行 `load_state_dict` 前必须有 `dist.barrier()`。
     归档用途的 Stage3 必须经 `stage3_start` 启动仓库规范 `stage3_T5Train`；私有副本只允许做诊断，
-    不得作为 Stage4/R2 证据。
+    不得作为 Stage4 证据。
 101. **修改受保护面的提交门**：每次改动上述两个文件后必须运行
     `python3.10 -m pytest stage3_T5Train/tests results/research/issue420/tests results/research/issue139/test_decode_trace_shards.py tools/stage4/tests -q`
     （用 `genrec_env` 解释器），并把 passed 数量写入当次收据或报告。Stage4 因
     `batch_size`、checkpoint SHA、trace manifest 任一缺失而 FAIL 时，该 Issue 不得标记完成、
-    不得上传 R2；先修契约并补回归测试，再重新运行正式 Stage3。回归测试至少覆盖：barrier 必须先于
+    先修契约并补回归测试，再重新运行正式 Stage3。回归测试至少覆盖：barrier 必须先于
     `load_state_dict`、`stage3_checkpoint_sha256` 必须存在、`BATCH_SIZE=1024`、trace/manifest 接线。
 
 ---
@@ -434,8 +410,8 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     `SID_PREDICTION_DUMP=False`、`RECORD_DECODE_TRACE=False`,`evaluate()` 只累加
     `L1/L2/L3_survived` 与 `hit`,由 rank0 汇总写入 `test_final.json` 的 `layer_hits`(L1/L2/L3/full、
     首失、`L2|L1`、`L3|L2`,分母 0 记 null)。不写 `decode_trace_shards/`、`decode_trace.npz`、派生表、
-    manifest、predictions,不调用 `merge_existing_trace.py`/`decode_trace.py`,不 replay,不进 R2/Stage4。
-    默认 R2/六件套路径行为不变。计数口径必须有独立对照(现有 `decode_trace.npz` 的
+    manifest、predictions,不调用 `merge_existing_trace.py`/`decode_trace.py`,不 replay,不进 Stage4。
+    默认 trace 路径行为不变。计数口径必须有独立对照(现有 `decode_trace.npz` 的
     `L*_survived`/`hit` 求和)并写入 `results/research/issue990/` 类证据目录。
 104. **Stage3 加速的默认与边界。** 正式/归档 Stage3 使用严格确定性、训练 `compile=False`、infer batch
     512。Issue #989 的 Phase A 结论:严格 + 训练 compile 自身可复现,但与 eager 基线 loss/checkpoint
@@ -443,7 +419,7 @@ SHA-256 记在 `results/research/issue139/r2_ledger.json`。**只归档六件齐
     推理 compile 的 R@5/NDCG 与 eager 不一致且更慢,禁止使用。infer batch 1024 指标逐位一致、约省
     8% test-only wall,只能作为可选,默认仍 512。`FAST=True + compile` 的 6.65 s/epoch 不与确定性基线
     可比。诊断性 test-only 可用 `NUM_EPOCHS=0 + TEST_ONLY_CKPT`(现有 SID/checkpoint),但必须走
-    COUNT_ONLY 或显式关 trace,不得作为 R2/Stage4 证据,也不得为诊断重跑 150 epoch。
+    COUNT_ONLY 或显式关 trace,不得作为 Stage4 证据,也不得为诊断重跑 150 epoch。
 
 ## 附录 A:已废止条款
 

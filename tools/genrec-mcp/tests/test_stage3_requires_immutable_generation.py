@@ -1,9 +1,9 @@
-"""Stage3 must not start from a top-level SID that no R2 archive can bind.
+"""Stage3 must not start from a top-level SID with no immutable run generation.
 
 The 2026-12 direct-launcher incidents produced a checkpoint with no run identity;
-Stage3 ran, and only the R2 archiver refused the result.  This test pins the
-earlier, cheap refusal in ``tool_stage3_start`` for a SID that is neither in an
-``_runs`` workspace nor already archived.
+Stage3 ran, and the result could not be bound to an executed run.  This test pins
+the earlier, cheap refusal in ``tool_stage3_start`` for a SID that is not in an
+``_runs`` workspace.
 """
 from __future__ import annotations
 

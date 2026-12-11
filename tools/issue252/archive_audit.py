@@ -10,7 +10,7 @@ The checkpoint must contain ``run_id``, ``source_tree`` and its existing
 ``provenance.candidate_sources`` / ``provenance.infrastructure_sources`` captured
 before training and checked at save. The latter must cover imported_repo_sources.
 No receipt is produced for an unbound historical checkpoint. This module does not
-re-export, rewrite SID/checkpoint, launch GPU work, or access R2.
+re-export, rewrite SID/checkpoint, or launch GPU work.
 
 Receipt schema genrec.stage2.archive_binding/1 records repository, run_id,
 source_tree, candidate_sources, infrastructure_sources and repository_configs

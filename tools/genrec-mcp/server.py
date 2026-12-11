@@ -987,21 +987,19 @@ def stage3_export_gate(sid: Path, *, allow_binding_drift: bool = False) -> dict:
     differ on 0.3-0.5% of the items, and 12 of the 65 archived numbers differ on
     thousands.  The framework owns the export (CLAUDE.md 66), so a fresh SID is
     re-exported here from the checkpoint and the original is kept beside it as
-    ``item_sids.trainer.json``.  Numbers already in the R2 ledger predate the
-    guard, are already measured, and pass as UNVERIFIED.
+    ``item_sids.trainer.json``.  A SID without a manifest is re-exported from the
+    checkpoint before Stage 3 reads it.
     """
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
-    from tools.research.stage2.export_policy import (archived_sids, decide,
-                                                    manifest_path, read_manifest)
+    from tools.research.stage2.export_policy import decide, manifest_path, read_manifest
 
     from tools.issue252.run_workspace import run_from_sid
     run = run_from_sid(REPO, sid)
     sid_sha = hashlib.sha256(sid.read_bytes()).hexdigest()
-    archived = archived_sids(REPO)
     manifest = read_manifest(sid)
     ran_check = False
-    if manifest is None and (run or sid_sha not in archived):
+    if manifest is None:
         tree = Path(run["source"]) if run else resolve_stage2_tree(sid.parent.name)[0]
         python = tree_python(tree) if tree is not None else PY3
         command = [python, "-m", "tools.research.stage2.export_check",
@@ -1037,7 +1035,7 @@ def stage3_export_gate(sid: Path, *, allow_binding_drift: bool = False) -> dict:
             return {"allow": False, "state": "REFUSED", "sid_sha256": sid_sha,
                     "reason": "export manifest crosses immutable run generations",
                     "manifest": str(manifest_path(sid)), "ran_check": ran_check}
-    verdict = decide(sid_sha, manifest, archived)
+    verdict = decide(sid_sha, manifest)
     if run and verdict.get("allow"):
         binding = stage3_archive_binding(sid, run, manifest_path(sid), allow_binding_drift=allow_binding_drift)
         if not binding["allow"]:

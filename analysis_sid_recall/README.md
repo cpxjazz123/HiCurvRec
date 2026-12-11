@@ -11,7 +11,6 @@ file now sits behind one entry point, sharing one definition of structure.
     │                           and `python analysis.py cache` rebuilds the role cache
     ├── README.md            this file
     ├── results/             every JSON/Markdown artifact, historical and regenerated
-    ├── r2/                  the archived SID+recall mirror (input: one numbered directory per arm)
     ├── structure_roles*.npz the frozen ORCA role caches (input)
     └── __pycache__/
 
@@ -68,12 +67,11 @@ The limits exist so a smoke run is cheap. Every table prints to stdout and is wr
 
 ## Data and provenance
 
-The pairs are the archived mirror `r2/<NN>/` (a Stage2 `item_sids.json` next to the Stage3 `recall.json`
-produced from it). Arm identity and per-file sha256 live in
-`results/research/issue139/r2_ledger.json`; every arm is verified against it before use, and `r2/INDEX.md`
-lists what each number holds. Structure itself is computed on
-`results/research/issue215/graphs/behaviour.in` with the role cache and ORCA table above, so it is
-identical for every arm.
+The archived `r2/` mirror and `results/research/issue139/r2_ledger.json` were removed on 2026-12-11
+with the R2 retirement. Commands that need archived SID/recall pairs are no longer available; the graph
+builders (`build_behavior_graph.py`, `build_directed_behavior_graph.py`) remain for graph lineage and
+local inputs. Structure itself is computed on `results/research/issue215/graphs/behaviour.in` with the
+role cache and ORCA table above, so it is identical for every arm.
 
 ## JSON artifacts
 

@@ -1,10 +1,9 @@
-"""A new Stage3 run must consume an immutable `_runs` generation.
+"""A Stage3 run must consume an immutable `_runs` generation.
 
 A direct `launcher.launch(...)` on a live candidate tree writes its checkpoint into
 `results/stage2_RQ-VAE/<arm>/`, not into an `_runs/<run_id>/<arm>/result` workspace.
-Such a checkpoint has no executed-run provenance, so the R2 archiver correctly
-refuses it *after* the whole Stage3 run has been paid for.  This test pins the
-earlier gate: an unarchived top-level SID is refused before dispatch.
+Such a checkpoint has no executed-run provenance, so the gate refuses an unbound
+top-level SID before dispatch.
 """
 from __future__ import annotations
 
@@ -17,7 +16,6 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
 from tools.issue252 import run_workspace  # noqa: E402
-from tools.issue252.archive_audit import sha256  # noqa: E402
 from tools.research.stage2 import launcher  # noqa: E402
 
 
@@ -29,18 +27,12 @@ def _top_level_sid(root: Path) -> Path:
     return sid
 
 
-def test_an_unarchived_top_level_sid_is_refused(tmp_path):
+def test_a_top_level_sid_is_refused(tmp_path):
     sid = _top_level_sid(tmp_path)
     with pytest.raises(ValueError) as refused:
-        run_workspace.require_formal_sid(tmp_path, sid, archived=set())
+        run_workspace.require_formal_sid(tmp_path, sid)
     assert "immutable" in str(refused.value)
     assert "rebind_top_level_run" in str(refused.value)
-
-
-def test_an_already_archived_legacy_sid_keeps_its_historical_route(tmp_path):
-    sid = _top_level_sid(tmp_path)
-    assert run_workspace.require_formal_sid(
-        tmp_path, sid, archived={sha256(sid)}) is None
 
 
 def test_an_immutable_generation_is_returned(tmp_path):
@@ -52,7 +44,7 @@ def test_an_immutable_generation_is_returned(tmp_path):
     run = run_workspace.freeze_run(tmp_path, tree, "stage2_test", "TIGER_test_rq")
     sid = Path(run["result"]) / "item_sids.json"
     sid.write_text('{"1": [0, 1, 2]}', encoding="utf-8")
-    found = run_workspace.require_formal_sid(tmp_path, sid, archived=set())
+    found = run_workspace.require_formal_sid(tmp_path, sid)
     assert found is not None
     assert found["run_id"] == "stage2_test"
 

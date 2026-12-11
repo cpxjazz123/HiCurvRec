@@ -626,7 +626,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 | Stage3 | `stage3_start` → `stage3_status` 轮询 | 150 epoch 冻结协议、端口 50201;碰撞率硬门槛见 CLAUDE.md §89。预测/推理栈全部由框架提供且研究迭代只调用不改:warm-fork daemon(`tools/stage3/warm_daemon.py`,冷启动 ~42 s)、`torch.compile`(~6.6 s/epoch)、向量化 SID beam(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致)、GPU 商品选择(`gpu_selection.py`)、`TEST_ONLY_CKPT`(测试专用路径,跳过训练直接评已有 checkpoint) |
 
 轮询单次等待 ≤ 60 秒,每次报告 epoch / 产物 / 进程;禁止 `sleep N; 检查` 丢后台。
-训练完成后按 CLAUDE.md §6b 归档 R2(四件齐全才上传)。
+训练完成后按 CLAUDE.md §6b 保留 Stage3 本地结果(不再上传 R2)。
 
 **训练前验证与基准的增量规则**:真实入口与行为图门槛每次按 issue 执行;60 epoch 性能基准只在
 计算路径或性能相关配置相对上一份有效 `PERFORMANCE.json` 发生变化时执行,否则复用并记录
@@ -677,7 +677,7 @@ gh issue view <N> --json state      # 必须 CLOSED
 ```
 
 关闭前必须通过 §6.4 的强制检查,并确认:代码已推送(§43)、本地与远端 `main` 同 SHA(§45)、
-R2 归档完成(若 issue 要求)、`VERDICT.md` 里没有遗留 FAIL、
+Stage3 本地结果与 trace 完成、`VERDICT.md` 里没有遗留 FAIL、
 **公共 Infra 的 `path:sha256` 前后一致(或变更已获 Issue 授权并登记)**、
 **每个 C 的 PASS 都已评论到 issue 且绑定 `path:sha256`(§6.5)**,且七项强制机制各有证据文件:
 `CONTRACT.md`(含论文对照)、`reference.py` + `tests/test_reference.py`、`tests/test_known_answers.py`、
@@ -908,7 +908,6 @@ gh issue view <N> --json state      # 必须 CLOSED
 | 自动化分析 | `tools/iteration/analysis.py`(`analyse(identity)`,按 run 身份,无 issue/arm 硬编码) |
 | 结论对账 | `tools/iteration/replay.py`(`replay(path)` 只读复算,逐项 PASS/FAIL/NA) |
 | 报告集合 | `tools/iteration/report.py`(`write_all` → RUN_MANIFEST/TIMELINE/VALIDATION_PLAN/RECEIPTS/REPORT/VERDICT/ROUND_RESULT) |
-| 归档校验 | `tools/iteration/archive.py`(`verify(identity)`;上传仍调 `results/research/issue139/upload_stage3.py`) |
 
 规则:
 

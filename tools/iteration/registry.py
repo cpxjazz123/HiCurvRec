@@ -21,14 +21,12 @@ STATES = (
     'STAGE3_RUNNING',
     'STAGE3_DONE',       # frozen 150 epochs, complete test, independent reduction
     'ANALYSED',          # automated analysis + report
-    'ARCHIVED',          # four artefacts in R2, ledger entry verified
     'CLOSED',            # verdict written and the issue closed
 )
 
 TRANSITIONS = {STATES[0]: {STATES[1]}, STATES[1]: {STATES[2]}, STATES[2]: {STATES[3]},
                STATES[3]: {STATES[4]}, STATES[4]: {STATES[5]}, STATES[5]: {STATES[6]},
-               STATES[6]: {STATES[7]}, STATES[7]: {STATES[8]}, STATES[8]: {STATES[9]},
-               STATES[9]: set()}
+               STATES[6]: {STATES[7]}, STATES[7]: {STATES[8]}, STATES[8]: set()}
 
 #: States that may be re-entered from themselves after a resumed/retried phase.
 SELF_RETRY = {STATES[3], STATES[5]}

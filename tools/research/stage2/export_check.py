@@ -40,8 +40,7 @@ def resolve_tree(arm: str, repo: Path = REPO) -> Path | None:
     """Where the Stage 2 source of this arm lives, in the order the repo moved it."""
     candidates = [repo / "stage2_RQ-VAE" / arm,
                   repo / "stage2_RQ-VAE" / "reproduce" / arm]
-    for pattern in (f"analysis_sid_recall/r2/*/{arm}",
-                    f"stage2_RQ-VAE/_archive/{arm}",
+    for pattern in (f"stage2_RQ-VAE/_archive/{arm}",
                     f"stage2_RQ-VAE/baseline/{arm}"):
         candidates.extend(sorted(repo.glob(pattern)))
     for candidate in candidates:

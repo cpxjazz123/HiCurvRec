@@ -357,8 +357,8 @@ def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> bool:
 def _record_unprovenanced(entry: Path, result_dir: Path) -> None:
     """Leave a machine-readable reason beside an unbound direct-launch result.
 
-    The checkpoint is still evidence of the weights, but it cannot be certified for
-    R2.  Recording the exact recovery command is the difference between a silent
+    The checkpoint is still evidence of the weights, but it cannot be certified as
+    an immutable generation.  Recording the exact recovery command is the difference between a silent
     success and a known-unarchivable result.
     """
     checkpoint = Path(result_dir) / "rqvae_best.pth"
