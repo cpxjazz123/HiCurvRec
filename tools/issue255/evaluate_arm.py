@@ -19,8 +19,8 @@ from tools.issue255 import mechanism_metrics as metrics
 from tools.issue255.identity import ROOT, ARM, RUN_ID, RUN, EVIDENCE, SOURCE
 from tools.issue252.final_evaluation import load_bound_checkpoint, load_sid, _coverage
 from tools.issue255 import historical
+from tools.issue253.evaluation_utils import _books, read_json, require
 from tools.issue252.run_workspace import load_run
-from tools.issue253.final_evaluation import _books, read_json
 
 ASSETS = ROOT / 'assets'
 OUTPUT = EVIDENCE / 'evaluation'
@@ -163,7 +163,6 @@ def extraction_sources():
              ROOT / 'tools/issue252/run_workspace.py',
              ROOT / 'tools/issue252/archive_audit.py',
              ROOT / 'tools/issue252/final_evaluation.py',
-             ROOT / 'tools/issue253/final_evaluation.py',
              ROOT / 'tools/issue253/evaluation_reference.py')
     return {str(path.relative_to(ROOT)): record(path) for path in paths}
 
@@ -502,7 +501,7 @@ def main():
             'acceptance': record(ROOT / 'results/research/issue255/ACCEPTANCE.json'),
             'evaluator_sources': {str(path.relative_to(ROOT)): record(path) for path in
                 (Path(__file__), Path(metrics.__file__), ROOT / 'tools/issue253/evaluation_reference.py',
-                 ROOT / 'tools/issue253/final_evaluation.py', ROOT / 'tools/issue252/final_evaluation.py',
+                 ROOT / 'tools/issue252/final_evaluation.py',
                  ROOT / 'tools/issue252/run_workspace.py', ROOT / 'tools/issue252/archive_audit.py',
                  ROOT / 'tools/issue251/evaluation.py', ROOT / 'tools/graph_infra/heldout_eval.py',
                  ROOT / 'tools/graph_infra/tiger_compare.py')}}, 'table': record(TABLE)}

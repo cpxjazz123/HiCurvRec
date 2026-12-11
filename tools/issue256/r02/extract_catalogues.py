@@ -12,7 +12,7 @@ from tools.issue256.r02.identity import ROOT, ARM, RUN_ID, SOURCE, EVIDENCE, PYT
 from tools.issue252.archive_audit import sha256
 from tools.issue252.final_evaluation import _training_module, load_bound_checkpoint, load_sid
 from tools.issue252.run_workspace import load_run
-from tools.issue253.final_evaluation import _books
+from tools.issue253.evaluation_utils import _books
 from tools.issue255.evaluate_arm import validate_catalogue
 from tools.issue255 import mechanism_metrics as metrics
 from tools.research.stage2 import launcher
@@ -33,7 +33,7 @@ def context():
     payload, binding = load_bound_checkpoint(tree=run['source'], **paths)
     sources = [Path(__file__), SOURCE / 'catalogue_audit_entry.py',
                ROOT / 'tools/issue255/evaluate_arm.py', ROOT / 'tools/issue255/mechanism_metrics.py',
-               ROOT / 'tools/issue252/final_evaluation.py', ROOT / 'tools/issue253/final_evaluation.py',
+               ROOT / 'tools/issue252/final_evaluation.py',
                EVIDENCE / 'CONTRACT.md']
     identity = {'run_id': RUN_ID, 'arm': ARM, 'source_tree': run['source'],
                 'workspace': record(run['workspace']), 'artifacts': {k: record(v) for k, v in paths.items()},

@@ -40,7 +40,7 @@ def extract_generation(run, paths, payload, name, device):
     """Observe one real no_grad get_indices export; never replace assignment."""
     import torch
     from tools.issue252.final_evaluation import _training_module, load_sid
-    from tools.issue253.final_evaluation import _books
+    from tools.issue253.evaluation_utils import _books
 
     tree = Path(run['source'])
     trainer = _training_module(tree)

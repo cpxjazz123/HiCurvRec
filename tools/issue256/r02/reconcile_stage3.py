@@ -8,7 +8,7 @@ from pathlib import Path
 from tools.issue256.r02.identity import ROOT, ARM, RUN_ID, EVIDENCE
 from tools.issue256.r02.external_validation import inputs, record
 from tools.issue256.r02.extract_catalogues import context
-from tools.issue253.reconcile_results import reconcile_per_user
+from tools.issue256.reconcile_utils import reconcile_per_user
 
 REFERENCE = ROOT / ('results/stage3_T5Train/TIGER_three_expert_attention_rq/logs/'
                     'Amazon_2023_Instruments/Nov-24-2026_21-16-28/test_final.json')
@@ -115,7 +115,7 @@ def main():
             'test_split': record(test_path),
             'shards': [record(stage3 / '_test_shards' / ('rank%d.json' % r)) for r in range(4)],
             'predictions': prediction_files},
-        'evaluator': record(__file__), 'reducer': record(ROOT / 'tools/issue253/reconcile_results.py'),
+        'evaluator': record(__file__), 'reducer': record(ROOT / 'tools/issue256/reconcile_utils.py'),
         'test_access': 'Independent read-only reduction of persisted final test rows; no model replay or error-item selection.'}
     output = EVIDENCE / 'STAGE3_RECONCILIATION.json'
     output.write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
