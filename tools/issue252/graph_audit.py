@@ -179,8 +179,7 @@ def audit(root):
                      'tools/graph_infra/isolation.py', 'tools/graph_infra/build_assets_v2.py',
                      'tools/graph_infra/build_assets_v4.py', 'tools/graph_infra/build_assets_v5.py',
                      'tools/graph_infra/sectional_full.py',
-                     'stage0_build_parquet/build_recbole_parquet.py',
-                     'analysis_sid_recall/build_directed_behavior_graph.py'):
+                     'stage0_build_parquet/build_recbole_parquet.py'):
         bind(relative)
     # The loader implementation is itself a registered training dependency.
     bind('tools/graph_infra/ego_gnn.py')

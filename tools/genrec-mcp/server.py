@@ -4275,32 +4275,6 @@ def tool_research_metric_status(round_name: str = "") -> dict:
             "at": (record or {}).get("at")}
 
 
-def tool_research_metric_bench(module: str, workers: int = 16) -> dict:
-    """Score the metrics of one module file against the 97 confirmed pairs."""
-    import json as _json
-    import subprocess as _sub
-
-    path = Path(module)
-    if not path.is_absolute():
-        path = REPO / path
-    if not path.is_file():
-        return {"ran": False, "refused": "no such module: " + str(path)}
-    out = REPO / "results" / "research" / "issue126" / "metric_bench.json"
-    done = _sub.run([PY3, str(REPO / "analysis_sid_recall/sid_metric_bench.py"),
-                     "--module", str(path), "--out", str(out),
-                     "--workers", str(int(workers or 16))],
-                    cwd=str(REPO), capture_output=True, text=True, timeout=1800)
-    if done.returncode != 0:
-        return {"ran": False, "refused": (done.stderr or done.stdout)[-600:]}
-    report = _json.loads(out.read_text())
-    return {"ran": True, "python": PY3,
-            "pairs": report["pairs"], "chosen": report["chosen"],
-            "results": [{"metric": r["metric"], "spearman": round(r["spearman"], 4),
-                         "p": r["p"], "ci": [round(v, 4) for v in r["bootstrap_ci95"]],
-                         "eligible": r["eligible"]} for r in report["results"]],
-            "written": str(out)}
-
-
 def tool_research_round_start(objective: str = "", issue: str = "issue121",
                               run: bool = False) -> dict:
     """Start one multi-agent round: five ideation agents, then three scorers.
@@ -5232,14 +5206,6 @@ TOOLS.update({
         "description": "Read-only: how many agents of the metric round finished, the "
                        "metrics they proposed, and whether the worker is alive.",
         "args": {"round_name": "optional round directory name"},
-    },
-    "research_metric_bench": {
-        "fn": tool_research_metric_bench,
-        "description": "Score the metrics defined in a python module against the 97 "
-                       "confirmed SID+recall pairs and report Spearman with its "
-                       "bootstrap interval; applies the fixed selection rule.",
-        "args": {"module": "path to a python file defining METRICS = {name: fn}",
-                 "workers": "parallel workers, default 16, each single-threaded"},
     },
     "research_v2_status": {
         "fn": tool_research_v2_status,
