@@ -5,6 +5,10 @@ description: Use when the task is an open GitHub issue that must be finished end
 
 # 按 open issue 完成任务的闭环
 
+> **2026-12-11:** `tools/iteration/` 已删除。本文中任何依赖它的轮次状态机、依赖闭包、
+> 收据缓存、execution wrapper、replay/report 自动化都不可再执行；改用本文给出的直接命令、
+> `stage2_start/status`、`stage3_start/status` 和候选树测试。
+
 > **最高优先级执行合同(owner 2026-11-27 直接指令;本 Skill 的本次修改由该指令授权)**
 >
 > 本合同的优先级高于本 Skill 其余全部条款;与其冲突的旧停止/不可行性规则以本合同为准。
@@ -75,8 +79,7 @@ description: Use when the task is an open GitHub issue that must be finished end
 | 候选 GNN、门控网络、量化器及 Loss | 允许 |
 | 候选机制专属测试 | 允许 |
 | 实验合同(`CONTRACT.md`)、`RUN_LOG.md`、`DIAGNOSIS.md`、`HYPOTHESES.json`、日志、报告、`VERDICT.md` | 允许 |
-| `tools/iteration/` | 禁止 |
-| 公共训练框架(`tools/research/stage2/`、`stage2_RQ-VAE/baseline/`、Stage3 训练入口) | 禁止 |
+| 公共训练框架(`tools/stage2_runtime/`、`tools/mcp_shared/`、`stage2_RQ-VAE/baseline/`、Stage3 训练入口) | 禁止 |
 | 公共评估器、复算器与归档器 | 禁止 |
 | `assets/` 既有数据及其生成工具 | 禁止 |
 | 公共准入规则、Skill、`CLAUDE.md` | 禁止 |
@@ -87,9 +90,9 @@ description: Use when the task is an open GitHub issue that must be finished end
 
 一轮只在三个节点记录并重算下列公共组件的 `path:sha256`:
 ①**本轮开始**;②**正式训练派发前**;③**归档/关闭前**。相邻阶段共用上一次结果,不重复检查。
-组件范围:`tools/iteration/`、`tools/research/stage2/`、`tools/research/verification/`、
-`assets/manifest.json`、Stage3 训练入口、`CLAUDE.md`、本 Skill。指纹用
-`tools/iteration/depgraph.py` 的导入闭包计算,**禁止为此新写检测工具**。
+组件范围:`tools/mcp_shared/`、`tools/stage2_runtime/`、`tools/stage2_identity/`、
+`tools/stage3_runtime/`、`assets/manifest.json`、Stage3 训练入口、`CLAUDE.md`、本 Skill。指纹用
+`find ... -exec sha256sum {} +` 或 `git hash-object` 逐项计算,**禁止为此新写检测工具**。
 发现未经授权的变化:停止推进,按 §1.1 记录,并按 §6.1 处理。
 运行期正常产物(日志、checkpoint、receipts、报告)不计入 Infra 变更。
 
@@ -111,7 +114,7 @@ flowchart TD
 ```
 
 根因诊断优先复用已有 checkpoint、SID、梯度记录、`stage2_metrics`、Stage3 预测与
-`tools/iteration/analysis.py` / `replay.py` 等既有接口;**不允许为了诊断而默认重新进行完整训练**。
+`results/research/` 下成型的导出/评估/复算脚本;**不允许为了诊断而默认重新进行完整训练**。
 低成本验证包括:冻结 checkpoint 的前向探测、SID 结构/碰撞分析、已有梯度记录的复核、
 小批量表征统计、对既有预测的重新归约。只有这些证据确实无法区分假设时,才允许按既有准入路径做
 必要的最小训练;必须在 `DIAGNOSIS.md` 写明为什么更低成本的手段不足。
@@ -271,7 +274,7 @@ A2 未完成或六问缺答案时,不得进入 B;诊断记录与假设状态按�
 | 变异测试 | 只重新执行受到修改影响的变异;原有的、闭包未变的变异记录保持有效 |
 | Infra 冻结 | 研究迭代期间禁止新增、修改基础设施;缺失或故障按 §1.1 记录,按 §6.1 处理 |
 | 基线复用 | 直接使用已经冻结的 TIGER 实验结果;禁止重训 TIGER 基线 |
-| 结果分析 | 调用已有自动化分析工具(`tools/iteration/analysis.py`、`replay.py`、`report.py`),避免手工重复统计 |
+| 结果分析 | 复用 `results/research/` 下成型的导出/评估/复算脚本，或从原始产物手工重算；不得每轮另写公共分析器 |
 | 失败处理 | 根据失败原因做局部修复,只复验受影响范围,不重启整个流程 |
 | 时间记录 | 自动记录每个执行阶段的实际耗时及重复执行原因(`TIMELINE.jsonl` / `CHECK_k.md`) |
 
@@ -389,8 +392,8 @@ A2 未完成或六问缺答案时,不得进入 B;诊断记录与假设状态按�
 4. **若开始新 Stage2 机制,先归档全部旧机制,再复制冻结基线、开展新机制探索**(§1.0a);
    之后冻结**数学与数据契约**(`CONTRACT.md`,含针对的根因、因果通路、可证伪预测、判定指标)。
    非新机制任务不搬动当前机制。
-5. **分析依赖闭包与验证影响范围**:用 `tools/iteration/depgraph.py` 生成本轮验证计划,
-   标明实跑项与 `reused:<指纹>` 项;无法确定影响范围时扩大,不得无差别重跑全部。
+5. **确定验证影响范围**:用 `git diff --name-only` 列出本轮改动，结合候选树测试与入口的
+   实际依赖选择实跑项；无法确定影响范围时扩大验证范围，不得无差别重跑全部。
 6. 先写**独立参考实现**与**确定性测试**(含手算期望值),再写正式代码(§2)。
 7. 实现生产代码,只跑受影响范围内的确定性测试与参考一致性测试。
 8. **故意引入典型错误**,只在受影响的模块/路径上验证测试的检测能力;不通过先补测试。
@@ -518,7 +521,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 | 项 | 检查方式 |
 |---|---|
 | **既有 Infra 资产** | **先查 `assets/`**(见 1.0):需要的资产是否已在 `assets/manifest.json` 中登记;命中就引用其 `path:sha256`;缺失时按当前 `INFRA_MODE` 处理,`FROZEN` 下只记录不创建 |
-| 公共组件哈希基线 | 用 `tools/iteration/depgraph.py` 计算 `tools/iteration/`、`tools/research/stage2/`、`tools/research/verification/`、`assets/manifest.json`、Stage3 入口、`CLAUDE.md`、本 Skill 的 `path:sha256`;结束时重算比对;不新写工具 |
+| 公共组件哈希基线 | 对 `tools/mcp_shared/`、`tools/stage2_runtime/`、`tools/stage2_identity/`、`tools/stage3_runtime/`、`assets/manifest.json`、Stage3 入口、`CLAUDE.md`、本 Skill 逐文件执行 `sha256sum`;结束时重算比对;不新写工具 |
 | 数据 | 需要的 `results/stage0_build_parquet_2018/*.parquet`、`stage1_GeneEmbedding/output_2018/sentence_t5.npy`、`item_sids.json` 是否存在,sha256 是否记录;**只允许 2018 数据集参与对照与结论**(owner 2026-11-29),2023 资产不再用于新实验判定 |
 | 基线/对照 | 对照臂的 SID、recall、stage2_metrics 路径与 sha256 |
 | 解释器 | Stage0/1/3 用 `genrec_env/bin/python3.10`,Stage2 用 `genrec_env_v2/bin/python3.9`(CLAUDE.md §6–§8) |
@@ -544,9 +547,9 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 2. 命令文本、开始时间、解释器与依赖版本、退出码会被写入同一日志或对应收据;
 3. 失败时保留日志,不覆盖已有证据;重跑使用新的 generation 名;
 4. 统一走**已有持久化接口**:训练/评估用 `stage2_start`、`stage3_start` 或 `launcher.launch`;
-   测试与诊断用 `tools/iteration/execution.py::run` 或 `run_and_record`(启动前写 `command.json`,
-   日志、退出码、耗时与版本自动落盘;非零退出为 FAIL,超时为 INCOMPLETE),不要再手写 shell 重定向,
-   也不要为记录日志新建 wrapper。禁止裸 `torchrun`、禁止依赖 Agent 记忆事后补写日志。
+   测试与诊断的命令文本、日志路径、开始时间、退出码、耗时与版本必须由执行命令自身写进同一日志或
+   本轮 CHECK 文件;非零退出为 FAIL,超时为 INCOMPLETE。禁止裸 `torchrun`、禁止依赖 Agent 记忆
+   事后补写日志,也不要为记录日志新建 wrapper。
 
 未落盘输出的运行不得作为复用依据。如果因为没有保存而重跑,必须在 `CHECK_k.md` 写明
 "上次运行未落盘,证据不可用"——这正是本规则要消除的重复(实测反例:163 项候选测试因日志未保存
@@ -573,21 +576,20 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 
 1. **重新打开 issue 原文**,逐条对照 `C1..Cn`,把本轮"issue 怎么写的"抄进 `CHECK_<round>.md`。
    判据只来自 issue,不来自实现。
-2. 用**依赖感知计划**决定本轮要实跑什么,而不是无差别重跑全部:
-   - 用 `tools/iteration/depgraph.py` 的 `Spec(...).fingerprint()` 与 `plan(specs, cache=...)`
-     计算受影响单元;指纹 = 导入闭包 + 资产 + 配置 + 测试自身 + 运行时;
-   - 只有**指纹相同且有有效收据**的 PASS 可以复用,并在 `CHECK_k.md` 标注 `reused:<收据/指纹>`;
-   - **收据证据有效性**:复用前读取收据的 `evidence`,其中 `output` 文件必须存在,`output_sha256`
-     必须与当前文件一致;日志路径必须存在且非空。收据没有证据路径、文件缺失、哈希不符或日志为空
-     → 视为失效,必须实跑。**不得只看 `status=PASS` 与指纹**;
-   - `FAIL`、`NOT_RUN`、缺收据、陈旧收据、依赖闭包已变的 PASS **一律不得复用**,必须实跑;
-   - 机制数学与真实入口按 issue 实跑;四卡主机上再加四卡 DDP 检验,单卡主机用 `tools/research/stage2/ddp_probe.py` 的 collective 诊断(这些结果不能由静态指纹替代);
-   - 性能只在计算路径或性能相关配置发生变化时重跑完整 60 epoch 基准;否则复用有效的
-     `PERFORMANCE.json` 并标注 `reused:<指纹>`;
-   - 最终 run 身份以不可变 run 记录证明,不重复创建第二个同机制 run。
-   - **导入闭包覆盖**:多级相对导入、包 `__init__` 链、字面量 `importlib.import_module`/`__import__`
-     均已解析;非字面量动态导入记为 `unresolved`,plan 直接 RUN 并给出原因,不静默跳过。
-     依赖删除/改名用上一份收据的闭包与 `changed` 求交,复检一次后由新收据终止循环。
+2. **按实际修改确定验证范围**,而不是无差别重跑全部:
+   - 用 `git diff --name-only` 列出本轮改动，结合候选树测试、入口和 `assets/manifest.json`
+     的实际依赖选择实跑项；无法确定影响范围时扩大验证范围；
+   - 只有代码、依赖、资产、测试和运行环境均未变化的 PASS 才能复用，并在 `CHECK_k.md` 标注
+     `reused:<证据路径>`；
+   - **证据有效性**:复用前确认日志路径存在且非空、命令与退出码为 0、输出文件 sha256 与记录一致；
+     没有证据路径、文件缺失、哈希不符或日志为空 → 视为失效，必须实跑；
+   - `FAIL`、`NOT_RUN`、缺证据或过期证据一律不得复用；
+   - 机制数学与真实入口按 issue 实跑；四卡主机上再加四卡 DDP 检验，单卡主机用
+     `tools/stage2_runtime/ddp_probe.py` 的 collective 诊断；
+   - 性能只在计算路径或性能相关配置发生变化时重跑完整 60 epoch 基准；否则复用有效的
+     `PERFORMANCE.json`；
+   - 最终 run 身份以不可变 run 记录证明，不重复创建第二个同机制 run。
+
 3. 对受影响的条目跑对应检查:确定性测试、参考实现一致性、变异测试结果、分模块验证
    (输出/梯度/参数更新)、真实入口 1 epoch smoke、SID 技术有效、行为图契约、指标复算。
    记录命令、关键输出、指标值、文件 sha256。
@@ -623,7 +625,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 | 阶段 | 入口 | 约束 |
 |---|---|---|
 | Stage2 | `stage2_start` → `stage2_status` 轮询 | 1000 epoch(contract)、四卡(单卡主机为单卡模式,全局 batch 仍 4096,CLAUDE.md §19d0b)、seed 42;单次运行;不早停;不调参;**永远不对同一机制跑多个 seed**(含对照与诊断,owner 2026-11-29);冒烟判决按源码摘要缓存;**十机制复现的 `source_dir` 用 `stage2_RQ-VAE/reproduce/<ARM>`(原地改代码,不复制新树)** |
-| Stage3 | `stage3_start` → `stage3_status` 轮询 | 150 epoch 冻结协议、端口 50201;碰撞率硬门槛见 CLAUDE.md §89。预测/推理栈全部由框架提供且研究迭代只调用不改:warm-fork daemon(`tools/stage3/warm_daemon.py`,冷启动 ~42 s)、`torch.compile`(~6.6 s/epoch)、向量化 SID beam(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致)、GPU 商品选择(`gpu_selection.py`)、`TEST_ONLY_CKPT`(测试专用路径,跳过训练直接评已有 checkpoint) |
+| Stage3 | `stage3_start` → `stage3_status` 轮询 | 150 epoch 冻结协议、端口 50201;碰撞率硬门槛见 CLAUDE.md §89。预测/推理栈全部由框架提供且研究迭代只调用不改:warm-fork daemon(`tools/stage3_runtime/warm_daemon.py`,冷启动 ~42 s)、`torch.compile`(~6.6 s/epoch)、向量化 SID beam(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致)、GPU 商品选择(`gpu_selection.py`)、`TEST_ONLY_CKPT`(测试专用路径,跳过训练直接评已有 checkpoint) |
 
 轮询单次等待 ≤ 60 秒,每次报告 epoch / 产物 / 进程;禁止 `sleep N; 检查` 丢后台。
 训练完成后按 CLAUDE.md §6b 保留 Stage3 本地结果(不再上传 R2)。
@@ -663,8 +665,8 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 - 不许把"指标低"写成"机制正确、只是噪声",除非 issue 允许这种判定;同样不许把"结果不如预期"
   说成"实现有 bug",用来给继续训练或调参找理由。
 - **结论复核**:头条指标必须从原始产物(日志、`item_sids.json`、`test_final.json`、predictions)
-  重新计算,但**强制复用既有复算接口**(`tools/iteration/replay.py`、`tools/iteration/analysis.py`
-  以及成型的导出/评估接口),**不得每轮另写一套公共复算器**。复核值按声明容差与 `REPORT.md` 比对;
+  重新计算,但**强制复用既有复算脚本**(`results/research/` 下成型的导出/评估/复算脚本)
+  或已有评估接口,**不得每轮另写一套公共复算器**。复核值按声明容差与 `REPORT.md` 比对;
   对不上以复算为准并说明原因。若既有工具不能输出某项 → 在 `VERDICT.md` 标 `NOT_AVAILABLE`
   并写清缺失接口;不得新写公共分析组件,不得虚构或填 0。
   复核段同时回答:这个结论依赖哪些前提,数据是否支持这些前提;样本内结果与泛化结果分开写。
@@ -819,15 +821,15 @@ gh issue view <N> --json state      # 必须 CLOSED
 因此每条验收证据都要绑定**最终实际执行的生产代码**:文件路径 + `sha256sum`,
 以及产生该证据的命令与退出码。
 
-**失效范围按依赖闭包确定,不是"改一处全废":**
+**失效范围按本轮实际修改确定,不是“改一处全废”:**
 
-- 用 `tools/iteration/depgraph.py` 的指纹(导入闭包 + 资产 + 配置 + 测试自身 + 运行时)判断失效范围;
-- 只有闭包覆盖被改文件的证据失效,其余 PASS 可复用并标注 `reused:<指纹>`;
-- 改动机制代码 → 该机制的确定性/参考/变异/分模块证据失效,必须重跑;
-- 只改报告/日志/证据文本 → 不触发计算证据失效,但要更新其中引用的哈希;
-- `FAIL`、`NOT_RUN`、缺收据、陈旧收据永远不得复用;
-- 机制数学与真实入口每次按 issue 实跑(四卡主机含 DDP 检验,单卡主机用 `ddp_probe.py`);性能只在计算路径/性能配置变化时重跑;
-  最终 run 身份以既有不可变 run 证明,不重复创建。
+- 用 `git diff --name-only` 和测试文件的 import/调用关系判断失效范围；
+- 只有被改文件及其直接消费者覆盖的证据失效,其余 PASS 可复用并标注 `reused:<证据路径>`;
+- 改动机制代码 → 该机制的确定性/参考/变异/分模块证据失效,必须重跑；
+- 只改报告/日志/证据文本 → 不触发计算证据失效,但要更新其中引用的哈希；
+- `FAIL`、`NOT_RUN`、缺证据、过期证据永远不得复用；
+- 机制数学与真实入口每次按 issue 实跑（四卡主机含 DDP 检验，单卡主机用 `ddp_probe.py`）；
+  性能只在计算路径/性能配置变化时重跑；最终 run 身份以既有不可变 run 证明，不重复创建。
 
 `VERDICT.md` 的每条 PASS 都要写出对应的 `path:sha256`,或写 `reused:<指纹>` 并附收据路径。
 
@@ -860,7 +862,7 @@ gh issue view <N> --json state      # 必须 CLOSED
 - 不先读 `assets/` 就动手造数据,或把已有资产重算一份、改名、复制到别处 —— 既浪费算力也让两个版本对不上。
 - 在 `FROZEN` 下新建或修复公共 Infra(控制器、launcher、评估器、统计器、依赖检测器、报告生成器、
   运行状态机、数据资产),用"为了让实验跑通"当理由 —— 这是 Infra 开发,应走独立 Infra Issue。
-- 在 `FROZEN` 下修改 `tools/iteration/`、公共评估器/归档器、`assets/` 生成工具、准入规则、Skill、`CLAUDE.md`。
+- 在 `FROZEN` 下修改公共运行时、公共评估器/归档器、`assets/` 生成工具、准入规则、Skill、`CLAUDE.md`。
 - 把公共 Infra 的 bug 当机制 bug 去改框架,或把机制 bug 当 Infra 阻塞去报告。
 - 用陈旧收据、无关依赖的 PASS 冒充本轮验证;或反过来,每轮无差别重跑全部检查、每轮另写复算器。
 - 重跑已有有效证据的全套测试或基准,却无法说出本轮哪一处变化使旧证据失效 —— 违反"无变化不重复"原则。
@@ -891,33 +893,30 @@ gh issue view <N> --json state      # 必须 CLOSED
 - 十机制复现迭代时重新复制一棵新树或换名(应直接在 `stage2_RQ-VAE/reproduce/<ARM>/` 原地改代码,
   每个机制一棵);或反过来,把非十机制的新臂放进 `reproduce/` 或原地修改已有候选树。
 
-## 8. 公共流水线接口(仓库内实际实现,Issue #257)
+## 8. 当前公共接口(2026-12-11)
 
-本 skill 的 §0–§6 步骤在仓库里有可直接调用的实现,禁止另写一套。**这一层是冻结的公共 Infra:
-研究迭代只调用,不修改;缺陷走独立 Infra Issue。**
+本 skill 的 §0–§6 步骤直接调用当前仓库接口。旧 `tools/iteration/` 已删除，不再提供
+轮次状态机、依赖闭包、收据缓存、execution wrapper、replay/report 自动化。
 
 | skill 步骤 | 实现 |
 |---|---|
 | 冻结验收清单 / 断点 | `results/research/<issue>/RUN_LOG.md`、`PROGRESS.json` |
-| 候选边界 | `tools/research/stage2/{launcher,contract}.py` |
-| 依赖感知验证 | `tools/iteration/depgraph.py`(`Spec(...).fingerprint()` / `plan(specs, cache=...)` / `Cache.lookup_valid` / `Cache.record`) |
-| 持久执行 | `tools/iteration/execution.py`(`run` / `run_and_record`:command.json、日志、退出码、耗时、超时) |
-| 完整性检查点 | `tools/iteration/integrity.py`(`snapshot` / `compare` / `write` / `read`) |
-| 轮次状态机 | `tools/iteration/registry.py`(`Round.register` / `.advance` / `.evidence`) |
-| 计时 | `tools/iteration/timeline.py`(`Timeline.start/stop/summary`,区间合并) |
-| 自动化分析 | `tools/iteration/analysis.py`(`analyse(identity)`,按 run 身份,无 issue/arm 硬编码) |
-| 结论对账 | `tools/iteration/replay.py`(`replay(path)` 只读复算,逐项 PASS/FAIL/NA) |
-| 报告集合 | `tools/iteration/report.py`(`write_all` → RUN_MANIFEST/TIMELINE/VALIDATION_PLAN/RECEIPTS/REPORT/VERDICT/ROUND_RESULT) |
+| 候选边界 | `tools/stage2_runtime/{launcher,contract}.py` |
+| Stage2 启动/状态 | `stage2_start` / `stage2_status` / `stage2_stop`（`tools/stage2/server.py`） |
+| Stage3 启动/状态 | `stage3_start` / `stage3_status`（`tools/stage3/server.py`） |
+| 候选测试 | 候选树 `tests/`；Stage2 公共测试 `python3.9 -m pytest tools/stage2_runtime/tests -q`；Stage3 `python3.10 -m pytest tools/stage3_runtime/tests tools/stage3/tests -q` |
+| 完整性检查点 | 对当前运行时、资产、Stage3 入口、`CLAUDE.md`、本 Skill 逐文件 `sha256sum` |
+| 结果分析 | `results/research/` 下已有导出/评估/复算脚本，或直接从未变产物重算 |
+| 报告集合 | `RUN_LOG.md`、`CHECK_<round>.md`、`REPORT.md`、`VERDICT.md`、`PROGRESS.json` |
 
 规则:
 
-* 复用 PASS 的依据是**指纹 + 机器证据**,不是路径、时间或候选名:指纹覆盖导入闭包/资产/配置/测试/
-  裁剪后的运行时;复用前必须通过 `Cache.lookup_valid` 的 schema、digest、fingerprint、PASS、
-  command、exit=0、日志非空、`output_sha256` 校验。FAIL/NOT_RUN/缺收据/证据损坏一律不得复用。
-* 收据按 `<unit>/<digest>/<generation>.json` 分代保存,不覆盖;长命令用 `execution.run` 或
-  `run_and_record`,不要手写重定向。
-* 机制数学与真实入口仍按 issue 实跑(四卡主机含 DDP 检验,单卡主机用 `ddp_probe.py`);真实入口、行为图、admission 用 `Spec(cacheable=False)`,
-  永不复用;性能基准仅在计算路径/性能配置变化时重跑;最终 run 身份以既有不可变 run 证明。
-* 训练仍只经 `stage2_start` / `stage3_start`(或 `launcher.launch`),不新写启动器。
-* 复算一律从原始产物(`item_sids.json`、`test_final.json`、predictions)重算,容差与期望值写死。
-* 测试:`python3.9 -m pytest tools/iteration/tests -q`(已知答案、依赖失效四场景、闭包突变、复算侦错)。
+* 复用 PASS 的依据是**代码/依赖/资产/测试未变 + 可核验日志 + 退出码 0 + 输出 sha256**，
+  不是路径、时间或候选名；缺日志或哈希不符一律不得复用。
+* 长命令必须先把命令、日志路径、开始时间、退出码与版本写进本轮 CHECK 文件；没有落盘的运行
+  视为没有执行。
+* 机制数学、真实入口、行为图与 admission 按 issue 实跑；四卡主机含 DDP 检验，单卡主机用
+  `tools/stage2_runtime/ddp_probe.py`。
+* 训练仍只经 `stage2_start` / `stage3_start`（或 `launcher.launch`），不新写启动器。
+* 复算一律从原始产物（`item_sids.json`、`test_final.json`、predictions）重算，容差与期望值写死。
+* 旧 `tools/iteration/tests` 不再存在；测试命令使用上面的当前测试目录。
