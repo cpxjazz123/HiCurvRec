@@ -1185,7 +1185,7 @@ def run_stage2_determinism_probe(tree_path, out_root, seed: int = 42, epochs: in
     for index in (1, 2):
         out = Path(out_root) / f"run{index}"
         out.mkdir(parents=True, exist_ok=True)
-        cmd = [PY2, str(REPO / "tools" / "research" / "determinism" / "run_det.py"),
+        cmd = [PY2, str(REPO / "tools/mcp_shared/determinism/run_det.py"),
                "--tree", str(tree_path), "--seed", str(int(seed)),
                "--epochs", str(int(epochs)), "--out", str(out)]
         env = {**os.environ, "GENREC_DETERMINISTIC": "1",
@@ -1398,3 +1398,112 @@ def _checks_fingerprint() -> str:
             digest.update(b"\0")
             digest.update(path.read_bytes())
     return digest.hexdigest()[:12]
+
+
+def _conformance_report(tree: Path, digest: str) -> dict:
+    """Cache a real entry only for its source, policy and graph generation."""
+    import hashlib
+    import importlib
+    stage2_checks = importlib.import_module("tools.stage2_runtime.checks")
+    graph = stage2_checks.check_behavior_graph(tree)
+    graph_identity = graph.get("identity")
+    fingerprint = _checks_fingerprint()
+    if graph.get("status") not in ("PASS", "NOT_APPLICABLE"):
+        return {"tree": str(tree), "passed": False, "admissible": False,
+                "checks": [graph], "digest": digest,
+                "checks_fingerprint": fingerprint, "graph_identity": graph_identity}
+
+    cache_root = REPO / "results" / "research" / "_conformance"
+    cache_root.mkdir(parents=True, exist_ok=True)
+    graph_key = hashlib.sha256((graph_identity or "unnamed").encode("utf-8")).hexdigest()[:16]
+    key = (digest or "unknown")[:32] + "__" + tree.name + "__" + fingerprint + "__" + graph_key + ".json"
+    cache = cache_root / key
+    if cache.is_file():
+        try:
+            cached = json.loads(cache.read_text(encoding="utf-8"))
+            if (cached.get("passed") is not None and cached.get("digest") == digest
+                    and cached.get("checks_fingerprint") == fingerprint
+                    and cached.get("graph_identity") == graph_identity
+                    and any(c.get("name") == "behavior_graph" for c in cached.get("checks", []))):
+                cached["checks"] = [graph if c.get("name") == "behavior_graph" else c
+                                    for c in cached["checks"]]
+                cached["passed"] = all(c.get("status") in ("PASS", "NOT_APPLICABLE")
+                                       for c in cached["checks"])
+                cached["admissible"] = cached["passed"]
+                return cached
+        except (OSError, ValueError):
+            pass
+    try:
+        report = stage2_checks.run_all(tree)
+    except Exception as exc:                                  # noqa: BLE001
+        report = {"tree": str(tree), "passed": False,
+                  "checks": [{"status": "FAIL", "name": "conformance",
+                              "detail": "the checks could not run: " + str(exc)[:200]}]}
+    report["digest"] = digest
+    report["checks_fingerprint"] = fingerprint
+    report["graph_identity"] = graph_identity
+    final_graph = stage2_checks.check_behavior_graph(tree)
+    if (final_graph.get("identity") != graph_identity
+            or _checks_fingerprint() != fingerprint):
+        report["checks"].append({"status": "NOT_RUN", "name": "generation_binding",
+                                 "detail": "graph or admission source changed during the real entry"})
+        report["passed"] = report["admissible"] = False
+    elif final_graph.get("status") not in ("PASS", "NOT_APPLICABLE"):
+        report["checks"] = [final_graph if c.get("name") == "behavior_graph" else c
+                            for c in report.get("checks", [])]
+        report["passed"] = report["admissible"] = False
+    # A check that could not run is not a verdict: caching NOT_RUN would turn a
+    # missing probe into a permanent refusal.
+    if any(check.get("status") == "NOT_RUN" for check in report.get("checks", [])):
+        return report
+    # The conformance report is cached by the source digest so a revision pays
+    # for the one-epoch check once. A crash here must not take the admission
+    # down with it: a report that cannot be cached is still a report.
+    try:
+        temporary = cache.with_suffix(".json.tmp")
+        temporary.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        os.replace(temporary, cache)
+    except OSError:
+        pass
+    return report
+
+
+def machine_admission(tree: Path) -> dict:
+    """Admission for a tree whose verification is the MACHINE checks.
+
+    The machine gate consists of the real one-epoch entry and the behavior-graph
+    contract. Cache the source-bound entry result across MCP reconnects while
+    checking graph integrity afresh on every cached request.
+    """
+    # The checks module is part of a package (it imports the contract relatively),
+    # so it is imported as one; the repository root has to be on the path, and the
+    # Stage 2 worker does not put it there.
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from tools.stage2_identity.admission import source_digest
+    from tools.stage2_runtime.training_admission import check_receipt, required
+    credential = None
+    if required(tree):
+        try:
+            credential = check_receipt(REPO, tree)
+        except (OSError, ValueError, RuntimeError) as exc:
+            return {"passed": False, "refused": "Stage2 training admission: " + str(exc),
+                    "checks": [], "tree": str(tree)}
+    report = _conformance_report(tree, source_digest(tree))
+    if required(tree):
+        try:
+            if check_receipt(REPO, tree) != credential:
+                raise ValueError("credential changed during machine admission")
+        except (OSError, ValueError, RuntimeError) as exc:
+            return {"passed": False, "refused": str(exc), "checks": report.get("checks", []),
+                    "tree": str(tree)}
+    failing = [check["name"] + ": " + str(check["detail"])[:200]
+               for check in report.get("checks", [])
+               if check.get("status") not in ("PASS", "NOT_APPLICABLE")]
+    return {"passed": bool(report.get("passed")),
+            "refused": "; ".join(failing) if failing else None,
+            "checks": report.get("checks", []),
+            "source_digest": report.get("digest"),
+            "checks_fingerprint": report.get("checks_fingerprint"),
+            "graph_identity": report.get("graph_identity"),
+            "tree": str(tree), "training_admission": credential}
