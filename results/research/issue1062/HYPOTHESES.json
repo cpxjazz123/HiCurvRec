@@ -1,0 +1,67 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1062,
+  "inherited_from": "results/research/issue1061/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The remaining v25 L1 deficit is dominated by the target-builder family replacing Phase 1 target support.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1061/LAYER_DIAGNOSIS.md", "results/research/issue1061/SID_CHANGE.json"],
+      "origin_issue": 1061,
+      "opened_round": "v25-pilot-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "v26 preserves the Phase 1 target bitwise (digest and npz content).",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v26_l1assign_rq/tests/test_v26_l1assign.py::test_phase1_target_is_frozen_bitwise"],
+      "origin_issue": 1062,
+      "opened_round": "v26-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "With the L1 signal off (g=0), the L1 assignment path is bitwise the base VQLayer path.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v26_l1assign_rq/tests/test_v26_l1assign.py::test_g0_wrapper_matches_base_layer_bitwise"],
+      "origin_issue": 1062,
+      "opened_round": "v26-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "The graph weights are positive, bounded, symmetric, zero-diagonal, local exactly 1, and long-range active.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v26_l1assign_rq/tests/test_v26_l1assign.py::test_graph_weights_positive_bounded_symmetric_zero_diagonal", "stage2_RQ-VAE/TIGER_2018_graphrecip_v26_l1assign_rq/tests/test_v26_l1assign.py::test_local_edges_are_exactly_one_and_long_range_edges_active"],
+      "origin_issue": 1062,
+      "opened_round": "v26-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "The L1 bias changes the L1 cost/assignment without altering the L2/L3 modules or the last-level Sinkhorn.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v26_l1assign_rq/tests/test_v26_l1assign.py::test_install_changes_only_l1_and_keeps_sinkhorn_layers_identical"],
+      "origin_issue": 1062,
+      "opened_round": "v26-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "A single-card Stage2/Stage3 run of v26 would recover L1 above 11,604 and full hits above 2,136.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1062,
+      "opened_round": "v26-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": "training is not authorized by this implementation issue"
+    }
+  ]
+}

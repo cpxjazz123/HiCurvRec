@@ -1,0 +1,13 @@
+{
+  "schema": "genrec.issue1062.module_checks/1",
+  "issue": 1062,
+  "checks": [
+    {"module": "graphcoord.GraphTarget", "check": "Phase 1 target digest equals the frozen npz content_digest", "status": "PASS"},
+    {"module": "v26_l1assign.edge_weights", "check": "positive, bounded, symmetric, zero-diagonal; local exactly 1", "status": "PASS"},
+    {"module": "v26_l1assign.edge_weights", "check": "long-range edges active (92,574 of 230,728 on the real graph)", "status": "PASS"},
+    {"module": "v26_l1assign.L1GraphBiasVQ", "check": "g=0 equals base VQLayer bitwise; strength>0 changes L1 cost", "status": "PASS"},
+    {"module": "v26_l1assign.install", "check": "only vq_layers[0] is replaced; L2/L3 objects unchanged", "status": "PASS"},
+    {"module": "train_rqvae", "check": "Phase 1 GraphTarget retained; no new target builder; l1_signal identity written", "status": "PASS"},
+    {"module": "model/*.py", "check": "4/4 byte-identical to the frozen Phase 1 recip base", "status": "PASS"}
+  ]
+}
