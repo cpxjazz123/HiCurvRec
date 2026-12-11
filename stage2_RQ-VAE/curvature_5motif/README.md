@@ -1,9 +1,11 @@
-# Curvature 5-motif candidates (Phase 3 same-target v23 + gated v23)
+# Curvature 5-motif code snapshots (archived Phase 3 + gated v23)
 
-This directory is a convenience copy of the five active Phase 3 same-target
-candidates. The active originals remain directly under `stage2_RQ-VAE/` and are
-the trees used by the formal runs; this folder exists so the five motif codes can
-be read and compared side by side.
+This directory is a **read-only code snapshot**, not a set of active training
+trees. The five Phase 3 same-target originals are archived under
+`stage2_RQ-VAE/_archive/`; the files here exist so the five motif implementations
+can be compared side by side. The runnable always-ON v23 candidates are the
+five `stage2_RQ-VAE/TIGER_2018_*_geokernel_v23_active_rq/` trees created for
+issue #1057.
 
 | motif | tree | Stage3 hits@10 | test R@10 | SID sha256 (prefix) |
 |---|---|---:|---:|---|
@@ -18,22 +20,30 @@ Machine-readable source: `results/research/issue1019/PHASE3_RESULTS.json`
 checkpoint/test hashes). The harm diagnosis and gate design are in
 `results/research/issue1053/`.
 
+**These Phase 3 numbers are not v23 evidence.** Issue #1053 found that the
+phase-three runs were kernel-inactive or run-divergent; they must not be used
+as evidence for or against the v23 mechanism. They are retained only as the
+archived Phase 3 record.
+
 ## What is copied
 
 - The **issue #1054 gated v23 implementation**: `geokernel_v23_<motif>.py`,
   `gate.py`, `gated_target.py`, `probe_harness.py`, and the trainer wiring that
   reads `RESULT_DIR/graph_regime_probe.json` (absent → OFF).
-- The Phase 3 same-target trainer, `tests/test_sametarget.py`, the Single-card
-  guards, and the `model/` package.
-- Every file is byte-identical to the corresponding active tree (verified with
-  `diff -rq --exclude=__pycache__ --exclude='*.pyc' --exclude='.pytest_cache'`).
+- The **archived Phase 3** same-target trainer, `tests/test_sametarget.py`, the
+  Single-card guards, and the `model/` package.
+- The copied Phase 3 files are byte-identical to the archived originals except
+  `gated_target.py`, which carries the issue #1057 fixture rejection and
+  research-always-ON branch.
 - No Stage2/SID/Stage3/Stage4 training was run for this copy.
 
 ## Important
 
-Running a copied tree writes to `results/stage2_RQ-VAE/<ARM_NAME>/` — the same
-result directory as the active Phase 3 tree. For a new run, create a new
-candidate tree/ARM name; do not overwrite the Phase 3 evidence.
+The runnable always-ON candidates are the five active trees
+`stage2_RQ-VAE/TIGER_2018_*_geokernel_v23_active_rq/`; this directory is only a
+code snapshot. Running a copied tree would write to
+`results/stage2_RQ-VAE/<ARM_NAME>/`, so use the new active trees and their new
+result directories instead of these snapshots.
 
 The trainer derives `REPO_ROOT` by searching upward for the
 `stage2_RQ-VAE/baseline`, `results`, and

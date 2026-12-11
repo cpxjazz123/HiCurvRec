@@ -51,6 +51,7 @@ def load_probe_passed(path, arm: str, *, required_epochs: int = REQUIRED_PROBE_E
         and int(payload.get("epochs", 0)) >= int(required_epochs)
         and int(payload.get("ramp_start_epoch", -1)) == RAMP_START_EPOCH
         and payload.get("graph_loss_seen") is True
+        and payload.get("fixture") is not True
     )
 
 
@@ -65,6 +66,7 @@ def build_gated_target(
     gain: float,
     mechanism_wired: bool,
     graph_regime_probe_passed: bool,
+    research_always_on: bool = False,
 ):
     """Return ``(target_object, identity)`` for the OFF or ON branch."""
     frozen_arrays = gate.off_target(frozen_path)
@@ -74,6 +76,13 @@ def build_gated_target(
         mechanism_wired=mechanism_wired,
         graph_regime_probe_passed=graph_regime_probe_passed,
     )
+    if research_always_on:
+        decision = {
+            "schema": decision.get("schema", gate.SCHEMA),
+            "activate": True,
+            "reason": "research_always_on",
+            "checks": decision.get("checks", {}),
+        }
     frozen_digest = str(np.asarray(frozen_arrays["content_digest"]).item())
 
     if not decision["activate"]:
