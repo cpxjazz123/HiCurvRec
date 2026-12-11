@@ -20,7 +20,7 @@ PAIRS = {
         ROOT / "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq",
     ),
     "recip": (
-        ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_k64_base_rq",
+        ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_k64_base_rq",
         ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq",
     ),
     "ffl": (

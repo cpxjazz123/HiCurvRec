@@ -20,7 +20,7 @@ PHASE1_SOURCES = {
     "wedge": ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq",
     "m4": ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm4_rq",
     "m3": ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq",
-    "recip": ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_k64_base_rq",
+    "recip": ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_k64_base_rq",
     "ffl": ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq",
 }
 PHASE1_TARGETS = {
