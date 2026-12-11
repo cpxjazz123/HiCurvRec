@@ -14,7 +14,7 @@ import torch
 from ._pairs import validate_pair
 
 NAME = "codebook"
-#: What a test may assume about this formula (see tools/research/stage2/tests/test_losses_math.py).
+#: What a test may assume about this formula (see tools/stage2_runtime/tests/).
 SPEC = {"form": "squared_l2_per_item", "symmetric": True, "shift_invariant": True,
         "scale_power": 2, "zero_at_equality": True, "detached": "first"}
 DESCRIPTION = "MSE(quantized, sg[latent]): the gradient reaches the CODEBOOK only"

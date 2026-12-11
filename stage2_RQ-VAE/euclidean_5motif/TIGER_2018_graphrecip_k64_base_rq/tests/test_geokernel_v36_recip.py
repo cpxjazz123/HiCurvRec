@@ -13,7 +13,7 @@ import torch
 from scipy import sparse
 
 TREE = Path(__file__).resolve().parents[1]
-ROOT = next(p for p in TREE.parents if (p / "tools/research/stage2/contract.py").is_file())
+ROOT = next(p for p in TREE.parents if (p / "tools/stage2_runtime/contract.py").is_file())
 sys.path.insert(0, str(TREE))
 
 import graphrecip as GR  # noqa: E402

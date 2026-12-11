@@ -8,7 +8,7 @@ import torch.nn.functional as F
 from ._pairs import validate_pair
 
 NAME = "reconstruction"
-# What a test may assume about this formula (see tools/research/stage2/tests/test_losses_math.py).
+# What a test may assume about this formula (see tools/stage2_runtime/tests/).
 SPEC = {"form": "per_item_squared_l2", "symmetric": True, "shift_invariant": True,
         "scale_power": 2, "zero_at_equality": True, "detached": "none"}
 DESCRIPTION = "per-item squared L2 between the reconstruction and the item embedding"

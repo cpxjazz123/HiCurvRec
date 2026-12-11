@@ -12,7 +12,7 @@ about: 机制实现、对齐与正式运行
 
 ## Phase A 确定性硬门槛(必须先完成)
 
-- [ ] `tools/research/determinism/run_det.py` 同 seed 独立进程 2×10 epoch
+- [ ] `tools/mcp_shared/determinism/run_det.py` 同 seed 独立进程 2×10 epoch
 - [ ] `first_batch_sha` 一致
 - [ ] `init_sha` 一致
 - [ ] `epoch_loss_sha` 一致

@@ -24,7 +24,7 @@ def _hash_fused() -> str:
     sys.path.insert(0, str(REPO))
     sys.path.insert(0, str(TREE))
     import torch
-    from tools.research.determinism import core
+    from tools.mcp_shared.determinism import core
     core.seed_everything(42)
     core.strict_determinism()
     import gris

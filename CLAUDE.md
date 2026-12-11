@@ -36,7 +36,7 @@
    `tools/stage2/server.py`、`tools/stage3/server.py`。
 4. 新工具放在 `tools/` 下独立子目录。Stage2 代码进 `tools/stage2_runtime/` 或
    `tools/stage2_identity/`,Stage3 代码进 `tools/stage3_runtime/`,共享传输/路径/GPU 进
-   `tools/mcp_shared/`;不再新建 `tools/research/` 模块。
+   `tools/mcp_shared/`；新工具按此目录分层。
 5. 禁止引用或恢复已清理的研究控制器、旧机制树、旧结果路径和历史任务队列。
 
 ## 2. 解释器与配置
@@ -75,7 +75,7 @@
 
 17b. `assets/` 与 `results/research/issue248/assets/` 的文件**逐字节一致**(同一 sha256);后者是 canonical 构建位置,
 `assets/` 是对外读取位置,manifest 用 `path` 指向 `assets/`、`copy_of` 指向 canonical、`canonical_root`/`copy_root` 标明两者。
-17c. `tools/graph_infra/` 已删除(2026-12-11)；资产仍按 `assets/manifest.json`/`coverage.json` 使用，不再提供 `FullAssets` 或 `interfaces_v4` 读取入口。
+17c. 资产按 `assets/manifest.json` / `coverage.json` 直接读取；读取方式见 `assets/README.md`。
 17d. **禁止重建、覆盖或手工改写 `assets/` 中的二进制**;需要新版本时写入新目录并更新 manifest。禁止把资产
 只放在临时目录或机器缓存(§86)。
 17e. `assets/` 下的二进制(`.npz`/`.npy`)按 §92 不入库,只提交 `README.md`、`manifest.json`、`coverage.json`;
@@ -146,7 +146,7 @@
 26. 每个新候选必须提供数学、梯度、DDP 和真实入口四套可执行测试,不得使用仅返回成功的占位用例。
 28. 验证凭据必须绑定冻结数学提案、实际 Stage2 源码哈希、四套测试文件哈希与独立审查结论。
 29. 正式训练启动前应重跑四套测试,任一失败、缺失或执行零用例即禁止启动;当前 `stage2_start` 只机器执行
-    §19f 的两项,四套测试由人工或候选树测试直接执行;`verification_check` MCP 已随旧研究框架删除。
+    §19f 的两项，四套测试由人工或候选树测试直接执行。
 30. 正式 Stage2 仅允许调用 `stage2_start`(`tools/stage2/server.py`)或 `train_rqvae.py`(经 `launcher`),
     并在启动后完成一轮真实 Trainer smoke。
 31. 旧研究框架的历史 admission 记录不得作为新机制的训练准入凭据。
@@ -313,7 +313,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
     归档用 `git mv`,移动后同步所有引用该树路径的常量、提示词与文档。
 ## 15. 工具分布（2026-12-11 owner 指令）
 
-94. **不再保留 `tools/research/`。** Stage2 运行、启动、准入、SID/export 与图契约放在
+94. **工具按职责分层。** Stage2 运行、启动、准入、SID/export 与图契约放在
     `tools/stage2_runtime/`;Stage2 的只读 SID/run/source/export 身份接口放在
     `tools/stage2_identity/`;Stage3 运行、SID quality、harness、warm daemon 放在
     `tools/stage3_runtime/`;MCP transport、路径/环境、GPU、确定性内核放在 `tools/mcp_shared/`。
@@ -322,8 +322,8 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 
 ## 16. 单 agent 迭代流水线（已删除，2026-12-11）
 
-`tools/iteration/` 已删除；不再提供轮次状态机、依赖闭包、持久执行或报告工具。当前流程仍由
-`stage2_start`/`stage3_start` 与 `tools/mcp_shared/`、`tools/stage2_runtime/`、`tools/stage3_runtime/` 的启动、准入和确定性内核承担。
+当前流程由 `stage2_start`/`stage3_start` 与 `tools/mcp_shared/`、`tools/stage2_runtime/`、
+`tools/stage3_runtime/` 的启动、准入和确定性内核承担。
 
 ## 17. Stage3 归档契约保护(2026-12-06)
 

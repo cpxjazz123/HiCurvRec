@@ -30,10 +30,6 @@ RECEIPT = 'results/research/issue252/TRAINING_ADMISSION.json'
 POLICIES = {
     ARM: {'issue': 252, 'experts': 5, 'schema': SCHEMA, 'receipt': RECEIPT,
           'reference': 'results/research/issue252/reference.py'},
-    'TIGER_three_expert_attention_rq': {
-        'issue': 253, 'experts': 3, 'schema': 'genrec.issue253.admission/1',
-        'receipt': 'results/research/issue253/TRAINING_ADMISSION.json',
-        'reference': 'tools/issue253/reference.py'},
 }
 RECIPE = {'epochs': 3000, 'per_rank_batch': 1024, 'global_batch': 4096,
           'world_size': 4, 'seed': 42}
@@ -50,7 +46,7 @@ def _policy(tree):
 
 
 def _runtime_tools(repo, policy):
-    """Issue 252 moved from tools/issue252 to tools/stage2_runtime."""
+    """Path helper for the Stage2 runtime tree."""
     if policy['issue'] == 252:
         return Path(repo) / 'tools/stage2_runtime'
     return Path(repo) / ('tools/issue%d' % policy['issue'])

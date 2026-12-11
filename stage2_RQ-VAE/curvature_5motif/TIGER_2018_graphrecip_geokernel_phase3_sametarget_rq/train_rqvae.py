@@ -773,7 +773,7 @@ def _launch_via_torchrun() -> None:
             os.environ["CUDA_VISIBLE_DEVICES"] = _LAUNCHER["single_visible_dev"]
         main()
         return
-    raise RuntimeError("four-card Stage2 must be launched by tools/research/stage2/launcher.py")
+    raise RuntimeError("four-card Stage2 must be launched by tools/stage2_runtime/launcher.py")
 
 
 if __name__ == "__main__":

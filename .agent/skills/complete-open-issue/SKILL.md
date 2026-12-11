@@ -5,10 +5,6 @@ description: Use when the task is an open GitHub issue that must be finished end
 
 # 按 open issue 完成任务的闭环
 
-> **2026-12-11:** `tools/iteration/` 已删除。本文中任何依赖它的轮次状态机、依赖闭包、
-> 收据缓存、execution wrapper、replay/report 自动化都不可再执行；改用本文给出的直接命令、
-> `stage2_start/status`、`stage3_start/status` 和候选树测试。
-
 > **最高优先级执行合同(owner 2026-11-27 直接指令;本 Skill 的本次修改由该指令授权)**
 >
 > 本合同的优先级高于本 Skill 其余全部条款;与其冲突的旧停止/不可行性规则以本合同为准。
@@ -895,8 +891,7 @@ gh issue view <N> --json state      # 必须 CLOSED
 
 ## 8. 当前公共接口(2026-12-11)
 
-本 skill 的 §0–§6 步骤直接调用当前仓库接口。旧 `tools/iteration/` 已删除，不再提供
-轮次状态机、依赖闭包、收据缓存、execution wrapper、replay/report 自动化。
+本 skill 的 §0–§6 步骤直接调用当前仓库接口。
 
 | skill 步骤 | 实现 |
 |---|---|
@@ -919,4 +914,4 @@ gh issue view <N> --json state      # 必须 CLOSED
   `tools/stage2_runtime/ddp_probe.py`。
 * 训练仍只经 `stage2_start` / `stage3_start`（或 `launcher.launch`），不新写启动器。
 * 复算一律从原始产物（`item_sids.json`、`test_final.json`、predictions）重算，容差与期望值写死。
-* 旧 `tools/iteration/tests` 不再存在；测试命令使用上面的当前测试目录。
+* 测试命令使用上面的当前测试目录。

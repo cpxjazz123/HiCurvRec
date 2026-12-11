@@ -283,8 +283,8 @@ def _launch_via_torchrun() -> None:
         return
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(REPO_ROOT))
-    from tools.research.stage2 import contract as stage2_contract
-    from tools.research.stage2 import launcher as stage2_launcher
+    from tools.stage2_runtime import contract as stage2_contract
+    from tools.stage2_runtime import launcher as stage2_launcher
     env_extra = {"CUDA_VISIBLE_DEVICES": _LAUNCHER["visible_dev"],
                  "NCCL_IB_DISABLE": "1", "NCCL_P2P_DISABLE": "1",
                  "NCCL_SHM_DISABLE": "1", "NCCL_TIMEOUT": "3600",

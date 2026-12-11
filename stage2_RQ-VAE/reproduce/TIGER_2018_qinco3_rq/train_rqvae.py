@@ -699,8 +699,8 @@ def _launch_via_torchrun() -> None:
     # the port, the world size, the working directory and the log belong to the
     # frozen contract, so that no candidate has to re-implement them.
     sys.path.insert(0, str(REPO_ROOT))
-    from tools.research.stage2 import contract as stage2_contract
-    from tools.research.stage2 import launcher as stage2_launcher
+    from tools.stage2_runtime import contract as stage2_contract
+    from tools.stage2_runtime import launcher as stage2_launcher
     rc = stage2_launcher.launch(
         entry=_LAUNCHER["script"], result_dir=RESULT_DIR,
         port=stage2_contract.STAGE2_PORT, world_size=int(_LAUNCHER["nproc"]),

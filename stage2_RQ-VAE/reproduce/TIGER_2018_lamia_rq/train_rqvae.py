@@ -111,7 +111,7 @@ def main(scale_audit=None):
         model.train(); order = torch.randperm(len(embeddings), device=device); running = 0.0; t0 = time.time()
         if epoch == 1:
             try:
-                from tools.research.determinism import core as _detcore
+                from tools.mcp_shared.determinism import core as _detcore
                 _detcore.record_first_batch(order[:BATCH])
             except Exception:
                 pass
