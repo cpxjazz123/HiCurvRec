@@ -254,8 +254,8 @@ def build_target(graph,item_ids,*,calibration:dict,seed:int=SEED,rank:int=RANK,g
     out,weights=weighted_adjacency(a,blocks,sigmas,calibration["curvatures"],gain)
     arrays,diag=ZD.build_arrays(out,item_ids,seed=seed,rank=rank)
     scalars={"seed":int(seed),"rank":int(rank),"second_order":float(SECOND_ORDER),
-             "graph_sha256":GR.FORWARD_SHA256,"train_sha256":GR.TRAIN_SHA256,
-             "items_sha256":GR.ITEMS_SHA256,"metadata_sha256":GR.METADATA_SHA256}
+             "graph_sha256":GC.GRAPH_SHA256,"train_sha256":GC.TRAIN_SHA256,
+             "items_sha256":GC.ITEMS_SHA256,"metadata_sha256":GC.METADATA_SHA256}
     arrays["content_digest"]=np.asarray(GC._digest_arrays(arrays,scalars)); arrays.update(scalars)
     cvec=np.asarray(calibration["curvatures"],dtype=np.float64)
     wv=cvec/(np.abs(cvec).sum()+1e-30)
@@ -288,8 +288,8 @@ def build_target(graph,item_ids,*,calibration:dict,seed:int=SEED,rank:int=RANK,g
               "kernel_max":float(weights.max()),"kernel_mean":float(weights.mean()),
               "enhanced_share":float((weights>1).mean()),"damped_share":float((weights<1).mean()),
               "kernel_active":bool(gain>0 and not np.all(weights==1)),"kernel_weight_all_one":bool(np.all(weights==1)),
-              "motif_edges":int(a.nnz),"graph_sha256":GR.FORWARD_SHA256,"train_sha256":GR.TRAIN_SHA256,
-              "items_sha256":GR.ITEMS_SHA256,"metadata_sha256":GR.METADATA_SHA256,
+              "motif_edges":int(a.nnz),"graph_sha256":GC.GRAPH_SHA256,"train_sha256":GC.TRAIN_SHA256,
+              "items_sha256":GC.ITEMS_SHA256,"metadata_sha256":GC.METADATA_SHA256,
               "valid":int(np.asarray(arrays["valid"]).sum()),
               "seed":int(seed),"rank":int(rank),"second_order":float(SECOND_ORDER),
               "target_digest":str(arrays["content_digest"]),"zero_diag":diag,

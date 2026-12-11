@@ -1,0 +1,37 @@
+{
+  "issue": 1054,
+  "commit": "e77d057bc4",
+  "state": "DONE",
+  "infra_mode": "FROZEN",
+  "done": [
+    "A: five trainers wired to gated target + GK.build_target",
+    "A: recip switched from geokernel_v36_recip to geokernel_v23_recip; undirected Phase 1 lineage",
+    "B: five identical gate.py copies; fail-closed OFF/ON",
+    "C: graph-regime probe harness; micro 2x2 self-test passes; formal 2x520 not run",
+    "D: 18 tests pass; model 20/20; targets unchanged; DDP/CUDA smoke passes",
+    "evidence in results/research/issue1054/"
+  ],
+  "reused": [
+    "results/research/issue1053/V23_HARM_DIAGNOSIS.json",
+    "results/research/issue1053/SAFE_FALLBACK_DESIGN.md",
+    "Phase 1 targets and calibration NPZs",
+    "Phase 3 g=0 targets"
+  ],
+  "not_run": [
+    "formal Stage2",
+    "SID export/admission",
+    "formal Stage3",
+    "Stage4",
+    "formal 2x>=520 graph-regime probe"
+  ],
+  "failed": [],
+  "infra_faults": [],
+  "running": [],
+  "next_commands": [
+    "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 results/research/issue1054/wiring_probe.py",
+    "python3 -m pytest results/research/issue1054/tests -q",
+    "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 results/research/issue1054/smoke_gated.py"
+  ],
+  "blocked_by": null,
+  "updated_at": "2026-12-11T04:02:00Z"
+}

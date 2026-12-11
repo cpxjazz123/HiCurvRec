@@ -1,0 +1,203 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1054,
+  "inherited_from": "results/research/issue1053/HYPOTHESES.json",
+  "last_update": "2026-12-11",
+  "hypotheses": [
+    {
+      "id": "1017-H1",
+      "statement": "ARPACK alone fails at rank 32 on the k64 diffusion matrix because 31/32 vectors converge; another sparse solver converges without changing the matrix.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1017/HYPOTHESES.json",
+        "results/research/issue1017/RECIP_GPOS_IDENTITY.json"
+      ],
+      "origin_issue": 1017,
+      "opened_round": "issue1017",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "1017-H2",
+      "statement": "Propack is deterministic for a fixed seed/v0 and repeated builds have identical coordinates and digest.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1017/HYPOTHESES.json",
+        "results/research/issue1017/REPORT.md"
+      ],
+      "origin_issue": 1017,
+      "opened_round": "issue1017",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "1017-H3",
+      "statement": "The valid node set is unchanged from Phase 1 (2052), so the repair does not alter the target support.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1017/HYPOTHESES.json",
+        "results/research/issue1017/REPORT.md"
+      ],
+      "origin_issue": 1017,
+      "opened_round": "issue1017",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "1017-H4",
+      "statement": "A dense SVD of the 2052x2052 valid submatrix is a feasible fallback if propack is unavailable.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue1017/HYPOTHESES.json"
+      ],
+      "origin_issue": 1017,
+      "opened_round": "issue1017",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "1017-H5",
+      "statement": "The capacity-aware L1 guard is motif-independent and can run unchanged in all five candidates.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1017/HYPOTHESES.json",
+        "results/research/issue1017/REPORT.md"
+      ],
+      "origin_issue": 1017,
+      "opened_round": "issue1017",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1053-1",
+      "statement": "The Phase 3 same-target candidates never activated the v23 kernel: they load the frozen g=0 target and do not use a kernel target.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue1053/V23_HARM_DIAGNOSIS.json",
+        "results/research/issue1016/m3_sametarget_identity.json",
+        "results/research/issue1016/recip_sametarget_identity.json"
+      ],
+      "origin_issue": 1053,
+      "opened_round": "issue1053",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1053-2",
+      "statement": "The graph-supervised phase is not covered by the 10-epoch determinism gate; Phase 1/Phase 3 final SIDs diverge after the graph loss activates at epoch 500, and repeated Phase 1 runs span 125-301 hits.",
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue1053/V23_HARM_DIAGNOSIS.json",
+        "results/research/issue991/PHASE1_RAW.json",
+        "results/research/issue940/REPORT.md",
+        "results/research/issue943/REPORT.md",
+        "results/research/issue952/REPORT.md",
+        "results/research/issue957/REPORT.md"
+      ],
+      "origin_issue": 1053,
+      "opened_round": "issue1053",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1053-3",
+      "statement": "Target degeneracy or a dominant low-dimensional retrieval subspace explains the Phase 3 harm.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue1053/V23_HARM_DIAGNOSIS.json",
+        "results/research/issue1053/V23_HARM_DIAGNOSIS.md"
+      ],
+      "origin_issue": 1053,
+      "opened_round": "issue1053",
+      "last_update": "2026-12-11",
+      "reopen_reason": "Archived coords have effective rank 31.4-32.0 and top-8 energy 25.5-26.8%; the recip 92.29% claim is a cumulative-energy crossing, not 30 degenerate dimensions."
+    },
+    {
+      "id": "H1053-4",
+      "statement": "A particular v23 curvature branch (affine/tanh/balanced) causes the harm.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue1053/V23_HARM_DIAGNOSIS.json"
+      ],
+      "origin_issue": 1053,
+      "opened_round": "issue1053",
+      "last_update": "2026-12-11",
+      "reopen_reason": "The kernel was inactive, so the branch table is counterfactual; the formula grouping also does not separate the observed labels."
+    },
+    {
+      "id": "H1053-5",
+      "statement": "L1 assignment instability caused by the kernel explains the harm.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue1053/V23_HARM_DIAGNOSIS.json"
+      ],
+      "origin_issue": 1053,
+      "opened_round": "issue1053",
+      "last_update": "2026-12-11",
+      "reopen_reason": "Observed L1 changes are run divergence, not kernel effects; the target-space nearest-code proxy is not the trained assignment."
+    },
+    {
+      "id": "H1054-1",
+      "statement": "The five Phase 3 trainers can be wired to call the motif kernel build_target, with OFF returning the frozen Phase 1 target bitwise.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1054/wiring_probe.json",
+        "results/research/issue1054/wiring_probe.log"
+      ],
+      "origin_issue": 1054,
+      "opened_round": "issue1054",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1054-2",
+      "statement": "The Phase 3 recip tree used geokernel_v36_recip (forced gain=0) instead of geokernel_v23_recip, and the v23 recip ON identity was on the forward lineage rather than the Phase 1 undirected k64 lineage.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1054/DIAGNOSIS.md",
+        "results/research/issue1054/wiring_probe.json"
+      ],
+      "origin_issue": 1054,
+      "opened_round": "issue1054",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1054-3",
+      "statement": "The fail-closed gate decisions on the wired candidates match the #1053 pre-registration: m3/ffl ON, wedge/m4 OFF condition, recip OFF coverage.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1054/wiring_probe.json",
+        "results/research/issue1054/tests/test_gate.py",
+        "results/research/issue1054/tests/test_wiring.py"
+      ],
+      "origin_issue": 1054,
+      "opened_round": "issue1054",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1054-4",
+      "statement": "The graph-regime probe harness reaches the graph-loss regime in a 2x2 micro self-test and rejects a micro receipt for production.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1054/tests/test_probe_harness.py",
+        "results/research/issue1054/pytest.log"
+      ],
+      "origin_issue": 1054,
+      "opened_round": "issue1054",
+      "last_update": "2026-12-11",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1054-5",
+      "statement": "A formal 2x>=520 graph-regime determinism probe will pass on the wired candidates, so the gate may be enabled for a formal run.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1054,
+      "opened_round": "issue1054",
+      "last_update": "2026-12-11",
+      "reopen_reason": "The formal probe is explicitly deferred to the next segment; this issue only runs the micro self-test."
+    }
+  ]
+}

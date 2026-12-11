@@ -49,6 +49,8 @@ from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 from model import RQVAE
 from graphcoord import build_readout, graph_coordinate_loss
 import graphwedge as GREC
+import geokernel_v22_wedge as GK
+import gated_target as GT
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
@@ -356,7 +358,21 @@ def main() -> None:
     _identity = json.loads(REPO_ROOT.joinpath("results","research","issue1016","wedge_sametarget_identity.json").read_text())
     if _sha256_file(WEDGE_TARGET) != _identity["target_sha256"]:
         raise ValueError("reciprocal coordinate target sha256 mismatch for issue #500")
-    target = GREC.WedgeTarget(WEDGE_TARGET)
+    calibration = GK.load_calibration()
+    graph = GREC.load_undirected(REPO_ROOT.joinpath(*GREC.GRAPH_REL))
+    target, gate_identity = GT.build_gated_target(
+        frozen_path=WEDGE_TARGET,
+        graph=graph,
+        calibration=calibration,
+        build_target=GK.build_target,
+        target_cls=GREC.WedgeTarget,
+        on_target_path=RESULT_DIR / f"on_target.rank{rank}.npz",
+        gain=float(calibration["gain"]),
+        mechanism_wired=True,
+        graph_regime_probe_passed=GT.load_probe_passed(
+            RESULT_DIR / "graph_regime_probe.json", ARM_NAME
+        ),
+    )
     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
     target_coords, target_valid = target.tensors(device)
@@ -438,7 +454,7 @@ def main() -> None:
         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
-        target_coverage=target.coverage,
+        target_coverage=target.coverage, gate=gate_identity,
     )
 
     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
@@ -701,6 +717,7 @@ def main() -> None:
             "head_meta": str(head_meta_path),
             "audit_loss": head_meta["audit_loss"],
             "audit_swap_delta": head_meta["audit_swap_delta"],
+            "gate": gate_identity,
         }
         (RESULT_DIR / "graphcoord_summary.json").write_text(
             json.dumps(summary, indent=2), encoding="utf-8"

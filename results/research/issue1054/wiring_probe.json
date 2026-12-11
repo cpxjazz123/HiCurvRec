@@ -1,0 +1,295 @@
+{
+  "schema": "genrec.issue1054.wiring_probe/1",
+  "motifs": {
+    "wedge": {
+      "arm": "TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq",
+      "frozen_target": "/fs04/ar57/wenyu/GeneRec/results/research/issue1016/wedge_sametarget_coords.npz",
+      "frozen_sha256": "2b11bac6204666ea1356b1cff62a7b728e239d2757cf521fd3c20bcda6d50c32",
+      "frozen_digest": "4f60717c617834b4ed256da563beb6249330b73156b24cb018b47d186494ef80",
+      "signals": {
+        "coverage": 0.9990929248135456,
+        "condition_number": 1.5175193084372645,
+        "effective_rank": 31.709503229202422,
+        "curvature_norm": 1.158327473486025,
+        "gain": 0.40509366091111926
+      },
+      "decision_default": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": false,
+        "reason": "mechanism_not_wired",
+        "checks": {
+          "mechanism_not_wired": false,
+          "graph_regime_probe_not_passed": false,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": true,
+          "condition_number_above_max": false,
+          "effective_rank_below_min": true
+        }
+      },
+      "decision_with_fixture": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": false,
+        "reason": "condition_number_above_max",
+        "checks": {
+          "mechanism_not_wired": true,
+          "graph_regime_probe_not_passed": true,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": true,
+          "condition_number_above_max": false,
+          "effective_rank_below_min": true
+        }
+      },
+      "gated_branch": "OFF",
+      "gated_target_digest": null,
+      "gated_target_path": null,
+      "gated_target_sha256": null,
+      "off_target_digest": "4f60717c617834b4ed256da563beb6249330b73156b24cb018b47d186494ef80",
+      "off_bitwise": true,
+      "direct_kernel_build": {
+        "gain": 0.40509366091111926,
+        "kernel_active": true,
+        "kernel_weight_all_one": false,
+        "target_digest": "e7b1fe3b30b5bb75cfac8d18e8636b73748ec85f465124b2fa6dd3d47b941a8d",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1054/direct_on_targets/wedge.npz",
+        "target_sha256": "1965dbcba22df0a2a11f154c58ef2815093dad00770f16e7a8f542be4a60ef1c",
+        "differs_from_frozen": true
+      }
+    },
+    "m4": {
+      "arm": "TIGER_2018_graphm4_geokernel_phase3_sametarget_rq",
+      "frozen_target": "/fs04/ar57/wenyu/GeneRec/results/research/issue1016/m4_sametarget_coords.npz",
+      "frozen_sha256": "adda84ae5a0f52efb3d79d4c8c55a54e70e4a587d4bd98b6be14ac382834d007",
+      "frozen_digest": "b361d94050469a1a3c74860bda78302e36c0af842d488e0c1bdea3ff3e167616",
+      "signals": {
+        "coverage": 0.9831687159846805,
+        "condition_number": 1.8839479103686776,
+        "effective_rank": 31.41583759949521,
+        "curvature_norm": 0.6075941550012656,
+        "gain": 0.11637523745540235
+      },
+      "decision_default": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": false,
+        "reason": "mechanism_not_wired",
+        "checks": {
+          "mechanism_not_wired": false,
+          "graph_regime_probe_not_passed": false,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": true,
+          "condition_number_above_max": false,
+          "effective_rank_below_min": true
+        }
+      },
+      "decision_with_fixture": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": false,
+        "reason": "condition_number_above_max",
+        "checks": {
+          "mechanism_not_wired": true,
+          "graph_regime_probe_not_passed": true,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": true,
+          "condition_number_above_max": false,
+          "effective_rank_below_min": true
+        }
+      },
+      "gated_branch": "OFF",
+      "gated_target_digest": null,
+      "gated_target_path": null,
+      "gated_target_sha256": null,
+      "off_target_digest": "b361d94050469a1a3c74860bda78302e36c0af842d488e0c1bdea3ff3e167616",
+      "off_bitwise": true,
+      "direct_kernel_build": {
+        "gain": 0.11637523745540235,
+        "kernel_active": true,
+        "kernel_weight_all_one": false,
+        "target_digest": "b99f91be9585aacfa0088744f8bb64b1f8996e9fa5a0302b00fd4a73109d360c",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1054/direct_on_targets/m4.npz",
+        "target_sha256": "8f8b26f7a84ec42402dc6806852cdc63b8f870f37fa36b3907f61596085597f4",
+        "differs_from_frozen": true
+      }
+    },
+    "m3": {
+      "arm": "TIGER_2018_graphm3_geokernel_phase3_sametarget_rq",
+      "frozen_target": "/fs04/ar57/wenyu/GeneRec/results/research/issue1016/m3_sametarget_coords.npz",
+      "frozen_sha256": "25cc820cd78e42cf8bedb408d5f6ffae6a440909a0653927a18f1c93e19c5ca1",
+      "frozen_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+      "signals": {
+        "coverage": 0.7913727071155009,
+        "condition_number": 1.1809125958186262,
+        "effective_rank": 31.946786711454035,
+        "curvature_norm": 1.0255434117250204,
+        "gain": 0.16092168717454267
+      },
+      "decision_default": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": false,
+        "reason": "mechanism_not_wired",
+        "checks": {
+          "mechanism_not_wired": false,
+          "graph_regime_probe_not_passed": false,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": true,
+          "condition_number_above_max": true,
+          "effective_rank_below_min": true
+        }
+      },
+      "decision_with_fixture": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": true,
+        "reason": "well_conditioned",
+        "checks": {
+          "mechanism_not_wired": true,
+          "graph_regime_probe_not_passed": true,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": true,
+          "condition_number_above_max": true,
+          "effective_rank_below_min": true
+        }
+      },
+      "gated_branch": "ON",
+      "gated_target_digest": "b92e47a6d5dbca6115dbd1deccd2980d4ec0e36670b1ab67a184c4f1c8f7569c",
+      "gated_target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1054/on_targets/m3.npz",
+      "gated_target_sha256": "16c404011bddba8c6f06a854dfcbec7bede49e12e638a188b0c553d6cf8ac7c1",
+      "off_target_digest": "48869ef82849b37341c96fd47986e1d35286300da4e7b37b012cbec5f3c6aae3",
+      "off_bitwise": true,
+      "direct_kernel_build": {
+        "gain": 0.16092168717454267,
+        "kernel_active": true,
+        "kernel_weight_all_one": false,
+        "target_digest": "b92e47a6d5dbca6115dbd1deccd2980d4ec0e36670b1ab67a184c4f1c8f7569c",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1054/direct_on_targets/m3.npz",
+        "target_sha256": "16c404011bddba8c6f06a854dfcbec7bede49e12e638a188b0c553d6cf8ac7c1",
+        "differs_from_frozen": true
+      }
+    },
+    "recip": {
+      "arm": "TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq",
+      "frozen_target": "/fs04/ar57/wenyu/GeneRec/results/research/issue1016/recip_sametarget_coords.npz",
+      "frozen_sha256": "e0bb9189e6db2dfa755770a63efec0e61ee915ad0f1a6cf2cc0b015994cf6f23",
+      "frozen_digest": "49c1d01c69f3eae544dd35c2f3a0760d9333f1f855856be0674c94fb11ee7130",
+      "signals": {
+        "coverage": 0.20681314251159041,
+        "condition_number": 1.363807573283445,
+        "effective_rank": 31.832226938821062,
+        "curvature_norm": 1.5029576063416288,
+        "gain": 0.46827845433839166
+      },
+      "decision_default": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": false,
+        "reason": "mechanism_not_wired",
+        "checks": {
+          "mechanism_not_wired": false,
+          "graph_regime_probe_not_passed": false,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": false,
+          "condition_number_above_max": false,
+          "effective_rank_below_min": true
+        }
+      },
+      "decision_with_fixture": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": false,
+        "reason": "coverage_below_min",
+        "checks": {
+          "mechanism_not_wired": true,
+          "graph_regime_probe_not_passed": true,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": false,
+          "condition_number_above_max": false,
+          "effective_rank_below_min": true
+        }
+      },
+      "gated_branch": "OFF",
+      "gated_target_digest": null,
+      "gated_target_path": null,
+      "gated_target_sha256": null,
+      "off_target_digest": "49c1d01c69f3eae544dd35c2f3a0760d9333f1f855856be0674c94fb11ee7130",
+      "off_bitwise": true,
+      "direct_kernel_build": {
+        "gain": 0.46827845433839166,
+        "kernel_active": true,
+        "kernel_weight_all_one": false,
+        "target_digest": "c8f2ed6b2ff3b7309c7f2922ea44f7c675f517659b09258246d3bddb34e8ec95",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1054/direct_on_targets/recip.npz",
+        "target_sha256": "4c3be8a72273ae980831daa9a6fec37611f9a69d5963e3a16efa6e57dd707d91",
+        "differs_from_frozen": true
+      }
+    },
+    "ffl": {
+      "arm": "TIGER_2018_graphffl_geokernel_phase3_sametarget_rq",
+      "frozen_target": "/fs04/ar57/wenyu/GeneRec/results/research/issue1016/ffl_sametarget_coords.npz",
+      "frozen_sha256": "35653c7341109bd0fd29c92e6aa0483aa3bc2d81631f216a6ea415b93bfa8126",
+      "frozen_digest": "930bd7477e973a12d7029298c456998d781c9748a78f5192a4d151d6f486f7df",
+      "signals": {
+        "coverage": 0.7490425317476316,
+        "condition_number": 1.1675400225170556,
+        "effective_rank": 31.953334239707175,
+        "curvature_norm": 0.9744060221871379,
+        "gain": 0.19803038547465807
+      },
+      "decision_default": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": false,
+        "reason": "mechanism_not_wired",
+        "checks": {
+          "mechanism_not_wired": false,
+          "graph_regime_probe_not_passed": false,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": true,
+          "condition_number_above_max": true,
+          "effective_rank_below_min": true
+        }
+      },
+      "decision_with_fixture": {
+        "schema": "genrec.issue1053.safe_fallback_gate/1",
+        "activate": true,
+        "reason": "well_conditioned",
+        "checks": {
+          "mechanism_not_wired": true,
+          "graph_regime_probe_not_passed": true,
+          "signal_not_finite": true,
+          "zero_curvature": true,
+          "zero_gain": true,
+          "coverage_below_min": true,
+          "condition_number_above_max": true,
+          "effective_rank_below_min": true
+        }
+      },
+      "gated_branch": "ON",
+      "gated_target_digest": "ab0bdd0293c01b017cd7b51701c9b16d3a81bdb93be9b1c8e997618c777b0b3b",
+      "gated_target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1054/on_targets/ffl.npz",
+      "gated_target_sha256": "846afd11df003247a34fb8f2d10189cf0a59004fd9b51afee4c20a7ab774bebc",
+      "off_target_digest": "930bd7477e973a12d7029298c456998d781c9748a78f5192a4d151d6f486f7df",
+      "off_bitwise": true,
+      "direct_kernel_build": {
+        "gain": 0.19803038547465807,
+        "kernel_active": true,
+        "kernel_weight_all_one": false,
+        "target_digest": "ab0bdd0293c01b017cd7b51701c9b16d3a81bdb93be9b1c8e997618c777b0b3b",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1054/direct_on_targets/ffl.npz",
+        "target_sha256": "846afd11df003247a34fb8f2d10189cf0a59004fd9b51afee4c20a7ab774bebc",
+        "differs_from_frozen": true
+      }
+    }
+  }
+}
