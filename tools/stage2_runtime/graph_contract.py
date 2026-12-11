@@ -38,7 +38,7 @@ HISTORICAL = Path("results") / "research" / "behavior_graph"
 BUILD_TOKENS = re.compile(r"adjacency|coo_matrix|csr_matrix|csgraph|neighbou?rs?\b|edge_index|torch_geometric|networkx")
 NAMED_GRAPH = "infra246-visible-v2"
 NAMED_CONTRACT = Path("assets/v7_graph_contract/contract.json")
-NAMED_CONTRACT_SHA256 = "d61a4ca54f6e7ea29331652aceae1b0d9495e215c44fb8415ae507ed52e38687"
+NAMED_CONTRACT_SHA256 = "c15f573d2c58106dad857a7f16a5e4aa5ac432e5b797d1d38c687913b6b2ad9b"
 
 
 def verify_named_graph(name: str) -> dict:
