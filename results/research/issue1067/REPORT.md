@@ -1,12 +1,18 @@
 # Issue #1067 report - v28 post-hoc L3 calibration, recip pilot
 
-## Stage2 (single-card, 1000 epochs)
+## Stage2
 
-- run `stage2_15cbe0eaec814f62aaa3226bd7af7c99`; SID `126ab0b4edebf8891f6e2128580e1e680adba3fa7878f39f9365238b369ac4be`; collision `0.066720`.
-- L1/L2 prefixes are bitwise v26; L3 calibration changed 264 / 9,922 tokens.
-- Target unchanged: `49c1d01c69f3eae544dd35c2f3a0760d9333f1f855856be0674c94fb11ee7130`; export check 0 differing items.
-- Stage3 gate: collision 0.0667 < 0.40; quant_error 0.0652; effective rank 5.28.
+Single-card 1000 epochs; SID `126ab0b4edebf8891f6e2128580e1e680adba3fa7878f39f9365238b369ac4be`;
+collision 0.066720.
+L1/L2 prefixes bitwise v26; only 264 L3 tokens changed. Export check 0 differing items.
 
 ## Stage3
 
-Pending 150-epoch run `TIGER_2018_graphrecip_v28_l3posthoc_rq`.
+150 epochs, single-card, trace rows 24772, `rank_mismatches=0`.
+Full hits **1775**, R@10 **0.0716535**, L3|L2 0.8107.
+
+## Decision
+
+**NEGATIVE.** Full 1,775 < v26 2,072 < Phase 1 2,136. L1/L2 dropped despite
+bitwise-identical Stage2 prefixes; L3 collision rose to 0.0667. Stop; no
+Stage4/R2/replay/second seed.
