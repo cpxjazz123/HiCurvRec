@@ -116,6 +116,15 @@ def test_stage2_status_does_not_expose_or_touch_stage3_gates():
     assert '"smoke": refresh_smoke_projection' not in stage2
 
 
+def test_generated_worker_puts_the_repository_on_sys_path(tmp_path, monkeypatch):
+    server = _server()
+    monkeypatch.setattr(server, "HARNESS_DIR", tmp_path)
+    worker = server.write_stage2_worker()
+    text = worker.read_text(encoding="utf-8")
+    assert repr(str(REPO)) in text
+    assert "sys.path.insert(0, _REPO)" in text
+
+
 def test_stage3_gate_file_is_visible_to_status(tmp_path, monkeypatch):
     server = _stage3_server()
     monkeypatch.setattr(server, "RESULT3_ROOT", tmp_path)

@@ -775,6 +775,9 @@ import importlib.util
 import json
 import sys
 
+_REPO = {repo!r}
+if _REPO not in sys.path:
+    sys.path.insert(0, _REPO)
 _spec = importlib.util.spec_from_file_location("genrec_server", {server!r})
 server = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(server)
@@ -788,7 +791,9 @@ def write_stage2_worker() -> Path:
     HARNESS_DIR.mkdir(parents=True, exist_ok=True)
     worker = HARNESS_DIR / "stage2_worker.py"
     worker.write_text(
-        STAGE2_WORKER_TEMPLATE.format(server=str(Path(__file__).resolve())), encoding="utf-8"
+        STAGE2_WORKER_TEMPLATE.format(
+            server=str(Path(__file__).resolve()), repo=str(REPO)),
+        encoding="utf-8",
     )
     return worker
 
