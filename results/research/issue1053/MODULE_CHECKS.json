@@ -1,0 +1,55 @@
+{
+  "schema": "genrec.issue1053.module_checks/1",
+  "issue": 1053,
+  "training": false,
+  "interpreter": "system python3 (NumPy only); codebook extraction uses genrec_env_v2",
+  "modules": {
+    "gate.py": {
+      "kind": "pure NumPy function (no parameters, no gradients)",
+      "functions": ["signals", "should_activate", "off_target", "identity", "gain_from_stats"],
+      "checks": {
+        "signals_finite_real_five": "PASS",
+        "signals_known_answer": "PASS",
+        "signals_match_independent_reference": "PASS (rel=1e-9, abs=1e-12)",
+        "off_target_bitwise_real_five": "PASS (all keys + content_digest)",
+        "off_target_sha_mismatch": "PASS (raises ValueError)",
+        "identity_branch_off": "PASS",
+        "decision_truth_table": "PASS",
+        "real_five_off_on_table": "PASS (actual all OFF; counterfactual m3/ffl ON, wedge/m4/recip OFF)",
+        "no_motif_names": "PASS",
+        "mutation_M1_condition": "PASS (caught)",
+        "mutation_M2_coverage": "PASS (caught)",
+        "mutation_M3_mechanism": "PASS (caught)",
+        "mutation_M4_effective_rank": "PASS (caught)",
+        "mutation_M5_curvature_norm": "PASS (caught)"
+      },
+      "gradient_check": "N/A: pure decision function, zero learnable parameters; no training path",
+      "determinism": "two calls on the same arrays return identical dicts",
+      "pytest": "13 passed"
+    },
+    "gate_reference.py": {
+      "kind": "independent NumPy reference (Gram-matrix eigendecomposition)",
+      "checks": {
+        "spectrum_matches_production": "PASS (five real motifs, rel=1e-9)",
+        "branch_values_match_production": "PASS (five real motifs, rel=1e-9)"
+      }
+    },
+    "diagnose_v23_harm.py": {
+      "kind": "read-only diagnostic script",
+      "checks": {
+        "targets_bitwise_equal": "PASS (5/5)",
+        "phase3_kernel_target_used": "ABSENT for all five (root cause)",
+        "phase2_kernel_target_used": "PASS (5/5)",
+        "probes_equal": "PASS (5/5, 10-epoch probe)",
+        "recip_claim_audit": "NOT_REPRODUCED_ON_ARCHIVED_COORDS",
+        "json_written": "PASS"
+      }
+    }
+  },
+  "artifacts": {
+    "pytest_log": "results/research/issue1053/pytest_gate.log",
+    "diagnose_log": "results/research/issue1053/diagnose.log",
+    "model_zero_diff": "results/research/issue1053/model_zero_diff.json",
+    "codebooks": "results/research/issue1053/codebooks.npz (derived, gitignored; rebuild with build_codebooks.py)"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "issue": 1053,
+  "commit": "d0931bf73",
+  "state": "DONE",
+  "infra_mode": "FROZEN",
+  "done": [
+    "C1 diagnosis (V23_HARM_DIAGNOSIS.md/.json)",
+    "C2 safe gate design (SAFE_FALLBACK_DESIGN.md, CONTRACT.md)",
+    "C3 no motif names / no test-hit tuning",
+    "C4 gate tests 13 passed; model 20/20; targets unchanged",
+    "C5 no Stage2/SID/Stage3/Stage4/training",
+    "C6 evidence in results/research/issue1053/"
+  ],
+  "reused": [
+    "issue991/PHASE1_RAW.json",
+    "issue1019/PHASE3_RESULTS.json",
+    "issue1016/*_sametarget_identity.json",
+    "issue1004/PHASE2_RESULTS.json",
+    "issue940/943/952/957 calibration reports"
+  ],
+  "not_run": [
+    "Stage2",
+    "SID export/admission",
+    "Stage3",
+    "Stage4",
+    "R2 upload",
+    "replay",
+    "training"
+  ],
+  "failed": [],
+  "infra_faults": [],
+  "running": [],
+  "next_commands": [
+    "python3 results/research/issue1053/diagnose_v23_harm.py",
+    "python3 -m pytest results/research/issue1053/tests/test_gate.py -q"
+  ],
+  "blocked_by": null,
+  "updated_at": "2026-12-11T03:40:00Z"
+}
