@@ -1,0 +1,12 @@
+{
+  "schema": "genrec.issue1064.module_checks/1",
+  "issue": 1064,
+  "checks": [
+    {"module": "v27_l3refine._gate", "check": "bounded [0,1], non-zero on graph-unusual context", "status": "PASS"},
+    {"module": "v27_l3refine.L3GraphBiasVQ", "check": "g=0 equals base VQLayer bitwise; strength>0 changes L3 cost", "status": "PASS"},
+    {"module": "v27_l3refine.install_l3", "check": "replaces only rq.vq_layers[2]; L1/L2 objects unchanged", "status": "PASS"},
+    {"module": "v27_l3refine.V27RQVAE", "check": "load hook installs L1 (v26) and L3; export smoke load succeeds", "status": "PASS"},
+    {"module": "model/*.py", "check": "4/4 byte-identical to the Phase 1 recip base", "status": "PASS"},
+    {"module": "Phase 1 target", "check": "digest 49c1d01c... unchanged", "status": "PASS"}
+  ]
+}

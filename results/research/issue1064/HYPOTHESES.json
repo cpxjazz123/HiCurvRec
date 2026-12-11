@@ -1,0 +1,57 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1064,
+  "inherited_from": "results/research/issue1063/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "v26's L1/L2 gains are real but its L3 conditional retention is the remaining bottleneck.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1063/LAYER_DIAGNOSIS.md", "results/research/issue1063/STAGE3_EVIDENCE.json"],
+      "origin_issue": 1063,
+      "opened_round": "v26-pilot-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "A gated L3 bias preserves the v26 L1/L2 path and changes only the L3 cost.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v27_l3refine_rq/tests/test_v27_l3refine.py"],
+      "origin_issue": 1064,
+      "opened_round": "v27-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "With the L3 signal off, the L3 Sinkhorn path is bitwise the v26/base path.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v27_l3refine_rq/tests/test_v27_l3refine.py::test_g0_l3_wrapper_matches_base_bitwise"],
+      "origin_issue": 1064,
+      "opened_round": "v27-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "The L3 gate is bounded and active on graph-unusual target contexts.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v27_l3refine_rq/tests/test_v27_l3refine.py::test_gate_is_bounded_and_nonzero_on_realistic_context"],
+      "origin_issue": 1064,
+      "opened_round": "v27-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "A single-card v27 run would improve L3|L2 and full hits above 2,136.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1064,
+      "opened_round": "v27-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": "training is not authorized by this implementation issue"
+    }
+  ]
+}
