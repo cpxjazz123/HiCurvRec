@@ -26,7 +26,7 @@ checkpoint/test hashes). The harm diagnosis and gate design are in
 - The Phase 3 same-target trainer, `tests/test_sametarget.py`, the Single-card
   guards, and the `model/` package.
 - Every file is byte-identical to the corresponding active tree (verified with
-  `diff -rq --exclude=__pycache__ --exclude='*.pyc'`).
+  `diff -rq --exclude=__pycache__ --exclude='*.pyc' --exclude='.pytest_cache'`).
 - No Stage2/SID/Stage3/Stage4 training was run for this copy.
 
 ## Important
