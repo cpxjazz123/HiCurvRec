@@ -1,0 +1,92 @@
+{
+  "schema": "genrec.issue1061.stage3/1",
+  "issue": 1061,
+  "variant": "TIGER_2018_graphrecip_v25_l1preserve_active_rq",
+  "run_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v25_l1preserve_active_rq/logs/Amazon_2018_Instruments/Dec-12-2026_02-24-12",
+  "test_final": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v25_l1preserve_active_rq/logs/Amazon_2018_Instruments/Dec-12-2026_02-24-12/test_final.json",
+    "sha256": "226870dcd5922e2cedcd8662b265d7a47b9bb2b134906e69c410a1cd0e043ce9",
+    "metrics": {
+      "n_eval": 24772,
+      "test_recall@5": 0.0668496689811077,
+      "test_recall@10": 0.08186662360729856,
+      "test_ndcg@5": 0.05783753665354783,
+      "test_ndcg@10": 0.06269258893681319,
+      "stage3_world_size": 1,
+      "stage3_completed_epochs": 150,
+      "stage3_checkpoint_sha256": "c3cba2e811b80e757c172dffc8d0979bc4db65ba1ca0f8532f456e2bc28c51e5"
+    }
+  },
+  "decode_trace": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v25_l1preserve_active_rq/logs/Amazon_2018_Instruments/Dec-12-2026_02-24-12/decode_trace.npz",
+    "sha256": "ba2861eb3a68027b82eb7ba19f7e66a8a610896f098dbad2f4ee9d4bbe1cf6f3",
+    "merge_receipt": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v25_l1preserve_active_rq/logs/Amazon_2018_Instruments/Dec-12-2026_02-24-12/merge_receipt.json",
+    "merge_sha256": "0ff37a9084029d62464d2ff88cbdd734b4e10182e97198710f90be9e2729fa3e",
+    "rank_mismatches": 0,
+    "rows": 24772
+  },
+  "layer_hits": {
+    "n_eval": 24772,
+    "L1": 10309,
+    "L2": 3325,
+    "L3": 2543,
+    "full": 2028,
+    "L1_first_loss": 14463,
+    "L2_first_loss": 21447,
+    "L3_first_loss": 22229,
+    "L2_given_L1": 0.3225337084101271,
+    "L3_given_L2": 0.7648120300751879,
+    "source": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v25_l1preserve_active_rq/logs/Amazon_2018_Instruments/Dec-12-2026_02-24-12/decode_trace.npz"
+  },
+  "baseline": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_k64_base_rq/logs/Amazon_2018_Instruments/Dec-10-2026_05-53-27/test_final.json",
+    "sha256": "1e34d6e30c4fe4f2dc323287e5c6f9f5c7a8bcee52b7dd75ce72cb6d2261c455",
+    "metrics": {
+      "n_eval": 24772,
+      "test_recall@5": 0.07217826578394962,
+      "test_recall@10": 0.08622638462780559,
+      "test_ndcg@5": 0.06233508157624792,
+      "test_ndcg@10": 0.06684759674920211,
+      "stage3_world_size": 1,
+      "stage3_completed_epochs": 150,
+      "stage3_checkpoint_sha256": "e9d01a7fdb7b8ff3827b93732e0982a273caf9f67d6351410bf9a9627518786b"
+    },
+    "layer_hits": {
+      "n_eval": 24772,
+      "L1": 11604,
+      "L2": 3732,
+      "L3": 2788,
+      "full": 2136,
+      "L1_first_loss": 13168,
+      "L2_first_loss": 21040,
+      "L3_first_loss": 21984,
+      "L2_given_L1": 0.3216132368148914,
+      "L3_given_L2": 0.7470525187566989,
+      "source": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_k64_base_rq/logs/Amazon_2018_Instruments/Dec-10-2026_05-53-27/decode_trace.npz",
+      "sha256": "6480cf5a8c360b03e91656a3bf3c5680f66ea2932e2df24f4b3f63fde7fa5584"
+    }
+  },
+  "delta": {
+    "full": -108,
+    "L1": -1295,
+    "L2": -407,
+    "L3": -245,
+    "recall10": -0.00435976102050703
+  },
+  "config": {
+    "single_card": true,
+    "per_rank_batch": 1024,
+    "global_batch": 1024,
+    "infer_batch": 512,
+    "epochs": 150,
+    "seed": 42,
+    "beam": 20,
+    "fast": false,
+    "compile": false
+  },
+  "no_stage4": true,
+  "no_r2": true,
+  "no_replay": true,
+  "same_run_beam": true,
+  "verdict": "NEGATIVE"
+}
