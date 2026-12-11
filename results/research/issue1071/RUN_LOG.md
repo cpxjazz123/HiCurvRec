@@ -1,2 +1,3 @@
 - Stage2 run `stage2_4a5cc87d0d4147b3bf6e8118004653aa` completed 1000 epochs, exit 0; SID `3edb34c521e129601723114cf3b256bc3660f63fdfc7613488c61c4b81d50f71`; collision 0.0433380; L3 max 64.
 - Stage3 started; variant `TIGER_2018_graphrecip_v30_l3usage_rq`; single-gpu; gate passed.
+- Stage3 finished 150/150: full 1913, R@10 0.0772243, L3|L2 0.6590, trace rank_mismatches 0. Decision NEGATIVE.
