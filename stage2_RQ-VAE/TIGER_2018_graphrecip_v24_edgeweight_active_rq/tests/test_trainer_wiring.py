@@ -36,3 +36,9 @@ def test_kmeans_seed_and_single_card_contract_are_declared():
     source = (TREE / "model" / "layers.py").read_text()
     assert 'random_state=42' in source
     assert T.SINGLE_GPU_ENV == "GENREC_SINGLE_GPU"
+
+
+def test_identity_loader_is_wired_for_formal_main():
+    assert hasattr(T, "GK")
+    identity = T.GK.load_identity(T.MOTIF_IDENTITY)
+    assert identity["target_path"] == str(T.MOTIF_TARGET)

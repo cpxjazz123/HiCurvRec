@@ -50,6 +50,7 @@ from model import RQVAE
 from graphcoord import GraphTarget, build_readout, graph_coordinate_loss
 import graphrecip as GM3
 import graphcoord as GC
+import geokernel_v36_recip as GK
 import v24_edgeweight as EW
 
 
