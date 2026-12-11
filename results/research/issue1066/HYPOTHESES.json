@@ -1,0 +1,47 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1066,
+  "inherited_from": "results/research/issue1065/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A post-hoc L3 calibration changes only L3 and leaves v26 L1/L2 tokens bitwise.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v28_l3posthoc_rq/tests/test_v28_l3posthoc.py"],
+      "origin_issue": 1066,
+      "opened_round": "v28-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "g=0 returns the v26 tokens bitwise.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v28_l3posthoc_rq/tests/test_v28_l3posthoc.py::test_g0_is_bitwise"],
+      "origin_issue": 1066,
+      "opened_round": "v28-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Calibration is deterministic and target-digest-bound.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v28_l3posthoc_rq/tests/test_v28_l3posthoc.py"],
+      "origin_issue": 1066,
+      "opened_round": "v28-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "A v28 run improves L3|L2 and full hits above 2,136.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1066,
+      "opened_round": "v28-impl-r1",
+      "last_update": "2026-12-12",
+      "reopen_reason": "training is not authorized by this implementation issue"
+    }
+  ]
+}

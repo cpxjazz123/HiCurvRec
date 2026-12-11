@@ -1,0 +1,10 @@
+{
+  "schema": "genrec.issue1066.module_checks/1",
+  "issue": 1066,
+  "checks": [
+    {"module": "v28_l3posthoc.calibrate_tokens", "check": "g=0 bitwise; L1/L2 unchanged; deterministic", "status": "PASS"},
+    {"module": "v28_l3posthoc._patch_model_class", "check": "export-load smoke with v26 checkpoint; L1 wrapper + L3 calibration", "status": "PASS"},
+    {"module": "Phase 1 target", "check": "digest 49c1d01c... unchanged", "status": "PASS"},
+    {"module": "model/*.py", "check": "4/4 byte-identical to the Phase 1 recip base", "status": "PASS"}
+  ]
+}
