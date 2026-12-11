@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = next(p for p in Path(__file__).resolve().parents
-            if (p / 'tools/research/stage2/contract.py').is_file())
+            if (p / 'tools/stage2_runtime/contract.py').is_file())
 sys.path.insert(0, str(ROOT))
 SPEC = importlib.util.spec_from_file_location('metric_identity_server', ROOT / 'tools/genrec-mcp/server.py')
 server = importlib.util.module_from_spec(SPEC)

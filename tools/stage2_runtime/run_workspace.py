@@ -20,13 +20,13 @@ import sys
 
 SOURCE = Path(__file__).resolve().parent
 REPO = next(p for p in SOURCE.parents
-            if (p / "tools/research/stage2/contract.py").is_file())
+            if (p / "tools/stage2_runtime/contract.py").is_file())
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 if sys.path[0] != str(SOURCE):
     sys.path.insert(0, str(SOURCE))
 from tools.stage2_runtime.run_workspace import load_run
-from tools.research.stage2 import launcher
+from tools.stage2_runtime import launcher
 
 run = load_run(REPO, {run_id!r}, {arm!r})
 RESULT = Path(run["result"])
@@ -110,7 +110,7 @@ def freeze_run(repo, tree, run_id, arm, *, source_digest=None,
     if ENTRY_NAME in admitted:
         raise ValueError('candidate source collides with generated execution entry')
     if source_digest is not None:
-        from tools.research.verification.admission import source_digest as digest_of
+        from tools.stage2_identity.admission import source_digest as digest_of
         if digest_of(tree) != source_digest:
             raise ValueError('admitted source digest changed before snapshot')
     source, result = Path(run['source']), Path(run['result'])

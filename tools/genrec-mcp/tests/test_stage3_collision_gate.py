@@ -1,6 +1,6 @@
 """Stage3 entry refuses a SID whose three-level collision is not below 40%.
 
-The limit lives in `tools/research/stage2/sid_quality.py` and the MCP reaches it through
+The limit lives in `tools/stage3_runtime/sid_quality.py` and the MCP reaches it through
 `server.stage3_sid_quality`, so this file proves the MCP-side path on synthetic arms whose
 collision is set by construction.  It never lets a candidate through to the trainer: the
 passing case stops at the quality verdict, not at `tool_stage3_start`.
@@ -71,7 +71,7 @@ def test_a_sid_below_the_forty_percent_limit_passes_the_quality_gate():
 def test_the_waiver_is_off_unless_the_caller_asks_for_it():
     """`evaluate(..., waive_collision=False)` is the default and must stay a refusal."""
     sys.path.insert(0, str(ROOT))
-    from tools.research.stage2 import sid_quality
+    from tools.stage2_runtime import sid_quality
 
     sid = _arm(distinct=1)
     try:
@@ -91,7 +91,7 @@ def test_waiving_the_collision_gate_keeps_the_measured_collision_on_record():
     ``collision_gate_waived`` flag for the caller to record.
     """
     sys.path.insert(0, str(ROOT))
-    from tools.research.stage2 import sid_quality
+    from tools.stage2_runtime import sid_quality
 
     sid = _arm(distinct=1)
     try:

@@ -732,7 +732,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
             "verification_id": verification_id,
         }
     )
-    from tools.research.stage2.contract import dispatch_claim
+    from tools.stage2_runtime.contract import dispatch_claim
     claim = dispatch_claim(run_id=run_id, cmd=cmd, tree=tree, arm=arm,
                            result_dir=result_dir, gpu_probe=gpu_probe, logs=logs,
                            entrypoint=str(entry))
@@ -810,8 +810,8 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
         sys.path.insert(0, str(REPO))
     from tools.stage2_runtime.archive_audit import source_hashes
     from tools.stage2_runtime.run_workspace import check_run_admission, freeze_run
-    from tools.research.stage2.checks import check_behavior_graph
-    from tools.research.verification.admission import source_digest
+    from tools.stage2_runtime.checks import check_behavior_graph
+    from tools.stage2_identity.admission import source_digest
 
     tree = Path(tree_arg).resolve()
     state_key = spec["state_key"]
@@ -1358,418 +1358,12 @@ def tool_stage2_status(source_dir: str) -> dict:
 
 
 
-def run_agent_verification(tree: Path, verification_id: str) -> dict:
-    """Read the current independent evidence for this tree.
-
-    Issue #117 candidates are checked by the reviewed four-suite engine; Issue
-    #120 round candidates by their three-verifier implementation record. Either
-    way the Stage2 worker re-checks the evidence before and after its smoke.
-    """
-    import importlib.util
-    if str(verification_id).startswith("v2:"):
-        return v2_admission(tree)
-    if str(verification_id).startswith("round:"):
-        return round_admission(tree, verification_id)
-    if str(verification_id).startswith("machine:"):
-        return machine_admission(tree)
-    verifier = REPO / "tools" / "research" / "verification" / "admission.py"
-    if not verifier.is_file():
-        return {"passed": False, "refused": "new native verifier is missing"}
-    try:
-        spec = importlib.util.spec_from_file_location("genrec_native_verification", verifier)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module.run_preflight(tree, verification_id, PY2)
-    except Exception as exc:
-        return {"passed": False,
-                "refused": "verification engine error: " + type(exc).__name__ + ": " + str(exc)}
-
-
-def _checks_fingerprint() -> str:
-    """Bind admission and the shared runtime exercised by the real entry."""
-    import hashlib
-    digest = hashlib.sha256()
-    for directory in ("tools/research/stage2", "tools/stage2_runtime",
-                      "tools/mcp_shared", "tools/stage2_identity"):
-        for path in sorted((REPO / directory).rglob("*.py")):
-            relative = path.relative_to(REPO)
-            if {"tests", "__pycache__"} & set(relative.parts) or path.name.startswith("test_"):
-                continue
-            digest.update(str(relative).encode("utf-8"))
-            digest.update(b"\0")
-            digest.update(path.read_bytes())
-    return digest.hexdigest()[:12]
-
-
-def _conformance_report(tree: Path, digest: str) -> dict:
-    """Cache a real entry only for its source, policy and graph generation."""
-    import hashlib
-    import importlib
-    stage2_checks = importlib.import_module("tools.research.stage2.checks")
-    graph = stage2_checks.check_behavior_graph(tree)
-    graph_identity = graph.get("identity")
-    fingerprint = _checks_fingerprint()
-    if graph.get("status") not in ("PASS", "NOT_APPLICABLE"):
-        return {"tree": str(tree), "passed": False, "admissible": False,
-                "checks": [graph], "digest": digest,
-                "checks_fingerprint": fingerprint, "graph_identity": graph_identity}
-
-    cache_root = REPO / "results" / "research" / "_conformance"
-    cache_root.mkdir(parents=True, exist_ok=True)
-    graph_key = hashlib.sha256((graph_identity or "unnamed").encode("utf-8")).hexdigest()[:16]
-    key = (digest or "unknown")[:32] + "__" + tree.name + "__" + fingerprint + "__" + graph_key + ".json"
-    cache = cache_root / key
-    if cache.is_file():
-        try:
-            cached = json.loads(cache.read_text(encoding="utf-8"))
-            if (cached.get("passed") is not None and cached.get("digest") == digest
-                    and cached.get("checks_fingerprint") == fingerprint
-                    and cached.get("graph_identity") == graph_identity
-                    and any(c.get("name") == "behavior_graph" for c in cached.get("checks", []))):
-                cached["checks"] = [graph if c.get("name") == "behavior_graph" else c
-                                    for c in cached["checks"]]
-                cached["passed"] = all(c.get("status") in ("PASS", "NOT_APPLICABLE")
-                                       for c in cached["checks"])
-                cached["admissible"] = cached["passed"]
-                return cached
-        except (OSError, ValueError):
-            pass
-    try:
-        report = stage2_checks.run_all(tree)
-    except Exception as exc:                                  # noqa: BLE001
-        report = {"tree": str(tree), "passed": False,
-                  "checks": [{"status": "FAIL", "name": "conformance",
-                              "detail": "the checks could not run: " + str(exc)[:200]}]}
-    report["digest"] = digest
-    report["checks_fingerprint"] = fingerprint
-    report["graph_identity"] = graph_identity
-    final_graph = stage2_checks.check_behavior_graph(tree)
-    if (final_graph.get("identity") != graph_identity
-            or _checks_fingerprint() != fingerprint):
-        report["checks"].append({"status": "NOT_RUN", "name": "generation_binding",
-                                 "detail": "graph or admission source changed during the real entry"})
-        report["passed"] = report["admissible"] = False
-    elif final_graph.get("status") not in ("PASS", "NOT_APPLICABLE"):
-        report["checks"] = [final_graph if c.get("name") == "behavior_graph" else c
-                            for c in report.get("checks", [])]
-        report["passed"] = report["admissible"] = False
-    # A check that could not run is not a verdict: caching NOT_RUN would turn a
-    # missing probe into a permanent refusal.
-    if any(check.get("status") == "NOT_RUN" for check in report.get("checks", [])):
-        return report
-    # The conformance report is cached by the source digest so a revision pays
-    # for the one-epoch check once. A crash here must not take the admission
-    # down with it: a report that cannot be cached is still a report.
-    try:
-        temporary = cache.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(report, indent=2), encoding="utf-8")
-        os.replace(temporary, cache)
-    except OSError:
-        pass
-    return report
-
-
-def v2_admission(tree: Path) -> dict:
-    """The Research Pipeline V2 record as the admission.
-
-    V2's deterministic checks are the verification: the geometry contract, the
-    candidate's own suite, a real gradient test, the export/assignment agreement,
-    the two-rank DDP run and the framework's one-epoch smoke. The record is bound
-    to the source digest, so a tree that changed after it was verified is refused
-    instead of being trained on the strength of an older run.
-    """
-    if str(REPO) not in sys.path:
-        # The Stage 2 worker runs with the candidate tree as its working directory.
-        sys.path.insert(0, str(REPO))
-    from tools.research.pipeline_v2 import states as v2_states
-
-    record_path = REPO / "results" / "research" / "pipeline_v2" / tree.name / "v2_record.json"
-    if not record_path.is_file():
-        return {"passed": False, "refused": "no Research Pipeline V2 record for " + tree.name}
-    import json as _json
-    record = _json.loads(record_path.read_text(encoding="utf-8"))
-    if record.get("state") != v2_states.VERIFIED:
-        return {"passed": False, "refused": "the V2 record is " + str(record.get("state"))}
-    digest = record.get("source_digest")
-    current = _source_digest_of(tree)
-    if digest != current:
-        return {"passed": False,
-                "refused": "the tree changed after V2 verified it (" +
-                           str(digest)[:12] + " -> " + str(current)[:12] + ")"}
-    checks = {name: entry.get("status")
-              for name, entry in (record.get("tests", {}).get("checks") or {}).items()}
-    required = tuple(_v2_required_checks())
-    missing = [name for name in required if name not in checks]
-    if missing:
-        return {"passed": False,
-                "refused": "the V2 record is missing the required checks: " +
-                           ", ".join(missing)}
-    failing = [name for name in required if checks.get(name) != "PASS"]
-    if failing:
-        return {"passed": False,
-                "refused": "the V2 checks are not all PASS: " + str(failing)}
-    # The contract and the checks are versioned: a record made under an older
-    # contract does not bless a tree under a newer one.
-    fingerprints = _v2_fingerprints(tree)
-    recorded = record.get("fingerprints") or {}
-    changed = [name for name, value in fingerprints.items()
-               if recorded.get(name) and recorded.get(name) != value]
-    if changed:
-        return {"passed": False,
-                "refused": "the verification inputs changed since the record: " +
-                           ", ".join(changed)}
-    return {"passed": True, "engine": "research-pipeline-v2", "checks": checks,
-            "fingerprints": fingerprints,
-            "source_digest": digest, "version": record.get("version")}
-
-
-def _v2_required_checks():
-    from tools.research.pipeline_v2 import deterministic
-    return tuple(deterministic.DEFAULT_CHECKS)
-
-
-def _v2_fingerprints(tree: Path) -> dict:
-    """The digests of the inputs a verification depends on."""
-    import hashlib
-    from tools.research.pipeline_v2 import deterministic
-    values = {}
-    name = Path(tree).name
-    name = name[6:] if name.startswith("TIGER_") else name
-    contract = (REPO / "results" / "research" / "pipeline_v2" / "contracts" /
-                (name + ".json"))
-    values["contract"] = (hashlib.sha256(contract.read_bytes()).hexdigest()
-                           if contract.is_file() else "")
-    checks = Path(deterministic.__file__)
-    values["checks"] = hashlib.sha256(checks.read_bytes()).hexdigest()
-    return values
-
-
-def _source_digest_of(tree: Path) -> str:
-    import hashlib
-    digest = hashlib.sha256()
-    for path in sorted(Path(tree).rglob("*.py")):
-        relative = path.relative_to(tree)
-        if any(part in ("logs", "results", "dataset", "__pycache__", "ckpt")
-               for part in relative.parts):
-            continue
-        digest.update(str(relative).encode("utf-8"))
-        digest.update(b"\0")
-        digest.update(hashlib.sha256(path.read_bytes()).hexdigest().encode("ascii"))
-    return digest.hexdigest()
-
-
-def machine_admission(tree: Path) -> dict:
-    """Admission for a tree whose verification is the MACHINE checks.
-
-    The machine gate consists of the real one-epoch entry and the behavior-graph
-    contract. Cache the source-bound entry result across MCP reconnects while
-    checking graph integrity afresh on every cached request.
-    """
-    # The checks module is part of a package (it imports the contract relatively),
-    # so it is imported as one; the repository root has to be on the path, and the
-    # Stage 2 worker does not put it there.
-    if str(REPO) not in sys.path:
-        sys.path.insert(0, str(REPO))
-    from tools.research.verification.admission import source_digest
-    from tools.stage2_runtime.training_admission import check_receipt, required
-    credential = None
-    if required(tree):
-        try:
-            credential = check_receipt(REPO, tree)
-        except (OSError, ValueError, RuntimeError) as exc:
-            return {"passed": False, "refused": "Stage2 training admission: " + str(exc),
-                    "checks": [], "tree": str(tree)}
-    report = _conformance_report(tree, source_digest(tree))
-    if required(tree):
-        try:
-            if check_receipt(REPO, tree) != credential:
-                raise ValueError("credential changed during machine admission")
-        except (OSError, ValueError, RuntimeError) as exc:
-            return {"passed": False, "refused": str(exc), "checks": report.get("checks", []),
-                    "tree": str(tree)}
-    failing = [check["name"] + ": " + str(check["detail"])[:200]
-               for check in report.get("checks", [])
-               if check.get("status") not in ("PASS", "NOT_APPLICABLE")]
-    return {"passed": bool(report.get("passed")),
-            "refused": "; ".join(failing) if failing else None,
-            "checks": report.get("checks", []),
-            "source_digest": report.get("digest"),
-            "checks_fingerprint": report.get("checks_fingerprint"),
-            "graph_identity": report.get("graph_identity"),
-            "tree": str(tree), "training_admission": credential}
-
-
-def round_admission(tree: Path, verification_id: str) -> dict:
-    """Admission for a round candidate (Issues #120/#121).
-
-    The round's own evidence is the implementation record: the configured
-    reviewer(s), no unresolved blocking finding, a passing output-path
-    preflight, the source digest the reviewer saw, and a real smoke result.
-    Scientific paperwork is not a gate here; a correct, numerically stable,
-    runnable trainer is.
-    """
-    if str(REPO) not in sys.path:
-        sys.path.insert(0, str(REPO))
-    from tools.research.rounds import pipeline as module
-    parts = verification_id.split(":", 2)
-    if len(parts) != 3 or parts[0] != "round":
-        return {"passed": False, "refused": "not a round verification id"}
-    _, round_id, idea_id = parts
-    directory = module.find_round_directory(REPO, round_id)
-    state = module.load_state(directory)
-    records = [record for record in state.get("implementations", [])
-               if record.get("idea_id") == idea_id]
-    if not records:
-        return {"passed": False, "refused": "the round has no implementation for " + idea_id}
-    record = records[-1]
-    # Verification is the framework's MACHINE admission, not a review report:
-    # the candidate must have been accepted by the main agent, and every check
-    # below (probe, math, conformance, output path, one-epoch smoke) is executed.
-    if record.get("status") != "accepted":
-        return {"passed": False, "refused": "implementation status is " +
-                str(record.get("status"))}
-    # A proposal whose claim the evidence probe CONTRADICTED does not train.
-    # The probe does not revise proposals any more: it records the
-    # counterexample, the scorers judge the proposal with it in front of them,
-    # and a deterministic FAIL keeps the candidate out of the training run.
-    probe_results = state.get("probe_results") or {}
-    outcome = probe_results.get(idea_id) or {}
-    failures: list = []
-    probe_status = (outcome.get("probe") or {}).get("status")
-    evidence: list = []
-    if probe_status == "FAIL":
-        failures.append("the evidence probe failed: " +
-                        str((outcome.get("probe") or {}).get("reason"))[:160])
-    math_report = outcome.get("math") or {}
-    # The probe's behaviour-dependency check asks a question about a PROXY (a
-    # positive row scalar), not about this candidate: a mechanism whose
-    # behaviour enters per code or per pair is not a row scalar. The candidate
-    # answers it with its own code, and the framework measures that answer (the
-    # coupling surface of the reference contract). A proxy failure is therefore
-    # evidence here, and it refuses only when the candidate's own answer fails.
-    for check in math_report.get("checks", []):
-        if check.get("status") != "FAIL":
-            continue
-        if str(check.get("check")) == "behavior_dependency":
-            evidence.append("the probe's behaviour proxy failed ("
-                            + str(check.get("detail"))[:160] + ")")
-            continue
-        failures.append("math check failed: " + str(check.get("check")) +
-                        ": " + str(check.get("detail"))[:160])
-    # The frozen engineering invariants are checked by the framework, not by the
-    # candidate's own smoke test: the entry point runs one epoch, the identifier
-    # it exports is valid, the four ranks finish, and the frozen constants and
-    # the launcher are the framework's. The report is cached by the source
-    # digest, so a revision pays for it once.
-    # The two-stage verification: the mathematics (the frozen specification,
-    # the three independent implementations, the gradient direction, the
-    # contract) AND the training integration (the conformance checks and the
-    # encoder receiving the reconstruction gradient). A check that did not run
-    # is not a pass.
-    import importlib
-    if str(REPO) not in sys.path:
-        sys.path.insert(0, str(REPO))
-    compiler_module = importlib.import_module("tools.research.rounds.compiler")
-    round_state = dict(state)
-    round_state["_directory"] = str(directory)
-    verdict = compiler_module.verdict(Path(tree), round_state, deep=True)
-    if verdict.get("status") != "PASS":
-        return {"passed": False,
-                "refused": "the two-stage verification blocks this candidate: " +
-                           ", ".join(verdict.get("blocked_by") or []),
-                "compiler_verdict": verdict}
-
-    conformance = _conformance_report(Path(tree), record.get("source_digest") or "")
-    if not conformance.get("passed"):
-        failing = [check["name"] + ": " + check["detail"]
-                   for check in conformance.get("checks", [])
-                   if check["status"] != "PASS"]
-        return {"passed": False,
-                "refused": "the candidate fails the frozen engineering checks: " +
-                           "; ".join(failing)}
-    # The declared-formula-versus-code comparison was removed from the
-    # admission by the owner on 2026-11-10.
-    if failures:
-        # The probe and the math checks are executed evidence. Without a review
-        # agent there is nothing to clear a counterexample, so a FAIL refuses.
-        return {"passed": False,
-                "refused": "the executed evidence contradicts the proposal: " +
-                           "; ".join(failures)}
-    # The output-path preflight is run again here, on the tree that is about
-    # to train: a stored verdict from an earlier revision says nothing about
-    # the source that is running now.
-    from tools.research.rounds import baseline as round_baseline
-    try:
-        round_baseline.guard_output_paths(Path(tree), baseline=round_baseline.baseline_path())
-    except round_baseline.BaselineError as exc:
-        return {"passed": False, "refused": "the output-path preflight failed: " + str(exc)}
-    # The tree may be the one the verifiers saw or its promoted copy inside the
-    # Stage2 allowlist; the source digest is path-independent, so it is what must
-    # match. A different digest means the code changed after the review.
-    if record.get("source_digest") != module._source_digest(Path(tree)):
-        return {"passed": False,
-                "refused": "the tree changed after the verifiers saw it" +
-                           ("" if Path(record.get("tree", "")).resolve() == Path(tree).resolve()
-                            else " (and it is not the reviewed path)")}
-    # The implementation agent's own smoke claim is evidence, not the gate: the
-    # Stage 2 start runs the real one-epoch gradient smoke before any full run,
-    # and that is the check that has to pass. A derived control (an ablation)
-    # has no agent claim at all, and it is still admitted to the smoke.
-    smoke_note = "the implementation recorded no smoke of its own; the Stage 2 smoke is the gate"
-    return {"passed": True, "round_id": round_id, "idea_id": idea_id,
-            "revision": record.get("revision", 0),
-            "evidence": evidence,
-            "smoke_note": smoke_note,
-            "source_digest": record.get("source_digest"),
-            "verifiers": [verdict.get("verifier") for verdict in record.get("verdicts", [])],
-            "smoke": record.get("smoke", {})}
-
-
-def validate_agent_evidence_only(tree: Path, verification_id: str) -> dict:
-    """Recheck immutable bytes and independent sessions without re-running GPU tests."""
-    import importlib.util
-    if str(verification_id).startswith("v2:"):
-        # Research Pipeline V2: the deterministic record is the evidence, and it is
-        # bound to the source digest, so a tree that drifted is refused here.
-        return v2_admission(tree)
-    if str(verification_id).startswith("round:"):
-        return round_admission(tree, verification_id)
-    if str(verification_id).startswith("machine:"):
-        # The machine admission: the framework's own executable checks. The
-        # worker calls this before and after the smoke, so the tree that trains
-        # is the tree that passed.
-        return machine_admission(tree)
-    path = REPO / "tools" / "research" / "verification" / "admission.py"
-    try:
-        spec = importlib.util.spec_from_file_location("genrec_native_evidence", path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        _, _, record = module.validate_evidence(tree, verification_id)
-        return {"passed": True, **record}
-    except Exception as exc:
-        return {"passed": False, "refused": type(exc).__name__ + ": " + str(exc)}
-
-
-def tool_verification_check(source_dir: str, verification_id: str) -> dict:
-    """Re-run independent Agent-authored tests without scheduling formal training."""
-    tree, problem = resolve_stage2_tree(source_dir)
-    if tree is None:
-        return {"passed": False, "refused": problem}
-    return run_agent_verification(tree, verification_id)
-
-
 TOOLS = {
     "stage2_start": {
         "fn": tool_stage2_start,
         "args": {"source_dir": "string"},
         "description": "Start one Stage2 candidate: resolve the tree, probe the GPU "
         "layout, run the one-epoch gradient smoke, then the contract-epoch training.",
-    },
-    "verification_check": {
-        "fn": tool_verification_check,
-        "args": {"source_dir": "string", "verification_id": "string"},
-        "description": "Read candidate/test identities, reject stale or missing evidence, "
-        "and execute the reviewed Python test suites without launching formal training.",
     },
     "stage2_determinism_phase_a": {
         "fn": tool_stage2_determinism_phase_a,
@@ -1789,3 +1383,18 @@ TOOLS = {
         "description": "Read-only status of one Stage2 tree and its persisted run.",
     },
 }
+
+
+def _checks_fingerprint() -> str:
+    """Bind admission and the shared runtime exercised by the real entry."""
+    import hashlib
+    digest = hashlib.sha256()
+    for directory in ("tools/stage2_runtime", "tools/mcp_shared", "tools/stage2_identity"):
+        for path in sorted((REPO / directory).rglob("*.py")):
+            relative = path.relative_to(REPO)
+            if {"tests", "__pycache__"} & set(relative.parts) or path.name.startswith("test_"):
+                continue
+            digest.update(str(relative).encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]

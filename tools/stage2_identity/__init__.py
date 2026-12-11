@@ -214,7 +214,7 @@ def stage3_export_gate(sid: Path, *, allow_binding_drift: bool = False) -> dict:
     """
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
-    from tools.research.stage2.export_policy import decide, manifest_path, read_manifest
+    from tools.stage2_identity.export_policy import decide, manifest_path, read_manifest
 
     from tools.stage2_runtime.run_workspace import run_from_sid
     run = run_from_sid(REPO, sid)
@@ -224,7 +224,7 @@ def stage3_export_gate(sid: Path, *, allow_binding_drift: bool = False) -> dict:
     if manifest is None:
         tree = Path(run["source"]) if run else resolve_stage2_tree(sid.parent.name)[0]
         python = tree_python(tree) if tree is not None else PY3
-        command = [python, "-m", "tools.research.stage2.export_check",
+        command = [python, "-m", "tools.stage2_identity.export_check",
                    "--sid", str(sid), "--rewrite"]
         if tree is not None:
             command.extend(["--tree", str(tree)])

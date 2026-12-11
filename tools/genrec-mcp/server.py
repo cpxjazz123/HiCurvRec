@@ -46,7 +46,6 @@ if sys.modules.get(__name__) is not None:
     sys.modules[__name__].__class__ = _FacadeModule
 
 TOOLS = {
-    "verification_check": _stage2.TOOLS["verification_check"],
     "stage2_determinism_phase_a": _stage2.TOOLS["stage2_determinism_phase_a"],
 }
 ALL_TOOLS = {**_stage2.TOOLS, **_stage3.TOOLS}

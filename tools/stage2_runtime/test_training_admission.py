@@ -24,7 +24,7 @@ class AdmissionTests(unittest.TestCase):
             'config/train_config.json': '{}', 'tests/test_reference.py': '',
         }.items():
             p=self.tree/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
-        for name in ('tools/research/stage2/launcher.py','tools/stage2_runtime/performance.py',
+        for name in ('tools/stage2_runtime/launcher.py','tools/stage2_runtime/performance.py',
                      'tools/stage2_runtime/launch_validation.py','tools/stage2_runtime/launch_benchmark.py',
                      'tools/stage2_runtime/run_contract_tests.py',
                      'tools/stage2_runtime/test_estimator_mutations.py',
@@ -155,7 +155,7 @@ class AdmissionTests(unittest.TestCase):
     def test_current_source_inventory_policy_contract_and_asset_drift_refused(self):
         self.create()
         for path in (self.tree/'model/new_production.py',self.tree/'model/__init__.py',
-                     self.repo/'tools/research/stage2/new_production.py',
+                     self.repo/'tools/stage2_runtime/new_production.py',
                      self.repo/'results/research/issue252/CONTRACT.md',self.repo/'assets/manifest.json'):
             with self.subTest(path=path):
                 previous=path.read_bytes() if path.exists() else None
@@ -200,7 +200,7 @@ class AdmissionTests(unittest.TestCase):
                     path.write_text(previous)
 
     def test_freeze_enforces_receipt_even_if_machine_result_is_forged(self):
-        from tools.research.verification.admission import source_digest
+        from tools.stage2_identity.admission import source_digest
         module=server()
         with patch.object(module,'REPO',self.repo), \
              patch.object(module,'load_state',return_value={}), \
@@ -221,7 +221,7 @@ class AdmissionTests(unittest.TestCase):
              patch.object(module,'_conformance_report',return_value={'passed':True,'checks':[]}), \
              patch.object(module,'load_state',return_value={}), \
              patch.object(module,'save_state',side_effect=lambda key,row:saved.append(dict(row))), \
-             patch('tools.research.stage2.anticollapse.patch_tree.apply_floor'), \
+             patch('tools.stage2_runtime.anticollapse.patch_tree.apply_floor'), \
              patch.object(module.subprocess,'Popen') as spawn:
             self.assertFalse(module.machine_admission(self.tree)['passed'])
             rc=module.stage2_worker_main(str(self.tree),{'state_key':'stage2__'+ARM,

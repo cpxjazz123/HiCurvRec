@@ -25,7 +25,7 @@ SERVER_NAME = "genrec-mcp"
 SERVER_VERSION = "1.0.0"
 
 REPO = next(p for p in Path(__file__).resolve().parents
-            if (p / "tools/research/stage2/contract.py").is_file())
+            if (p / "tools/stage2_runtime/contract.py").is_file())
 STAGE2_ROOT = REPO / "stage2_RQ-VAE"
 RESULT2_ROOT = REPO / "results/stage2_RQ-VAE"
 STAGE3_DIR = REPO / "stage3_T5Train"
@@ -278,7 +278,7 @@ def probe_card_usage() -> dict:
     Every process counts -- ours, another tree's, another tenant's. A card with
     any of them is not free for a new arm.
     """
-    from tools.research.stage2 import gpu_alloc
+    from tools.stage2_runtime import gpu_alloc
 
     inventory_text = _smi("gpu=index,uuid")
     apps_text = _smi("compute-apps=gpu_uuid,pid")
@@ -319,14 +319,14 @@ def stage2_tracked_cards() -> dict[int, str]:
 
 def card_conflicts() -> dict[int, list[str]]:
     """Cards claimed by more than one live Stage2 run (must always be empty)."""
-    from tools.research.stage2 import gpu_alloc
+    from tools.stage2_runtime import gpu_alloc
 
     return gpu_alloc.conflicts(list(stage2_tracked_cards().items()))
 
 
 def allocate_stage2_card(visible: list) -> dict:
     """Pick the lowest card nobody holds; refuse when every card is taken."""
-    from tools.research.stage2 import gpu_alloc
+    from tools.stage2_runtime import gpu_alloc
 
     indices = []
     for entry in visible:

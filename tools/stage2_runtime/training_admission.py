@@ -102,7 +102,7 @@ def source_binding(repo, tree, kind):
               tools / 'performance.py', tools / 'run_contract_tests.py',
               tools / ('launch_' + kind + '.py')]
     paths += list(tools.glob('test_*.py'))
-    paths += [p for p in (repo / 'tools/research/stage2').rglob('*.py')
+    paths += [p for p in (repo / 'tools/stage2_runtime').rglob('*.py')
               if not {'tests', '__pycache__'} & set(p.parts)]
     result = {str(_file(repo, p).relative_to(repo)): sha256(p) for p in paths}
     result.update(imported_repo_sources(tree, repo))
@@ -115,8 +115,8 @@ def _production_binding(repo, tree):
     # Full directory inventories prevent adding an unbound production module,
     # even when the new file is not yet a statically visible import.
     directories = {str(_runtime_tools(repo, _policy(tree)).relative_to(repo)),
-                   'tools/research/stage2',
-                   'tools/research/verification', 'tools/genrec-mcp', 'tools/stage2', 'tools/stage3'}
+                   'tools/stage2_runtime',
+                   'tools/stage2_identity', 'tools/genrec-mcp', 'tools/stage2', 'tools/stage3'}
     for directory in sorted(directories):
         for path in (repo / directory).rglob('*.py'):
             if {'tests', '__pycache__'} & set(path.parts) or path.name.startswith('test_'):

@@ -68,7 +68,7 @@ class RunWorkspaceTests(unittest.TestCase):
             (tree/'model').mkdir(parents=True)
             (tree/'train_rqvae.py').write_text('EPOCHS=3000\n')
             (tree/'model/__init__.py').write_text('VALUE=1\n')
-            marker=repo/'tools/research/stage2/contract.py'
+            marker=repo/'tools/stage2_runtime/contract.py'
             marker.parent.mkdir(parents=True);marker.write_text('')
             run=freeze_run(repo,tree,'run_adapter','Arm')
             called=[]
@@ -76,7 +76,7 @@ class RunWorkspaceTests(unittest.TestCase):
                                     main=lambda:called.append(True))
             with patch.dict(sys.modules,{'train_rqvae':trainer}), \
                     patch.object(sys,'path',list(sys.path)), \
-                    patch('tools.research.stage2.launcher.is_child_rank',return_value=True):
+                    patch('tools.stage2_runtime.launcher.is_child_rank',return_value=True):
                 runpy.run_path(run['entry'],run_name='__main__')
             self.assertEqual(called,[True])
             self.assertEqual((trainer.EPOCHS,trainer.SEED,trainer.DATA),(3000,42,'unchanged'))
@@ -92,12 +92,12 @@ class RunWorkspaceTests(unittest.TestCase):
             (tree/'model').mkdir(parents=True)
             (tree/'train_rqvae.py').write_text('EPOCHS=3000\n')
             (tree/'model/__init__.py').write_text('')
-            marker=repo/'tools/research/stage2/contract.py'
+            marker=repo/'tools/stage2_runtime/contract.py'
             marker.parent.mkdir(parents=True);marker.write_text('')
             run=freeze_run(repo,tree,'parent_adapter','Arm')
             with patch.object(sys,'path',list(sys.path)), \
-                    patch('tools.research.stage2.launcher.is_child_rank',return_value=False), \
-                    patch('tools.research.stage2.launcher.launch',return_value=0) as launch:
+                    patch('tools.stage2_runtime.launcher.is_child_rank',return_value=False), \
+                    patch('tools.stage2_runtime.launcher.launch',return_value=0) as launch:
                 with self.assertRaises(SystemExit) as done:
                     runpy.run_path(run['entry'],run_name='__main__')
             self.assertEqual(done.exception.code,0)
@@ -263,7 +263,7 @@ class PersistedRunTests(unittest.TestCase):
             {'mode':'single-gpu','visible_count':1,'entrypoint_supports_single_gpu':True}))
 
     def test_worker_admits_then_runs_frozen_adapter_without_deleted_bootstrap(self):
-        from tools.research.verification.admission import source_digest
+        from tools.stage2_identity.admission import source_digest
         module=self.module;saved=[]
         layout={'mode':'ddp','visible_count':4,'visible':['0','1','2','3']}
         with patch.object(module,'REPO',self.repo), \
@@ -274,7 +274,7 @@ class PersistedRunTests(unittest.TestCase):
                     'graph_identity':None,'checks_fingerprint':module._checks_fingerprint(),
                     'checks':[]}) as admission, \
                 patch.object(module,'_checks_fingerprint',return_value=module._checks_fingerprint()), \
-                patch('tools.research.stage2.checks.check_behavior_graph',
+                patch('tools.stage2_runtime.checks.check_behavior_graph',
                       return_value={'status':'NOT_APPLICABLE','identity':None}), \
                 patch.object(module,'stage2_determinism_gate',return_value={'status':'passed'}), \
                 patch.object(module,'_wait_for_the_ranks',return_value=True), \
@@ -286,7 +286,7 @@ class PersistedRunTests(unittest.TestCase):
         admission.assert_called_once_with(self.tree)
         cmd=spawn.call_args.args[0]
         self.assertEqual(Path(cmd[1]).name,'execution_entry.py')
-        self.assertNotIn('tools.research.stage2.bootstrap',' '.join(cmd))
+        self.assertNotIn('tools.stage2_runtime.bootstrap',' '.join(cmd))
         self.assertEqual(spawn.call_args.kwargs['cwd'],saved[-1]['result_dir'])
         self.assertEqual(saved[-1]['run_id'],'worker_run')
         self.assertEqual(saved[-1]['graph_identity'],None)
@@ -294,7 +294,7 @@ class PersistedRunTests(unittest.TestCase):
                          str(self.repo/'results/stage2_RQ-VAE/_runs/worker_run/Arm/src'))
 
     def test_source_drift_after_admission_refuses_without_formal_spawn(self):
-        from tools.research.verification.admission import source_digest
+        from tools.stage2_identity.admission import source_digest
         digest=source_digest(self.tree)
         def drift(tree):
             (tree/'train_rqvae.py').write_text('VALUE=99\n')

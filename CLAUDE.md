@@ -12,11 +12,14 @@
 
 | 项 | 现状 |
 |---|---|
-| 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py`(十机制复现为 `stage2_RQ-VAE/reproduce/<ARM>/train_rqvae.py`)→ `tools/research/stage2/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
+| 正式入口 | 训练:`stage2_RQ-VAE/<ARM>/train_rqvae.py`(十机制复现为 `stage2_RQ-VAE/reproduce/<ARM>/train_rqvae.py`)→ `tools/stage2_runtime/launcher.py::launch`(四卡、端口 50202);Stage3:`stage3_T5Train/train_HG-Rec.py`(端口 50201) |
 | MCP 服务 | 三个:`stage2`(`tools/stage2/server.py` → `stage2_start/status/stop` + `stage2_determinism_phase_a`)、`stage3`(`tools/stage3/server.py` → `stage3_start/status`)、`genrec`(`tools/genrec-mcp/server.py` → `verification_check`) |
 | 确定性 | MCP 子进程默认 `GENREC_DETERMINISTIC=1`;Stage2/Stage3 正式 Popen **之前**跑确定性门禁(§102),失败即 `refused`/`started:false`,不启动训练 |
 | 轻量 test | `GENREC_COUNT_ONLY=1` 只写 `test_final.json` 的 `layer_hits`,不写 predictions/shard/派生表/manifest、不 merge、不 replay(§103) |
-| `tools/research/` | 只保留启动与准入内核(§94),没有轮次、Agent、差分与科学分析模块 |
+| `tools/mcp_shared/` | MCP transport、路径/环境、GPU、确定性内核 |
+| `tools/stage2_runtime/` | Stage2 启动、准入、SID/export、图契约与运行服务 |
+| `tools/stage2_identity/` | Stage2 只读 SID/run/archive 身份边界 |
+| `tools/stage3_runtime/` | Stage3 运行、SID quality、harness 与 warm daemon |
 | 数据 | **Amazon-2018 Instruments(当前输入)**:`results/stage0_build_parquet_2018/`(items 9,922;train 131,837;valid/test 24,772 用户)+ `stage1_GeneEmbedding/output_2018/sentence_t5.npy`(9,922×768)。2023 版资产保留在 `stage0_build_parquet/` 与 `output/` 供历史臂复现 |
 | 活跃臂 | `stage2_RQ-VAE/TIGER_2018_rq`(2018 SID 构建源:r48k2 转录 + 单卡四卡梯度累积 + 行为对比监督;EPOCHS=1000,RAMP_START_EPOCH=500;三码碰撞率 0.0432) |
 | Stage3 模型 | 自定义轻量 T5(`T5Config` 随机初始化,**6 层 encoder / 4 层 decoder**,d=128、FFN=1024、6 头,5.48M 参数;非预训练权重) |
@@ -28,10 +31,12 @@
 
 1. Stage2 仅使用冻结基线树(`stage2_RQ-VAE/baseline/TIGER_2018_beh_rq`)或由其派生、单独命名且通过本轮准入的候选树。
 2. Stage3 只使用 `stage3_T5Train/train_HG-Rec.py` 作为正式训练入口。
-3. 机制专属测试放在候选树的 `tests/` 与 `tools/research/verification/`(后者保留 `admission.py` 与
-   `run_suites.py`);**训练与状态查询**走 `tools/stage2/server.py`、`tools/stage3/server.py`,验证走
-   `tools/genrec-mcp/server.py`。
-4. 新工具放在 `tools/` 下独立子目录。`tools/research/` 不再接收新模块,它的保留清单见 §94。
+3. 机制专属测试放在候选树的 `tests/`;`tools/stage2_identity/` 只保留只读 SID/run/source 身份接口
+   (`admission.py`、`export_policy.py`、`export_check.py`);**训练与状态查询**走
+   `tools/stage2/server.py`、`tools/stage3/server.py`。
+4. 新工具放在 `tools/` 下独立子目录。Stage2 代码进 `tools/stage2_runtime/` 或
+   `tools/stage2_identity/`,Stage3 代码进 `tools/stage3_runtime/`,共享传输/路径/GPU 进
+   `tools/mcp_shared/`;不再新建 `tools/research/` 模块。
 5. 禁止引用或恢复已清理的研究控制器、旧机制树、旧结果路径和历史任务队列。
 
 ## 2. 解释器与配置
@@ -80,7 +85,7 @@
 
 ## 4. 训练预算与机制范围
 
-18. Stage2 训练预算由 `tools/research/stage2/contract.py::FROZEN["epochs"]` 唯一定义:2026-11-29 owner 指令改为 **1000 epochs**(原 3000,随 2018 数据集切换);禁止重新加入基于训练损失或验证指标的提前停止。
+18. Stage2 训练预算由 `tools/stage2_runtime/contract.py::FROZEN["epochs"]` 唯一定义:2026-11-29 owner 指令改为 **1000 epochs**(原 3000,随 2018 数据集切换);禁止重新加入基于训练损失或验证指标的提前停止。
 19. **机制范围门(Issue #121,文本仍有效)**:新机制必须是**训练只行为信号**与**显式曲线运算**在同一条
     连通计算通路上的耦合,去掉任一侧核心计算即改变;仅行为后缀、仅把欧氏距离换成双曲距离、两个互不相干的
     损失、继承但未使用的双曲代码都判 OUT_OF_SCOPE。提案必须写清:行为信号与算法、曲线运算与作用位置、
@@ -91,7 +96,7 @@
     的目录"推导,产物写在 `REPO_ROOT/"results"/"stage2_RQ-VAE"/ARM_NAME`,`ARM_NAME` 为单一常量。
 19b. **基线固定为冻结树**:每次新机制的**唯一**起点是 `stage2_RQ-VAE/baseline/TIGER_2018_beh_rq`,不继承上一轮实现;
     每个候选新建独立副本,只允许改写 `ARM_NAME` 一个常量,其余源码逐文件一致;副本的输出目录不得与基线或
-    其他候选冲突。解析实现见 `tools/research/rounds/baseline.py::baseline_path`(源缺失即失败关闭)。
+    其他候选冲突。解析实现见 `tools/stage2_runtime/baseline.py::baseline_path`(源缺失即失败关闭)。
 19d0. **Stage2 派发用冻结配方**:一个候选独占 4 张卡(`world_size=4`、全局 batch 4096、seed 42、1000 epoch);
     禁止为了并发把候选钉在单卡上改变全局 batch。并发只在显式标注"不可比"时作为诊断使用。
 19d0b. **Stage2 可并行**:多个 Stage2 候选不必串行,按显存与主机 GPU 数决定并发度;该规则只覆盖 Stage2——
@@ -113,14 +118,14 @@
 
 ## 5. Stage3、准入与验证
 
-19f. **准入是机器检查的结论**:`stage2_start` 派发前执行 `tools/research/stage2/checks.py::run_all`,当前包含
+19f. **准入是机器检查的结论**:`stage2_start` 派发前执行 `tools/stage2_runtime/checks.py::run_all`,当前包含
     `check_entry`(真实入口跑通 1 epoch 并导出 SID)与 `check_behavior_graph`(§89b 行为图契约);`FAIL`、
     缺失或 `NOT_RUN` 一律禁止启动。其余检查(`check_constants`/`check_four_rank`/`check_encoder_gradient`/
     `check_assignment_rule`/`check_reference_agreement` 等)在 §87/§88 之后只作独立诊断。
 19f0. **正式 run 前的确定性门禁(fail-closed)**:`stage2_worker_main` 在训练 Popen 前对冻结源码跑
     2×10-epoch probe;`stage3_start` 在正式 Popen 前跑 2×2-epoch probe。任一门禁失败即拒绝启动
     (Stage2 `status="refused"`、Stage3 `started:false`),不创建正式训练进程;PASS 才启动,并把
-    `determinism_gate` 写入 status/receipt/state。默认确定性由 MCP env + `tools/research/determinism/
+    `determinism_gate` 写入 status/receipt/state。默认确定性由 MCP env + `tools/mcp_shared/determinism/
     sitecustomize.py` 提供;唯一 opt-out 是 `GENREC_ALLOW_NONDETERMINISTIC=1`,且必须醒目标注。详见 §102。
 22. Stage3 固定使用 `NUM_EPOCHS=150`、`EVAL_INTERVAL=5`、`EVAL_START_EPOCH=75`、`EARLY_EVAL_EPOCHS=(25,50,75,100,125)`、`SEED=42`、`BEAM_SIZE=20`、`NO_EVAL=True` 和 `SKIP_TEST=False`。评估路径使用向量化 SID beam search(与 `generate()` token 级一致,禁止更改语义)与 GPU 商品映射。正式/归档 run 使用严格确定性模式(`GENREC_DETERMINISTIC=1`,训练 `compile=False`);`FAST=True + compile` 只允许显式吞吐用途,其结果不得与确定性基线比较(§104)。
 23. Stage3 只能更换合法的 SID 输入路径、结果路径和变体标识,禁止修改冻结训练超参数或恢复 early-stop。
@@ -177,7 +182,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 52. MCP Server 是 harness(`omp`)拉起的 stdio 子进程,只 import 一次代码;改了 `tools/` 下的源码后,
     已在运行的进程仍是旧代码。当前有三个服务:`genrec`、`stage2`、`stage3`。
     52a. Stage2 服务当前暴露 `stage2_start/status/stop` 与 `stage2_determinism_phase_a`;后者用于手动
-    2×10-epoch Phase A,正式门禁由 worker 自动执行(§102)。`tools/research/determinism/` 或 MCP 启动
+    2×10-epoch Phase A,正式门禁由 worker 自动执行(§102)。`tools/mcp_shared/determinism/` 或 MCP 启动
     路径改动后,必须重载对应 server 并实测一次工具调用;新增/删除工具面时在终端 `/mcp reload`。
 53. 重载方式:只对目标 server 子进程发 SIGTERM,harness 会按原命令行重新拉起(实测 3 秒内),新进程载入磁盘代码。
 54. 定位与重载:
@@ -233,13 +238,13 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 
 66. **候选只拥有机制**:可修改行为统计、双曲操作、分配规则、残差更新与新增损失,以及针对这些计算的测试;
     路径、结果目录、日志、SID 导出、GPU/DDP 启动、端口、冻结超参由框架拥有,候选不得自行实现或覆盖。
-67. **路径与结果由 `tools/research/stage2/contract.py` 唯一决定**:仓库根用无歧义标记;一次运行绑定
+67. **路径与结果由 `tools/stage2_runtime/contract.py` 唯一决定**:仓库根用无歧义标记;一次运行绑定
     `results/stage2_RQ-VAE/_runs/<run_id>/<arm>/{src,result}` 的不可变源码快照与独立结果目录,新修订用新目录。
-68. **启动只有一条路径**:四卡训练必须调用 `tools/research/stage2/launcher.py::launch`(端口 50202、
+68. **启动只有一条路径**:四卡训练必须调用 `tools/stage2_runtime/launcher.py::launch`(端口 50202、
     `world_size=4`、cwd 为结果目录);候选源码出现 `--nproc_per_node=` 或 `--master_port=` 即不合格。
-71. **准入前执行机器一致性检查**(`tools/research/stage2/checks.py`,按源码摘要缓存)。当前闸门只有
+71. **准入前执行机器一致性检查**(`tools/stage2_runtime/checks.py`,按源码摘要缓存)。当前闸门只有
     `check_entry` 与 `check_behavior_graph`(§19f/§88/§89b),其余为诊断;`NOT_RUN` 不是通过。
-    **每修好一种工程故障,必须留下一个能重现它的回归测试**(`tools/research/stage2/tests/`)。
+    **每修好一种工程故障,必须留下一个能重现它的回归测试**(`tools/stage2_runtime/tests/`)。
 72. **状态轮询的间隔上限**:监督长任务时单次等待不得超过 60 秒,拆成多次并每次报告进度;
     禁止把 `sleep N; 检查` 放后台作业再取回。轮询用 status 接口或直接读日志/产物文件。
 73. **每个工程问题都必须留下对应的测试文件**:凡出现过的工程故障(集合通信、路径与导出、常量引用、DDP 启动、
@@ -271,7 +276,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 
 89. **Stage3 入场:硬门槛只有三层码字碰撞率 < 0.4;量化误差与有效秩是强制记录并告警的诊断值**
     (2026-11-19 指令;2026-11-21 owner 把硬门槛从 0.10 放宽到 0.4)。门槛由
-    `tools/stage3/server.py` 的 `stage3_start` 强制执行,逻辑在 `tools/research/stage2/sid_quality.py`
+    `tools/stage3/server.py` 的 `stage3_start` 强制执行,逻辑在 `tools/stage3_runtime/sid_quality.py`
     (以 `genrec_env_v2` 子进程运行,stdout 最后一行 JSON 为判决):**硬条件**
     `collision = 1 − 不同三码三元组数 / 商品数 < 0.4`(只用前三码,第四项是导出时的碰撞计数器);缺 checkpoint、
     缺 `stage1_GeneEmbedding/output/sentence_t5.npy`、或码本宽度与编码器输出不符时仍然拒绝。
@@ -283,7 +288,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 89b. **统一无向行为图**:只维护一份无向商品行为图 `results/research/behavior_graph/`,四个文件即契约
     (`edges.parquet`、`graph.npz`、`node_features.npy`、`metadata.json`);AF3、graphlet、结构保真度等一切
     结构监督都必须读它,禁止各自重建。方向不是建模变量:有序序列保留在 `train.parquet`,确需有向图时从它重建。
-    **强制执行**:`tools/research/stage2/graph_contract.py::check_behavior_graph` 已并入 `checks.run_all`——
+    **强制执行**:`tools/stage2_runtime/graph_contract.py::check_behavior_graph` 已并入 `checks.run_all`——
     候选树自建邻接/CSR 即 FAIL,读取非规范图即 FAIL,文件与 metadata 的 sha256/size 不符即 FAIL;
     完全不涉及图的树记 `NOT_APPLICABLE`。
 89c. **具名可见图契约(Issue #252 owner 授权)**:当 canonical 图包含专门保留的结构验证/测试用户行为时,
@@ -308,21 +313,19 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
       (解析实现在 `tools/genrec-mcp/server.py::stage2_trees/resolve_stage2_tree`)。
     其余活跃臂必须是 `stage2_RQ-VAE/<ARM>/` 的直接子目录;
     归档用 `git mv`,移动后同步所有引用该树路径的常量、提示词与文档。
-## 15. tools/research 的保留范围(2026-11-22 owner 指令)
+## 15. 工具分布（2026-12-11 owner 指令）
 
-94. **`tools/research/` 只保留 Stage2/Stage3 启动、状态与准入门槛所需的代码。** owner 要求
-    "`tools/research` 可以删掉,但不要动 stage2/stage3 的训练启动"。保留:`stage2/{contract,launcher,checks,
-    gpu_alloc,graph_contract,export_policy,export_check,sid_quality,ddp_probe,collapse_watch}.py`、
-    `stage2/anticollapse/{floor,artifact,patch_tree}.py`(floor 与 patch_tree 自 2026-11-29 owner 指令起不再接入启动路径)、`determinism/{core,hooks,run_det,sitecustomize}.py`、`rounds/baseline.py`、`stage2/tests/`
-    的两个诊断辅助、`verification/{admission,run_suites}.py`、`settings.py`。其余 153 个文件已删除
-    (rounds 其余、science、geometry、agents、core、mcp、pipeline_v2、integrations、tests、
-    stage2 的诊断模块与其 tests)。**不变**:`stage2_start/status/stop`、`stage3_start/status`、训练入口。
-    **随之失效**:全部 `research_round_*` 工具、轮次工具面、自动范围/差分/参考实现检查(见附录 A)。
+94. **不再保留 `tools/research/`。** Stage2 运行、启动、准入、SID/export 与图契约放在
+    `tools/stage2_runtime/`;Stage2 的只读 SID/run/source/export 身份接口放在
+    `tools/stage2_identity/`;Stage3 运行、SID quality、harness、warm daemon 放在
+    `tools/stage3_runtime/`;MCP transport、路径/环境、GPU、确定性内核放在 `tools/mcp_shared/`。
+    三个 MCP server 只保留薄入口。旧的 `research_round_*`、`pipeline_v2`、`rounds/compiler`、
+    `rounds/pipeline` 与 `verification/run_suites` 已删除,不得恢复。
 
 ## 16. 单 agent 迭代流水线（已删除，2026-12-11）
 
 `tools/iteration/` 已删除；不再提供轮次状态机、依赖闭包、持久执行或报告工具。当前流程仍由
-`stage2_start`/`stage3_start` 与 `tools/research/` 的启动、准入和确定性内核承担。
+`stage2_start`/`stage3_start` 与 `tools/mcp_shared/`、`tools/stage2_runtime/`、`tools/stage3_runtime/` 的启动、准入和确定性内核承担。
 
 ## 17. Stage3 归档契约保护(2026-12-06)
 
@@ -352,7 +355,7 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 
 102. **正式 run 前的确定性门禁是 fail-closed 的,默认开启。** MCP 子进程默认
     `GENREC_DETERMINISTIC=1`、`DETERMINISM_SEED=42`、`CUBLAS_WORKSPACE_CONFIG=:4096:8`、
-    `OMP/OPENBLAS/MKL_NUM_THREADS=1`、`PYTHONHASHSEED=42`,并把 `tools/research/determinism/`
+    `OMP/OPENBLAS/MKL_NUM_THREADS=1`、`PYTHONHASHSEED=42`,并把 `tools/mcp_shared/determinism/`
     加入 `PYTHONPATH`,由 `sitecustomize.py` 在 torch 导入前生效、在树自身 `set_seed` 之后再次锁定
     strict/TF32 off/matmul highest,同时固定 sklearn KMeans(`random_state=seed, n_init=1, lloyd`,
     单线程 fit)和 DataLoader generator。唯一 opt-out 是 `GENREC_ALLOW_NONDETERMINISTIC=1`,必须在

@@ -3,10 +3,10 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from tools.research.stage2 import checks
+from tools.stage2_runtime import checks
 
 ROOT = next(p for p in Path(__file__).resolve().parents
-            if (p / 'tools/research/stage2/contract.py').is_file())
+            if (p / 'tools/stage2_runtime/contract.py').is_file())
 
 
 class EntryReceiptTests(unittest.TestCase):
