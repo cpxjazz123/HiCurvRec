@@ -8,7 +8,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
-from tools.issue252.run_workspace import freeze_run  # noqa: E402
+from tools.stage2_runtime.run_workspace import freeze_run  # noqa: E402
 
 
 def _tree(root: Path, rel: str) -> Path:

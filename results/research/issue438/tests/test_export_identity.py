@@ -38,7 +38,7 @@ def _good_provenance(module):
 
 @pytest.fixture()
 def identity_env(tmp_path, monkeypatch):
-    import tools.issue252.archive_audit as audit
+    import tools.stage2_runtime.archive_audit as audit
     module = _module()
     monkeypatch.setattr(module, "RESULT", tmp_path)
     provenance = _good_provenance(module)

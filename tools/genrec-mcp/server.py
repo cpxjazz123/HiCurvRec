@@ -898,7 +898,7 @@ def _record_binding_drift(binding: Path, sid: Path, checkpoint: Path, source: Pa
                           manifest: Path, original: Exception) -> dict:
     """Record an infrastructure-only drift; candidate/checkpoint/SID must still match."""
     import json as _json
-    from tools.issue252.archive_audit import sha256, source_hashes, imported_repo_sources
+    from tools.stage2_runtime.archive_audit import sha256, source_hashes, imported_repo_sources
     receipt = _json.loads(Path(binding).read_text(encoding="utf-8"))
     repo = Path(receipt["repository"]).resolve()
     candidate = source_hashes(Path(source))
@@ -942,7 +942,7 @@ def _record_binding_drift(binding: Path, sid: Path, checkpoint: Path, source: Pa
 def stage3_archive_binding(sid: Path, run: dict, manifest: Path, *, create: bool = True,
                            allow_binding_drift: bool = False) -> dict:
     """Audit the exact immutable export in Stage2 Python, then verify in stdlib."""
-    from tools.issue252.archive_audit import sha256, validate_binding
+    from tools.stage2_runtime.archive_audit import sha256, validate_binding
     source = Path(run["source"])
     checkpoint = Path(run["result"]) / "rqvae_best.pth"
     binding = Path(run["result"]) / "archive_binding.json"
@@ -950,7 +950,7 @@ def stage3_archive_binding(sid: Path, run: dict, manifest: Path, *, create: bool
         # Never replace an existing invalid receipt with an apparent fresh pass.
         if create and not binding.exists():
             code = (
-                "import sys; from tools.issue252.archive_audit import create_binding; "
+                "import sys; from tools.stage2_runtime.archive_audit import create_binding; "
                 "create_binding(sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4],"
                 "output=sys.argv[5],repo=sys.argv[6])")
             done = subprocess.run(
@@ -994,7 +994,7 @@ def stage3_export_gate(sid: Path, *, allow_binding_drift: bool = False) -> dict:
         sys.path.insert(0, str(REPO))
     from tools.research.stage2.export_policy import decide, manifest_path, read_manifest
 
-    from tools.issue252.run_workspace import run_from_sid
+    from tools.stage2_runtime.run_workspace import run_from_sid
     run = run_from_sid(REPO, sid)
     sid_sha = hashlib.sha256(sid.read_bytes()).hexdigest()
     manifest = read_manifest(sid)
@@ -1185,7 +1185,7 @@ def frozen_protocol_check() -> dict:
 
 def resolve_stage2_sid(given: Path) -> Path:
     """Resolve only the persisted current run, or explicitly addressed history."""
-    from tools.issue252.run_workspace import persisted_run, run_from_sid
+    from tools.stage2_runtime.run_workspace import persisted_run, run_from_sid
     given = Path(given)
     if given.is_dir() or given.name != "item_sids.json":
         given = given / "item_sids.json"
@@ -2325,7 +2325,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
             "refused": problem,
             "available_trees": [item.name for item in stage2_trees()],
         }
-    from tools.issue252.training_admission import check_receipt, required
+    from tools.stage2_runtime.training_admission import check_receipt, required
     if required(tree):
         try:
             check_receipt(REPO, tree)
@@ -2476,8 +2476,8 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
     """Machine admission -> immutable workspace -> the standard launcher adapter."""
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
-    from tools.issue252.archive_audit import source_hashes
-    from tools.issue252.run_workspace import check_run_admission, freeze_run
+    from tools.stage2_runtime.archive_audit import source_hashes
+    from tools.stage2_runtime.run_workspace import check_run_admission, freeze_run
     from tools.research.stage2.checks import check_behavior_graph
     from tools.research.verification.admission import source_digest
 
@@ -2718,7 +2718,7 @@ def tool_stage2_stop(source_dir: str) -> dict:
     state_key = f"stage2__{tree.name}"
     state = load_state(state_key)
     if state.get("run_id"):
-        from tools.issue252.run_workspace import persisted_run
+        from tools.stage2_runtime.run_workspace import persisted_run
         try:
             entry = Path(persisted_run(REPO, state, verify_source=False)["entry"])
         except (OSError, ValueError, KeyError) as exc:
@@ -2904,7 +2904,7 @@ def tool_stage2_status(source_dir: str) -> dict:
     state = load_state(f"stage2__{tree.name}")
     run = None
     if state.get("run_id"):
-        from tools.issue252.run_workspace import persisted_run
+        from tools.stage2_runtime.run_workspace import persisted_run
         try:
             run = persisted_run(REPO, state)
         except (OSError, ValueError, KeyError) as exc:
@@ -3123,7 +3123,7 @@ def tool_stage3_status(item_sids: str | None = None) -> dict:
     # Variant directories are reused across launches, so only evidence written at
     # or after this launch's own timestamp counts as this run's.
     live = stage3_variant_processes(variant)
-    from tools.issue252.run_workspace import run_from_sid
+    from tools.stage2_runtime.run_workspace import run_from_sid
     run = run_from_sid(REPO, sid)
     test_result_scope = "this launch"
     stale_test = None
@@ -3234,7 +3234,7 @@ def record_sid_layers(sid: Path) -> dict:
     records remain explicit diagnostics (§63), not an import failure or a new
     Stage3 gate. Immutable runs keep their SHA-keyed record under the arm.
     """
-    from tools.issue252.run_workspace import run_from_sid
+    from tools.stage2_runtime.run_workspace import run_from_sid
 
     sid = sid.resolve()
     digest = hashlib.sha256(sid.read_bytes()).hexdigest()
@@ -3365,7 +3365,7 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
             "collision_gate_waived": waived,
             "sid_quality": quality,
         }
-    from tools.issue252.run_workspace import require_formal_sid
+    from tools.stage2_runtime.run_workspace import require_formal_sid
     try:
         stage2_run = require_formal_sid(REPO, sid)
     except (OSError, ValueError) as exc:
@@ -3517,7 +3517,7 @@ def _checks_fingerprint() -> str:
     """Bind admission and the shared runtime exercised by the real entry."""
     import hashlib
     digest = hashlib.sha256()
-    for directory in ("tools/research/stage2", "tools/issue252"):
+    for directory in ("tools/research/stage2", "tools/stage2_runtime"):
         for path in sorted((REPO / directory).rglob("*.py")):
             relative = path.relative_to(REPO)
             if {"tests", "__pycache__"} & set(relative.parts) or path.name.startswith("test_"):
@@ -3702,7 +3702,7 @@ def machine_admission(tree: Path) -> dict:
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     from tools.research.verification.admission import source_digest
-    from tools.issue252.training_admission import check_receipt, required
+    from tools.stage2_runtime.training_admission import check_receipt, required
     credential = None
     if required(tree):
         try:

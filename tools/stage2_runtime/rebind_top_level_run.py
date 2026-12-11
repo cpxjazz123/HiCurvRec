@@ -8,7 +8,7 @@ provenance payload, rebuilds the export manifest against that copy, and creates
 the binding through the same archive audit used by formal runs.
 
 Usage:
-    python -m tools.issue252.rebind_top_level_run TIGER_2018_graphfrag_rq \
+    python -m tools.stage2_runtime.rebind_top_level_run TIGER_2018_graphfrag_rq \
         --generation Dec-02-2026_18-06-32
 """
 from __future__ import annotations
@@ -24,11 +24,11 @@ sys.path.insert(0, str(REPO))
 
 import torch  # noqa: E402
 
-from tools.issue252 import run_workspace  # noqa: E402
-from tools.issue252.archive_audit import (  # noqa: E402
+from tools.stage2_runtime import run_workspace  # noqa: E402
+from tools.stage2_runtime.archive_audit import (  # noqa: E402
     imported_repo_sources, sha256, source_hashes,
 )
-from tools.issue252.archive_audit import create_binding, validate_binding  # noqa: E402
+from tools.stage2_runtime.archive_audit import create_binding, validate_binding  # noqa: E402
 
 
 def _test_final(result3: Path, generation: str) -> Path:

@@ -15,7 +15,7 @@ ROOT=next(p for p in Path(__file__).resolve().parents if (p/'stage2_RQ-VAE').is_
 
 class RunWorkspaceTests(unittest.TestCase):
     def test_source_bytes_are_frozen_with_independent_results(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
             repo=Path(directory);tree=repo/'stage2_RQ-VAE'/'Arm'
             (tree/'model').mkdir(parents=True);(tree/'config').mkdir()
@@ -34,15 +34,15 @@ class RunWorkspaceTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):freeze_run(repo,tree,'run_one','Arm')
 
     def test_run_identity_cannot_escape_the_repository(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
             repo=Path(directory);tree=repo/'stage2_RQ-VAE'/'Arm';tree.mkdir(parents=True)
             for identity in ('../outside','/outside',''):
                 with self.assertRaises(ValueError):freeze_run(repo,tree,identity,'Arm')
 
     def test_inventory_matches_archive_and_omits_only_its_exclusions(self):
-        from tools.issue252.archive_audit import source_hashes
-        from tools.issue252.run_workspace import freeze_run, load_run
+        from tools.stage2_runtime.archive_audit import source_hashes
+        from tools.stage2_runtime.run_workspace import freeze_run, load_run
         with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
             repo=Path(directory);tree=repo/'stage2_RQ-VAE/Arm'
             (tree/'model').mkdir(parents=True);(tree/'logs').mkdir()
@@ -62,7 +62,7 @@ class RunWorkspaceTests(unittest.TestCase):
                 load_run(repo,'generation','Arm')
 
     def test_adapter_changes_paths_only_and_preserves_recipe(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
             repo=Path(directory);tree=repo/'stage2_RQ-VAE/Arm'
             (tree/'model').mkdir(parents=True)
@@ -86,7 +86,7 @@ class RunWorkspaceTests(unittest.TestCase):
             self.assertEqual(trainer.METRICS_PATH,Path(run['result'])/'logs/training_metrics.jsonl')
 
     def test_adapter_parent_uses_only_the_standard_launcher(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
             repo=Path(directory);tree=repo/'stage2_RQ-VAE/Arm'
             (tree/'model').mkdir(parents=True)
@@ -105,7 +105,7 @@ class RunWorkspaceTests(unittest.TestCase):
                                            python=sys.executable)
 
     def test_same_run_id_cannot_be_reused_for_another_arm(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
             repo=Path(directory)
             for arm in ('Arm','Other'):
@@ -117,7 +117,7 @@ class RunWorkspaceTests(unittest.TestCase):
                 freeze_run(repo,repo/'stage2_RQ-VAE/Other','same_run','Other')
 
     def test_arm_traversal_and_source_symlinks_are_refused(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252') as directory:
             repo=Path(directory);tree=repo/'stage2_RQ-VAE/Arm';(tree/'model').mkdir(parents=True)
             (tree/'train_rqvae.py').write_text('VALUE=1\n')
@@ -138,7 +138,7 @@ def server():
 
 class PersistedRunTests(unittest.TestCase):
     def setUp(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         self.temporary=tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252')
         self.addCleanup(self.temporary.cleanup)
         self.repo=Path(self.temporary.name);self.tree=self.repo/'stage2_RQ-VAE/Arm'
@@ -171,7 +171,7 @@ class PersistedRunTests(unittest.TestCase):
         self.assertEqual(status['metrics'],self.run['logs']['metrics'])
 
     def test_nested_sid_keeps_arm_identity_and_rejects_crossed_generation(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         sid=Path(self.run['result'])/'item_sids.json'
         root=self.repo/'results/stage2_RQ-VAE'
         with patch.object(self.module,'REPO',self.repo), \
@@ -184,7 +184,7 @@ class PersistedRunTests(unittest.TestCase):
                 self.module.resolve_stage2_sid(Path(old['result'])/'item_sids.json')
 
     def test_runtime_helper_change_invalidates_admission_fingerprint(self):
-        helper=self.repo/'tools/issue252/run_workspace.py'
+        helper=self.repo/'tools/stage2_runtime/run_workspace.py'
         helper.parent.mkdir(parents=True);helper.write_text('POLICY=1\n')
         with patch.object(self.module,'REPO',self.repo):
             first=self.module._checks_fingerprint()
@@ -207,7 +207,7 @@ class PersistedRunTests(unittest.TestCase):
         self.assertEqual(final,correct/'test_final.json')
 
     def test_stage3_export_cannot_cross_source_or_checkpoint_generations(self):
-        from tools.issue252.archive_audit import sha256
+        from tools.stage2_runtime.archive_audit import sha256
         sid=Path(self.run['result'])/'item_sids.json';sid.write_text('{"0":[1,2,3,0]}')
         checkpoint=sid.parent/'rqvae_best.pth';checkpoint.write_bytes(b'checkpoint')
         block={'schema':'genrec.stage2.export_manifest/1','tokens_match':True,

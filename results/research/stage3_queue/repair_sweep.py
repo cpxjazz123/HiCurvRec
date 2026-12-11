@@ -13,7 +13,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 from tools.research.stage2.export_policy import manifest_path, read_manifest, archived_sids, decide  # noqa: E402
-from tools.issue252.run_workspace import run_from_sid  # noqa: E402
+from tools.stage2_runtime.run_workspace import run_from_sid  # noqa: E402
 
 
 def load_shared():

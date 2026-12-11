@@ -26,10 +26,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
-from tools.issue252 import layer_metrics as lm  # noqa: E402
-from tools.issue252.archive_audit import sha256  # noqa: E402
-from tools.issue252.final_evaluation import load_sid  # noqa: E402
-from tools.issue252.layer_metrics import record_layers  # noqa: E402
+from tools.stage2_runtime import layer_metrics as lm  # noqa: E402
+from tools.stage2_runtime.archive_audit import sha256  # noqa: E402
+from tools.stage2_runtime.final_evaluation import load_sid  # noqa: E402
+from tools.stage2_runtime.layer_metrics import record_layers  # noqa: E402
 
 ITEMS = 24587
 CODE_SIZES = (256, 256, 256)

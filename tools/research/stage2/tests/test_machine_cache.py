@@ -99,7 +99,7 @@ class MachineCacheTests(unittest.TestCase):
         module=server()
         with tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue251') as directory:
             repo=Path(directory);fixture(repo)
-            runtime=repo/'tools/issue252';runtime.mkdir(parents=True)
+            runtime=repo/'tools/stage2_runtime';runtime.mkdir(parents=True)
             source=runtime/'performance.py';source.write_text('VERSION=1\n')
             with patch.object(module,'REPO',repo):
                 before=module._checks_fingerprint()

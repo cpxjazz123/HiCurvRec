@@ -40,7 +40,7 @@
 
 - 框架 `export_manifest.json`：`tokens_match=true`，`same_l1=1.0`，`same_l3=1.0`，`differing_items=0`；trainer 原表与 checkpoint 重导出相差 256 行，已保留 `item_sids.trainer.json` 并由 checkpoint 表替代。
 - 独立只读复核：`export_manifest_recheck.json` 同样得到 `same_l1=1.0`、`same_l3=1.0`、`differing_items=0`、`original_differing_items=0`，SID/checkpoint SHA 与上表一致。
-- `archive_binding.json` 由 `tools.issue252.archive_audit.create_binding` 生成并通过 `validate_binding`，绑定 run ID 与运行源码快照。
+- `archive_binding.json` 由 `tools.stage2_runtime.archive_audit.create_binding` 生成并通过 `validate_binding`，绑定 run ID 与运行源码快照。
 
 ## SID 闸门诊断（§89）
 

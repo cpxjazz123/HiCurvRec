@@ -52,7 +52,7 @@ No binary under `assets/` is overwritten or rewritten.
   and the mechanism-specific tests (`tests/test_role_mixture.py` plus a new level-routing reference test and a
   new mutation). `role_table.json` is copied byte-identically. `config/train_config.json` is unchanged.
 - Run identity: `run_id = issue256_r05_formal`, `arm = TIGER_role_conditioned_l2_rq`, created through
-  `tools.issue252.run_workspace.freeze_run` and launched through `tools.research.stage2.launcher.launch`
+  `tools.stage2_runtime.run_workspace.freeze_run` and launched through `tools.research.stage2.launcher.launch`
   (the same entry R04 used). No MCP run-id substitute, no second run.
 
 ## 5. Public-component hash baseline

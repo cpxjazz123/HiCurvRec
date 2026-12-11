@@ -19,7 +19,7 @@ REPO = next(p for p in Path(__file__).resolve().parents
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from tools.issue252.archive_audit import source_hashes  # noqa: E402
+from tools.stage2_runtime.archive_audit import source_hashes  # noqa: E402
 from tools.research.stage2 import launcher  # noqa: E402
 
 BASELINE = REPO / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphrecip_rq"
@@ -39,7 +39,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 if sys.path[0] != str(SOURCE):
     sys.path.insert(0, str(SOURCE))
-from tools.issue252.run_workspace import load_run
+from tools.stage2_runtime.run_workspace import load_run
 from tools.research.stage2 import launcher
 
 run = load_run(REPO, {run_id!r}, {arm!r})

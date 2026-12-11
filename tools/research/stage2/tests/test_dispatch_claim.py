@@ -37,7 +37,7 @@ def test_claim_carries_the_run_identity():
 
 
 def test_persisted_run_refuses_a_state_without_run_id():
-    from tools.issue252.run_workspace import persisted_run
+    from tools.stage2_runtime.run_workspace import persisted_run
 
     state = _claim()
     state.pop("run_id")

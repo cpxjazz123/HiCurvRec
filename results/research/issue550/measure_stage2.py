@@ -13,9 +13,9 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "tools/research/
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.issue252.layer_metrics import catalogue_metrics, validation_metrics  # noqa: E402
-from tools.issue252.run_workspace import load_run  # noqa: E402
-from tools.issue252.archive_audit import sha256  # noqa: E402
+from tools.stage2_runtime.layer_metrics import catalogue_metrics, validation_metrics  # noqa: E402
+from tools.stage2_runtime.run_workspace import load_run  # noqa: E402
+from tools.stage2_runtime.archive_audit import sha256  # noqa: E402
 
 ARM = "TIGER_2018_graphwedge_curvdiff_rq"
 RUN_ID = "stage2_146647a086b947718b29304efbc852d1"

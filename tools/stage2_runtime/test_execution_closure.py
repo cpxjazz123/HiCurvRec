@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile
 import unittest
-from tools.issue252.archive_audit import imported_repo_sources,sha256
+from tools.stage2_runtime.archive_audit import imported_repo_sources,sha256
 
 ROOT=next(p for p in Path(__file__).resolve().parents if (p/'stage2_RQ-VAE').is_dir())
 

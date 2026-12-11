@@ -6,14 +6,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools.issue252.test_run_workspace import ROOT, server
+from tools.stage2_runtime.test_run_workspace import ROOT, server
 
 ARM = 'TIGER_gnn_attention_sectional_rq'
 
 
 class AdmissionTests(unittest.TestCase):
     def setUp(self):
-        from tools.issue252 import training_admission as admission
+        from tools.stage2_runtime import training_admission as admission
         self.a = admission
         self.tmp = tempfile.TemporaryDirectory(dir=ROOT/'results/research/issue252')
         self.addCleanup(self.tmp.cleanup)
@@ -24,10 +24,10 @@ class AdmissionTests(unittest.TestCase):
             'config/train_config.json': '{}', 'tests/test_reference.py': '',
         }.items():
             p=self.tree/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
-        for name in ('tools/research/stage2/launcher.py','tools/issue252/performance.py',
-                     'tools/issue252/launch_validation.py','tools/issue252/launch_benchmark.py',
-                     'tools/issue252/run_contract_tests.py',
-                     'tools/issue252/test_estimator_mutations.py',
+        for name in ('tools/research/stage2/launcher.py','tools/stage2_runtime/performance.py',
+                     'tools/stage2_runtime/launch_validation.py','tools/stage2_runtime/launch_benchmark.py',
+                     'tools/stage2_runtime/run_contract_tests.py',
+                     'tools/stage2_runtime/test_estimator_mutations.py',
                      'results/research/issue252/CONTRACT.md',
                      'results/research/issue252/reference.py',
                      'results/research/issue252/EXECUTION_CONTRACT.md'):
@@ -107,7 +107,7 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.a.check_receipt(self.repo,self.tree)
 
     def test_missing_receipt_refuses_before_workspace_reservation(self):
-        from tools.issue252.run_workspace import freeze_run
+        from tools.stage2_runtime.run_workspace import freeze_run
         with self.assertRaises((ValueError,FileNotFoundError)):
             freeze_run(self.repo,self.tree,'formal_run',ARM)
         self.assertFalse((self.repo/'results/stage2_RQ-VAE/_runs/formal_run').exists())
@@ -165,7 +165,7 @@ class AdmissionTests(unittest.TestCase):
                 else:path.write_bytes(previous)
 
     def test_final_credential_is_stored_and_rechecked_before_spawn(self):
-        from tools.issue252.run_workspace import check_run_admission, freeze_run
+        from tools.stage2_runtime.run_workspace import check_run_admission, freeze_run
         credential=self.create()
         run=freeze_run(self.repo,self.tree,'credential_run',ARM)
         self.assertEqual(run['training_admission'],credential)
@@ -186,8 +186,8 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.a.check_receipt(self.repo,self.tree)
 
     def test_external_suite_or_runner_drift_refuses_old_execution_reports(self):
-        for name in ('tools/issue252/test_estimator_mutations.py',
-                     'tools/issue252/run_contract_tests.py',
+        for name in ('tools/stage2_runtime/test_estimator_mutations.py',
+                     'tools/stage2_runtime/run_contract_tests.py',
                      'results/research/issue252/reference.py'):
             path = self.repo / name
             previous = path.read_text()
@@ -238,8 +238,8 @@ class ArchiveGateTests(unittest.TestCase):
         receipt={'run_id':'formal_run','source_tree':'/source',
                  'export_manifest':{'path':'/result/export_manifest.json'}}
         with patch.object(module.subprocess,'run',return_value=type('Done',(),{'returncode':0,'stderr':'','stdout':''})()) as child, \
-             patch('tools.issue252.archive_audit.sha256',return_value='a'*64), \
-             patch('tools.issue252.archive_audit.validate_binding',return_value=(receipt,{})) as validate:
+             patch('tools.stage2_runtime.archive_audit.sha256',return_value='a'*64), \
+             patch('tools.stage2_runtime.archive_audit.validate_binding',return_value=(receipt,{})) as validate:
             result=module.stage3_archive_binding(Path('/result/item_sids.json'),run,Path('/result/export_manifest.json'))
         self.assertTrue(result['allow'])
         self.assertEqual(child.call_args.args[0][0],module.PY2)
@@ -251,7 +251,7 @@ class ArchiveGateTests(unittest.TestCase):
         module=server();run={'source':'/source','result':'/result','run_id':'formal_run'}
         for error in ('missing binding','explicit source tree differs','checkpoint binding hash mismatch'):
             with patch.object(module.subprocess,'run',return_value=type('Done',(),{'returncode':0,'stderr':'','stdout':''})()), \
-                 patch('tools.issue252.archive_audit.validate_binding',side_effect=ValueError(error)):
+                 patch('tools.stage2_runtime.archive_audit.validate_binding',side_effect=ValueError(error)):
                 result=module.stage3_archive_binding(Path('/result/item_sids.json'),run,Path('/result/export_manifest.json'))
             self.assertFalse(result['allow']);self.assertIn(error,result['reason'])
 

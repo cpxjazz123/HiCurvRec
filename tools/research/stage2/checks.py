@@ -138,7 +138,7 @@ def check_entry(tree: Path | str) -> dict:
     entry = tree / "train_rqvae.py"
     if not entry.is_file():
         return {"status": "FAIL", "name": "entry", "detail": "the entry point is missing"}
-    from tools.issue252.training_admission import check_receipt, required
+    from tools.stage2_runtime.training_admission import check_receipt, required
     if required(tree):
         # This candidate's real Trainer already completed an actual four-rank
         # epoch and exact checkpoint export through launcher.launch. Revalidate

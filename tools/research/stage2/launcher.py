@@ -224,7 +224,7 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
             "Stage2 runs at world_size=%d; %d was requested" % (required_world_size(), int(world_size)))
     frozen = entry.parent.name == "src" and "_runs" in entry.parts
     if frozen:
-        from tools.issue252.run_workspace import check_run_admission, load_run
+        from tools.stage2_runtime.run_workspace import check_run_admission, load_run
         workspace = entry.parent.parent / "workspace.json"
         identity = json.loads(workspace.read_text(encoding="utf-8"))
         repo = contract.resolve_root(entry)
@@ -234,7 +234,7 @@ def launch(entry: Path | str, result_dir: Path | str, *, port: int | None = None
         check_run_admission(repo, run)
     # Diagnostic entries collect the credential; only the formal trainer consumes it.
     if not frozen and entry.name == "train_rqvae.py":
-        from tools.issue252.training_admission import check_receipt, required
+        from tools.stage2_runtime.training_admission import check_receipt, required
         if required(entry.parent):
             check_receipt(contract.resolve_root(entry), entry.parent)
     lock = acquire_serial(serial_lock_for(arm_of(entry)), os.getpid(), label=arm_of(entry))
@@ -321,7 +321,7 @@ def _bind_checkpoint_provenance(entry: Path, result_dir: Path) -> bool:
         return False
     try:
         import torch
-        from tools.issue252.archive_audit import imported_repo_sources, source_hashes
+        from tools.stage2_runtime.archive_audit import imported_repo_sources, source_hashes
 
         identity = json.loads(workspace.read_text(encoding="utf-8"))
         payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
@@ -373,7 +373,7 @@ def _record_unprovenanced(entry: Path, result_dir: Path) -> None:
         "result_dir": str(Path(result_dir)),
         "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
         "reason": "launch did not start from an immutable _runs workspace",
-        "rebind": ("python -m tools.issue252.rebind_top_level_run %s "
+        "rebind": ("python -m tools.stage2_runtime.rebind_top_level_run %s "
                    "--generation <stage3-generation>" % arm),
     }
     marker.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")

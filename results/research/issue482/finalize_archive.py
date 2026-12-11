@@ -8,7 +8,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
-from tools.issue252.archive_audit import source_hashes, imported_repo_sources, sha256  # noqa: E402
+from tools.stage2_runtime.archive_audit import source_hashes, imported_repo_sources, sha256  # noqa: E402
 
 ARM = "TIGER_2018_graphfrag_rq"
 TREE = REPO / "stage2_RQ-VAE" / ARM

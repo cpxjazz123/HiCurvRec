@@ -37,7 +37,7 @@ def main() -> int:
     spec = importlib.util.spec_from_file_location("genrec_mcp_server", SERVER)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    from tools.issue252.run_workspace import run_from_sid
+    from tools.stage2_runtime.run_workspace import run_from_sid
 
     run = run_from_sid(REPO, SID)
     if run is None:

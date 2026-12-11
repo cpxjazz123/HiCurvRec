@@ -26,7 +26,7 @@ unchanged.
 The direct `launcher.launch` path writes into `results/stage2_RQ-VAE/<arm>/` without an
 `_runs/<run_id>/<arm>/result` workspace, so its checkpoint cannot carry executed-run
 provenance and the R2 archiver must refuse it. `tool_stage3_start` now calls
-`tools.issue252.run_workspace.require_formal_sid` after the SID quality gate: an
+`tools.stage2_runtime.run_workspace.require_formal_sid` after the SID quality gate: an
 unarchived top-level SID is refused **before dispatch** with the exact rebind command.
 SIDs already present in `results/research/issue139/r2_ledger.json` remain the historical
 UNVERIFIED exception. A direct launch that ends without a bound checkpoint also writes

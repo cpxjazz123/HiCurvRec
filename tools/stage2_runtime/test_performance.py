@@ -1,6 +1,6 @@
 """Inclusive speed acceptance cannot hide periodic work between epoch timers."""
 import unittest
-from tools.issue252.performance import summarize_window
+from tools.stage2_runtime.performance import summarize_window
 
 
 class PerformanceTests(unittest.TestCase):

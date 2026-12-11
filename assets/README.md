@@ -129,7 +129,6 @@ checks the pinned receipt and leaf identities on every admission, including
 cache hits. Candidate source, policy and graph generation bind the expensive
 real-entry credential. New lossless performance layouts need same-graph,
 training-only ancestry and source hashes; this is not an arm-name exemption.
-Reproduce the raw audit with `python3.9 -m tools.issue252.graph_audit`.
 
 ## v8/v9/v10 layouts (removed 2026-12-11)
 

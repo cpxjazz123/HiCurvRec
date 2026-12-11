@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from tools.issue252.run_workspace import is_formal_source
+from tools.stage2_runtime.run_workspace import is_formal_source
 
 
 def test_archived_grouped_arms_are_not_formal_sources(tmp_path):

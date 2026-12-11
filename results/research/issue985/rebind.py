@@ -1,6 +1,6 @@
 """Rebind the completed direct post-hoc fit into an immutable _runs workspace.
 
-Same steps as tools.issue252.rebind_top_level_run, minus its Stage3-final step
+Same steps as tools.stage2_runtime.rebind_top_level_run, minus its Stage3-final step
 (no Stage3 generation exists yet). No retraining, no re-export.
 """
 from __future__ import annotations
@@ -10,8 +10,8 @@ import torch
 
 REPO = Path('.').resolve()
 sys.path.insert(0, str(REPO))
-from tools.issue252 import run_workspace
-from tools.issue252.archive_audit import (create_binding, imported_repo_sources,
+from tools.stage2_runtime import run_workspace
+from tools.stage2_runtime.archive_audit import (create_binding, imported_repo_sources,
                                           sha256, source_hashes, validate_binding)
 
 arm = 'TIGER_2018_lamia_rq'

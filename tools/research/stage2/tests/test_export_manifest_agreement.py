@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from tools.research.stage2 import export_check
-from tools.issue252.archive_audit import _check_export
+from tools.stage2_runtime.archive_audit import _check_export
 
 
 def _sha256(path):

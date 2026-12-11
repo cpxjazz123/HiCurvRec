@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from tools.issue252.archive_audit import sha256, source_hashes
+from tools.stage2_runtime.archive_audit import sha256, source_hashes
 
 SCHEMA = 'genrec.stage2.run_workspace/1'
 SAFE_COMPONENT = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,95}\Z')
@@ -25,7 +25,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 if sys.path[0] != str(SOURCE):
     sys.path.insert(0, str(SOURCE))
-from tools.issue252.run_workspace import load_run
+from tools.stage2_runtime.run_workspace import load_run
 from tools.research.stage2 import launcher
 
 run = load_run(REPO, {run_id!r}, {arm!r})
@@ -104,7 +104,7 @@ def freeze_run(repo, tree, run_id, arm, *, source_digest=None,
     # direct candidate tree.
     if not is_formal_source(repo, tree):
         raise ValueError('formal source must be a Stage2 candidate tree under stage2_RQ-VAE/ or one of its registered containers')
-    from tools.issue252.training_admission import check_receipt, required
+    from tools.stage2_runtime.training_admission import check_receipt, required
     credential = check_receipt(repo, tree) if required(tree) else None
     admitted = source_hashes(tree)
     if ENTRY_NAME in admitted:
@@ -148,7 +148,7 @@ def freeze_run(repo, tree, run_id, arm, *, source_digest=None,
 
 def check_run_admission(repo, run):
     """Recheck the exact stored formal credential immediately before dispatch."""
-    from tools.issue252.training_admission import check_receipt, required
+    from tools.stage2_runtime.training_admission import check_receipt, required
     tree = Path(run['admitted_tree'])
     if required(tree):
         credential = check_receipt(repo, tree)
@@ -202,7 +202,7 @@ def require_formal_sid(repo, sid):
     raise ValueError(
         "SID is not inside an immutable _runs workspace, so it has no executed-run "
         "provenance. Re-run Stage2 through stage2_start, or rebind the completed "
-        "direct launch with `python -m tools.issue252.rebind_top_level_run <arm> "
+        "direct launch with `python -m tools.stage2_runtime.rebind_top_level_run <arm> "
         "--generation <stage3-generation>` before Stage3. SID: " + str(sid))
 
 

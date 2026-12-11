@@ -15,7 +15,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
-from tools.issue252 import run_workspace  # noqa: E402
+from tools.stage2_runtime import run_workspace  # noqa: E402
 from tools.research.stage2 import launcher  # noqa: E402
 
 

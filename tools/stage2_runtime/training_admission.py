@@ -20,8 +20,8 @@ import json
 import math
 from pathlib import Path
 
-from tools.issue252.archive_audit import imported_repo_sources, sha256, source_hashes
-from tools.issue252.performance import summarize_window
+from tools.stage2_runtime.archive_audit import imported_repo_sources, sha256, source_hashes
+from tools.stage2_runtime.performance import summarize_window
 
 ARM = 'TIGER_gnn_attention_sectional_rq'
 SCHEMA = 'genrec.issue252.admission/1'
@@ -47,6 +47,19 @@ def _policy(tree):
     policy = POLICIES.get(Path(tree).name)
     _require(policy is not None, 'unregistered candidate identity')
     return policy
+
+
+def _runtime_tools(repo, policy):
+    """Issue 252 moved from tools/issue252 to tools/stage2_runtime."""
+    if policy['issue'] == 252:
+        return Path(repo) / 'tools/stage2_runtime'
+    return Path(repo) / ('tools/issue%d' % policy['issue'])
+
+
+def _performance_module(policy):
+    if policy['issue'] == 252:
+        return 'tools.stage2_runtime.performance'
+    return 'tools.issue%d.performance' % policy['issue']
 
 
 def _require(condition, message):
@@ -83,7 +96,7 @@ def source_binding(repo, tree, kind):
     paths = list(tree.rglob('*.py')) + list((tree / 'config').glob('*.json'))
     policy = _policy(tree)
     evidence = repo / ('results/research/issue%d' % policy['issue'])
-    tools = repo / ('tools/issue%d' % policy['issue'])
+    tools = _runtime_tools(repo, policy)
     paths += [repo / 'assets/manifest.json', evidence / 'CONTRACT.md',
               repo / policy['reference'], evidence / 'EXECUTION_CONTRACT.md',
               tools / 'performance.py', tools / 'run_contract_tests.py',
@@ -101,8 +114,8 @@ def _production_binding(repo, tree):
     result.update(source_binding(repo, tree, 'benchmark'))
     # Full directory inventories prevent adding an unbound production module,
     # even when the new file is not yet a statically visible import.
-    directories = {'tools/issue%d' % _policy(tree)['issue'], 'tools/issue252',
-                   'tools/graph_infra', 'tools/research/stage2',
+    directories = {str(_runtime_tools(repo, _policy(tree)).relative_to(repo)),
+                   'tools/research/stage2',
                    'tools/research/verification', 'tools/genrec-mcp', 'tools/stage2', 'tools/stage3'}
     for directory in sorted(directories):
         for path in (repo / directory).rglob('*.py'):
@@ -252,7 +265,7 @@ def _reports(repo, tree, descriptors, kind):
     if kind == 'validation':
         _validation(repo, paths, rows, experts=_policy(tree)['experts'])
         return None
-    oracle = importlib.import_module('tools.issue%d.performance' % _policy(tree)['issue'])
+    oracle = importlib.import_module(_performance_module(_policy(tree)))
     return _benchmark(rows, oracle=oracle.summarize_window)
 
 

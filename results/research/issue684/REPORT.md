@@ -50,6 +50,6 @@ R@10 `0.092161 > 0.065` 采纳线,低于冻结基线 `0.1036`。
 
 - decode trace 重放 `rank_mismatches=0`,R@10 复现一致。
 - R2 六件套:**r2:genrec/368/**(源码树、item_sids.json、rqvae_best.pth、recall.json、decode_trace.npz、decode_trace_table.csv);台账 `r2_ledger.json`。
-- 本次为固定冻结 trainer 而绕过 `stage3_start` 包装,Stage2 result 缺少 `archive_binding.json`。运行结束后用未改动的 Stage2 source/checkpoint/SID/export manifest 经 `tools.issue252.archive_audit.create_binding` 生成绑定,并把其路径/SHA 与 Stage2 run_id、source_tree 补入 test_final 的 provenance 字段;Stage3 指标与训练记录未改动。
+- 本次为固定冻结 trainer 而绕过 `stage3_start` 包装,Stage2 result 缺少 `archive_binding.json`。运行结束后用未改动的 Stage2 source/checkpoint/SID/export manifest 经 `tools.stage2_runtime.archive_audit.create_binding` 生成绑定,并把其路径/SHA 与 Stage2 run_id、source_tree 补入 test_final 的 provenance 字段;Stage3 指标与训练记录未改动。
 
 未调参、未换机制、未用性能重跑。

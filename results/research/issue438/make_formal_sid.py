@@ -61,7 +61,7 @@ def _checkpoint_identity():
         raise SystemExit("checkpoint is missing the source identity")
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
-    from tools.issue252.archive_audit import source_hashes
+    from tools.stage2_runtime.archive_audit import source_hashes
     source_path = Path(source)
     if not source_path.is_absolute():
         source_path = REPO / source_path

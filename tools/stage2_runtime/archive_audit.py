@@ -2,7 +2,7 @@
 
 Run with the Stage2 interpreter after the existing exact export check::
 
-    from tools.issue252.archive_audit import create_binding
+    from tools.stage2_runtime.archive_audit import create_binding
     create_binding(tree, checkpoint, sid, sid.parent / 'export_manifest.json',
                    output=sid.parent / 'archive_binding.json')
 

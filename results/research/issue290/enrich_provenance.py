@@ -12,7 +12,7 @@ import torch
 
 REPO = Path('/fs04/ar57/wenyu/GeneRec')
 sys.path.insert(0, str(REPO))
-from tools.issue252.archive_audit import imported_repo_sources, source_hashes  # noqa: E402
+from tools.stage2_runtime.archive_audit import imported_repo_sources, source_hashes  # noqa: E402
 
 EMBEDDINGS_BY_RUN = {
     "stage2_efc25b9de1ce4b22aa1479fd507ae298/TIGER_2018_rq":
