@@ -26,7 +26,7 @@ from scipy import sparse
 
 SCHEMA = "genrec.issue1060.v25_l1preserve/1"
 RULE_ID = "curvature_gain.v25.l1_preserving_two_scale"
-LOCAL_TOP_K = 8
+LOCAL_TOP_K = 64
 RANK = 32
 SEED = 42
 SECOND_ORDER = 0.5

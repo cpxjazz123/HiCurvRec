@@ -9,7 +9,7 @@ file-by-file from `stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphrecip_k64_base
 New module `v25_edgeweight.py`:
 
 - manifold scalar `c_i` from the frozen Phase 1 chart (unchanged from v24);
-- motif-independent mutual-top-k local/long-range partition (`k=8`);
+- motif-independent mutual-top-k local/long-range partition (`k=64`);
 - local edges keep `w'=w`; long-range edges use `exp(g*tanh(c_i*c_j))`;
 - zero branch returns the frozen Phase 1 target bitwise and skips the builder.
 
@@ -36,4 +36,4 @@ No Stage2, SID export, Stage3, Stage4, R2, replay, second seed, or other motif.
 This issue is implementation-only by its own text.
 
 
-ON target digest: `e7480c27cedb54fff9e4b8008a6aa6f7fa0ec0dd2abc012c0e7e7b6eeaea36eb` (live weighted motif builder; differs from the binarised v24-style target `7ec0952a...` and from frozen `49c1d01c...`).
+ON target digest: `e676d3cb0b6d839db3fa2a773cd77efd6389de72b8208f7f3fe5858ec058bcfb` (live weighted motif builder; differs from the binarised v24-style target `7ec0952a...` and from frozen `49c1d01c...`).
