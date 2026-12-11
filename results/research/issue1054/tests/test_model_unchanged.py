@@ -8,23 +8,23 @@ HERE = Path(__file__).resolve()
 ROOT = HERE.parents[4]
 PAIRS = {
     "wedge": (
-        ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq",
+        ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphwedge_singlecard_calib_rq",
         ROOT / "stage2_RQ-VAE/TIGER_2018_graphwedge_geokernel_phase3_sametarget_rq",
     ),
     "m4": (
-        ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm4_rq",
+        ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphm4_singlecard_calib_rq",
         ROOT / "stage2_RQ-VAE/TIGER_2018_graphm4_geokernel_phase3_sametarget_rq",
     ),
     "m3": (
-        ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq",
+        ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphm3_singlecard_calib_rq",
         ROOT / "stage2_RQ-VAE/TIGER_2018_graphm3_geokernel_phase3_sametarget_rq",
     ),
     "recip": (
-        ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_k64_base_rq",
+        ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq",
         ROOT / "stage2_RQ-VAE/TIGER_2018_graphrecip_geokernel_phase3_sametarget_rq",
     ),
     "ffl": (
-        ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq",
+        ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphffl_singlecard_calib_rq",
         ROOT / "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq",
     ),
 }

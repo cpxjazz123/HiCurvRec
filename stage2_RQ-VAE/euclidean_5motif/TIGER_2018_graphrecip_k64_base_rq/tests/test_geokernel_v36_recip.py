@@ -192,6 +192,6 @@ def test_calibration_is_frozen_and_no_motif_branch_is_registered():
 
 
 def test_model_files_byte_identical_to_copy_source():
-    source = ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphrecip_rq"
+    source = ROOT / "stage2_RQ-VAE/_archive/graphcoord/TIGER_2018_graphrecip_rq"
     for rel in ("__init__.py", "layers.py", "model.py", "utils.py"):
         assert (TREE / "model" / rel).read_bytes() == (source / "model" / rel).read_bytes(), rel

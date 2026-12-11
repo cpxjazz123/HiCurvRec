@@ -17,11 +17,11 @@ TREES = {
     "ffl": ROOT / "stage2_RQ-VAE/TIGER_2018_graphffl_geokernel_phase3_sametarget_rq",
 }
 PHASE1_SOURCES = {
-    "wedge": ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphwedge_rq",
-    "m4": ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm4_rq",
-    "m3": ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphm3_rq",
-    "recip": ROOT / "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_k64_base_rq",
-    "ffl": ROOT / "stage2_RQ-VAE/graphcoord/TIGER_2018_graphffl_rq",
+    "wedge": ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphwedge_singlecard_calib_rq",
+    "m4": ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphm4_singlecard_calib_rq",
+    "m3": ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphm3_singlecard_calib_rq",
+    "recip": ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq",
+    "ffl": ROOT / "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphffl_singlecard_calib_rq",
 }
 PHASE1_TARGETS = {
     "wedge": ROOT / "results/research/issue501/motif_wedge_coords.npz",

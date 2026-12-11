@@ -51,12 +51,12 @@ segment and were not run here.
 | `wiring_probe.json` | `6f06740616a9dc749f9d7739e312360d412fe724f9ec4410700be3494964aeb7` |
 | `wiring_probe.log` | `7beaf06c39c57ad7f51612e4f600660388cf1cb3e6c3c343fc12d56e6f0f7b52` |
 | `artifact_sha256.json` | `a80b117f004df16728f63b1e4e8dfa54aee315f083fa5157bd0bf7816bef09cc` |
-| `model_zero_diff.json` | `9f4329aaa424d5488bc4de62b96ad4b33601f36bfd3371c57894a2019c204597` |
+| `model_zero_diff.json` | `288024e5da4021d6084d30f3a2d6d3c1264a483e1c005d68b41b2971109eaa6c` |
 | `target_sha.json` | `898a15bf9970af7bedf460f3b6283118f3c8c88c011ec4b0614290bf28fed8ae` |
 | `smoke_gated.json` | `b62f831f2d7e256f2f90524605c2c21fb451139d9e9393b31dd5398191ea4452` |
-| `pytest.log` | `32ab540a38131473857cc670b28e8afb89531a1b43457df1e34e0d1626b31755` |
+| `pytest.log` | `3eb0950392bb5471e9d42c55bc6dc5c02015b600ad8ee8b3cd0fb88004ebd7a9` |
 | `ddp_smoke_m3.log` | `5f2fc455d6d7308ef471be9f0d9dcc5d3f9ee707d8aadb213d8d8e894920337d` |
-| `RUN_LOG.md` | `5d8ff44d966ba007beabe0959c947444524eaa4c328404cd903c1c731583aea0` |
+| `RUN_LOG.md` | `2bd5f6acd0b601c416808531daba3ecbcfc45e90f72a32cc5c1ec94b4642d4f4` |
 | `DIAGNOSIS.md` | `2b23d72c3a40a1748206b6e9bd50cf857ec85c8edd0aedc1c413aa94be5d0c7e` |
 | `CONTRACT.md` | `555555481dfa2148257a86111013b5f5ab357eabdf1d0381c9c0bea733992709` |
 | `INFRA.md` | `5945fdd3d2394fcbba5c39082e4a9dff8876d05ef7b0d399a25cbf41ef6e2edc` |

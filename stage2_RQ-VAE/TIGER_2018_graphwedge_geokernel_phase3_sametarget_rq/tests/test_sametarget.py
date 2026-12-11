@@ -54,6 +54,6 @@ def test_positive_gain_activates_a_bounded_kernel():
 
 
 def test_model_files_byte_identical_to_phase1_source():
-    source = ROOT / "stage2_RQ-VAE" / "graphcoord/TIGER_2018_graphwedge_rq"
+    source = ROOT / "stage2_RQ-VAE" / "euclidean_5motif/TIGER_2018_graphwedge_singlecard_calib_rq"
     for rel in ("__init__.py", "layers.py", "model.py", "utils.py"):
         assert (TREE / "model" / rel).read_bytes() == (source / "model" / rel).read_bytes(), rel

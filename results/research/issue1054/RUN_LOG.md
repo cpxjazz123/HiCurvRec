@@ -70,6 +70,16 @@ were reused by hash; no frozen target was rebuilt or modified. The only new
 target files are issue-local ON evidence under
 `results/research/issue1054/{on_targets,direct_on_targets}/`.
 
+## 2026-12-11 relocation note
+
+`stage2_RQ-VAE/graphcoord/` was moved to `stage2_RQ-VAE/_archive/graphcoord/`.
+The issue-local Phase 1 model reference now points to
+`stage2_RQ-VAE/euclidean_5motif/...` (the archived single-card baselines;
+`model/*.py` byte-identical to both the source trees and `_archive/`).
+Re-ran after the move: `pytest tests -q` -> 18 passed; five candidate
+`test_model_files_byte_identical_to_phase1_source` -> 5/5 passed; k64
+`test_model_files_byte_identical_to_copy_source` -> 1/1 passed.
+
 ## Target immutability
 
 `target_sha.json` records all 5 Phase 1 targets and all 5 Phase 3 g=0 targets;

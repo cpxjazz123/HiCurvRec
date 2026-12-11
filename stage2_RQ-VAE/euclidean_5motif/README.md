@@ -23,7 +23,7 @@ and in `results/research/issue1053/V23_HARM_DIAGNOSIS.json`.
   global 4096`, seed 42, 1000 epochs).
 - `model/*.py` is byte-identical to the corresponding Phase 1 `graphcoord/` source
   tree for wedge/m4/m3/ffl. The recip k64 base uses the `issue956` k64 target
-  lineage; `graphcoord/TIGER_2018_graphrecip_rq` is the older `issue500` recip
+  lineage; `_archive/graphcoord/TIGER_2018_graphrecip_rq` is the older `issue500` recip
   source and is not this baseline.
 - The trainer differs from the `graphcoord/` source only in `ARM_NAME` and the
   single-card accumulation plumbing; `tests/test_singlecard_accumulation.py`
