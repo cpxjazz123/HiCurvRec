@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 from tools.stage2_runtime import contract  # noqa: E402
 SOCK = "/dev/shm/genrec-stage2-warm.sock"
@@ -69,3 +69,10 @@ def test_launcher_spawns_daemon_with_stage2_interpreter():
 
     command = launcher._warm_daemon_command(REPO / "tools/stage2_runtime/warm_daemon.py")
     assert command[0] == contract.STAGE2_PYTHON
+
+
+def test_launcher_resolves_the_live_stage2_warm_daemon():
+    source = (REPO / "tools" / "stage2_runtime" / "launcher.py").read_text()
+    assert '"tools" / "stage2_runtime" / "warm_daemon.py"' in source
+    assert '"tools" / "research" / "stage2"' not in source
+    assert (REPO / "tools" / "stage2_runtime" / "warm_daemon.py").is_file()

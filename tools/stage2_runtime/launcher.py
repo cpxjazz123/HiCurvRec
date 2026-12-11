@@ -139,7 +139,7 @@ def _stage2_warm_run(entry: Path, env: dict, result_dir: Path, log_path: Path):
     import time as _time
 
     path = "/dev/shm/genrec-stage2-warm.sock"
-    daemon = contract.resolve_root(entry) / "tools" / "research" / "stage2" / "warm_daemon.py"
+    daemon = contract.resolve_root(entry) / "tools" / "stage2_runtime" / "warm_daemon.py"
 
     def alive():
         if not os.path.exists(path):
@@ -158,7 +158,7 @@ def _stage2_warm_run(entry: Path, env: dict, result_dir: Path, log_path: Path):
                 os.unlink(path)
         except OSError:
             pass
-        for pid_text in os.popen("pgrep -f 'research/stage2/warm_daemon.py'").read().split():
+        for pid_text in os.popen("pgrep -f 'stage2_runtime/warm_daemon.py'").read().split():
             try:
                 os.kill(int(pid_text), 15)
             except Exception:
