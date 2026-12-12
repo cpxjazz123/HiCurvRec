@@ -1,0 +1,34 @@
+{
+  "schema": "genrec.issue1125.progress/1",
+  "issue": 1125,
+  "state": "COMPLETED_NEGATIVE",
+  "infra_mode": "FROZEN",
+  "preflight": "PASS",
+  "stage2": {
+    "status": "completed",
+    "run_id": "stage2_e29585675ae6472089cd03fa7d286b8d",
+    "collision": 0.045051400927232366
+  },
+  "stage3": {
+    "status": "finished",
+    "variant": "TIGER_2018_graphrecip_v51b_zeromode_rq",
+    "progress": "150/150",
+    "full": 1776,
+    "recall@10": 0.07169384789278217
+  },
+  "done": [
+    "preflight",
+    "Stage2",
+    "SID/metrics/binding",
+    "Stage3",
+    "reconciliation"
+  ],
+  "not_run": [],
+  "failed": [
+    "full 1776 <= 2136",
+    "L1 9716 <= 11604"
+  ],
+  "next_commands": [
+    "mcp__stage2_start --source-dir TIGER_2018_graphrecip_v51b_zeromode_rq"
+  ]
+}
