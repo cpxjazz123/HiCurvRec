@@ -1,7 +1,7 @@
 {
   "schema": "genrec.issue1122.progress/1",
   "issue": 1122,
-  "state": "WORKING",
+  "state": "COMPLETED_NEGATIVE",
   "infra_mode": "FROZEN",
   "command": null,
   "stage2": {
@@ -12,22 +12,26 @@
     "collision": 0.055936303164684564
   },
   "stage3": {
-    "status": "not_started",
-    "run_id": null
+    "status": "finished",
+    "variant": "TIGER_2018_graphrecip_v50_nonzeroheat_rq",
+    "progress": "150/150",
+    "test_recall@10": 0.06632488293234297,
+    "full": 1643
   },
   "done": [
-    "C1 contract freeze",
-    "pre-run diagnosis",
-    "C2 Stage2 1000 epochs",
-    "C3 Stage2 metrics/binding"
-  ],
-  "not_run": [
+    "C1",
+    "C2",
+    "C3",
     "C4",
     "C5",
     "C6",
     "C7"
   ],
-  "failed": [],
+  "not_run": [],
+  "failed": [
+    "C5 main full 1643 <= 2136",
+    "C5 L1 8153 <= 11604"
+  ],
   "next_commands": [
     "stage3_status"
   ]

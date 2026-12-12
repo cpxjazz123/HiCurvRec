@@ -33,3 +33,16 @@
 - Public runtime/assets/Stage3 entry are only invoked, never modified.
 - No old mechanism archived in this issue because #1122 is an authorized run of
   the already-created #1121 candidate, not a new mechanism design.
+
+## Execution notes
+
+- First Stage2 launch `stage2_1b0417647b2246e1bbb2845772e5d884` was stopped
+  at epoch 412 before the frozen graph ramp (epoch 500), after confirming the
+  observed `graph_loss=0` was the pre-ramp configuration. It produced no SID or
+  evaluation and is not used. The one complete run is
+  `stage2_1e9b85fe23754e74823ed5765d59335c`.
+- Official Stage2: exit 0, 1000 epochs; graph loss active 501-1000.
+- Official Stage3: finished 150/150, COUNT_ONLY; `n_eval=24772`,
+  `full=1643`, `recall@10=0.0663249`.
+- Stage2 manifest recheck after Stage3: exit 0, 46 files OK (`changed=0`).
+- No Stage4/R2/replay/multi-seed/tuning.

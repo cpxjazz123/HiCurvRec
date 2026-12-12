@@ -1,0 +1,51 @@
+{
+  "schema": "genrec.issue1122.stage3/1",
+  "issue": 1122,
+  "variant": "TIGER_2018_graphrecip_v50_nonzeroheat_rq",
+  "status": "finished",
+  "n_eval": 24772,
+  "recall@5": 0.054860326174713384,
+  "recall@10": 0.06632488293234297,
+  "ndcg@5": 0.04722063837723791,
+  "ndcg@10": 0.05085793262294625,
+  "layer_hits": {
+    "L1": 8153,
+    "L2": 2503,
+    "L3": 2102,
+    "full": 1643,
+    "L1_first_loss": 16619,
+    "L2_first_loss": 22269,
+    "L3_first_loss": 22670,
+    "L2_given_L1": 0.3070035569728934,
+    "L3_given_L2": 0.839792249300839
+  },
+  "stage3_count_only": true,
+  "stage2_run_id": "stage2_1e9b85fe23754e74823ed5765d59335c",
+  "stage2_checkpoint_sha256": "28ae1a1cdd58b5878ef589314e7ce8d5e605f7329872a131499038a1e6c9be85",
+  "sid_sha256": "48e8c3653995cfd93ca10a3abe0628950d14bc294a8097a8548df375f858d0a9",
+  "archive_binding_sha256": "db82b2885f83daf7f1c61aae7f8c60663ec86a6299fe16262caca3a3843be899",
+  "stage3_checkpoint_sha256": "08ec884ac26ff01acc9197bcacb75af89fca29e93a62b084bfe7e31e0031a4fc",
+  "stage3_completed_epochs": 150,
+  "stage3_world_size": 1,
+  "stage2_changed": 0,
+  "stage2_manifest_check_exit": 0,
+  "main_threshold": {
+    "name": "full",
+    "positive": ">2136",
+    "negative": "<=2136",
+    "value": 1643,
+    "verdict": "NEGATIVE"
+  },
+  "mechanism_expectation": {
+    "name": "L1",
+    "expected": ">11604",
+    "value": 8153,
+    "met": false
+  },
+  "no_stage4": true,
+  "no_r2": true,
+  "no_replay": true,
+  "multi_seed": false,
+  "test_final_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1122/TEST_FINAL.json",
+  "test_final_sha256": "b8249d56742014df1cc4ddf1979fe75dbcd88bce50c2563b9047df88098d39a7"
+}
