@@ -586,6 +586,8 @@ def main() -> None:
             for layer in raw_module.rq.vq_layers:
                 layer._skip_ddp_reduce = True
             try:
+                if gate > 0.0:
+                    V26.set_batch_ids(torch.arange(all_embeddings.shape[0], dtype=torch.long, device=device))
                 with torch.no_grad():
                     raw_tokens = raw_module.get_indices(
                         all_embeddings.to(device), infer_use_sk=False
