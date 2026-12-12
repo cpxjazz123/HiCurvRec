@@ -1,0 +1,47 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1122,
+  "inherited_from": "results/research/issue1121/HYPOTHESES.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "v49 top-64 active space was entirely zero modes; heat time had no effect.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1120/DEGENERACY.json"],
+      "origin_issue": 1120,
+      "opened_round": "v49",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Separating zero modes and selecting top-64 nonzero modes restores a curvature-dependent target operator.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1121/target/target_identity.json", "results/research/issue1121/pytest_all.log"],
+      "origin_issue": 1121,
+      "opened_round": "v50",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Zero-mode component means must be active in the target to protect L1.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1121,
+      "opened_round": "v50",
+      "last_update": "2026-12-12",
+      "reopen_reason": "v50 keeps zero modes in H_t but excludes them from the active target; this run can test the consequence."
+    },
+    {
+      "id": "H4",
+      "statement": "The v50 nonzero-mode target improves Stage3 full/L1 over the Phase 1 reference (2,136 / 11,604).",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1122,
+      "opened_round": "v50-pilot",
+      "last_update": "2026-12-12",
+      "reopen_reason": null
+    }
+  ]
+}
