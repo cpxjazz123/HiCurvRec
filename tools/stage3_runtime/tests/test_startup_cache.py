@@ -117,6 +117,7 @@ def test_parent_branch_does_not_import_torch_and_propagates_exit(tmp_path, monke
     else:
         raise AssertionError("parent did not propagate the child exit code")
     assert calls and "--nproc_per_node=4" in calls[0][0]
+    assert calls[0][1]["env"]["GENREC_COUNT_ONLY"] == "1"
     assert "torch" not in sys.modules
 
 
@@ -148,6 +149,7 @@ def test_parent_single_gpu_branch_preserves_single_flag(tmp_path, monkeypatch):
     assert envs and envs[0][0][-1].endswith("run_stage3_param_issue264_diag.py")
     assert envs[0][1]["GENREC_SINGLE_GPU"] == "1"
     assert envs[0][1]["GENREC_STAGE3_LAUNCHED"] == "1"
+    assert envs[0][1]["GENREC_COUNT_ONLY"] == "1"
 
 
 

@@ -87,6 +87,7 @@ def _stage3_daemon_env(mode):
     """
     env = os.environ.copy()
     env["GENREC_WARM_DAEMON"] = "1"
+    env["GENREC_COUNT_ONLY"] = "1"
     if mode == "single-gpu":
         env["GENREC_SINGLE_GPU"] = "1"
         env["CUDA_VISIBLE_DEVICES"] = "0"
@@ -194,6 +195,10 @@ def _stage3_parent():
     cache = prepare(sysconfig.get_paths()["purelib"])
     phase("dependency staging ready: " + (str(cache) if cache else "source fallback"))
     env = os.environ.copy()
+    # Owner instruction: every MCP Stage3 run is count-only.  Keep the beam
+    # metrics and layer_hits, but never emit trace/prediction/archive artifacts.
+    env["GENREC_COUNT_ONLY"] = "1"
+    env.pop("GENREC_CAPTURE_TOP20", None)
     if os.environ.get("GENREC_ALLOW_NONDETERMINISTIC") == "1":
         env["GENREC_DETERMINISTIC"] = "0"
     else:
