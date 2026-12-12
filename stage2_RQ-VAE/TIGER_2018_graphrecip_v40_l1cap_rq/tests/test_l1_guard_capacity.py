@@ -70,3 +70,14 @@ def test_file_interface_reads_metrics_json(tmp_path):
     path = tmp_path / "m.json"
     path.write_text(json.dumps({"l1_collision": 0.9752066115702479, "l1_unique": 246}))
     assert G.classify_file(path)["verdict"] == "OK"
+
+
+def test_v40_l1_capacity_512_is_honoured_from_payload():
+    verdict = G.classify({"l1_collision": 0.95, "l1_unique": 500,
+                          "l1_codebook_size": 512, "items": 9922})
+    assert verdict["k"] == 512
+    assert verdict["l1_collision"] == 0.95
+    assert verdict["l1_unique"] == 500
+    assert verdict["l1_norm"] == pytest.approx(
+        (0.95 - (1 - 512 / 9922)) / (512 / 9922), rel=0, abs=1e-12)
+    assert verdict["verdict"] == "OK"
