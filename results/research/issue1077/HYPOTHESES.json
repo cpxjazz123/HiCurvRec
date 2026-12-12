@@ -1,0 +1,30 @@
+{
+  "schema": "genrec.issue1077.hypotheses/1",
+  "issue": 1077,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "v33 failed because its curvature was graph-derived (Forman/degree), not manifold-derived.",
+      "status": "supported_by_audit",
+      "test": "static source scan; replacement uses only issue729 calibrated curvatures"
+    },
+    {
+      "id": "H2",
+      "claim": "A positive bounded edge kernel W' = W o K_geo can keep g=0 bitwise Phase-1 while changing ON diffusion coordinates.",
+      "status": "supported",
+      "test": "g=0 array_equal; ON kernel range [0.9048, 1.1051]"
+    },
+    {
+      "id": "H3",
+      "claim": "The L3-only residual can be trained without touching L1/L2 targets or v26 L1 assignment.",
+      "status": "supported",
+      "test": "L1/L2 array_equal true; L3 grad nonzero; L1/L2 grads None"
+    },
+    {
+      "id": "H4",
+      "claim": "The k64 target construction is deterministic only with propack in this environment.",
+      "status": "supported",
+      "test": "three repeated ARPACK builds differed; propack builds share digest"
+    }
+  ]
+}
