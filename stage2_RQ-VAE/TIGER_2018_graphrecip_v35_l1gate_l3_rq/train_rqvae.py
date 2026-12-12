@@ -414,18 +414,6 @@ def main() -> None:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank,
                     find_unused_parameters=False)
     raw_module = model.module if isinstance(model, DDP) else model
-    l1_graph = V33.load_l1_graph(L1_GRAPH_PATH)
-    l1_weights = V26.edge_weights(
-        l1_graph,
-        target_coords.detach().cpu().numpy(),
-        target_valid.detach().cpu().numpy(),
-    )
-    l1_signal = V26.install(
-        raw_module, l1_weights,
-        target_coords.detach().cpu().numpy(), target_valid.detach().cpu().numpy(),
-        strength=float(gate) * L1_BIAS_STRENGTH, graph=l1_graph,
-    )
-    l1_signal["gate"] = float(gate)
 
     if OPTIMIZER.lower() == "adagrad":
         optimizer = torch.optim.Adagrad(
@@ -484,6 +472,18 @@ def main() -> None:
         raw_module.init_codebook(train_embeddings.to(device))
     if world_size > 1:
         dist.barrier()
+    l1_graph = V33.load_l1_graph(L1_GRAPH_PATH)
+    l1_weights = V26.edge_weights(
+        l1_graph,
+        target_coords.detach().cpu().numpy(),
+        target_valid.detach().cpu().numpy(),
+    )
+    l1_signal = V26.install(
+        raw_module, l1_weights,
+        target_coords.detach().cpu().numpy(), target_valid.detach().cpu().numpy(),
+        strength=float(gate) * L1_BIAS_STRENGTH, graph=l1_graph,
+    )
+    l1_signal["gate"] = float(gate)
 
     # Stage3 only consumes the final-epoch weights, so tracking the best
     # collision across epochs would be misleading; keep the last evaluation.
