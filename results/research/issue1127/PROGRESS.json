@@ -1,0 +1,34 @@
+{
+  "schema": "genrec.issue1127.progress/1",
+  "issue": 1127,
+  "state": "COMPLETED_NEGATIVE",
+  "infra_mode": "FROZEN",
+  "preflight": "PASS",
+  "stage2": {
+    "status": "completed",
+    "run_id": "stage2_7cd4913ee97a4e4bbe8a2913bd4ffa78",
+    "collision": 0.05764966740576494
+  },
+  "stage3": {
+    "status": "finished",
+    "variant": "TIGER_2018_graphrecip_v52_nestedgate_rq",
+    "progress": "150/150",
+    "full": 1957,
+    "recall@10": 0.07900048441789116
+  },
+  "done": [
+    "preflight",
+    "Stage2",
+    "SID/metrics/binding",
+    "Stage3",
+    "reconciliation"
+  ],
+  "not_run": [],
+  "next_commands": [
+    "mcp__stage2_start --source-dir TIGER_2018_graphrecip_v52_nestedgate_rq"
+  ],
+  "failed": [
+    "full 1957 <= 2136",
+    "L1 10024 <= 11604"
+  ]
+}

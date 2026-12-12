@@ -1,0 +1,50 @@
+{
+  "schema": "genrec.issue1127.stage3/1",
+  "issue": 1127,
+  "variant": "TIGER_2018_graphrecip_v52_nestedgate_rq",
+  "status": "finished",
+  "n_eval": 24772,
+  "recall@5": 0.06632488293234297,
+  "recall@10": 0.07900048441789116,
+  "ndcg@5": 0.05708836287437296,
+  "ndcg@10": 0.06118913361251649,
+  "layer_hits": {
+    "L1": 10024,
+    "L2": 2889,
+    "L3": 2464,
+    "full": 1957,
+    "L1_first_loss": 14748,
+    "L2_first_loss": 21883,
+    "L3_first_loss": 22308,
+    "L2_given_L1": 0.28820830007980847,
+    "L3_given_L2": 0.8528902734510211
+  },
+  "stage3_count_only": true,
+  "stage2_run_id": "stage2_7cd4913ee97a4e4bbe8a2913bd4ffa78",
+  "stage2_checkpoint_sha256": "b17e74ed25f6fb3230d126aa363bda6d666b27ef4f29faf0ec6f36f54aad1f81",
+  "sid_sha256": "31ef8966c8bcb1ea57380e711af3066f06aaccb8adaf935ab6b3812d4cb567c2",
+  "archive_binding_sha256": "ade4db7ae7e7a43c993178e982710130905c490ad0895ed8ac6311851356b313",
+  "stage3_checkpoint_sha256": "ae597628ba8e33da963d17393ffaaa4aa86caa3646cd32a44690c2cad5c9e79c",
+  "stage3_completed_epochs": 150,
+  "stage3_world_size": 1,
+  "stage2_changed": 0,
+  "stage2_manifest_check_exit": 0,
+  "main_threshold": {
+    "name": "full",
+    "positive": ">2136",
+    "negative": "<=2136",
+    "value": 1957,
+    "verdict": "NEGATIVE"
+  },
+  "mechanism_expectation": {
+    "name": "L1",
+    "expected": ">11604",
+    "value": 10024,
+    "met": false
+  },
+  "no_stage4": true,
+  "no_r2": true,
+  "no_replay": true,
+  "multi_seed": false,
+  "test_final_sha256": "3d57f3eed27de19be215fa01e78c027cf6d9b7aaf02efe28123b38f65a50fafe"
+}
