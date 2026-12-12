@@ -1,0 +1,98 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_graphrecip_v33fix_l3target_rq",
+  "run_id": "stage2_8db7250a2a124f0285c8f9077df7f4c7",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8db7250a2a124f0285c8f9077df7f4c7/TIGER_2018_graphrecip_v33fix_l3target_rq/result/item_sids.json",
+    "sha256": "487bf70628b2c59853f6567493fb6b30da8e32d0207973f493af29ba0770f649"
+  },
+  "stage2_run_id": "stage2_8db7250a2a124f0285c8f9077df7f4c7",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8db7250a2a124f0285c8f9077df7f4c7/TIGER_2018_graphrecip_v33fix_l3target_rq/result/item_sids.json",
+  "sid_sha256": "487bf70628b2c59853f6567493fb6b30da8e32d0207973f493af29ba0770f649",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "l1_hard_er": null,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l1_distinct": 253,
+  "distinct_l2_prefixes": 6268,
+  "distinct_trigrams": 9467,
+  "distinct_full": 9922,
+  "l3_collision": 0.04585768998185846,
+  "l4_collision": 0.0,
+  "levels": [
+    {
+      "level": 1,
+      "unique": 253,
+      "collision": 0.9745011086474501
+    },
+    {
+      "level": 2,
+      "unique": 6268,
+      "collision": 0.36827252570046365
+    },
+    {
+      "level": 3,
+      "unique": 9467,
+      "collision": 0.04585768998185846
+    },
+    {
+      "level": 4,
+      "unique": 9922,
+      "collision": 0.0
+    }
+  ],
+  "occupancy": {
+    "l1_unique": 253,
+    "l1_max_bucket": 147,
+    "l2_unique": 255,
+    "l2_max_bucket": 215,
+    "l3_unique": 256,
+    "l3_max_bucket": 84
+  },
+  "l1_signal": null,
+  "l3_signal": {
+    "schema": "genrec.issue1077.v33fix_l3target/1",
+    "rule_id": "target.v33fix.manifold_kernel_l3_residual",
+    "gain": 0.1,
+    "items": 9922,
+    "valid": 2052,
+    "on_valid": 2052,
+    "phase1_valid": 2052,
+    "frozen_digest": "e3aa6819e4066e12a2c1097f172454d60096a9a7f0c7365318b6a622a66517b1",
+    "target_digest": "14194cfae1e4ce941826c2234e1f3cf6902d5dae170b830c338f3536cc66ad41",
+    "l1_l2_bitwise_phase1": true,
+    "phase1_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue956/graphrecip_k64_base_coords.npz",
+    "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue729/motif_recip_mixed_coords.npz",
+    "calibration_sha256": "901f4a83b759075e5d3d4e03dfd20d2b7292e23cadc6d69f859eec600d970c2e",
+    "curvatures": [
+      -0.9943333268165588,
+      -0.994149923324585,
+      0.4974428117275238,
+      0.18547070026397705
+    ],
+    "kernel_min": 0.9048374209862643,
+    "kernel_max": 1.105093711280391,
+    "kernel_mean": 1.0071958266557897,
+    "kernel_weight_all_one": false,
+    "kernel_active": true,
+    "residual_norm": 10.492498397827148,
+    "residual_max_abs": 0.9999999403953552,
+    "residual_peak_before_scale": 29.995065689086914,
+    "residual_scale": 0.033338816802919335,
+    "loss_strength": 0.01
+  },
+  "v26_prefix_comparison": {
+    "l1_equal": 0.003023583954847813,
+    "l2_prefix_equal": 0.0,
+    "l3_equal": 0.003729086877645636,
+    "full_equal": 0.0,
+    "l3_changed": 9885
+  },
+  "notes": {
+    "l1_hard_er": "unavailable without encoder outputs; Phase 1 also null",
+    "l1_prefix_hits": "diagnostic only, not measured"
+  }
+}
