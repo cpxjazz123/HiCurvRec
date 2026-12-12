@@ -1,0 +1,95 @@
+{
+  "status": "running",
+  "test_result_scope": "this launch",
+  "variant": "TIGER_2018_graphrecip_v48_modesigned_rq",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_01eeef9979614db28575a18d7a3f5a86/TIGER_2018_graphrecip_v48_modesigned_rq/result/item_sids.json",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v48_modesigned_rq",
+  "gpu_probe": {
+    "physical": [
+      "0"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0"
+    ],
+    "visible_count": 1,
+    "required": 4,
+    "mode": "single-gpu",
+    "entrypoint_supports_single_gpu": true
+  },
+  "current_gpu_probe": {
+    "physical": [
+      "0"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0"
+    ],
+    "visible_count": 1,
+    "required": 4,
+    "mode": "single-gpu"
+  },
+  "pid": 1636946,
+  "launched_at": 1797097239.6006596,
+  "live_processes": [
+    {
+      "pid": 1636946,
+      "role": "launcher",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_graphrecip_v48_modesigned_rq.py"
+    }
+  ],
+  "gpu_processes": [
+    {
+      "pid": 1642603,
+      "used_memory_mib": "9994"
+    }
+  ],
+  "launch": {
+    "dispatch_mode": "single-gpu",
+    "reported_mode": "single-gpu",
+    "world_size": 1,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 1024,
+    "infer_batch_per_process": 512,
+    "cuda_visible_devices": "0",
+    "deterministic": true,
+    "fast": false,
+    "compile": true
+  },
+  "latest_train": {
+    "event": "train",
+    "timestamp": 1797099676.943452,
+    "wall_time_s": 2220.765,
+    "epoch": 147,
+    "loss": 1.0962138212928476,
+    "lr": 0.000602923139688211,
+    "best_recall_at_10": -1.0,
+    "best_train_loss": 1.1032338983328767,
+    "epoch_train_time_s": 14.742,
+    "cumulative_time_s": 2220.765
+  },
+  "progress": "147/150",
+  "total_epochs": "150",
+  "protocol_ok": true,
+  "metrics": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v48_modesigned_rq/logs/Amazon_2018_Instruments/Dec-13-2026_04-44-14/training_metrics.jsonl",
+  "test_final": null,
+  "test_final_stale": null,
+  "test_result": null,
+  "ckpt_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v48_modesigned_rq/ckpt",
+  "ckpt_files": [
+    "HG_Rec_best.pth"
+  ],
+  "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v48_modesigned_rq/logs/_stage3_run.log",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v48_modesigned_rq/logs/_stage3_launcher.log",
+  "run_log_tail": "",
+  "native_log_tail": "0:07,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  50%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a                     | 64/129 [00:07<00:07,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  50%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f                    | 65/129 [00:07<00:07,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  51%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d                    | 66/129 [00:07<00:07,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  52%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a                    | 67/129 [00:07<00:07,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  53%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f                   | 68/129 [00:07<00:06,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  53%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d                   | 69/129 [00:07<00:06,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  54%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a                   | 70/129 [00:08<00:06,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  55%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                   | 71/129 [00:08<00:06,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  56%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d                  | 72/129 [00:08<00:06,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  57%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a                  | 73/129 [00:08<00:06,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  57%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                  | 74/129 [00:08<00:06,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  58%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d                 | 75/129 [00:08<00:06,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  59%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b                 | 76/129 [00:08<00:06,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  60%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                 | 77/129 [00:08<00:05,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  60%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d                | 78/129 [00:08<00:05,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  61%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b                | 79/129 [00:09<00:05,  8.74it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                | 80/129 [00:09<00:05,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  63%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e               | 81/129 [00:09<00:05,  8.76it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  64%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b               | 82/129 [00:09<00:05,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  64%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588               | 83/129 [00:09<00:05,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e              | 84/129 [00:09<00:05,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b              | 85/129 [00:09<00:05,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588              | 86/129 [00:09<00:04,  8.75it/s]\u001b[0m\r\u001b[1;35mTraining Epoch 148\u001b[0m:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e             | 87/129 [00:09<00:04,  8.75it/s]\u001b[0m",
+  "error_markers": [],
+  "deterministic": true,
+  "nondeterministic_opt_out": false,
+  "bootstrap_version": "issue987.v1",
+  "bootstrap_env_sha256": "e176678eab4ca140d89fbf7891a1ed2c20e8341ea04b3021337cdea780b5d032"
+}
