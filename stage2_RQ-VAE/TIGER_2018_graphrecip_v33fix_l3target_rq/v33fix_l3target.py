@@ -86,8 +86,9 @@ def build_targets(
     if gain < 0.0 or not np.isfinite(gain):
         raise ValueError("gain must be finite and non-negative")
 
-    if gain == 0.0:
-        # g=0 is defined as the exact Phase-1 target; do not rebuild an SVD.
+    zero_curvature = bool(np.all(np.asarray(calibration["curvatures"]) == 0.0))
+    if gain == 0.0 or zero_curvature:
+        # OFF is the exact Phase-1 target; never rebuild an SVD on this path.
         on_coords = X0.copy()
         on_valid = mask.copy()
         identity = {

@@ -68,6 +68,13 @@ def test_zero_curvature_kernel_is_unit(fixture):
     cal["curvatures"] = np.zeros(4, dtype=np.float64)
     kernel = V33.edge_kernel(fixture["graph"], cal, gain=0.1)
     assert np.all(kernel["weights"] == 1.0)
+    off = V33.build_targets(
+        fixture["coords"], fixture["valid"], fixture["graph"], fixture["ids"], cal,
+        phase1_path=ROOT.joinpath(*GK.TARGET_REL), gain=0.1,
+    )
+    assert off["l1_l2_bitwise_phase1"] is True
+    assert np.array_equal(off["on_coords"], fixture["coords"])
+    assert np.count_nonzero(off["residual"]) == 0
 
 
 def test_non_deterministic_source_is_rejected(fixture):
