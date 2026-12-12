@@ -98,8 +98,8 @@ OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
 OUTPUT_JSON = RESULT_DIR / "item_sids.json"
 CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
 LOG_DIR = RESULT_DIR / "logs"
-MOTIF_TARGET = REPO_ROOT.joinpath(*GK.TARGET_REL)
-MOTIF_IDENTITY = REPO_ROOT.joinpath(*GK.IDENTITY_REL)
+MOTIF_TARGET = REPO_ROOT / "results/research/issue1109/calibration/motif_recip_mixed_coords.npz"
+MOTIF_IDENTITY = REPO_ROOT / "results/research/issue1109/calibration/target_identity.json"
 METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 
 
@@ -357,9 +357,9 @@ def main() -> None:
 
     identity = GK.load_identity(MOTIF_IDENTITY)
     if Path(identity["target_path"]) != MOTIF_TARGET:
-        raise ValueError("k64 base target identity path mismatch")
+        raise ValueError("Step 0 target identity path mismatch")
     if _sha256_file(MOTIF_TARGET) != identity["target_sha256"]:
-        raise ValueError("k64 base target sha256 mismatch for issue #956")
+        raise ValueError("Step 0 target sha256 mismatch for issue #1109")
     target = GraphTarget(MOTIF_TARGET)
     if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
         raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")

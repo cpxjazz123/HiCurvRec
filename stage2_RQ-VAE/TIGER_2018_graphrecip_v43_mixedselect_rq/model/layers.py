@@ -23,8 +23,8 @@ from sklearn.cluster import KMeans
 # they are not training variables and must not be overridden by CLI/env.
 BLOCKS = 4
 BLOCK_DIM = 8
-MIXED_CURVATURES = (-0.99433, -0.99415, 0.49744, 0.18547)
-MIXED_BLOCK_SCALES = (0.840536, 0.687083, 0.993526, 0.991718)
+MIXED_CURVATURES = (-0.9941808581352234, -0.9942655563354492, 0.4874923825263977, 0.19305314123630524)
+MIXED_BLOCK_SCALES = (0.8212733864784241, 0.6864602565765381, 0.9929460287094116, 0.9913827776908875)
 _CURV_EPS = 1e-5
 _CURV_BETA = 0.70
 _ATANH_MAX = 1.0 - 1e-5
@@ -170,6 +170,9 @@ class VQLayer(nn.Module):
         self.sk_epsilon = float(sk_epsilon)
         self.sk_iters = int(sk_iters)
         self.embed = nn.Embedding(self.n_embed, self.dim)
+        # Set by RQLayer: only the final (L3) layer uses mixed selection.
+        self.level = 0
+        self.use_mixed_selection = False
 
     def get_code_embs(self) -> nn.Parameter:
         return self.embed.weight
@@ -209,9 +212,9 @@ class VQLayer(nn.Module):
         return _euclidean_squared(latent, self.get_code_embs())
 
     def _distances(self, latent: torch.Tensor) -> torch.Tensor:
-        # The production codebook is 32-d.  Small diagnostic/test widths keep
-        # the inherited Euclidean path; the mixed mechanism is exactly 4 x 8.
-        if self.dim != BLOCKS * BLOCK_DIM:
+        # L3-only: RQLayer enables this on the final layer.  L1/L2 and small
+        # diagnostic widths stay on the inherited Euclidean path.
+        if not self.use_mixed_selection or self.dim != BLOCKS * BLOCK_DIM:
             return self._euclidean_distances(latent)
         return mixed_curvature_distances(
             latent, self.get_code_embs(), MIXED_CURVATURES, MIXED_BLOCK_SCALES
@@ -384,6 +387,8 @@ class RQLayer(nn.Module):
                 layer = SimVQLayer(size, self.codebook_dim, self.vq_beta, epsilon, iterations, config.fix_code_embs)
             else:
                 raise ValueError(f"Unsupported vq_type: {self.vq_type}")
+            layer.level = level + 1
+            layer.use_mixed_selection = bool(level == self.codebook_num - 1)
             layers.append(layer)
         self.vq_layers = nn.ModuleList(layers)
 
