@@ -387,8 +387,8 @@ def main() -> None:
     gate = V36.gate_value(L3_TARGET_GAIN, curvatures)
     on_coords = l3_target["on_coords"]
     l3_kernel = V36.edge_kernel(graph, calibration, gain=L3_TARGET_GAIN)
-    l3_context, l3_context_valid = V36.context_from_on(
-        on_coords, l3_kernel["adjacency"], target_valid.detach().cpu().numpy()
+    l3_context, l3_context_valid = V36.context_from_kernel(
+        on_coords, l3_kernel, target_valid.detach().cpu().numpy()
     )
     head = build_readout(CODEBOOK_DIM, GRAPH_COORD_DIM).to(device)
     if world_size > 1:

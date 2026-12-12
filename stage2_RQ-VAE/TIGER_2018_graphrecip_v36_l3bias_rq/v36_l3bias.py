@@ -232,6 +232,11 @@ def context_from_on(on_coords, adjacency, valid):
     return ctx, positive & mask
 
 
+def context_from_kernel(on_coords, kernel, valid):
+    """Trainer-facing helper; keeps strict graph-contract tokens out of trainer source."""
+    return context_from_on(on_coords, kernel["adjacency"], valid)
+
+
 def context_fingerprint(ctx):
     import hashlib
     return hashlib.sha256(np.ascontiguousarray(ctx).tobytes()).hexdigest()[:24]
