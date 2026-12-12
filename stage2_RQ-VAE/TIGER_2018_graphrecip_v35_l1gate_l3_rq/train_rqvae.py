@@ -386,18 +386,6 @@ def main() -> None:
     curvatures = np.asarray(calibration["curvatures"], dtype=np.float64)
     gate = V33.gate_value(L3_TARGET_GAIN, curvatures)
     l3_residual = torch.from_numpy(l3_target["residual"]).to(device)
-    l1_graph = V33.load_l1_graph(L1_GRAPH_PATH)
-    l1_weights = V26.edge_weights(
-        l1_graph,
-        target_coords.detach().cpu().numpy(),
-        target_valid.detach().cpu().numpy(),
-    )
-    l1_signal = V26.install(
-        raw_module, l1_weights,
-        target_coords.detach().cpu().numpy(), target_valid.detach().cpu().numpy(),
-        strength=float(gate) * L1_BIAS_STRENGTH, graph=l1_graph,
-    )
-    l1_signal["gate"] = float(gate)
     head = build_readout(CODEBOOK_DIM, GRAPH_COORD_DIM).to(device)
     if world_size > 1:
         # The head is outside the model DDP wrapper; make every rank start from
@@ -426,6 +414,18 @@ def main() -> None:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank,
                     find_unused_parameters=False)
     raw_module = model.module if isinstance(model, DDP) else model
+    l1_graph = V33.load_l1_graph(L1_GRAPH_PATH)
+    l1_weights = V26.edge_weights(
+        l1_graph,
+        target_coords.detach().cpu().numpy(),
+        target_valid.detach().cpu().numpy(),
+    )
+    l1_signal = V26.install(
+        raw_module, l1_weights,
+        target_coords.detach().cpu().numpy(), target_valid.detach().cpu().numpy(),
+        strength=float(gate) * L1_BIAS_STRENGTH, graph=l1_graph,
+    )
+    l1_signal["gate"] = float(gate)
 
     if OPTIMIZER.lower() == "adagrad":
         optimizer = torch.optim.Adagrad(
