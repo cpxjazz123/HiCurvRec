@@ -1,0 +1,199 @@
+{
+  "schema": "genrec.issue1081.stage2/1",
+  "issue": 1081,
+  "lock": "77c69f2efaff92fdc1820790a6577bed3f6df068",
+  "arm": "TIGER_2018_graphrecip_v34_l3guard_rq",
+  "run_id": "stage2_037054dbc32543f59411119197766942",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_037054dbc32543f59411119197766942/TIGER_2018_graphrecip_v34_l3guard_rq/result",
+  "summary": {
+    "issue": 839,
+    "arm": "TIGER_2018_graphrecip_v34_l3guard_rq",
+    "mechanism": "recip_pure_manifold_kernel_l3_delayed_residual",
+    "epochs": 1000,
+    "world_size": 1,
+    "single_card": true,
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue956/graphrecip_k64_base_coords.npz",
+    "target_digest": "49c1d01c69f3eae544dd35c2f3a0760d9333f1f855856be0674c94fb11ee7130",
+    "target_coverage": 0.20681314251159041,
+    "raw_shape": [
+      9922,
+      3
+    ],
+    "sid_shape": [
+      9922,
+      4
+    ],
+    "collision": 0.04686555130014114,
+    "raw_unique": 9457,
+    "raw_total": 9922,
+    "occupancy": {
+      "l1_unique": 252,
+      "l1_max_bucket": 139,
+      "l2_unique": 255,
+      "l2_max_bucket": 253,
+      "l3_unique": 256,
+      "l3_max_bucket": 95
+    },
+    "unique_after_extend": 9922,
+    "head_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_037054dbc32543f59411119197766942/TIGER_2018_graphrecip_v34_l3guard_rq/result/graphcoord_head.pth",
+    "head_sha256": "edcb4acb82e9ee95f889bf8451f39bf9d4472c929d683314afa33b6b63e8644e",
+    "head_meta": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_037054dbc32543f59411119197766942/TIGER_2018_graphrecip_v34_l3guard_rq/result/graphcoord_head.json",
+    "audit_loss": 0.05606626346707344,
+    "audit_swap_delta": 0.000256907194852829,
+    "l3_target": {
+      "schema": "genrec.issue1080.v34_l3guard/1",
+      "rule_id": "target.v34.manifold_kernel_l3_residual",
+      "gain": 0.1,
+      "items": 9922,
+      "valid": 2052,
+      "on_valid": 2052,
+      "phase1_valid": 2052,
+      "frozen_digest": "e3aa6819e4066e12a2c1097f172454d60096a9a7f0c7365318b6a622a66517b1",
+      "target_digest": "f40df2b48f13ee452d70ab49c3eb87651f235ecfcc7d7f8c0c56e613050de939",
+      "l1_l2_bitwise_phase1": true,
+      "phase1_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue956/graphrecip_k64_base_coords.npz",
+      "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue729/motif_recip_mixed_coords.npz",
+      "calibration_sha256": "901f4a83b759075e5d3d4e03dfd20d2b7292e23cadc6d69f859eec600d970c2e",
+      "curvatures": [
+        -0.9943333268165588,
+        -0.994149923324585,
+        0.4974428117275238,
+        0.18547070026397705
+      ],
+      "kernel_min": 0.9048374209862643,
+      "kernel_max": 1.105093711280391,
+      "kernel_mean": 1.0071958266557897,
+      "kernel_weight_all_one": false,
+      "kernel_active": true,
+      "residual_norm": 10.492498397827148,
+      "residual_max_abs": 0.9999999403953552,
+      "residual_peak_before_scale": 29.995065689086914,
+      "residual_scale": 0.033338816802919335,
+      "loss_strength": 0.01,
+      "start_epoch": 500,
+      "phase_a_l3_loss_zero": true
+    }
+  },
+  "layers": {
+    "schema": "genrec.sid_layers/1",
+    "arm": "TIGER_2018_graphrecip_v34_l3guard_rq",
+    "run_id": "stage2_037054dbc32543f59411119197766942",
+    "sid": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_037054dbc32543f59411119197766942/TIGER_2018_graphrecip_v34_l3guard_rq/result/item_sids.json",
+      "sha256": "3839f4947d59c20f2c54928725b1d5a224947dd48c3948597a2d9e99daeb0d3e"
+    },
+    "stage2_run_id": "stage2_037054dbc32543f59411119197766942",
+    "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_037054dbc32543f59411119197766942/TIGER_2018_graphrecip_v34_l3guard_rq/result/item_sids.json",
+    "sid_sha256": "3839f4947d59c20f2c54928725b1d5a224947dd48c3948597a2d9e99daeb0d3e",
+    "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+    "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items": 9922,
+    "pairs": 131837,
+    "l1_hard_er": null,
+    "l1_pos_prefix_hit": null,
+    "l1_neg_prefix_hit": null,
+    "l1_distinct": 252,
+    "distinct_l2_prefixes": 6348,
+    "distinct_trigrams": 9457,
+    "distinct_full": 9922,
+    "l3_collision": 0.04686555130014114,
+    "l4_collision": 0.0,
+    "levels": [
+      {
+        "level": 1,
+        "unique": 252,
+        "collision": 0.9746018947792784
+      },
+      {
+        "level": 2,
+        "unique": 6348,
+        "collision": 0.3602096351542028
+      },
+      {
+        "level": 3,
+        "unique": 9457,
+        "collision": 0.04686555130014114
+      },
+      {
+        "level": 4,
+        "unique": 9922,
+        "collision": 0.0
+      }
+    ],
+    "occupancy": {
+      "l1_unique": 252,
+      "l1_max_bucket": 139,
+      "l2_unique": 255,
+      "l2_max_bucket": 253,
+      "l3_unique": 256,
+      "l3_max_bucket": 95
+    },
+    "l1_signal": null,
+    "l3_signal": {
+      "schema": "genrec.issue1080.v34_l3guard/1",
+      "rule_id": "target.v34.manifold_kernel_l3_residual",
+      "gain": 0.1,
+      "items": 9922,
+      "valid": 2052,
+      "on_valid": 2052,
+      "phase1_valid": 2052,
+      "frozen_digest": "e3aa6819e4066e12a2c1097f172454d60096a9a7f0c7365318b6a622a66517b1",
+      "target_digest": "f40df2b48f13ee452d70ab49c3eb87651f235ecfcc7d7f8c0c56e613050de939",
+      "l1_l2_bitwise_phase1": true,
+      "phase1_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue956/graphrecip_k64_base_coords.npz",
+      "calibration_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue729/motif_recip_mixed_coords.npz",
+      "calibration_sha256": "901f4a83b759075e5d3d4e03dfd20d2b7292e23cadc6d69f859eec600d970c2e",
+      "curvatures": [
+        -0.9943333268165588,
+        -0.994149923324585,
+        0.4974428117275238,
+        0.18547070026397705
+      ],
+      "kernel_min": 0.9048374209862643,
+      "kernel_max": 1.105093711280391,
+      "kernel_mean": 1.0071958266557897,
+      "kernel_weight_all_one": false,
+      "kernel_active": true,
+      "residual_norm": 10.492498397827148,
+      "residual_max_abs": 0.9999999403953552,
+      "residual_peak_before_scale": 29.995065689086914,
+      "residual_scale": 0.033338816802919335,
+      "loss_strength": 0.01,
+      "start_epoch": 500,
+      "phase_a_l3_loss_zero": true
+    },
+    "v26_prefix_comparison": {
+      "l1_equal": 0.0027212255593630314,
+      "l2_prefix_equal": 0.0,
+      "l3_equal": 0.004233017536786938,
+      "full_equal": 0.0,
+      "l3_changed": 9880
+    },
+    "notes": {
+      "l1_hard_er": "unavailable without encoder outputs; Phase 1 also null",
+      "l1_prefix_hits": "diagnostic only, not measured"
+    }
+  },
+  "export": {
+    "checked_at": "2026-12-12T01:41:53+00:00",
+    "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_037054dbc32543f59411119197766942/TIGER_2018_graphrecip_v34_l3guard_rq/result/rqvae_best.pth",
+    "checkpoint_sha256": "7186cfd73626717e24de90cd2d95c4e492174743eb737805b3ec8220ee76bb8f",
+    "differing_items": 0,
+    "items": 9922,
+    "original_differing_items": 0,
+    "original_sid_sha256": "3839f4947d59c20f2c54928725b1d5a224947dd48c3948597a2d9e99daeb0d3e",
+    "rewritten_from_checkpoint": false,
+    "same_l1": 1.0,
+    "same_l3": 1.0,
+    "schema": "genrec.stage2.export_manifest/1",
+    "sid": "results/stage2_RQ-VAE/_runs/stage2_037054dbc32543f59411119197766942/TIGER_2018_graphrecip_v34_l3guard_rq/result/item_sids.json",
+    "sid_sha256": "3839f4947d59c20f2c54928725b1d5a224947dd48c3948597a2d9e99daeb0d3e",
+    "tokens_match": true,
+    "tokens_sha256": "5fd3e7f4270b54c6ec824eca743544b13946d6cd66c585a9fa68f8e6815f2f52",
+    "tree": "results/stage2_RQ-VAE/_runs/stage2_037054dbc32543f59411119197766942/TIGER_2018_graphrecip_v34_l3guard_rq/src"
+  },
+  "sid_sha256": "3839f4947d59c20f2c54928725b1d5a224947dd48c3948597a2d9e99daeb0d3e",
+  "checkpoint_sha256": "7186cfd73626717e24de90cd2d95c4e492174743eb737805b3ec8220ee76bb8f",
+  "deterministic_env": true,
+  "nondeterministic_opt_out": false
+}
