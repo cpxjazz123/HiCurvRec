@@ -24,7 +24,7 @@ import canp
 import geokernel_v36_recip as GK
 import graphcoord as GC
 import graphrecip as GM3
-import zero_diag as ZD
+import k64_coords as K64
 
 SCHEMA = "genrec.issue1096.v39_nodepot/1"
 GATE = 1.0
@@ -55,15 +55,19 @@ def edge_kernel(c: np.ndarray, rows, cols) -> np.ndarray:
     if c.ndim != 1 or rows.shape != cols.shape:
         raise ValueError("node curvature / edge shape mismatch")
     k = np.exp(-(np.abs(c[rows]) + np.abs(c[cols])))
-    if not np.isfinite(k).all() or np.any(k <= 0.0) or np.any(k > 1.0):
-        raise ValueError("node-potential kernel must be finite in (0,1]")
+    diagonal = rows == cols
+    k = np.asarray(k, dtype=np.float64)
+    k[diagonal] = 0.0
+    if not np.isfinite(k).all() or np.any(k[~diagonal] <= 0.0) or np.any(k > 1.0):
+        raise ValueError("node-potential kernel must be finite in (0,1] off-diagonal")
     return k
 
 
 def build_targets(graph, item_ids, calibration: dict, *, phase1_path, g: float = GATE,
                   seed: int = 42, rank: int = 32) -> dict:
     item_ids = np.asarray(item_ids, dtype=np.int64)
-    gate = gate_value(g, calibration["curvatures"])
+    c = node_curvature(calibration)
+    gate = gate_value(g, c)
     if gate == 0.0:
         with np.load(phase1_path, allow_pickle=False) as data:
             arrays = {key: np.asarray(data[key]) for key in data.files}
@@ -74,9 +78,8 @@ def build_targets(graph, item_ids, calibration: dict, *, phase1_path, g: float =
             "identity": {"schema": SCHEMA, "rule_id": "nodepot.v1.zero_gate",
                          "gate": 0.0, "target_digest": str(arrays["content_digest"])},
             "W": base, "K_min": 1.0, "K_max": 1.0, "W_max": 1.0,
-            "node_curvature": node_curvature(calibration),
+            "node_curvature": c,
         }
-    c = node_curvature(calibration)
     base = GM3.reciprocal_adjacency(graph)
     rows = np.repeat(np.arange(base.shape[0], dtype=np.int64), np.diff(base.indptr))
     cols = np.asarray(base.indices, dtype=np.int64)
@@ -88,8 +91,8 @@ def build_targets(graph, item_ids, calibration: dict, *, phase1_path, g: float =
     if peak <= 0.0 or not np.isfinite(peak):
         raise ValueError("empty or non-finite node-potential graph")
     w = w.multiply(1.0 / peak).tocsr()
-    arrays, diag = ZD.build_arrays(w, item_ids, seed=seed, rank=rank)
-    scalars = {"seed": int(seed), "rank": int(rank), "second_order": float(ZD.SECOND_ORDER),
+    arrays, diag = K64.build_arrays(w, item_ids, seed=seed, rank=rank)
+    scalars = {"seed": int(seed), "rank": int(rank), "second_order": float(K64.SECOND_ORDER),
                "graph_sha256": GC.GRAPH_SHA256, "train_sha256": GC.TRAIN_SHA256,
                "items_sha256": GC.ITEMS_SHA256, "metadata_sha256": GC.METADATA_SHA256}
     arrays["content_digest"] = np.asarray(GC._digest_arrays(arrays, scalars))

@@ -9,6 +9,8 @@ TREE = Path(__file__).resolve().parents[1]
 ROOT = TREE.parents[1]
 sys.path.insert(0, str(TREE))
 import geokernel_v36_recip as GK  # noqa: E402
+import graphrecip as GM3  # noqa: E402
+import k64_coords as K64  # noqa: E402
 import nodepot_edgeweight as NP  # noqa: E402
 
 
@@ -42,6 +44,30 @@ def test_on_node_kernel_is_positive_symmetric_normalized(data):
     assert np.array_equal(on["arrays"]["coords"], data["coords"]) is False
     assert np.count_nonzero(on["node_curvature"]) > 0
     assert (on["node_curvature"] > 0).any() and (on["node_curvature"] < 0).any()
+
+
+def test_gate_uses_node_scalar_zero(data):
+    cal = copy.deepcopy(data["cal"])
+    cal["raw"] = np.zeros_like(cal["raw"])
+    out = NP.build_targets(data["graph"], data["ids"], cal, phase1_path=data["target_path"], g=1.0)
+    assert out["gate"] == 0.0
+    assert np.array_equal(out["arrays"]["coords"], data["coords"])
+    assert str(out["arrays"]["content_digest"]) == data["digest"]
+
+
+def test_k64_construction_matches_phase1_target(data):
+    base = GM3.reciprocal_adjacency(data["graph"])
+    arrays, diag = K64.build_arrays(base, data["ids"], seed=42, rank=32)
+    assert np.array_equal(arrays["coords"], data["coords"])
+    assert str(arrays["content_digest"]) == data["digest"]
+    assert diag["svd_k"] == 64
+
+
+def test_kernel_diagonal_explicit_zero(data):
+    c = data["on"]["node_curvature"]
+    k = NP.edge_kernel(c, np.array([0, 1]), np.array([0, 2]))
+    assert k[0] == 0.0
+    assert k[1] > 0.0
 
 
 def test_kernel_gradcheck():
