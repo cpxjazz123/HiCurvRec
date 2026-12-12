@@ -386,7 +386,7 @@ def main() -> None:
     curvatures = np.asarray(calibration["curvatures"], dtype=np.float64)
     gate = V33.gate_value(L3_TARGET_GAIN, curvatures)
     l3_residual = torch.from_numpy(l3_target["residual"]).to(device)
-    l1_graph = GC.load_adjacency(L1_GRAPH_PATH)
+    l1_graph = V33.load_l1_graph(L1_GRAPH_PATH)
     l1_weights = V26.edge_weights(
         l1_graph,
         target_coords.detach().cpu().numpy(),

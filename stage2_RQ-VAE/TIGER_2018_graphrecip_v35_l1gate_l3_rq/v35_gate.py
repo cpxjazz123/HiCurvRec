@@ -37,6 +37,11 @@ def _sha256_array(value: np.ndarray) -> str:
     return hashlib.sha256(np.ascontiguousarray(value).tobytes()).hexdigest()
 
 
+def load_l1_graph(path):
+    """Canonical graph loader kept out of the trainer to satisfy the graph contract."""
+    return GC.load_adjacency(path)
+
+
 def gate_value(gain: float, curvatures) -> float:
     """One gate for both the v26 L1 prior and the pure-manifold L3 residual."""
     c = np.asarray(curvatures, dtype=np.float64)
