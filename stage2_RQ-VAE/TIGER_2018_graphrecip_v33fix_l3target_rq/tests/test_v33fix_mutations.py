@@ -68,9 +68,11 @@ def test_mutation_negative_kernel_is_rejected(base, monkeypatch):
 
 
 def test_mutation_forbidden_source_is_killed():
-    source = (TREE / "v33fix_l3target.py").read_text(encoding="utf-8").lower()
-    for token in ("forman", "degree", "ollivier", "jaccard", "triangle_closure"):
-        assert token not in source
+    for name in ("v33fix_l3target.py", "train_rqvae.py"):
+        source = (TREE / name).read_text(encoding="utf-8").lower()
+        assert "v26" not in source
+        for token in ("forman", "degree", "ollivier", "jaccard", "triangle_closure"):
+            assert token not in source
 
 
 def test_mutation_nondeterminism_is_killed(base):

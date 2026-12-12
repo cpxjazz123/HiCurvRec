@@ -94,6 +94,9 @@ def build_targets(
         identity = {
             "schema": "genrec.issue1077.v33fix.zero_gain/1",
             "rule_id": RULE_ID + ".zero_gain",
+            "requested_gain": float(gain),
+            "effective_gain": 0.0,
+            "zero_curvature": zero_curvature,
             "gain": 0.0,
             "kernel_weight_all_one": True,
             "kernel_active": False,
@@ -144,13 +147,16 @@ def build_targets(
 
     frozen_digest = _sha256_array(X0)
     residual_digest = _sha256_array(residual)
-    combined = hashlib.sha256(
-        frozen_digest.encode() + residual_digest.encode()
-    ).hexdigest() if gain > 0.0 else frozen_digest
+    combined = (
+        hashlib.sha256(frozen_digest.encode() + residual_digest.encode()).hexdigest()
+        if (gain > 0.0 and not zero_curvature)
+        else frozen_digest
+    )
     return {
         "schema": SCHEMA,
         "rule_id": RULE_ID,
         "gain": float(gain),
+        "zero_curvature": zero_curvature,
         "items": int(X0.shape[0]),
         "valid": int(mask.sum()),
         "on_valid": int(on_valid.sum()),

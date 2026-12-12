@@ -50,7 +50,7 @@ def test_g0_is_bitwise_phase1(fixture):
 def test_on_keeps_l1_l2_and_uses_positive_bounded_kernel(fixture):
     on = fixture["on"]
     assert on["l1_l2_bitwise_phase1"] is True
-    assert np.array_equal(on["on_coords"] != fixture["coords"], np.zeros_like(fixture["valid"])) is False
+    assert np.any(on["on_coords"] != fixture["coords"])
     assert on["residual_max_abs"] if "residual_max_abs" in on else np.abs(on["residual"]).max() > 0
     assert on["kernel_active"] is True
     assert 0.0 < on["kernel_min"] <= 1.0 <= on["kernel_max"]
@@ -75,6 +75,10 @@ def test_zero_curvature_kernel_is_unit(fixture):
     assert off["l1_l2_bitwise_phase1"] is True
     assert np.array_equal(off["on_coords"], fixture["coords"])
     assert np.count_nonzero(off["residual"]) == 0
+    assert off["target_digest"] == off["frozen_digest"]
+    assert off["kernel_min"] == 1.0 and off["kernel_max"] == 1.0
+    assert off["on_identity"]["requested_gain"] == 0.1
+    assert off["on_identity"]["effective_gain"] == 0.0
 
 
 def test_non_deterministic_source_is_rejected(fixture):
@@ -91,9 +95,11 @@ def test_non_deterministic_source_is_rejected(fixture):
 
 
 def test_source_has_no_non_manifold_curvature(fixture):
-    source = (TREE / "v33fix_l3target.py").read_text(encoding="utf-8").lower()
-    for token in ("forman", "degree", "ollivier", "jaccard", "triangle_closure"):
-        assert token not in source
+    for name in ("v33fix_l3target.py", "train_rqvae.py"):
+        source = (TREE / name).read_text(encoding="utf-8").lower()
+        assert "v26" not in source
+        for token in ("forman", "degree", "ollivier", "jaccard", "triangle_closure"):
+            assert token not in source
 
 
 def test_l3_loss_only_touches_prediction(fixture):
