@@ -1,0 +1,39 @@
+{
+  "schema": "genrec.issue1108.model_diff/1",
+  "baseline": "stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq",
+  "candidate": "stage2_RQ-VAE/TIGER_2018_graphrecip_v43_mixedselect_rq",
+  "model_file_sha256": {
+    "baseline": {
+      "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+      "model/layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+      "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+      "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c"
+    },
+    "candidate": {
+      "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+      "model/layers.py": "06b163cfa8528d0e6802a61de4043e296215eb4c595cf3a83be32fe85d3737c4",
+      "model/model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+      "model/utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c"
+    }
+  },
+  "changed": [
+    "model/layers.py"
+  ],
+  "unchanged": [
+    "model/__init__.py",
+    "model/model.py",
+    "model/utils.py"
+  ],
+  "changed_symbols": [
+    "VQLayer._distances",
+    "VQLayer._euclidean_distances",
+    "VQLayer.init_codebook"
+  ],
+  "new_module_functions": [
+    "_exp_map",
+    "_mobius_add",
+    "_log_norm",
+    "_block_distance",
+    "mixed_curvature_distances"
+  ]
+}
