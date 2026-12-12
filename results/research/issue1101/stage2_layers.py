@@ -18,6 +18,14 @@ def build_record(tokens, summary: dict, sid_path, sid_sha256: str,
     l2_unique = len({tuple(int(v) for v in row[:2]) for row in tokens})
     l3_unique = len({tuple(int(v) for v in row[:3]) for row in tokens})
     l1_collision = 1.0 - l1_unique / n
+    l1_max = int(max(Counter(int(row[0]) for row in tokens).values()))
+    l2_max = int(max(Counter(int(row[1]) for row in tokens).values()))
+    l3_max = int(max(Counter(int(row[2]) for row in tokens).values()))
+    levels = [
+        {"level": 1, "unique": l1_unique, "collision": 1.0 - l1_unique / n, "max_bucket": l1_max},
+        {"level": 2, "unique": l2_unique, "collision": 1.0 - l2_unique / n, "max_bucket": l2_max},
+        {"level": 3, "unique": l3_unique, "collision": 1.0 - l3_unique / n, "max_bucket": l3_max},
+    ]
     record = {
         "schema": "genrec.issue1101.stage2_layers/1",
         "arm": summary.get("arm"),
@@ -31,9 +39,11 @@ def build_record(tokens, summary: dict, sid_path, sid_sha256: str,
         "distinct_l2_prefixes": int(l2_unique),
         "distinct_trigrams": int(l3_unique),
         "l3_collision": float(1.0 - l3_unique / n),
+        "levels": levels,
         "occupancy": {
-            "l1_unique": int(l1_unique),
-            "l1_max_bucket": int(max(Counter(int(row[0]) for row in tokens).values())),
+            "l1_unique": l1_unique, "l1_max_bucket": l1_max,
+            "l2_unique": l2_unique, "l2_max_bucket": l2_max,
+            "l3_unique": l3_unique, "l3_max_bucket": l3_max,
         },
     }
     return record
