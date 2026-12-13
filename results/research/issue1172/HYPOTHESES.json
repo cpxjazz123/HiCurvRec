@@ -1,0 +1,78 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1172,
+  "inherited_from": null,
+  "updated": "2026-12-14",
+  "hypotheses": [
+    {
+      "id": "H0",
+      "statement": "The 5,586 L3 SID changes are run-to-run optimization noise unrelated to the 155 target-row edits.",
+      "status": "INCONCLUSIVE",
+      "evidence": ["results/research/issue1172/LEAK_EVIDENCE.json"],
+      "origin_issue": 1172,
+      "opened_round": "r01",
+      "last_update": "2026-12-14",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1",
+      "statement": "The 155 moved target rows directly expose changed L3 tokens often enough to cause the 1,240 L1 drop.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue1172/LEAK_EVIDENCE.json"],
+      "origin_issue": 1172,
+      "opened_round": "r01",
+      "last_update": "2026-12-14",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "The target edit is amplified through the shared Stage2 encoder/L3 codebook/assignment; the final Stage3-visible perturbation is 5,586 L3 changes covering 17.51% of target events, not 155 rows.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1172/LEAK_EVIDENCE.json"],
+      "origin_issue": 1172,
+      "opened_round": "r01",
+      "last_update": "2026-12-14",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Stage3's shared T5 token embedding/output softmax couples the changed suffix-token distribution to first-hop L1 logits.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1172/LEAK_EVIDENCE.json"],
+      "origin_issue": 1172,
+      "opened_round": "r01",
+      "last_update": "2026-12-14",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "A changed L3 token changes L1 at inference because the decoder sees the later token.",
+      "status": "REFUTED",
+      "evidence": ["results/research/issue1172/LEAK_EVIDENCE.json"],
+      "origin_issue": 1172,
+      "opened_round": "r01",
+      "last_update": "2026-12-14",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "The moved target rows cross unstable L3 code boundaries because of their target geometry.",
+      "status": "INCONCLUSIVE",
+      "evidence": ["results/research/issue1172/LEAK_EVIDENCE.json"],
+      "origin_issue": 1172,
+      "opened_round": "r01",
+      "last_update": "2026-12-14",
+      "reopen_reason": null
+    },
+    {
+      "id": "H6",
+      "statement": "A curvature-induced cell-locked suffix transport that preserves every (L1,L2) complete suffix multiset will prevent V62_PREFIX_LEAK if the measured token-distribution channel is the cause.",
+      "status": "UNTESTED",
+      "evidence": ["results/research/issue1172/V63_HYPOTHESIS.md", "results/research/issue1172/logs/pytest_v63.log"],
+      "origin_issue": 1172,
+      "opened_round": "r01",
+      "last_update": "2026-12-14",
+      "reopen_reason": null
+    }
+  ]
+}

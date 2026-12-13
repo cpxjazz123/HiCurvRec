@@ -1,0 +1,111 @@
+{
+  "schema": "genrec.issue1172.leak_evidence/1",
+  "issue": 1172,
+  "source_commit": "2e0571526a",
+  "training": false,
+  "stage2": false,
+  "stage3": false,
+  "stage4": false,
+  "r2": false,
+  "inputs": {
+    "phase1_target": {
+      "path": "results/research/issue956/graphrecip_k64_base_coords.npz",
+      "sha256": "e0bb9189e6db2dfa755770a63efec0e61ee915ad0f1a6cf2cc0b015994cf6f23"
+    },
+    "v62_target": {
+      "path": "results/research/issue1167/target/v62_prefanchor_coords.npz",
+      "sha256": "a8055ec664e6d5c9cdae1a7fc94ad5ea8d020751a739ee676c58c5d5e01d41ab"
+    },
+    "phase1_sid": {
+      "path": "results/stage2_RQ-VAE/_runs/stage2_e470cad7baa2487290563e27dc69d40d/TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json",
+      "sha256": "221404d6e4e086514173318cd3c78032fca3df120a3b2c793624f30e5df792e0"
+    },
+    "v62_sid": {
+      "path": "results/stage2_RQ-VAE/_runs/stage2_3727f119348042f7bfb443bf51dbb9a2/TIGER_2018_graphrecip_v62_prefanchor_rq/result/item_sids.json",
+      "sha256": "1aed23ed9ba04d4bb173834d37a7a5dd545b0c708d03bd877161acdf7b3cc833"
+    },
+    "train_interactions": {
+      "path": "results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+      "rows": 131837
+    },
+    "stage3_trainer": {
+      "path": "stage3_T5Train/train_HG-Rec.py",
+      "sha256": "80bf54f1e165b6dc872dc62388e656240448ca282ae599ce6971c12042104f24"
+    },
+    "stage3_beam": {
+      "path": "stage3_T5Train/sid_beam_search.py",
+      "sha256": "e4a788da135f0836de2297642b4e8e6c9aa733f4802140449514255f10e38449"
+    }
+  },
+  "target_delta": {
+    "items": 9922,
+    "valid": 2052,
+    "target_rows_moved": 155,
+    "anchor_rows_moved": 0,
+    "tail_rows_moved": 155,
+    "direct_moved_fraction_of_items": 0.015621850433380368,
+    "tail_moved_fraction": 0.0274773976,
+    "tail_relative_target_norm": 0.0556996587,
+    "target_effective_rank_phase1": 31.83222693882107,
+    "target_effective_rank_v62": 31.828462028425317,
+    "target_top8_energy_phase1": 0.2591358604601803,
+    "target_top8_energy_v62": 0.2617542614326013
+  },
+  "sid_delta": {
+    "l1_changed": 0,
+    "l2_changed": 0,
+    "l3_changed": 5586,
+    "l4_changed": 786,
+    "l3_changed_fraction_of_items": 0.5629913323926627,
+    "complete_sid_unique": 9922,
+    "l3_token_histogram_l1": 6382,
+    "l3_distinct_old": 256,
+    "l3_distinct_new": 232,
+    "l3_prefix_cells": 6171,
+    "l3_prefix_cells_with_same_multiset": 2100,
+    "l3_prefix_cells_with_changed_multiset": 4071
+  },
+  "stage3_exposure": {
+    "all_target_events": 131837,
+    "changed_l3_items": 5586,
+    "changed_l3_target_events": 23086,
+    "changed_l3_target_fraction": 0.17511017392689457,
+    "direct_moved_items_with_changed_l3": 154,
+    "direct_moved_target_events": 873,
+    "direct_moved_target_fraction": 0.006621813299756517,
+    "rebalanced_only_items": 5432,
+    "rebalanced_only_target_events": 22213,
+    "rebalanced_only_target_fraction": 0.16848836062713807,
+    "changed_l3_mean_target_frequency": 4.132832080200501,
+    "all_mean_target_frequency": 13.28734126184237
+  },
+  "stage3_v62": {
+    "layer_hits": {
+      "L1": 10364,
+      "L2": 3134,
+      "L3": 2391,
+      "full": 1897
+    },
+    "phase1_layer_hits": {
+      "L1": 11604,
+      "L2": 3732,
+      "L3": 2788,
+      "full": 2136
+    },
+    "delta": {
+      "L1": -1240,
+      "L2": -598,
+      "L3": -397,
+      "full": -239
+    },
+    "recall@10": 0.07657839496205393,
+    "per_query_attribution": "ATTRIBUTION_UNDERPOWERED_COUNT_ONLY"
+  },
+  "interpretation": {
+    "direct_exposure": "155 target rows are only 873/131,837 = 0.66% of Stage3 target events; direct exposure alone is too small to explain a 1,240 L1 drop.",
+    "observable_amplification": "The exported v62 SID changes 5,586 L3 codes (56.30% of items), covering 23,086/131,837 = 17.51% of target events; 4,071/6,171 prefix cells change their L3 token multiset.",
+    "causal_boundary": "Single-seed/COUNT_ONLY cannot attribute which parameter or query caused the drop; the exact optimizer path is INCONCLUSIVE. The measured Stage3-visible delta is the 5,586/17.51% suffix perturbation, not the 155 target rows.",
+    "v63_response": "The v63 cell-lock makes the per-(L1,L2) complete suffix multiset exactly Phase-1, so the measured token-histogram and per-cell multiset channels are zero by construction; if L1 still drops, the residual is item-association/decoder coupling, not token marginal distribution."
+  }
+}

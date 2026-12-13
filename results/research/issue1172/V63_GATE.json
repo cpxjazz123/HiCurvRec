@@ -1,0 +1,38 @@
+{
+  "schema": "genrec.issue1172.v63_gate/1",
+  "issue": 1172,
+  "hypothesis": "v63_cell_locked_curvature_suffix",
+  "scope": "stage2_only",
+  "training": false,
+  "stage3_rerank": false,
+  "postprocess": false,
+  "tuning": false,
+  "gate": {
+    "mechanism_stage2_only": {
+      "pass": true,
+      "evidence": "V63_HYPOTHESIS.md: target/export cell permutation only"
+    },
+    "causal_token_explanation": {
+      "pass": true,
+      "evidence": "DIAGNOSIS.md: 5586 L3 SID changes, 17.51% of Stage3 target events; H1 refuted, H2/H3 supported"
+    },
+    "pre_registered_stage3_falsifier": {
+      "pass": true,
+      "evidence": "L1 >= 11,604 and full > 2,136; L1 lower => V63_PREFIX_LEAK"
+    },
+    "off_bitwise_and_on_not_selection_addend": {
+      "pass": true,
+      "evidence": "zero flow returns exact T0/SID; curvature only defines a within-cell permutation"
+    },
+    "no_rerank_or_postprocess_proof": {
+      "pass": true,
+      "evidence": "no Stage3 change; export only"
+    },
+    "single_run_no_tuning_protocol": {
+      "pass": true,
+      "evidence": "closed eta, fixed K=64, no threshold scan"
+    }
+  },
+  "status": "GATE_PASS_HYPOTHESIS_ONLY",
+  "v62_frozen": true
+}
