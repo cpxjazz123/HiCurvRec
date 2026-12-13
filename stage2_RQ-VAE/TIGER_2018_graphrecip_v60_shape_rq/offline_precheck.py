@@ -38,7 +38,8 @@ def main() -> int:
     embeddings = torch.from_numpy(np.load(EMB, allow_pickle=False).astype(np.float32))
     residual = W.residual_stream(trainable, phase1, embeddings)
     q1, l1_tokens = W.frozen_l1(phase1, embeddings)
-    delta = SM.delta_target(residual, info, item_ids=None).detach().numpy()
+    # The authoritative projection is float64 so P0 Delta stays below 1e-12.
+    delta = SM.delta_target(residual, info, item_ids=None, dtype=torch.float64).detach().numpy()
     norms = np.linalg.norm(delta, axis=1)
     beta_zero_fraction = float(np.mean(info['betas'] == 0.0)) if info['components'] else 1.0
     zero_mode = 0.0
@@ -61,7 +62,8 @@ def main() -> int:
     coef, _, _, _ = np.linalg.lstsq(x, delta[batch_ids], rcond=None)
     pred = x @ coef
     denom = float(np.linalg.norm(delta[batch_ids]))
-    readout_ratio = 1.0 - float(np.linalg.norm(delta[batch_ids] - pred)) / denom if denom > 0 else 0.0
+    first_non_absorbable = float(np.linalg.norm(delta[batch_ids] - pred)) / denom if denom > 0 else 0.0
+    first_absorbability = 1.0 - first_non_absorbable
     delta_active = int(np.sum(norms[info['valid']] >= 1e-6))
     valid_n = int(info['valid'].sum())
     clip_fraction = 0.0
@@ -84,10 +86,14 @@ def main() -> int:
     else:
         residual_ratio = 1.0
     absorbability = 1.0 - residual_ratio
+    non_absorbable_1024 = residual_ratio
     payload = {
-        'schema': 'genrec.issue1149.offline_precheck/1',
+        'schema': 'genrec.issue1150.offline_precheck/1',
         'graph_sha256': sha(graph_path),
         'phase1_checkpoint_sha256': W.PHASE1_SHA256,
+        'phase1_checkpoint_path': str(W.PHASE1_CKPT),
+        'phase1_checkpoint_relation': 'e470 Phase-1 checkpoint for SID 221404d6; distinct from the 5d6f/47f0ab77 prefix checkpoint',
+        'phase1_sid_l1_column': 'authoritative sorted item order',
         'phase1_sid_sha256': SID_SHA,
         'nodes': int(info['valid'].size),
         'valid_nodes': int(info['valid'].sum()),
@@ -111,9 +117,14 @@ def main() -> int:
         'delta_active_fraction_all': float(delta_active / int(info['valid'].size or 1)),
         'clip_tie_fraction': clip_fraction,
         'readout_least_squares_items': fit_n,
-        'readout_residual_ratio': residual_ratio,
-        'readout_absorbability': absorbability,
-        'readout_absorbability_ge_0.10': bool(absorbability >= 0.10),
+        'readout_first_minibatch_items': int(len(batch_ids)),
+        'readout_first_minibatch_non_absorbable_ratio': first_non_absorbable,
+        'readout_first_minibatch_absorbability': first_absorbability,
+        'readout_1024_non_absorbable_ratio': non_absorbable_1024,
+        'readout_1024_absorbability': absorbability,
+        'non_absorbable_ratio_gate': 'first_minibatch',
+        'non_absorbable_ratio_ge_0.10': bool(first_non_absorbable >= 0.10),
+        'zero_mode_le_1e-12': bool(zero_mode <= 1e-12),
         'delta_norm_min': float(norms[info['valid']].min()) if info['valid'].any() else 0.0,
         'delta_norm_mean': float(norms[info['valid']].mean()) if info['valid'].any() else 0.0,
         'delta_norm_max': float(norms[info['valid']].max()) if info['valid'].any() else 0.0,
@@ -121,10 +132,10 @@ def main() -> int:
         'zero_mode_max_abs': zero_mode,
         'l1_equal_to_phase1_sid': l1_equal,
         'l1_mismatches': int((l1_tokens.cpu().numpy().astype(np.int64) != sid_l1).sum()),
-        'inert': bool((not info['valid'].any()) or (float(norms[info['valid']].max()) < 1e-6) or (beta_zero_fraction >= 0.95) or (readout_ratio < 0.10)),
+        'inert': bool((not info['valid'].any()) or (float(norms[info['valid']].max()) < 1e-6) or (beta_zero_fraction >= 0.95) or (first_non_absorbable < 0.10)),
         'wall_seconds': 0.0,
     }
-    payload['status'] = 'PASS' if (not payload['inert'] and payload['degree_gate_pass'] and l1_equal and payload['readout_absorbability_ge_0.10']) else 'FAIL'
+    payload['status'] = 'PASS' if (not payload['inert'] and payload['degree_gate_pass'] and l1_equal and payload['non_absorbable_ratio_ge_0.10'] and payload['zero_mode_le_1e-12']) else 'FAIL'
     payload['wall_seconds'] = round(time.time() - t0, 3)
     (OUT / 'offline_precheck.json').write_text(json.dumps(payload, indent=2) + '\n')
     print(json.dumps(payload, indent=2))

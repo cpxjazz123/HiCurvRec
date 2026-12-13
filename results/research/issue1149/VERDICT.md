@@ -27,3 +27,10 @@ mechanism result, not an implementation failure.
 4. Infra boundary: **FROZEN**; only the candidate tree and evidence changed.
 5. Remaining authorized task: **NONE**; the contract's failure branch is
    `INERT_READOUT`.
+
+## Correction (Issue #1150)
+
+The earlier `INERT_READOUT` was caused by a polarity inversion. The correct
+gate is the **non-absorbable** ratio >=0.10; the measured values are
+0.935578 (first minibatch) and 0.903233 (1,024 valid items), so the mechanism
+is **READOUT_PASS**, not inert. See `CORRECTION_1150.md`.

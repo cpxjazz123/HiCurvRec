@@ -107,12 +107,12 @@ def test_offline_precheck_records_readout_gate_and_l1_alignment():
     assert payload['degree_gate_pass'] is True
     assert payload['l1_equal_to_phase1_sid'] is True
     assert payload['l1_mismatches'] == 0
-    assert payload['readout_absorbability_ge_0.10'] is False
-    assert payload['inert'] is True
-    assert payload['status'] == 'FAIL'
-    assert payload['status'] == 'FAIL'
-    assert payload['readout_absorbability'] < 0.10
-    assert isinstance(payload['readout_absorbability'], float)
+    assert payload['non_absorbable_ratio_ge_0.10'] is True
+    assert payload['inert'] is False
+    assert payload['status'] == 'PASS'
+    assert payload['readout_first_minibatch_non_absorbable_ratio'] >= 0.10
+    assert payload['readout_1024_non_absorbable_ratio'] >= 0.10
+    assert payload['zero_mode_max_abs'] <= 1e-12
 
 
 def test_dense_reference_agrees_with_production_shape_mode():

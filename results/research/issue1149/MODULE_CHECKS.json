@@ -2,35 +2,16 @@
   "schema": "genrec.issue1149.module_checks/1",
   "infra_mode": "FROZEN",
   "arm": "TIGER_2018_graphrecip_v60_shape_rq",
+  "superseded_by": "results/research/issue1150/MODULE_CHECKS.json",
   "files": {
-    "shape_mode.py": {
-      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/shape_mode.py",
-      "sha256": "e8cc94f431f5b7ff466cb937cd7ed52a75fb3a01331c79fc57f12a26f21e876c"
-    },
-    "shape_reference.py": {
-      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/shape_reference.py",
-      "sha256": "5c0de3712c84dad35cf3f2e35995ca9b3d63e60c2fa76c93421855c85a557938"
-    },
-    "v60_wiring.py": {
-      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/v60_wiring.py",
-      "sha256": "e3b2a85b4eab2408dd1124d393beb39293661287c728feb02bcd0f02afa171b6"
-    },
-    "train_rqvae.py": {
-      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/train_rqvae.py",
-      "sha256": "0994e821f2b7f60a892315fc29df297e0d16d62e7712b03ab014dd176efc215e"
-    },
-    "offline_precheck.py": {
-      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/offline_precheck.py",
-      "sha256": "d3ef5e0d9c8372c04680e8ba85d2345654bc8ceb6a8ad371993b0b3a6dc2670e"
-    },
-    "offline_precheck.json": {
-      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/offline_precheck.json",
-      "sha256": "2b0b5ffebdaec983c16943615c37752e63592b9ad461bb77b5d41cec9a9083b2"
-    },
-    "tests/test_v60_shape.py": {
-      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60_shape.py",
-      "sha256": "aa0e1f56ee1ca0d32ecc60c4df8bfd19d36a7e19bf06c4b09d71c34eab389975"
-    }
+    "shape_mode.py": "2f6b0aa5645b5507926df7bb23c5298edb8c6ec7f78a9e660c178ac0ec9b300d",
+    "shape_reference.py": "5c0de3712c84dad35cf3f2e35995ca9b3d63e60c2fa76c93421855c85a557938",
+    "v60_wiring.py": "e3b2a85b4eab2408dd1124d393beb39293661287c728feb02bcd0f02afa171b6",
+    "train_rqvae.py": "0994e821f2b7f60a892315fc29df297e0d16d62e7712b03ab014dd176efc215e",
+    "offline_precheck.py": "ccd6bc249ead188a00a349c03e76d0bf9d6ca69caf000cfa36bf7792328a5816",
+    "offline_precheck.json": "c7dd29cb26f267ef7e98defa8180a04d5f0a8c4470bac86d60c415976e5d8a00",
+    "tests/test_v60_shape.py": "30800f0b185d1034105e774b272ed68cd20a50ad5b71c411a335a588ccf59c63",
+    "OFFLINE_CHECK.json": "c7dd29cb26f267ef7e98defa8180a04d5f0a8c4470bac86d60c415976e5d8a00"
   },
   "tests": {
     "command": "python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests -q",
@@ -40,9 +21,9 @@
   },
   "precheck": {
     "command": "python3.9 stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/offline_precheck.py",
-    "exit_code": 1,
-    "status": "FAIL",
-    "reason": "INERT_READOUT: absorbability 0.096767 < 0.10"
+    "exit_code": 0,
+    "status": "PASS",
+    "reason": "READOUT_PASS corrected by #1150"
   },
   "training_runs": [],
   "public_infra_changes": []

@@ -201,10 +201,12 @@ def component_means(residual, target: dict, item_ids=None, *, u_override=None) -
     return out
 
 
-def delta_target(residual, target: dict, component_mean=None, item_ids=None, *, u_override=None) -> "torch.Tensor":
+def delta_target(residual, target: dict, component_mean=None, item_ids=None, *, u_override=None, dtype=None) -> "torch.Tensor":
     """Per-item rank-32 Delta_i = beta_C * P0_C[u_C(i) * r_i]."""
     import torch
     r = residual if torch.is_tensor(residual) else torch.as_tensor(residual)
+    if dtype is not None:
+        r = r.to(dtype=dtype)
     ids = None if item_ids is None else torch.as_tensor(item_ids, dtype=torch.long, device=r.device)
     u = torch.as_tensor(target["u"] if u_override is None else u_override, dtype=r.dtype, device=r.device)
     beta = torch.as_tensor(target["beta_item"], dtype=r.dtype, device=r.device)

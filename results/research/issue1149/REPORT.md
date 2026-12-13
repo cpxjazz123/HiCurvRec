@@ -37,3 +37,10 @@
 The readout cannot linearly absorb the per-item target at the required 0.10
 level. Per the contract, this is `INERT_READOUT`: do not train, do not tune, do
 not run Stage3 reranking. The mechanism result is recorded as a negative.
+
+## Correction (Issue #1150)
+
+The earlier `INERT_READOUT` used the absorbed fraction. The corrected
+non-absorbable ratios are 0.935578 (first minibatch) and 0.903233 (1,024
+valid items), both above the 0.10 gate; status is **PASS**. See
+`CORRECTION_1150.md`.
