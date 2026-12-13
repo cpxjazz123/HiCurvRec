@@ -114,3 +114,44 @@ def build_head(input_dim: int = 32) -> nn.Linear:
     nn.init.xavier_normal_(head.weight)
     nn.init.zeros_(head.bias)
     return head
+
+
+def frozen_residual(phase1: RQVAE, embeddings: torch.Tensor) -> torch.Tensor:
+    """Phase-1 residual r0 = z0 - q1; detached and never updated."""
+    with torch.no_grad():
+        z0 = phase1.encoder(embeddings)
+        q1, _ = frozen_l1(phase1, embeddings)
+        return (z0 - q1).detach()
+
+
+def build_frozen_delta(phase1: RQVAE, embeddings: torch.Tensor, shape: dict,
+                       item_arm, permuted_u) -> dict:
+    """Build the external frozen true/permuted Delta targets from Phase-1 r0."""
+    import shape_mode as SM
+    r0 = frozen_residual(phase1, embeddings)
+    arm = torch.as_tensor(item_arm, dtype=torch.bool, device=r0.device)
+    true = SM.delta_target(r0, shape, dtype=torch.float64).detach()
+    perm = SM.delta_target(r0, shape, u_override=permuted_u, dtype=torch.float64).detach()
+    selected = torch.where(arm[:, None], perm, true).detach()
+    return {'r0': r0, 'true': true, 'permuted': perm, 'selected': selected}
+
+
+def direction_cosine(head, residual, target, valid) -> float:
+    """cos(grad_r L_aux, -r); values near 1 mean a pure contraction direction."""
+    import shape_mode as SM
+    r = residual.detach().clone().requires_grad_(True)
+    loss = SM.shape_loss(head, r, target, valid, weight=1.0)
+    grad = torch.autograd.grad(loss, r, create_graph=False)[0]
+    dot = float((grad * (-r)).sum().detach())
+    den = float((grad.norm() * r.norm()).detach())
+    return 0.0 if den <= 1e-12 else dot / den
+
+
+def collapse_gate(live_residual, frozen_residual_tensor, *, min_ratio: float = 0.7) -> dict:
+    """Future-run gate: mean||r|| >= min_ratio * mean||r0||."""
+    live = float(live_residual.detach().norm(dim=1).mean())
+    base = float(frozen_residual_tensor.detach().norm(dim=1).mean())
+    ratio = live / base if base > 1e-12 else 0.0
+    return {'mean_live_norm': live, 'mean_frozen_norm': base,
+            'ratio': ratio, 'min_ratio': float(min_ratio),
+            'pass': bool(ratio >= float(min_ratio))}

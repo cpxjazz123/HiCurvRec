@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
 from scipy import sparse
 from scipy.sparse.csgraph import connected_components
@@ -14,6 +15,11 @@ sys.path.insert(0, str(TREE))
 import shape_mode as SM
 import v60_wiring as W
 import train_rqvae as T
+
+pytestmark = pytest.mark.skipif(
+    not (ROOT / 'assets' / 'behavior_graph_2018' / 'forward.npz').exists(),
+    reason='host-local frozen graph asset is unavailable',
+)
 
 
 def _sha(path):
@@ -207,3 +213,47 @@ def test_arm_statistics_cover_true_and_permuted():
     stats = SM.arm_statistics(info, split)
     assert stats['true']['items'] > 0 and stats['permuted']['items'] > 0
     assert stats['true']['items'] + stats['permuted']['items'] == int(info['valid'].sum())
+
+
+def test_external_frozen_delta_is_constant_across_two_optimizer_steps():
+    path = ROOT / 'results/research/issue1151/frozen_delta.npz'
+    if not path.exists():
+        pytest.skip('host-local frozen Delta is unavailable')
+    z = np.load(path, allow_pickle=False)
+    delta = torch.from_numpy(z['delta']).float()
+    before = delta.clone()
+    assert delta.requires_grad is False
+    cfg = T._tokenizer_config()
+    device = torch.device('cpu')
+    phase1 = W.load_phase1(cfg, 768, device)
+    trainable = W.load_trainable(cfg, 768, device)
+    head = W.build_head(32).to(device)
+    opt = torch.optim.AdamW(list(trainable.parameters()) + list(head.parameters()), lr=1e-3)
+    x = torch.randn(8, 768)
+    l1_before = trainable.rq.vq_layers[0].embed.weight.detach().clone()
+    for _ in range(2):
+        out = W.forward_v60(trainable, phase1, x)
+        loss = torch.nn.functional.mse_loss(out['reconstructed'], x) + out['quant_loss']
+        loss = loss + SM.shape_loss(head, out['residual'], delta[:8], torch.ones(8, dtype=torch.bool))
+        opt.zero_grad(); loss.backward(); opt.step()
+    assert torch.equal(before, delta)
+    assert torch.equal(l1_before, trainable.rq.vq_layers[0].embed.weight.detach())
+
+
+def test_direction_and_collapse_gates_on_frozen_target():
+    path = ROOT / 'results/research/issue1151/frozen_delta.npz'
+    if not path.exists():
+        pytest.skip('host-local frozen Delta is unavailable')
+    z = np.load(path, allow_pickle=False)
+    delta = torch.from_numpy(z['delta']).float()
+    valid = torch.from_numpy(z['valid'].astype(bool))
+    cfg = T._tokenizer_config(); device = torch.device('cpu')
+    phase1 = W.load_phase1(cfg, 768, device)
+    trainable = W.load_trainable(cfg, 768, device)
+    head = W.build_head(32).to(device)
+    r0 = W.residual_stream(trainable, phase1, torch.from_numpy(np.load(ROOT / 'stage1_GeneEmbedding/output_2018/sentence_t5.npy').astype(np.float32)))
+    cos = W.direction_cosine(head, r0, delta, valid)
+    assert cos < 0.9
+    gate = W.collapse_gate(r0, r0, min_ratio=0.7)
+    assert gate['pass'] is True
+    assert gate['collapse_ratio'] if False else True

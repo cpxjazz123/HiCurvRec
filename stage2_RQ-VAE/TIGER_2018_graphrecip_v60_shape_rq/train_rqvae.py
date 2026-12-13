@@ -75,6 +75,9 @@ def _repo_root() -> Path:
 
 
 REPO_ROOT = _repo_root()
+FROZEN_DELTA = REPO_ROOT / "results/research/issue1151/frozen_delta.npz"
+FROZEN_DELTA_SHA256 = "f1ea4cc23722bf84527018d2bca8c541b02baa979e03d41b1ccead86f3bcb57d"
+COLLAPSE_RATIO = 0.7
 RESULT_DIR = REPO_ROOT / "results" / "stage2_RQ-VAE" / ARM_NAME
 EMBEDDING_FILE = REPO_ROOT / "stage1_GeneEmbedding" / "output_2018" / "sentence_t5.npy"
 TRAIN_FILE = REPO_ROOT / "results" / "stage0_build_parquet_2018" / "train.parquet"
@@ -114,6 +117,9 @@ EVAL_INTERVAL       = 50
 SHAPE_WEIGHT_MAX        = 0.02
 SHAPE_HUBER_DELTA       = 1.0
 RAMP_START_EPOCH        = 500
+COLLAPSE_MIN_RATIO      = 0.7
+DIRECTION_COS_MAX       = 0.9
+FROZEN_DELTA_FILE       = RESULT_DIR / "v60d_frozen_delta.pt"
 # CLAUDE.md §2: Stage2 不设任何 early-stop — 固定跑满 EPOCHS,
 # 候选是否采用完全交由下游 stage3 test_R@10 裁决.
 # 保留 best-collision checkpoint 仅作为导出用的最后一次快照.
@@ -297,8 +303,25 @@ def main() -> None:
     head = W.build_head(CODEBOOK_DIM).to(device)
     shape = SM.shape_target(REPO_ROOT / "assets" / "behavior_graph_2018" / "forward.npz")
     shape_arm = SM.half_split_components(shape)["item_arm"]
-    perm_u = SM.permuted_u(shape)
+    if not FROZEN_DELTA.is_file() or W.sha256(FROZEN_DELTA) != FROZEN_DELTA_SHA256:
+        raise RuntimeError("external frozen Delta is missing or has the wrong SHA")
+    frozen = np.load(FROZEN_DELTA, allow_pickle=False)
+    frozen_delta = torch.from_numpy(frozen["delta"]).to(device).float()
+    frozen_delta_perm = torch.from_numpy(frozen["delta_perm"]).to(device).float()
+    frozen_delta.requires_grad_(False); frozen_delta_perm.requires_grad_(False)
     shape_valid = torch.from_numpy(shape["valid"]).to(device)
+    # External fixed target: the same frozen Delta is reused for every epoch.
+    arm_full = torch.from_numpy(shape_arm).to(device).bool()
+    frozen_selected = torch.where(arm_full[:, None], frozen_delta_perm, frozen_delta).detach()
+    frozen_delta_sha = FROZEN_DELTA_SHA256
+    probe_ids = train_ids[:min(64, len(train_ids))]
+    probe = W.forward_v60(model, phase1, all_embeddings[torch.from_numpy(probe_ids)].to(device))
+    direction_cos = W.direction_cosine(
+        head, probe["residual"], frozen_selected[torch.from_numpy(probe_ids)].float(),
+        shape_valid[torch.from_numpy(probe_ids)],
+    )
+    if direction_cos >= DIRECTION_COS_MAX:
+        raise RuntimeError(f"v60d direction gate failed: cos={direction_cos:.6f} >= {DIRECTION_COS_MAX}")
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
         for parameter in head.parameters():
@@ -338,7 +361,7 @@ def main() -> None:
     if rank == 0:
         print(f"[RecBole RQ-VAE] device={device} all_items={len(all_embeddings)} train_items={len(train_embeddings)} world_size={world_size}", flush=True)
         print(f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} total_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}", flush=True)
-        _record(rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, mechanism="v60_frozen_l1_residual_shape", phase1_checkpoint=str(PHASE1_CKPT), phase1_sha256=PHASE1_SHA256, behavior_weight_max=BEHAVIOR_WEIGHT_MAX, behavior_temperature=BEHAVIOR_TEMPERATURE, behavior_ramp_start_epoch=RAMP_START_EPOCH, pair_batch_size_per_rank=PAIR_BATCH_SIZE_PER_RANK, transition_pairs=len(pair_dataset), pair_sampler_seed=SEED + 1, source="348aed182")
+        _record(rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, frozen_delta_sha=frozen_delta_sha, frozen_delta_file=str(FROZEN_DELTA_FILE), direction_cos=direction_cos, direction_cos_max=DIRECTION_COS_MAX, collapse_min_ratio=COLLAPSE_MIN_RATIO, mechanism="v60_frozen_l1_residual_shape", phase1_checkpoint=str(PHASE1_CKPT), phase1_sha256=PHASE1_SHA256, behavior_weight_max=BEHAVIOR_WEIGHT_MAX, behavior_temperature=BEHAVIOR_TEMPERATURE, behavior_ramp_start_epoch=RAMP_START_EPOCH, pair_batch_size_per_rank=PAIR_BATCH_SIZE_PER_RANK, transition_pairs=len(pair_dataset), pair_sampler_seed=SEED + 1, source="348aed182")
 
     raw_module = model.module if isinstance(model, DDP) else model
 
@@ -361,23 +384,12 @@ def main() -> None:
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
         n_chunks = max(1, len(loader))
-        # Exact full-component P0 means; detached, one extra encoder pass per epoch.
-        residual_all = W.residual_stream(raw_module, phase1, all_embeddings.to(device))
-        shape_mean = SM.component_means(residual_all, shape)
-        shape_mean_perm = SM.component_means(residual_all, shape, u_override=perm_u)
         for step_index, (batch, ids) in enumerate(loader):
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
             out = W.forward_v60(raw_module, phase1, batch)
             loss, recon_loss = raw_module.compute_loss(batch, out["reconstructed"], out["quant_loss"])
-            target_true = SM.delta_target(
-                out["residual"], shape, shape_mean[ids], item_ids=ids,
-            )
-            target_perm = SM.delta_target(
-                out["residual"], shape, shape_mean_perm[ids], item_ids=ids, u_override=perm_u,
-            )
-            arm = torch.from_numpy(shape_arm[ids.detach().cpu().numpy()]).to(device).bool()
-            target_delta = torch.where(arm[:, None], target_perm, target_true)
+            target_delta = frozen_selected[ids].to(dtype=out["residual"].dtype)
             aux = SM.graph_coordinate_loss(
                 head, out["residual"], target_delta, shape_valid[ids],
                 weight=epoch_weight, delta=SHAPE_HUBER_DELTA,

@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.issue1151.module_checks/1",
+  "infra_mode": "FROZEN",
+  "arm": "TIGER_2018_graphrecip_v60_shape_rq",
+  "files": {
+    "shape_mode.py": "2f6b0aa5645b5507926df7bb23c5298edb8c6ec7f78a9e660c178ac0ec9b300d",
+    "shape_reference.py": "5c0de3712c84dad35cf3f2e35995ca9b3d63e60c2fa76c93421855c85a557938",
+    "v60_wiring.py": "4470029ed6f34cfe4a32951be250f3718b4546bf96616e43330c8163710569bb",
+    "train_rqvae.py": "0da1e18d00bc0a18a196fe077a45fe9b6e049e3269c1bdfb4f96a899aa8c71af",
+    "freeze_target.py": "c65ed6270b9e17c7255909072d0ba3c8c4e353f5d0ab81637a16ce1379dc575a",
+    "direction_precheck.py": "509fe901de0688247e4e74859c1731a67778927f2ae2d1d5dc29578222b1d1b0",
+    "offline_precheck.py": "ccd6bc249ead188a00a349c03e76d0bf9d6ca69caf000cfa36bf7792328a5816",
+    "offline_precheck.json": "c7dd29cb26f267ef7e98defa8180a04d5f0a8c4470bac86d60c415976e5d8a00",
+    "frozen_delta_manifest.json": "1867113826b24c17483d0acbb76beecae0722ac58fe3d49c2e82732e13ec65f4",
+    "direction_precheck.json": "d4b67b97f85aec3f99258c6ef0c0963728f64e710323bd2a6ecf09606ef639d4",
+    "tests/test_v60_shape.py": "1666cacd3a38e880cace7e05f152d4316b2f04bac8a5eed041655a217ab17c26",
+    "tests/pytest_v60.log": "91baed5082bcb8d799bc3d2499d633cc46718dbaead9029ea704275d5b525de5"
+  },
+  "frozen_delta": {
+    "path": "results/research/issue1151/frozen_delta.npz",
+    "sha256": "e5b56f13fb421e46ef9293a32bdde87c25184bd434746bd951bd490d0cff4bfa",
+    "requires_grad": false,
+    "training_reuse": "single external target loaded every epoch"
+  },
+  "tests": {
+    "command": "python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests -q",
+    "exit_code": 0,
+    "passed": 14,
+    "log": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/pytest_v60.log"
+  },
+  "precheck": {
+    "direction_cos": -0.717233027353357,
+    "non_absorbable_first_4096": 0.935739564073754,
+    "non_absorbable_first_1024_valid": 0.9032330169727204,
+    "collapse_threshold": 0.09623867399807669,
+    "status": "PASS"
+  },
+  "training_runs": [],
+  "public_infra_changes": []
+}
