@@ -7,7 +7,7 @@
   certified Chebyshev upper bound, dense/sparse `expm` checks, end-to-end
   zero-flow, whole-row multiset assertions, known-graph truth table, real-graph
   preflight.
-- **Tests:** `10 passed` in `pytest_v63.txt`; exit 0.
+- **Tests:** `11 passed` in `pytest_v63.txt`; exit 0.
 - **Real graph:** reciprocal-forward `A=B.*B^T`, `3,578` edges, `1,580` moved
   rows, Pearson `0.0519684904`, Spearman `0.0512591990`.
 - **Spectral:** `lam0=1.9999999999999987`, `lamk=1.999999999999998`,

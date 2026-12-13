@@ -83,4 +83,4 @@ the zero-flow target/SID identity, per-cell multiset preservation, constant/zero
 curvature identity, a finite nonzero target, the `F_orth` truth table, dense
 `expm` accuracy on a connected fixture, a sparse real-graph accuracy check, and
 the real-graph non-idle/degree-confound preflight; the log is
-`logs/pytest_v63.log` (10 passed). No trainer or Stage3 run is authorized.
+`logs/pytest_v63.log` (11 passed). No trainer or Stage3 run is authorized.

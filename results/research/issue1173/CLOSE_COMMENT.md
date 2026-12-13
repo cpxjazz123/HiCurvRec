@@ -7,7 +7,7 @@
   `lamk=1.999999999999998`; `lamU=2.0` is asserted and used for both
   Chebyshev heat kernels. Dense `expm` on a connected fixture and sparse
   `expm_multiply` on the real graph both pass `<=1e-10`.
-- Prototype tests: `10 passed`, exit 0 (`pytest_v63.txt`). Covers end-to-end
+- Prototype tests: `11 passed`, exit 0 (`pytest_v63.txt`). Covers end-to-end
   zero flow (`eta=0`, all `kappa=0`, all `kappa=c`), whole-row multiset per
   `(L1,L2)` cell, exact `F/F_orth` truth table, and real-graph preflight
   (`1,580` moved rows; Pearson `0.0519684904`, Spearman `0.0512591990`).

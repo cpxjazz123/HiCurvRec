@@ -19,7 +19,7 @@
   Phase 1. L1/L2 assignments and the codebook cost are untouched.
 - Zero flow is a bitwise `T0` / four-code SID copy.
 - Prototype and zero-flow tests are under `v63_operator.py` and `tests/`;
-  log: 10 passed.
+  log: 11 passed.
 - Falsifier: `L1 >= 11,604` and `full > 2,136`; otherwise prefix leak/negative.
 
 ## Boundary

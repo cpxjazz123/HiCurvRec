@@ -149,6 +149,24 @@ def test_real_nonzero_kappa_produces_finite_target():
     assert meta["lambda_max_upper"] == 2.0
 
 
+def test_spectral_overflow_is_rejected(monkeypatch):
+    # Force the independent spectral estimate over the certified bound; the
+    # operator must fail closed instead of accepting an invalid Chebyshev scale.
+    n = 4
+    g = _simple_graph(n, [(0, 1), (1, 2), (2, 3)])
+    g = (g + g.T).tocsr()
+    t0 = np.arange(8, dtype=np.float64).reshape(4, 2)
+    calls = {"n": 0}
+
+    def fake_spectral_max(laplacian):
+        calls["n"] += 1
+        return 1.0 if calls["n"] == 1 else 2.5
+
+    monkeypatch.setattr(V, "spectral_max", fake_spectral_max)
+    with pytest.raises(ValueError, match="certified upper bound"):
+        V.curvature_diffused_target(g, t0, kappa_override=np.asarray([0.1, -0.2, 0.3]))
+
+
 def test_projection_sign_and_projection_tie(monkeypatch):
     # Sign convention: the largest-|.| coordinate is positive.
     t0 = np.asarray([[-2.0, 0.0], [2.0, 0.0]])
