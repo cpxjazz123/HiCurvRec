@@ -21,9 +21,8 @@
    - `logs/pytest_v63.log` and `pytest_v63.txt` are both the current
      `11 passed in 2.60s` run, SHA
      `1701ad430daffd565eb355c407ed457626eab1f5a90773ea65d617001b4ed448`.
-   - `TOOL_CHAINS.json` records both the original Stage3
-     `.../test_final.json` path and `results/research/issue1170/test_final.json`;
-     both have SHA `0c03e3ab...`.
+   - `TOOL_CHAINS.json` records the tracked `results/research/issue1170/test_final.json`
+     path (SHA `0c03e3ab...`); the original Stage3 run path is not tracked in Git.
    - `STATUS.json`, `REPORT.md`, `V63_GATE.json`, and both close comments use
      `11 passed`; no stale 4/7/8 value remains.
 

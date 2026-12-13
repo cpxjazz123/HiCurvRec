@@ -1,9 +1,11 @@
-## #1176 receipts aligned
+## #1176 closeout
 
-- Final 11-pass log SHA is `1701ad43...b4ed448` (2.60s), consistent with
-  `issue1172` and `TOOL_CHAINS`.
-- `issue1174` STATUS/RECEIPT/REPORT/CHECK/RUN_LOG/CLOSE/VERDICT no longer use
-  the old `0409e4...` / 6.15s values.
-- The unarchived original Stage3 path is marked untracked/nonexistent; the
-  tracked copy is `results/research/issue1170/test_final.json`.
-- No Stage2/SID/Stage3/Stage4 training or evaluation.
+- Final v63 log: `11 passed in 2.60s`, SHA
+  `1701ad430daffd565eb355c407ed457626eab1f5a90773ea65d617001b4ed448`;
+  `.log` and tracked copy match.
+- `issue1174` STATUS/RECEIPT/REPORT and `issue1175` receipts now use the same
+  SHA and duration.
+- Original Stage3 run path is marked `local_only=true` /
+  `repository_path_exists=false`; canonical tracked final test is
+  `results/research/issue1170/test_final.json`.
+- All MODULE_CHECKS/source_hashes recomputed; no training.
