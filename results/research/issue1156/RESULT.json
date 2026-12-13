@@ -1,0 +1,76 @@
+{
+  "schema": "genrec.issue1156.result/1",
+  "test_final": "results/stage3_T5Train/TIGER_2018_graphrecip_v60_shape_rq/logs/Amazon_2018_Instruments/Dec-13-2026_23-50-48/test_final.json",
+  "mtime": 1797168844.0,
+  "sid_sha256": "4df7bdb10c85d29b229a7c7bb9234740ae5c51d2b7d92e2b41d160d9fd48cd53",
+  "stage3_run": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v60_shape_rq/logs/Amazon_2018_Instruments/Dec-13-2026_23-50-48",
+  "n_eval": 24772,
+  "layer_hits": {
+    "L1": 10410,
+    "L2": 2982,
+    "L3": 2375,
+    "full": 1857,
+    "L1_first_loss": 14362,
+    "L2_first_loss": 21790,
+    "L3_first_loss": 22397,
+    "L2_given_L1": 0.2864553314121037,
+    "L3_given_L2": 0.7964453386988598
+  },
+  "test_recall@10": 0.07496366865816244,
+  "baseline": {
+    "schema": "genrec.issue1156.baseline_layers/1",
+    "trace": "results/stage3_T5Train/TIGER_2018_graphrecip_k64_base_rq/logs/Amazon_2018_Instruments/Dec-10-2026_05-53-27/decode_trace.npz",
+    "n_eval": 24772,
+    "L1": 11604,
+    "L2": 3732,
+    "L3": 2788,
+    "full": 2136,
+    "L2|L1": 0.3216132368148914,
+    "L3|L2": 0.7470525187566989,
+    "full|L3": 0.7661406025824964
+  },
+  "delta": {
+    "L1": -1194,
+    "L2": -750,
+    "L3": -413,
+    "full": -279
+  },
+  "ratios": {
+    "L2|L1": 0.2864553314121037,
+    "L3|L2": 0.7964453386988598,
+    "full|L3": 0.7818947368421053
+  },
+  "status": "INVALID",
+  "half_split": {
+    "status": "NOT_AVAILABLE_COUNT_ONLY",
+    "reason": "COUNT_ONLY has no per-query predictions; merged gate only"
+  },
+  "pass_full_gt_2136": false,
+  "test_final_sha256": "966a5f8ef4d29a2b66afac8d10d4ce95aff5a1d04d6ef4757134be170c05f943",
+  "stage3_count_only": true,
+  "trace_artifacts": [],
+  "stage2": {
+    "run_id": "stage2_82847f81a9c145faa3cc8d207694c74d",
+    "sid_sha256": "4df7bdb10c85d29b229a7c7bb9234740ae5c51d2b7d92e2b41d160d9fd48cd53",
+    "sid_l1_mismatches": 0,
+    "stage2_changed": 0,
+    "last_collapse_ratio": 0.962085592951549,
+    "collapse_min_ratio": 0.7,
+    "final_collision": 0.07518645434388227,
+    "epochs": 1000,
+    "micro_batch": 1024,
+    "grad_accum": 4,
+    "global_batch": 4096
+  },
+  "stage3": {
+    "run_id": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v60_shape_rq/logs/Amazon_2018_Instruments/Dec-13-2026_23-50-48",
+    "epochs": 150,
+    "count_only": true,
+    "compile": false,
+    "sid_sha256": "4df7bdb10c85d29b229a7c7bb9234740ae5c51d2b7d92e2b41d160d9fd48cd53",
+    "r_at_10": 0.07496366865816244
+  },
+  "status_label": "INVALID_PREFIX_COUNT_FREEZE",
+  "status_reason": "SID L1 is byte-exact to Phase 1 (0/9,922 mismatches) but Stage3 L1 hits are 10,410 != 11,604; gate 1 applies. No collapse. No rerun.",
+  "pass_l1_freeze": false
+}

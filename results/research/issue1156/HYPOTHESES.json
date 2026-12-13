@@ -1,0 +1,9 @@
+{
+  "schema": "genrec.issue1156.hypotheses/1",
+  "hypotheses": [
+    {"id": "H1", "claim": "Final export rewrote the frozen Phase-1 L1", "prediction": "L1 mismatches > 0 or stage2_changed != 0", "observed": "l1_mismatches=0, stage2_changed=0", "verdict": "REFUTED"},
+    {"id": "H2", "claim": "Stage3 L1 hits drift under the new SID while L1 targets stay frozen", "prediction": "SID L1 exact but Stage3 L1 hits != 11604", "observed": "SID L1 exact; Stage3 L1=10410", "verdict": "SUPPORTED"},
+    {"id": "H3", "claim": "Stage2 collapsed", "prediction": "collapse_ratio < 0.7", "observed": "0.962086", "verdict": "REFUTED"},
+    {"id": "H4", "claim": "Pure-query half-split is available under COUNT_ONLY", "prediction": "predictions or trace present", "observed": "predictions=null; COUNT_ONLY", "verdict": "REFUTED"}
+  ]
+}
