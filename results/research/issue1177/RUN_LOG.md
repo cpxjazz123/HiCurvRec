@@ -1,11 +1,10 @@
-# Issue #1177 run log
+# Issue #1177 run log (no training)
 
-- **Mode:** FROZEN; only the issue-authorized `export_check.py` integration
-  changed outside the candidate tree.
-- **Copied:** Euclidean `TIGER_2018_graphrecip_k64_base_rq` to
-  `TIGER_2018_graphrecip_v63_clcs_rq`; removed caches; changed `ARM_NAME`.
-- **Added:** v63 operator/target/wiring/export and three test files.
-- **Built:** target `T63` offline (`target_build.txt`, exit 0).
-- **Tested:** focused `16 passed`, full candidate suite `80 passed`, exit 0 (`pytest_v63.txt`, `pytest_full.txt`).
-- **Not run:** Stage2, SID export, Stage3, Stage4, R2, training, evaluation,
-  rerank or postprocess.
+- `python3.9 v63_target.py` -> target built, exit 0.
+  - `T_kappa` moved rows: 1,580
+  - `T63` moved rows: 72
+  - relative norm: 0.06066315648260001
+- `/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest tests -q`
+  - exit 0, 80 passed, 1 warning, 13.44s.
+- G1 checker on the frozen Phase-1 four-code table: 0/9,922 prefix mismatches.
+- No Stage2/SID/Stage3/Stage4 command was run; no tuning; no rerank/postprocess.

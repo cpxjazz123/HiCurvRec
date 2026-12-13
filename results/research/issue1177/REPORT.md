@@ -1,34 +1,22 @@
-# Issue #1177 - v63 CLCS Stage-2 implementation (no training)
-
-## Candidate tree
-
-`stage2_RQ-VAE/TIGER_2018_graphrecip_v63_clcs_rq`, copied from
-`stage2_RQ-VAE/euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq`.
-`ARM_NAME = TIGER_2018_graphrecip_v63_clcs_rq`; `model/*.py` are byte-identical
-to the base.
+# Issue #1177 report: v63 CLCS implementation (Stage-2 only, no training)
 
 ## Implemented
 
-- `v63_operator.py`: signed Forman weights, normalized Laplacian, Chebyshev
-  `K=64`, independent `lam_upper=2.0`, right-singular cell permutation, no-op
-  degeneracy rules, and `eta=0`/constant-curvature zero flow.
-- `v63_target.py`: frozen Phase-1 target/prefix/SID inputs, reciprocal-forward
-  graph, `T_kappa` and `T63`; target identity is hash-bound.
-- `v63_wiring.py`: frozen Phase-1 L1/L2, trainable L3/decoder.
-- `v63_export.py`: `ExportRQVAE`, `build_item_sids`, cell multiset assertion,
-  `g1_check`, manifest write/validate and `reject_plain_get_indices`.
-- `tools/stage2_identity/export_check.py`: recognizes `v63_export.py` and
-  `v63_wiring`/`v63_export` markers.
+- `stage2_RQ-VAE/TIGER_2018_graphrecip_v63_clcs_rq` copied from the frozen
+  Phase-1 recip tree, with `ARM_NAME` and result directory changed.
+- `v63_operator.py`: `F_orth`, normalized Laplacian, Chebyshev heat, certified
+  `lam_upper=2.0`, zero flow, cell permutation and cell-locked SID.
+- `v63_target.py`: hash-bound `T0/T_kappa/T63` target container.
+- `v63_export.py`: frozen L1/L2, cell-locked suffix, G1 gate, four-code
+  uniqueness, manifest and explicit plain-`get_indices` rejection.
+- `v63_wiring.py`: frozen Phase-1 prefix + trainable L3 path.
+- `train_rqvae.py`: loads the v63 target and calls `build_item_sids` at export.
+- `model/*.py`: 4/4 byte-identical to Phase-1.
 
-## Offline evidence
+## Verification
 
-- `target/target_identity.json`: `T_kappa` moved `1,580`; `T63` moved `72`;
-  `rel_norm=0.06066315648259993`; `lambda_max_upper=2.0`.
-- `pytest_v63.txt`: `16 passed in 40.33s`, exit 0, over operator, target and
-  export suites; full candidate suite `pytest_full.txt`: `80 passed`, exit 0.
-- `target_build.txt`: target build exit 0.
-
-## Boundary
-
-No Stage2/SID/Stage3/Stage4/R2 training, evaluation, rerank or postprocess was
-run. v62 remains frozen; this issue authorizes no run.
+- Full candidate suite: **80 passed**, exit 0 (13.44s).
+- Target preflight: 1,580 `T_kappa` rows / 72 `T63` rows / rel norm
+  0.06066315648260001 / 1,575 cells.
+- G1: 0/9,922 mismatches on both prefix columns; 9,922 unique four-code rows.
+- No Stage2/SID/Stage3/Stage4 training, evaluation, tuning, or postprocess.

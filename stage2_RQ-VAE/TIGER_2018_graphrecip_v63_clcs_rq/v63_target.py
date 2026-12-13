@@ -177,6 +177,14 @@ class V63Target:
         if np.any(self.coords[~self.valid] != 0.0):
             raise ValueError("invalid rows must be zero")
 
+    seed = 42
+    rank = 32
+    second_order = 0.0
+
+    @property
+    def coverage(self):
+        return float(self.valid.mean())
+
     def tensors(self, device):
         import torch
         return torch.from_numpy(self.coords.copy()).to(device), torch.from_numpy(self.valid.copy()).to(device)

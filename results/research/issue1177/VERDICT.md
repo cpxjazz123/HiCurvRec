@@ -1,11 +1,9 @@
-# Issue #1177 verdict
+# Verdict
 
-**IMPLEMENTATION COMPLETE; NO TRAINING.**
+**MECHANISM_IMPLEMENTED** - v63 CLCS target, cell-locked SID export and
+frozen L1/L2 gates are implemented and tested.  The 80-test candidate suite
+passes, the real graph preflight reproduces the registered 1,580 / 72 /
+0.06066315648260001 numbers, and the Phase-1 four-code table passes G1 at
+0/9,922.
 
-The v63 CLCS candidate tree is installed with a hash-bound `T_kappa/T63`
-target, cell-locked four-code export, frozen L1/L2 assertions, G1 gate, manifest
-validation and plain-`get_indices` rejection. The operator/target/export suites
-pass `16` tests; target movement is `T_kappa=1,580`, `T63=72`,
-`rel_norm=0.06066315648259993`. No Stage2/SID/Stage3/Stage4/R2, training,
-evaluation, rerank or postprocess was run. v62 remains frozen; this verdict
-authorizes no run.
+No Stage2/SID/Stage3/Stage4 training or evaluation was run.
