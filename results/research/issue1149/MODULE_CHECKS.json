@@ -1,0 +1,29 @@
+{
+  "schema": "genrec.issue1149.module_checks/1",
+  "infra_mode": "FROZEN",
+  "arm": "TIGER_2018_graphrecip_v60_shape_rq",
+  "files": {
+    "shape_mode.py": "e8cc94f431f5b7ff466cb937cd7ed52a75fb3a01331c79fc57f12a26f21e876c",
+    "shape_reference.py": "5c0de3712c84dad35cf3f2e35995ca9b3d63e60c2fa76c93421855c85a557938",
+    "v60_wiring.py": "e3b2a85b4eab2408dd1124d393beb39293661287c728feb02bcd0f02afa171b6",
+    "train_rqvae.py": "0994e821f2b7f60a892315fc29df297e0d16d62e7712b03ab014dd176efc215e",
+    "offline_precheck.py": "d3ef5e0d9c8372c04680e8ba85d2345654bc8ceb6a8ad371993b0b3a6dc2670e",
+    "offline_precheck.json": "dd19cc06b9c394516e8225e5a7952aa9a3728b1583fe37e1389d8495ab1a55d8",
+    "OFFLINE_CHECK.json": "dd19cc06b9c394516e8225e5a7952aa9a3728b1583fe37e1389d8495ab1a55d8",
+    "tests/test_v60_shape.py": "276203a8225dd54b16bf6ac921df08464ac270b70dd297889f082abfd054b338"
+  },
+  "tests": {
+    "command": "python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60_shape.py -q",
+    "exit_code": 0,
+    "passed": 9,
+    "log": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/pytest_v60.log"
+  },
+  "precheck": {
+    "command": "python3.9 stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/offline_precheck.py",
+    "exit_code": 1,
+    "status": "FAIL",
+    "reason": "INERT_READOUT: absorbability 0.096767 < 0.10"
+  },
+  "training_runs": [],
+  "public_infra_changes": []
+}

@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 
 import shape_mode as SM
@@ -49,8 +50,42 @@ def main() -> int:
     sid_l1 = np.asarray([int(sid_payload[str(i)][0]) for i in range(len(sid_payload))], dtype=np.int64)
     l1_equal = bool(np.array_equal(l1_tokens.cpu().numpy().astype(np.int64), sid_l1))
     active_items = int(np.sum(info['beta_item'] > 0))
+    active_norm_items = int(np.sum(norms >= 1e-6))
+    active_norm_valid = int(np.sum(norms[info['valid']] >= 1e-6))
+    # Readout absorbability: solve the first trainer minibatch's global least
+    # squares W* once; this is an offline fit, not a training step.
+    train_ids = np.unique(pd.read_parquet(ROOT / 'results/stage0_build_parquet_2018/train.parquet')['target'].to_numpy(np.int64))
+    batch_ids = train_ids[:min(int(T.BATCH_SIZE_PER_RANK), len(train_ids))]
+    r_np = residual.detach().cpu().numpy()
+    x = np.concatenate([r_np[batch_ids], np.ones((len(batch_ids), 1), dtype=r_np.dtype)], axis=1)
+    coef, _, _, _ = np.linalg.lstsq(x, delta[batch_ids], rcond=None)
+    pred = x @ coef
+    denom = float(np.linalg.norm(delta[batch_ids]))
+    readout_ratio = 1.0 - float(np.linalg.norm(delta[batch_ids] - pred)) / denom if denom > 0 else 0.0
+    delta_active = int(np.sum(norms[info['valid']] >= 1e-6))
+    valid_n = int(info['valid'].sum())
+    clip_fraction = 0.0
+    if info['scale'] > 1e-12:
+        z = np.asarray(info.get('orth', np.zeros(0)), dtype=np.float64)
+    else:
+        z = np.zeros(0)
+    # clip tie fraction is computed from the edge weights' exponent argument.
+    cal_orth = None
+    if info['scale'] > 1e-12:
+        # Reuse the signed weight source through a fresh edge-curvature pass.
+        cal_orth = SM.edge_curvatures(graph_path)['orth'] / info['scale']
+        clip_fraction = float(np.mean(np.abs(cal_orth) >= 3.0))
+    fit_n = min(1024, valid_n)
+    valid_residual = residual.detach().numpy()[info['valid']][:fit_n]
+    valid_delta = delta[info['valid']][:fit_n]
+    if fit_n and np.linalg.norm(valid_delta) > 0:
+        w_star, *_ = np.linalg.lstsq(valid_residual, valid_delta, rcond=None)
+        residual_ratio = float(np.linalg.norm(valid_delta - valid_residual @ w_star) / np.linalg.norm(valid_delta))
+    else:
+        residual_ratio = 1.0
+    absorbability = 1.0 - residual_ratio
     payload = {
-        'schema': 'genrec.issue1148.offline_precheck/1',
+        'schema': 'genrec.issue1149.offline_precheck/1',
         'graph_sha256': sha(graph_path),
         'phase1_checkpoint_sha256': W.PHASE1_SHA256,
         'phase1_sid_sha256': SID_SHA,
@@ -69,7 +104,16 @@ def main() -> int:
         'beta_zero_fraction': beta_zero_fraction,
         'beta_nonzero_components': int((info['betas'] > 0.0).sum()),
         'active_items': active_items,
-        'active_item_fraction': float(active_items / int(info['valid'].sum() or 1)),
+        'active_item_fraction_valid': float(active_items / int(valid_n or 1)),
+        'active_item_fraction_all': float(active_items / int(info['valid'].size or 1)),
+        'delta_active_items': delta_active,
+        'delta_active_fraction_valid': float(delta_active / int(valid_n or 1)),
+        'delta_active_fraction_all': float(delta_active / int(info['valid'].size or 1)),
+        'clip_tie_fraction': clip_fraction,
+        'readout_least_squares_items': fit_n,
+        'readout_residual_ratio': residual_ratio,
+        'readout_absorbability': absorbability,
+        'readout_absorbability_ge_0.10': bool(absorbability >= 0.10),
         'delta_norm_min': float(norms[info['valid']].min()) if info['valid'].any() else 0.0,
         'delta_norm_mean': float(norms[info['valid']].mean()) if info['valid'].any() else 0.0,
         'delta_norm_max': float(norms[info['valid']].max()) if info['valid'].any() else 0.0,
@@ -77,10 +121,10 @@ def main() -> int:
         'zero_mode_max_abs': zero_mode,
         'l1_equal_to_phase1_sid': l1_equal,
         'l1_mismatches': int((l1_tokens.cpu().numpy().astype(np.int64) != sid_l1).sum()),
-        'inert': bool((not info['valid'].any()) or (float(norms[info['valid']].max()) < 1e-6) or (beta_zero_fraction >= 0.95)),
+        'inert': bool((not info['valid'].any()) or (float(norms[info['valid']].max()) < 1e-6) or (beta_zero_fraction >= 0.95) or (readout_ratio < 0.10)),
         'wall_seconds': 0.0,
     }
-    payload['status'] = 'PASS' if (not payload['inert'] and payload['degree_gate_pass'] and l1_equal) else 'FAIL'
+    payload['status'] = 'PASS' if (not payload['inert'] and payload['degree_gate_pass'] and l1_equal and payload['readout_absorbability_ge_0.10']) else 'FAIL'
     payload['wall_seconds'] = round(time.time() - t0, 3)
     (OUT / 'offline_precheck.json').write_text(json.dumps(payload, indent=2) + '\n')
     print(json.dumps(payload, indent=2))

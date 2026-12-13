@@ -23,11 +23,17 @@ class RQVAE(nn.Module):
         self.rq = RQLayer(config)
         self.decoder = MLP(list(self.encoder_sizes[::-1]), dropout=float(config.dropout))
 
-    def forward(self, embeddings: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, int, torch.Tensor]:
+    def forward(self, embeddings: torch.Tensor, return_quantized: bool = False):
         encoded = self.encoder(embeddings)
         quantized, quant_loss, unused_codes, tokens = self.rq(encoded)
         reconstructed = self.decoder(quantized)
-        return reconstructed, quant_loss, int(unused_codes), tokens
+        base = (reconstructed, quant_loss, int(unused_codes), tokens)
+        if return_quantized:
+            # Issue #378: the public cumulative hard-quantized tensor, including
+            # the frozen STE.  The default four-tuple is unchanged for every
+            # existing caller.
+            return (*base, quantized)
+        return base
 
     @torch.no_grad()
     def get_indices(self, embeddings: torch.Tensor, *, infer_use_sk: bool = False) -> torch.Tensor:

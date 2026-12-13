@@ -64,12 +64,20 @@ def edge_curvatures(graph_path: Path) -> dict:
     scale = float(np.mean(np.abs(orth))) if len(orth) else 0.0
     if scale <= EPS:
         weights = np.ones_like(orth)
+        clip_fraction = 0.0
+        uniform_curvature = True
     else:
-        weights = np.exp(np.clip(orth / scale, -3.0, 3.0))
+        z = orth / scale
+        weights = np.exp(np.clip(z, -3.0, 3.0))
+        clip_fraction = float(np.mean(np.abs(z) >= 3.0))
+        uniform_curvature = bool(np.ptp(orth) <= EPS)
+    weight_tie_fraction = float(1.0 - len(np.unique(weights)) / max(len(weights), 1))
     return {
         "adjacency": a, "edges": np.stack([rows, cols], axis=1).astype(np.int64),
         "degree": degree, "triangles": triangles, "curvature": f,
         "orth": orth, "weights": weights, "scale": scale,
+        "clip_fraction": clip_fraction, "weight_tie_fraction": weight_tie_fraction,
+        "uniform_curvature": uniform_curvature,
         "strata": strata, "stratum_ids": ids, "stratum_counts": counts,
         "n_edges": int(len(rows)), "n_valid_nodes": int((degree > 0).sum()),
     }
@@ -98,6 +106,9 @@ def _component_shape(cal: dict) -> dict:
             "component_labels": np.full(n, -1, dtype=np.int64),
             "betas": np.zeros(0), "spreads": np.zeros(0),
             "laplacian_row_sum_max": 0.0, "rho_w_degree": 0.0,
+            "uniform_curvature": bool(cal.get("uniform_curvature", True)),
+            "clip_fraction": float(cal.get("clip_fraction", 0.0)),
+            "weight_tie_fraction": float(cal.get("weight_tie_fraction", 0.0)),
             "scale": float(cal["scale"]), "edge_count": int(cal["n_edges"]),
         }
     sub = a[valid][:, valid].tocsr()
@@ -150,7 +161,9 @@ def _component_shape(cal: dict) -> dict:
         beta_item[nodes] = beta
     orth = np.asarray(cal["orth"], dtype=np.float64)
     dsum = degree[cal["edges"][:, 0]] + degree[cal["edges"][:, 1]]
-    if len(orth) and len(np.unique(cal["weights"])) > 1 and len(np.unique(dsum)) > 1:
+    if (not bool(cal.get("uniform_curvature", False))
+            and len(orth) and len(np.unique(cal["weights"])) > 1
+            and len(np.unique(dsum)) > 1):
         rho = float(spearmanr(cal["weights"], dsum).correlation)
     else:
         rho = 0.0
@@ -160,6 +173,9 @@ def _component_shape(cal: dict) -> dict:
         "u": u, "beta_item": beta_item, "valid": valid, "components": int(ncomp),
         "component_labels": labels, "betas": betas, "spreads": spreads,
         "laplacian_row_sum_max": lap_row, "rho_w_degree": rho,
+        "uniform_curvature": bool(cal.get("uniform_curvature", False)),
+        "clip_fraction": float(cal.get("clip_fraction", 0.0)),
+        "weight_tie_fraction": float(cal.get("weight_tie_fraction", 0.0)),
         "scale": float(cal["scale"]), "edge_count": int(cal["n_edges"]),
     }
 
@@ -169,12 +185,12 @@ def shape_target(graph_path: Path, *, calibration: dict | None = None) -> dict:
     return _component_shape(cal)
 
 
-def component_means(residual, target: dict, item_ids=None) -> np.ndarray:
+def component_means(residual, target: dict, item_ids=None, *, u_override=None) -> np.ndarray:
     """Exact P0_C means of u_C(i) * r_i over full components."""
     import torch
     r = residual if torch.is_tensor(residual) else torch.as_tensor(residual)
     n = r.shape[0]
-    u = torch.as_tensor(target["u"], dtype=r.dtype, device=r.device)
+    u = torch.as_tensor(target["u"] if u_override is None else u_override, dtype=r.dtype, device=r.device)
     labels = target["component_labels"]
     modulated = u[:, None] * r
     out = torch.zeros_like(r)
@@ -185,19 +201,19 @@ def component_means(residual, target: dict, item_ids=None) -> np.ndarray:
     return out
 
 
-def delta_target(residual, target: dict, component_mean=None, item_ids=None) -> "torch.Tensor":
+def delta_target(residual, target: dict, component_mean=None, item_ids=None, *, u_override=None) -> "torch.Tensor":
     """Per-item rank-32 Delta_i = beta_C * P0_C[u_C(i) * r_i]."""
     import torch
     r = residual if torch.is_tensor(residual) else torch.as_tensor(residual)
     ids = None if item_ids is None else torch.as_tensor(item_ids, dtype=torch.long, device=r.device)
-    u = torch.as_tensor(target["u"], dtype=r.dtype, device=r.device)
+    u = torch.as_tensor(target["u"] if u_override is None else u_override, dtype=r.dtype, device=r.device)
     beta = torch.as_tensor(target["beta_item"], dtype=r.dtype, device=r.device)
     labels = target["component_labels"]
     if ids is not None:
         u, beta = u[ids], beta[ids]
     modulated = u[:, None] * r
     if component_mean is None:
-        mean = component_means(r, target)
+        mean = component_means(r, target, u_override=u_override)
     else:
         mean = component_mean if torch.is_tensor(component_mean) else torch.as_tensor(component_mean, dtype=r.dtype, device=r.device)
     delta = beta[:, None] * (modulated - mean)
@@ -208,6 +224,17 @@ def delta_target(residual, target: dict, component_mean=None, item_ids=None) -> 
     valid = torch.as_tensor(valid_np, dtype=torch.bool, device=r.device)
     delta = torch.where(valid[:, None], delta, torch.zeros_like(delta))
     return delta
+
+
+def permuted_u(target: dict) -> np.ndarray:
+    """Deterministic within-component roll by one, for the permuted-Delta arm."""
+    u = np.asarray(target["u"], dtype=np.float64).copy()
+    labels = np.asarray(target["component_labels"], dtype=np.int64)
+    for c in range(int(target["components"])):
+        idx = np.flatnonzero(labels == c)
+        if idx.size > 1:
+            u[idx] = np.roll(u[idx], 1)
+    return u
 
 
 def shape_loss(head, residual, target_delta, valid, *, weight: float = 1.0, delta: float = 1.0):
@@ -258,3 +285,45 @@ def half_split_components(target: dict, *, salt: str = "issue1148") -> dict:
     if np.any(arms < 0):
         raise ValueError("every component must receive an arm")
     return {"component_arm": arms, "item_arm": item_arm}
+
+
+def arm_statistics(target: dict, item_arm: np.ndarray) -> dict:
+    """Counts and target magnitudes per half-split arm (true=0, permuted=1)."""
+    arm = np.asarray(item_arm, dtype=np.int64)
+    valid = np.asarray(target["valid"], dtype=bool)
+    beta = np.asarray(target["beta_item"], dtype=np.float64)
+    out = {}
+    for value, name in ((0, "true"), (1, "permuted")):
+        mask = (arm == value) & valid
+        out[name] = {
+            "items": int(mask.sum()),
+            "components": int(np.unique(target["component_labels"][mask]).size) if mask.any() else 0,
+            "beta_sum": float(beta[mask].sum()),
+            "beta_mean": float(beta[mask].mean()) if mask.any() else 0.0,
+        }
+    return out
+
+
+def conditional_metrics(pred_sids, target_sids, item_arm) -> dict:
+    """Per-arm L2|L1 and L3|L2 from aligned SID rows.
+
+    This is the statistic a future Stage-3 trace must report; no Stage-3 run is
+    performed by this issue.  Rows are (N, >=3) integer SID prefixes.
+    """
+    pred = np.asarray(pred_sids, dtype=np.int64)
+    target = np.asarray(target_sids, dtype=np.int64)
+    arm = np.asarray(item_arm, dtype=np.int64)
+    if pred.shape != target.shape or pred.ndim != 2 or pred.shape[1] < 3 or arm.shape != (pred.shape[0],):
+        raise ValueError("conditional metric shapes disagree")
+    l1 = pred[:, 0] == target[:, 0]
+    l2 = l1 & (pred[:, 1] == target[:, 1])
+    l3 = l2 & (pred[:, 2] == target[:, 2])
+    out = {}
+    for value, name in ((0, "true"), (1, "permuted")):
+        mask = arm == value
+        out[name] = {
+            "items": int(mask.sum()),
+            "L2|L1": float(l2[mask].sum() / l1[mask].sum()) if l1[mask].sum() else None,
+            "L3|L2": float(l3[mask].sum() / l2[mask].sum()) if l2[mask].sum() else None,
+        }
+    return out

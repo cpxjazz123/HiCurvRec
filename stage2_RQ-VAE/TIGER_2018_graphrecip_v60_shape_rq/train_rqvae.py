@@ -296,6 +296,8 @@ def main() -> None:
     model = W.load_trainable(config, embeddings.shape[1], device)
     head = W.build_head(CODEBOOK_DIM).to(device)
     shape = SM.shape_target(REPO_ROOT / "assets" / "behavior_graph_2018" / "forward.npz")
+    shape_arm = SM.half_split_components(shape)["item_arm"]
+    perm_u = SM.permuted_u(shape)
     shape_valid = torch.from_numpy(shape["valid"]).to(device)
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
@@ -362,14 +364,20 @@ def main() -> None:
         # Exact full-component P0 means; detached, one extra encoder pass per epoch.
         residual_all = W.residual_stream(raw_module, phase1, all_embeddings.to(device))
         shape_mean = SM.component_means(residual_all, shape)
+        shape_mean_perm = SM.component_means(residual_all, shape, u_override=perm_u)
         for step_index, (batch, ids) in enumerate(loader):
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
             out = W.forward_v60(raw_module, phase1, batch)
             loss, recon_loss = raw_module.compute_loss(batch, out["reconstructed"], out["quant_loss"])
-            target_delta = SM.delta_target(
+            target_true = SM.delta_target(
                 out["residual"], shape, shape_mean[ids], item_ids=ids,
             )
+            target_perm = SM.delta_target(
+                out["residual"], shape, shape_mean_perm[ids], item_ids=ids, u_override=perm_u,
+            )
+            arm = torch.from_numpy(shape_arm[ids.detach().cpu().numpy()]).to(device).bool()
+            target_delta = torch.where(arm[:, None], target_perm, target_true)
             aux = SM.graph_coordinate_loss(
                 head, out["residual"], target_delta, shape_valid[ids],
                 weight=epoch_weight, delta=SHAPE_HUBER_DELTA,
