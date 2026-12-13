@@ -1,14 +1,30 @@
 {
   "schema": "genrec.issue1158.v61_hypothesis/1",
   "issue": 1158,
-  "name": "v61_l3curv_frozen12",
+  "name": "v61_l3diff_frozen12",
   "stage2_only": true,
   "non_tuning": true,
+  "mechanism": "curvature-weighted Laplacian heat kernel applied to the frozen L3 target; no additive selection-distance term",
+  "selection_cost_changed": false,
+  "sinkhorn_unchanged": true,
+  "model_files_changed": false,
+  "operator": {
+    "edge_weight": "w_e=exp(-eta*abs(kappa_e))",
+    "eta": "1/mean(abs(kappa_e)) if mean>0 else 0",
+    "laplacian": "L(kappa)=I-D^-1/2 W D^-1/2",
+    "time": "t=1/lambda_max(L(0)) if lambda_max>0 else 0; eigsh tol=1e-10",
+    "heat_kernel": "H_t(kappa)=exp(-t L(kappa))",
+    "target": "T_kappa=T0+(H_t(kappa)-H_t(0))T0",
+    "chebyshev_k": 64,
+    "tolerance": 1e-10
+  },
+  "zero_flow": "eta=0 or all kappa=0 or all kappa=constant => L(kappa)=L(0) and T_kappa=T0 bitwise; all SID columns same",
   "gates": {
     "G1": {
       "col1_mismatches": 0,
       "col2_mismatches": 0,
-      "col3_allowed": true
+      "col3_allowed": true,
+      "control_v60g_col2": 7127
     },
     "G2": {
       "L1_jaccard": 1.0,
@@ -20,28 +36,11 @@
       "count_only_status": "ATTRIBUTION_UNDERPOWERED"
     },
     "G4": {
-      "tradeoff": "v60 changed L2 and lost L1; v61 freezes L1/L2 and changes only L3",
+      "tradeoff": "v60 changed L2 and lost L1; v61 changes only L3 target",
       "falsifier": "L1 hits < 11604"
     }
   },
-  "zero_flow": "lambda=0 reproduces Phase-1 L3 assignment bitwise",
   "training_authorized": false,
-  "formula": {
-    "residual": "r_i = z_i - e_{a_i} - e_{b_i}",
-    "curvature": "kappa_i = mean_{j in N_i}(kappa_ij); 0 for empty N_i",
-    "normalized_curvature": "u_i = kappa_i / sqrt(mean_valid(kappa^2) + 1e-12)",
-    "code_signature": "s_c = mean_{i:l3_i=c}(u_i), initialized from Phase-1 L3 assignments",
-    "curvature_cost": "phi_ic = 1 - <u_i,s_c>/(||u_i|| ||s_c|| + 1e-12)",
-    "assignment_cost": "C_ic = ||r_i - e_c||^2 + lambda * phi_ic"
-  },
-  "fixed_parameters": {
-    "lambda": "1 / (mean_valid(|u_i|) + 1e-12); fixed from frozen graph, no validation/test scan",
-    "sinkhorn_epsilon": 0.003,
-    "sinkhorn_iters": 50,
-    "assignment": "baseline Sinkhorn; no argmin replacement"
-  },
-  "module_boundary": {
-    "model_py": "model/*.py 4/4 unchanged",
-    "stage3": "no Stage3 changes/training"
-  }
+  "forbidden": "any additive curvature term in the L3 assignment/selection cost",
+  "native_assignment": "Sinkhorn cost matrix byte-identical"
 }
