@@ -79,6 +79,25 @@ normalization (not selected by validation/test outcomes). Sinkhorn balancing is
 retained; only the L3 cost matrix is changed. No motif name, per-motif branch,
 or lookup table is allowed.
 
+### 7.1 Explicit normalized cost and fixed constants
+
+For item `i` with frozen L1/L2 codes `(a_i,b_i)`:
+
+- `r_i = z_i - e_{a_i} - e_{b_i}` (frozen Phase-1 encoder/codes).
+- `kappa_i = (1/|N_i|) sum_{j in N_i} kappa_ij` from the frozen behavior graph;
+  empty neighborhoods use `kappa_i=0`.
+- `u_i = kappa_i / sqrt(mean_valid(kappa^2) + 1e-12)`.
+- `s_c = mean_{i: l3_i=c} u_i` initialized from the Phase-1 L3 assignment.
+- `phi_ic = 1 - <u_i,s_c> / (||u_i|| ||s_c|| + 1e-12)`.
+- `C_ic = ||r_i - e_c||^2 + lambda * phi_ic`.
+- `lambda = 1 / (mean_valid(|u_i|) + 1e-12)` (fixed from the frozen graph, no
+  validation/test selection).
+- Keep the baseline Sinkhorn assignment (`epsilon=0.003`, `iters=50`) and change
+  only the L3 cost matrix; no argmin replacement.
+
+At `lambda=0`, `phi` is multiplied by zero and the cost/initialization reduce to
+the Phase-1 L3 assignment bitwise.
+
 ## 8. Falsifiable predictions
 
 1. G1: L1/L2 mismatches `0/9,922`.
