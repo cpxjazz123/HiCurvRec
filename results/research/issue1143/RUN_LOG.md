@@ -9,4 +9,4 @@
 - Diagnostic: shell wall 119.48 s (internal 27.43 s), exit 0.
 - Observed cut reduction -0.0072179; reassigned 0.1461988; pooled p 0.726062;
   advantage -0.0110844; degree Jaccard 1.0 → PREFIX_CHANNEL_CLOSED.
-- No Stage2/SID/Stage3/Stage4/R2/replay/training/tuning.
+- Implementation commit `f83f1fa3d1`; no Stage2/SID/Stage3/Stage4/R2/replay/training/tuning.
