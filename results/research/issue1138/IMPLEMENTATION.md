@@ -36,4 +36,6 @@ Only the mechanism surface changed:
   constant assertion was removed.
 - M5: displacement per component, beta-nonzero item coverage, and excluded
   rank coverage are emitted.
-- E1: tests rebuild the target when needed; no test depends on a host-only NPZ.
+- E1: the target NPZ and its two base inputs are host-local/untracked. On a
+  clean checkout tests skip with the missing filenames; the identity records
+  both base paths and SHA-256, `host_local=true`, `git_reproducible=false`.

@@ -35,6 +35,11 @@ RANK = 32
 SEED = 42
 SECOND_ORDER = 0.5
 PHASE1_REL = ("results", "research", "issue956", "graphrecip_k64_base_coords.npz")
+HOST_INPUTS = (
+    (("assets", "behavior_graph_2018", "forward.npz"),
+     "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc"),
+    (PHASE1_REL, "e0bb9189e6db2dfa755770a63efec0e61ee915ad0f1a6cf2cc0b015994cf6f23"),
+)
 TARGET_REL = ("results", "research", "issue1138", "target", "motif_recip_formanorth_coords.npz")
 IDENTITY_REL = ("results", "research", "issue1138", "target", "target_identity.json")
 SCHEMA = "genrec.issue1138.formanorth/1"
@@ -56,6 +61,17 @@ ROOT = _repo_root()
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _host_inputs() -> list[dict]:
+    inputs = []
+    for parts, expected in HOST_INPUTS:
+        path = ROOT.joinpath(*parts)
+        actual = _sha256(path)
+        if actual != expected:
+            raise ValueError(f"host input sha mismatch: {path}")
+        inputs.append({"path": "/".join(parts), "sha256": actual, "host_local": True})
+    return inputs
 
 
 def edge_curvatures(graph) -> dict:
@@ -284,6 +300,11 @@ def build_target(graph, item_ids, *, zero_gate: bool = False) -> tuple[dict, dic
                     "zero_mode_projection_error": 0.0,
                     "zero_mode_projection_error_after_standardize": 0.0,
                     "zero_mode_anchor": "P0=11^T/n; beta=0 is Phase1 bitwise; F_orth=F-E[F|degree-pair]; Fhat=F_orth/mean|F_orth|; t_C=exp(-1)exp(-r_C)",
+                    "host_inputs": _host_inputs(),
+                    "host_local": True,
+                    "git_reproducible": False,
+                    "moved_threshold": 1e-8,
+                    "mean_displacement_norm": 0.0,
                     "rank_scope": "components with size>=8",
                     "rank_scope_components": 0,
                     "rank_scope_component_ranks": [],
@@ -409,6 +430,11 @@ def build_target(graph, item_ids, *, zero_gate: bool = False) -> tuple[dict, dic
                 "max_t_lambda_2": float(diag["t_lambda2"].max()),
                 "max_t_lambda_max": float(diag["t_lambda_max"].max()),
                 "min_heat_rank": int(diag["heat_rank"].min()),
+                "host_inputs": _host_inputs(),
+                "host_local": True,
+                "git_reproducible": False,
+                "moved_threshold": 1e-8,
+                "mean_displacement_norm": float(moved.mean()) if moved.size else 0.0,
                 "rank_scope": "components with size>=8",
                 "rank_scope_components": int(diag["rank_scope_components"]),
                 "rank_scope_component_ranks": [int(x) for x in diag["heat_rank"][diag["sizes"] >= 8]],

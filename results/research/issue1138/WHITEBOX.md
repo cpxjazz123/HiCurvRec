@@ -11,25 +11,35 @@
 | codebook | `(256, 256, 256)` |
 | training | not run |
 
-## Clean checkout
+## Clean checkout / host-local assets
 
-The target NPZ is intentionally not committed. `test_target_is_reproducible_without_committed_npz`
-rebuilds the target into `tmp_path` and compares both the file SHA and the content
-digest against the tracked `TARGET_IDENTITY.json`; no test reads a host-only
-target path. `TARGET_IDENTITY.json` records both `target_path` and
-`target_path_rel`.
+The target NPZ is intentionally not committed, but the target is **not**
+self-contained in git: `assets/behavior_graph_2018/forward.npz` and
+`results/research/issue956/graphrecip_k64_base_coords.npz` are also untracked
+(local host inputs). On a clean checkout the target tests now `pytest.skip`
+with the missing filenames instead of raising `FileNotFoundError`:
 
-Clean command:
+```text
+host-local assets missing: assets/behavior_graph_2018/forward.npz,
+results/research/issue956/graphrecip_k64_base_coords.npz
+```
+
+On the host, where both files are present, the target test rebuilds into
+`tmp_path` and compares SHA/digest against the tracked identity. The identity
+records `host_inputs` with both paths and SHA-256, plus `host_local=true` and
+`git_reproducible=false`.
+
+Portable host command (activate the project environment first):
 
 ```bash
-/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest \
-  stage2_RQ-VAE/TIGER_2018_graphrecip_v58_formanorth_rq/tests -q
+python3 -m pytest stage2_RQ-VAE/TIGER_2018_graphrecip_v58_formanorth_rq/tests -q
 ```
 
 ## Independent audit
 
-`V58Audit3` (independent read-only reviewer) returned **PASS** on E1, M1-M5,
-the curvature/residual/heat math, and the no-training boundary. Its recorded
+`V58Audit3` (independent read-only reviewer) returned **PASS** on M1-M5, the
+curvature/residual/heat math, and the no-training boundary. Its E1 PASS is
+**retracted**: E1 is host-local, not clean-checkout reproducible. Its recorded
 caveats:
 
 1. `rank_scope_min=2` for 3/4 size>=8 components; node-weighted violation is
@@ -45,6 +55,19 @@ caveats:
 4. Rebuild needs the repository's canonical `assets/behavior_graph_2018/forward.npz`
    and `results/research/issue956/graphrecip_k64_base_coords.npz`; both are
    inputs owned by the frozen graph contract.
+
+## Disclosure: moved / beta
+
+| field | value |
+|---|---:|
+| moved threshold | `1e-8` |
+| mean displacement norm | `0.0229434` |
+| beta=0 components | `218 / 235` |
+| `rho(beta_C, mean degree_C)` | `0.681123` |
+| `rho(t_C, mean degree_C)` | `0.177678` |
+
+The edge-level orthogonality gate passes (`rho=0.0512592`); the component-level
+beta/degree correlation is disclosed, not treated as a new gate.
 
 ## Gate
 

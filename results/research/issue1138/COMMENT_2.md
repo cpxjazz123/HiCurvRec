@@ -1,3 +1,9 @@
+> **Correction (2026-12-13, issue #1139):** the `E1 PASS` statement below is
+> retracted. The target is not self-contained in git: its base graph and
+> issue956 coordinates are host-local/untracked. Clean-checkout target tests now
+> skip with the missing filenames; `AUDIT.md`/`WHITEBOX.md` carry the corrected
+> receipt.
+
 ## Independent whitebox - PASS
 
 `V58Audit3` (independent read-only reviewer) returned **PASS** for E1, M1-M5,

@@ -16,7 +16,11 @@
 | beta-nonzero components / items | 17 / 1,586 |
 | distinct `r_C` / `(t,beta)` pairs | 13 / 14 |
 | dyads | 195 / 235, 390 items |
-| moved fraction | 0.769981 (1,580 items) |
+| moved fraction (threshold `1e-8`) | 0.769981 (1,580 items) |
+| mean displacement norm | 0.0229434 |
+| beta=0 components | 218 / 235 |
+| `rho(beta_C, mean degree_C)` | 0.681123 |
+| `rho(t_C, mean degree_C)` | 0.177678 |
 | zero-mode error (raw / standardized) | 1.66e-14 / 1.78e-14 |
 | target SHA | `e49da2f50b9d...` |
 | digest | `6b9dea94000f...` |

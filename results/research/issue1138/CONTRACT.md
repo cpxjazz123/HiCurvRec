@@ -61,5 +61,8 @@ refuses to start a non-PASS identity.
 - Same-stratum constant graph has zero residual and zero-gate Phase1.
 - `H_t` symmetric PSD, `H_t 1 = 1`, zero-mode preserved; `beta=0` bitwise.
 - Unorthogonalized control has `|rho| > 0.3`; the normal target passes `<= 0.3`.
-- Clean checkout: target NPZ is not committed; tests rebuild it deterministically
-  in `tmp_path` and compare the recorded SHA/digest.
+- Clean checkout: the target is not self-contained. Its base inputs
+  `assets/behavior_graph_2018/forward.npz` and
+  `results/research/issue956/graphrecip_k64_base_coords.npz` are host-local and
+  untracked. On a clean checkout the target tests skip with the missing
+  filenames; on the host they rebuild in `tmp_path` and compare SHA/digest.

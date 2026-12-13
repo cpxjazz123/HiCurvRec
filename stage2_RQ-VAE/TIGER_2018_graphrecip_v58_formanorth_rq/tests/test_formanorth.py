@@ -15,7 +15,15 @@ import formanorth as FS  # noqa: E402
 import graphrecip as GR  # noqa: E402
 
 IDENTITY = ROOT / "results/research/issue1138/TARGET_IDENTITY.json"
-TARGET = ROOT / "results/research/issue1138/target/motif_recip_formanorth_coords.npz"
+HOST_INPUTS = (
+    ROOT / "assets/behavior_graph_2018/forward.npz",
+    ROOT / "results/research/issue956/graphrecip_k64_base_coords.npz",
+)
+MISSING = [str(p.relative_to(ROOT)) for p in HOST_INPUTS if not p.exists()]
+pytestmark = pytest.mark.skipif(
+    bool(MISSING),
+    reason="host-local assets missing: " + ", ".join(MISSING) if MISSING else "",
+)
 
 
 def _adj(n, pairs):
@@ -191,6 +199,18 @@ def test_target_identity_gate_and_disclosure_fields():
     assert 0.0 <= identity["beta_nonzero_coverage_fraction"] <= 1.0
     assert identity["orth_triangle_pearson"] is not None
     assert identity["target_path_rel"].endswith("motif_recip_formanorth_coords.npz")
+    assert identity["host_local"] is True
+    assert identity["git_reproducible"] is False
+    assert len(identity["host_inputs"]) == 2
+    assert {x["path"] for x in identity["host_inputs"]} == {
+        "assets/behavior_graph_2018/forward.npz",
+        "results/research/issue956/graphrecip_k64_base_coords.npz",
+    }
+    assert all(len(x["sha256"]) == 64 for x in identity["host_inputs"])
+    assert identity["moved_threshold"] == 1e-8
+    assert abs(identity["mean_displacement_norm"] - identity["moved_norm_mean"]) < 1e-12
+    assert identity["beta_zero_components"] == 218
+    assert identity["beta_degree_component_spearman"] is not None
 
 
 def test_trainer_refuses_non_pass_gate():
