@@ -246,7 +246,8 @@ def _component_diagnostics(labels: np.ndarray, a: sparse.csr_matrix, l: sparse.c
     beta_violation = beta > 0.9
     beta_bad_coverage = float(sizes[beta_violation].sum()) / float(sizes.sum())
     beta_nonzero = beta > 1e-3
-    beta_nonzero_coverage = float(sizes[beta_nonzero].sum()) / float(sizes.sum())
+    beta_nonzero_items = int(sizes[beta_nonzero].sum())
+    beta_nonzero_coverage = float(beta_nonzero_items) / float(sizes.sum())
     tl_violation = t_lambda2 > 20.0
     tl_bad_coverage = float(sizes[tl_violation].sum()) / float(sizes.sum())
     # per-component mean displacement norms (for reporting)
@@ -261,6 +262,7 @@ def _component_diagnostics(labels: np.ndarray, a: sparse.csr_matrix, l: sparse.c
             "excluded_rank_coverage": excluded_rank_coverage,
             "rank_bad_coverage": rank_bad_coverage,
             "beta_bad_coverage": beta_bad_coverage,
+            "beta_nonzero_items": beta_nonzero_items,
             "beta_nonzero_coverage": beta_nonzero_coverage,
             "beta_nonzero_components": int(beta_nonzero.sum()),
             "tl_bad_coverage": tl_bad_coverage}
@@ -291,7 +293,9 @@ def build_target(graph, item_ids, *, zero_gate: bool = False) -> tuple[dict, dic
                     "rank_bad_coverage": 0.0,
                     "excluded_rank_coverage": 0.0,
                     "beta_nonzero_components": 0,
-                    "beta_nonzero_coverage_items": 0.0,
+                    "beta_nonzero_items": 0,
+                    "beta_nonzero_coverage_items": 0,
+                    "beta_nonzero_coverage_fraction": 0.0,
                     "displacement_norm_per_component": [],
                     "distinct_r_values": 0,
                     "distinct_t_beta_pairs": 0,
@@ -375,8 +379,8 @@ def build_target(graph, item_ids, *, zero_gate: bool = False) -> tuple[dict, dic
         "moved_items": moved_items,
         "moved_fraction": moved_fraction,
         "rank_degenerate": bool(diag["rank_bad_coverage"] > 0.05),
-        "beta_too_high": bool(diag["beta_bad_coverage"] > 0.05),
-        "tl_too_large": bool(diag["tl_bad_coverage"] > 0.05),
+        "beta_too_high": bool(float(betas.max()) > 0.9),
+        "tl_too_large": bool(float(diag["t_lambda2"].max()) > 20.0),
         "degree_equivalent": bool(abs(rho_edge_degree) > 0.3),
         "t_constant": bool(float(t.var()) == 0.0),
         "r_near_constant": bool(distinct_r < 3),
@@ -415,7 +419,9 @@ def build_target(graph, item_ids, *, zero_gate: bool = False) -> tuple[dict, dic
                 "rank_bad_coverage": float(diag["rank_bad_coverage"]),
                 "displacement_norm_per_component": [float(x) for x in diag["displacement_norm"]],
                 "beta_nonzero_components": int(diag["beta_nonzero_components"]),
-                "beta_nonzero_coverage_items": float(diag["beta_nonzero_coverage"]),
+                "beta_nonzero_items": int(diag["beta_nonzero_items"]),
+                "beta_nonzero_coverage_items": int(diag["beta_nonzero_items"]),
+                "beta_nonzero_coverage_fraction": float(diag["beta_nonzero_coverage"]),
                 "edge_degree_spearman": rho_edge_degree,
                 "raw_edge_degree_spearman": rho_raw_edge_degree,
                 "orth_triangle_pearson": rho_orth_triangle,

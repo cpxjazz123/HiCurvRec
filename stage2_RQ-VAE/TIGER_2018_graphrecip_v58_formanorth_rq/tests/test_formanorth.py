@@ -186,7 +186,9 @@ def test_target_identity_gate_and_disclosure_fields():
     assert identity["rank_scope"] == "components with size>=8"
     assert identity["excluded_rank_coverage"] >= 0.0
     assert len(identity["displacement_norm_per_component"]) == identity["components"]
-    assert identity["beta_nonzero_coverage_items"] >= 0.0
+    assert identity["beta_nonzero_coverage_items"] == identity["beta_nonzero_items"]
+    assert isinstance(identity["beta_nonzero_coverage_items"], int)
+    assert 0.0 <= identity["beta_nonzero_coverage_fraction"] <= 1.0
     assert identity["orth_triangle_pearson"] is not None
     assert identity["target_path_rel"].endswith("motif_recip_formanorth_coords.npz")
 

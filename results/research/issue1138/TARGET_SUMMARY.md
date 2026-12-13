@@ -13,6 +13,7 @@
 | `t_C` min / max / mean / var | 0.13533528 / 0.50234865 / 0.36596725 / 0.00143219 |
 | `beta_C` min / max / mean | 0 / 0.62532216 / 0.01971853 |
 | beta-zero components | 218 |
+| beta-nonzero components / items | 17 / 1,586 |
 | distinct `r_C` / `(t,beta)` pairs | 13 / 14 |
 | dyads | 195 / 235, 390 items |
 | moved fraction | 0.769981 (1,580 items) |

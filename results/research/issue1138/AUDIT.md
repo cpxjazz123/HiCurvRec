@@ -18,6 +18,9 @@ Verdict: **PASS**.
 Caveats disclosed in `WHITEBOX.md`: rank scope min 2 on 3 components (coverage
 3.31%), zero-gate M5 fields fixed and rechecked by the auditor (caveat 2
 resolved), host-specific absolute path alongside relative path, and frozen graph
-inputs required for rebuild.
+inputs required for rebuild. A later non-blocking audit observation was also
+addressed: `beta_nonzero_coverage_items` is now the integer item count (1,586),
+with the fraction retained as `beta_nonzero_coverage_fraction`; beta and
+`t*lambda2` gates now use the strict per-component maximums stated in the issue.
 
 No auditor edits were made.
