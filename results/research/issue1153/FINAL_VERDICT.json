@@ -1,0 +1,76 @@
+{
+  "schema": "genrec.issue1153.final_verdict/1",
+  "issue": 1153,
+  "verdict": "INVALID_PREFIX_FREEZE__NEGATIVE_FULL",
+  "stage2": {
+    "run_id": "stage2_87a13b832eca4cce953802efa8f08898",
+    "status": "completed",
+    "exit_code": 0,
+    "epochs": 1000,
+    "world_size": 1,
+    "batch_size_per_rank": 4096,
+    "global_batch_size": 4096,
+    "seed": 42,
+    "collapse_min": 0.9119948211887398,
+    "collapse_last": 0.9147361989735854,
+    "collapse": false,
+    "sid_sha256": "dc17d011211f543aa3ade5ef1b504ade65dde4bb9c5352b93f76c0e5ef357ad7",
+    "checkpoint_sha256": "8ab810a62015984a65d27ebafd0f429feb2c4c857164e7ecff87b70655d08065",
+    "archive_binding_sha256": "0bd95d567a0dc160b64a58385624209b79c26437b6ce4d04ba00d670fc0373db",
+    "l1_unique": 248,
+    "l2_prefix_unique": 5642,
+    "l3_unique": 9230,
+    "l3_collision": 0.06974400322515617
+  },
+  "l1_freeze": {
+    "phase1_sid_sha256": "221404d6e4e086514173318cd3c78032fca3df120a3b2c793624f30e5df792e0",
+    "trainer_sid_sha256": "cadd88dee2cfb4edb2890dba7af320fbcdf6e5656440bc2c63bfa793f4d1bef7",
+    "trainer_l1_equal": 9922,
+    "final_l1_equal": 8865,
+    "items": 9922,
+    "export_original_differing_items": 1057,
+    "rewritten_from_checkpoint": true
+  },
+  "stage3": {
+    "status": "finished",
+    "epochs": 150,
+    "world_size": 1,
+    "count_only": true,
+    "n_eval": 24772,
+    "recall5": 0.06693040529630227,
+    "recall10": 0.08000968835782335,
+    "ndcg5": 0.05804369089604255,
+    "ndcg10": 0.062223768443135284,
+    "hits_at_10": 1982,
+    "layer_hits": {
+      "L1": 10791,
+      "L2": 3143,
+      "L3": 2490,
+      "full": 1982,
+      "L1_first_loss": 13981,
+      "L2_first_loss": 21629,
+      "L3_first_loss": 22282,
+      "L2_given_L1": 0.29126123621536465,
+      "L3_given_L2": 0.7922367165128857
+    },
+    "deltas_vs_phase1": {
+      "full": -154,
+      "L1": -813,
+      "L2_given_L1": -0.030338763784635348,
+      "L3_given_L2": 0.045136716512885755
+    },
+    "delta_full_vs_s_single": -184,
+    "checkpoint_sha256": "8a9b9880c28c6b18c560eee10d9e33407677f768f3d919c5ff9eeada363a6a0c",
+    "test_final_sha256": "24c815217b8421a811730e5b0ababed8205cb241095f31c50a60b4d8d46d7253",
+    "trace_artifacts": []
+  },
+  "gates": {
+    "l1_equals_11604": false,
+    "collapse": false,
+    "full_le_2136": true,
+    "m3_ge_1778": null,
+    "stage2_curvature_channel": "closed",
+    "prefix_frozen_claim": "invalid"
+  },
+  "not_run": ["Stage4", "R2", "replay", "Stage3 rerank", "repeated seed"]
+}

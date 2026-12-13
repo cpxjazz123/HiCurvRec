@@ -11,7 +11,7 @@ SSINGLE = 2166
 
 
 def newest_test_final() -> Path:
-    candidates = sorted((ROOT / "results/stage3_T5Train" / VARIANT / "logs").glob("*/test_final.json"))
+    candidates = sorted((ROOT / "results/stage3_T5Train" / VARIANT / "logs").glob("*/*/test_final.json"))
     if not candidates:
         raise SystemExit("no test_final.json")
     return candidates[-1]

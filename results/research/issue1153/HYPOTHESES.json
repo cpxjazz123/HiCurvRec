@@ -1,0 +1,36 @@
+{
+  "schema": "genrec.issue1153.hypotheses/1",
+  "issue": 1153,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The v60e residual-stream shape readout improves full hits above the Phase-1 2,136 without violating the frozen L1 prefix.",
+      "status": "REFUTED",
+      "evidence": "full=1,982 <= 2,136; L1=10,791 != 11,604; final export L1 8,865/9,922"
+    },
+    {
+      "id": "H2",
+      "statement": "The trainer's frozen-L1 path is preserved, but the generic checkpoint re-export rewrites L1 and invalidates the prefix-frozen interpretation.",
+      "status": "SUPPORTED",
+      "evidence": "trainer SID L1 9,922/9,922; final SID L1 8,865/9,922; original_differing_items=1,057"
+    },
+    {
+      "id": "H3",
+      "statement": "The Stage3 model cannot compensate for the 1,057 rewritten L1 items, so its L1 hit count falls below 11,604 and triggers INVALID per the issue gate.",
+      "status": "SUPPORTED",
+      "evidence": "layer_hits.L1=10,791; delta -813"
+    },
+    {
+      "id": "H4",
+      "statement": "Even if full exceeds 2,136, any gain is not attributable to the residual shape readout because the SID prefix was changed by export.",
+      "status": "SUPPORTED",
+      "evidence": "full=1,982 is negative; pure-query reporting unavailable in COUNT_ONLY; prefix changed"
+    },
+    {
+      "id": "H5",
+      "statement": "The single-card run is protocol-valid (world_size=1, batch 4096, 1000 epochs, seed 42) and did not collapse.",
+      "status": "SUPPORTED",
+      "evidence": "train_start/train metrics; collapse_ratio min 0.911995; exit 0"
+    }
+  ]
+}
