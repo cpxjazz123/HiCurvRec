@@ -1,0 +1,1 @@
+v56 第一段完成:无量纲 Forman `Fhat=F/mean|F|` + 组合 Laplacian 热核。`s=3.5939072107`,`mean|Fhat|=1`,`t=e^-1=0.3678794412`;target `(9922,32)`,valid 2,052,rank 32,235 分量;beta `[0.217680,0.513308]`,均值 0.355767;`P0` 误差 `1.15e-14`;SHA `135f99cc...`,digest `da66ce92...`。v56 tree **74 passed**。未运行 Stage2/SID/Stage3/Stage4/R2/training。
