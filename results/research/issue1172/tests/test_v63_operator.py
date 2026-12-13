@@ -28,7 +28,7 @@ PHASE1_TARGET = ROOT / "results/research/issue956/graphrecip_k64_base_coords.npz
 PHASE1_SID = ROOT / ("results/stage2_RQ-VAE/_runs/"
                      "stage2_e470cad7baa2487290563e27dc69d40d/"
                      "TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json")
-GRAPH = ROOT / "assets/behavior_graph_2018/undirected.npz"
+GRAPH = ROOT / "assets/behavior_graph_2018/forward.npz"
 
 
 def _graph():
@@ -144,8 +144,25 @@ def test_real_nonzero_kappa_produces_finite_target():
     assert not meta["zero_flow"]
     assert np.all(np.isfinite(out))
     assert not np.array_equal(out, t0)
-    assert meta["lambda_max_curvature"] <= meta["lambda_max"] + 1e-10
-    assert meta["lambda_max_zero"] <= meta["lambda_max"] + 1e-10
+    assert meta["lambda_max_curvature"] <= meta["lambda_max_upper"] + 1e-10
+    assert meta["lambda_max_zero"] <= meta["lambda_max_upper"] + 1e-10
+    assert meta["lambda_max_upper"] == 2.0
+
+
+def test_projection_sign_and_projection_tie(monkeypatch):
+    # Sign convention: the largest-|.| coordinate is positive.
+    t0 = np.asarray([[-2.0, 0.0], [2.0, 0.0]])
+    direction = V._projection(t0)
+    assert direction is not None
+    assert direction[int(np.argmax(np.abs(direction)))] > 0.0
+    # Force a known projection to exercise equal-score tie-breaking by item id.
+    monkeypatch.setattr(V, "_projection", lambda cell: np.asarray([1.0, 0.0]))
+    t0 = np.asarray([[0.0, 9.0], [0.0, 8.0], [1.0, 7.0]])
+    t_diff = np.asarray([[1.0, 0.0], [0.0, 0.0], [0.0, 0.0]])
+    out, _ = V.prefix_cell_permutation(t0, t_diff, np.zeros((3, 2), dtype=np.int64))
+    assert np.array_equal(out[0], t0[1])
+    assert np.array_equal(out[1], t0[2])
+    assert np.array_equal(out[2], t0[0])
 
 
 def test_forman_orth_known_small_graph_truth_table():
@@ -201,7 +218,8 @@ def test_heat_apply_matches_dense_expm_on_largest_component():
     lk = V.normalized_laplacian(n, fr["u"], fr["v"], weights)
     lam0 = V.spectral_max(l0)
     lamk = V.spectral_max(lk)
-    upper = max(lam0, lamk)
+    upper = 2.0
+    assert lam0 <= upper + 1e-10 and lamk <= upper + 1e-10
     t = 1.0 / lam0
     x = np.random.default_rng(1173).normal(size=(n, 2))
     for lap in (l0, lk):
@@ -216,11 +234,16 @@ def test_real_graph_precheck_nonidle_and_degree_confound():
     out, meta = V.curvature_diffused_target(g, t0)
     assert not meta["zero_flow"]
     assert int(np.any(np.abs(out - t0) > 1e-12, axis=1).sum()) > 0
-    assert meta["lambda_max_curvature"] <= meta["lambda_max"] + 1e-10
+    assert meta["lambda_max_curvature"] <= meta["lambda_max_zero"] + 1e-10
     fr = V.forman_orth(g)
     weights, _ = V.curvature_weights(fr["F_orth"])
     conf = V.degree_confound(fr["u"], fr["v"], weights, fr["degree"])
     assert conf["pearson"] <= 0.3 and conf["spearman"] <= 0.3
+    t63, pmeta = V.prefix_cell_permutation(t0, out, sid[:, :2], valid)
+    moved = int(np.any(t63 != t0, axis=1).sum())
+    rel_norm = float(np.linalg.norm(t63 - t0) / max(float(np.linalg.norm(t0)), 1e-30))
+    assert moved > 0 and rel_norm > 0.0
+    assert pmeta["moved_rows"] == moved
 
 
 def test_real_graph_sparse_expm_cross_check():

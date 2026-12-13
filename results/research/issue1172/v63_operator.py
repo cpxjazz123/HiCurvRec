@@ -174,21 +174,21 @@ def curvature_diffused_target(adjacency, t0, *, kappa_override=None,
     lamk = spectral_max(lk)
     if not np.isfinite(lamk):
         raise ValueError("non-finite lambda_max(L(kappa))")
-    # The reciprocal-forward graph has lambda_max(L(0)) and
-    # lambda_max(L(kappa)) both ~= 2.0. Keep the certified upper bound
-    # explicit so a future graph cannot silently violate the Chebyshev scale;
-    # the normalized Laplacian always has lambda_max <= 2.
-    lam_upper = max(lam0, lamk)
+    # Certified global spectral bound of the normalized Laplacian.  This is
+    # an independent bound, not max(lam0, lamk), so the assertion below is
+    # falsifiable; the canonical reciprocal graph additionally satisfies
+    # lamk <= lam0 + 1e-10 and the tests check that inequality directly.
+    lam_upper = 2.0
     if lamk > lam_upper + 1e-10:
-        raise ValueError("lambda_max(L(kappa)) exceeds the certified upper bound")
-    if lam_upper > 2.0 + 1e-10:
-        raise ValueError(f"normalized Laplacian lambda_max={lam_upper:.12g} exceeds 2")
+        raise ValueError(
+            f"lambda_max(L(kappa))={lamk:.12g} exceeds certified upper bound {lam_upper}")
     t = 1.0 / lam0
     h0 = heat_apply(l0, t0, t, lambda_max=lam_upper)
     hk = heat_apply(lk, t0, t, lambda_max=lam_upper)
     out = t0 + (hk - h0)
     return out, {
         "eta": eta, "zero_flow": False, "t": t, "lambda_max": lam_upper,
+        "lambda_max_upper": lam_upper,
         "lambda_max_zero": lam0, "lambda_max_curvature": lamk,
         "kappa_sha256": sha256(kappa), "weight_sha256": sha256(weights),
         "target_delta_sha256": sha256(out - t0),

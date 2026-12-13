@@ -35,10 +35,11 @@ Define the normalized Laplacian `L(w)` and the curvature-diffused target
 `tol=1e-10`. On the reciprocal-forward graph,
 `lambda_max(L(0)) = 1.9999999999999987` and
 `lambda_max(L(kappa)) = 1.999999999999998`; the Chebyshev scale is the
-certified upper bound `lambda_max_upper = max(lambda_max(L(0)),
-lambda_max(L(kappa)))`, with assertions
-`lambda_max(L(kappa)) <= lambda_max_upper + 1e-10` and
-`lambda_max_upper <= 2 + 1e-10`. The heat time remains `t=1/lambda_max(L(0))`.
+independent certified bound `lambda_max_upper = 2.0`, with assertions
+`lambda_max(L(kappa)) <= 2.0 + 1e-10` and, on the reciprocal graph,
+`lambda_max(L(kappa)) <= lambda_max(L(0)) + 1e-10`. The heat time remains
+`t=1/lambda_max(L(0))`. The test also checks the real `T63` movement:
+`72` rows, relative norm `0.06066315648260001`.
 
 - For each frozen `(L1,L2)` cell `c`, compute the deterministic unit direction
   `u_c` from the **top right-singular vector** `Vt[0]` of the centered `T0[c]`
@@ -82,4 +83,4 @@ the zero-flow target/SID identity, per-cell multiset preservation, constant/zero
 curvature identity, a finite nonzero target, the `F_orth` truth table, dense
 `expm` accuracy on a connected fixture, a sparse real-graph accuracy check, and
 the real-graph non-idle/degree-confound preflight; the log is
-`pytest_v63.txt` (9 passed). No trainer or Stage3 run is authorized.
+`logs/pytest_v63.log` (10 passed). No trainer or Stage3 run is authorized.

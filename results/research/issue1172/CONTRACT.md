@@ -17,8 +17,8 @@ threshold scan, motif lookup, or selection-distance addend is used.
 - `G=(V,E)`: canonical reciprocal-forward adjacency `A = B .* B^T` on the
   visible graph (the v61/v62 curvature graph); edge curvature `kappa_e` is the
   degree-stratified orthogonal Forman-Ricci curvature.
-- A Stage2 target head `h` trained in the v63 candidate; it is not a new
-  public framework component.
+- The Stage2 target head is trained against `T63`, but it is **not** used to
+  order rows; ordering uses `T_kappa` exactly as in `v63_operator.py`.
 
 ## Curvature diffusion
 
@@ -34,16 +34,14 @@ D     = diag(sum_j W_ij)
 L(W)  = I - D^{-1/2} W D^{-1/2}
 lam0  = lambda_max(L(1))
 lamk  = lambda_max(L(W))
-lamU  = max(lam0, lamk)                         (certified Chebyshev scale)
+lamU  = 2.0                                      (certified normalized-Laplacian bound)
 t     = 1 / lam0                                 (closed heat time)
 H(W)  = exp(-t L(W))
 T_k   = T0 + (H(W) - H(1)) T0
 ```
-The reciprocal-forward graph gives `lam0 = 1.9999999999999987` and
-`lamk = 1.999999999999998`, so `lam0` is an upper bound on this graph; the
-implementation still records and checks `lamU = max(lam0, lamk)` so a future
-graph cannot silently violate the Chebyshev scale. Both heat-kernel calls use
-`lamU`; the assertions are `lamk <= lamU + 1e-10` and `lamU <= 2 + 1e-10`.
+The normalized Laplacian has the independent bound `lamU = 2.0`. Both
+heat-kernel calls use this bound; the assertions are `lam0 <= 2 + 1e-10` and
+`lamk <= 2 + 1e-10`, not a tautological `max(lam0, lamk)` comparison.
 
 `H(W)` is evaluated by the fixed Chebyshev polynomial `K=64`, `tol=1e-10`,
 inherited from the frozen v62 operator. These are numerical constants, not
@@ -68,7 +66,7 @@ u_p = Vt[0] (top right singular vector of U_p)
       u_p = 0 (identity) if |C_p|<2 or sigma_1(U_p) <= 1e-12
       or (sigma_1 - sigma_2) <= 1e-12 (degenerate top direction)
 a_i = <T0_i, u_p>
-b_i = <h(q_i^3), u_p>          (learned target-head projection)
+b_i = <T_kappa_i, u_p>          (curvature-diffused target projection)
 ```
 
 Sort `C_p` ascending by `(a_i, i)` and by `(b_i, i)`; let the rank orders be
@@ -131,7 +129,7 @@ off_sid(SID0)  = SID0.copy()        # bitwise
   use the identity permutation (fail closed to Phase1, never invent a code).
 - Invalid rows keep `T63=0` and are excluded from `C_p`.
 - Tie-break is always item id ascending; no random tie-break.
-- Constants `d=32`, `K=64`, `tol=1e-10`, `t=1/lam0`, `lamU=max(lam0,lamk)` are
+- Constants `d=32`, `K=64`, `tol=1e-10`, `t=1/lam0`, `lamU=2.0` are
   frozen by this contract; changing any of them invalidates the v63 hypothesis.
 - No motif name, per-motif switch, validation/test interaction, or future
   behaviour enters any step.

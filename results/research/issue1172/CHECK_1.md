@@ -9,7 +9,7 @@
 | v63 written hypothesis | submitted | `V63_HYPOTHESIS.md`, `CONTRACT.md` |
 | causal evidence | `155` target rows -> `5,586` L3 SID changes -> `17.51%` of Stage3 target events | `DIAGNOSIS.md`, `LEAK_EVIDENCE.json` |
 | zero-flow target/SID | bitwise `array_equal` in prototype test | `tests/test_v63_operator.py` |
-| prototype test command | passed | `pytest_v63.txt`: `9 passed`, exit 0 |
+| prototype test command | passed | `pytest_v63.txt`: `10 passed`, exit 0 |
 | Stage2/Stage3/Stage4/R2 training | none | scope boundary |
 | v62 frozen | yes | no rerun, tuning or rerank |
 
@@ -20,4 +20,4 @@
   -m pytest results/research/issue1172/tests/test_v63_operator.py -q
 ```
 
-Result: `9 passed in 4.43s`, exit code `0` (log saved before/after command).
+Result: `10 passed in 2.63s`, exit code `0` (log saved before/after command).

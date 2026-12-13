@@ -7,7 +7,7 @@
     target events; H1 is refuted as sole cause.
   - v63 preserves the complete per-`(L1,L2)` suffix multiset; only row order
     inside each cell changes; zero flow is bitwise Phase 1.
-  - offline prototype: 9 tests passed; no training.
+  - offline prototype: 10 tests passed; no training.
   - pre-registered gates: `L1 >= 11,604`, `full > 2,136`; `L1 <` is
     `V63_PREFIX_LEAK`.
 - No Stage2/Stage3/Stage4/R2 run, rerank, postprocess or tuning.

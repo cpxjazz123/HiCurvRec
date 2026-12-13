@@ -38,7 +38,7 @@
     },
     "spectral_upper_and_dense_check": {
       "pass": true,
-      "evidence": "REAL_GRAPH_PREFLIGHT.json; reciprocal graph lam0=1.9999999999999987, lamk=1.999999999999998; dense expm fixture and sparse real-graph check <=1e-10"
+      "evidence": "REAL_GRAPH_PREFLIGHT.json; certified lamU=2.0; reciprocal lam0=1.9999999999999987, lamk=1.999999999999998; test also checks lamk<=lam0+1e-10, T63 moved_rows=72, rel_norm=0.06066315648260001; dense fixture and sparse real check <=1e-10"
     },
     "known_graph_truth_table": {
       "pass": true,
@@ -52,7 +52,7 @@
   "status": "GATE_PASS_HYPOTHESIS_ONLY",
   "v62_frozen": true,
   "prototype_tests": {
-    "passed": 9,
+    "passed": 10,
     "failed": 0,
     "log": "results/research/issue1172/pytest_v63.txt"
   }
