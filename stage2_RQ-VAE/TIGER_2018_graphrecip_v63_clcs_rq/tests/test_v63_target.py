@@ -17,8 +17,10 @@ import v63_operator as OP  # noqa: E402
 import v63_target as T  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
-    not (ROOT / "assets/behavior_graph_2018/forward.npz").is_file(),
-    reason="host v63 graph assets are not available",
+    not (ROOT / "assets/behavior_graph_2018/forward.npz").is_file()
+    or not T.PHASE1_TARGET.is_file()
+    or not T.PHASE1_SID.is_file(),
+    reason="host v63 graph/Phase-1 assets are not available",
 )
 
 

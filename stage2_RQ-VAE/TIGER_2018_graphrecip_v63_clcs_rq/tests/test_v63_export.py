@@ -19,8 +19,10 @@ import export_check as EC  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
     not (ROOT / "results/stage2_RQ-VAE/_runs/stage2_e470cad7baa2487290563e27dc69d40d/"
-           "TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json").is_file(),
-    reason="host Phase-1 SID is not available",
+           "TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json").is_file()
+    or not T.PHASE1_TARGET.is_file()
+    or not (ROOT / "assets/behavior_graph_2018/forward.npz").is_file(),
+    reason="host v63 graph/Phase-1 assets are not available",
 )
 
 
@@ -42,6 +44,11 @@ def test_export_adapter_is_discovered_and_rejects_plain_get_indices():
 
 
 def test_real_plain_rqvae_get_indices_is_rejected():
+    import model as M
+    import train_rqvae as TR
+    plain = M.RQVAE(TR._tokenizer_config(), in_dim=768)
+    with pytest.raises(ValueError):
+        E.ExportRQVAE(model=plain)
     import torch
     from model import RQVAE
     import train_rqvae as T

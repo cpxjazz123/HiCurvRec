@@ -15,7 +15,7 @@
 
 ## Verification
 
-- Full candidate suite: **85 passed**, exit 0 (15.01s).
+- Full candidate suite: **85 passed**, exit 0 (112.81s).
 - Target preflight: 1,580 `T_kappa` rows / 72 `T63` rows / rel norm
   0.06066315648260001 / 1,575 cells.
 - G1: 0/9,922 mismatches on both prefix columns; 9,922 unique four-code rows.

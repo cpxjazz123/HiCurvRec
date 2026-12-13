@@ -194,20 +194,18 @@ class ExportRQVAE:
         self.config = config
         self.in_dim = int(in_dim)
         if model is not None:
-            self.model = model
-            self.target = target
-            self.phase1 = None
-            self.trainable = None
-        else:
-            self.model = None
-            self.target = VT.V63Target() if target is None else target
-            self.phase1 = W.load_phase1(config, self.in_dim, torch.device("cpu"))
-            self.trainable = W.load_trainable(config, self.in_dim, torch.device("cpu"))
+            raise ValueError(
+                "v63 ExportRQVAE rejects model=; use the frozen/trainable wiring, "
+                "plain get_indices is not an export path")
+        self.model = None
+        self.target = VT.V63Target() if target is None else target
+        self.phase1 = W.load_phase1(config, self.in_dim, torch.device("cpu"))
+        self.trainable = W.load_trainable(config, self.in_dim, torch.device("cpu"))
 
     def _raw(self, embeddings, **kwargs):
-        if self.trainable is not None:
-            return W.encode_tokens(self.trainable, self.phase1, embeddings)
-        return self.model.get_indices(embeddings, **kwargs)
+        if self.trainable is None:
+            raise RuntimeError("v63 export has no trainable model; plain get_indices is rejected")
+        return W.encode_tokens(self.trainable, self.phase1, embeddings)
 
     def to(self, device):
         for obj in (self.phase1, self.trainable):
@@ -243,7 +241,9 @@ class ExportRQVAE:
         return missing, unexpected
 
     def state_dict(self):
-        return self.trainable.state_dict() if self.trainable is not None else self.model.state_dict()
+        if self.trainable is None:
+            raise RuntimeError("v63 export has no trainable model")
+        return self.trainable.state_dict()
 
     def get_indices(self, embeddings, **kwargs):
         raw = self._raw(embeddings, **kwargs)
