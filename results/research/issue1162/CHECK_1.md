@@ -1,17 +1,15 @@
-# Issue #1162 check 1
+# Issue #1162 check log
 
-| item | result |
-|---|---|
-| candidate tests | 77 passed |
-| Stage2 identity tests | 14 passed |
-| target identity | T0 `bc09e02f...`, Tk `2e78078b...`, digest `bbb04f2d...` |
-| target npz SHA | `7d10e4b7...` |
-| degree Pearson | 0.0519684904 <= 0.3 |
-| degree Spearman | 0.0512591990 <= 0.3 |
-| relative target norm | 0.0814805892 |
-| moved fraction | 0.1592420883 |
-| lambda_max / lambda2 | 2.0 / 2.0 |
-| zero-flow SID | full 3-column equality test |
-| export adapter | v61 discovered; missing adapter raises |
-| model files | 4/4 byte-identical |
-| training | none |
+| check | evidence | result |
+|---|---|---|
+| target identity consistency | `target_identity.json` / `FINAL_AUDIT.json` | T0/Tk/digest/eta/rho/t agree |
+| tracked target SHA | `source_hashes.txt` | target SHA `7d10e4b7...` |
+| v61 adapter discovery | `tools/stage2_identity/export_check.py` | found; missing adapter raises |
+| plain fallback regression | `test_export_manifest_agreement.py` | pass |
+| v61 tests | `tests/pytest_v61.log` | 77 passed |
+| Stage2 identity tests | `pytest_stage2_identity.log` | 14 passed |
+| full zero-flow SID | `test_zero_flow_full_sid_reproduces_phase1` | array_equal |
+| host skip guards | `pytest_v61.log` | host tests skip cleanly |
+| Pearson/Spearman gate | target identity | 0.05196849 / 0.05125920 |
+| anti-idle metrics | target identity | rel 0.08148059, moved 0.15924209 |
+| training | none | no Stage2/SID/Stage3/Stage4/R2 |

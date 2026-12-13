@@ -13,8 +13,8 @@ Stage2/SID/Stage3/Stage4/R2, rerank, or tuning was run.
 - `t=0.5000000000`, `lambda_max=2.0`, `lambda2=2.0`;
 - anti-idle: `||T_kappa-T0||/||T0||=0.08148059`, moved fraction `0.15924209`;
 - `T0_sha256=bc09e02f...`, `T_kappa_sha256=2e78078b...`, digest `bbb04f2d...`;
-- target `.npz` is a local generated artifact (binary policy); its SHA is
-  recorded in `target_identity.json`; identity and build script are tracked.
+- target `.npz` is tracked as explicit small evidence (`.gitignore` exception);
+  its SHA is recorded in `target_identity.json` and `source_hashes.txt`.
 
 ## Tests
 

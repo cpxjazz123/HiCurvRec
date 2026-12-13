@@ -28,5 +28,5 @@
 ## Boundaries
 
 No Stage2/SID/Stage3/Stage4/R2 training or evaluation was run. The target
-`.npz` remains local per repository binary policy; `target_identity.json`,
-the `.npz` SHA, and the build script are tracked.
+`.npz` is tracked as explicit small evidence; `target_identity.json`, the
+`.npz` SHA, and the build script are tracked.

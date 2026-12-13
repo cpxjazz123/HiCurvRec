@@ -1,8 +1,15 @@
-## #1162 repair complete
+Issue #1162 audit fixes complete without training.
 
-- **D1**: target identity/docs/source hashes unified; final T0 `bc09e02f...`, Tk `2e78078b...`, digest `bbb04f2d...`; target `.npz` SHA `7d10e4b7...`.
-- **D2**: `export_check.py` discovers v60/v61 adapters, normalizes `assert_frozen_l1`/`assert_frozen_l12`, and raises on missing v61 adapter; 14 Stage2 identity tests pass.
-- **D3**: `pytest_v61.log` records **77 passed**; `MODULE_CHECKS.json` hashes recomputed.
-- **D4/D5**: full 3-column SID zero-flow equality and host-asset `skipif` guards added.
-- **D6/D7**: signed `exp(-eta*kappa)` weights; Pearson/Spearman degree confounds `0.051968`/`0.051259` (both <= 0.3); relative target norm `0.081481`, moved `0.159242`, `lambda_max=2.0`, `lambda2=2.0`.
-- No Stage2/SID/Stage3/Stage4/R2 training/evaluation, rerank, or tuning; model 4/4 unchanged.
+- D1: final target identity/report/status/source hashes and the tracked target
+  `.npz` agree; `FINAL_AUDIT.json` records base head `eff9f690d7`.
+- D2: `export_check.py` discovers `v61_export.py`, normalizes
+  `assert_frozen_l1`/`assert_frozen_l12`, and raises for a v61 tree without an
+  adapter; no plain `get_indices` fallback.
+- D3: `pytest_v61.log` (77 passed) and `pytest_stage2_identity.log` (14 passed)
+  are tracked; `MODULE_CHECKS.json` hashes are current.
+- D4: full 3-column zero-flow SID `array_equal` test passes.
+- D5: host asset tests are `skipif`-guarded.
+- D6: signed weights pass Pearson `0.05196849` and Spearman `0.05125920 <= 0.3`.
+- D7: anti-idle metrics recorded (`rel=0.08148059`, `moved=0.15924209`,
+  `lambda_max=2.0`, `lambda2=2.0`).
+- No Stage2/SID/Stage3/Stage4/R2 training, evaluation, rerank, or tuning was run.
