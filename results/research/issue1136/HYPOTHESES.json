@@ -1,0 +1,11 @@
+{
+  "issue": 1136,
+  "locked_before_validation": true,
+  "hypotheses": [
+    {"id": "H1", "statement": "Relative ORC improves pair ordering over raw edge weight on at least one motif", "test": "ORC minus max(raw, shuffle_q95) >= 0.02 with CI lower > 0.5", "result": "REJECTED"},
+    {"id": "H2", "statement": "The m3 triangle graph has enough resolvable early curvature for a pilot", "test": "support >= 20 sources / 100 pairs and positive rule", "result": "REJECTED"},
+    {"id": "H3", "statement": "Directed ffl can support the same ORC protocol without symmetrisation", "test": "support floor under directed out-neighbour transport", "result": "COVERAGE_INSUFFICIENT"},
+    {"id": "H4", "statement": "A positive result is stable to the row-centering and shuffle controls", "test": "row centering is monotone; shuffle q95 is the null control", "result": "NOT_APPLICABLE_NO_POSITIVE"}
+  ],
+  "final": "No motif is worth a follow-up pilot; ffl is coverage-insufficient."
+}
