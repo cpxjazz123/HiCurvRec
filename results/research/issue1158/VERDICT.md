@@ -5,7 +5,7 @@
 - #1157's two non-offline reopen clauses are corrected in
   `G1_G4_ADMISSION.md`; G1-G4 are pre-launch, machine-checkable/reviewable.
 - v60 family/current curvature prefix-residual route is frozen.
-- Complete v61 hypothesis `V61_HYPOTHESIS.md` (CC-L3R) satisfies G1-G4 in design:
+- Complete v61 hypothesis `V61_HYPOTHESIS.md` (L3 diffusion) satisfies G1-G4 in design:
   frozen col1/col2, L3 **curvature-diffusion target** (no additive selection
   distance), Jaccard reporting, per-query dump pre-authorization, and an explicit
   causal trade-off explanation.

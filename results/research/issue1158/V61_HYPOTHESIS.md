@@ -84,12 +84,14 @@ On the frozen visible item graph with edge curvatures `kappa_e`:
 
 `w_e = exp(-eta * |kappa_e|)`,
 
-`eta = 1 / mean_e(|kappa_e|)` if `mean_e(|kappa_e|) > 0`, otherwise `eta = 0`.
+`eta = 0` if `max(kappa_e) - min(kappa_e) <= 1e-15` (all curvatures are the
+same constant) or `mean_e(|kappa_e|) = 0`; otherwise
+`eta = 1 / mean_e(|kappa_e|)`.
 
 This is a closed normalization, not a tuned value. `eta=0` and all-zero
-curvature both give `w_e=1`. If all edges have the same nonzero curvature
-`kappa_e=c`, then `w_e=exp(-1)` for every edge; a global scale cancels in the
-normalized Laplacian, so `L(kappa)=L(0)` as well.
+curvature both give `w_e=1`. The `ptp <= 1e-15` branch makes the all-constant
+case (`kappa_e=c`, including `c=0`) an exact `w_e=1` zero-flow anchor rather
+than a floating-point cancellation.
 
 ### 7.2 Laplacians and diffusion time
 

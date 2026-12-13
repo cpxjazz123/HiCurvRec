@@ -11,7 +11,7 @@
   but L2 7,127 mismatches, so it fails G1 as expected.
 - v61 hypothesis template (`V61_TEMPLATE.md`) with the six required fields.
 - **Complete v61 hypothesis** (`V61_HYPOTHESIS.md`): Curvature-Consistent L3
-  Residual Reassignment (CC-L3R), with frozen L1/L2 columns and L3-only
+  curvature-diffusion target (L3 diffusion), with frozen L1/L2 columns and L3-only
   curvature assignment. It is non-tuning, Stage-2-only, and has explicit
   zero-flow and falsification rules.
 
