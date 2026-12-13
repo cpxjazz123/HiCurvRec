@@ -1,14 +1,14 @@
-## Issue #1157 closeout
+Issue #1157 closed as documentation convergence.
 
-- Reclassified v60g as **NEGATIVE_VALID** without altering any #1156 evidence:
-  export L1 frozen `0/9,922`, no collapse, Stage3 `full=1,857 <= 2,136`.
-- Split the two gates: **export L1 token identity** (`0/9,922`) vs **Stage3
-  generator L1 hits** (`10,410 != 11,604`). The latter is behaviour, not an
-  export rewrite.
-- Archived the full v51b–v60g ledger and first-stage-only v57/v59/v59b/v59c.
-  Observed L3|L2 deltas are +0.0405…+0.1094, wider than the issue text's
-  +0.029…+0.058; recorded exactly, not forced.
-- Froze the Stage-2 graph-curvature v60 route; reopen requires a new mechanism,
-  SID stability or `L2|L1↑` without `L1` decrease, and a per-query prediction
-  channel for attribution.
-- No Stage2/SID/Stage3/Stage4/R2, no rerun, no rerank, no tuning.
+- Reclassified #1156 in the new ledger to **NEGATIVE_VALID** without modifying
+  original #1156 files. Export token L1 freeze passed (`0/9,922`,
+  `stage2_changed=0`); behavioral L1 `10,410` is Stage3 generation behavior, not
+  a token-table change. Full `1,857 <= 2,136` is therefore a valid negative.
+- Recorded the core falsification: frozen L1 tokens do not freeze first-hop
+  hits; L2/L3 prefix changes redistribute T5 beam behavior (`L1 -1,194`,
+  `L2|L1 -0.035158`, `L3|L2 +0.049393`, `full -279`).
+- Archived the full variant ledger and froze the v60 family/current curvature
+  prefix-residual route. Reopening requires a new Stage2 mechanism plus
+  per-query prediction dump; COUNT_ONLY alone is `ATTRIBUTION_UNDERPOWERED`.
+- No Stage2/SID/Stage3/Stage4/R2, replay, rerank, or tuning was run.
+- Evidence: `results/research/issue1157/`; source hash audit 5 files `bad=[]`.
