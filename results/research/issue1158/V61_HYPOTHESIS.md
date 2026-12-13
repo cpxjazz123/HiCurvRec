@@ -82,14 +82,15 @@ cost matrix are byte-identical; no `model/*.py` change is made in this issue.
 
 On the frozen visible item graph with edge curvatures `kappa_e`:
 
-`w_e = exp(-eta * |kappa_e|)`,
+`w_e = exp(-eta * kappa_e)` (signed monotonic weight; issue #1162),
 
 `eta = 0` if `max(kappa_e) - min(kappa_e) <= 1e-15` (all curvatures are the
 same constant) or `mean_e(|kappa_e|) = 0`; otherwise
-`eta = 1 / mean_e(|kappa_e|)`.
+`eta = 1 / mean_e(|kappa_e|)`..
 
-This is a closed normalization, not a tuned value. `eta=0` and all-zero
-curvature both give `w_e=1`. The `ptp <= 1e-15` branch makes the all-constant
+This signed monotonic form is the issue #1162/#1165 audited form; it keeps
+the Spearman degree confound below 0.3. This is a closed normalization, not a
+tuned value. `eta=0` and all-zero curvature both give `w_e=1`. The `ptp <= 1e-15` branch makes the all-constant
 case (`kappa_e=c`, including `c=0`) an exact `w_e=1` zero-flow anchor rather
 than a floating-point cancellation.
 

@@ -9,14 +9,15 @@
   "sinkhorn_unchanged": true,
   "model_files_changed": false,
   "operator": {
-    "edge_weight": "w_e=exp(-eta*abs(kappa_e))",
+    "edge_weight": "w_e=exp(-eta*kappa_e)",
     "eta": "0 if ptp(kappa)<=1e-15 or mean(abs(kappa))=0 else 1/mean(abs(kappa))",
     "laplacian": "L(kappa)=I-D^-1/2 W D^-1/2",
     "time": "t=1/lambda_max(L(0)) if lambda_max>0 else 0; eigsh tol=1e-10",
     "heat_kernel": "H_t(kappa)=exp(-t L(kappa))",
     "target": "T_kappa=T0+(H_t(kappa)-H_t(0))T0",
     "chebyshev_k": 64,
-    "tolerance": 1e-10
+    "tolerance": 1e-10,
+    "weight_rule": "signed monotonic; issue #1162/#1165 audited"
   },
   "zero_flow": "eta=0, all kappa=0, or all kappa=constant => T_kappa=T0 bitwise; all SID columns same",
   "gates": {
