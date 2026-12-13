@@ -8,6 +8,6 @@
 - `stage2_head.json`/summary use `target.digest` (`92fd...`), not
   `T_kappa_sha256` (`027b...`).
 - Annotated the historical #1180 failed run without rewriting metrics.
-- Tests: targeted `17 passed`, receipt `3 passed`, full candidate
-  `93 passed in 17.31s`.
+- Tests: targeted `19 passed`, receipt `3 passed`, full candidate
+  `94 passed in 20.22s`.
 - No training, Stage2 launch, Stage3/4/R2, replay, rerank or postprocess.
