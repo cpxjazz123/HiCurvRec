@@ -72,19 +72,20 @@ def _load_trainer(tree: Path):
 def _load_export_adapter(tree: Path):
     """Return the tree's frozen-prefix export adapter.
 
-    The adapter is tree-owned (``v60_export.py``, ``v61_export.py`` or
-    ``v62_export.py``) and is loaded after the trainer so it can reuse the
+    The adapter is tree-owned (``v60_export.py``, ``v61_export.py``,
+    ``v62_export.py`` or ``v63_export.py``) and is loaded after the trainer so it can reuse the
     tree's own wiring.  A tree whose trainer imports a versioned
     wiring/exports module MUST provide one; silently falling back to plain
     ``RQVAE.get_indices`` is the issue #1153 failure mode.
     """
     candidates = [Path(tree) / "v60_export.py", Path(tree) / "v61_export.py",
-                  Path(tree) / "v62_export.py"]
+                  Path(tree) / "v62_export.py", Path(tree) / "v63_export.py"]
     path = next((p for p in candidates if p.is_file()), None)
     if path is None:
         source = (Path(tree) / "train_rqvae.py").read_text(encoding="utf-8", errors="ignore")
         if any(marker in source for marker in
-               ("v61_wiring", "v61_export", "v62_wiring", "v62_export")):
+               ("v61_wiring", "v61_export", "v62_wiring", "v62_export",
+                "v63_wiring", "v63_export")):
             raise RuntimeError(
                 f"{Path(tree).name} declares a versioned frozen-prefix adapter but none is present")
         return None
