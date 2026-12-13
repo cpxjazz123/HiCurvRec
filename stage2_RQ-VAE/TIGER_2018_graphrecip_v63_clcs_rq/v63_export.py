@@ -23,7 +23,7 @@ import v63_wiring as W
 
 SCHEMA = "genrec.issue1177.v63_export/1"
 G1_EXPECTED = 0
-G1_CHECK = Path(__file__).resolve().parents[2] / "results/research/issue1158/g1_check.py"
+G1_CHECK = VT.ROOT / "results/research/issue1158/g1_check.py"
 
 
 def _sha_file(path) -> str:

@@ -15,7 +15,15 @@ import scipy.sparse as sp
 
 import v63_operator as OP
 
-ROOT = Path(__file__).resolve().parents[2]
+def _repo_root() -> Path:
+    here = Path(__file__).resolve()
+    for candidate in (here, *here.parents):
+        if (candidate / "stage2_RQ-VAE").is_dir() and (candidate / "results").is_dir():
+            return candidate
+    raise FileNotFoundError("repository root not found above v63_target.py")
+
+
+ROOT = _repo_root()
 TARGET_REL = ("results", "research", "issue1177", "target", "v63_t63_coords.npz")
 IDENTITY_REL = ("results", "research", "issue1177", "target", "target_identity.json")
 PHASE1_TARGET = ROOT / "results/research/issue956/graphrecip_k64_base_coords.npz"
