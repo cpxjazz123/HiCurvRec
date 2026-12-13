@@ -920,7 +920,7 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
                 rows += 1
                 if row.get("event") == "train":
                     last_epoch = row.get("epoch")
-        first_train = _first_record(metrics_path, "train_start") or {}
+        protocol = _completion_protocol(metrics_path)
         receipt = {
             "schema": "genrec.stage2.completion/1",
             "run_id": run["run_id"],
@@ -934,9 +934,11 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             "logs": run["logs"],
             "metrics_rows": rows,
             "last_epoch": last_epoch,
-            "world_size": int((gpu_probe or {}).get("required") or 0),
-            "batch_size_per_rank": first_train.get("batch_size_per_rank"),
-            "global_batch_size": first_train.get("global_batch_size"),
+            "world_size": protocol["world_size"],
+            "batch_size_per_rank": protocol["batch_size_per_rank"],
+            "gradient_accumulation_steps": protocol["gradient_accumulation_steps"],
+            "global_batch_size": protocol["global_batch_size"],
+            "git_commit": _git_head(),
             "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
                                 if (result_dir / name).is_file()),
         }
@@ -977,6 +979,27 @@ def _last_record(path: Path, event: str | None = None) -> dict | None:
         if event is None or record.get("event") == event:
             return record
     return None
+
+
+def _git_head() -> str | None:
+    import subprocess
+    repo = Path(__file__).resolve().parents[2]
+    try:
+        return subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                       text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def _completion_protocol(metrics_path: Path) -> dict:
+    """Protocol fields come from the trainer's own train_start record, never the GPU probe."""
+    first = _first_record(Path(metrics_path), "train_start") or {}
+    return {
+        "world_size": int(first.get("world_size") or 0),
+        "batch_size_per_rank": first.get("batch_size_per_rank"),
+        "gradient_accumulation_steps": first.get("gradient_accumulation_steps"),
+        "global_batch_size": first.get("global_batch_size"),
+    }
 
 
 def _first_record(path: Path, event: str) -> dict | None:

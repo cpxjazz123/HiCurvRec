@@ -24,6 +24,14 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+def test_target_digest_matches_identity():
+    target = T.V63Target()
+    identity = T.load_identity()
+    assert target.digest == identity["target_digest"]
+    assert target.tk_sha == identity["T_kappa_sha256"]
+    assert target.digest != target.tk_sha
+
+
 def test_target_movement_and_permutation():
     arrays, identity = T.build_target()
     assert identity["moved_rows"] == 72
