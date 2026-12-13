@@ -1,0 +1,31 @@
+{
+  "schema": "genrec.issue1157.reclassification/1",
+  "issue": 1157,
+  "source_issue": 1156,
+  "preserve_original": true,
+  "original_status": "INVALID_PREFIX_COUNT_FREEZE",
+  "corrected_status": "NEGATIVE_VALID",
+  "reason": "The export token table is frozen (0/9,922 L1 mismatches; stage2_changed=0). The 10,410 count is Stage3 generative L1 hits, not a token-table change; conflating them was the gate error.",
+  "token_freeze": {
+    "l1_mismatches": 0,
+    "items": 9922,
+    "export_rewritten": false,
+    "stage2_changed": 0
+  },
+  "behavior": {
+    "L1_hits": 10410,
+    "L2_hits": 2982,
+    "L3_hits": 2375,
+    "full_hits": 1857,
+    "L2_given_L1": 0.2864553314121037,
+    "L3_given_L2": 0.7964453386988598,
+    "phase1_full": 2136,
+    "full_delta": -279
+  },
+  "verdict_rule": "full <= 2,136 with valid export/protocol is a valid negative, not an invalid prefix freeze.",
+  "source_files": [
+    "results/research/issue1156/RESULT.json",
+    "results/research/issue1156/STAGE2_RESULT.json",
+    "results/research/issue1156/test_final.json"
+  ]
+}
