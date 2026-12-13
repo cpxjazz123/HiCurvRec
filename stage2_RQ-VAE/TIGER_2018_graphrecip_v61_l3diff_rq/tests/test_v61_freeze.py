@@ -72,6 +72,22 @@ def test_repository_g1_checker_passes_phase1_sid():
     assert entry["col1_mismatches"] == 0 and entry["col2_mismatches"] == 0
 
 
+def test_plain_get_indices_export_is_rejected_on_l2_move():
+    """A plain get_indices export with an L2 change must fail the v61 G1 gate."""
+    config = _config()
+    p1 = W.load_phase1(config, 768, torch.device("cpu"))
+    emb = torch.from_numpy(np.load(W._repo_root() / "stage1_GeneEmbedding/output_2018/sentence_t5.npy").astype("float32"))
+    tokens = p1.get_indices(emb).cpu().numpy()
+    bad = tokens.copy()
+    bad[0, 1] = (bad[0, 1] + 1) % 256
+    try:
+        X.assert_frozen_l12(bad)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("plain get_indices L2 rewrite was not rejected")
+
+
 def test_zero_flow_full_sid_reproduces_phase1():
     """With T0 and no training, the complete 3-column SID equals Phase 1."""
     config = _config()
@@ -80,3 +96,15 @@ def test_zero_flow_full_sid_reproduces_phase1():
     tokens = W.encode_tokens(p1, p1, emb).cpu().numpy()
     ref = np.asarray(X._tokens(), dtype=np.int64)
     assert np.array_equal(tokens, ref)
+
+
+def test_plain_get_indices_export_is_rejected_by_frozen_prefix_gate():
+    config = _config()
+    phase1 = W.load_phase1(config, 768, torch.device("cpu"))
+    plain = W.load_trainable(config, 768, torch.device("cpu"))
+    with torch.no_grad():
+        plain.rq.vq_layers[0].get_code_embs().add_(0.5)
+    with torch.no_grad():
+        tokens = plain.get_indices(torch.randn(4, 768))
+    with pytest.raises(RuntimeError):
+        X.assert_frozen_l12(tokens, phase_tokens=X._tokens()[:4])

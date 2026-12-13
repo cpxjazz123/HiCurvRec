@@ -15,6 +15,8 @@ import v61_l3diff as M  # noqa: E402
 import v61_target as T  # noqa: E402
 
 TARGET_PRESENT = T.V61Target.__module__ and Path(T.ROOT.joinpath(*T.TARGET_REL)).is_file()
+HAS_FORWARD = (ROOT / "assets/behavior_graph_2018/forward.npz").is_file()
+GRAPH_PRESENT = HAS_FORWARD
 import graphrecip as GR  # noqa: E402
 
 
@@ -69,6 +71,7 @@ def test_zero_flow_eta_zero_all_zero_and_constant():
     assert np.array_equal(result["T_kappa"],t0)
 
 
+@pytest.mark.skipif(not HAS_FORWARD, reason="forward graph host asset is absent")
 def test_heat_apply_matches_scipy_expm_on_largest_1456_component():
     from scipy.sparse.csgraph import connected_components
     graph = GR.load_forward(ROOT / "assets/behavior_graph_2018/forward.npz")
@@ -130,3 +133,24 @@ def test_built_target_identity_is_consistent_when_present():
     assert target.tk_sha == identity["T_kappa_sha256"]
     assert target.valid.sum() == identity["valid"]
     assert identity["training"] is False and identity["stage2"] is False
+
+
+def test_heat_upper_bound_gate_rejects_curvature_above_zero_bound():
+    a = _cycle(8)
+    u = np.arange(8); v = (u + 1) % 8
+    l = M._laplacian(8, u, v, np.ones(8))
+    x = np.zeros((8, 2))
+    with pytest.raises(ValueError, match="lambda_max"):
+        M.heat_apply(l, x, 0.5, lambda_max=2.0,
+                     observed_lambda_max=2.1, lambda_max_upper=2.0)
+
+
+def test_heat_upper_bound_gate_rejects_curvature_overshoot():
+    a = _cycle(8)
+    n = a.shape[0]
+    u = np.arange(n); v = (u + 1) % n
+    l = M._laplacian(n, u, v, np.ones(n))
+    x = np.ones((n, 1))
+    with pytest.raises(ValueError, match="exceeds"):
+        M.heat_apply(l, x, 0.5, lambda_max=1.0,
+                     observed_lambda_max=2.0, lambda_max_upper=1.0 + 5e-11)

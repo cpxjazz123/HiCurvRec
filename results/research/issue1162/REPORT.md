@@ -19,7 +19,7 @@ the adapter raises; there is no plain-`get_indices` fallback. Regression test:
 
 ## D3/D4/D5 tests
 
-- `tests/pytest_v61.log`: **77 passed** on the final tree.
+- `tests/pytest_v61.log`: **80 passed** on the final tree.
 - `tools/stage2_identity/tests`: **14 passed**.
 - `MODULE_CHECKS.json` hashes every listed file; the missing log is now
   tracked via explicit `.gitignore` exceptions.

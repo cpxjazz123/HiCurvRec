@@ -9,5 +9,5 @@
 - D5: host-dependent tests are `skipif`-guarded.
 - D6: signed weights pass both Pearson and Spearman `<=0.3`.
 - D7: relative target norm, moved fraction, `lambda_max`, and `lambda2` recorded.
-- Tests: 77 v61 + 14 Stage2 identity passed.
+- Tests: 80 v61 + 14 Stage2 identity passed.
 - No Stage2/SID/Stage3/Stage4/R2 training, evaluation, rerank, or tuning was run.

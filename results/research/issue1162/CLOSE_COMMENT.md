@@ -5,7 +5,7 @@ Issue #1162 audit fixes complete without training.
 - D2: `export_check.py` discovers `v61_export.py`, normalizes
   `assert_frozen_l1`/`assert_frozen_l12`, and raises for a v61 tree without an
   adapter; no plain `get_indices` fallback.
-- D3: `pytest_v61.log` (77 passed) and `pytest_stage2_identity.log` (14 passed)
+- D3: `pytest_v61.log` (80 passed) and `pytest_stage2_identity.log` (14 passed)
   are tracked; `MODULE_CHECKS.json` hashes are current.
 - D4: full 3-column zero-flow SID `array_equal` test passes.
 - D5: host asset tests are `skipif`-guarded.

@@ -10,7 +10,7 @@ Stage2/SID/Stage3/Stage4/R2, rerank, or tuning was run.
 
 - reciprocal forward graph: 3,578 edges; largest component 1,456;
 - `eta=0.7120894225`; Pearson degree confound `0.05196849`, Spearman `0.05125920`;
-- `t=0.5000000000`, `lambda_max=2.0`, `lambda2=2.0`;
+- `t=0.5000000000`, `lambda_max=2.0`, `lambda_second_largest=2.0`;
 - anti-idle: `||T_kappa-T0||/||T0||=0.08148059`, moved fraction `0.15924209`;
 - `T0_sha256=bc09e02f...`, `T_kappa_sha256=2e78078b...`, digest `bbb04f2d...`;
 - target `.npz` is tracked as explicit small evidence (`.gitignore` exception);
@@ -18,7 +18,7 @@ Stage2/SID/Stage3/Stage4/R2, rerank, or tuning was run.
 
 ## Tests
 
-- candidate tree: **77 passed**; 1,456-node reciprocal component Chebyshev vs
+- candidate tree: **80 passed**; 1,456-node reciprocal component Chebyshev vs
   `expm <=1e-10`.
 - zero-flow: `eta=0`, all-zero, constant -> `T_kappa=T0`; full 3-column SID
   reproduces Phase 1 in the zero-flow test.

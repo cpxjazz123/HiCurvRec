@@ -6,7 +6,7 @@
 | tracked target SHA | `source_hashes.txt` | target SHA `7d10e4b7...` |
 | v61 adapter discovery | `tools/stage2_identity/export_check.py` | found; missing adapter raises |
 | plain fallback regression | `test_export_manifest_agreement.py` | pass |
-| v61 tests | `tests/pytest_v61.log` | 77 passed |
+| v61 tests | `tests/pytest_v61.log` | 80 passed |
 | Stage2 identity tests | `pytest_stage2_identity.log` | 14 passed |
 | full zero-flow SID | `test_zero_flow_full_sid_reproduces_phase1` | array_equal |
 | host skip guards | `pytest_v61.log` | host tests skip cleanly |

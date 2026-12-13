@@ -9,5 +9,5 @@ Issue #1161 implementation complete without training.
   records `T0_sha256=bc09e02f...` and `T_kappa_sha256=2e78078b...`.
 - Frozen L1/L2 wiring and G1 `g1_check.py` integration are implemented;
   `model/*.py` 4/4 is byte-identical to baseline.
-- Candidate tests: **77 passed**; Stage2 identity tests: **14 passed**.
+- Candidate tests: **81 passed**; Stage2 identity tests: **14 passed**.
 - No Stage2/SID/Stage3/Stage4/R2 training, evaluation, rerank, or tuning was run.

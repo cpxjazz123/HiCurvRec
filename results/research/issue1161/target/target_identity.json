@@ -13,7 +13,7 @@
   "edges": 3578,
   "t": 0.5000000000000003,
   "lambda_max": 1.9999999999999987,
-  "lambda2": 1.9999999999999973,
+  "lambda2": 0.0,
   "relative_target_norm": 0.08148058919219185,
   "moved_fraction": 0.15924208828865147,
   "weight_rule": "exp(-eta*kappa)",
@@ -28,5 +28,13 @@
   "graph_sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc",
   "training": false,
   "stage2": false,
-  "stage3": false
+  "stage3": false,
+  "lambda_second_largest": 1.9999999999999973,
+  "lambda2_note": "lambda2 is the true second-smallest eigenvalue (algebraic connectivity); lambda_second_largest is the second-largest LM eigenvalue",
+  "components": 235,
+  "largest_component": 1456,
+  "moved_precision": "moved_fraction counts rows with abs(T_kappa-T0)>1e-12 in float64",
+  "lambda2_legacy_npz": 1.9999999999999973,
+  "lambda2_method": "eigsh(L0,k=2,which=SM); 235 components",
+  "moved_fraction_tolerance": 1e-12
 }

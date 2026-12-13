@@ -139,8 +139,7 @@ def _laplacian(n: int, u, v, weights) -> sparse.csr_matrix:
     return (sparse.eye(n, format="csr") - scale @ w @ scale).tocsr()
 
 
-def spectral_time(laplacian) -> float:
-    """Closed t=1/lambda_max; dense for tiny graphs, fixed eigsh otherwise."""
+def _spectral_max(laplacian) -> float:
     n = laplacian.shape[0]
     if n <= 2:
         values = np.linalg.eigvalsh(laplacian.toarray())
@@ -149,13 +148,46 @@ def spectral_time(laplacian) -> float:
         from scipy.sparse.linalg import eigsh
         values = eigsh(laplacian.astype(np.float64), k=1, which="LM", tol=1e-10, return_eigenvectors=False)
         lam = float(np.max(values))
+    return lam
+
+
+def spectral_time(laplacian) -> float:
+    """Closed t=1/lambda_max; dense for tiny graphs, fixed eigsh otherwise."""
+    lam = _spectral_max(laplacian)
     if not np.isfinite(lam) or lam <= 1e-14:
         return 1.0
     return 1.0 / lam
 
 
+def component_stats(adjacency) -> dict:
+    """Connected-component count and largest component size."""
+    from scipy.sparse.csgraph import connected_components
+    a = _validate_adjacency(adjacency)
+    degree = np.asarray(a.sum(axis=1)).ravel()
+    active = degree > 0.0
+    sub = a[active][:, active] if bool(active.any()) else a
+    ncomp, labels = connected_components(sub, directed=False)
+    sizes = np.bincount(labels)
+    return {"components": int(ncomp), "largest_component": int(sizes.max()) if sizes.size else 0}
+
+
+def second_smallest_eigenvalue(laplacian) -> float:
+    """True algebraic connectivity (second smallest normalized-Laplacian eigenvalue)."""
+    n = laplacian.shape[0]
+    if n <= 2:
+        values = np.linalg.eigvalsh(laplacian.toarray())
+    else:
+        from scipy.sparse.linalg import eigsh
+        values = eigsh(laplacian.astype(np.float64), k=min(2, n - 1), which="SM",
+                       tol=1e-10, return_eigenvectors=False)
+    ordered = np.sort(np.asarray(values, dtype=np.float64))
+    return float(ordered[1]) if ordered.size > 1 else 0.0
+
+
 def heat_apply(laplacian, x: np.ndarray, t: float, *, k: int = K_CHEBYSHEV,
-               lambda_max: float | None = None) -> np.ndarray:
+               lambda_max: float | None = None,
+               observed_lambda_max: float | None = None,
+               lambda_max_upper: float | None = None) -> np.ndarray:
     """Chebyshev approximation of ``exp(-t L) x`` with fixed k.
 
     ``lambda_max`` must come from the zero-curvature Laplacian; passing it in
@@ -169,6 +201,12 @@ def heat_apply(laplacian, x: np.ndarray, t: float, *, k: int = K_CHEBYSHEV,
         raise ValueError("k must be positive")
     if not np.isfinite(t) or t < 0.0:
         raise ValueError("t must be finite and non-negative")
+    if lambda_max_upper is not None:
+        if observed_lambda_max is None:
+            raise ValueError("observed_lambda_max is required for the upper-bound gate")
+        if float(observed_lambda_max) > float(lambda_max_upper) + 1e-10:
+            raise ValueError(f"lambda_max(L(kappa))={observed_lambda_max:.12g} exceeds "
+                             f"lambda_max(L(0))={lambda_max_upper:.12g}")
     if t == 0.0:
         return x.copy()
     lam = float(lambda_max) if lambda_max is not None else (1.0 / t if t > 0.0 else 0.0)
@@ -221,16 +259,21 @@ def build_target(adjacency, t0: np.ndarray, *, eta: float | None = None,
         target = t0.copy()
         t = 0.0
         lambda_max = 0.0
-        lambda2 = 0.0
+        lambda_second_largest = 0.0
+        lambda_max_curvature = 0.0
     else:
         weights0 = np.ones_like(weights)
         l0 = _laplacian(a.shape[0], u, v, weights0)
         lk = _laplacian(a.shape[0], u, v, weights)
         t = spectral_time(l0)
         lambda_max = 1.0 / t if t > 0.0 else 0.0
-        lambda2 = _second_eigenvalue(l0)
+        t_curv = spectral_time(lk)
+        lambda_curv = 1.0 / t_curv if t_curv > 0.0 else 0.0
+        lambda_second_largest = second_smallest_eigenvalue(l0)
+        lambda_max_curvature = lambda_curv
         h0 = heat_apply(l0, t0, t, lambda_max=lambda_max)
-        hk = heat_apply(lk, t0, t, lambda_max=lambda_max)
+        hk = heat_apply(lk, t0, t, lambda_max=lambda_max,
+                        observed_lambda_max=lambda_curv, lambda_max_upper=lambda_max)
         target = t0 + (hk - h0)
     diff = target - t0
     norm_t0 = float(np.linalg.norm(t0))
@@ -240,8 +283,14 @@ def build_target(adjacency, t0: np.ndarray, *, eta: float | None = None,
             "T0_sha256": _sha(t0), "T_kappa_sha256": _sha(target), "zero_flow": zero,
             "eta": eta_used, "degree_rho": stats["pearson"],
             "degree_spearman": stats["spearman"], "edges": int(u.size),
-            "t": None if zero else t, "lambda_max": lambda_max, "lambda2": lambda2,
+            "t": None if zero else t, "lambda_max": lambda_max,
+            "lambda2": lambda_second_largest,
+            "lambda_second_largest": lambda_second_largest,
+            "lambda_max_curvature": lambda_max_curvature,
+            "components": component_stats(a)["components"],
+            "largest_component": component_stats(a)["largest_component"],
             "relative_target_norm": rel_norm, "moved_fraction": moved,
+            "moved_fraction_tolerance": 1e-12,
             "weight_rule": "exp(-eta*kappa)", "signed_curvature": True,
             "K": K_CHEBYSHEV, "tol": CHEBYSHEV_TOL}
 
