@@ -8,5 +8,5 @@
 | exact git SHA in receipt | `service._git_head` |
 | target_digest equals target identity, not `T_kappa` | `test_target_digest_matches_identity` |
 | historical #1180 receipt conflict documented | `results/research/issue1180/RECEIPT_CORRECTION.md` |
-| full suite | `94 passed in 26.80s` |
+| full suite | `97 passed in 18.34s` |
 | training/eval forbidden | not run |
