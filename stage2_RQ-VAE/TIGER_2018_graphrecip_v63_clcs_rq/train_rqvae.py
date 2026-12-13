@@ -118,6 +118,23 @@ def _git_head() -> str:
     return value
 
 
+def _assert_source_matches_head(head: str) -> None:
+    """Negative-testable workspace binding: every source byte must match HEAD."""
+    import subprocess
+    for name in ("train_rqvae.py", "v63_operator.py", "v63_target.py",
+                 "v63_export.py", "v63_wiring.py"):
+        path = Path(__file__).with_name(name)
+        rel = path.resolve().relative_to(REPO_ROOT.resolve())
+        try:
+            committed = subprocess.check_output(
+                ["git", "-C", str(REPO_ROOT), "show", f"{head}:{rel}"],
+                stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise RuntimeError(f"cannot verify source snapshot against {head}") from exc
+        if committed != path.read_bytes():
+            raise RuntimeError(f"source snapshot mismatch for {name} at {head}")
+
+
 def _state_dict_sha256(state: dict) -> str:
     digest = hashlib.sha256()
     for name in sorted(state):

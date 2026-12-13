@@ -47,3 +47,8 @@ def test_git_head_is_fail_closed_and_a_full_sha():
     head = service._require_git_head()
     assert len(head) == 40
     int(head, 16)
+
+def test_missing_git_metadata_fails_closed(monkeypatch):
+    monkeypatch.setattr(service, "_git_head", lambda: None)
+    with pytest.raises(RuntimeError):
+        service._require_git_head()

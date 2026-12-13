@@ -1,6 +1,8 @@
 """Issue #1178: the v63 trainer must freeze L1/L2 and feed only q3 to the head."""
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -77,3 +79,49 @@ def test_source_snapshot_matches_git_head():
         )
         assert committed == path.read_bytes(), name
     assert len(T._source_snapshot_sha256()) == 64
+
+def test_git_head_missing_metadata_fails_closed(monkeypatch):
+    def fail(*args, **kwargs):
+        raise FileNotFoundError("git metadata unavailable")
+    monkeypatch.setattr(subprocess, "check_output", fail)
+    with pytest.raises(RuntimeError):
+        T._git_head()
+
+
+def test_source_identity_rejects_workspace_commit_mismatch(monkeypatch, tmp_path):
+    source = tmp_path / "src" / "train_rqvae.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("", encoding="utf-8")
+    workspace = tmp_path / "workspace.json"
+    workspace.write_text(json.dumps({
+        "source_digest": "digest",
+        "git_commit": "b" * 40,
+        "run_id": "run-1",
+    }), encoding="utf-8")
+    monkeypatch.setattr(T, "__file__", str(source))
+    monkeypatch.setenv("GENREC_SOURCE_DIGEST", "digest")
+    monkeypatch.setenv("GENREC_GIT_COMMIT", "a" * 40)
+    monkeypatch.setenv("GENREC_RUN_ID", "run-1")
+    with pytest.raises(RuntimeError, match="GENREC_GIT_COMMIT"):
+        T._require_source_identity()
+
+
+def test_git_head_missing_metadata_fails_closed(monkeypatch):
+    import subprocess
+    import pytest
+    def boom(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, args)
+    monkeypatch.setattr("subprocess.check_output", boom)
+    with pytest.raises(RuntimeError):
+        T._git_head()
+
+
+def test_source_snapshot_mismatch_fails_closed(monkeypatch):
+    import subprocess
+    import pytest
+    head = T._git_head()
+    def wrong(*args, **kwargs):
+        return b"not-the-source"
+    monkeypatch.setattr("subprocess.check_output", wrong)
+    with pytest.raises(RuntimeError):
+        T._assert_source_matches_head(head)
