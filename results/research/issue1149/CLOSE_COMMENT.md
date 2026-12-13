@@ -11,7 +11,7 @@ All v60b evidence-chain fixes are implemented and reproducible:
 - Real `optimizer.step()` test: L1 tokens and L1 codebook unchanged.
 - Half-split utilities (`half_split_components`, `permuted_u`) and trainer arm
   selection are wired; no training is run.
-- Evidence hashes and test counts are recomputed: **9 passed**.
+- Evidence hashes and test counts are recomputed: **12 passed**.
 
 Offline precheck result: signed rho **0.050931**, beta-zero **220/235 =
 93.617%**, Delta max **0.831233**, P0 error **8.77e-10**; item activation

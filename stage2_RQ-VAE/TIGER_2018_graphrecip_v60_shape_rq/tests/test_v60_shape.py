@@ -107,7 +107,7 @@ def test_offline_precheck_records_readout_gate_and_l1_alignment():
     assert payload['degree_gate_pass'] is True
     assert payload['l1_equal_to_phase1_sid'] is True
     assert payload['l1_mismatches'] == 0
-    assert payload['readout_pass'] is False
+    assert payload['readout_absorbability_ge_0.10'] is False
     assert payload['inert'] is True
     assert payload['status'] == 'FAIL'
     assert payload['status'] == 'FAIL'
