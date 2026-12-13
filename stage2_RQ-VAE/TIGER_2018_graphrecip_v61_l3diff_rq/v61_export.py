@@ -51,7 +51,8 @@ def run_g1_check(sid_path: Path, *, phase_tokens: np.ndarray | None = None) -> d
     """Call the repository G1 checker and return its candidate entry."""
     sid_path = Path(sid_path)
     result = subprocess.run([sys.executable, str(G1_CHECK), str(sid_path)],
-                            capture_output=True, text=True, check=True)
+                            capture_output=True, text=True, check=True,
+                            cwd=str(W._repo_root()))
     payload = json.loads(result.stdout)
     key = str(sid_path)
     entry = payload['checks'].get(key) or payload['checks'].get(str(sid_path.relative_to(W._repo_root())))
