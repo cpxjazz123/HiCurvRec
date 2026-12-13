@@ -438,7 +438,7 @@ def main() -> None:
         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
         all_items=len(all_embeddings), train_items=len(train_embeddings),
         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
-        mechanism="triangle_motif_spectral_coordinate",
+        mechanism="v61_l3_curvature_diffusion_target",
         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
@@ -644,7 +644,7 @@ def main() -> None:
             head_path,
         )
         head_meta = {
-            "schema": "genrec.issue956.graphrecip_k64_base_head/1",
+            "schema": "genrec.issue1161.v61_head/1",
             "head": str(head_path),
             "head_sha256": _sha256_file(head_path),
             "input_dim": CODEBOOK_DIM,
@@ -699,7 +699,7 @@ def main() -> None:
                                         Path(__file__).with_name("v61_target.py"),
                                         Path(__file__).with_name("v61_export.py")))
         summary = {
-            "issue": 839,
+            "issue": 1161,
             "arm": ARM_NAME,
             "mechanism": "v61_l3_curvature_diffusion_target",
             "epochs": EPOCHS,

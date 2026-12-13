@@ -1,7 +1,12 @@
 # Issue #1161 run log
 
-1. Copied `euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq` to `TIGER_2018_graphrecip_v61_l3diff_rq`; changed `ARM_NAME`; model 4/4 unchanged.
-2. Implemented `v61_l3diff.py`, `v61_wiring.py`, `v61_target.py`, `v61_export.py`; wired trainer forward/L3 target/export.
-3. Built actual target offline: 9,922 items, 2,052 valid, eta .294649, rho .263709, t .659005.
-4. Ran `pytest .../tests`: 74 passed.
-5. No Stage2/SID/Stage3/Stage4/R2; no rerun/rerank/tuning.
+1. Copied `euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq` to
+   `TIGER_2018_graphrecip_v61_l3diff_rq`; changed `ARM_NAME`; model 4/4 unchanged.
+2. Implemented `v61_l3diff.py` (F_orth, weights, normalized Laplacian, fixed t,
+   Chebyshev heat, target, degree gate), `v61_wiring.py` (frozen L1/L2 and L3
+   residual), `v61_target.py`, `v61_export.py` (G1), and rewired the trainer.
+3. Built the target offline from the Phase-1 target and the reciprocal graph:
+   9,922 items, 2,052 valid, 3,578 edges, largest component 1,456,
+   eta 0.712089, degree rho 0.294040, t 0.5.
+4. Ran `pytest .../tests`: 76 passed.
+5. No Stage2/SID/Stage3/Stage4/R2; no rerun, rerank, or tuning.
