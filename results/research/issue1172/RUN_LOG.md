@@ -9,7 +9,7 @@
 - **Wrote:** `DIAGNOSIS.md`, `HYPOTHESES.json`, `CONTRACT.md`,
   `V63_HYPOTHESIS.md`, `LEAK_EVIDENCE.json`, `v63_operator.py`,
   `tests/test_v63_operator.py`.
-- **Tested:** `4 passed` in `pytest_v63.txt`; exit 0.
+- **Tested:** `9 passed` in `pytest_v63.txt`; exit 0.
 - **Closure evidence:** Stage3 trainer SHA `80bf54f1...` and beam SHA
   `e4a788da...` match the archived v62 `test_final` binding.
 - **Not run:** Stage2, SID export, Stage3, Stage4, R2, replay, rerun, tuning,

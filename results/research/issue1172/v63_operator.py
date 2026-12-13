@@ -250,7 +250,7 @@ def prefix_cell_permutation(t0, t_diff, prefix_tokens, valid=None) -> tuple[np.n
         target_rows = idx[diffused_order]
         out[idx[source_order]] = t0[target_rows]
         moved += int(np.any(out[idx] != t0[idx], axis=1).sum())
-    return out, {"identity": False, "cells": int(cells.shape[0]), "moved_rows": moved}
+    return out, {"identity": moved == 0, "cells": int(cells.shape[0]), "moved_rows": moved}
 
 
 def cell_locked_sid(sid, t0, t_diff, prefix_tokens, valid=None) -> np.ndarray:

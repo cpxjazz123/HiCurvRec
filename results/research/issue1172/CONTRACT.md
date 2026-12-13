@@ -14,8 +14,9 @@ threshold scan, motif lookup, or selection-distance addend is used.
 - `p_i=(l1_i,l2_i)`: frozen Phase-1 prefix tokens, integer arrays of length `N`.
 - `s_i^0=(l1_i,l2_i,l3_i,l4_i)`: frozen Phase-1 complete four-code SID; all
   `N=9,922` rows are unique.
-- `G=(V,E)`: canonical visible undirected graph; edge curvature `kappa_e` is
-  the degree-stratified orthogonal Forman-Ricci curvature.
+- `G=(V,E)`: canonical reciprocal-forward adjacency `A = B .* B^T` on the
+  visible graph (the v61/v62 curvature graph); edge curvature `kappa_e` is the
+  degree-stratified orthogonal Forman-Ricci curvature.
 - A Stage2 target head `h` trained in the v63 candidate; it is not a new
   public framework component.
 

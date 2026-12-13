@@ -31,8 +31,29 @@
     "single_run_no_tuning_protocol": {
       "pass": true,
       "evidence": "closed eta, fixed K=64, no threshold scan"
+    },
+    "right_singular_and_degeneracy": {
+      "pass": true,
+      "evidence": "CONTRACT.md and v63_operator.py use Vt[0]; singleton/rank-deficient/degenerate top -> identity; sign pivot and item-id ties frozen"
+    },
+    "spectral_upper_and_dense_check": {
+      "pass": true,
+      "evidence": "REAL_GRAPH_PREFLIGHT.json; reciprocal graph lam0=1.9999999999999987, lamk=1.999999999999998; dense expm fixture and sparse real-graph check <=1e-10"
+    },
+    "known_graph_truth_table": {
+      "pass": true,
+      "evidence": "tests: dyad/triangle/4cycle/K4/star/P4/K2,3/K3,3 exact F/F_orth"
+    },
+    "real_graph_preflight": {
+      "pass": true,
+      "evidence": "REAL_GRAPH_PREFLIGHT.json: moved_rows=1580, Pearson=0.051968, Spearman=0.051259"
     }
   },
   "status": "GATE_PASS_HYPOTHESIS_ONLY",
-  "v62_frozen": true
+  "v62_frozen": true,
+  "prototype_tests": {
+    "passed": 9,
+    "failed": 0,
+    "log": "results/research/issue1172/pytest_v63.txt"
+  }
 }

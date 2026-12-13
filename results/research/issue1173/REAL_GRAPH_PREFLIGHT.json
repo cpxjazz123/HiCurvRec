@@ -1,0 +1,38 @@
+{
+  "schema": "genrec.issue1173.real_graph_preflight/1",
+  "issue": 1173,
+  "graph": {
+    "path": "assets/behavior_graph_2018/forward.npz",
+    "sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc",
+    "operator": "reciprocal-forward adjacency A = B .* B^T",
+    "edges": 3578
+  },
+  "preflight": {
+    "moved_rows": 1580,
+    "valid_moved_rows": 1580,
+    "eta": 0.7120894225032312,
+    "t": 0.5000000000000003,
+    "lambda_max_zero": 1.9999999999999987,
+    "lambda_max_curvature": 1.999999999999998,
+    "lambda_max_upper": 1.9999999999999987,
+    "spectral_bound_ok": true,
+    "chebyshev_dense_fixture_max_abs_error": 4.440892098500626e-16,
+    "degree_confound": {
+      "pearson": 0.051968490367777335,
+      "spearman": 0.05125919896550236,
+      "gate": 0.3,
+      "pass": true
+    }
+  },
+  "dense_reference": {
+    "scope": "largest connected component of a small 10-node fixture",
+    "full_real_largest_component_nodes": 9913,
+    "full_real_dense_expm_feasible": false,
+    "real_graph_reference": "scipy.sparse.linalg.expm_multiply"
+  },
+  "training": false,
+  "stage2": false,
+  "stage3": false,
+  "stage4": false,
+  "r2": false
+}

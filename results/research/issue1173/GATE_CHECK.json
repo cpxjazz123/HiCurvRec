@@ -1,0 +1,48 @@
+{
+  "schema": "genrec.issue1173.gate_check/1",
+  "issue": 1173,
+  "infra_mode": "FROZEN",
+  "training": false,
+  "gate": {
+    "right_singular_convention": {
+      "pass": true,
+      "evidence": "CONTRACT.md uses Vt[0]; v63_operator.py _projection uses vt[0]; singleton/rank-deficient/degenerate-top cells are no-op; sign and item-id ties frozen"
+    },
+    "spectral_upper_bound": {
+      "pass": true,
+      "evidence": "REAL_GRAPH_PREFLIGHT.json: lambda_max_zero=1.9999999999999987, lambda_max_curvature=1.999999999999998, lamU=max, bound assertions <=1e-10"
+    },
+    "chebyshev_dense_accuracy": {
+      "pass": true,
+      "evidence": "tests/test_v63_operator.py: scipy.linalg.expm on largest component of a 10-node connected fixture <=1e-10; real graph uses scipy.sparse.linalg.expm_multiply"
+    },
+    "zero_flow_end_to_end": {
+      "pass": true,
+      "evidence": "tests/test_v63_operator.py: T_kappa -> T63 -> four-code SID for eta=0, all kappa=0, all kappa=c"
+    },
+    "whole_row_multiset": {
+      "pass": true,
+      "evidence": "tests/test_v63_operator.py: _rows equality for every (L1,L2) cell, not per-column sorting"
+    },
+    "known_graph_truth_table": {
+      "pass": true,
+      "evidence": "tests/test_v63_operator.py: exact F/F_orth on dyad, triangle, 4cycle, K4, star, P4, K2,3, K3,3 plus mixed K4/K3,3"
+    },
+    "real_graph_preflight": {
+      "pass": true,
+      "evidence": "REAL_GRAPH_PREFLIGHT.json: edges=3578, moved_rows=1580, Pearson=0.0519684904, Spearman=0.0512591990 (<=0.3)"
+    },
+    "causal_and_toolchain": {
+      "pass": true,
+      "evidence": "V63_HYPOTHESIS.md/DIAGNOSIS.md: 155 target rows -> 5586 L3 changes -> 17.51% target events; TOOL_CHAINS.json records Stage3 paths and pytest log SHA"
+    }
+  },
+  "tests": {
+    "passed": 9,
+    "failed": 0,
+    "log": "results/research/issue1172/pytest_v63.txt"
+  },
+  "status": "REVISION_COMPLETE",
+  "v63_run_authorized": false,
+  "base_head": "828ebc22eda18d3cf5eb8d6e0df637e9a3b44dd7"
+}
