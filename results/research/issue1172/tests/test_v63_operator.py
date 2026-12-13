@@ -73,6 +73,7 @@ def test_permutation_preserves_each_prefix_cell_multiset():
         idx = np.flatnonzero(np.all(prefix == cell, axis=1))
         assert np.array_equal(np.sort(locked[idx, 2:], axis=0),
                               np.sort(sid[idx, 2:], axis=0))
+    assert len({tuple(row) for row in locked.tolist()}) == len(locked)
 
 
 def test_constant_or_zero_curvature_enters_identity():

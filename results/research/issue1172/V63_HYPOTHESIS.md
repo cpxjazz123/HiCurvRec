@@ -70,4 +70,4 @@ name may be changed after the result.
 `v63_operator.py` and `tests/test_v63_operator.py` are offline-only. They test
 the zero-flow target/SID identity, per-cell multiset preservation, constant/zero
 curvature identity, and a finite nonzero target; the log is
-`logs/pytest_v63.log` (4 passed). No trainer or Stage3 run is authorized.
+`pytest_v63.txt` (4 passed). No trainer or Stage3 run is authorized.
