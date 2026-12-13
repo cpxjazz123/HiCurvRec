@@ -38,5 +38,5 @@ Stage3 rerank. Per-query attribution requires a pre-authorized dump channel.
 ## Boundary
 
 No training or evaluation was run in this issue; it is documentation and
-receipt correction only. This tracker remains OPEN until a v63 hypothesis
-clears the gate.
+receipt correction only. This review tracker is closed; a future v63
+hypothesis must open a new issue and clear `V63_GATE.md`.

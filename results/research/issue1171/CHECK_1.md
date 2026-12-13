@@ -13,4 +13,4 @@
 | corrected L2/L3 delta | `-598 / -397` |
 | export tool SHA | `de17f784...` |
 | v63 gate | written in `V63_GATE.md` |
-| tracker | open; no training authorized |
+| tracker | closed after review; no training authorized |
