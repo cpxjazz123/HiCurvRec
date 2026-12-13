@@ -77,6 +77,21 @@ def curvature_weights(kappa, *, eta=None) -> tuple[np.ndarray, float]:
     return w / float(np.mean(w)), eta
 
 
+def degree_confound(u, v, weights, degree) -> dict:
+    """Pearson and Spearman absolute degree confounding of edge weights."""
+    from scipy.stats import spearmanr
+    w = np.asarray(weights, dtype=np.float64)
+    d = np.asarray(degree, dtype=np.float64)
+    dsum = d[np.asarray(u, dtype=np.int64)] + d[np.asarray(v, dtype=np.int64)]
+    if w.size == 0 or float(np.std(w)) == 0.0 or float(np.std(dsum)) == 0.0:
+        return {"pearson": 0.0, "spearman": 0.0}
+    pearson = abs(float(np.corrcoef(w, dsum)[0, 1]))
+    spearman = abs(float(spearmanr(w, dsum).statistic))
+    if not np.isfinite(pearson) or not np.isfinite(spearman):
+        raise ValueError("non-finite degree confound")
+    return {"pearson": pearson, "spearman": spearman}
+
+
 def normalized_laplacian(n: int, u, v, weights) -> sparse.csr_matrix:
     u = np.asarray(u, dtype=np.int64)
     v = np.asarray(v, dtype=np.int64)
@@ -156,12 +171,25 @@ def curvature_diffused_target(adjacency, t0, *, kappa_override=None,
     lam0 = spectral_max(l0)
     if not np.isfinite(lam0) or lam0 <= 1e-14:
         return t0.copy(), {"eta": eta, "zero_flow": True, "kappa_sha256": sha256(kappa)}
+    lamk = spectral_max(lk)
+    if not np.isfinite(lamk):
+        raise ValueError("non-finite lambda_max(L(kappa))")
+    # The reciprocal-forward graph has lambda_max(L(0)) and
+    # lambda_max(L(kappa)) both ~= 2.0. Keep the certified upper bound
+    # explicit so a future graph cannot silently violate the Chebyshev scale;
+    # the normalized Laplacian always has lambda_max <= 2.
+    lam_upper = max(lam0, lamk)
+    if lamk > lam_upper + 1e-10:
+        raise ValueError("lambda_max(L(kappa)) exceeds the certified upper bound")
+    if lam_upper > 2.0 + 1e-10:
+        raise ValueError(f"normalized Laplacian lambda_max={lam_upper:.12g} exceeds 2")
     t = 1.0 / lam0
-    h0 = heat_apply(l0, t0, t, lambda_max=lam0)
-    hk = heat_apply(lk, t0, t, lambda_max=lam0)
+    h0 = heat_apply(l0, t0, t, lambda_max=lam_upper)
+    hk = heat_apply(lk, t0, t, lambda_max=lam_upper)
     out = t0 + (hk - h0)
     return out, {
-        "eta": eta, "zero_flow": False, "t": t, "lambda_max": lam0,
+        "eta": eta, "zero_flow": False, "t": t, "lambda_max": lam_upper,
+        "lambda_max_zero": lam0, "lambda_max_curvature": lamk,
         "kappa_sha256": sha256(kappa), "weight_sha256": sha256(weights),
         "target_delta_sha256": sha256(out - t0),
     }
@@ -174,6 +202,9 @@ def _projection(t0_cell: np.ndarray) -> np.ndarray | None:
         return None
     _, singular, vt = np.linalg.svd(centered, full_matrices=False)
     if singular.size == 0 or float(singular[0]) <= 1e-12:
+        return None
+    # Degenerate top direction: do not pick an arbitrary basis vector.
+    if singular.size > 1 and float(singular[0] - singular[1]) <= 1e-12:
         return None
     vector = np.asarray(vt[0], dtype=np.float64)
     pivot = int(np.argmax(np.abs(vector)))

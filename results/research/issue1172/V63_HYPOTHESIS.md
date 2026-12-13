@@ -21,7 +21,8 @@ amplitude.
 
 ## Operator
 
-On the canonical visible graph, compute signed orthogonal Forman curvature
+On the canonical visible **reciprocal-forward adjacency** (the same symmetric
+operator graph audited for v61/v62; not the undirected 230k-edge CSR), compute signed orthogonal Forman curvature
 `kappa_e` and the closed weights
 
 `w_e = exp(-eta*kappa_e)`, with
@@ -29,15 +30,24 @@ On the canonical visible graph, compute signed orthogonal Forman curvature
 `eta = 1/mean(|kappa|)`.
 
 Define the normalized Laplacian `L(w)` and the curvature-diffused target
-
 `T_kappa = T0 + (H_t(W(kappa)) - H_t(W(1))) T0`,
 `H_t = exp(-t L)`, `t = 1/lambda_max(L(0))`, using Chebyshev `K=64` at
-`tol=1e-10`.
+`tol=1e-10`. On the reciprocal-forward graph,
+`lambda_max(L(0)) = 1.9999999999999987` and
+`lambda_max(L(kappa)) = 1.999999999999998`; the Chebyshev scale is the
+certified upper bound `lambda_max_upper = max(lambda_max(L(0)),
+lambda_max(L(kappa)))`, with assertions
+`lambda_max(L(kappa)) <= lambda_max_upper + 1e-10` and
+`lambda_max_upper <= 2 + 1e-10`. The heat time remains `t=1/lambda_max(L(0))`.
 
-For each frozen `(L1,L2)` cell `c`, compute the deterministic unit direction
-`u_c` from the top left-singular vector of the centered `T0[c]` (sign fixed by
-the largest-magnitude coordinate). Let `rank_c(T)` be the order of rows by
-`T @ u_c`, with item id as the deterministic tie-break. The v63 export is
+- For each frozen `(L1,L2)` cell `c`, compute the deterministic unit direction
+  `u_c` from the **top right-singular vector** `Vt[0]` of the centered `T0[c]`
+  (not the left singular vector). Sign is fixed by the largest-magnitude
+  coordinate; if two coordinates tie, the smallest index wins. The cell is a
+  no-op if it has fewer than two rows, `sigma_1 <= 1e-12`, or a top-singular
+  degeneracy `sigma_1 - sigma_2 <= 1e-12` (no arbitrary direction is selected).
+  Let `rank_c(T)` be the order of rows by `T @ u_c`, with item id ascending as
+  the deterministic tie-break. The v63 export is
 
 `T63[rank_c(T0)] = T0[rank_c(T_kappa)]` for every cell `c`.
 
@@ -70,4 +80,4 @@ name may be changed after the result.
 `v63_operator.py` and `tests/test_v63_operator.py` are offline-only. They test
 the zero-flow target/SID identity, per-cell multiset preservation, constant/zero
 curvature identity, and a finite nonzero target; the log is
-`pytest_v63.txt` (4 passed). No trainer or Stage3 run is authorized.
+`pytest_v63.txt` (8 passed). No trainer or Stage3 run is authorized.

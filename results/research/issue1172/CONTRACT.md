@@ -31,10 +31,18 @@ w_e   = w_e / mean_e(w_e)                       (mean-normalised)
 W_ij  = w_e for an edge e=(i,j), else 0
 D     = diag(sum_j W_ij)
 L(W)  = I - D^{-1/2} W D^{-1/2}
-t     = 1 / lambda_max(L(1))                     (closed heat time)
+lam0  = lambda_max(L(1))
+lamk  = lambda_max(L(W))
+lamU  = max(lam0, lamk)                         (certified Chebyshev scale)
+t     = 1 / lam0                                 (closed heat time)
 H(W)  = exp(-t L(W))
 T_k   = T0 + (H(W) - H(1)) T0
 ```
+The reciprocal-forward graph gives `lam0 = 1.9999999999999987` and
+`lamk = 1.999999999999998`, so `lam0` is an upper bound on this graph; the
+implementation still records and checks `lamU = max(lam0, lamk)` so a future
+graph cannot silently violate the Chebyshev scale. Both heat-kernel calls use
+`lamU`; the assertions are `lamk <= lamU + 1e-10` and `lamU <= 2 + 1e-10`.
 
 `H(W)` is evaluated by the fixed Chebyshev polynomial `K=64`, `tol=1e-10`,
 inherited from the frozen v62 operator. These are numerical constants, not
@@ -53,9 +61,11 @@ For each non-empty cell:
 
 ```
 U_p = centered T0[C_p]
-u_p = first right singular vector of U_p
-      sign fixed so the largest-|.| coordinate is positive
+u_p = Vt[0] (top right singular vector of U_p)
+      sign fixed so the largest-|.| coordinate is positive;
+      ties use the smallest coordinate index
       u_p = 0 (identity) if |C_p|<2 or sigma_1(U_p) <= 1e-12
+      or (sigma_1 - sigma_2) <= 1e-12 (degenerate top direction)
 a_i = <T0_i, u_p>
 b_i = <h(q_i^3), u_p>          (learned target-head projection)
 ```
@@ -104,9 +114,14 @@ off_target(T0) = T0.copy()          # bitwise
 off_sid(SID0)  = SID0.copy()        # bitwise
 ```
 
-The prototype tests assert `np.array_equal` on the archived Phase-1 target and
-the complete four-code Phase-1 SID, and on synthetic zero/constant curvature.
-The OFF path does not consume a v63 checkpoint and does not rerun Sinkhorn.
+- The prototype tests assert `np.array_equal` on the archived Phase-1 target and
+  the complete four-code Phase-1 SID, and on synthetic zero/constant curvature.
+  The OFF path does not consume a v63 checkpoint and does not rerun Sinkhorn.
+- Chebyshev accuracy is checked with `scipy.linalg.expm` on the largest
+  component of a small connected fixture (max error <= `1e-10`) and with
+  `scipy.sparse.linalg.expm_multiply` on the real graph. A dense `expm` on the
+  real 9,913-node component is infeasible; the real-graph check uses the sparse
+  reference plus the spectral bound.
 
 ## Numerical and edge-case rules
 
@@ -115,8 +130,8 @@ The OFF path does not consume a v63 checkpoint and does not rerun Sinkhorn.
   use the identity permutation (fail closed to Phase1, never invent a code).
 - Invalid rows keep `T63=0` and are excluded from `C_p`.
 - Tie-break is always item id ascending; no random tie-break.
-- Constants `d=32`, `K=64`, `tol=1e-10`, `t=1/lambda_max` are frozen by this
-  contract; changing any of them invalidates the v63 hypothesis.
+- Constants `d=32`, `K=64`, `tol=1e-10`, `t=1/lam0`, `lamU=max(lam0,lamk)` are
+  frozen by this contract; changing any of them invalidates the v63 hypothesis.
 - No motif name, per-motif switch, validation/test interaction, or future
   behaviour enters any step.
 
