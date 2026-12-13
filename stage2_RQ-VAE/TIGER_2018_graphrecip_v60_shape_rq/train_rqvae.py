@@ -56,6 +56,7 @@ from tqdm import tqdm
 from model import RQVAE
 import shape_mode as SM
 import v60_wiring as W
+import v60_export as VX
 
 PHASE1_CKPT = W.PHASE1_CKPT
 PHASE1_SHA256 = W.PHASE1_SHA256
@@ -90,7 +91,8 @@ METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 
 # === 硬编码超参 (原 argparse default 值, 保留原 TIGER 默认) ===
 EPOCHS              = 1000   # owner instruction 2026-11-29: 2018 dataset runs the shortened budget
-BATCH_SIZE_PER_RANK = 4096       # Issue #290: the historical per-rank batch; the four-rank gradient is accumulated
+BATCH_SIZE_PER_RANK = 1024       # issue #1154: single-card micro-batch
+GLOBAL_BATCH_SIZE   = 4096       # 1024 x 4 gradient accumulation on one card
 LR                  = 1e-3
 WEIGHT_DECAY        = 1e-4
 HIDDEN_SIZES        = (512, 256, 128)
@@ -110,6 +112,14 @@ OPTIMIZER           = "AdamW"
 SEED                = 42
 NUM_WORKERS         = 0  # 2026-09-24: 0 防 DDP fork storm (4 rank × 4 worker = 16 子进程在 barrier 后挂死)
 EVAL_INTERVAL       = 50
+def accumulation_steps(world_size: int) -> int:
+    """Micro-batches per optimizer step; single card = 4 x 1024."""
+    world = max(1, int(world_size))
+    if GLOBAL_BATCH_SIZE % (BATCH_SIZE_PER_RANK * world):
+        raise ValueError("global batch is not divisible by local batch")
+    return max(1, GLOBAL_BATCH_SIZE // (BATCH_SIZE_PER_RANK * world))
+
+
 # === 唯一新增机制: 历史 Iter48 (348aed182) 行为对比监督 ===
 # 权重上限与温度沿用历史值; ramp 从 epoch RAMP_START_EPOCH 起线性升到
 # BEHAVIOR_WEIGHT_MAX, 对应历史 20k/40k global step 的后半程。
@@ -357,8 +367,8 @@ def main() -> None:
 
     if rank == 0:
         print(f"[RecBole RQ-VAE] device={device} all_items={len(all_embeddings)} train_items={len(train_embeddings)} world_size={world_size}", flush=True)
-        print(f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} total_batch={BATCH_SIZE_PER_RANK*world_size} lr={LR}", flush=True)
-        _record(rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size, lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, frozen_delta_sha=frozen_delta_sha, frozen_delta_file=str(FROZEN_DELTA_FILE), direction_cos=direction_cos, direction_cos_max=DIRECTION_COS_MAX, collapse_min_ratio=COLLAPSE_MIN_RATIO, mechanism="v60_frozen_l1_residual_shape", phase1_checkpoint=str(PHASE1_CKPT), phase1_sha256=PHASE1_SHA256, shape_weight_max=SHAPE_WEIGHT_MAX, shape_ramp_start_epoch=RAMP_START_EPOCH, source="348aed182")
+        print(f"[RecBole RQ-VAE] config: epochs={EPOCHS} batch_size_per_rank={BATCH_SIZE_PER_RANK} total_batch={BATCH_SIZE_PER_RANK*world_size*accumulation_steps(world_size)} lr={LR}", flush=True)
+        _record(rank, "train_start", epochs=EPOCHS, batch_size_per_rank=BATCH_SIZE_PER_RANK, total_batch_size=BATCH_SIZE_PER_RANK*world_size*accumulation_steps(world_size), lr=LR, weight_decay=WEIGHT_DECAY, hidden_sizes=list(HIDDEN_SIZES), codebook_num=CODEBOOK_NUM, codebook_size=list(CODEBOOK_SIZE), codebook_dim=CODEBOOK_DIM, beta=BETA, vq_type=VQ_TYPE, ema_decay=EMA_DECAY, sk_epsilon=SK_EPSILON, sk_iters=SK_ITERS, pca_dim=PCA_DIM, xavier_init=XAVIER_INIT, warmup_epochs=WARMUP_EPOCHS, gradient_clip_norm=GRADIENT_CLIP_NORM, optimizer=OPTIMIZER, seed=SEED, num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled", all_items=len(all_embeddings), train_items=len(train_embeddings), embedding_shape=list(embeddings.shape), world_size=world_size, frozen_delta_sha=frozen_delta_sha, frozen_delta_file=str(FROZEN_DELTA_FILE), direction_cos=direction_cos, direction_cos_max=DIRECTION_COS_MAX, collapse_min_ratio=COLLAPSE_MIN_RATIO, mechanism="v60_frozen_l1_residual_shape", phase1_checkpoint=str(PHASE1_CKPT), phase1_sha256=PHASE1_SHA256, shape_weight_max=SHAPE_WEIGHT_MAX, shape_ramp_start_epoch=RAMP_START_EPOCH, source="348aed182")
 
     raw_module = model.module if isinstance(model, DDP) else model
 
@@ -380,7 +390,7 @@ def main() -> None:
         epoch_weight = shape_weight(epoch)
         _epoch_t0 = time.time()
         optimizer.zero_grad(set_to_none=True)
-        n_chunks = max(1, len(loader))
+        accum = accumulation_steps(world_size)
         for step_index, (batch, ids) in enumerate(loader):
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
@@ -394,18 +404,20 @@ def main() -> None:
             total = loss + aux
             if not torch.isfinite(total):
                 raise RuntimeError(f"RQ-VAE loss became non-finite at epoch {epoch}")
-            (total / n_chunks).backward()
+            (total / accum).backward()
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
             shape_losses.append(float(aux.detach()))
-        if world_size > 1:
-            for parameter in head.parameters():
-                if parameter.grad is not None:
-                    dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
-                    parameter.grad /= world_size
-        if GRADIENT_CLIP_NORM > 0:
-            torch.nn.utils.clip_grad_norm_(list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM)
-        optimizer.step()
+            if (step_index + 1) % accum == 0 or step_index + 1 == len(loader):
+                if world_size > 1:
+                    for parameter in head.parameters():
+                        if parameter.grad is not None:
+                            dist.all_reduce(parameter.grad, op=dist.ReduceOp.SUM)
+                            parameter.grad /= world_size
+                if GRADIENT_CLIP_NORM > 0:
+                    torch.nn.utils.clip_grad_norm_(list(model.parameters()) + list(head.parameters()), GRADIENT_CLIP_NORM)
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
         scheduler.step()
         epoch_time_s = round(time.time() - _epoch_t0, 3)
 
@@ -500,10 +512,15 @@ def main() -> None:
         sid = _extend_collisions(raw_tokens, codebook_sizes)
         if len(np.unique(sid, axis=0)) != len(sid):
             raise RuntimeError("RecBole SID extension failed to make item codes unique")
+        VX.assert_frozen_l1(sid)
         OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
         np.save(OUTPUT_SID, sid)
         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        source_files = (Path(__file__), Path(__file__).with_name('v60_export.py'),
+                        Path(__file__).with_name('v60_wiring.py'),
+                        Path(__file__).with_name('shape_mode.py'))
+        VX.write_manifest(RESULT_DIR, OUTPUT_JSON, source_files=source_files)
         print(f"[RecBole RQ-VAE] exported raw_shape={raw_tokens.shape} sid_shape={sid.shape} unique={len(np.unique(sid, axis=0))} -> {OUTPUT_SID}", flush=True)
         _record(rank, "train_end", total_wall_time_s=round(time.time() - _T0, 3), final_collision=final_collision, checkpoint_selection="final_epoch", sid_shape=list(sid.shape), output_sid=str(OUTPUT_SID), output_json=str(OUTPUT_JSON), unique_after_extend=len(np.unique(sid, axis=0)))
 

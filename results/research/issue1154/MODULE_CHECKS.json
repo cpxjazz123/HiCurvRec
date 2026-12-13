@@ -1,0 +1,82 @@
+{
+  "schema": "genrec.issue1154.module_checks/1",
+  "infra_mode": "FROZEN",
+  "arm": "TIGER_2018_graphrecip_v60_shape_rq",
+  "files": {
+    "train_rqvae.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/train_rqvae.py",
+      "sha256": "bec37ef5ad4e261e43f6c58d161a853a9a2666b6424faeaee90ade1c1947192a"
+    },
+    "v60_export.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/v60_export.py",
+      "sha256": "cb0357cb13cb6b3d3f4c82538983b2308d4d15cf2d80570ee757db5df0cd96ef"
+    },
+    "v60_wiring.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/v60_wiring.py",
+      "sha256": "7c93125757652fb93b03c296321cf0726b19670ba59c2fdca64964329b64b766"
+    },
+    "shape_mode.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/shape_mode.py",
+      "sha256": "2f6b0aa5645b5507926df7bb23c5298edb8c6ec7f78a9e660c178ac0ec9b300d"
+    },
+    "half_split.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/half_split.py",
+      "sha256": "24bd3eb7d82cd8716100105b8cea8c6e9ee9c336b7793d34df8f201f3d0279de"
+    },
+    "tests/test_v60f.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60f.py",
+      "sha256": "69976fc73367f7c6b1b651960dd9f39d7fb668ad0cdaedad56ea02914d195cad"
+    },
+    "tests/test_v60_shape.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60_shape.py",
+      "sha256": "018329e993a453c9716218f0e3ac86819ff42b803b320486c934d58b60a045ae"
+    },
+    "tests/pytest_v60.log": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/pytest_v60.log",
+      "sha256": "ecbe6c8055df7527083a3dbfb929ab34170e59884a2589d74f4a5f0ccc103f85"
+    },
+    "frozen_delta.npz": {
+      "path": "results/research/issue1151/frozen_delta.npz",
+      "sha256": "f1ea4cc23722bf84527018d2bca8c541b02baa979e03d41b1ccead86f3bcb57d"
+    },
+    "frozen_delta_manifest.json": {
+      "path": "results/research/issue1151/frozen_delta_manifest.json",
+      "sha256": "fd314f0abf13325a1a2d7a7c190d18f870ce18d89de60b3a6ce6cbb84677876f"
+    },
+    "export_probe/probe.json": {
+      "path": "results/research/issue1154/export_probe/probe.json",
+      "sha256": "0816b792d356ed972fc86618c1eef7665afceb9dc8fa161bdff3fb02b7ddb4ed"
+    },
+    "export_probe/STAGE2_MANIFEST.json": {
+      "path": "results/research/issue1154/export_probe/STAGE2_MANIFEST.json",
+      "sha256": "bf06661673f57144d581f57da35d0424fb29ada94c335adecad5271c59e326e2"
+    }
+  },
+  "model_reference": {
+    "__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+    "layers.py": "54b474eed8f2898fed82683b64012298746a7863cb5620642002849cd2564b4c",
+    "model.py": "34a61543058c7e404105b51e945a1a452ce6b0fb816d735b0bc251d3d1f82937",
+    "utils.py": "a471b26da34ab30372f2cb2cc7baf05a6747be8830db4f178eac3b228364623c"
+  },
+  "tests": {
+    "command": "python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests -q",
+    "exit_code": 0,
+    "passed": 24,
+    "log": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/pytest_v60.log"
+  },
+  "frozen_delta": {
+    "sha256": "f1ea4cc23722bf84527018d2bca8c541b02baa979e03d41b1ccead86f3bcb57d",
+    "manifest_target_sha256": "f1ea4cc23722bf84527018d2bca8c541b02baa979e03d41b1ccead86f3bcb57d"
+  },
+  "stage2_manifest": {
+    "stage2_changed": 0,
+    "frozen_l1_mismatches": 0
+  },
+  "accumulation": {
+    "micro_batch": 1024,
+    "steps": 4,
+    "global_batch": 4096
+  },
+  "training_runs": [],
+  "public_infra_changes": []
+}

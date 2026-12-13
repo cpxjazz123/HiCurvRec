@@ -269,3 +269,45 @@ def test_trainer_wires_collapse_and_absolute_direction_gate():
     assert 'COLLAPSE:' in source
     assert 'W.direction_gate' in source
     assert 'abs(direction_cos)' in source
+
+
+def test_single_card_accumulation_is_1024_times_4():
+    assert T.BATCH_SIZE_PER_RANK == 1024
+    assert T.GLOBAL_BATCH_SIZE == 4096
+    assert T.accumulation_steps(1) == 4
+    assert T.accumulation_steps(4) == 1
+
+
+def test_export_adapter_preserves_phase1_l1_and_guard_rejects_plain_path():
+    import v60_export as VX
+    checkpoint = ROOT / 'results/stage2_RQ-VAE/_runs/stage2_87a13b832eca4cce953802efa8f08898/TIGER_2018_graphrecip_v60_shape_rq/result/rqvae_best.pth'
+    sid = ROOT / 'results/stage2_RQ-VAE/_runs/stage2_87a13b832eca4cce953802efa8f08898/TIGER_2018_graphrecip_v60_shape_rq/result/item_sids.json'
+    trainer_sid = sid.with_name('item_sids.trainer.json')
+    if not checkpoint.is_file() or not trainer_sid.is_file():
+        pytest.skip('host-local v60 checkpoint/SID is unavailable')
+    cfg = T._tokenizer_config()
+    state = torch.load(checkpoint, map_location='cpu', weights_only=False)['state_dict']
+    plain = T.RQVAE(cfg, in_dim=768)
+    plain.load_state_dict(state)
+    wrapper = VX.ExportRQVAE(cfg, in_dim=768)
+    wrapper.load_state_dict(state)
+    x = torch.from_numpy(np.load(ROOT / 'stage1_GeneEmbedding/output_2018/sentence_t5.npy').astype(np.float32))
+    plain_tokens = plain.get_indices(x).numpy()
+    wrapper_tokens = wrapper.get_indices(x).numpy()
+    want = VX.phase1_l1()
+    assert np.array_equal(wrapper_tokens[:, 0], want)
+    assert int((plain_tokens[:, 0] != want).sum()) > 0
+    with pytest.raises(RuntimeError, match='frozen-L1'):
+        VX.assert_frozen_l1(plain_tokens)
+    VX.assert_frozen_l1(wrapper_tokens)
+
+
+def test_manifest_has_zero_stage2_changes_and_frozen_l1(tmp_path):
+    import v60_export as VX
+    trainer_sid = ROOT / 'results/stage2_RQ-VAE/_runs/stage2_87a13b832eca4cce953802efa8f08898/TIGER_2018_graphrecip_v60_shape_rq/result/item_sids.trainer.json'
+    if not trainer_sid.is_file():
+        pytest.skip('host-local trainer SID is unavailable')
+    manifest = VX.write_manifest(tmp_path, trainer_sid, source_files=(TREE / 'train_rqvae.py',))
+    assert manifest['stage2_changed'] == 0
+    assert manifest['frozen_l1']['l1_mismatches'] == 0
+    assert (tmp_path / 'STAGE2_MANIFEST.sha256').is_file()

@@ -1,0 +1,37 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1154,
+  "inherited_from": "results/research/issue1153/FINAL_VERDICT.json",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The v60e L1 loss was caused by the generic export_check rewriting the final SID, not by the trainer.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/issue1153/L1_FREEZE_AUDIT.json"],
+      "origin_issue": 1154,
+      "opened_round": "r01",
+      "last_update": "2026-12-13",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "A v60 export adapter plus fail-fast assertion keeps L1 bitwise frozen through export_check.",
+      "status": "SUPPORTED",
+      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60f.py"],
+      "origin_issue": 1154,
+      "opened_round": "r01",
+      "last_update": "2026-12-13",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "The true-vs-permuted pure-query attribution has sufficient power in a future trace.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1154,
+      "opened_round": "r01",
+      "last_update": "2026-12-13",
+      "reopen_reason": null
+    }
+  ]
+}
