@@ -1,0 +1,100 @@
+{
+  "schema": "genrec.issue1170.stage2_metrics/1",
+  "issue": 1170,
+  "arm": "TIGER_2018_graphrecip_v62_prefanchor_rq",
+  "run_id": "stage2_3727f119348042f7bfb443bf51dbb9a2",
+  "sid_path": "results/stage2_RQ-VAE/_runs/stage2_3727f119348042f7bfb443bf51dbb9a2/TIGER_2018_graphrecip_v62_prefanchor_rq/result/item_sids.json",
+  "sid_sha256": "1aed23ed9ba04d4bb173834d37a7a5dd545b0c708d03bd877161acdf7b3cc833",
+  "phase1_sid": "results/stage2_RQ-VAE/_runs/stage2_e470cad7baa2487290563e27dc69d40d/TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json",
+  "phase1_sid_sha256": "221404d6e4e086514173318cd3c78032fca3df120a3b2c793624f30e5df792e0",
+  "items": 9922,
+  "pairs": 131837,
+  "stage2_protocol": {
+    "world_size": 1,
+    "batch_size_per_rank": 1024,
+    "global_batch_size": 4096,
+    "grad_accum": 4,
+    "epochs": 1000,
+    "seed": 42,
+    "last_epoch": 1000,
+    "single_card": true,
+    "final_collision": 0.08556742592219313
+  },
+  "l1_distinct": 248,
+  "distinct_l2_prefixes": 6171,
+  "distinct_trigrams": 9073,
+  "distinct_full": 9922,
+  "l3_collision": 0.08556742592219313,
+  "l4_collision": 0.0,
+  "levels": [
+    {
+      "level": 1,
+      "unique": 248,
+      "collision": 0.9750050393065914
+    },
+    {
+      "level": 2,
+      "unique": 255,
+      "collision": 0.9742995363837936
+    },
+    {
+      "level": 3,
+      "unique": 256,
+      "collision": 0.9741987502519653
+    },
+    {
+      "level": 4,
+      "unique": 9,
+      "collision": 0.9990929248135456
+    }
+  ],
+  "occupancy": {
+    "l1_unique": 248,
+    "l1_max_bucket": 156,
+    "l2_unique": 255,
+    "l2_max_bucket": 251,
+    "l3_unique": 256,
+    "l3_max_bucket": 524
+  },
+  "entropy_bits": {
+    "L1": 7.529620636787422,
+    "L2": 12.280223113505333,
+    "L3": 13.078769293313272,
+    "L4": 13.27641524189067
+  },
+  "g2_jaccard": {
+    "L1": 1.0,
+    "L2": 1.0,
+    "L3": 0.29457743038593065
+  },
+  "g2_expected_l1_l2_one": true,
+  "final_metrics": {
+    "event": "train_end",
+    "timestamp": 1797186334.5282733,
+    "wall_time_s": 241.988,
+    "total_wall_time_s": 241.98,
+    "final_collision": 0.4815561378754284,
+    "checkpoint_selection": "final_epoch",
+    "sid_shape": [
+      9922,
+      4
+    ],
+    "output_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_3727f119348042f7bfb443bf51dbb9a2/TIGER_2018_graphrecip_v62_prefanchor_rq/result/sids_for_hgrec.npy",
+    "output_json": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_3727f119348042f7bfb443bf51dbb9a2/TIGER_2018_graphrecip_v62_prefanchor_rq/result/item_sids.json",
+    "unique_after_extend": 9922,
+    "target_digest": "28b42e5087998cb1dafbd5e7f56e0bb0a27ded2aee92c0760996cbe47031aa75",
+    "target_coverage": 0.20681314251159041,
+    "head_sha256": "487552edfc6fa4a30d5c54500f0238e296dccaacc46ff0ddd3958013415d6253",
+    "rqvae_checkpoint_sha256": "ec005efe26dbb493fa13229a0f272797d1773e7a97255f02fcb1de0bc1123726",
+    "audit_loss": 0.6705538034439087,
+    "audit_swap_delta": 0.0005360245704650879,
+    "l1_unique": 248,
+    "l1_max_bucket": 156,
+    "l2_unique": 255,
+    "l2_max_bucket": 251,
+    "l3_unique": 245,
+    "l3_max_bucket": 836
+  },
+  "training": true,
+  "stage3": false
+}
