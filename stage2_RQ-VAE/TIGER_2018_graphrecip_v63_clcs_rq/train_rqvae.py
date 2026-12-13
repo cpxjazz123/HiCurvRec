@@ -692,7 +692,7 @@ def main() -> None:
         ref = json.loads((REPO_ROOT / "results/stage2_RQ-VAE/_runs/stage2_e470cad7baa2487290563e27dc69d40d/TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json").read_text())
         phase1_sid = np.asarray([ref[str(i)] for i in range(len(ref))], dtype=np.int64)
         VX.assert_frozen_l12(raw_tokens, phase_tokens=phase1_sid)
-        raw4 = np.concatenate([raw_tokens, np.zeros((len(raw_tokens), 1), dtype=np.int64)], axis=1)
+        raw4 = _extend_collisions(raw_tokens, codebook_sizes)
         sid = VX.build_item_sids(raw4, target, phase1_sid=phase1_sid)
         VX.assert_frozen_l12(sid, phase_tokens=phase1_sid)
         if len(np.unique(sid, axis=0)) != len(sid):
