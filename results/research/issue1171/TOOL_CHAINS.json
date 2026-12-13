@@ -1,0 +1,16 @@
+{
+  "schema": "genrec.issue1171.tool_chains/1",
+  "issue": 1171,
+  "training": false,
+  "export_check": {
+    "path": "tools/stage2_identity/export_check.py",
+    "sha256": "de17f784eae24c496b4701558be8053e8876f58c28a04ed3c26c7b387dd3b895",
+    "change": "v62 adapter discovery + anchored --rewrite path",
+    "does_not_change": ["v62 mechanism", "model/*.py", "Stage3"]
+  },
+  "stage3_trainer": {"path": "stage3_T5Train/train_HG-Rec.py", "sha256": "NOT_AVAILABLE"},
+  "stage3_input_sid_sha256": "1aed23ed9ba04d4bb173834d37a7a5dd545b0c708d03bd877161acdf7b3cc833",
+  "stage2_completion_receipt_world_size": 4,
+  "actual_world_size": 1,
+  "actual_world_size_evidence": ["logs/training_metrics.jsonl:train_start", "graphcoord_summary.json"]
+}
