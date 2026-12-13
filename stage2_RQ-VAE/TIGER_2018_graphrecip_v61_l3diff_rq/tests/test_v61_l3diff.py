@@ -48,6 +48,11 @@ def test_degree_confound_gate_rejects_correlated_weights():
     degree=np.array([0.,1.,2.,3.])
     with pytest.raises(ValueError, match="degree confounding"):
         M.degree_confound(u,v,np.array([1.,2.,3.]),degree)
+    # Pearson low but Spearman high must still be rejected (issue #1162 D6).
+    u6 = np.arange(5); v6 = u6 + 1
+    with pytest.raises(ValueError, match="degree confounding"):
+        M.degree_confound(u6, v6, np.array([0., 10., 2., 3., 4.]),
+                          np.arange(6, dtype=np.float64))
 
 
 def test_zero_flow_eta_zero_all_zero_and_constant():
