@@ -12,4 +12,4 @@
 - D3: signed cost; rho 0.051238; degree controls 28 distinct sets.
 - Observed cut reduction 0.002192; advantage -0.015840; pooled p 0.784346;
   Jaccard 1.0 → PREFIX_CHANNEL_CLOSED.
-- No Stage2/SID/Stage3/Stage4/R2/replay/training/tuning.
+- Implementation commit `8d2743242b`; no Stage2/SID/Stage3/Stage4/R2/replay/training/tuning.
