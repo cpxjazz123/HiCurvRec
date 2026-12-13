@@ -1,32 +1,37 @@
-# Issue #1148 diagnosis - structural L1 isolation
+# Issue #1148 diagnosis - isolate L1, then shape the residual
 
 ## Phenomenon
 
-v51b-v58 coupled curvature supervision to the L1 representation. Historical
-runs show `fullDelta ≈ 0.15 × L1Delta`; the only consistent gain was conditional
-`L3|L2`. More curvature in the same representation repeats the L1 damage.
+Historical Stage-2 curvature variants v51b-v58 all lost L1; the archived
+`fullDelta/L1Delta` mean is 0.1514. The only repeatable gain was `L3|L2`.
+A shared readout target changes L1 even when the intended object is late.
 
 ## Competing hypotheses
 
 | id | explanation | evidence | status |
 |---|---|---|---|
-| H1 | L1 capacity competition causes the damage. | v51b-v58 slope and L1-first-loss history. | SUPPORTED |
-| H2 | Freezing L1 from Phase-1 removes the damage structurally. | frozen L1/codebook; gradient test; token invariance. | SUPPORTED (offline) |
-| H3 | The curvature shape mode is inert on the real graph. | 15 nonzero components; Delta max 0.633; beta zero 93.62%. | REFUTED |
-| H4 | The shape mode will improve future `L2|L1`/`L3|L2`. | no training authorized. | UNTESTED |
+| H1 | Curvature and L1 compete through a shared readout/target. | v51b-v58 slope 0.1514; v58 full 1,708 vs 2,136. | SUPPORTED |
+| H2 | Freezing Phase-1 L1 and reading only `r=z-q1` removes the L1 gradient. | 8 tests: frozen grads None; L1 codebook grad None; L1 SID equality 9,922/9,922. | SUPPORTED |
+| H3 | The corrected per-item shape target is inert. | delta max 0.83123; beta-zero 220/235=93.62% (<95%); active items 1,580. | REFUTED |
+| H4 | The shape readout improves future `L2|L1`/`full`. | No training authorized. | UNTESTED |
 
-## Six questions
+## Six pre-training questions
 
-1. Problem: curvature changes L1 and final hits.
-2. Evidence: archived v51b-v58 L1/full coupling.
-3. Mechanism: Phase-1 L1 is frozen; curvature reads only residual `r=z-q1`.
-4. Difference: structural gradient barrier, not loss weights.
-5. Metric: future run must keep L1 hits 11,604; future gates `L2|L1 > 0.3216`,
-   `full > 2,136`; any L1 movement is INVALID.
-6. If it fails: close the Stage-2 curvature channel; do not tune.
+1. **Problem**: prior curvature variants damage L1 while aiming at late codes.
+2. **Evidence**: v51b-v58 slope mean 0.1514; v58 full 1,708 vs Phase 1 2,136.
+3. **Mechanism**: frozen L1 + residual-only readout; curvature cannot reach L1.
+4. **Difference**: no shared L1 target, no L1 codebook update, per-item
+   `u_C(i)*r_i` instead of a component-constant vector, signed weights.
+5. **Metric**: offline L1 equality/gradient isolation/zero-flow/non-inertness;
+   future run: L1 displacement, `L2|L1`, `full`.
+6. **If future run fails**: close the Stage-2 curvature channel; structural L1
+   isolation is necessary but not sufficient.
 
-## Offline result
+## Offline measurements
 
-`offline_precheck.json`: `inert=false`, `beta_zero_fraction=0.93617`,
-`delta_norm_max=0.63301`, `degree_gate_pass=true`, component mean error
-`1.39e-17`, Laplacian row sum `9.77e-15`. The pre-empty gate passes.
+- Graph: 9,922 nodes, 2,052 valid reciprocal nodes, 3,578 edges, 235 components.
+- Signed-weight degree Spearman: **0.050931** (`|rho| <= 0.3` PASS).
+- beta max 0.753464; zero components 220/235 (**93.617% < 95%** PASS).
+- Active items 1,580 / 2,052 (76.998%); Delta norm max **0.831233** (>1e-6).
+- `P0 Delta` max 8.77e-10; Laplacian row-sum max 1.71e-13.
+- Phase-1 L1 SID equality: **true**, mismatches **0**.

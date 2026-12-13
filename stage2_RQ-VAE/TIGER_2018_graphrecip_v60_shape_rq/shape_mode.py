@@ -150,7 +150,10 @@ def _component_shape(cal: dict) -> dict:
         beta_item[nodes] = beta
     orth = np.asarray(cal["orth"], dtype=np.float64)
     dsum = degree[cal["edges"][:, 0]] + degree[cal["edges"][:, 1]]
-    rho = float(spearmanr(cal["weights"], dsum).correlation) if len(orth) else 0.0
+    if len(orth) and len(np.unique(cal["weights"])) > 1 and len(np.unique(dsum)) > 1:
+        rho = float(spearmanr(cal["weights"], dsum).correlation)
+    else:
+        rho = 0.0
     if not np.isfinite(rho):
         rho = 0.0
     return {
@@ -232,3 +235,26 @@ def build_head(input_dim: int = 32, output_dim: int = 32):
     nn.init.xavier_normal_(head.weight)
     nn.init.zeros_(head.bias)
     return head
+
+
+def half_split_components(target: dict, *, salt: str = "issue1148") -> dict:
+    """Deterministic component hash split for the future same-run half control.
+
+    Components are assigned by the byte hash of their lowest item id; the
+    resulting ``component_arm`` is 0 (true-Delta) or 1 (permuted-Delta).
+    This is a contract utility only; no training is run in this issue.
+    """
+    labels = np.asarray(target["component_labels"], dtype=np.int64)
+    arms = np.full(int(target["components"]), -1, dtype=np.int64)
+    item_arm = np.full(labels.size, -1, dtype=np.int64)
+    for c in range(int(target["components"])):
+        idx = np.flatnonzero(labels == c)
+        if idx.size == 0:
+            continue
+        key = f"{salt}:{int(idx.min())}".encode()
+        arm = int(hashlib.sha256(key).digest()[0] & 1)
+        arms[c] = arm
+        item_arm[idx] = arm
+    if np.any(arms < 0):
+        raise ValueError("every component must receive an arm")
+    return {"component_arm": arms, "item_arm": item_arm}

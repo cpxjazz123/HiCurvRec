@@ -129,3 +129,14 @@ def test_delta_has_zero_component_mean_and_scales_with_beta():
             assert np.max(np.abs(delta[idx].mean(axis=0))) < 1e-12
     assert np.all(delta[~info['valid']] == 0.0)
     assert np.max(np.linalg.norm(delta, axis=1)) >= 1e-6
+
+
+def test_half_split_is_deterministic_and_covers_all_components():
+    out = SM.shape_target(ROOT / 'assets' / 'behavior_graph_2018' / 'forward.npz')
+    a = SM.half_split_components(out)
+    b = SM.half_split_components(out)
+    assert np.array_equal(a['item_arm'], b['item_arm'])
+    assert set(np.unique(a['component_arm']).tolist()) <= {0, 1}
+    for c in range(out['components']):
+        idx = np.flatnonzero(out['component_labels'] == c)
+        assert len(np.unique(a['item_arm'][idx])) == 1

@@ -1,59 +1,81 @@
-# Issue #1148 contract - v60 frozen-L1 curvature shape modulus (Stage-2 only)
+# Issue #1148 contract - v60 frozen-L1 residual shape mode (owner-corrected)
 
-INFRA_MODE = FROZEN. Contract frozen before the final audit. No Stage2/SID/
-Stage3/Stage4/R2 training; only the one-step gradient test runs the optimizer.
+**INFRA_MODE = FROZEN.** The issue forbids training: only code, mechanism tests,
+and offline pre-training diagnostics are allowed. No Stage2/SID/Stage3/Stage4/
+R2 run, no replay, no checkpoint produced.
 
-## Fixed inputs
+## Root-cause target
 
-| item | value |
-|---|---|
-| graph | `assets/behavior_graph_2018/forward.npz`, SHA `775f99b7...` |
-| Phase-1 Stage-2 checkpoint | `_runs/stage2_e470.../result/rqvae_best.pth`, SHA `d4b70223...` |
-| candidate tree | `stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq` |
-| model files | 4/4 byte-identical to `baseline/TIGER_2018_beh_rq/model` |
+Historical v51b-v58 changed the L1 prefix through a shared readout target. The
+archived damage was concentrated in L1 (`fullDelta/L1Delta` mean 0.1514) while
+only `L3|L2` improved. v60 freezes L1 and places curvature on the residual
+stream only.
 
-## Mechanism
-
-- `z0 = E_phi0(x)` and `q1 = C1[KMeans(z0)]` come from the frozen Phase-1
-  encoder/codebook; the L1 token sequence is fixed.
-- A trainable copy `z = E_phi(x)` is initialized from the same checkpoint.
-  `r = z - q1`; only L2/L3 quantize `r`; codebooks are `(256,256,256)`.
-- The readout `head(r)` has one output; it never sees `q1` or the cumulative
-  quantized vector. The L1 codebook is unused by the forward and receives no
-  gradient.
-
-## Curvature shape modulus (scalar per item)
+## Frozen L1
 
 ```text
-A      = B ⊙ B^T
-d_i    = sum_j A_ij
-T_ij   = (A A)_ij                       on edge {i,j}
-F_ij   = 4 - d_i - d_j + 3 T_ij
-F_orth = F_ij - mean{F : (min d_i,d_j, max d_i,d_j) identical}
-w_ij   = exp(-|F_orth_ij| / mean|F_orth|)
-L_C    = D_C - A_C ⊙ w_C
-u_C    = eigenvector of the largest non-zero eigenvalue of L_C
-spread_C = std(F_orth on edges inside C)
-beta_C = spread_C / (1 + spread_C)
-P0_C   = 11^T / n_C
-Delta_C = beta_C * (I - P0_C) u_C
+z0 = E_phi0(x)                 # frozen Phase-1 Stage-2 encoder
+q1 = C1[KMeans(z0)]            # frozen Phase-1 L1 assignment
 ```
 
-`u_C` is length `n_C`; `Delta_C` is a scalar target per node, normalized to
-unit norm after centering; sign is fixed by the largest-magnitude entry. The
-loss is Huber `head(r)` vs `Delta_C`, with the frozen 500→1000 ramp (cap 0.02).
+`v60_wiring` loads checkpoint `rqvae_best.pth` (SHA `d4b70223...`), sets
+`requires_grad_(False)` on the frozen copy and on the trainable model's L1
+codebook. The frozen L1 token sequence is checked `array_equal` against the
+authoritative SID `221404d6...` (9,922/9,922 L1 ids).
 
-## Required invariants
+## Residual wiring
 
-1. `P0_C Delta_C = 0`; Laplacian row sums zero.
-2. Constant curvature, including all-zero: `w=1`, `spread=0`, `beta=0`,
-   `Delta=0`; target/output bitwise Phase 1.
-3. After a test optimizer step, L1 tokens equal the frozen Phase-1 tokens;
-   frozen parameters and the trainable L1 codebook have `grad is None`.
-4. Model files 4/4 unchanged.
+```text
+z     = trainable_encoder(x)
+q1    = frozen_l1(x)
+r     = z - q1
+q2,q3 = trainable L2/L3(r)
+q_res = q2 + q3
+x_hat = trainable_decoder(q1 + q_res)
+loss  = MSE(x_hat, x) + (quant_loss_L2 + quant_loss_L3)/2
+        + graph_coordinate_loss(head, r, Delta_i, valid)
+```
 
-## Pre-empty gate
+`graph_coordinate_loss` reads only `r`; it does not read `q1`. `model/*.py` is
+4/4 byte-identical to the frozen baseline.
 
-`PASS` unless max `||Delta|| < 1e-6` or at least 95% of components have
-`beta_C=0`. Any `EMPTY` result forbids a real run. This issue is 禁训 even on
-PASS; future Stage-2 execution requires separate authorization.
+## Owner-corrected shape target (per item, rank 32)
+
+```text
+F_ij      = 4 - d_i - d_j + 3 T_ij
+F_orth    = F - E[F | (min d_i,d_j, max d_i,d_j)]
+w_ij      = exp(clip(F_orth_ij / mean|F_orth|, -3, 3))   # signed, no |F|
+L_C       = D_C - A_C . w_C                              # symmetric, row sums zero
+u_C       = eigenvector at the largest non-uniform eigenvalue of L_C
+             (sign: max-|u| entry positive, ties lowest index)
+spread_C  = std(F_orth on C edges)
+beta_C    = spread_C / (1 + spread_C)
+Delta_i   = beta_C * (I - P0_C)[u_C(i) * r_i]            # per-item 32-d
+P0_C      = 11^T/n_C, applied over the full component by its exact mean
+```
+
+`u_C(i) * r_i` keeps within-component item differences; no constant vector is
+broadcast. The target is detached from the encoder (moving target), while the
+head gradient reaches only `r`.
+
+## Half-split control (implemented, not run)
+
+`shape_mode.half_split_components` assigns whole components to true-Delta or
+permuted-Delta by `sha256("issue1148:<lowest item id>") & 1`. A future
+authorized run must report `L2|L1`, `L3|L2`, and the permutation p-value within
+the same run; no extra run/seed.
+
+## Acceptance (this issue)
+
+1. L1 frozen: token sequence bitwise invariant across a training step; frozen
+   encoder/L1 codebook receive no gradient; L1 tokens equal the authoritative
+   Phase-1 SID (`l1_mismatches=0`).
+2. Residual wiring: L2/L3/encoder receive gradients; L1 codebook gradient is
+   `None`; head reads `r` only.
+3. Zero flow: constant curvature gives `beta=0`, `Delta=0`; `P0 Delta=0`;
+   `L_C 1=0`.
+4. Offline gate: `Delta` max >=1e-6, beta-zero <95%, `|rho(w, d_i+d_j)| <=0.3`.
+5. `model/*.py` 4/4 unchanged; no training.
+
+Future-run gate (not executed): any L1 displacement -> INVALID; `L2|L1 <=
+0.3216` or `full <= 2,136` closes the Stage-2 curvature channel.
