@@ -267,8 +267,8 @@ class ExportRQVAE:
     def get_indices(self, embeddings, **kwargs):
         raw = self._raw(embeddings, **kwargs)
         if isinstance(raw, torch.Tensor):
-            raw = raw.cpu().numpy()
-        return np.asarray(raw, dtype=np.int64)
+            return raw.detach().cpu().to(torch.int64)
+        return torch.from_numpy(np.asarray(raw, dtype=np.int64))
 
     def forward(self, embeddings, item_ids=None, return_quantized=False, **kwargs):
         del item_ids, kwargs
