@@ -870,6 +870,15 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
         state.update(cmd=" ".join(cmd), cwd=str(result_dir))
         Path(run["logs"]["run_log"]).parent.mkdir(parents=True, exist_ok=True)
         child_env = stage2_child_env(result_dir, gpu_probe)
+        # Issue #1182: the child must prove which immutable source snapshot it
+        # is running and which git HEAD was bound at dispatch.
+        git_commit = _require_git_head()
+        source_digest = state.get("source_digest")
+        if not source_digest:
+            raise ValueError("formal Stage2 run has no admitted source digest")
+        child_env["GENREC_SOURCE_DIGEST"] = source_digest
+        child_env["GENREC_GIT_COMMIT"] = git_commit
+        child_env["GENREC_RUN_ID"] = run["run_id"]
         formal = declared_epochs(tree)
         if formal is not None:
             child_env["GENREC_STAGE2_EPOCHS"] = str(formal)
@@ -938,7 +947,7 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             "batch_size_per_rank": protocol["batch_size_per_rank"],
             "gradient_accumulation_steps": protocol["gradient_accumulation_steps"],
             "global_batch_size": protocol["global_batch_size"],
-            "git_commit": _git_head(),
+            "git_commit": _require_git_head(),
             "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
                                 if (result_dir / name).is_file()),
         }
@@ -1000,6 +1009,13 @@ def _completion_protocol(metrics_path: Path) -> dict:
         "gradient_accumulation_steps": first.get("gradient_accumulation_steps"),
         "global_batch_size": first.get("global_batch_size"),
     }
+
+
+def _require_git_head() -> str:
+    head = _git_head()
+    if not head or len(head) != 40:
+        raise RuntimeError("cannot pin a full git HEAD for the Stage2 receipt")
+    return head
 
 
 def _first_record(path: Path, event: str) -> dict | None:

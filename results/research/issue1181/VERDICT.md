@@ -8,4 +8,4 @@ completion receipt reads the trainer protocol (`world_size=1`, grad accumulation
 4, global batch 4096) and pins the git HEAD. Head metadata uses the target
 identity digest (`92fd...`) rather than `T_kappa` (`027b...`). The historical
 #1180 failure is annotated without changing its metrics. Full v63 tests pass
-`92 passed in 17.63s`.
+`93 passed in 17.31s`.

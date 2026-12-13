@@ -9,5 +9,5 @@
 | host skipif complete | `test_v63_collision.py` pytestmark |
 | source/git identity fail-closed | `_require_source_identity`, `_require_git_head`, env propagation |
 | receipt/log counts aligned | issue1180/issue1181/issue1182 hashes |
-| full suite | `92 passed in 17.63s` |
+| full suite | `93 passed in 17.31s` |
 | training/eval forbidden | not run |

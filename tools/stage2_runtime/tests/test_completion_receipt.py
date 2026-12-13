@@ -43,9 +43,7 @@ def test_completion_protocol_does_not_use_gpu_probe_world_size(tmp_path):
     assert service._completion_protocol(metrics)["world_size"] == 1
 
 
-def test_git_head_is_a_full_sha():
-    head = service._git_head()
-    if head is None:
-        pytest.skip("git metadata is unavailable")
+def test_git_head_is_fail_closed_and_a_full_sha():
+    head = service._require_git_head()
     assert len(head) == 40
     int(head, 16)
