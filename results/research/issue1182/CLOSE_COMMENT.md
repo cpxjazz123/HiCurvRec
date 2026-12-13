@@ -6,7 +6,7 @@
 - Added full host-asset `skipif` to the collision tests.
 - Made source digest, git HEAD and run id fail-closed at the trainer and
   Stage-2 child boundary; receipts pin the git SHA.
-- Rechecked issue1180/issue1181 receipts; the full log is now `97 passed in
-  18.34s` and all paths/hashes match.
-- Tests: targeted `22 passed`, receipt `4 passed`, full `97 passed`.
+- Rechecked issue1180/issue1181 receipts; the full log is now `98 passed in
+  42.05s` and all paths/hashes match.
+- Tests: targeted `23 passed`, receipt `4 passed`, full `98 passed`.
 - No training, Stage2 launch, Stage3/4/R2, replay, rerank or postprocess.

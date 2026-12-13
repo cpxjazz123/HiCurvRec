@@ -6,5 +6,5 @@
 shared collision extension, with a 5,191/9,922 regression through that entry.
 Source digest/git HEAD/RUN_ID are fail-closed and receipted. The issue1180 and
 issue1181 receipt paths and counts are aligned; the full candidate suite is
-`97 passed in 18.34s`. No training, Stage2 launch, Stage3/4/R2, replay, rerank
+`98 passed in 42.05s`. No training, Stage2 launch, Stage3/4/R2, replay, rerank
 or postprocess was run.

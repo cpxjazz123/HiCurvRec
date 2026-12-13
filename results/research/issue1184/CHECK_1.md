@@ -7,5 +7,5 @@
 | missing git metadata rejected | `test_git_head_missing_metadata_fails_closed`, receipt counterpart |
 | workspace commit mismatch rejected | `test_source_identity_rejects_workspace_commit_mismatch` |
 | source snapshot mismatch rejected | `test_source_snapshot_mismatch_fails_closed` |
-| full candidate suite | `97 passed in 18.34s` |
+| full candidate suite | `98 passed in 42.05s` |
 | training/eval forbidden | not run |

@@ -3,8 +3,8 @@
 ## Fixed
 
 1. **Canonical test evidence:** issue1181-1184 now use the same `.txt` logs:
-   full `97 passed in 18.34s`, targeted `22 passed in 17.92s`, receipt
-   `4 passed in 0.13s`. `STATUS.json`, `REPORT.md`, `RUN_LOG.md` and both
+   full `98 passed in 42.05s`, targeted `23 passed in 38.26s`, receipt
+   `4 passed in 0.15s`. `STATUS.json`, `REPORT.md`, `RUN_LOG.md` and both
    full-log filenames match those numbers.
 2. **Historical training state:** `issue1180/STATUS.json` now records
    `training=true` and `stage2=true` for the historical 1,000-epoch v63 run,
@@ -17,9 +17,9 @@
 
 | check | result |
 |---|---|
-| full candidate suite | `97 passed in 18.34s` |
-| targeted v63 tests | `22 passed in 17.92s` |
-| receipt tests | `4 passed in 0.13s` |
+| full candidate suite | `98 passed in 42.05s` |
+| targeted v63 tests | `23 passed in 38.26s` |
+| receipt tests | `4 passed in 0.15s` |
 | historical run | training=true, stage2=true, export failed |
 | training/eval | not run in this issue |
 

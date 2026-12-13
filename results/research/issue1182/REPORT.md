@@ -21,8 +21,8 @@
 
 | check | result |
 |---|---|
-| targeted v63 tests | `22 passed in 17.92s` |
-| receipt tests | `4 passed in 0.13s` |
-| full candidate suite | `97 passed in 18.34s` |
+| targeted v63 tests | `23 passed in 38.26s` |
+| receipt tests | `4 passed in 0.15s` |
+| full candidate suite | `98 passed in 42.05s` |
 
 No training, Stage-2 launch, Stage3/4/R2, replay, rerank or postprocess.
