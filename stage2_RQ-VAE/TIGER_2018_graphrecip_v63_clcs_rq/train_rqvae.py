@@ -450,7 +450,7 @@ def main() -> None:
         target_coverage=target.coverage, t0_sha256=target.t0_sha, t_kappa_sha256=target.tk_sha, t_kappa_zero_flow=target.zero_flow, t_kappa_eta=target.eta, t_kappa_rho=target.degree_rho, t_kappa_spearman=getattr(target, "degree_spearman", None),
     )
 
-    print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
+    print("[RecBole RQ-VAE] using frozen Phase-1 codebooks (no KMeans reinitialisation)", flush=True)
     # L1/L2 are loaded frozen; no KMeans reinitialisation of any codebook.
     if world_size > 1:
         dist.barrier()
