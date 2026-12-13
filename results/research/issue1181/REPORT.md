@@ -1,25 +1,31 @@
-# Issue #1181 report: collision export and receipt semantics (no training)
+# Issue #1181 - v63 collision export, single-card receipt and target digest
 
-## Export path
+## Fixed
 
-- `train_rqvae.py` now extends collisions with the existing deterministic
-  `_extend_collisions` before `v63_export.build_item_sids`; L4 is assigned
-  within each identical `(L1,L2,L3)` group, then the CLCS cell lock runs.
-- New `tests/test_v63_collision.py` covers a real `9,477/9,922` collision
-  sample: L4 extension is deterministic, four-code rows are unique, L1/L2 are
-  unchanged and G1 passes.
-- `stage2_head.json` / `graphcoord_head.json` now use `target.digest`
-  (`92fd7ab3...`) as `target_digest`; `T_kappa` remains a separate
-  `t_kappa_sha256` field.
-
-## Receipts
-
-- `completion_receipt.json` now records the actual `first_train.world_size`
-  (single card -> 1), `gradient_accumulation_steps`, and the exact
-  `git_commit` from `git rev-parse HEAD`.
-- The historical #1180 receipt is annotated, not rewritten.
+1. **Collision export path:** the L4 extension runs before the CLCS cell lock.
+   `_extend_collisions` assigns one deterministic L4 value inside each
+   `(L1,L2,L3)` collision group; the cell lock preserves that suffix multiset.
+   Tests cover a 5,191/9,922 synthetic collision sample and the host Phase-1
+   sample, checking four-code uniqueness, frozen L1/L2 and G1=0.
+2. **Completion receipt:** the worker now reads protocol fields from the
+   trainer's `train_start` record, not the GPU probe:
+   `world_size=1`, `batch_size_per_rank=1024`,
+   `gradient_accumulation_steps=4`, `global_batch_size=4096`; it also records
+   the exact git HEAD.
+3. **Target digest:** `stage2_head.json` and the module summary now use
+   `target.digest`, not `target.tk_sha` (`92fd...` is the target identity;
+   `027b...` is `T_kappa`).
+4. **Historical #1180 receipts:** annotated without changing any run metric;
+   `RECEIPT_CORRECTION.md` identifies the pre-`0a0cdde52` source snapshot and
+   the old receipt fields.
 
 ## Verification
 
-Full candidate suite: **87 passed**, exit 0, 40.67s.
-No Stage2/SID/Stage3/Stage4/R2 training, evaluation, tuning or replay.
+| check | result |
+|---|---|
+| targeted v63 tests | `14 passed in 15.84s` |
+| completion receipt tests | `3 passed in 0.12s` |
+| full candidate suite | `89 passed in 18.65s` |
+| `model/*.py` diff | none |
+
+No training, Stage2 launch, Stage3/4/R2, replay, rerank or postprocess was run.

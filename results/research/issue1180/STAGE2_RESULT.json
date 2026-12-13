@@ -46,5 +46,14 @@
   },
   "recall_at_10": null,
   "l1_threshold_met": false,
-  "full_gate_met": false
+  "full_gate_met": false,
+  "protocol": {
+    "world_size": 1,
+    "batch_size_per_rank": 1024,
+    "gradient_accumulation_steps": 4,
+    "global_batch_size": 4096
+  },
+  "completion_receipt_historical_world_size": 4,
+  "completion_receipt_note": "historical receipt copied GPU probe required=4; trainer train_start says world_size=1",
+  "source_snapshot_note": "source digest ed177... contains pre-0a0 zero-L4 export path"
 }
