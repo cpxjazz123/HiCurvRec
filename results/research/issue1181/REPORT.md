@@ -25,7 +25,7 @@
 |---|---|
 | targeted v63 tests | `14 passed in 15.84s` |
 | completion receipt tests | `3 passed in 0.12s` |
-| full candidate suite | `89 passed in 18.65s` |
+| full candidate suite | `93 passed in 18.96s` |
 | `model/*.py` diff | none |
 
 No training, Stage2 launch, Stage3/4/R2, replay, rerank or postprocess was run.

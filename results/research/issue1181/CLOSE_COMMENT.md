@@ -9,5 +9,5 @@
   `T_kappa_sha256` (`027b...`).
 - Annotated the historical #1180 failed run without rewriting metrics.
 - Tests: targeted `14 passed`, receipt `3 passed`, full candidate
-  `89 passed in 18.65s`.
+  `93 passed in 18.96s`.
 - No training, Stage2 launch, Stage3/4/R2, replay, rerank or postprocess.

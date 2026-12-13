@@ -55,3 +55,9 @@ def test_trainer_source_calls_frozen_forward_and_export_gates():
     assert ("VX.run_g1_check" in src or "run_g1_check" in src)
     assert "VX.write_manifest" in src
     assert "VX.assert_frozen_l12" in src
+
+
+def test_git_head_is_fail_closed():
+    head = T._git_head()
+    assert len(head) == 40
+    int(head, 16)

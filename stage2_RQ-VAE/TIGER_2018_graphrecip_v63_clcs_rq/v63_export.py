@@ -24,8 +24,6 @@ import v63_wiring as W
 SCHEMA = "genrec.issue1177.v63_export/1"
 G1_EXPECTED = 0
 G1_CHECK = VT.ROOT / "results/research/issue1158/g1_check.py"
-
-
 def _sha_file(path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -59,18 +57,39 @@ def assert_prefix_frozen(sid, target) -> None:
         raise ValueError("V63_PREFIX_FROZEN violated: L1/L2 differ from Phase-1")
 
 
+def extend_collisions(raw_tokens, codebook_sizes=(256, 256, 256)) -> np.ndarray:
+    """Deterministic four-code extension; L4 is bound to each (L1,L2,L3) group."""
+    raw = np.asarray(raw_tokens, dtype=np.int64)
+    if raw.ndim != 2 or raw.shape[1] != len(codebook_sizes):
+        raise ValueError("raw tokens must be [items,3]")
+    groups: dict[tuple[int, ...], list[int]] = {}
+    for item_id, row in enumerate(raw.tolist()):
+        groups.setdefault(tuple(int(v) for v in row), []).append(item_id)
+    offsets = np.cumsum([0, *codebook_sizes], dtype=np.int64)
+    result = np.empty((len(raw), raw.shape[1] + 1), dtype=np.int64)
+    for row, item_ids in groups.items():
+        for occurrence, item_id in enumerate(item_ids):
+            result[item_id, :-1] = np.asarray(row, dtype=np.int64)
+            result[item_id, -1] = int(offsets[-1] + occurrence)
+    return result
+
+
 def build_item_sids(raw_tokens, target, *, phase1_sid=None) -> np.ndarray:
     """Return the cell-locked 4-code SID from raw four-code tokens."""
     raw = np.asarray(raw_tokens, dtype=np.int64)
-    if raw.ndim != 2 or raw.shape[1] != 4:
-        raise ValueError("raw SID must be [items,4]")
+    if raw.ndim != 2 or raw.shape[1] not in (3, 4):
+        raise ValueError("raw SID must be [items,3] or [items,4]")
+    if raw.shape[1] == 3:
+        raw = extend_collisions(raw)
     assert_prefix_frozen(raw, target)
     phase = np.asarray(target.phase_tokens, dtype=np.int64)[:, :2]
     valid = np.asarray(target.valid, dtype=bool)
     out = OP.cell_locked_sid(raw, target.T0, target.T_kappa, phase, valid)
     if not np.array_equal(out[:, :2], raw[:, :2]):
         raise RuntimeError("cell lock changed frozen L1/L2")
-    assert_frozen_l12(out)
+    assert_frozen_l12(out, phase_tokens=phase1_sid)
+    if len(np.unique(out, axis=0)) != len(out):
+        raise RuntimeError("v63 export is not four-code unique")
     return out
 
 
@@ -266,11 +285,15 @@ class ExportRQVAE:
     def assert_frozen_l12(self, sid):
         return assert_frozen_l12(sid)
 
-    def export_sid(self, raw_tokens):
+    def export_sid(self, raw_tokens, *, phase1_sid=None):
         raw = np.asarray(raw_tokens, dtype=np.int64)
+        if raw.ndim != 2:
+            raise ValueError("raw SID must be two-dimensional")
         if raw.shape[1] == 3:
-            raw = np.concatenate([raw, np.zeros((len(raw), 1), dtype=np.int64)], axis=1)
-        return build_item_sids(raw, self.target)
+            raw = extend_collisions(raw)
+        elif raw.shape[1] != 4:
+            raise ValueError("raw SID must have three or four columns")
+        return build_item_sids(raw, self.target, phase1_sid=phase1_sid)
 
 
 def cell_locked_sid(sid, *, target=None, t0=None, t_diff=None, prefix_tokens=None,

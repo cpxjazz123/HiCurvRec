@@ -84,6 +84,21 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _git_head() -> str:
+    """Fail closed: an archived run must bind an exact repository commit."""
+    import subprocess
+    try:
+        value = subprocess.check_output(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+            text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError("cannot read git HEAD for the archived run") from exc
+    if len(value) != 40:
+        raise RuntimeError("git HEAD is not a full commit SHA")
+    int(value, 16)
+    return value
+
+
 def _state_dict_sha256(state: dict) -> str:
     digest = hashlib.sha256()
     for name in sorted(state):
@@ -249,20 +264,29 @@ def initialize_tiger_weights(model: RQVAE) -> None:
                 nn.init.zeros_(module.bias)
 
 
-def _extend_collisions(tokens: np.ndarray, codebook_sizes: list[int]) -> np.ndarray:
-    """Match RecBole3.0's extend path with one fixed extra SID level."""
-    if tokens.ndim != 2 or tokens.shape[1] != len(codebook_sizes):
-        raise ValueError(f"Token shape {tokens.shape} disagrees with codebook sizes {codebook_sizes}")
-    groups: dict[tuple[int, ...], list[int]] = {}
-    for item_id, row in enumerate(tokens.tolist()):
-        groups.setdefault(tuple(int(value) for value in row), []).append(item_id)
-    offsets = np.cumsum([0, *codebook_sizes], dtype=np.int64)
-    result = np.empty((len(tokens), tokens.shape[1] + 1), dtype=np.int64)
-    for row, item_ids in groups.items():
-        for occurrence, item_id in enumerate(item_ids):
-            result[item_id, :-1] = np.asarray(row, dtype=np.int64)
-            result[item_id, -1] = int(offsets[-1] + occurrence)
-    return result
+SOURCE_DIGEST_ENV = "GENREC_SOURCE_DIGEST"
+GIT_COMMIT_ENV = "GENREC_GIT_COMMIT"
+RUN_ID_ENV = "GENREC_RUN_ID"
+
+
+def _require_source_identity() -> dict:
+    """Fail closed unless the launcher-bound snapshot and git HEAD agree."""
+    source_digest = os.environ.get(SOURCE_DIGEST_ENV, "")
+    git_commit = os.environ.get(GIT_COMMIT_ENV, "")
+    run_id = os.environ.get(RUN_ID_ENV, "")
+    if not source_digest or not run_id:
+        raise RuntimeError("formal v63 training requires GENREC_SOURCE_DIGEST and GENREC_RUN_ID")
+    if len(git_commit) != 40 or any(char not in "0123456789abcdef" for char in git_commit.lower()):
+        raise RuntimeError("formal v63 training requires a full hexadecimal GENREC_GIT_COMMIT")
+    workspace = Path(__file__).resolve().parents[1] / "workspace.json"
+    if not workspace.is_file():
+        raise RuntimeError("formal v63 training requires the immutable workspace.json")
+    admitted = json.loads(workspace.read_text(encoding="utf-8"))
+    if admitted.get("source_digest") != source_digest:
+        raise RuntimeError("GENREC_SOURCE_DIGEST does not match the frozen source snapshot")
+    if admitted.get("run_id") != run_id:
+        raise RuntimeError("GENREC_RUN_ID does not match the frozen source snapshot")
+    return {"source_digest": source_digest, "git_commit": git_commit, "run_id": run_id}
 
 
 def graph_weight(epoch: int) -> float:
@@ -327,6 +351,7 @@ def _tokenizer_config() -> SimpleNamespace:
 
 def main() -> None:
     # === LAYOUT: four ranks when the host offers four cards, one only when forced/one card ===
+    source_identity = _require_source_identity()
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     single = resolve_single_gpu()
     if single:
@@ -446,7 +471,10 @@ def main() -> None:
         mechanism="v63_clcs_cell_locked_suffix",
         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
+        git_head=source_identity["git_commit"],
         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
+        source_digest=source_identity["source_digest"], git_commit=source_identity["git_commit"],
+        run_id=source_identity["run_id"],
         target_coverage=target.coverage, t0_sha256=target.t0_sha, t_kappa_sha256=target.tk_sha, t_kappa_zero_flow=target.zero_flow, t_kappa_eta=target.eta, t_kappa_rho=target.degree_rho, t_kappa_spearman=getattr(target, "degree_spearman", None),
     )
 
@@ -645,7 +673,9 @@ def main() -> None:
             "t_kappa_spearman": getattr(target, "degree_spearman", None),
                 "rqvae_checkpoint": str(CHECKPOINT),
                 "rqvae_checkpoint_sha256": _sha256_file(CHECKPOINT),
-                "run_id": globals().get("RUN_ID"),
+                "run_id": source_identity["run_id"],
+                "source_digest": source_identity["source_digest"],
+                "git_commit": source_identity["git_commit"],
             },
             head_path,
         )
@@ -656,7 +686,9 @@ def main() -> None:
             "input_dim": CODEBOOK_DIM,
             "output_dim": GRAPH_COORD_DIM,
             "epoch": EPOCHS,
-            "run_id": globals().get("RUN_ID"),
+            "run_id": source_identity["run_id"],
+            "source_digest": source_identity["source_digest"],
+            "git_commit": source_identity["git_commit"],
             "target_path": str(target.path),
             "target_sha256": _sha256_file(target.path),
             "target_digest": target.digest,
@@ -692,7 +724,7 @@ def main() -> None:
         ref = json.loads((REPO_ROOT / "results/stage2_RQ-VAE/_runs/stage2_e470cad7baa2487290563e27dc69d40d/TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json").read_text())
         phase1_sid = np.asarray([ref[str(i)] for i in range(len(ref))], dtype=np.int64)
         VX.assert_frozen_l12(raw_tokens, phase_tokens=phase1_sid)
-        raw4 = _extend_collisions(raw_tokens, codebook_sizes)
+        raw4 = VX.extend_collisions(raw_tokens, codebook_sizes)
         sid = VX.build_item_sids(raw4, target, phase1_sid=phase1_sid)
         VX.assert_frozen_l12(sid, phase_tokens=phase1_sid)
         if len(np.unique(sid, axis=0)) != len(sid):
