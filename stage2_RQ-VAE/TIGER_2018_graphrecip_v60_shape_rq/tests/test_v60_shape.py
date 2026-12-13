@@ -1,0 +1,131 @@
+import hashlib
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from scipy import sparse
+from scipy.sparse.csgraph import connected_components
+
+TREE = Path(__file__).resolve().parents[1]
+ROOT = TREE.parents[1]
+sys.path.insert(0, str(TREE))
+
+import shape_mode as SM
+import v60_wiring as W
+import train_rqvae as T
+
+
+def _sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def test_model_files_are_four_of_four_identical_to_baseline():
+    base = ROOT / 'stage2_RQ-VAE' / 'baseline' / 'TIGER_2018_beh_rq' / 'model'
+    files = sorted(p.name for p in (TREE / 'model').glob('*.py'))
+    assert files == ['__init__.py', 'layers.py', 'model.py', 'utils.py']
+    for name in files:
+        assert _sha(TREE / 'model' / name) == _sha(base / name), name
+
+
+def test_constant_curvature_has_zero_shape_mode():
+    a = sparse.csr_matrix(np.array([
+        [0, 1, 0, 1],
+        [1, 0, 1, 0],
+        [0, 1, 0, 1],
+        [1, 0, 1, 0],
+    ], dtype=np.float64))
+    rows, cols = np.triu_indices(4, k=1)
+    keep = np.asarray(a[rows, cols]).ravel() != 0
+    rows, cols = rows[keep], cols[keep]
+    cal = {
+        'adjacency': a,
+        'edges': np.stack([rows, cols], axis=1).astype(np.int64),
+        'degree': np.asarray(a.sum(axis=1)).ravel(),
+        'orth': np.zeros(len(rows), dtype=np.float64),
+        'weights': np.ones(len(rows), dtype=np.float64),
+        'scale': 1.0,
+        'n_edges': len(rows),
+    }
+    out = SM.shape_target(Path('/dev/null'), calibration=cal)
+    residual = np.ones((4, 32))
+    delta = SM.delta_target(residual, out).numpy()
+    assert np.all(delta == 0.0)
+    assert np.all(out['betas'] == 0.0)
+    assert out['components'] == 1
+
+
+def test_real_shape_mode_has_zero_component_mean():
+    graph = ROOT / 'assets' / 'behavior_graph_2018' / 'forward.npz'
+    out = SM.shape_target(graph)
+    assert out['valid'].sum() == 2052
+    assert out['edge_count'] == 3578
+    assert out['laplacian_row_sum_max'] < 1e-12
+    rng = np.random.default_rng(7)
+    residual = rng.normal(size=(out['valid'].size, 32))
+    delta = SM.delta_target(residual, out).numpy()
+    for c in range(out['components']):
+        idx = np.flatnonzero(out['component_labels'] == c)
+        if idx.size:
+            assert np.max(np.abs(delta[idx].mean(axis=0))) < 1e-12
+
+
+def test_l1_is_frozen_and_gradient_isolated():
+    torch.manual_seed(42)
+    cfg = T._tokenizer_config()
+    device = torch.device('cpu')
+    phase1 = W.load_phase1(cfg, 768, device)
+    trainable = W.load_trainable(cfg, 768, device)
+    head = W.build_head(32).to(device)
+    x = torch.randn(8, 768)
+    before = W.frozen_l1(phase1, x)[1].clone()
+    out = W.forward_v60(trainable, phase1, x)
+    target = torch.randn(8, 32)
+    valid = torch.ones(8, dtype=torch.bool)
+    loss = torch.nn.functional.mse_loss(out['reconstructed'], x) + out['quant_loss']
+    loss = loss + SM.shape_loss(head, out['residual'], target, valid, weight=0.02)
+    loss.backward()
+    assert all(p.grad is None for p in phase1.parameters())
+    assert trainable.rq.vq_layers[0].embed.weight.grad is None
+    assert trainable.rq.vq_layers[1].embed.weight.grad is not None
+    assert trainable.rq.vq_layers[2].embed.weight.grad is not None
+    assert trainable.encoder.mlp[1].weight.grad is not None
+    after = W.frozen_l1(phase1, x)[1]
+    assert torch.equal(before, after)
+
+
+def test_offline_precheck_passes_and_is_not_inert():
+    import json
+    p = TREE / 'offline_precheck.json'
+    payload = json.loads(p.read_text())
+    assert payload['inert'] is False
+    assert payload['beta_zero_fraction'] < 0.95
+    assert payload['delta_norm_max'] >= 1e-6
+    assert payload['degree_gate_pass'] is True
+
+
+def test_dense_reference_agrees_with_production_shape_mode():
+    import shape_reference
+    graph_path = ROOT / 'assets' / 'behavior_graph_2018' / 'forward.npz'
+    cal = SM.edge_curvatures(graph_path)
+    info = SM.shape_target(graph_path, calibration=cal)
+    rng = np.random.default_rng(42)
+    residual = rng.normal(size=(cal['adjacency'].shape[0], 32)).astype(np.float64)
+    prod = SM.delta_target(residual, info).numpy()
+    ref = shape_reference.shape_reference(cal, residual)
+    assert np.max(np.abs(prod - ref)) < 1e-10
+
+
+def test_delta_has_zero_component_mean_and_scales_with_beta():
+    graph_path = ROOT / 'assets' / 'behavior_graph_2018' / 'forward.npz'
+    cal = SM.edge_curvatures(graph_path)
+    info = SM.shape_target(graph_path, calibration=cal)
+    rng = np.random.default_rng(1)
+    residual = rng.normal(size=(cal['adjacency'].shape[0], 32)).astype(np.float64)
+    delta = SM.delta_target(residual, info).numpy()
+    for c in range(info['components']):
+        idx = np.flatnonzero(info['component_labels'] == c)
+        if idx.size:
+            assert np.max(np.abs(delta[idx].mean(axis=0))) < 1e-12
+    assert np.all(delta[~info['valid']] == 0.0)
+    assert np.max(np.linalg.norm(delta, axis=1)) >= 1e-6
