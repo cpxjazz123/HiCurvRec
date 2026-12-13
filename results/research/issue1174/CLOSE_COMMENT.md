@@ -10,7 +10,7 @@
 - **Ordering unified:** `CONTRACT.md` now uses `T_kappa`, matching
   `V63_HYPOTHESIS.md` and `v63_operator.py`.
 - **Receipts reconciled:** log and tracked copy both `11 passed` with SHA
-  `0409e4ff5639198583a3c943d0f78eaa7c06109ffc3994ba304dbc4c24073cc3`;
+  `1701ad430daffd565eb355c407ed457626eab1f5a90773ea65d617001b4ed448`;
   both Stage3 final-test paths exist and are byte-identical.
 - No Stage2/SID/Stage3/Stage4/R2, training, rerun, tuning, rerank or
   postprocess. v62 remains frozen.

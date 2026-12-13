@@ -19,8 +19,8 @@
      ordering.
 3. **Test receipts / tool-chain paths**
    - `logs/pytest_v63.log` and `pytest_v63.txt` are both the current
-     `11 passed in 6.15s` run, SHA
-     `0409e4ff5639198583a3c943d0f78eaa7c06109ffc3994ba304dbc4c24073cc3`.
+     `11 passed in 2.60s` run, SHA
+     `1701ad430daffd565eb355c407ed457626eab1f5a90773ea65d617001b4ed448`.
    - `TOOL_CHAINS.json` records both the original Stage3
      `.../test_final.json` path and `results/research/issue1170/test_final.json`;
      both have SHA `0c03e3ab...`.

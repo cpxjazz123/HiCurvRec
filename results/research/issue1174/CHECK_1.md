@@ -12,5 +12,5 @@
 
 ## Test
 
-`11 passed in 6.15s`, exit 0, log SHA
-`0409e4ff5639198583a3c943d0f78eaa7c06109ffc3994ba304dbc4c24073cc3`.
+`11 passed in 2.60s`, exit 0, log SHA
+`1701ad430daffd565eb355c407ed457626eab1f5a90773ea65d617001b4ed448`.
