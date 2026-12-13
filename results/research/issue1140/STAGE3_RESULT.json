@@ -1,0 +1,61 @@
+{
+ "schema": "genrec.issue1140.stage3/1",
+ "issue": 1140,
+ "variant": "TIGER_2018_graphrecip_v58_formanorth_rq",
+ "status": "finished",
+ "n_eval": 24772,
+ "recall@5": 0.057928306152107215,
+ "recall@10": 0.06894881317616663,
+ "ndcg@5": 0.05070124542491461,
+ "ndcg@10": 0.054223904768563244,
+ "layer_hits": {
+  "L1": 9074,
+  "L2": 2658,
+  "L3": 2141,
+  "full": 1708,
+  "L1_first_loss": 15698,
+  "L2_first_loss": 22114,
+  "L3_first_loss": 22631,
+  "L2_given_L1": 0.29292484020277715,
+  "L3_given_L2": 0.8054928517682468
+ },
+ "delta_vs_phase1": {
+  "L1": -2530,
+  "L2": -1074,
+  "L3": -647,
+  "full": -428
+ },
+ "conditional_delta_vs_phase1": {
+  "L2|L1": -0.02867515979722285,
+  "L3|L2": 0.05839285176824682
+ },
+ "stage3_count_only": true,
+ "stage2_run_id": "stage2_6090b8f8cc6c47e39ba20f3d31df51e7",
+ "stage2_checkpoint_sha256": "bb27063acb1fa4db8da10fa56e46ae5fd7657e0160ef66d86834b50e39e70195",
+ "sid_sha256": "e74835f028eb5c34188e163637f46dd2564002f4393ec7e662c81e24f1e38d0f",
+ "archive_binding_sha256": "6dd4b38c13ab429c44b843b9e9629430eb1d3921099e26c3e98c4b0d70f1623e",
+ "stage3_checkpoint_sha256": "9f298895c51f083dc70030d5d078c205599ea49ee98727827628da6a5fcdaa25",
+ "stage3_completed_epochs": 150,
+ "stage3_world_size": 1,
+ "stage3_trainer_sha256": "80bf54f1e165b6dc872dc62388e656240448ca282ae599ce6971c12042104f24",
+ "stage2_changed": 0,
+ "stage2_manifest_check_exit": 0,
+ "main_threshold": {
+  "name": "full",
+  "positive": ">2136",
+  "negative": "<=2136",
+  "value": 1708,
+  "verdict": "NEGATIVE"
+ },
+ "mechanism_expectation": {
+  "name": "L1",
+  "expected": ">11604",
+  "value": 9074,
+  "met": false
+ },
+ "no_stage4": true,
+ "no_r2": true,
+ "no_replay": true,
+ "multi_seed": false,
+ "test_final_sha256": "40411354848d896751644d0c281fda37cb56a0abfd73702ab9265e9e3b418db3"
+}
