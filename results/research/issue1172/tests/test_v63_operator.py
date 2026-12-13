@@ -107,6 +107,21 @@ def test_permutation_preserves_each_prefix_cell_multiset():
     assert len({tuple(row) for row in locked.tolist()}) == len(locked)
 
 
+def test_degenerate_and_rank_deficient_cells_are_identity():
+    # Equal top singular values: no arbitrary direction may be selected.
+    t0 = np.asarray([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]])
+    t_diff = np.asarray([[0.4, 0.2], [-0.3, 0.1], [0.2, -0.5], [-0.1, 0.3]])
+    prefix = np.zeros((4, 2), dtype=np.int64)
+    out, meta = V.prefix_cell_permutation(t0, t_diff, prefix)
+    assert meta["identity"] and np.array_equal(out, t0)
+    # Rank-deficient and singleton cells are no-ops too.
+    t0 = np.ones((3, 2))
+    out, meta = V.prefix_cell_permutation(t0, t_diff[:3], prefix[:3])
+    assert meta["identity"] and np.array_equal(out, t0)
+    out, meta = V.prefix_cell_permutation(t0[:1], t_diff[:1], prefix[:1])
+    assert meta["identity"] and np.array_equal(out, t0[:1])
+
+
 def test_constant_or_zero_curvature_enters_identity():
     t0 = np.arange(24, dtype=np.float64).reshape(8, 3)
     rows = np.array([0, 1, 2, 3, 4, 5, 6])
