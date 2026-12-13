@@ -1,0 +1,86 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "issue": 1164,
+  "arm": "TIGER_2018_graphrecip_v61_l3diff_rq",
+  "run_id": "stage2_3a6b5a07bf5543f583b08d8ab3032dce",
+  "sid": {
+    "path": "results/stage2_RQ-VAE/_runs/stage2_3a6b5a07bf5543f583b08d8ab3032dce/TIGER_2018_graphrecip_v61_l3diff_rq/result/item_sids.json",
+    "sha256": "664a31f9cb0a68f46e6e3ac4bc060ed32a8c1875ecd07c05bdeb442d25ab503c"
+  },
+  "sid_path": "results/stage2_RQ-VAE/_runs/stage2_3a6b5a07bf5543f583b08d8ab3032dce/TIGER_2018_graphrecip_v61_l3diff_rq/result/item_sids.json",
+  "sid_sha256": "664a31f9cb0a68f46e6e3ac4bc060ed32a8c1875ecd07c05bdeb442d25ab503c",
+  "train_input": "results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "items": 9922,
+  "pairs": 131837,
+  "stage2_protocol": {
+    "world_size": 1,
+    "batch_size_per_rank": 1024,
+    "global_batch_size": 4096,
+    "grad_accum": 4,
+    "epochs": 1000,
+    "seed": 42,
+    "last_epoch": 1000,
+    "collapse_min_ratio": 0.7,
+    "last_collapse_ratio": null,
+    "final_collision": 0.1854464825639992
+  },
+  "l1_hard_er": null,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l1_distinct": 248,
+  "distinct_l2_prefixes": 6171,
+  "distinct_trigrams": 8082,
+  "distinct_full": 9922,
+  "l3_collision": 0.1854464825639992,
+  "l4_collision": 0.0,
+  "levels": [
+    {
+      "level": 1,
+      "unique": 248,
+      "collision": 0.9750050393065914
+    },
+    {
+      "level": 2,
+      "unique": 255,
+      "collision": 0.9742995363837936
+    },
+    {
+      "level": 3,
+      "unique": 242,
+      "collision": 0.975609756097561
+    },
+    {
+      "level": 4,
+      "unique": 15,
+      "collision": 0.9984882080225761
+    }
+  ],
+  "occupancy": {
+    "l1_unique": 248,
+    "l1_max_bucket": 156,
+    "l2_unique": 255,
+    "l2_max_bucket": 251,
+    "l3_unique": 242,
+    "l3_max_bucket": 962
+  },
+  "entropy_bits": {
+    "L1": 7.529620636787422,
+    "L2": 12.280223113505333,
+    "L3": 12.819898718397784,
+    "L4": 13.27641524189067
+  },
+  "l3_refinement_gain_bits": null,
+  "conditional_g3_bits": null,
+  "g2_jaccard": {
+    "L1": 1.0,
+    "L2": 1.0,
+    "L3": 0.006188757091284167
+  },
+  "notes": {
+    "l1_hard_er": "unavailable without encoder outputs",
+    "l1_prefix_hits": "diagnostic only, not measured",
+    "l3_refinement_gain_bits": "not available from SID alone",
+    "conditional_g3_bits": "not available from SID alone"
+  }
+}
