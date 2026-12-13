@@ -1,0 +1,72 @@
+{
+  "schema": "genrec.issue1147.module_checks/1",
+  "issue": 1147,
+  "infra_mode": "FROZEN",
+  "files": {
+    "rerank.py": {
+      "path": "results/research/issue1147/rerank.py",
+      "sha256": "b6ac272c88b7852664d04d338aceb0f3dde09152189daa83559d7390c44c909d"
+    },
+    "reference.py": {
+      "path": "results/research/issue1147/reference.py",
+      "sha256": "9b1eb0fe52ba8c80327d042f02d226feaa15ae27a36dd89891cd57debade9c32"
+    },
+    "run_rerank.py": {
+      "path": "results/research/issue1147/run_rerank.py",
+      "sha256": "c7d8a9bf3445854475fd5d1aaa261b2e2557a782ca61f9e0da746bcd53f4f950"
+    },
+    "CONTRACT.md": {
+      "path": "results/research/issue1147/CONTRACT.md",
+      "sha256": "5d1a5f39875049fd39864efeb3bad9be5f5573119e7cfc37b8e70a033206b7be"
+    },
+    "DIAGNOSIS.md": {
+      "path": "results/research/issue1147/DIAGNOSIS.md",
+      "sha256": "e1ccec5383e81b52f7063bc98e233cbe7f1b32ca4ecdddf394bd52b6a18ad140"
+    },
+    "REPORT.md": {
+      "path": "results/research/issue1147/REPORT.md",
+      "sha256": "0011c3ea47294bb69479212e9bb204308aacc93a11c2c588aae750db8ff80a5b"
+    },
+    "VERDICT.md": {
+      "path": "results/research/issue1147/VERDICT.md",
+      "sha256": "3797cfe3b4022f78ce1f719e1154d017e3354f773e9b1a116d9cce28a38813f0"
+    },
+    "MUTATIONS.md": {
+      "path": "results/research/issue1147/MUTATIONS.md",
+      "sha256": "7f0ca852efb96cafd059dd2098510a7537787c50ab5bbbf12ed1b2536c956b6a"
+    },
+    "RERANK.json": {
+      "path": "results/research/issue1147/RERANK.json",
+      "sha256": "5ed5a9300d696ef7374680d64e96f0c6eaef55f6ddb1daf083be509e8fff23b0"
+    },
+    "pytest.log": "e76c9c9c61290b388f960872c55c56d176de46836db8f8a1274e2fc300be653a",
+    "rerank.log": {
+      "path": "results/research/issue1147/rerank.log",
+      "sha256": "815423226ba09b1a33a4a88bcbbb1c512b7d5e396ec323cd6f984e92a4dc656a"
+    },
+    "tests/test_reference.py": "8a0342ca6795ebae172de227964a9b23a9527a60d18f7589f872e490674f8001",
+    "tests/test_known_answers.py": "28fa2074a1c776909f34e5361e02a0ec509b6605975e9acbef513bf828d4d8de",
+    "tests/test_mutation.py": "097998f257422b118f935ed271105846151e09f89a7687c786ac3ece7b88ef6f",
+    "HYPOTHESES.json": {
+      "path": "results/research/issue1147/HYPOTHESES.json",
+      "sha256": "cd67998a673954818dd288f1fa19442c520a4c1e90e85d1ba7dd990a46f30021"
+    },
+    "CHECK_1.md": {
+      "path": "results/research/issue1147/CHECK_1.md",
+      "sha256": "55431a4e470da8931bebc3309f7c1a76c7b3240e41af0e99c6986d676d14a217"
+    }
+  },
+  "tests": {
+    "command": "python3.10 -m pytest results/research/issue1147/tests -q",
+    "passed": 9,
+    "exit_code": 0,
+    "log": "results/research/issue1147/pytest.log"
+  },
+  "rerank": {
+    "command": "python3.10 results/research/issue1147/run_rerank.py",
+    "exit_code": 1,
+    "reason": "scientific gate failed",
+    "log": "results/research/issue1147/rerank.log"
+  },
+  "no_training": true
+}
