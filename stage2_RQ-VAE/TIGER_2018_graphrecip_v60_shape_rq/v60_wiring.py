@@ -147,6 +147,11 @@ def direction_cosine(head, residual, target, valid) -> float:
     return 0.0 if den <= 1e-12 else dot / den
 
 
+def direction_gate(cos: float, *, max_abs: float = 0.9) -> bool:
+    """True only when |cos| < max_abs; a pure contraction at -1 is rejected."""
+    return bool(abs(float(cos)) < float(max_abs))
+
+
 def collapse_gate(live_residual, frozen_residual_tensor, *, min_ratio: float = 0.7) -> dict:
     """Future-run gate: mean||r|| >= min_ratio * mean||r0||."""
     live = float(live_residual.detach().norm(dim=1).mean())

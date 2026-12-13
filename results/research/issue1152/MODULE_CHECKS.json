@@ -1,0 +1,82 @@
+{
+  "schema": "genrec.issue1152.module_checks/1",
+  "infra_mode": "FROZEN",
+  "arm": "TIGER_2018_graphrecip_v60_shape_rq",
+  "files": {
+    "shape_mode.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/shape_mode.py",
+      "sha256": "2f6b0aa5645b5507926df7bb23c5298edb8c6ec7f78a9e660c178ac0ec9b300d"
+    },
+    "shape_reference.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/shape_reference.py",
+      "sha256": "5c0de3712c84dad35cf3f2e35995ca9b3d63e60c2fa76c93421855c85a557938"
+    },
+    "v60_wiring.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/v60_wiring.py",
+      "sha256": "7c93125757652fb93b03c296321cf0726b19670ba59c2fdca64964329b64b766"
+    },
+    "train_rqvae.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/train_rqvae.py",
+      "sha256": "837581f6a0639d17576420abf5dc7b288b0b4bd4724a8dd2f6d4e90a0b1bd50b"
+    },
+    "freeze_target.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/freeze_target.py",
+      "sha256": "dd9f02b7f917e5bea5f804c14b1dd346a95ede4713d9515a9eacd9507e824f60"
+    },
+    "direction_precheck.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/direction_precheck.py",
+      "sha256": "c12b14c91c9dcafc8c45831d4d07c4ff164fde88b700de441af80641a5a61775"
+    },
+    "tests/test_v60_shape.py": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60_shape.py",
+      "sha256": "61319948583a8e3ea62d0a6b61bec73a5feea4262a2fc138a29221d45cb553bb"
+    },
+    "tests/pytest_v60.log": {
+      "path": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/pytest_v60.log",
+      "sha256": "7f2f2b83db73234986de5dccf91e7fe4d716fb10588686ded91238c96d361e45"
+    },
+    "frozen_delta.npz": {
+      "path": "results/research/issue1151/frozen_delta.npz",
+      "sha256": "f1ea4cc23722bf84527018d2bca8c541b02baa979e03d41b1ccead86f3bcb57d"
+    },
+    "frozen_delta_manifest.json": {
+      "path": "results/research/issue1151/frozen_delta_manifest.json",
+      "sha256": "fd314f0abf13325a1a2d7a7c190d18f870ce18d89de60b3a6ce6cbb84677876f"
+    },
+    "direction_precheck.json": {
+      "path": "results/research/issue1152/direction_precheck.json",
+      "sha256": "05ae73adc25a223b547df38bf3d02c667556ffe71e12fcaaf70c95378c23cd6b"
+    },
+    "direction.log": {
+      "path": "results/research/issue1152/direction.log",
+      "sha256": "544030ed5c9d8ae514bb27690c847b32238ac780114f14c7e3629ffb91dd8040"
+    }
+  },
+  "tests": {
+    "command": "python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests -q",
+    "exit_code": 0,
+    "passed": 15,
+    "log": "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/pytest_v60.log"
+  },
+  "frozen_delta": {
+    "path": "results/research/issue1151/frozen_delta.npz",
+    "sha256": "f1ea4cc23722bf84527018d2bca8c541b02baa979e03d41b1ccead86f3bcb57d",
+    "manifest_target_sha256": "f1ea4cc23722bf84527018d2bca8c541b02baa979e03d41b1ccead86f3bcb57d",
+    "requires_grad": false
+  },
+  "direction": {
+    "cos": -0.5188965527236863,
+    "abs_cos_lt_0.9": true,
+    "non_absorbable_first_4096": 0.9853975132955777,
+    "non_absorbable_1024_valid": 0.9782574042167945,
+    "p0_float64": 4.043385249285952e-20,
+    "p0_float32": 1.3362747020018162e-10
+  },
+  "collapse": {
+    "min_ratio": 0.7,
+    "wired": true,
+    "measured_future": false
+  },
+  "training_runs": [],
+  "public_infra_changes": []
+}

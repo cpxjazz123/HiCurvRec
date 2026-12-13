@@ -253,7 +253,19 @@ def test_direction_and_collapse_gates_on_frozen_target():
     head = W.build_head(32).to(device)
     r0 = W.residual_stream(trainable, phase1, torch.from_numpy(np.load(ROOT / 'stage1_GeneEmbedding/output_2018/sentence_t5.npy').astype(np.float32)))
     cos = W.direction_cosine(head, r0, delta, valid)
-    assert cos < 0.9
+    assert W.direction_gate(cos) is True
+    assert W.direction_gate(0.95) is False
+    assert W.direction_gate(-0.95) is False
     gate = W.collapse_gate(r0, r0, min_ratio=0.7)
     assert gate['pass'] is True
-    assert gate['collapse_ratio'] if False else True
+    collapsed = W.collapse_gate(0.5 * r0, r0, min_ratio=0.7)
+    assert collapsed['pass'] is False
+    assert collapsed['ratio'] < 0.7
+
+
+def test_trainer_wires_collapse_and_absolute_direction_gate():
+    source = (TREE / 'train_rqvae.py').read_text()
+    assert 'W.collapse_gate' in source
+    assert 'COLLAPSE:' in source
+    assert 'W.direction_gate' in source
+    assert 'abs(direction_cos)' in source

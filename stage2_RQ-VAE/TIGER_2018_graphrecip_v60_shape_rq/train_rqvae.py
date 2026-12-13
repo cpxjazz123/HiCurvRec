@@ -311,17 +311,14 @@ def main() -> None:
     frozen_delta.requires_grad_(False); frozen_delta_perm.requires_grad_(False)
     shape_valid = torch.from_numpy(shape["valid"]).to(device)
     # External fixed target: the same frozen Delta is reused for every epoch.
+    frozen_r0 = W.frozen_residual(phase1, all_embeddings.to(device))
     arm_full = torch.from_numpy(shape_arm).to(device).bool()
     frozen_selected = torch.where(arm_full[:, None], frozen_delta_perm, frozen_delta).detach()
     frozen_delta_sha = FROZEN_DELTA_SHA256
-    probe_ids = train_ids[:min(64, len(train_ids))]
-    probe = W.forward_v60(model, phase1, all_embeddings[torch.from_numpy(probe_ids)].to(device))
-    direction_cos = W.direction_cosine(
-        head, probe["residual"], frozen_selected[torch.from_numpy(probe_ids)].float(),
-        shape_valid[torch.from_numpy(probe_ids)],
-    )
-    if direction_cos >= DIRECTION_COS_MAX:
-        raise RuntimeError(f"v60d direction gate failed: cos={direction_cos:.6f} >= {DIRECTION_COS_MAX}")
+    frozen_r0 = W.frozen_residual(phase1, all_embeddings.to(device))
+    direction_cos = W.direction_cosine(head, frozen_r0, frozen_selected, shape_valid)
+    if not W.direction_gate(direction_cos, max_abs=DIRECTION_COS_MAX):
+        raise RuntimeError(f"v60e direction gate failed: |cos|={abs(direction_cos):.6f} >= {DIRECTION_COS_MAX}")
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
         for parameter in head.parameters():
@@ -423,11 +420,16 @@ def main() -> None:
         avg_recon = float(local_recon.item()) / max(world_size, 1)
         avg_shape = float(local_shape.item()) / max(world_size, 1)
         cur_lr = optimizer.param_groups[0]["lr"]
+        live_all = W.residual_stream(raw_module, phase1, all_embeddings.to(device))
+        collapse = W.collapse_gate(live_all, frozen_r0, min_ratio=COLLAPSE_MIN_RATIO)
+        collapse_ratio = collapse["ratio"]
+        if not collapse["pass"]:
+            raise RuntimeError(f"COLLAPSE: mean||r|| ratio {collapse_ratio:.6f} < {COLLAPSE_MIN_RATIO}")
 
         if epoch % EVAL_INTERVAL != 0 and epoch != EPOCHS:
             if rank == 0:
                 print(f"[RQ-VAE] epoch={epoch} loss={avg_loss:.8f} recon={avg_recon:.8f} shape={avg_shape:.6f} w={epoch_weight:.3f} lr={cur_lr:.3e} time={epoch_time_s}s", flush=True)
-                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, shape_loss=avg_shape, shape_weight=epoch_weight, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
+                _record(rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon, shape_loss=avg_shape, shape_weight=epoch_weight, collapse_ratio=collapse_ratio, lr=cur_lr, epoch_time_s=epoch_time_s, cumulative_time_s=round(time.time() - _T0, 3))
             continue
 
         model.eval()
@@ -451,7 +453,7 @@ def main() -> None:
                 )
                 _record(
                     rank, "train", epoch=epoch, loss=avg_loss, recon=avg_recon,
-                    shape_loss=avg_shape, shape_weight=epoch_weight, lr=cur_lr,
+                    shape_loss=avg_shape, shape_weight=epoch_weight, collapse_ratio=collapse_ratio, lr=cur_lr,
                     epoch_time_s=epoch_time_s,
                     cumulative_time_s=round(time.time() - _T0, 3),
                     raw_unique=raw_unique, raw_total=len(raw_tokens), collision=collision_v,
