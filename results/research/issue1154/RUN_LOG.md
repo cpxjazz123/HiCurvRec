@@ -8,7 +8,6 @@
 - Set single-card `BATCH_SIZE_PER_RANK=1024`, `GLOBAL_BATCH_SIZE=4096`,
   `accumulation_steps(1)=4`; optimizer step due on micro-batch 4 / last window.
 - Added pure-query half-split analyzer and baseline preregistration.
-- Tests: candidate 26 passed; v60f 7 passed; Stage2 identity 13 passed.
 - Tests: candidate 25 passed; v60f 7 passed; Stage2 identity 13 passed.
 - Real export probe: adapter `same_l1=1.0`, no rewrite; generic path 1,057 L1
   mismatches and is rejected.
