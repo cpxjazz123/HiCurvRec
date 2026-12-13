@@ -1,12 +1,19 @@
 {
   "issue": 1154,
-  "state": "COMPLETED",
-  "infra_mode": "FROZEN",
-  "done": ["export_guard", "adapter", "manifest", "1024x4", "half_split", "tests"],
-  "failed": [],
-  "not_run": ["Stage2", "Stage3", "future pure-query metric"],
-  "running": [],
-  "blocked_by": null,
-  "conclusion": "V60F_EXPORT_GUARD_PASS",
+  "state": "COMPLETE",
+  "infra_mode": "BUILD",
+  "authorization": "Issue #1154: 修复 Stage 2 导出路径并加 fail-fast 硬断言",
+  "done": [
+    "frozen-L1 export adapter",
+    "export_check adapter hook and manifest validation",
+    "trainer fail-fast assertion",
+    "1024x4 accumulation",
+    "half-split analyzer",
+    "baseline preregistration"
+  ],
+  "tests": {"candidate": 26, "v60f": 7, "stage2_identity": 13},
+  "export_probe": {"same_l1": 1.0, "differing_items": 0},
+  "generic_path_l1_mismatches": 1057,
+  "no_training": true,
   "updated_at": "2026-12-13"
 }

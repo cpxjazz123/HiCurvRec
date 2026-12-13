@@ -1,32 +1,45 @@
-# Issue #1154 contract - v60f export/accumulation repair
+# Issue #1154 contract - v60f export and protocol repair (no training)
 
-INFRA_MODE = FROZEN. No Stage2/SID/Stage3/Stage4/R2 training; no Stage3
-rerank/post-processing.
+**INFRA_MODE = BUILD.** The issue explicitly authorizes a public export-path change:
+“**修复 Stage 2 导出路径并加 fail-fast 硬断言**”. The only public file changed is
+`tools/stage2_identity/export_check.py`; the authorization and hashes are in
+`INFRA.md`. No Stage2/SID/Stage3/Stage4/R2 execution is permitted.
 
-## Export
+## Target root cause
 
-- The trainer final export uses `v60_wiring.encode_tokens` (frozen Phase-1 L1)
-  and asserts `item_sids.json` L1 equals authoritative Phase1 SID
-  `221404d6...` on 9,922/9,922 before writing.
-- The generic `export_check` adapter is `v60_export.ExportRQVAE`; it loads a
-  plain trainable checkpoint for L2/L3 and calls `W.forward_v60` with the frozen
-  Phase-1 model. It never recomputes L1 through the plain `RQVAE.get_indices`.
-- A deliberate plain-`get_indices` test must raise the frozen-L1 assertion.
-- `STAGE2_MANIFEST.json` and `STAGE2_MANIFEST.sha256` record the final SID,
-  Phase1 SID, `stage2_changed=0`, source/model hashes, and the L1 audit.
+`#1153` proved that the trainer's table preserved Phase-1 L1 (`cadd88de…`,
+9,922/9,922), but the generic checkpoint exporter loaded a plain `model.RQVAE`
+and called `get_indices`, which uses the trainable encoder's L1 path. It rewrote
+the final table to `dc17d011…` with 8,865/9,922 L1. Stage3 then read the mixed
+table (`L1=10,791`, `full=1,982`).
 
-## Protocol
+## Required implementation
 
-- Single-card micro-batch `1024`, gradient accumulation `4`, global `4096`,
-  seed 42, 1000 epochs; four-card `1024 x 4` gives global 4096 as well.
-- Frozen Delta SHA `f1ea4cc2...`; collapse gate `>=0.7`; direction
-  `|cos| < 0.9`; `model/*.py` 4/4 euclidean_5motif.
-- Future comparison must report both Phase 1 `full=2,136` and single-card
-  baseline `S_single=2,166`.
+1. Export must use the tree's frozen-prefix wiring, not the plain trainable
+   `get_indices` path. The adapter is `stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/v60_export.py`
+   and must call `W.forward_v60` / `W.frozen_l1`.
+2. The final `item_sids.json` L1 must be asserted against authoritative Phase-1
+   SID `221404d6…` on 9,922/9,922 items before it is accepted; a mismatch raises.
+3. The generic exporter must use the tree-owned adapter when present, validate
+   `STAGE2_MANIFEST.json` / `STAGE2_MANIFEST.sha256`, require `stage2_changed=0`,
+   and regenerate the manifest if a L2/L3-only rewrite occurs.
+4. Single-card protocol: `micro_batch=1024`, `grad_accum=4`, global 4096.
+5. Half-split support: a pure-query analyzer over existing aligned outputs; no
+   Stage3 rerank or post-processing. With COUNT_ONLY and no predictions, the
+   result is explicitly `ATTRIBUTION_UNDERPOWERED`, never fabricated.
+6. Preserve `frozen_delta_sha256=f1ea4cc2…`, `collapse_gate>=0.7`,
+   `|cos|<0.9`, `model/*.py` 4/4, `skipif` tests, and both baselines
+   Phase 1 `2,136` and S_single `2,166`.
 
-## Half-split
+## Acceptance
 
-`half_split.pure_query_report` uses the three-item triplet arm; if pure queries
-are below 30%, report `ATTRIBUTION_UNDERPOWERED`. This issue only supplies the
-read-only analysis implementation; the v60e run has no per-query trace because
-it used COUNT_ONLY, so no pure-query number is fabricated.
+| item | required |
+|---|---|
+| export adapter actual probe | `same_l1=1.0`, `differing_items=0`, no rewrite |
+| generic path regression | real v60e table fails `assert_frozen_l1` (1,057 mismatches) |
+| fail-fast test | wrong L1 triggers `RuntimeError`; real rewritten table fails |
+| manifest | `.sha256` matches, `stage2_changed=0`, SID and L1 audit match |
+| accumulation | `1024*1*4=4096`; step due at 4th/last micro-batch |
+| half split | analyzer/test; v60e `ATTRIBUTION_UNDERPOWERED` (COUNT_ONLY no predictions) |
+| no training | Stage2/SID/Stage3/Stage4/R2 not run |
+| preservation | frozen Delta hash, model 4/4, gates, skipif tests |

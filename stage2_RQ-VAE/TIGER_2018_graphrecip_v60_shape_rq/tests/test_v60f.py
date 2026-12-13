@@ -66,6 +66,17 @@ def test_manifest_pair_covers_sid_and_stage2_changed_zero(tmp_path):
         VX.validate_manifest(sid_path.parent, sid_path)
 
 
+def test_real_rewritten_v60e_table_fails_manifest_assertion(tmp_path):
+    final_sid = ROOT / "results/stage2_RQ-VAE/_runs/stage2_87a13b832eca4cce953802efa8f08898/TIGER_2018_graphrecip_v60_shape_rq/result/item_sids.json"
+    if not final_sid.is_file():
+        pytest.skip("host-local v60e final SID is unavailable")
+    sid_path = tmp_path / "result" / "item_sids.json"
+    sid_path.parent.mkdir(parents=True)
+    sid_path.write_text(final_sid.read_text(), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="frozen-L1 export assertion failed"):
+        VX.write_manifest(sid_path.parent, sid_path, source_files=(final_sid,))
+
+
 def test_generic_get_indices_is_rejected_by_failfast():
     checkpoint = ROOT / "results/stage2_RQ-VAE/_runs/stage2_87a13b832eca4cce953802efa8f08898/TIGER_2018_graphrecip_v60_shape_rq/result/rqvae_best.pth"
     if not checkpoint.is_file():

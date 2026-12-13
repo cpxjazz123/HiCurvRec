@@ -69,12 +69,33 @@ def _load_trainer(tree: Path):
     return module
 
 
+def _load_export_adapter(tree: Path):
+    """Return the tree's optional frozen-L1 export adapter.
+
+    The adapter is a tree-owned module (``v60_export.py``) and is loaded after
+    the trainer so it can reuse the tree's own frozen-prefix wiring.  Absence is
+    the normal generic-RQVAE path; presence is never guessed from a candidate
+    name.
+    """
+    path = Path(tree) / "v60_export.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location(
+        "export_adapter_" + Path(tree).name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _build_model(tree: Path, trainer, n_items: int, features=None):
     import importlib
 
     import numpy as np
     package = sys.modules.get("model") or importlib.import_module("model")
     config = trainer._tokenizer_config()
+    adapter = _load_export_adapter(tree)
+    if adapter is not None:
+        return adapter.ExportRQVAE(config, in_dim=768)
     if hasattr(package, "MixedRQVAE"):
         import torch
         kwargs = {"in_dim": 768, "curvature": float(getattr(trainer, "CURVATURE", 1.0))}
@@ -205,6 +226,7 @@ def check(tree: Path, checkpoint: Path, sid: Path,
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     vectors = torch.from_numpy(np.load(embeddings).astype(np.float32))
     trainer = _load_trainer(tree)
+    adapter = _load_export_adapter(tree)
     model = _build_model(tree, trainer, len(vectors), features=vectors)
     payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
     state = payload["state_dict"] if "state_dict" in payload else payload
@@ -225,6 +247,8 @@ def check(tree: Path, checkpoint: Path, sid: Path,
             buckets = np.load(buckets_path)["buckets"].astype(np.int64)
             kwargs["first_codes"] = torch.from_numpy(buckets).to(device)
     tokens = infer_tokens(model, vectors, kwargs, device)
+    if adapter is not None:
+        adapter.assert_frozen_l1(tokens)
 
     exported = json.loads(Path(sid).read_text(encoding="utf-8"))
     expected = np.array([[int(v) for v in exported[str(i)][:3]] for i in range(len(exported))])
@@ -243,10 +267,12 @@ def check(tree: Path, checkpoint: Path, sid: Path,
         temporary.write_text(json.dumps(_sid_payload(rows), indent=2), encoding="utf-8")
         temporary.replace(sid)
         rewritten = True
+        if adapter is not None:
+            adapter.assert_frozen_l1(rows)
         # The table now IS the checkpoint's export: it differs on no item. The
         # trainer's own table difference stays in ``original_differing_items``.
         same_l1, same_l3, differing = agreement(tokens, tokens[:, :3])
-    return {
+    manifest = {
         "schema": "genrec.stage2.export_manifest/1",
         "tree": str(Path(tree).relative_to(REPO)) if Path(tree).is_relative_to(REPO) else str(tree),
         "checkpoint": (str(Path(checkpoint).relative_to(REPO))
@@ -265,6 +291,18 @@ def check(tree: Path, checkpoint: Path, sid: Path,
         "original_differing_items": original_differing,
         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+    if adapter is not None:
+        if rewritten:
+            manifest_path = Path(sid).parent / "STAGE2_MANIFEST.json"
+            if not manifest_path.is_file():
+                raise RuntimeError("v60 export adapter requires STAGE2_MANIFEST.json")
+            old = json.loads(manifest_path.read_text(encoding="utf-8"))
+            sources = tuple(Path(p) for p in old.get("source_files", {}))
+            if not sources:
+                raise RuntimeError("STAGE2_MANIFEST has no source_files to preserve")
+            adapter.write_manifest(Path(sid).parent, Path(sid), source_files=sources)
+        adapter.validate_manifest(Path(sid).parent, Path(sid))
+    return manifest
 
 
 def config_sizes(trainer) -> list[int]:

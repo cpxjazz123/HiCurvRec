@@ -120,6 +120,12 @@ def accumulation_steps(world_size: int) -> int:
     return max(1, GLOBAL_BATCH_SIZE // (BATCH_SIZE_PER_RANK * world))
 
 
+def optimizer_step_due(batch_index: int, num_batches: int, accumulation: int) -> bool:
+    """True on the last micro-batch of every accumulation window."""
+    step = int(batch_index) + 1
+    return step % int(accumulation) == 0 or step == int(num_batches)
+
+
 # === 唯一新增机制: 历史 Iter48 (348aed182) 行为对比监督 ===
 # 权重上限与温度沿用历史值; ramp 从 epoch RAMP_START_EPOCH 起线性升到
 # BEHAVIOR_WEIGHT_MAX, 对应历史 20k/40k global step 的后半程。
@@ -408,7 +414,7 @@ def main() -> None:
             losses.append(float(loss.detach()))
             recons.append(float(recon_loss.detach()))
             shape_losses.append(float(aux.detach()))
-            if (step_index + 1) % accum == 0 or step_index + 1 == len(loader):
+            if optimizer_step_due(step_index, len(loader), accum):
                 if world_size > 1:
                     for parameter in head.parameters():
                         if parameter.grad is not None:

@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.stage2_runtime import export_check
+from tools.stage2_identity import export_check
 from tools.stage2_runtime.archive_audit import _check_export
 
 

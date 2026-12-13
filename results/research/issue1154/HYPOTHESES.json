@@ -1,35 +1,71 @@
 {
   "schema": "genrec.hypotheses/1",
   "issue": 1154,
-  "inherited_from": "results/research/issue1153/FINAL_VERDICT.json",
+  "inherited_from": "results/research/issue1153/HYPOTHESES.json",
   "hypotheses": [
     {
       "id": "H1",
-      "statement": "The v60e L1 loss was caused by the generic export_check rewriting the final SID, not by the trainer.",
-      "status": "SUPPORTED",
-      "evidence": ["results/research/issue1153/L1_FREEZE_AUDIT.json"],
-      "origin_issue": 1154,
-      "opened_round": "r01",
+      "statement": "The generic export re-exported L1 through the trainable encoder and caused the prefix violation.",
+      "status": "RESOLVED",
+      "evidence": [
+        "results/research/issue1154/export_probe/probe.json",
+        "results/research/issue1154/DIAGNOSIS.md"
+      ],
+      "origin_issue": 1153,
+      "opened_round": "v60e",
       "last_update": "2026-12-13",
       "reopen_reason": null
     },
     {
       "id": "H2",
-      "statement": "A v60 export adapter plus fail-fast assertion keeps L1 bitwise frozen through export_check.",
+      "statement": "The trainer's frozen-L1 path is correct and can be reused by a checkpoint export adapter.",
       "status": "SUPPORTED",
-      "evidence": ["stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60f.py"],
-      "origin_issue": 1154,
-      "opened_round": "r01",
+      "evidence": [
+        "results/stage2_RQ-VAE/_runs/stage2_87a13b832eca4cce953802efa8f08898/TIGER_2018_graphrecip_v60_shape_rq/result/item_sids.trainer.json",
+        "results/research/issue1154/export_probe/probe.json"
+      ],
+      "origin_issue": 1153,
+      "opened_round": "v60e",
       "last_update": "2026-12-13",
       "reopen_reason": null
     },
     {
       "id": "H3",
-      "statement": "The true-vs-permuted pure-query attribution has sufficient power in a future trace.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "statement": "A v60-specific adapter can reproduce the trainer table without rewriting L1.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/v60_export.py",
+        "results/research/issue1154/export_probe/probe.json",
+        "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60f.py"
+      ],
       "origin_issue": 1154,
-      "opened_round": "r01",
+      "opened_round": "v60f",
+      "last_update": "2026-12-13",
+      "reopen_reason": null
+    },
+    {
+      "id": "H4",
+      "statement": "COUNT_ONLY layer hits alone can support a pure-query true-vs-permuted attribution.",
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue1154/HALF_SPLIT.json",
+        "results/stage3_T5Train/TIGER_2018_graphrecip_v60_shape_rq/logs/Amazon_2018_Instruments/Dec-13-2026_22-22-27/test_final.json"
+      ],
+      "origin_issue": 1153,
+      "opened_round": "v60e",
+      "last_update": "2026-12-13",
+      "reopen_reason": null
+    },
+    {
+      "id": "H5",
+      "statement": "Single-card training must use micro-batch 1024 plus four accumulation steps to keep global 4096.",
+      "status": "RESOLVED",
+      "evidence": [
+        "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/train_rqvae.py",
+        "stage2_RQ-VAE/TIGER_2018_graphrecip_v60_shape_rq/tests/test_v60f.py"
+      ],
+      "origin_issue": 1154,
+      "opened_round": "v60f",
       "last_update": "2026-12-13",
       "reopen_reason": null
     }
