@@ -19,3 +19,5 @@ H3 SUPPORTED.
 Evidence: `results/research/issue1147/` (`CONTRACT.md`, `DIAGNOSIS.md`,
 `RERANK.json`, `REPORT.md`, `VERDICT.md`, `MUTATIONS.md`, `pytest.log`).
 Tests: 9 passed. No Stage2/SID/Stage3/Stage4/R2; no SID/target/graph change.
+
+Commit: `afdd8848e6`; logs: `rerank.log`, `pytest.log`.
