@@ -8,6 +8,7 @@ import pytest
 import torch
 
 HERE = Path(__file__).resolve().parents[1]
+TREE = HERE
 sys.path.insert(0, str(HERE))
 import v63_wiring as W  # noqa: E402
 import train_rqvae as T  # noqa: E402
