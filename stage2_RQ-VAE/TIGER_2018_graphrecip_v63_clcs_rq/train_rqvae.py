@@ -84,6 +84,10 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+SNAPSHOT_FILES = ("train_rqvae.py", "v63_operator.py", "v63_target.py",
+                  "v63_export.py", "v63_wiring.py")
+
+
 def _source_snapshot_sha256() -> str:
     """Hash the exact source closure that the snapshot executes."""
     names = ("train_rqvae.py", "v63_operator.py", "v63_target.py",
@@ -301,6 +305,11 @@ def _require_source_identity() -> dict:
         raise RuntimeError("GENREC_SOURCE_DIGEST does not match the frozen source snapshot")
     if admitted.get("git_commit") != git_commit:
         raise RuntimeError("GENREC_GIT_COMMIT does not match the frozen source snapshot")
+    snapshot_sources = admitted.get("snapshot_sources") or {}
+    for name in SNAPSHOT_FILES:
+        expected = snapshot_sources.get(name)
+        if expected is not None and _sha256_file(Path(__file__).with_name(name)) != expected:
+            raise RuntimeError("source snapshot file changed: " + name)
     if admitted.get("run_id") != run_id:
         raise RuntimeError("GENREC_RUN_ID does not match the frozen source snapshot")
     return {"source_digest": source_digest, "git_commit": git_commit, "run_id": run_id}

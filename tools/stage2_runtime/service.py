@@ -730,6 +730,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
             "dispatch_id": run_id,
             "logs": logs,
             "gpu_probe": gpu_probe,
+            "git_commit": _require_git_head(),
             "verification_id": verification_id,
         }
     )
@@ -846,8 +847,11 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
         }
         # Formal launch snapshots the source directly. No one-epoch admission
         # smoke and no pre-run determinism probe run before the trainer.
+        bound_git_head = spec.get("git_commit")
+        if not bound_git_head:
+            raise ValueError("worker spec has no bound git HEAD")
         run = freeze_run(REPO, tree, spec["run_id"], state["arm"],
-                         source_digest=digest,
+                         source_digest=digest, git_commit=bound_git_head,
                          graph_identity=graph_identity,
                          checks_fingerprint=fingerprint)
         entry, result_dir = Path(run["entry"]), Path(run["result"])
@@ -872,7 +876,7 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
         child_env = stage2_child_env(result_dir, gpu_probe)
         # Issue #1182: the child must prove which immutable source snapshot it
         # is running and which git HEAD was bound at dispatch.
-        git_commit = _require_git_head()
+        git_commit = bound_git_head
         source_digest = state.get("source_digest")
         if not source_digest:
             raise ValueError("formal Stage2 run has no admitted source digest")
@@ -947,7 +951,7 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             "batch_size_per_rank": protocol["batch_size_per_rank"],
             "gradient_accumulation_steps": protocol["gradient_accumulation_steps"],
             "global_batch_size": protocol["global_batch_size"],
-            "git_commit": _require_git_head(),
+            "git_commit": bound_git_head,
             "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
                                 if (result_dir / name).is_file()),
         }

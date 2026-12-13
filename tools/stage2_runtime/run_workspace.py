@@ -89,7 +89,7 @@ def is_formal_source(repo, tree) -> bool:
 
 
 def freeze_run(repo, tree, run_id, arm, *, source_digest=None,
-               graph_identity=None, checks_fingerprint=None):
+               git_commit=None, graph_identity=None, checks_fingerprint=None):
     """Reserve an unused run ID, copy its exact admitted Python/JSON inventory.
 
     Failure never deletes an existing or partially captured generation. The caller
@@ -138,7 +138,8 @@ def freeze_run(repo, tree, run_id, arm, *, source_digest=None,
         raise ValueError('admitted source digest changed during snapshot')
     Path(run['entry']).write_text(ENTRY.format(run_id=run_id, arm=arm), encoding='utf-8')
     run.update(admitted_tree=str(tree), admitted_sources=admitted,
-               source_digest=source_digest, graph_identity=graph_identity,
+               source_digest=source_digest, git_commit=git_commit,
+               graph_identity=graph_identity,
                checks_fingerprint=checks_fingerprint, training_admission=credential,
                snapshot_sources=source_hashes(source))
     Path(run['workspace']).write_text(json.dumps(run, indent=2, sort_keys=True) + '\n',

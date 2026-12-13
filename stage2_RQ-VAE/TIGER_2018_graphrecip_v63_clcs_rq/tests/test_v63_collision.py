@@ -125,7 +125,7 @@ def test_source_identity_is_fail_closed(monkeypatch, tmp_path):
     source.parent.mkdir(parents=True)
     source.write_text("", encoding="utf-8")
     workspace = tmp_path / "workspace.json"
-    workspace.write_text('{"source_digest":"digest","run_id":"run-1"}', encoding="utf-8")
+    workspace.write_text('{"source_digest":"digest","git_commit":"%s","run_id":"run-1"}' % ("a" * 40), encoding="utf-8")
     monkeypatch.setattr(T, "__file__", str(source))
     monkeypatch.setenv("GENREC_SOURCE_DIGEST", "digest")
     monkeypatch.setenv("GENREC_GIT_COMMIT", "a" * 40)

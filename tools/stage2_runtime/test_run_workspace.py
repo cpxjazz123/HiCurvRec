@@ -279,7 +279,7 @@ class PersistedRunTests(unittest.TestCase):
                 patch.object(module.subprocess,'Popen',return_value=SimpleNamespace(pid=123,poll=lambda:0)) as spawn:
             rc=module.stage2_worker_main(str(self.tree),{
                 'state_key':'stage2__Arm','run_id':'worker_run','arm':'Arm',
-                'python':sys.executable,'gpu_probe':layout})
+                'python':sys.executable,'gpu_probe':layout,'git_commit':'a'*40})
         self.assertEqual(rc,0, saved[-1] if saved else None)
         admission.assert_not_called()
         gate.assert_not_called()
@@ -310,7 +310,7 @@ class PersistedRunTests(unittest.TestCase):
                 patch.object(self.module.subprocess,'Popen') as spawn:
             rc=self.module.stage2_worker_main(str(self.tree),{
                 'state_key':'stage2__Arm','run_id':'drift_run','arm':'Arm',
-                'python':sys.executable,'gpu_probe':{'mode':'ddp','visible_count':4}})
+                'python':sys.executable,'gpu_probe':{'mode':'ddp','visible_count':4},'git_commit':'a'*40})
         self.assertEqual(rc,1)
         spawn.assert_not_called()
         self.assertIn('source/runtime/graph generation changed',saved[-1]['refused'])
