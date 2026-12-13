@@ -1,0 +1,71 @@
+{
+  "schema": "genrec.issue1145.retrieval_rerank_contract/1",
+  "issue": 1145,
+  "status": "AWAITING_AUTHORIZATION",
+  "mode": "DOCUMENTATION_ONLY",
+  "frozen": {
+    "graph": {
+      "path": "assets/behavior_graph_2018/forward.npz",
+      "sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc"
+    },
+    "phase1_stage3": {
+      "checkpoint_path": "results/stage3_T5Train/TIGER_2018_graphrecip_k64_base_rq/ckpt/Amazon_2018_Instruments/Dec-10-2026_05-53-27/HG_Rec_best.pth",
+      "checkpoint_sha256": "e9d01a7fdb7b8ff3827b93732e0982a273caf9f67d6351410bf9a9627518786b",
+      "test_final_path": "results/stage3_T5Train/TIGER_2018_graphrecip_k64_base_rq/logs/Amazon_2018_Instruments/Dec-10-2026_05-53-27/test_final.json",
+      "test_final_sha256": "1e34d6e30c4fe4f2dc323287e5c6f9f5c7a8bcee52b7dd75ce72cb6d2261c455",
+      "n_eval": 24772,
+      "recall@10": 0.08622638462780559,
+      "full_hits": 2136
+    },
+    "phase1_sid": {
+      "path": "results/stage2_RQ-VAE/_runs/stage2_e470cad7baa2487290563e27dc69d40d/TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json",
+      "sha256": "221404d6e4e086514173318cd3c78032fca3df120a3b2c793624f30e5df792e0",
+      "frozen": true
+    }
+  },
+  "ceiling_precheck": {
+    "authorization_required": true,
+    "candidate_dump_status": "NOT_EXPORTED",
+    "candidate_dump_sha256": null,
+    "beam_size": 20,
+    "query_count": 24772,
+    "headroom_definition": "count(q: target in top20 and not in top10)",
+    "min_headroom_hits": 300,
+    "min_hits_at_20_exclusive": 2136,
+    "required_pins": [
+      "sid_sha256",
+      "stage3_checkpoint_sha256",
+      "candidate_dump_sha256"
+    ],
+    "no_training": true
+  },
+  "rerank": {
+    "prior_policy": "Borda rank of signed F_orth over graph neighbours; no |F| degree proxy; no signed exponential; no scan",
+    "retrieval_score": "frozen Phase 1 Stage3 rank/score",
+    "combine": "rank(retrieval) + rank(prior)",
+    "controls": [
+      "no_rerank_phase1",
+      "degree_matched_permutation_3_seeds_x_200"
+    ],
+    "metric": "full hits",
+    "min_margin_hits": 8,
+    "p_threshold": 0.05,
+    "pass": "full > 2136 and full - max_control >= 8 and p < 0.05",
+    "frozen_sid": true,
+    "no_training": true,
+    "no_threshold_scan": true
+  },
+  "authorization": {
+    "owner_required": true,
+    "state": "PENDING",
+    "no_stage2_stage3_training": true,
+    "no_target_or_sid_change": true,
+    "no_replay": true
+  },
+  "metadata_correction": {
+    "path": "results/research/issue1144/PAIRSWAP_PRIOR.json",
+    "observed_issue_field": 1143,
+    "expected_issue_field": 1144,
+    "action": "documented_not_mutated"
+  }
+}
