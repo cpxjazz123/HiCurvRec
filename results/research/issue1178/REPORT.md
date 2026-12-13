@@ -14,7 +14,7 @@
   `results/research/issue1177/target/v63_t63_coords.npz` via the explicit
   `.gitignore` exception; `target_identity.json` uses a repository-relative
   `target_path`. Phantom `MODULE_CHECKS` paths and the 13.44 s/12.91 s
-  conflict are removed; final full log is `85 passed in 15.01s`.
+  conflict are removed; final full log is `85 passed in 13.68s`.
 - **D4 host skipif:** `test_v63_operator.py` now skips without host graph or
   Phase-1 assets.
 
@@ -23,7 +23,7 @@
 - `results/research/issue1177/TARGET_PREFLIGHT.json`
 - `results/research/issue1177/target/target_identity.json`
 - `results/research/issue1177/target/v63_t63_coords.npz`
-- `results/research/issue1178/pytest_full.txt` (`85 passed in 15.01s`)
+- `results/research/issue1178/pytest_full.txt` (`85 passed in 13.68s`)
 - `results/research/issue1177/MODULE_CHECKS.json` and `source_hashes.txt`
 - `stage2_RQ-VAE/TIGER_2018_graphrecip_v63_clcs_rq/v63_export.py`
 - `stage2_RQ-VAE/TIGER_2018_graphrecip_v63_clcs_rq/train_rqvae.py`

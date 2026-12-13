@@ -7,6 +7,6 @@
   model.
 - D3: `v63_t63_coords.npz` is committed under the issue1177 target directory;
   identity path is repository-relative; receipts and full-log timing are
-  reconciled at `85 passed in 15.01s`.
+  reconciled at `85 passed in 13.68s`.
 - D4: host-asset tests now use `skipif`.
 - No Stage2/SID/Stage3/Stage4/R2, training, evaluation, rerank or postprocess.
