@@ -84,6 +84,21 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _source_snapshot_sha256() -> str:
+    """Hash the exact source closure that the snapshot executes."""
+    names = ("train_rqvae.py", "v63_operator.py", "v63_target.py",
+             "v63_export.py", "v63_wiring.py")
+    digest = hashlib.sha256()
+    for name in names:
+        path = Path(__file__).with_name(name)
+        digest.update(name.encode())
+        digest.update(path.read_bytes())
+    for path in sorted(Path(__file__).with_name("model").glob("*.py")):
+        digest.update(("model/" + path.name).encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def _git_head() -> str:
     """Fail closed: an archived run must bind an exact repository commit."""
     import subprocess
@@ -284,6 +299,8 @@ def _require_source_identity() -> dict:
     admitted = json.loads(workspace.read_text(encoding="utf-8"))
     if admitted.get("source_digest") != source_digest:
         raise RuntimeError("GENREC_SOURCE_DIGEST does not match the frozen source snapshot")
+    if admitted.get("git_commit") != git_commit:
+        raise RuntimeError("GENREC_GIT_COMMIT does not match the frozen source snapshot")
     if admitted.get("run_id") != run_id:
         raise RuntimeError("GENREC_RUN_ID does not match the frozen source snapshot")
     return {"source_digest": source_digest, "git_commit": git_commit, "run_id": run_id}

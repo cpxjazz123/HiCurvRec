@@ -61,3 +61,18 @@ def test_git_head_is_fail_closed():
     head = T._git_head()
     assert len(head) == 40
     int(head, 16)
+
+
+def test_source_snapshot_matches_git_head():
+    import subprocess
+    head = T._git_head()
+    repo = T.REPO_ROOT
+    for name in ("train_rqvae.py", "v63_operator.py", "v63_target.py",
+                 "v63_export.py", "v63_wiring.py"):
+        path = TREE / name
+        rel = path.relative_to(repo)
+        committed = subprocess.check_output(
+            ["git", "-C", str(repo), "show", f"{head}:{rel}"]
+        )
+        assert committed == path.read_bytes(), name
+    assert len(T._source_snapshot_sha256()) == 64
