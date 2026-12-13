@@ -5,6 +5,6 @@
   - `T63` moved rows: 72
   - relative norm: 0.06066315648260001
 - `/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest tests -q`
-  - exit 0, 80 passed, 1 warning, 13.44s.
+  - exit 0, 85 passed, 1 warning, 15.01s.
 - G1 checker on the frozen Phase-1 four-code table: 0/9,922 prefix mismatches.
 - No Stage2/SID/Stage3/Stage4 command was run; no tuning; no rerank/postprocess.

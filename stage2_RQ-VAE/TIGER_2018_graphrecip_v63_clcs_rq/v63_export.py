@@ -291,7 +291,7 @@ def cell_locked_sid(sid, *, target=None, t0=None, t_diff=None, prefix_tokens=Non
     return OP.cell_locked_sid(sid, t0, t_diff, np.asarray(prefix_tokens, dtype=np.int64), valid)
 
 
-def run_g1_check(sid_path) -> dict:
+def run_g1_check(sid_path, *, phase_tokens=None) -> dict:
     """Invoke the frozen issue1158 G1 checker and return its per-table entry."""
     sid_path = Path(sid_path)
     result = subprocess.run([sys.executable, str(G1_CHECK), str(sid_path)],
@@ -304,4 +304,6 @@ def run_g1_check(sid_path) -> dict:
         raise RuntimeError(f"G1 checker did not report {sid_path}")
     if not entry.get("pass"):
         raise RuntimeError(f"G1 checker rejected candidate: {entry}")
+    if phase_tokens is not None:
+        assert_frozen_l12(np.asarray(list(json.loads(Path(sid_path).read_text()).values()), dtype=np.int64), phase_tokens=phase_tokens)
     return entry

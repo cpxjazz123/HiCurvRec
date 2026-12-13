@@ -30,6 +30,11 @@ PHASE1_SID = ROOT / ("results/stage2_RQ-VAE/_runs/"
                      "TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json")
 GRAPH = ROOT / "assets/behavior_graph_2018/forward.npz"
 
+pytestmark = pytest.mark.skipif(
+    not GRAPH.is_file() or not PHASE1_TARGET.is_file() or not PHASE1_SID.is_file(),
+    reason="host v63 graph/Phase-1 assets are not available",
+)
+
 
 def _graph():
     """Canonical reciprocal-forward adjacency: A = B .* B^T (v62 curvature graph)."""

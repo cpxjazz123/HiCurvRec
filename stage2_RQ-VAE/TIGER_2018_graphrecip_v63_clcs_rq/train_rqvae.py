@@ -47,11 +47,11 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 
 from model import RQVAE
-from graphcoord import build_readout, graph_coordinate_loss
-import v63_target as VT
+import v63_operator as V63O
+import v63_wiring as VW
+W63 = VW
+import v63_target as V63T
 import v63_export as VX
-import graphrecip as GM3
-import geokernel_v36_recip as GK
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
@@ -100,8 +100,8 @@ OUTPUT_SID = RESULT_DIR / "sids_for_hgrec.npy"
 OUTPUT_JSON = RESULT_DIR / "item_sids.json"
 CHECKPOINT = RESULT_DIR / "rqvae_best.pth"
 LOG_DIR = RESULT_DIR / "logs"
-MOTIF_TARGET = REPO_ROOT.joinpath(*VT.TARGET_REL)
-MOTIF_IDENTITY = REPO_ROOT.joinpath(*VT.IDENTITY_REL)
+MOTIF_TARGET = REPO_ROOT.joinpath(*V63T.TARGET_REL)
+MOTIF_IDENTITY = REPO_ROOT.joinpath(*V63T.IDENTITY_REL)
 METRICS_PATH = LOG_DIR / "training_metrics.jsonl"
 
 
@@ -353,20 +353,20 @@ def main() -> None:
     all_embeddings = torch.from_numpy(embeddings)
     train_embeddings = all_embeddings[torch.from_numpy(train_ids)]
     config = _tokenizer_config()
-    model = RQVAE(config, in_dim=embeddings.shape[1]).to(device)
-    if XAVIER_INIT:
-        initialize_tiger_weights(model)
+    model = W63.load_trainable(config, embeddings.shape[1], device)
+    phase1 = W63.load_phase1(config, embeddings.shape[1], device)
 
-    identity = VT.load_identity(MOTIF_IDENTITY)
-    if Path(identity["target_path"]) != MOTIF_TARGET:
+    identity = V63T.load_identity(MOTIF_IDENTITY)
+    identified_target = Path(identity["target_path"])
+    if not identified_target.is_absolute():
+        identified_target = REPO_ROOT / identified_target
+    if identified_target != MOTIF_TARGET:
         raise ValueError("v63 target identity path mismatch")
     if _sha256_file(MOTIF_TARGET) != identity["target_sha256"]:
         raise ValueError("v63 target sha256 mismatch")
-    target = VT.V63Target(MOTIF_TARGET)
-    if target.seed != GRAPH_SEED or target.rank != GRAPH_COORD_DIM:
-        raise ValueError("graph-coordinate target seed/rank disagrees with the frozen contract")
+    target = V63T.V63Target(MOTIF_TARGET)
     target_coords, target_valid = target.tensors(device)
-    head = build_readout(CODEBOOK_DIM, GRAPH_COORD_DIM).to(device)
+    head = W63.build_head(CODEBOOK_DIM).to(device)
     if world_size > 1:
         # The head is outside the model DDP wrapper; make every rank start from
         # rank 0's parameters, then average its gradients before each step.
@@ -392,16 +392,19 @@ def main() -> None:
     )
     if world_size > 1:
         model = DDP(model, device_ids=[local_rank], output_device=local_rank,
-                    find_unused_parameters=False)
+                    find_unused_parameters=True)
     raw_module = model.module if isinstance(model, DDP) else model
 
+    # v63: only the trainable encoder/decoder/L3 parameters may leave the
+    # frozen Phase-1 checkpoint unchanged.
+    trainable_parameters = [p for p in model.parameters() if p.requires_grad]
     if OPTIMIZER.lower() == "adagrad":
         optimizer = torch.optim.Adagrad(
-            list(model.parameters()) + list(head.parameters()), lr=LR, weight_decay=WEIGHT_DECAY
+            trainable_parameters + list(head.parameters()), lr=LR, weight_decay=WEIGHT_DECAY
         )
     else:
         optimizer = torch.optim.AdamW(
-            list(model.parameters()) + list(head.parameters()), lr=LR, weight_decay=WEIGHT_DECAY
+            trainable_parameters + list(head.parameters()), lr=LR, weight_decay=WEIGHT_DECAY
         )
     total_steps = max(1, EPOCHS)
     warmup_steps = max(0, WARMUP_EPOCHS)
@@ -440,16 +443,15 @@ def main() -> None:
         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
         all_items=len(all_embeddings), train_items=len(train_embeddings),
         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
-        mechanism="triangle_motif_spectral_coordinate",
+        mechanism="v63_clcs_cell_locked_suffix",
         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
-        target_coverage=target.coverage,
+        target_coverage=target.coverage, t0_sha256=target.t0_sha, t_kappa_sha256=target.tk_sha, t_kappa_zero_flow=target.zero_flow, t_kappa_eta=target.eta, t_kappa_rho=target.degree_rho, t_kappa_spearman=getattr(target, "degree_spearman", None),
     )
 
     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
-    with torch.no_grad():
-        raw_module.init_codebook(train_embeddings.to(device))
+    # L1/L2 are loaded frozen; no KMeans reinitialisation of any codebook.
     if world_size > 1:
         dist.barrier()
 
@@ -465,6 +467,7 @@ def main() -> None:
             train_sampler.set_epoch(epoch - 1)
         model.train()
         head.train()
+        phase1.eval()
         losses: list[float] = []
         recons: list[float] = []
         graph_losses: list[float] = []
@@ -476,16 +479,16 @@ def main() -> None:
         for step_index, (batch, ids) in enumerate(loader):
             batch = batch.to(device, non_blocking=True)
             ids = ids.to(device, non_blocking=True)
-            if epoch_weight > 0.0:
-                reconstructed, quant_loss, _, _, quantized = model(batch, return_quantized=True)
-            else:
-                reconstructed, quant_loss, _, _ = model(batch)
+            out = VW.forward_v63(raw_module, phase1, batch)
+            reconstructed = out["reconstructed"]
+            quant_loss = out["quant_loss"]
+            quantized = out["quantized"]
             loss, recon_loss = raw_module.compute_loss(batch, reconstructed, quant_loss)
             total = loss
             if epoch_weight > 0.0:
-                aux = graph_coordinate_loss(
-                    head, quantized, target_coords[ids], target_valid[ids],
-                    weight=epoch_weight, delta=GRAPH_HUBER_DELTA,
+                aux = V63O.l3_target_loss(
+                    head, VW.l3_features(out), target_coords[ids], target_valid[ids],
+                    weight=epoch_weight,
                 )
                 total = loss + aux
                 graph_losses.append(float(aux.detach()))
@@ -604,20 +607,19 @@ def main() -> None:
             layer._skip_ddp_reduce = True
         try:
             with torch.no_grad():
-                _, _, _, _, audit_quantized = raw_module(
-                    all_embeddings[audit_ids.cpu()].to(device), return_quantized=True
-                )
-                audit_loss = graph_coordinate_loss(
-                    head, audit_quantized, target_coords[audit_ids], target_valid[audit_ids],
-                    weight=1.0, delta=GRAPH_HUBER_DELTA,
+                audit_out = VW.forward_v63(raw_module, phase1, all_embeddings[audit_ids.cpu()].to(device))
+                audit_features = VW.l3_features(audit_out)
+                audit_loss = V63O.l3_target_loss(
+                    head, audit_features, target_coords[audit_ids], target_valid[audit_ids],
+                    weight=1.0,
                 )
                 swapped = target_coords[audit_ids].clone()
                 valid_rows = torch.where(target_valid[audit_ids])[0]
                 if int(valid_rows.numel()) > 0:
                     swapped[int(valid_rows[0])] = swapped[int(valid_rows[0])] + 1.0
-                audit_swap = graph_coordinate_loss(
-                    head, audit_quantized, swapped, target_valid[audit_ids],
-                    weight=1.0, delta=GRAPH_HUBER_DELTA,
+                audit_swap = V63O.l3_target_loss(
+                    head, audit_features, swapped, target_valid[audit_ids],
+                    weight=1.0,
                 )
         finally:
             for layer in raw_module.rq.vq_layers:
@@ -634,7 +636,13 @@ def main() -> None:
                 "selection": "final_epoch",
                 "target_path": str(target.path),
                 "target_sha256": _sha256_file(target.path),
-                "target_digest": target.digest,
+                "target_digest": target.tk_sha,
+            "t0_sha256": target.t0_sha,
+            "t_kappa_sha256": target.tk_sha,
+            "t_kappa_zero_flow": target.zero_flow,
+            "t_kappa_eta": target.eta,
+            "t_kappa_rho": target.degree_rho,
+            "t_kappa_spearman": getattr(target, "degree_spearman", None),
                 "rqvae_checkpoint": str(CHECKPOINT),
                 "rqvae_checkpoint_sha256": _sha256_file(CHECKPOINT),
                 "run_id": globals().get("RUN_ID"),
@@ -642,7 +650,7 @@ def main() -> None:
             head_path,
         )
         head_meta = {
-            "schema": "genrec.issue956.graphrecip_k64_base_head/1",
+            "schema": "genrec.issue1167.v63_head/1",
             "head": str(head_path),
             "head_sha256": _sha256_file(head_path),
             "input_dim": CODEBOOK_DIM,
@@ -651,7 +659,13 @@ def main() -> None:
             "run_id": globals().get("RUN_ID"),
             "target_path": str(target.path),
             "target_sha256": _sha256_file(target.path),
-            "target_digest": target.digest,
+            "target_digest": target.tk_sha,
+            "t0_sha256": target.t0_sha,
+            "t_kappa_sha256": target.tk_sha,
+            "t_kappa_zero_flow": target.zero_flow,
+            "t_kappa_eta": target.eta,
+            "t_kappa_rho": target.degree_rho,
+            "t_kappa_spearman": getattr(target, "degree_spearman", None),
             "target_coverage": target.coverage,
             "rqvae_checkpoint": str(CHECKPOINT),
             "rqvae_checkpoint_sha256": _sha256_file(CHECKPOINT),
@@ -671,30 +685,44 @@ def main() -> None:
             layer._skip_ddp_reduce = True
         try:
             with torch.no_grad():
-                raw_tokens = raw_module.get_indices(
-                    all_embeddings.to(device), infer_use_sk=False
-                ).cpu().numpy().astype(np.int64)
+                raw_tokens = W63.encode_tokens(raw_module, phase1, all_embeddings.to(device)).cpu().numpy().astype(np.int64)
         finally:
             for layer in raw_module.rq.vq_layers:
                 layer._skip_ddp_reduce = False
-        raw4 = _extend_collisions(raw_tokens, codebook_sizes)
-        sid = VX.build_item_sids(raw4, target)
+        ref = json.loads((REPO_ROOT / "results/stage2_RQ-VAE/_runs/stage2_e470cad7baa2487290563e27dc69d40d/TIGER_2018_graphrecip_k64_base_rq/result/item_sids.json").read_text())
+        phase1_sid = np.asarray([ref[str(i)] for i in range(len(ref))], dtype=np.int64)
+        VX.assert_frozen_l12(raw_tokens, phase_tokens=phase1_sid)
+        raw4 = np.concatenate([raw_tokens, np.zeros((len(raw_tokens), 1), dtype=np.int64)], axis=1)
+        sid = VX.build_item_sids(raw4, target, phase1_sid=phase1_sid)
+        VX.assert_frozen_l12(sid, phase_tokens=phase1_sid)
         if len(np.unique(sid, axis=0)) != len(sid):
-            raise RuntimeError("v63 cell-locked SID failed to make item codes unique")
+            raise RuntimeError("v63 cell-locked SID extension failed to make item codes unique")
         occupancy = level_occupancy(raw_tokens)
         OUTPUT_SID.parent.mkdir(parents=True, exist_ok=True)
         np.save(OUTPUT_SID, sid)
         payload = {str(item_id): [int(value) for value in row] for item_id, row in enumerate(sid)}
         OUTPUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        VX.run_g1_check(OUTPUT_JSON, phase_tokens=phase1_sid)
+        VX.write_manifest(RESULT_DIR, OUTPUT_JSON,
+                          source_files=(Path(__file__), Path(__file__).with_name("v63_operator.py"),
+                                        Path(__file__).with_name("v63_wiring.py"),
+                                        Path(__file__).with_name("v63_target.py"),
+                                        Path(__file__).with_name("v63_export.py")))
         summary = {
-            "issue": 839,
+            "issue": 1177,
             "arm": ARM_NAME,
-            "mechanism": "triangle_motif_spectral_coordinate",
+            "mechanism": "v63_clcs_cell_locked_suffix",
             "epochs": EPOCHS,
             "world_size": world_size,
             "single_card": single,
             "target_path": str(target.path),
-            "target_digest": target.digest,
+            "target_digest": target.tk_sha,
+            "t0_sha256": target.t0_sha,
+            "t_kappa_sha256": target.tk_sha,
+            "t_kappa_zero_flow": target.zero_flow,
+            "t_kappa_eta": target.eta,
+            "t_kappa_rho": target.degree_rho,
+            "t_kappa_spearman": getattr(target, "degree_spearman", None),
             "target_coverage": target.coverage,
             "raw_shape": list(raw_tokens.shape),
             "sid_shape": list(sid.shape),
@@ -708,7 +736,6 @@ def main() -> None:
             "head_meta": str(head_meta_path),
             "audit_loss": head_meta["audit_loss"],
             "audit_swap_delta": head_meta["audit_swap_delta"],
-            "export_contract": "v63_cell_locked",
         }
         (RESULT_DIR / "graphcoord_summary.json").write_text(
             json.dumps(summary, indent=2), encoding="utf-8"

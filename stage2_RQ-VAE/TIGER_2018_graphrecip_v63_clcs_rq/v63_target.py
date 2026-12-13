@@ -135,7 +135,10 @@ def save_target(arrays: dict, identity: dict, *, target_path=None, identity_path
     payload = {**arrays, "content_digest": np.asarray(identity["target_digest"])}
     np.savez(target_path, **payload)
     identity = dict(identity)
-    identity["target_path"] = str(target_path)
+    try:
+        identity["target_path"] = str(target_path.resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        identity["target_path"] = str(target_path)
     identity["target_sha256"] = _sha_file(target_path)
     identity_path.write_text(json.dumps(identity, indent=2) + "\n", encoding="utf-8")
     return target_path, identity_path
@@ -145,6 +148,8 @@ def load_identity(path=None) -> dict:
     path = Path(path) if path is not None else ROOT.joinpath(*IDENTITY_REL)
     identity = json.loads(Path(path).read_text())
     target = Path(identity["target_path"])
+    if not target.is_absolute():
+        target = ROOT / target
     if _sha_file(target) != identity["target_sha256"]:
         raise ValueError("v63 target sha256 mismatch")
     return identity
@@ -176,6 +181,20 @@ class V63Target:
             raise ValueError("v63 target mask shape mismatch")
         if np.any(self.coords[~self.valid] != 0.0):
             raise ValueError("invalid rows must be zero")
+        try:
+            ident = load_identity()
+        except Exception:
+            ident = {}
+        self.tk_sha = str(ident.get("T_kappa_sha256", self.digest))
+        self.t0_sha = str(ident.get("T0_sha256", ""))
+        self.eta = float(ident.get("eta", 0.0))
+        self.degree_rho = float(ident.get("degree_rho", 0.0))
+        self.degree_spearman = float(ident.get("degree_spearman", 0.0))
+        self.zero_flow = bool(ident.get("zero_flow", False))
+
+    @property
+    def coverage(self) -> float:
+        return float(self.valid.mean())
 
     seed = 42
     rank = 32

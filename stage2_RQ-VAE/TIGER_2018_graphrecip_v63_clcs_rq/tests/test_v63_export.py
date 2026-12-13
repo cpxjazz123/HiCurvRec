@@ -41,6 +41,15 @@ def test_export_adapter_is_discovered_and_rejects_plain_get_indices():
         adapter.reject_plain_get_indices(object())
 
 
+def test_real_plain_rqvae_get_indices_is_rejected():
+    import torch
+    from model import RQVAE
+    import train_rqvae as T
+    plain = RQVAE(T._tokenizer_config(), in_dim=8)
+    with pytest.raises(ValueError):
+        E.reject_plain_get_indices(plain)
+
+
 def test_g1_and_manifest_gate():
     out = ROOT / "results/research/issue1177/g1_manifest_test"
     out.mkdir(parents=True, exist_ok=True)
@@ -58,3 +67,11 @@ def test_g1_and_manifest_gate():
     assert manifest["plain_get_indices_rejected"] is True
     assert manifest["sid_unique"] == manifest["sid_total"] == 9922
     assert E.validate_manifest(out / "STAGE2_MANIFEST.json")["g1"]["pass"] is True
+
+
+def test_plain_rqvae_get_indices_is_rejected():
+    import model as M
+    import train_rqvae as T
+    plain = M.RQVAE(T._tokenizer_config(), in_dim=768)
+    with pytest.raises(ValueError):
+        E.reject_plain_get_indices(plain)

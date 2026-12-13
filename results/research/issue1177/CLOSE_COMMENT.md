@@ -5,7 +5,7 @@
   trainer wiring implemented; `model/*.py` 4/4 byte-identical to Phase-1.
 - Real preflight: `T_kappa` 1,580 rows, `T63` 72 rows, rel norm
   `0.06066315648260001`, 1,575 cells.
-- Full candidate suite: **80 passed** (exit 0, 13.44s).
+- Full candidate suite: **85 passed** (exit 0, 15.01s).
 - G1: 0/9,922 prefix mismatches; 9,922 unique four-code rows.
 - No Stage2/SID/Stage3/Stage4 training, evaluation, tuning, rerank or
   postprocess.

@@ -297,3 +297,13 @@ def off_target(t0) -> np.ndarray:
 def off_sid(sid) -> np.ndarray:
     """The zero-flow SID path: the frozen Phase-1 four-code SID, bitwise."""
     return np.array(sid, copy=True)
+
+
+def l3_target_loss(head, features, target, valid, *, weight: float = 1.0):
+    """MSE on the frozen target; used by the v63 trainer only."""
+    import torch
+    mask = valid.to(dtype=torch.bool)
+    if int(mask.sum()) == 0:
+        return features.sum() * 0.0
+    pred = head(features)
+    return float(weight) * torch.nn.functional.mse_loss(pred[mask], target[mask])

@@ -14,5 +14,5 @@
 | 9,922 unique four-code SID | pass |
 | `eta=0` / all kappa=0 / all kappa=c zero flow -> 4-code SID | pass |
 | `MODULE_CHECKS`/source SHA | recomputed |
-| full candidate suite | `80 passed`, exit 0 (`pytest_full.txt`) |
+| full candidate suite | `85 passed`, exit 0 (`pytest_full.txt`) |
 | training | none |
