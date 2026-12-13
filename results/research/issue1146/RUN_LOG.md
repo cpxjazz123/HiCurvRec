@@ -17,3 +17,4 @@
 7. `pytest results/research/issue1146/tests/test_issue1146.py -q`: 3 passed.
 8. No Stage2/SID/Stage3 training; `stage3_completed_epochs=0`; no Stage4,
    replay, or tuning. Candidate dump remains local and git-ignored.
+9. Opened follow-up **#1147** for the signed-`F_orth` Borda rerank comparison; no rerank was run here.

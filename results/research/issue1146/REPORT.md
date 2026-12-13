@@ -50,8 +50,7 @@ no replay, no threshold scan, no target/SID change.
 Gate: `headroom >= 300` and `hits@20 > 2,136` -> **true on both
 definitions**. The stricter beam-only count is the reported gate; the raw
 count is retained for transparency. Conclusion: `CEILING_PASS`; rerank
-comparison is authorized by the issue's conditional branch. A separate issue
-must carry the signed-`F_orth` Borda rerank contract; this issue does not run it.
+comparison is authorized by the issue's conditional branch. **#1147** carries the signed-`F_orth` Borda rerank contract; this issue does not run it.
 
 ## Artifacts
 

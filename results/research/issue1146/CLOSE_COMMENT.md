@@ -20,6 +20,6 @@ eval, checkpoint/SID/dump pins recorded. The 12,743 rows with fallback
 `score=null` slots are excluded from the reported gate; the beam-only ceiling
 still passes both conditions.
 
-`CEILING_PASS`; next step is a separate signed-`F_orth` Borda rerank comparison
-issue. No Stage2/SID/Stage3 training, no Stage4, no replay, no tuning, no SID or
+`CEILING_PASS`; next step is **#1147**, the separate signed-`F_orth` Borda
+rerank comparison issue. No Stage2/SID/Stage3 training, no Stage4, no replay, no tuning, no SID or
 target change.
