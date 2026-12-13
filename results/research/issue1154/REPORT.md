@@ -39,7 +39,7 @@ the trainable L1 path. It rewrote the final table to `dc17d011...` with
 | real v60 checkpoint via adapter | `same_l1=1.0`, `same_l3=1.0`, `differing_items=0`, no rewrite |
 | generic `get_indices` | 1,057/9,922 L1 mismatches -> assertion raises |
 | real v60e rewritten table | manifest assertion raises |
-| candidate tests | **26 passed** (18 + 8; issue text's 25 is stale) |
+| candidate tests | **25 passed** (18 + 7) |
 | Stage2 identity tests | **13 passed** |
 | offline precheck | PASS; `l1_equal=true`; first-minibatch non-absorbable `0.808780` |
 | frozen Delta | `f1ea4cc2...` unchanged |
