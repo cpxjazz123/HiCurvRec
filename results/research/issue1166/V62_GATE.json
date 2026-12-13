@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.issue1166.v62_gate/1",
+  "issue": 1166,
+  "hypothesis": "v62_prefanchor_l3diff",
+  "scope": "stage2_only",
+  "training": false,
+  "stage3_rerank": false,
+  "postprocess": false,
+  "tuning": false,
+  "gate": {
+    "mechanism_stage2_only": {
+      "pass": true,
+      "evidence": "V62_HYPOTHESIS.md §4, §9: target/export only; Stage2 native Sinkhorn and frozen Stage3."
+    },
+    "causal_token_explanation": {
+      "pass": true,
+      "evidence": "V62_HYPOTHESIS.md §2: L3 token changes alter history encoder states and L3 teacher-forcing gradients shared with first-hop L1; high-degree exposure dominates."
+    },
+    "pre_registered_stage3_falsifier": {
+      "pass": true,
+      "evidence": "V62_HYPOTHESIS.md §7: L1 >= 11,604 and full > 2,136; L1 < 11,604 => V62_PREFIX_LEAK."
+    },
+    "off_bitwise_and_on_not_selection_addend": {
+      "pass": true,
+      "evidence": "V62_HYPOTHESIS.md §4-§5: zero-flow array_equal; target-only diffusion; no curvature term in Sinkhorn cost."
+    },
+    "no_rerank_or_postprocess_proof": {
+      "pass": true,
+      "evidence": "V62_HYPOTHESIS.md §4, §9: export mask is Stage2 target/export construction, not Stage3 rerank or inference postprocess."
+    },
+    "single_run_no_tuning_protocol": {
+      "pass": true,
+      "evidence": "V62_HYPOTHESIS.md §3, §7, §8: fixed 80% visible-degree anchor rule; one deterministic run; no seed/tuning."
+    }
+  },
+  "status": "GATE_PASS_HYPOTHESIS_ONLY",
+  "v62_started": false,
+  "v61_frozen": true,
+  "next": "A future implementation issue may create a fresh candidate; this issue does not authorize training."
+}

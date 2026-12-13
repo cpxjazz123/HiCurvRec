@@ -1,23 +1,24 @@
 {
   "schema": "genrec.issue1166.status/1",
   "issue": 1166,
-  "status": "TRACKER_OPEN",
-  "closed": false,
+  "status": "V62_HYPOTHESIS_GATE_PASS",
+  "closed": true,
   "v61_frozen": true,
   "v62_started": false,
   "training": false,
   "stage3_rerank": false,
+  "hypothesis": "v62_prefanchor_l3diff",
   "hypothesis_gate": {
-    "mechanism_stage2_only": false,
-    "causal_token_explanation": false,
-    "pre_registered_stage3_falsifier": false,
-    "off_bitwise_and_on_not_selection_addend": false,
-    "no_rerank_or_postprocess_proof": false,
-    "single_run_no_tuning_protocol": false
+    "mechanism_stage2_only": true,
+    "causal_token_explanation": true,
+    "pre_registered_stage3_falsifier": true,
+    "off_bitwise_and_on_not_selection_addend": true,
+    "no_rerank_or_postprocess_proof": true,
+    "single_run_no_tuning_protocol": true
   },
   "reconciled": {
     "issue1165_status": "REVIEW_COMPLETE_CLOSED",
     "issue1165_closed": true
   },
-  "reason": "#1166 remains open until a v62 pure-Stage2 hypothesis satisfies NEXT_HYPOTHESIS_GATE.md."
+  "reason": "The v62 prefix-anchored L3 diffusion hypothesis is submitted in V62_HYPOTHESIS.md and all six static gate conditions pass; no training or implementation was performed."
 }

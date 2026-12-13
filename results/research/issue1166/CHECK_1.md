@@ -8,5 +8,6 @@
 | v62 started | no |
 | Stage3 rerank/postprocess | none |
 | training in this issue | none |
-| hypothesis gate | all six conditions currently unmet |
-| #1166 | remains OPEN as tracker |
+| hypothesis gate | all six static conditions PASS (`V62_GATE.json`) |
+| v62 hypothesis | `v62_prefanchor_l3diff` |
+| #1166 | closed after gate-passing hypothesis submission |
