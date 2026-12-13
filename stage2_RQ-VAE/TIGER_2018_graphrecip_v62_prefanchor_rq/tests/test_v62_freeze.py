@@ -100,9 +100,9 @@ def test_plain_get_indices_three_column_export_is_rejected_by_anchor_gate():
 
 def test_zero_flow_complete_four_code_sid_is_bitwise_phase1_for_all_three_paths():
     """eta=0, all kappa=0 and all kappa=c must preserve the full 4-code table."""
-    phase = X._phase1_full()
+    phase = X._phase1_full()[:8].copy()
     anchor = np.zeros(len(phase), dtype=bool)
-    anchor[:100] = True
+    anchor[:2] = True
     n = 8
     rows, cols = [], []
     for i in range(n):
@@ -121,18 +121,28 @@ def test_zero_flow_complete_four_code_sid_is_bitwise_phase1_for_all_three_paths(
         result = L3.build_target(graph, t0, **kwargs)
         assert result["zero_flow"] is True
         assert np.array_equal(result["T_v62"], t0)
-        full = X.extend_anchor_collisions(phase[:, :3], phase, anchor, [256, 256, 256])
+        raw = X.zero_flow_tokens(result, t0, phase[:, :3], anchor)
+        full = X.extend_anchor_collisions(raw, phase, anchor, [256, 256, 256])
         assert np.array_equal(full, phase)
 
 
 def test_zero_flow_full_sid_reproduces_phase1():
-    """With T0 and no training, the complete 3-column SID equals Phase 1."""
+    """With T0 and no training, the complete 4-column SID equals Phase 1."""
+    import scipy.sparse as sp
     config = _config()
     p1 = W.load_phase1(config, 768, torch.device("cpu"))
     emb = torch.from_numpy(np.load(W._repo_root() / "stage1_GeneEmbedding/output_2018/sentence_t5.npy").astype("float32"))
     tokens = W.encode_tokens(p1, p1, emb).cpu().numpy()
-    ref = np.asarray(X._tokens(), dtype=np.int64)
-    assert np.array_equal(tokens, ref)
+    ref3 = np.asarray(X._tokens(), dtype=np.int64)
+    assert np.array_equal(tokens, ref3)
+    n = len(tokens)
+    t0 = np.asarray(tokens, dtype=np.float64)
+    result = L3.build_target(sp.csr_matrix((n, n)), t0, eta=0.0)
+    anchor = np.zeros(n, dtype=bool)
+    assert result["zero_flow"] is True
+    full_tokens = X.zero_flow_tokens(result, t0, tokens, anchor)
+    full = X.extend_anchor_collisions(full_tokens, X._phase1_full(), anchor, [256, 256, 256])
+    assert np.array_equal(full, X._phase1_full())
 
 
 def test_plain_get_indices_export_is_rejected_by_frozen_prefix_gate():
@@ -171,5 +181,12 @@ def test_three_zero_flow_paths_keep_full_four_code_table_bitwise():
         result = L3.build_target(graph, t0, **kwargs)
         assert result["zero_flow"] is True
         assert np.array_equal(result["T_v62"], t0)
-        full = X.extend_anchor_collisions(phase1[:, :3], phase1, anchor, [256, 256, 256])
+        tokens = X.zero_flow_tokens(result, t0, phase1[:, :3], anchor)
+        full = X.extend_anchor_collisions(tokens, phase1, anchor, [256, 256, 256])
         assert np.array_equal(full, phase1)
+
+    bad = dict(result)
+    bad["T_v62"] = np.asarray(t0, dtype=np.float64).copy()
+    bad["T_v62"][~anchor, 0] += 1.0
+    with pytest.raises(RuntimeError, match="zero-flow target"):
+        X.zero_flow_tokens(bad, t0, phase1[:, :3], anchor)

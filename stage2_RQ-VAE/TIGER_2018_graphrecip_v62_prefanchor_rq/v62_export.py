@@ -115,6 +115,27 @@ class ExportRQVAE:
         return recon + quant_loss, recon
 
 
+def zero_flow_tokens(result: dict, t0: np.ndarray, phase1_tokens: np.ndarray,
+                     anchor_mask: np.ndarray) -> np.ndarray:
+    """Carry a zero-flow target through to the export token stage.
+
+    A zero-flow target must be bitwise T0; only then may the frozen Phase-1
+    tokens be passed to ``extend_anchor_collisions``.  A moved target is a
+    detectable failure, not a silent fixed-table pass.
+    """
+    target = np.asarray(result["T_v62"], dtype=np.float64)
+    expected = np.asarray(t0, dtype=np.float64)
+    anchor = np.asarray(anchor_mask, dtype=bool)
+    if target.shape != expected.shape or anchor.shape != (target.shape[0],):
+        raise ValueError("zero-flow target shape mismatch")
+    if not bool(result.get("zero_flow", False)) or not np.array_equal(target, expected):
+        raise RuntimeError("zero-flow target differs from T0; token export would not be Phase-1")
+    tokens = np.asarray(phase1_tokens, dtype=np.int64).copy()
+    if tokens.ndim != 2 or tokens.shape[1] != 3 or tokens.shape[0] != target.shape[0]:
+        raise ValueError("zero-flow token shape mismatch")
+    return tokens
+
+
 def assert_anchor_freeze(sid: np.ndarray, phase1_sid: np.ndarray, anchor_mask: np.ndarray) -> dict:
     """Hard export assertions: anchor rows bitwise Phase-1; tail L1/L2 frozen."""
     sid = np.asarray(sid, dtype=np.int64)
