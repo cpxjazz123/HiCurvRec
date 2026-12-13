@@ -5,8 +5,8 @@
 1. **No phantom `.log` receipts:** issue1180/1181/1182 receipts and source
    hashes now contain only repository files. All test evidence is stored as
    `.txt`; the three issue directories have no `.log` entries in their manifests.
-2. **One canonical test set:** full `97 passed in 52.10s`, targeted
-   `22 passed in 16.99s`, receipt `4 passed in 0.20s`; the same `.txt` logs and
+2. **One canonical test set:** full `97 passed in 18.34s`, targeted
+   `22 passed in 17.92s`, receipt `4 passed in 0.13s`; the same `.txt` logs and
    counts are used by `STATUS.json`, `REPORT.md` and `RUN_LOG.md`.
 3. **Git/source binding:** `run_workspace.freeze_run` records the bound git
    commit; the worker passes source digest, git SHA and run id to the child; the
@@ -18,9 +18,9 @@
 
 | check | result |
 |---|---|
-| full candidate suite | `97 passed in 52.10s` |
-| targeted v63 tests | `22 passed in 16.99s` |
-| completion receipt tests | `4 passed in 0.20s` |
+| full candidate suite | `97 passed in 18.34s` |
+| targeted v63 tests | `22 passed in 17.92s` |
+| completion receipt tests | `4 passed in 0.13s` |
 | receipt path audit | no `.log`, no missing/untracked paths |
 | `model/*.py` diff | none |
 

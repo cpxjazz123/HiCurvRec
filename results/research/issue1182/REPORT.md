@@ -15,14 +15,14 @@
    trainer rejects missing/mismatched workspace identity, and the receipt
    helper rejects a missing git HEAD.
 4. **Receipt cleanup:** issue1180/issue1181 paths were rechecked; the
-   issue1181 full log is now the 94-test run, and all receipt hashes match.
+   issue1181 full log is now the 97-test run, and all receipt hashes match.
 
 ## Verification
 
 | check | result |
 |---|---|
-| targeted v63 tests | `22 passed in 16.99s` |
-| receipt tests | `4 passed in 0.20s` |
-| full candidate suite | `97 passed in 52.10s` |
+| targeted v63 tests | `22 passed in 17.92s` |
+| receipt tests | `4 passed in 0.13s` |
+| full candidate suite | `97 passed in 18.34s` |
 
 No training, Stage-2 launch, Stage3/4/R2, replay, rerank or postprocess.

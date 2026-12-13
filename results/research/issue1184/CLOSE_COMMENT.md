@@ -1,6 +1,10 @@
-## #1184 repaired (Stage-2 only, no training)
+## #1184 closeout
 
-- `issue1181`-`issue1183` receipts and logs now agree exactly: full **97 / 18.34s**, targeted **22 / 17.92s**, receipt **4 / 0.13s**.
-- `issue1180/STATUS.json` now records `training=true`, `stage2=true` for the historical 1,000-epoch failed-export run, without changing metrics.
-- Added negative fail-closed tests for missing Git metadata and source-snapshot mismatch.
-- No Stage2/SID/Stage3/Stage4/R2 training or evaluation.
+- Aligned issue1181-1184 `STATUS.json`, reports, run logs and `.txt` evidence to
+  one canonical set: full `97 passed in 18.34s`, targeted `22 passed in 17.92s`,
+  receipt `4 passed in 0.13s`.
+- Corrected historical issue1180 to `training=true, stage2=true` (1,000-epoch
+  Stage-2 run with export failure); historical metrics unchanged.
+- Added negative fail-closed tests for missing git metadata, workspace commit
+  mismatch and source snapshot mismatch.
+- No training, Stage2 launch, Stage3/4/R2, replay, rerank or postprocess.
