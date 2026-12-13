@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -36,8 +37,13 @@ def main():
                          v61_moved=v61_moved)
     graph = GC.load_adjacency(ROOT / "assets/behavior_graph_2018/undirected.npz")
     _, anchor_report = A.select_anchor(np.asarray(graph.sum(axis=1)).ravel(), coverage=A.COVERAGE)
-    export = json.loads((ROOT / "results/research/issue1167/export_check/result.json").read_text())
-    sid_payload = json.loads((ROOT / "results/research/issue1167/export_check/real_tail_sids.json").read_text())
+    export_result = ROOT / "results/research/issue1167/export_check/result.json"
+    export_sid = ROOT / "results/research/issue1167/export_check/item_sids.json"
+    if not export_result.is_file() or not export_sid.is_file():
+        subprocess.run([sys.executable, str(ROOT / "results/research/issue1167/export_check.py")],
+                       check=True, cwd=str(ROOT))
+    export = json.loads(export_result.read_text())
+    sid_payload = json.loads(export_sid.read_text())
     sid = np.asarray([sid_payload[str(i)] for i in range(len(sid_payload))], dtype=np.int64)
     l4 = {"min": int(sid[:, 3].min()), "max": int(sid[:, 3].max()),
           "unique_rows": int(len(np.unique(sid, axis=0))), "items": int(len(sid))}

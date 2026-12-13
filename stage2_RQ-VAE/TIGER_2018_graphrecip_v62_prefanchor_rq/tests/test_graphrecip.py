@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 import torch
 from scipy import sparse
 
@@ -16,6 +17,9 @@ sys.path.insert(0, str(TREE))
 import graphcoord as GC  # noqa: E402
 import graphrecip as GREC  # noqa: E402
 from model import RQVAE  # noqa: E402
+
+RECIP_STATS = ROOT / "results/research/issue500/graphrecip_stats.json"
+RECIP_TARGET = ROOT / "results/research/issue500/motif_recip_coords.npz"
 
 
 def _directed(edges, n):
@@ -44,8 +48,12 @@ def test_a_bidirectional_pair_survives_alone():
     assert dense[1, 2] == 0.0 and dense[0, 2] == 0.0
 
 
+TARGET_PRESENT = RECIP_STATS.is_file() and RECIP_TARGET.is_file()
+
+
+@pytest.mark.skipif(not TARGET_PRESENT, reason="issue500 reciprocal target artifacts are absent")
 def test_the_real_target_is_hash_bound_and_masks_7870_nodes():
-    stats = json.loads((ROOT / "results/research/issue500/graphrecip_stats.json").read_text())
+    stats = json.loads(RECIP_STATS.read_text())
     path = ROOT / stats["target_path"]
     assert GC._sha256(path) == stats["target_sha256"] == GREC.TARGET_SHA256
     target = GREC.RecipTarget(path)

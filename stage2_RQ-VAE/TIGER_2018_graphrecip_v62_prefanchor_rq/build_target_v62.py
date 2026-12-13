@@ -70,6 +70,10 @@ def main():
     norm_t0 = float(np.linalg.norm(t0))
     tail_changed = np.any(np.abs(diff) > 1e-12, axis=1)
     tail_moved_count = int(tail_changed[tail].sum())
+    valid_tail = tail & np.asarray(valid, dtype=bool)
+    tail_denom = float(np.linalg.norm(t0[valid_tail]))
+    tail_relative_norm = (float(np.linalg.norm(diff[valid_tail]) / tail_denom)
+                          if tail_denom > 1e-30 else 0.0)
     result = {
         "T0_sha256": str(v61_identity["T0_sha256"]),
         "T_v62": target,
@@ -81,6 +85,7 @@ def main():
         "tail_moved_count": tail_moved_count,
         "tail_moved_fraction": tail_moved_count / max(int(tail.sum()), 1),
         "relative_target_norm": float(np.linalg.norm(diff) / norm_t0) if norm_t0 > 1e-30 else 0.0,
+        "tail_relative_target_norm": tail_relative_norm,
         "moved_fraction": tail_moved_count / len(t0),
         "eta": float(v61_identity["eta"]),
         "degree_rho": float(v61_identity["degree_rho"]),
@@ -128,6 +133,11 @@ def main():
     identity["curvature_graph"] = "assets/behavior_graph_2018/forward.npz"
     identity["curvature_graph_sha256"] = "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc"
     identity["anchor_selection"] = selection
+    identity["training"] = False
+    identity["stage2"] = False
+    identity["stage3"] = False
+    identity["stage4"] = False
+    identity["r2"] = False
     IDENTITY.parent.mkdir(parents=True, exist_ok=True)
     IDENTITY.write_text(json.dumps(identity, indent=2) + "\n")
     print(json.dumps({

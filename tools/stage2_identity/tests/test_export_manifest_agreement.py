@@ -89,3 +89,18 @@ class V61AdapterDiscoveryTests(unittest.TestCase):
             (fake / "train_rqvae.py").write_text("import v61_wiring\n", encoding="utf-8")
             with self.assertRaises(RuntimeError):
                 export_check._load_export_adapter(fake)
+
+
+class V62AdapterDiscoveryTests(unittest.TestCase):
+    def test_v62_adapter_is_discovered_and_missing_adapter_refuses(self):
+        tree = export_check.REPO / "stage2_RQ-VAE/TIGER_2018_graphrecip_v62_prefanchor_rq"
+        adapter = export_check._load_export_adapter(tree)
+        self.assertTrue(hasattr(adapter, "ExportRQVAE"))
+        self.assertTrue(hasattr(adapter, "validate_manifest"))
+        self.assertTrue(hasattr(adapter, "write_manifest"))
+        with tempfile.TemporaryDirectory() as name:
+            fake = Path(name) / "tree"
+            fake.mkdir()
+            (fake / "train_rqvae.py").write_text("import v62_export\n", encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                export_check._load_export_adapter(fake)

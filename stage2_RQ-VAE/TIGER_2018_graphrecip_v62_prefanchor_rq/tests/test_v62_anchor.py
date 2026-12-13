@@ -117,7 +117,7 @@ def test_real_anchor_export_candidate_is_unique_and_g1_passes():
     full = X.extend_anchor_collisions(raw3, phase1, target.anchor, [256, 256, 256])
     audit = X.assert_anchor_freeze(full, phase1, target.anchor)
     assert audit["unique"] == len(full)
-    out = ROOT / "results/research/issue1167/export_check/real_tail_sids.json"
+    out = ROOT / "results/research/issue1167/export_check/item_sids.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({str(i): [int(v) for v in row] for i, row in enumerate(full)}))
     entry = X.run_g1_check(out)

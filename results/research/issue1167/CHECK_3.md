@@ -1,6 +1,6 @@
 # Issue #1167 check 3 - tests and invariants
 
-- Candidate test log: `94 passed, 1 warning` (see `tests/pytest_v62.log`).
+- Candidate test log: `97 passed, 1 warning` (see `tests/pytest_v62.log`).
 - `model/*.py` 4/4 byte-identical to the Phase-1 baseline.
 - Zero flow: `eta=0`, all `kappa=0`, all `kappa=c` -> `T_v62 == T0` by
   `array_equal`; complete SID = Phase 1.

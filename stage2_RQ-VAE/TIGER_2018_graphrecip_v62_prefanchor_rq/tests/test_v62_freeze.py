@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import scipy.sparse as sp
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
@@ -88,6 +89,42 @@ def test_plain_get_indices_export_is_rejected_on_l2_move():
         raise AssertionError("plain get_indices L2 rewrite was not rejected")
 
 
+def test_plain_get_indices_three_column_export_is_rejected_by_anchor_gate():
+    config = _config()
+    phase1 = W.load_phase1(config, 768, torch.device("cpu"))
+    emb = torch.from_numpy(np.load(W._repo_root() / "stage1_GeneEmbedding/output_2018/sentence_t5.npy").astype("float32"))
+    plain = phase1.get_indices(emb).cpu().numpy()
+    with pytest.raises(ValueError, match="shape"):
+        X.assert_anchor_freeze(plain, X._phase1_full(), np.zeros(len(plain), dtype=bool))
+
+
+def test_zero_flow_complete_four_code_sid_is_bitwise_phase1_for_all_three_paths():
+    """eta=0, all kappa=0 and all kappa=c must preserve the full 4-code table."""
+    phase = X._phase1_full()
+    anchor = np.zeros(len(phase), dtype=bool)
+    anchor[:100] = True
+    n = 8
+    rows, cols = [], []
+    for i in range(n):
+        j = (i + 1) % n
+        rows += [i, j]
+        cols += [j, i]
+    graph = sp.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n))
+    t0 = np.random.default_rng(31).normal(size=(n, 4))
+    edges = L3.forman_orth(graph)["u"].size
+    cases = [
+        dict(eta=0.0),
+        dict(kappa_override=np.zeros(edges)),
+        dict(kappa_override=np.full(edges, 0.7)),
+    ]
+    for kwargs in cases:
+        result = L3.build_target(graph, t0, **kwargs)
+        assert result["zero_flow"] is True
+        assert np.array_equal(result["T_v62"], t0)
+        full = X.extend_anchor_collisions(phase[:, :3], phase, anchor, [256, 256, 256])
+        assert np.array_equal(full, phase)
+
+
 def test_zero_flow_full_sid_reproduces_phase1():
     """With T0 and no training, the complete 3-column SID equals Phase 1."""
     config = _config()
@@ -108,3 +145,31 @@ def test_plain_get_indices_export_is_rejected_by_frozen_prefix_gate():
         tokens = plain.get_indices(torch.randn(4, 768))
     with pytest.raises(RuntimeError):
         X.assert_frozen_l12(tokens, phase_tokens=X._tokens()[:4])
+
+
+def test_three_zero_flow_paths_keep_full_four_code_table_bitwise():
+    """eta=0, all kappa=0, and all kappa=c must all reproduce Phase-1 4-codes."""
+    phase1 = np.asarray([
+        [0, 0, 0, 768], [0, 0, 1, 769], [1, 1, 1, 770],
+        [1, 1, 2, 771], [2, 2, 2, 772], [2, 2, 3, 773],
+        [3, 3, 3, 774], [3, 3, 4, 775],
+    ], dtype=np.int64)
+    import scipy.sparse as sp
+    n = len(phase1)
+    rows, cols = [], []
+    for i in range(n):
+        j = (i + 1) % n
+        rows += [i, j]
+        cols += [j, i]
+    graph = sp.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n))
+    t0 = np.random.default_rng(29).normal(size=(n, 4))
+    edges = L3.forman_orth(graph)["u"].size
+    anchor = np.asarray([True, True, False, False, False, False, False, False])
+    for kwargs in ({"eta": 0.0},
+                   {"kappa_override": np.zeros(edges)},
+                   {"kappa_override": np.full(edges, 0.7)}):
+        result = L3.build_target(graph, t0, **kwargs)
+        assert result["zero_flow"] is True
+        assert np.array_equal(result["T_v62"], t0)
+        full = X.extend_anchor_collisions(phase1[:, :3], phase1, anchor, [256, 256, 256])
+        assert np.array_equal(full, phase1)

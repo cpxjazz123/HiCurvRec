@@ -72,18 +72,21 @@ def _load_trainer(tree: Path):
 def _load_export_adapter(tree: Path):
     """Return the tree's frozen-prefix export adapter.
 
-    The adapter is tree-owned (``v60_export.py`` or ``v61_export.py``) and is
-    loaded after the trainer so it can reuse the tree's own wiring.  A tree
-    whose trainer imports a v61 wiring/exports module MUST provide one; silently
-    falling back to plain ``RQVAE.get_indices`` is the issue #1153 failure mode.
+    The adapter is tree-owned (``v60_export.py``, ``v61_export.py`` or
+    ``v62_export.py``) and is loaded after the trainer so it can reuse the
+    tree's own wiring.  A tree whose trainer imports a versioned
+    wiring/exports module MUST provide one; silently falling back to plain
+    ``RQVAE.get_indices`` is the issue #1153 failure mode.
     """
-    candidates = [Path(tree) / "v60_export.py", Path(tree) / "v61_export.py"]
+    candidates = [Path(tree) / "v60_export.py", Path(tree) / "v61_export.py",
+                  Path(tree) / "v62_export.py"]
     path = next((p for p in candidates if p.is_file()), None)
     if path is None:
         source = (Path(tree) / "train_rqvae.py").read_text(encoding="utf-8", errors="ignore")
-        if "v61_wiring" in source or "v61_export" in source:
+        if any(marker in source for marker in
+               ("v61_wiring", "v61_export", "v62_wiring", "v62_export")):
             raise RuntimeError(
-                f"{Path(tree).name} declares a v61 frozen-prefix adapter but none is present")
+                f"{Path(tree).name} declares a versioned frozen-prefix adapter but none is present")
         return None
     if str(tree) not in sys.path:
         sys.path.insert(0, str(tree))

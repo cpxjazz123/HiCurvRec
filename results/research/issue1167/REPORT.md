@@ -20,6 +20,7 @@ or inference postprocess exists in this candidate.
   item-id descending tie-break; no threshold scan.
 - `|A| = 4281`, `|~A| = 5641`, anchor degree mass `0.8000372733`.
 - v61 moved target rows `1580`; tail intersection `155`; tail moved `155`;
+  full-table `moved_fraction = 155/9922 = 0.0156218504`;
   `tail_moved_fraction = 155/5641 = 0.0274773976`.
 - `tail_relative_target_norm = 0.0556996587` (v62 is tail-only; no anchor row
   moved).
@@ -39,7 +40,7 @@ or inference postprocess exists in this candidate.
 
 ## Tests
 
-- Candidate full suite: **94 passed, 0 failed** (`pytest_v62_all.log`).
+- Candidate full suite: **97 passed, 0 failed** (`pytest_v62_all.log`).
 - Covered: anchor minimality/tie-break, zero-flow `array_equal`, anchor row
   freezing, tail non-empty, v61 intersection, four-code uniqueness, real export
   G1, model byte identity, and Chebyshev/`expm` bound.

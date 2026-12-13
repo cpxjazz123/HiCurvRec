@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import torch
+import torch.nn.functional as F
 
 import v62_wiring as W
 
@@ -60,6 +62,57 @@ def run_g1_check(sid_path: Path, *, phase_tokens: np.ndarray | None = None) -> d
         assert_frozen_l12(np.asarray(list(json.loads(sid_path.read_text()).values())),
                           phase_tokens=phase_tokens)
     return entry
+
+
+class ExportRQVAE:
+    """Export adapter: frozen Phase-1 L1/L2 plus trainable L3 checkpoint."""
+
+    def __init__(self, config, *, in_dim: int = 768, checkpoint=None, **kwargs):
+        del checkpoint, kwargs
+        self.config = config
+        self.in_dim = int(in_dim)
+        self.phase1 = W.load_phase1(config, self.in_dim, torch.device("cpu"))
+        self.trainable = W.load_trainable(config, self.in_dim, torch.device("cpu"))
+
+    def to(self, device):
+        self.phase1.to(device)
+        self.trainable.to(device)
+        return self
+
+    def train(self, mode=True):
+        self.trainable.train(mode)
+        self.phase1.eval()
+        return self
+
+    def eval(self):
+        self.trainable.eval()
+        self.phase1.eval()
+        return self
+
+    def load_state_dict(self, state, strict=True, assign=False):
+        del assign
+        missing, unexpected = self.trainable.load_state_dict(state, strict=False)
+        if strict and (missing or unexpected):
+            raise RuntimeError(f"v62 export state mismatch: missing={list(missing)[:5]} unexpected={list(unexpected)[:5]}")
+        return missing, unexpected
+
+    def state_dict(self):
+        return self.trainable.state_dict()
+
+    @torch.no_grad()
+    def get_indices(self, embeddings, **kwargs):
+        del kwargs
+        return W.encode_tokens(self.trainable, self.phase1, embeddings)
+
+    def forward(self, embeddings, item_ids=None, return_quantized=False, **kwargs):
+        del item_ids, kwargs
+        out = W.forward_v62(self.trainable, self.phase1, embeddings)
+        base = (out["reconstructed"], out["quant_loss"], 0, out["tokens"])
+        return (*base, out["quantized"]) if return_quantized else base
+
+    def compute_loss(self, embeddings, reconstructed, quant_loss):
+        recon = F.mse_loss(reconstructed, embeddings)
+        return recon + quant_loss, recon
 
 
 def assert_anchor_freeze(sid: np.ndarray, phase1_sid: np.ndarray, anchor_mask: np.ndarray) -> dict:
@@ -126,11 +179,43 @@ def extend_anchor_collisions(raw_tokens: np.ndarray, phase1_sid: np.ndarray,
     return result
 
 
-def write_manifest(result_dir: Path, sid_path: Path, *, anchor_mask: np.ndarray,
+def _default_anchor() -> np.ndarray:
+    import v62_target as T
+    return T.V62Target().anchor
+
+
+def validate_manifest(result_dir: Path, sid_path: Path, *, anchor_mask: np.ndarray | None = None) -> dict:
+    result_dir = Path(result_dir)
+    manifest_path = result_dir / "STAGE2_MANIFEST.json"
+    digest_path = result_dir / "STAGE2_MANIFEST.sha256"
+    if not manifest_path.is_file() or not digest_path.is_file():
+        raise RuntimeError("STAGE2_MANIFEST.json/.sha256 is missing")
+    if _sha(manifest_path) != digest_path.read_text().strip():
+        raise RuntimeError("STAGE2_MANIFEST.sha256 does not match the manifest")
+    payload = json.loads(manifest_path.read_text())
+    if payload.get("stage2_changed") != 0:
+        raise RuntimeError("STAGE2_MANIFEST stage2_changed is not zero")
+    if payload.get("sid_sha256") != _sha(Path(sid_path)):
+        raise RuntimeError("STAGE2_MANIFEST sid_sha256 does not match the final SID")
+    if payload.get("frozen_l1_l2", {}).get("col1_mismatches") != 0 or \
+            payload.get("frozen_l1_l2", {}).get("col2_mismatches") != 0:
+        raise RuntimeError("STAGE2_MANIFEST frozen L1/L2 audit failed")
+    mask = _default_anchor() if anchor_mask is None else np.asarray(anchor_mask, dtype=bool)
+    audit = assert_anchor_freeze(
+        np.asarray(list(json.loads(Path(sid_path).read_text()).values()), dtype=np.int64),
+        _phase1_full(), mask,
+    )
+    if payload.get("anchor_freeze", {}).get("anchor_mismatches") != 0:
+        raise RuntimeError("STAGE2_MANIFEST anchor audit failed")
+    return payload
+
+
+def write_manifest(result_dir: Path, sid_path: Path, *, anchor_mask: np.ndarray | None = None,
                    source_files: tuple[Path, ...]) -> dict:
     result_dir = Path(result_dir)
     sid = np.asarray(list(json.loads(Path(sid_path).read_text()).values()), dtype=np.int64)
     phase1 = _phase1_full()
+    anchor_mask = _default_anchor() if anchor_mask is None else np.asarray(anchor_mask, dtype=bool)
     audit = assert_anchor_freeze(sid, phase1, anchor_mask)
     g1 = run_g1_check(Path(sid_path))
     manifest = {
@@ -149,4 +234,5 @@ def write_manifest(result_dir: Path, sid_path: Path, *, anchor_mask: np.ndarray,
     path = result_dir / "STAGE2_MANIFEST.json"
     path.write_text(json.dumps(manifest, indent=2) + "\n")
     (result_dir / "STAGE2_MANIFEST.sha256").write_text(_sha(path) + "\n")
+    validate_manifest(result_dir, sid_path, anchor_mask=anchor_mask)
     return manifest
