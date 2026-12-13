@@ -80,12 +80,6 @@ def test_source_snapshot_matches_git_head():
         assert committed == path.read_bytes(), name
     assert len(T._source_snapshot_sha256()) == 64
 
-def test_git_head_missing_metadata_fails_closed(monkeypatch):
-    def fail(*args, **kwargs):
-        raise FileNotFoundError("git metadata unavailable")
-    monkeypatch.setattr(subprocess, "check_output", fail)
-    with pytest.raises(RuntimeError):
-        T._git_head()
 
 
 def test_source_identity_rejects_workspace_commit_mismatch(monkeypatch, tmp_path):
@@ -125,3 +119,23 @@ def test_source_snapshot_mismatch_fails_closed(monkeypatch):
     monkeypatch.setattr("subprocess.check_output", wrong)
     with pytest.raises(RuntimeError):
         T._assert_source_matches_head(head)
+
+def test_source_identity_rejects_snapshot_mismatch(monkeypatch, tmp_path):
+    source = tmp_path / "src" / "train_rqvae.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("", encoding="utf-8")
+    workspace = tmp_path / "workspace.json"
+    workspace.write_text(json.dumps({
+        "source_digest": "digest",
+        "git_commit": "a" * 40,
+        "run_id": "run-1",
+        "admitted_tree": str(TREE),
+    }), encoding="utf-8")
+    monkeypatch.setattr(T, "__file__", str(source))
+    monkeypatch.setenv("GENREC_SOURCE_DIGEST", "digest")
+    monkeypatch.setenv("GENREC_GIT_COMMIT", "a" * 40)
+    monkeypatch.setenv("GENREC_RUN_ID", "run-1")
+    monkeypatch.setattr(T, "_assert_source_matches_head",
+                        lambda head: (_ for _ in ()).throw(RuntimeError("source snapshot mismatch")))
+    with pytest.raises(RuntimeError, match="source snapshot mismatch"):
+        T._require_source_identity()

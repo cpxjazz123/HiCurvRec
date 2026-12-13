@@ -118,12 +118,29 @@ def _git_head() -> str:
     return value
 
 
+def _require_source_identity(expected_commit: str | None = None) -> str | None:
+    """Reject a workspace whose pinned commit disagrees with the live HEAD."""
+    import os
+    pinned = os.environ.get("GENREC_GIT_COMMIT")
+    if not pinned:
+        return expected_commit
+    live = expected_commit or _git_head()
+    if live != pinned:
+        raise RuntimeError(f"GENREC_GIT_COMMIT mismatch: workspace={pinned} live={live}")
+    return pinned
+
+
 def _assert_source_matches_head(head: str) -> None:
-    """Negative-testable workspace binding: every source byte must match HEAD."""
+    """Compare the live or frozen source closure with the exact git HEAD."""
     import subprocess
-    for name in ("train_rqvae.py", "v63_operator.py", "v63_target.py",
-                 "v63_export.py", "v63_wiring.py"):
-        path = Path(__file__).with_name(name)
+    workspace = Path(__file__).resolve().parents[1] / "workspace.json"
+    base = Path(__file__).resolve().parent
+    if workspace.is_file():
+        admitted = json.loads(workspace.read_text(encoding="utf-8"))
+        if admitted.get("admitted_tree"):
+            base = Path(admitted["admitted_tree"])
+    for name in SNAPSHOT_FILES:
+        path = base / name
         rel = path.resolve().relative_to(REPO_ROOT.resolve())
         try:
             committed = subprocess.check_output(
@@ -329,6 +346,8 @@ def _require_source_identity() -> dict:
             raise RuntimeError("source snapshot file changed: " + name)
     if admitted.get("run_id") != run_id:
         raise RuntimeError("GENREC_RUN_ID does not match the frozen source snapshot")
+    if admitted.get("admitted_tree"):
+        _assert_source_matches_head(git_commit)
     return {"source_digest": source_digest, "git_commit": git_commit, "run_id": run_id}
 
 
