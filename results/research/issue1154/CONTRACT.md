@@ -29,7 +29,7 @@ table (`L1=10,791`, `full=1,982`).
    result is explicitly `ATTRIBUTION_UNDERPOWERED`, never fabricated.
 6. Preserve `frozen_delta_sha256=f1ea4cc2…`, `collapse_gate>=0.7`,
    `|cos|<0.9`, `model/*.py` 4/4, `skipif` tests, and both baselines
-   Phase 1 `2,136` and S_single `2,166`.
+   Phase 1 `2,136` and S_single `2,166`. `S_single` is the prior single-card baseline from #1153 (1000 ep, seed 42, Stage3 150 ep); it uses the same single-card 1024x4 protocol and is a reference only. The primary gate remains Phase 1 `2,136`; neither baseline may be substituted for the other.
 
 ## Acceptance
 

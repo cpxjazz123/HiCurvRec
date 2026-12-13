@@ -30,7 +30,7 @@ the trainable L1 path. It rewrote the final table to `dc17d011...` with
 5. **Half-split support** `half_split.py`
    - pure-query true/permuted `L1/L2/L3`, `L2|L1`, `L3|L2`, net hits; status
      `ATTRIBUTION_UNDERPOWERED` below 30% pure queries.
-6. **Pre-registered baselines** `BASELINES.json`: Phase 1 `2,136`, S_single `2,166`.
+6. **Pre-registered baselines** `BASELINES.json`: Phase 1 `2,136`, S_single `2,166` (prior single-card 1024x4, 1000 ep, seed 42, Stage3 150 ep); S_single is reference only, primary gate Phase 1.
 
 ## Validation
 
@@ -39,7 +39,7 @@ the trainable L1 path. It rewrote the final table to `dc17d011...` with
 | real v60 checkpoint via adapter | `same_l1=1.0`, `same_l3=1.0`, `differing_items=0`, no rewrite |
 | generic `get_indices` | 1,057/9,922 L1 mismatches -> assertion raises |
 | real v60e rewritten table | manifest assertion raises |
-| candidate tests | **26 passed** |
+| candidate tests | **26 passed** (18 + 8; issue text's 25 is stale) |
 | Stage2 identity tests | **13 passed** |
 | offline precheck | PASS; `l1_equal=true`; first-minibatch non-absorbable `0.808780` |
 | frozen Delta | `f1ea4cc2...` unchanged |

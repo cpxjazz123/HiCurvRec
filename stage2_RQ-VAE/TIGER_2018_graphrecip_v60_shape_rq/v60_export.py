@@ -140,7 +140,7 @@ def write_manifest(result_dir: Path, sid_path: Path, *, source_files: tuple[Path
         'stage2_changed': 0,
         'frozen_l1': audit,
         'source_files': {str(p): _sha(Path(p)) for p in source_files},
-        'model_files': {str(p): _sha(Path(p)) for p in sorted((Path(result_dir).parents[0] / 'src/model').glob('*.py'))} if (Path(result_dir).parents[0] / 'src/model').is_dir() else {},
+        'model_files': {str(p): _sha(Path(p)) for p in sorted(Path(__file__).with_name('model').glob('*.py'))},
     }
     path = result_dir / 'STAGE2_MANIFEST.json'
     path.write_text(json.dumps(manifest, indent=2) + '\n')
