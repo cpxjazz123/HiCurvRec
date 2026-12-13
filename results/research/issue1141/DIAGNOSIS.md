@@ -37,6 +37,10 @@ moves the mechanism to the L1 assignment side.
 - Curvature advantage over the best control: `0.026020`, but the reassignment
   is five times the 0.10 upper bound and the moved sets overlap heavily with
   the controls.
+- Curvature consistency: moved items have mean incident `Fhat=-0.030727`
+  (active `0.0`) and `69.63%` lie in the top active quartile; this is a real
+  but non-identifying tilt, not enough to separate the moved set from the
+  degree-matched control (`Jaccard 0.859`).
 
 The mechanism is **UNSTABLE**: the apparent cut reduction is mostly a generic
 non-uniform cut re-partition, not a curvature-specific L1 signal. Per the

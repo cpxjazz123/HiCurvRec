@@ -30,7 +30,11 @@
     "eta_mode": "mean_nearest_sq / mean_cut_cost",
     "capacity": 172,
     "max_sweeps": 20,
-    "gate": {"min_reassign_fraction": 0.03, "max_reassign_fraction": 0.10, "min_cut_reduction": 0.05}
+    "gate": {
+      "min_reassign_fraction": 0.03,
+      "max_reassign_fraction": 0.1,
+      "min_cut_reduction": 0.05
+    }
   },
   "diagnostic": {
     "active_items": 2052,
@@ -45,8 +49,22 @@
     "advantage": 0.02602005278388142,
     "jaccard_global_shuffle": 0.7634228187919463,
     "jaccard_degree_matched": 0.8592788038698329,
-    "conclusion": "UNSTABLE"
+    "conclusion": "UNSTABLE",
+    "curvature_consistency": {
+      "moved_mean_incident_fhat": -0.030726754521504498,
+      "active_mean_incident_fhat": 2.077610338479825e-17,
+      "moved_mean_abs_incident_fhat": 0.27217148865157903,
+      "active_mean_abs_incident_fhat": 0.24197930405211565,
+      "moved_top_quartile_fraction": 0.6963103122043519,
+      "moved_bottom_quartile_fraction": 0.282876064333018,
+      "active_fhat_q25": -0.0971031030686225,
+      "active_fhat_q75": 0.0
+    },
+    "wall_seconds": 5.469038963317871
   },
-  "tests": {"full_tree_passed": 72, "l1curv_passed": 8},
+  "tests": {
+    "full_tree_passed": 72,
+    "l1curv_passed": 8
+  },
   "training": "not_run"
 }

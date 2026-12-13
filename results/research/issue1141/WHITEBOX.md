@@ -14,5 +14,6 @@
   copy source; `model/utils.py` differs only by `random_state = 42`.
 - `CODEBOOK_SIZE=(256,256,256)`; `CODEBOOK_NUM=3`.
 - Only `raw_tokens[:,0]` can change; L2/L3 are not passed to the module.
-- Full tree `72 passed`; new module `8 passed`; diagnostic `28.40 s`.
+- Full tree `72 passed`; new module `8 passed`; diagnostic `6.68 s` warm (28.40 s first).
+- Moved mean incident Fhat `-0.030727`; top-quartile share `0.696310`; this does not separate the moved set from the degree-matched control.
 - No Stage2/SID/Stage3/Stage4/R2/training/tuning.

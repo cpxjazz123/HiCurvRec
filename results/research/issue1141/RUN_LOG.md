@@ -7,8 +7,9 @@
   model files byte-identical.
 - `pytest .../tests/test_l1curv.py -q`: 8 passed (4.59 s).
 - `pytest .../tests -q`: 72 passed (7.83 s).
-- Offline diagnostic: 28.40 s wall; 2,052 active items; 3,578 edges;
+- Offline diagnostic: 6.68 s warm wall (28.40 s first run); 2,052 active items; 3,578 edges;
   `eta=59.359652`; reassigned 0.515107; cut reduction 0.558508.
+- Curvature consistency: moved mean incident Fhat -0.030727; top-quartile share 0.696310.
 - Controls: global shuffle own-cut 0.532488, degree-matched 0.489140.
 - Conclusion: UNSTABLE; no training.
 - Removed the pre-implementation stale undirected-graph diagnostic
