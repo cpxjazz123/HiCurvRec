@@ -1,0 +1,101 @@
+{
+  "schema": "genrec.issue1143.pairswap/1",
+  "issue": 1143,
+  "protocol_sha256": "9ffdbed0ba69808faab990ba4561a0fdd0a8ec72d6406c44362059fa69f896bf",
+  "inputs": {
+    "base_sid": {
+      "path": "results/stage2_RQ-VAE/TIGER_2018_graphrecip_k64_base_rq/item_sids.json",
+      "sha256": "3b6054187ff7a5367889406704471eea23424590219dfa3efaf4c543d34cddb8"
+    },
+    "target": {
+      "path": "results/research/issue956/graphrecip_k64_base_coords.npz",
+      "sha256": "e0bb9189e6db2dfa755770a63efec0e61ee915ad0f1a6cf2cc0b015994cf6f23"
+    },
+    "embeddings": {
+      "path": "stage1_GeneEmbedding/output_2018/sentence_t5.npy",
+      "sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+    },
+    "train": {
+      "path": "results/stage0_build_parquet_2018/train.parquet",
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "graph": {
+      "path": "assets/behavior_graph_2018/forward.npz",
+      "sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc"
+    },
+    "checkpoint": {
+      "path": "results/stage2_RQ-VAE/_runs/stage2_5d6f645f1df544c6b4034c1e818481a0/TIGER_2018_graphrecip_k64_base_rq/result/rqvae_best.pth",
+      "sha256": "47f0ab77131cc671cd75ceb9491e76cb908ebebd13b79eed5d8a8d995e9b8114"
+    }
+  },
+  "split": {
+    "scheme": "first-half valid items by first train occurrence; ties by item id",
+    "fit_items": 1026,
+    "eval_items": 1026,
+    "disjoint": true,
+    "sha256": "915d5751b149b28e201c6dc51fd174ff09ce2eb69d9a316dae0f7dbad8d5f849"
+  },
+  "independent_cost_model": {
+    "k": 256,
+    "seed": 42,
+    "n_init": 1,
+    "max_iter": 300,
+    "centers_sha256": "b588cf195150d55b493d6f3f6bde2f8c243d56e803f02b927df663067ab6b432",
+    "phase1_encoder_frozen": true,
+    "limitation": "the Phase 1 encoder itself was trained on all items"
+  },
+  "graph": {
+    "edges": 3578,
+    "nodes": 2052,
+    "scale": 1.4043180089442522,
+    "rho_cut_degree": 0.3206864363826342,
+    "clip_fraction": 0.09921743991056456,
+    "uniform_curvature": false
+  },
+  "eta": 0.023657242035184527,
+  "observed": {
+    "cut_before": 946.8806474175062,
+    "cut_after": 953.7151476140803,
+    "cut_reduction": -0.0072179109534176635,
+    "reassigned_items": 150,
+    "reassigned_fraction": 0.14619883040935672,
+    "passes": 1,
+    "fallback": null
+  },
+  "controls": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "permutations_per_scheme_per_seed": 200,
+    "global": {
+      "cut_mean": -0.0040059621697071945,
+      "cut_max": 0.0038665365559775442,
+      "cut_p95": 0.000264321115057615,
+      "original_mean": -0.008169117593720418,
+      "moved_mean": 151.61333333333334,
+      "jaccard_max": 1.0,
+      "p": 0.9034941763727121
+    },
+    "degree": {
+      "cut_mean": -0.0070179425833954,
+      "cut_max": -0.003557376599541896,
+      "cut_p95": -0.005361855631043732,
+      "original_mean": -0.007217910953417664,
+      "moved_mean": 150.0,
+      "jaccard_max": 1.0,
+      "p": 0.5490848585690515
+    }
+  },
+  "p_pooled": 0.7260616153205662,
+  "advantage": -0.011084447509395207,
+  "gates": {
+    "reassigned_in_window": false,
+    "advantage_ge_0.02": false,
+    "p_lt_0.05": false,
+    "degree_jaccard_le_0.80": false
+  },
+  "conclusion": "PREFIX_CHANNEL_CLOSED",
+  "wall_seconds": 27.43268346786499
+}
