@@ -2,14 +2,13 @@
 
 For each weak component C of the fixed reciprocal graph:
 
-    d_i = sum_j A[i,j], S_C = D_C^-1/2 A_C D_C^-1/2, L_C = I - S_C
-    v_C = D_C^1/2 1_C / sqrt(V_C), V_C = sum_{i in C} d_i
-    P0_C = v_C v_C^T
+    d_i = sum_j A[i,j], L_C = D_C - A_C
+    P0_C = 11^T / n_C
     beta_C = mean|kappa_C| / (1 + mean|kappa_C|)
     Z'_C = (1-beta_C) Z_C + beta_C exp(-t L_C) Z_C
 
-The zero-mode projection P0_C Z is preserved exactly.  beta_C=0 is Phase 1
-bitwise, not a uniform component mean.  A zero-curvature graph loads Phase 1.
+The uniform zero mode 1 is exact, so P0_C Z is preserved by the heat kernel.
+beta_C=0 is Phase 1 bitwise.  A zero-curvature graph loads Phase 1 bitwise.
 """
 from __future__ import annotations
 

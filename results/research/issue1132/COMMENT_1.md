@@ -1,0 +1,1 @@
+v55 第一段完成:增广 Forman `F=2-#triangles` + 组合 Laplacian 热核。target `(9922,32)`,valid 2,052,rank 32,235 分量;beta `[0.5,0.791251]`,均值 0.664426,无零 beta 分量;`P0` 误差 `1.07e-14`;SHA `8924f599...`,digest `4f28a731...`。v55 tree **74 passed**;v54 docstring cleanup **73 passed**。未运行 Stage2/SID/Stage3/Stage4/R2/training。
