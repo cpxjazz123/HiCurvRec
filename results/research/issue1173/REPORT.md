@@ -11,7 +11,7 @@
 2. **Spectral bound and Chebyshev accuracy.**
    - On the canonical reciprocal-forward graph:
      `lambda_max(L(0)) = 1.9999999999999987`,
-     `lambda_max(L(kappa)) = 1.999999999999998`.
+     `lambda_max(L(kappa)) = 1.999999999999998`; the certified scale is `lamU=2.0`; the test also checks `lamk <= lam0 + 1e-10` and real `T63` movement (`72` rows, rel_norm `0.06066315648260001`).
    - Both heat-kernel calls use `lambda_max_upper = max(lam0, lamk)` with
      `lamk <= lamU + 1e-10` and `lamU <= 2 + 1e-10`.
    - Dense `scipy.linalg.expm` accuracy on the largest component of a small
@@ -40,7 +40,7 @@
 - `results/research/issue1172/CONTRACT.md`
 - `results/research/issue1172/v63_operator.py`
 - `results/research/issue1172/tests/test_v63_operator.py`
-- `results/research/issue1172/pytest_v63.txt` (`9 passed`, exit 0)
+- `results/research/issue1172/pytest_v63.txt` (`10 passed`, exit 0)
 - `results/research/issue1171/TOOL_CHAINS.json`
 
 ## Boundary

@@ -22,4 +22,4 @@
   -m pytest results/research/issue1172/tests/test_v63_operator.py -q
 ```
 
-Result: `9 passed in 4.43s`, exit code `0`.
+Result: `10 passed in 2.88s`, exit code `0`.

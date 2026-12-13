@@ -1,0 +1,46 @@
+{
+  "schema": "genrec.issue1174.receipt_reconciliation/1",
+  "issue": 1174,
+  "training": false,
+  "pytest": {
+    "passed": 10,
+    "failed": 0,
+    "log_path": "results/research/issue1172/logs/pytest_v63.log",
+    "tracked_copy": "results/research/issue1172/pytest_v63.txt",
+    "sha256": "fd1960e1dedbb5bb751e5b19f8e6d08e78bb8e4c71fd42df84c3b79dca5e07a3",
+    "both_match": true
+  },
+  "stage3_final_test": {
+    "original": {
+      "path": "results/stage3_T5Train/TIGER_2018_graphrecip_v62_prefanchor_rq/logs/Amazon_2018_Instruments/Dec-14-2026_05-31-29/test_final.json",
+      "exists": true,
+      "sha256": "0c03e3ab40f44202738640cc462fc8e24853e42d9c95d1188a06f632930aa538"
+    },
+    "issue1170_copy": {
+      "path": "results/research/issue1170/test_final.json",
+      "exists": true,
+      "sha256": "0c03e3ab40f44202738640cc462fc8e24853e42d9c95d1188a06f632930aa538"
+    },
+    "byte_identical": true
+  },
+  "spectral": {
+    "lambda_max_zero": 1.9999999999999987,
+    "lambda_max_curvature": 1.999999999999998,
+    "lambda_max_upper": 2.0,
+    "lamk_le_lam0_plus_1e-10": true
+  },
+  "t63": {
+    "moved_rows": 72,
+    "relative_norm": 0.06066315648260001
+  },
+  "ordering": {
+    "contract": "b_i=<T_kappa_i,u_p>",
+    "operator": "t_diff @ u_c",
+    "hypothesis": "rank_c(T_kappa)",
+    "consistent": true
+  },
+  "stage2": false,
+  "stage3": false,
+  "stage4": false,
+  "r2": false
+}
