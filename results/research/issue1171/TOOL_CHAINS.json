@@ -6,11 +6,27 @@
     "path": "tools/stage2_identity/export_check.py",
     "sha256": "de17f784eae24c496b4701558be8053e8876f58c28a04ed3c26c7b387dd3b895",
     "change": "v62 adapter discovery + anchored --rewrite path",
-    "does_not_change": ["v62 mechanism", "model/*.py", "Stage3"]
+    "does_not_change": [
+      "v62 mechanism",
+      "model/*.py",
+      "Stage3"
+    ]
   },
-  "stage3_trainer": {"path": "stage3_T5Train/train_HG-Rec.py", "sha256": "NOT_AVAILABLE"},
+  "stage3_trainer": {
+    "path": "stage3_T5Train/train_HG-Rec.py",
+    "sha256": "80bf54f1e165b6dc872dc62388e656240448ca282ae599ce6971c12042104f24"
+  },
   "stage3_input_sid_sha256": "1aed23ed9ba04d4bb173834d37a7a5dd545b0c708d03bd877161acdf7b3cc833",
   "stage2_completion_receipt_world_size": 4,
   "actual_world_size": 1,
-  "actual_world_size_evidence": ["logs/training_metrics.jsonl:train_start", "graphcoord_summary.json"]
+  "actual_world_size_evidence": [
+    "logs/training_metrics.jsonl:train_start",
+    "graphcoord_summary.json"
+  ],
+  "stage3_beam_search": {
+    "path": "stage3_T5Train/sid_beam_search.py",
+    "sha256": "e4a788da135f0836de2297642b4e8e6c9aa733f4802140449514255f10e38449"
+  },
+  "stage3_trainer_matches_final_test": true,
+  "stage3_note": "trainer SHA matches test_final.stage3_trainer_sha256"
 }
