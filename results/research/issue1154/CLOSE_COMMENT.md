@@ -6,5 +6,6 @@ Issue #1154 completed implementation-only (no training).
 - Half-split analyzer added; v60e is `ATTRIBUTION_UNDERPOWERED` because COUNT_ONLY has no per-user predictions.
 - Real v60e checkpoint probe: adapter `same_l1=1.0`, `differing_items=0`, no rewrite. Generic `get_indices` path: 1,057/9,922 L1 mismatches and raises.
 - Tests: 26 candidate passed; 7 v60f passed; 13 Stage2 identity passed. Offline precheck PASS (`l1_equal=true`, non-absorbable 0.808780).
+- Tests: 25 candidate passed; 7 v60f passed; 13 Stage2 identity passed. Offline precheck PASS (`l1_equal=true`, non-absorbable 0.808780).
 - No Stage2/SID/Stage3/Stage4/R2 training was run; frozen Delta `f1ea4cc2...`, model 4/4, collapse and direction gates preserved.
 - Evidence: `results/research/issue1154/`; commit/push follows.

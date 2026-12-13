@@ -10,6 +10,7 @@
 | single-card 1024x4 | `1024*1*4=4096`; step-due tests | `train_rqvae.py`, `tests/test_v60f.py` | PASS |
 | half split | pure-query analyzer + tests; v60e underpowered (no predictions) | `half_split.py`, `HALF_SPLIT.json` | PASS / ATTRIBUTION_UNDERPOWERED |
 | preserve frozen components | Delta `f1ea4cc2...`; model 4/4; gates; 26 tests | `MODULE_CHECKS.json` | PASS |
+| preserve frozen components | Delta `f1ea4cc2...`; model 4/4; gates; 25 tests | `MODULE_CHECKS.json` | PASS |
 | no training | no Stage2/SID/Stage3/Stage4/R2 started | `CHECK_1.md` | PASS |
 
 ## Explanation and boundary
@@ -28,7 +29,7 @@ can become `OK`.
 ## Close checks
 
 1. Production code implemented: **YES**.
-2. Required tests executed: **YES** (26 candidate / 13 identity / probe / precheck).
+2. Required tests executed: **YES** (25 candidate / 13 identity / probe / precheck).
 3. Required training executed: **N/A by explicit issue boundary** (no training).
 4. Infra boundary: **BUILD** authorized by the export-path sentence; only the
    export boundary and its stale test import changed; recorded in `INFRA.md`.
