@@ -70,21 +70,37 @@ def _load_trainer(tree: Path):
 
 
 def _load_export_adapter(tree: Path):
-    """Return the tree's optional frozen-L1 export adapter.
+    """Return the tree's frozen-prefix export adapter.
 
-    The adapter is a tree-owned module (``v60_export.py``) and is loaded after
-    the trainer so it can reuse the tree's own frozen-prefix wiring.  Absence is
-    the normal generic-RQVAE path; presence is never guessed from a candidate
-    name.
+    The adapter is tree-owned (``v60_export.py`` or ``v61_export.py``) and is
+    loaded after the trainer so it can reuse the tree's own wiring.  A tree
+    whose trainer imports a v61 wiring/exports module MUST provide one; silently
+    falling back to plain ``RQVAE.get_indices`` is the issue #1153 failure mode.
     """
-    path = Path(tree) / "v60_export.py"
-    if not path.is_file():
+    candidates = [Path(tree) / "v60_export.py", Path(tree) / "v61_export.py"]
+    path = next((p for p in candidates if p.is_file()), None)
+    if path is None:
+        source = (Path(tree) / "train_rqvae.py").read_text(encoding="utf-8", errors="ignore")
+        if "v61_wiring" in source or "v61_export" in source:
+            raise RuntimeError(
+                f"{Path(tree).name} declares a v61 frozen-prefix adapter but none is present")
         return None
+    if str(tree) not in sys.path:
+        sys.path.insert(0, str(tree))
     spec = importlib.util.spec_from_file_location(
         "export_adapter_" + Path(tree).name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _assert_frozen(adapter, tokens):
+    """Normalize the v60 ``assert_frozen_l1`` and v61 ``assert_frozen_l12`` APIs."""
+    if hasattr(adapter, "assert_frozen_l12"):
+        return adapter.assert_frozen_l12(tokens)
+    if hasattr(adapter, "assert_frozen_l1"):
+        return adapter.assert_frozen_l1(tokens)
+    raise RuntimeError("export adapter has neither assert_frozen_l1 nor assert_frozen_l12")
 
 
 def _build_model(tree: Path, trainer, n_items: int, features=None):
@@ -248,7 +264,7 @@ def check(tree: Path, checkpoint: Path, sid: Path,
             kwargs["first_codes"] = torch.from_numpy(buckets).to(device)
     tokens = infer_tokens(model, vectors, kwargs, device)
     if adapter is not None:
-        adapter.assert_frozen_l1(tokens)
+        _assert_frozen(adapter, tokens)
 
     exported = json.loads(Path(sid).read_text(encoding="utf-8"))
     expected = np.array([[int(v) for v in exported[str(i)][:3]] for i in range(len(exported))])
@@ -268,7 +284,7 @@ def check(tree: Path, checkpoint: Path, sid: Path,
         temporary.replace(sid)
         rewritten = True
         if adapter is not None:
-            adapter.assert_frozen_l1(rows)
+            _assert_frozen(adapter, rows)
         # The table now IS the checkpoint's export: it differs on no item. The
         # trainer's own table difference stays in ``original_differing_items``.
         same_l1, same_l3, differing = agreement(tokens, tokens[:, :3])

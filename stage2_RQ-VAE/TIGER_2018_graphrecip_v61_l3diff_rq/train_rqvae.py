@@ -442,7 +442,7 @@ def main() -> None:
         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
-        target_coverage=target.coverage, t0_sha256=target.t0_sha, t_kappa_sha256=target.tk_sha, t_kappa_zero_flow=target.zero_flow, t_kappa_eta=target.eta, t_kappa_rho=target.degree_rho,
+        target_coverage=target.coverage, t0_sha256=target.t0_sha, t_kappa_sha256=target.tk_sha, t_kappa_zero_flow=target.zero_flow, t_kappa_eta=target.eta, t_kappa_rho=target.degree_rho, t_kappa_spearman=getattr(target, "degree_spearman", None),
     )
 
     print("[RecBole RQ-VAE] initializing codebooks with KMeans", flush=True)
@@ -637,6 +637,7 @@ def main() -> None:
             "t_kappa_zero_flow": target.zero_flow,
             "t_kappa_eta": target.eta,
             "t_kappa_rho": target.degree_rho,
+            "t_kappa_spearman": getattr(target, "degree_spearman", None),
                 "rqvae_checkpoint": str(CHECKPOINT),
                 "rqvae_checkpoint_sha256": _sha256_file(CHECKPOINT),
                 "run_id": globals().get("RUN_ID"),
@@ -659,6 +660,7 @@ def main() -> None:
             "t_kappa_zero_flow": target.zero_flow,
             "t_kappa_eta": target.eta,
             "t_kappa_rho": target.degree_rho,
+            "t_kappa_spearman": getattr(target, "degree_spearman", None),
             "target_coverage": target.coverage,
             "rqvae_checkpoint": str(CHECKPOINT),
             "rqvae_checkpoint_sha256": _sha256_file(CHECKPOINT),
@@ -712,6 +714,7 @@ def main() -> None:
             "t_kappa_zero_flow": target.zero_flow,
             "t_kappa_eta": target.eta,
             "t_kappa_rho": target.degree_rho,
+            "t_kappa_spearman": getattr(target, "degree_spearman", None),
             "target_coverage": target.coverage,
             "raw_shape": list(raw_tokens.shape),
             "sid_shape": list(sid.shape),

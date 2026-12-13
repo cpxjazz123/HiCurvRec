@@ -20,13 +20,13 @@
 ## Target result
 
 - reciprocal edges `3,578`; largest component `1,456`;
-- `eta=0.7120894225032312`; degree Pearson `0.29404020692198557`;
+- `eta=0.7120894225032312`; degree Pearson `0.05196849036777734`, Spearman `0.05125919896550236`;
 - `t=0.5000000000000003`; `K=64`; `tol=1e-10`;
 - `T0_sha256=bc09e02f8185bbb7896bc39a3457c9669339d759ca4dd75a54e31961e6d08d97`;
-- `T_kappa_sha256=befa200b7cdf831ce5aab9594cd51b1a82e401e76daf49b0c600bed5bcebe59a`.
+- `T_kappa_sha256=2e78078b7efb1ce1fdbaf939d4c0b5c70db1d5a4bb98cef12815d67ff7c6ba9a`.
 
 ## Boundaries
 
 No Stage2/SID/Stage3/Stage4/R2 training or evaluation was run. The target
-`.npz` remains local per repository binary policy; `target_identity.json` and
-the build script are tracked.
+`.npz` remains local per repository binary policy; `target_identity.json`,
+the `.npz` SHA, and the build script are tracked.

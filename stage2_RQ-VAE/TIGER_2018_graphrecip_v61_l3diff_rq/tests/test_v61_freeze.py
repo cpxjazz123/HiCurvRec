@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 import torch
 
 TREE = Path(__file__).resolve().parents[1]
@@ -12,6 +13,9 @@ sys.path.insert(0, str(TREE))
 import v61_wiring as W  # noqa: E402
 import v61_export as X  # noqa: E402
 import v61_l3diff as L3  # noqa: E402
+
+HOST = W.PHASE1_CKPT.is_file() and X.PHASE1_SID.is_file()
+pytestmark = pytest.mark.skipif(not HOST, reason="Phase-1 host assets are absent")
 
 
 def _config():
@@ -66,3 +70,13 @@ def test_repository_g1_checker_passes_phase1_sid():
     entry = X.run_g1_check(X.PHASE1_SID)
     assert entry["pass"] is True
     assert entry["col1_mismatches"] == 0 and entry["col2_mismatches"] == 0
+
+
+def test_zero_flow_full_sid_reproduces_phase1():
+    """With T0 and no training, the complete 3-column SID equals Phase 1."""
+    config = _config()
+    p1 = W.load_phase1(config, 768, torch.device("cpu"))
+    emb = torch.from_numpy(np.load(W._repo_root() / "stage1_GeneEmbedding/output_2018/sentence_t5.npy").astype("float32"))
+    tokens = W.encode_tokens(p1, p1, emb).cpu().numpy()
+    ref = np.asarray(X._tokens(), dtype=np.int64)
+    assert np.array_equal(tokens, ref)

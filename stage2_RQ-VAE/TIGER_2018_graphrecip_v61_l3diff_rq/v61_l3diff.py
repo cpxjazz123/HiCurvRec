@@ -79,7 +79,12 @@ def forman_orth(adjacency) -> dict:
             "stratum_means": means, "rho": corr}
 
 def curvature_weights(u, v, kappa, *, eta: float | None = None) -> tuple[np.ndarray, float]:
-    """``w=exp(-eta*|kappa|)`` with the closed eta normalization."""
+    """Signed monotonic weights ``w=exp(-eta*kappa)`` with closed eta.
+
+    The signed form is used after issue #1162 measured the unsigned absolute
+    form's Spearman degree confound at -0.32276, above the frozen 0.30 gate.
+    Constant curvature is still an exact zero-flow anchor.
+    """
     kappa = np.asarray(kappa, dtype=np.float64)
     if kappa.shape != np.asarray(u).shape or kappa.shape != np.asarray(v).shape:
         raise ValueError("edge arrays disagree")
@@ -89,7 +94,7 @@ def curvature_weights(u, v, kappa, *, eta: float | None = None) -> tuple[np.ndar
     eta = float(eta)
     if eta < 0.0:
         raise ValueError("eta must be non-negative")
-    weights = np.exp(-eta * np.abs(kappa)) if eta > 0.0 else np.ones_like(kappa)
+    weights = np.exp(np.clip(-eta * kappa, -50.0, 50.0)) if eta > 0.0 else np.ones_like(kappa)
     if weights.size == 0:
         return weights, eta
     if float(np.std(weights)) == 0.0:
@@ -98,19 +103,24 @@ def curvature_weights(u, v, kappa, *, eta: float | None = None) -> tuple[np.ndar
     return weights, eta
 
 
-def degree_confound(u, v, weights, degree) -> float:
-    """Absolute Pearson correlation of weight and degree sum; hard-fail > 0.3."""
+def _degree_stats(u, v, weights, degree) -> dict:
+    from scipy.stats import spearmanr
     weights = np.asarray(weights, dtype=np.float64)
-    if weights.size == 0 or float(np.std(weights)) == 0.0:
-        return 0.0
     dsum = np.asarray(degree)[np.asarray(u)] + np.asarray(degree)[np.asarray(v)]
-    if float(np.std(weights)) == 0.0 or float(np.std(dsum)) == 0.0:
-        return 0.0
-    rho = abs(float(np.corrcoef(weights, dsum)[0, 1]))
-    if not np.isfinite(rho) or rho > DEGREE_CORR_MAX:
-        raise ValueError(f"degree confounding |rho|={rho:.6f} exceeds {DEGREE_CORR_MAX}")
-    return rho
+    if weights.size == 0 or float(np.std(weights)) == 0.0 or float(np.std(dsum)) == 0.0:
+        return {"pearson": 0.0, "spearman": 0.0}
+    pearson = abs(float(np.corrcoef(weights, dsum)[0, 1]))
+    spearman = abs(float(spearmanr(weights, dsum).statistic))
+    if not np.isfinite(pearson) or not np.isfinite(spearman):
+        raise ValueError("non-finite degree confound")
+    if pearson > DEGREE_CORR_MAX or spearman > DEGREE_CORR_MAX:
+        raise ValueError(f"degree confounding pearson={pearson:.6f} spearman={spearman:.6f} exceeds {DEGREE_CORR_MAX}")
+    return {"pearson": pearson, "spearman": spearman}
 
+
+def degree_confound(u, v, weights, degree) -> float:
+    """Combined hard gate; returns the Pearson statistic for compatibility."""
+    return float(_degree_stats(u, v, weights, degree)["pearson"])
 
 def _laplacian(n: int, u, v, weights) -> sparse.csr_matrix:
     if len(u) == 0:
@@ -180,9 +190,21 @@ def heat_apply(laplacian, x: np.ndarray, t: float, *, k: int = K_CHEBYSHEV,
         tprev, tcur = tcur, tnext
     return np.exp(-a) * acc
 
+def _second_eigenvalue(laplacian) -> float:
+    n = laplacian.shape[0]
+    if n <= 2:
+        values = np.linalg.eigvalsh(laplacian.toarray())
+    else:
+        from scipy.sparse.linalg import eigsh
+        values = eigsh(laplacian.astype(np.float64), k=min(2, n - 1), which="LM",
+                       tol=1e-10, return_eigenvectors=False)
+    ordered = np.sort(np.asarray(values, dtype=np.float64))
+    return float(ordered[1]) if ordered.size > 1 else 0.0
+
+
 def build_target(adjacency, t0: np.ndarray, *, eta: float | None = None,
                  kappa_override: np.ndarray | None = None) -> dict:
-    """Return ``T_kappa = T0 + (H_t(kappa)-H_t(0)) T0`` and its digest."""
+    """Return ``T_kappa = T0 + (H_t(kappa)-H_t(0)) T0`` and diagnostics."""
     t0 = np.asarray(t0, dtype=np.float64)
     if t0.ndim != 2 or t0.shape[0] != adjacency.shape[0]:
         raise ValueError("T0 shape must be [nodes, dim]")
@@ -193,25 +215,35 @@ def build_target(adjacency, t0: np.ndarray, *, eta: float | None = None,
     if kappa.shape != u.shape:
         raise ValueError("kappa edge count mismatch")
     weights, eta_used = curvature_weights(u, v, kappa, eta=eta)
-    rho = degree_confound(u, v, weights, fr["degree"])
+    stats = _degree_stats(u, v, weights, fr["degree"])
     zero = bool(eta_used == 0.0 or (kappa.size > 0 and np.all(kappa == kappa[0])))
     if zero:
-        return {"schema": "genrec.issue1161.l3diff/1", "T0": t0, "T_kappa": t0.copy(),
-                "T0_sha256": _sha(t0), "T_kappa_sha256": _sha(t0), "zero_flow": True,
-                "eta": eta_used, "degree_rho": rho, "edges": int(u.size),
-                "t": None, "K": K_CHEBYSHEV, "tol": CHEBYSHEV_TOL}
-    weights0 = np.ones_like(weights)
-    l0 = _laplacian(a.shape[0], u, v, weights0)
-    lk = _laplacian(a.shape[0], u, v, weights)
-    t = spectral_time(l0)
-    lambda_max = 1.0 / t if t > 0.0 else 0.0
-    h0 = heat_apply(l0, t0, t, lambda_max=lambda_max)
-    hk = heat_apply(lk, t0, t, lambda_max=lambda_max)
-    target = t0 + (hk - h0)
+        target = t0.copy()
+        t = 0.0
+        lambda_max = 0.0
+        lambda2 = 0.0
+    else:
+        weights0 = np.ones_like(weights)
+        l0 = _laplacian(a.shape[0], u, v, weights0)
+        lk = _laplacian(a.shape[0], u, v, weights)
+        t = spectral_time(l0)
+        lambda_max = 1.0 / t if t > 0.0 else 0.0
+        lambda2 = _second_eigenvalue(l0)
+        h0 = heat_apply(l0, t0, t, lambda_max=lambda_max)
+        hk = heat_apply(lk, t0, t, lambda_max=lambda_max)
+        target = t0 + (hk - h0)
+    diff = target - t0
+    norm_t0 = float(np.linalg.norm(t0))
+    rel_norm = float(np.linalg.norm(diff) / norm_t0) if norm_t0 > 1e-30 else 0.0
+    moved = float(np.mean(np.any(np.abs(diff) > 1e-12, axis=1))) if diff.size else 0.0
     return {"schema": "genrec.issue1161.l3diff/1", "T0": t0, "T_kappa": target,
-            "T0_sha256": _sha(t0), "T_kappa_sha256": _sha(target), "zero_flow": False,
-            "eta": eta_used, "degree_rho": rho, "edges": int(u.size),
-            "t": t, "K": K_CHEBYSHEV, "tol": CHEBYSHEV_TOL}
+            "T0_sha256": _sha(t0), "T_kappa_sha256": _sha(target), "zero_flow": zero,
+            "eta": eta_used, "degree_rho": stats["pearson"],
+            "degree_spearman": stats["spearman"], "edges": int(u.size),
+            "t": None if zero else t, "lambda_max": lambda_max, "lambda2": lambda2,
+            "relative_target_norm": rel_norm, "moved_fraction": moved,
+            "weight_rule": "exp(-eta*kappa)", "signed_curvature": True,
+            "K": K_CHEBYSHEV, "tol": CHEBYSHEV_TOL}
 
 
 def l3_target_loss(head, features, target, valid, *, weight: float = 1.0):

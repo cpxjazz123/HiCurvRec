@@ -7,6 +7,6 @@
    residual), `v61_target.py`, `v61_export.py` (G1), and rewired the trainer.
 3. Built the target offline from the Phase-1 target and the reciprocal graph:
    9,922 items, 2,052 valid, 3,578 edges, largest component 1,456,
-   eta 0.712089, degree rho 0.294040, t 0.5.
-4. Ran `pytest .../tests`: 76 passed.
+   eta 0.712089, signed-weight Pearson 0.05196849, Spearman 0.05125920, t 0.5.
+4. Ran `pytest .../tests`: 77 passed; Stage2 identity tests: 14 passed.
 5. No Stage2/SID/Stage3/Stage4/R2; no rerun, rerank, or tuning.

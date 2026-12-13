@@ -76,3 +76,16 @@ class BindingAuditTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class V61AdapterDiscoveryTests(unittest.TestCase):
+    def test_v61_adapter_is_discovered_and_missing_adapter_refuses(self):
+        tree = export_check.REPO / "stage2_RQ-VAE/TIGER_2018_graphrecip_v61_l3diff_rq"
+        adapter = export_check._load_export_adapter(tree)
+        self.assertTrue(hasattr(adapter, "assert_frozen_l12"))
+        with tempfile.TemporaryDirectory() as name:
+            fake = Path(name) / "tree"
+            fake.mkdir()
+            (fake / "train_rqvae.py").write_text("import v61_wiring\n", encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                export_check._load_export_adapter(fake)

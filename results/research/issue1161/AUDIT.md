@@ -2,43 +2,30 @@
 
 ## Scope
 
-Implemented `TIGER_2018_graphrecip_v61_l3diff_rq` as a copy of the frozen
-`euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq` tree. No Stage2, SID,
-Stage3, Stage4, R2, training, or evaluation was run.
+Implemented `TIGER_2018_graphrecip_v61_l3diff_rq` from the frozen
+`euclidean_5motif/TIGER_2018_graphrecip_k64_base_rq` tree. No training,
+Stage2/SID/Stage3/Stage4/R2, rerank, or tuning was run.
 
-## Mechanism audit
+## Final target (signed-weight repair, issue #1162)
 
-| requirement | implementation |
-|---|---|
-| curvature is `F_orth`, not raw F | `v61_l3diff.forman_orth`: `F=4-di-dj+3T`, then subtract the degree-pair stratum mean |
-| weighted graph | `w_e=exp(-eta*|kappa_e|)`, mean-normalized, constant weights forced to 1 |
-| `eta` closed form | `1/mean(|kappa|)`, or 0 when mean is zero; constant-curvature weights collapse to 1 |
-| degree gate | `degree_confound` raises above `|rho| > 0.3`; measured `0.294040` on the reciprocal graph |
-| normalized Laplacian | `L=I-D^-1/2 W D^-1/2` |
-| spectral time | `t=1/lambda_max(L(0))`, fixed `eigsh(..., k=1, which='LM', tol=1e-10)` |
-| heat kernel | fixed Chebyshev `K=64`; compared with `scipy.linalg.expm` on the reciprocal graph's 1,456-node largest component, max error `<=1e-10` |
-| target | `T_kappa=T0+(H_t(kappa)-H_t(0))T0`; invalid rows zeroed |
-| L1/L2 freeze | `v61_wiring.frozen_prefix` uses the frozen Phase-1 encoder and both frozen levels; only the L3 residual/encoder/decoder/head are trainable |
-| G1 | `v61_export.assert_frozen_l12` and `run_g1_check` reject any col1/col2 mismatch |
-| model files | `model/*.py` 4/4 byte-identical to baseline; test enforces it |
+- reciprocal forward graph: 3,578 edges; largest component 1,456;
+- `eta=0.7120894225`; Pearson degree confound `0.05196849`, Spearman `0.05125920`;
+- `t=0.5000000000`, `lambda_max=2.0`, `lambda2=2.0`;
+- anti-idle: `||T_kappa-T0||/||T0||=0.08148059`, moved fraction `0.15924209`;
+- `T0_sha256=bc09e02f...`, `T_kappa_sha256=2e78078b...`, digest `bbb04f2d...`;
+- target `.npz` is a local generated artifact (binary policy); its SHA is
+  recorded in `target_identity.json`; identity and build script are tracked.
 
-## Target evidence
+## Tests
 
-`results/research/issue1161/target/target_identity.json`:
+- candidate tree: **77 passed**; 1,456-node reciprocal component Chebyshev vs
+  `expm <=1e-10`.
+- zero-flow: `eta=0`, all-zero, constant -> `T_kappa=T0`; full 3-column SID
+  reproduces Phase 1 in the zero-flow test.
+- Stage2 identity: **14 passed**, including v61 adapter discovery and the
+  no-silent-fallback regression.
+- `model/*.py` 4/4 byte-identical; G1 v60g control `col1=0`, `col2=7,127`.
 
-- edges `3,578`, reciprocal graph; largest component `1,456`;
-- `eta=0.7120894225`, `degree_rho=0.2940402070`;
-- `t=0.5000000000`, `K=64`, tolerance `1e-10`;
-- `T0_sha256=bc09e02f...`, `T_kappa_sha256=befa200b...`;
-- zero-flow target `/npz` is false for the active path; the zero-flow tests cover `eta=0`, all-zero, and all-constant curvature.
+## Boundary
 
-The local target `.npz` is not committed (repository binary rule); the identity
-and build script are committed so it can be rebuilt.
-
-## Verification
-
-- `76 passed` in the candidate test suite.
-- `test_heat_apply_matches_scipy_expm_on_largest_1456_component` passes at `<=1e-10`.
-- zero-flow tests pass with `array_equal`.
-- G1 unit and repository-checker tests pass.
-- `model/*.py` hash test passes.
+No Stage2/SID/Stage3/Stage4/R2 training or evaluation; no rerank, no tuning.

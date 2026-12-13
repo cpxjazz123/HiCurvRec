@@ -13,6 +13,8 @@ ROOT = TREE.parents[1]
 sys.path.insert(0, str(TREE))
 import v61_l3diff as M  # noqa: E402
 import v61_target as T  # noqa: E402
+
+TARGET_PRESENT = T.V61Target.__module__ and Path(T.ROOT.joinpath(*T.TARGET_REL)).is_file()
 import graphrecip as GR  # noqa: E402
 
 
@@ -111,6 +113,7 @@ def test_trainer_wiring_uses_v61_target_and_g1():
         assert token in source, token
 
 
+@pytest.mark.skipif(not TARGET_PRESENT, reason="v61 target artifact is absent")
 def test_built_target_identity_is_consistent_when_present():
     identity_path = ROOT / "results/research/issue1161/target/target_identity.json"
     target_path = ROOT / "results/research/issue1161/target/v61_l3diff_coords.npz"
