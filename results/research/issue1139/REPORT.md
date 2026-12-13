@@ -37,4 +37,6 @@ training path was changed. No Stage2/SID/Stage3/Stage4/R2/training was run.
 | training | not run |
 
 The clean worktree test log is
-`results/research/issue1139/clean_checkout_pytest_rs.log`.
+`results/research/issue1139/clean_checkout_pytest_rs.log`; a committed text
+equivalent is `CLEAN_CHECKOUT_SKIP.txt`. Independent audit receipt:
+`results/research/issue1139/AUDIT_1139.md` (PASS).

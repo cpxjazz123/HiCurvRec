@@ -9,3 +9,4 @@ Closed after evidence-chain correction.
   `git_reproducible=false`, moved threshold/mean displacement, beta=0 count and
   beta/mean-degree rho.
 - Target SHA/digest unchanged; model 4/4; no Stage2/SID/Stage3/Stage4/R2/training.
+- Independent audit `V58Audit3`: **PASS**; receipt `AUDIT_1139.md`.

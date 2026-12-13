@@ -36,6 +36,12 @@ results/research/issue956/graphrecip_k64_base_coords.npz
 host-local, not clean-checkout reproducible. `COMMENT_2.md` carries an explicit
 correction to the earlier E1 PASS claim.
 
+## Independent audit
+
+`V58Audit3` returned **PASS** on all five #1139 checks: clean-checkout skip,
+no false E1 PASS, portable command, identity disclosure, and unchanged target
+math. Receipt: `results/research/issue1139/AUDIT_1139.md`.
+
 ## Disclosure
 
 | field | value |
