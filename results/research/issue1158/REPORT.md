@@ -10,13 +10,16 @@
 - Machine-checkable G1 script (`g1_check.py`). Control: v60g has L1 0 mismatches
   but L2 7,127 mismatches, so it fails G1 as expected.
 - v61 hypothesis template (`V61_TEMPLATE.md`) with the six required fields.
+- **Complete v61 hypothesis** (`V61_HYPOTHESIS.md`): Curvature-Consistent L3
+  Residual Reassignment (CC-L3R), with frozen L1/L2 columns and L3-only
+  curvature assignment. It is non-tuning, Stage-2-only, and has explicit
+  zero-flow and falsification rules.
 
 ## Issue state
 
-**OPEN by design.** The issue explicitly says it may close only after a complete
-G1-G4 hypothesis is submitted. No such hypothesis exists yet, so closing now
-would violate the tracker's own admission rule. This is not an implementation
-failure and no training is authorized.
+**Closeable: COMPLETE_READY_FOR_V61_IMPLEMENTATION.** The issue's condition
+(“complete G1-G4 hypothesis”) is now satisfied by `V61_HYPOTHESIS.md`. This does
+not authorize a training run; v61 implementation is the next segment.
 
 ## Boundaries
 

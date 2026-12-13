@@ -1,0 +1,15 @@
+{
+  "schema": "genrec.issue1158.v61_hypothesis/1",
+  "issue": 1158,
+  "name": "v61_l3curv_frozen12",
+  "stage2_only": true,
+  "non_tuning": true,
+  "gates": {
+    "G1": {"col1_mismatches": 0, "col2_mismatches": 0, "col3_allowed": true},
+    "G2": {"L1_jaccard": 1.0, "L2_jaccard": 1.0, "L3_jaccard": "measured_lt_1"},
+    "G3": {"per_query_dump_required_for_attribution": true, "count_only_status": "ATTRIBUTION_UNDERPOWERED"},
+    "G4": {"tradeoff": "v60 changed L2 and lost L1; v61 freezes L1/L2 and changes only L3", "falsifier": "L1 hits < 11604"}
+  },
+  "zero_flow": "lambda=0 reproduces Phase-1 L3 assignment bitwise",
+  "training_authorized": false
+}
