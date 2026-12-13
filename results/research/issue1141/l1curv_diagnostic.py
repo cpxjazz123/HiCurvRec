@@ -69,6 +69,26 @@ def main() -> None:
     main_labels = main.pop("labels")
     base_cut = LC.cut_value(base_l1, edges)
     moved_main = moved_set(main_labels, base_l1, active)
+    incident_sum = np.zeros(len(base_l1), dtype=np.float64)
+    incident_count = np.zeros(len(base_l1), dtype=np.float64)
+    np.add.at(incident_sum, edges["rows"], edges["fhat"])
+    np.add.at(incident_sum, edges["cols"], edges["fhat"])
+    np.add.at(incident_count, edges["rows"], 1.0)
+    np.add.at(incident_count, edges["cols"], 1.0)
+    incident = incident_sum / np.maximum(incident_count, 1.0)
+    moved_idx = np.asarray(sorted(moved_main), dtype=np.int64)
+    active_vals = incident[active]
+    q25, q75 = np.quantile(active_vals, [0.25, 0.75])
+    main["curvature_consistency"] = {
+        "moved_mean_incident_fhat": float(incident[moved_idx].mean()) if moved_idx.size else None,
+        "active_mean_incident_fhat": float(active_vals.mean()),
+        "moved_mean_abs_incident_fhat": float(np.abs(incident[moved_idx]).mean()) if moved_idx.size else None,
+        "active_mean_abs_incident_fhat": float(np.abs(active_vals).mean()),
+        "moved_top_quartile_fraction": float(np.mean(incident[moved_idx] >= q75)) if moved_idx.size else None,
+        "moved_bottom_quartile_fraction": float(np.mean(incident[moved_idx] <= q25)) if moved_idx.size else None,
+        "active_fhat_q25": float(q25),
+        "active_fhat_q75": float(q75),
+    }
 
     rng = np.random.default_rng(SEED)
     cut = np.asarray(edges["cut_cost"], dtype=np.float64)
@@ -157,6 +177,7 @@ def main() -> None:
         f"- graph edges `{edges['n_edges']}`, nodes `{result['graph']['n_nodes']}`; "
         f"rho(cut, degree) `{edges['rho_cut_degree']:.6f}`; clip `{edges['clip_fraction']:.6f}`.",
         f"- eta `{eta:.6f}`; active items `{active.sum()}`; base L1 unique `{result['base_l1_unique']}`.",
+        f"- moved mean incident Fhat `{main['curvature_consistency']['moved_mean_incident_fhat']:.6f}` vs active `{main['curvature_consistency']['active_mean_incident_fhat']:.6f}`; top-quartile share `{main['curvature_consistency']['moved_top_quartile_fraction']:.6f}`.",
         "",
         "| run | cut reduction | original-cut reduction | reassigned | fraction | Jaccard moved |",
         "|---|---:|---:|---:|---:|---:|",
