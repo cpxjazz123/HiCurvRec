@@ -118,18 +118,6 @@ def _git_head() -> str:
     return value
 
 
-def _require_source_identity(expected_commit: str | None = None) -> str | None:
-    """Reject a workspace whose pinned commit disagrees with the live HEAD."""
-    import os
-    pinned = os.environ.get("GENREC_GIT_COMMIT")
-    if not pinned:
-        return expected_commit
-    live = expected_commit or _git_head()
-    if live != pinned:
-        raise RuntimeError(f"GENREC_GIT_COMMIT mismatch: workspace={pinned} live={live}")
-    return pinned
-
-
 def _assert_source_matches_head(head: str) -> None:
     """Compare the live or frozen source closure with the exact git HEAD."""
     import subprocess
