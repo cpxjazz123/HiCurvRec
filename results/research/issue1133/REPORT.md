@@ -1,5 +1,10 @@
 # Issue #1133 report - v55 Forman-heat pilot
 
+> **DEFECT NOTE (2026-12-13, issue #1137):** the curvature used here is the custom
+> `F = 2 - #triangles`; it is **not** standard augmented Forman-Ricci
+> (`F = 4 - d_i - d_j + 3T`). The v55/v56 results are evidence only for the
+> custom `2-T` curvature and must not be cited as Forman-Ricci evidence.
+
 ## Result
 
 **NEGATIVE.** One authorized single-card run; no Stage4/R2/replay/multi-seed.

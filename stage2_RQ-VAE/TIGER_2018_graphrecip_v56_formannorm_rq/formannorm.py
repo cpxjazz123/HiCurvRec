@@ -13,6 +13,10 @@ For each weak component C of the fixed reciprocal graph:
 
 The uniform zero mode 1 is exact, so P0_C Z is preserved by the heat kernel.
 beta_C=0 is Phase 1 bitwise.  A zero-Forman graph loads Phase 1 bitwise.
+
+DEFECT NOTE (issue #1137): this module computes the custom 2-T curvature.
+It is NOT standard augmented Forman-Ricci (F=4-d_i-d_j+3T); do not cite
+v55/v56 results as Forman evidence.
 """
 from __future__ import annotations
 
