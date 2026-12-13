@@ -278,7 +278,11 @@ def check(tree: Path, checkpoint: Path, sid: Path,
     if differing and rewrite:
         extend = getattr(trainer, "_extend_collisions", None)
         sizes = list(config_sizes(trainer))
-        rows = extend(tokens[:, :3], sizes) if extend else tokens[:, :3]
+        if adapter is not None and hasattr(adapter, "extend_anchor_collisions"):
+            rows = adapter.extend_anchor_collisions(
+                tokens[:, :3], adapter._phase1_full(), adapter._default_anchor(), sizes)
+        else:
+            rows = extend(tokens[:, :3], sizes) if extend else tokens[:, :3]
         backup = sid.parent / "item_sids.trainer.json"
         if not backup.is_file():
             backup.write_text(sid.read_text(encoding="utf-8"), encoding="utf-8")

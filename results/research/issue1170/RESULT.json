@@ -1,0 +1,51 @@
+{
+  "schema": "genrec.issue1170.result/1",
+  "test_final": "results/stage3_T5Train/TIGER_2018_graphrecip_v62_prefanchor_rq/logs/Amazon_2018_Instruments/Dec-14-2026_05-31-29/test_final.json",
+  "sid_sha256": "1aed23ed9ba04d4bb173834d37a7a5dd545b0c708d03bd877161acdf7b3cc833",
+  "stage3_run_id": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_graphrecip_v62_prefanchor_rq/logs/Amazon_2018_Instruments/Dec-14-2026_05-31-29",
+  "n_eval": 24772,
+  "layer_hits": {
+    "L1": 10364,
+    "L2": 3134,
+    "L3": 2391,
+    "full": 1897,
+    "L1_first_loss": 14408,
+    "L2_first_loss": 21638,
+    "L3_first_loss": 22381,
+    "L2_given_L1": 0.3023928984947897,
+    "L3_given_L2": 0.7629227823867263
+  },
+  "test_recall@10": 0.07657839496205393,
+  "baseline": {
+    "schema": "genrec.issue1156.baseline_layers/1",
+    "trace": "results/stage3_T5Train/TIGER_2018_graphrecip_k64_base_rq/logs/Amazon_2018_Instruments/Dec-10-2026_05-53-27/decode_trace.npz",
+    "n_eval": 24772,
+    "L1": 11604,
+    "L2": 3732,
+    "L3": 2788,
+    "full": 2136,
+    "L2|L1": 0.3216132368148914,
+    "L3|L2": 0.7470525187566989,
+    "full|L3": 0.7661406025824964
+  },
+  "delta": {
+    "L1": -1240,
+    "L2": -598,
+    "L3": -397,
+    "full": -239
+  },
+  "ratios": {
+    "L2|L1": 0.3023928984947897,
+    "L3|L2": 0.7629227823867263,
+    "full|L3": 0.793391886240067
+  },
+  "status": "V62_PREFIX_LEAK",
+  "label": "NEGATIVE_VALID",
+  "pass_l1": false,
+  "pass_full": false,
+  "count_only": true,
+  "half_split": {
+    "status": "NOT_AVAILABLE_COUNT_ONLY",
+    "reason": "COUNT_ONLY has no per-query predictions"
+  }
+}
