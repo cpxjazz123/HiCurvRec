@@ -242,7 +242,8 @@ def test_real_graph_precheck_nonidle_and_degree_confound():
     t63, pmeta = V.prefix_cell_permutation(t0, out, sid[:, :2], valid)
     moved = int(np.any(t63 != t0, axis=1).sum())
     rel_norm = float(np.linalg.norm(t63 - t0) / max(float(np.linalg.norm(t0)), 1e-30))
-    assert moved > 0 and rel_norm > 0.0
+    assert moved == 72
+    assert abs(rel_norm - 0.06066315648260001) <= 1e-12
     assert pmeta["moved_rows"] == moved
 
 
