@@ -47,12 +47,10 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
 
 from model import RQVAE
-from graphcoord import GraphTarget, build_readout, graph_coordinate_loss, load_adjacency
 import v61_l3diff as D61
 import v61_wiring as W61
 import v61_target as V61T
 import v61_export as VX
-import graphrecip as GM3
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
