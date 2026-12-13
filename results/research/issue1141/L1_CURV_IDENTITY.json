@@ -1,0 +1,52 @@
+{
+  "schema": "genrec.issue1141.l1curv_identity/1",
+  "issue": 1141,
+  "arm": "TIGER_2018_graphrecip_v59_l1curv_rq",
+  "base_arm": "TIGER_2018_graphrecip_k64_base_rq",
+  "target": {
+    "path": "results/research/issue956/graphrecip_k64_base_coords.npz",
+    "sha256": "e0bb9189e6db2dfa755770a63efec0e61ee915ad0f1a6cf2cc0b015994cf6f23",
+    "digest": "49c1d01c69f3eae544dd35c2f3a0760d9333f1f855856be0674c94fb11ee7130",
+    "valid": 2052,
+    "changed": false
+  },
+  "graph": {
+    "path": "assets/behavior_graph_2018/forward.npz",
+    "sha256": "775f99b72897e3b3045d81b31fc0432f5e936da2aec3b1eb67524ba6267ba0fc",
+    "reciprocal": true,
+    "nodes": 2052,
+    "edges": 3578
+  },
+  "curvature": {
+    "formula": "F=4-d_i-d_j+3T; F_orth=F-mean(F|degree-pair); Fhat=F_orth/mean|F_orth|",
+    "scale": 1.4043180089442522,
+    "rho_cut_degree": 0.05123762420047755,
+    "clip": 3.0,
+    "clip_fraction": 0.029066517607602014
+  },
+  "assignment": {
+    "component": "L1 hard prefix only",
+    "eta": 59.35965210196984,
+    "eta_mode": "mean_nearest_sq / mean_cut_cost",
+    "capacity": 172,
+    "max_sweeps": 20,
+    "gate": {"min_reassign_fraction": 0.03, "max_reassign_fraction": 0.10, "min_cut_reduction": 0.05}
+  },
+  "diagnostic": {
+    "active_items": 2052,
+    "base_l1_unique": 250,
+    "reassigned_items": 1057,
+    "reassigned_fraction": 0.5151072124756335,
+    "cut_before": 3874.6189472313,
+    "cut_after": 1710.6143022540423,
+    "cut_reduction": 0.5585077331342733,
+    "global_shuffle_cut_reduction": 0.5324876803503918,
+    "degree_matched_cut_reduction": 0.489140170768816,
+    "advantage": 0.02602005278388142,
+    "jaccard_global_shuffle": 0.7634228187919463,
+    "jaccard_degree_matched": 0.8592788038698329,
+    "conclusion": "UNSTABLE"
+  },
+  "tests": {"full_tree_passed": 72, "l1curv_passed": 8},
+  "training": "not_run"
+}
