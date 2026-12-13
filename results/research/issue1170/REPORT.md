@@ -15,8 +15,7 @@ the Stage-1 behaviour gate.
 | R@10 | — | 0.07657839496 | — |
 
 Classification: `V62_PREFIX_LEAK` (L1 below the frozen `11,604` guard) and
-`NEGATIVE_VALID` (full also below `2,136`). The L2 gain cannot compensate for
-the L1 loss; v62 is stopped and must not be rerun, tuned, or sent to Stage4/R2.
+`NEGATIVE_VALID` (full also below `2,136`). L2 and L3 also regress, so v62 cannot compensate for the L1 loss; v62 is stopped and must not be rerun, tuned, or sent to Stage4/R2.
 
 ## Stage2
 
