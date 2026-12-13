@@ -11,3 +11,6 @@
   `eta=59.359652`; reassigned 0.515107; cut reduction 0.558508.
 - Controls: global shuffle own-cut 0.532488, degree-matched 0.489140.
 - Conclusion: UNSTABLE; no training.
+- Removed the pre-implementation stale undirected-graph diagnostic
+  (`run_diag.py`, `L1_CURV_DIAGNOSTIC.json`); it used the old API and is
+  superseded by the reciprocal-graph `l1curv_diagnostic.py` / `L1_CURV_PRIOR.json`.
