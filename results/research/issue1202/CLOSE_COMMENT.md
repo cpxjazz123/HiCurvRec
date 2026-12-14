@@ -1,7 +1,8 @@
-Issue #1202 completed without training.
+Issue #1202 completed (Stage-2 only, no training).
 
-- Event-level split restored: construction uses early train rows and excludes evaluation keys; support/evaluation are disjoint (support overlap 2,104 is from earlier events, not the support rows).
-- Host k=7; groups 2/3 both 68,927 edges with 7 uniform backfills; target hashes differ (group3 `e7f803a6...`).
-- Added end-to-end `build_issue1196.main()` wiring test with non-empty backfill.
-- #1196 52 passed in 27.39s / no-host 48+3 skipped; #1197 45 passed in 8.93s.
-- #1196/#1197/#1200/#1201 receipts pass; no training/Stage2/3/4/SID/eval/replay.
+- Event-level split restores nonempty backfill: construction 74,565; support overlap 2,104; k=7.
+- Evaluation pairs colliding with construction (1,482) are removed from offline evaluation; final pairs 20,189.
+- Groups: 68,920 / 68,927 / 68,927; 7 uniform backfills each for group 2/3.
+- Candidate 52 passed / 27.39s; reference 6 passed / 1.60s; no-host 48 passed / 4 skipped / 6.92s.
+- #1196/#1197/#1200/#1201 receipts verified.
+- No Stage2/SID/Stage3/Stage4/R2/training/Stage3 evaluation/replay.

@@ -1,31 +1,39 @@
 {
   "issue": 1202,
   "state": "DONE_NO_TRAINING",
+  "infra_mode": "FROZEN",
   "constraints": {
     "training": false,
     "stage2": false,
     "stage3": false,
     "stage4": false,
     "sid_export": false,
-    "replay": false
+    "replay": false,
+    "stage3_evaluation": false
   },
-  "construction_edges": 74565,
-  "support_edges_in_construction": 2104,
-  "evaluation_edges_excluded_from_construction": 1482,
-  "k": 7,
-  "group3_target_sha256": "e7f803a69293f1b8bea88eaa9378de60e4695971b6f2224c2b57f35255e9024c",
+  "construction": {
+    "edges": 74565,
+    "support_edges_in_construction": 2104,
+    "evaluation_edges_in_construction": 1482,
+    "evaluation_pairs": 20189,
+    "base_edges": 68920,
+    "filtered_edges": 5645,
+    "low_curvature_edges": 1729,
+    "k": 7
+  },
+  "groups": {
+    "group1_edges": 68920,
+    "group2_edges": 68927,
+    "group3_edges": 68927,
+    "group2_backfill": 7,
+    "group3_backfill": 7,
+    "group3_target_sha256": "e7f803a69293f1b8bea88eaa9378de60e4695971b6f2224c2b57f35255e9024c"
+  },
   "tests": {
-    "issue1196": "51 passed in 7.61s",
-    "issue1197": "45 passed in 8.93s"
+    "candidate_full": {"passed": 52, "failed": 0, "duration_s": 27.39},
+    "reference": {"passed": 6, "failed": 0, "duration_s": 1.60},
+    "no_host_assets": {"passed": 48, "skipped": 4, "duration_s": 6.92}
   },
-  "full_tests": {
-    "passed": 52,
-    "failed": 0,
-    "duration_s": 27.39
-  },
-  "no_host_assets": {
-    "passed": 48,
-    "skipped": 4,
-    "duration_s": 6.92
-  }
+  "model_files_byte_identical": 4,
+  "codebook_sizes": [256, 256, 256]
 }
