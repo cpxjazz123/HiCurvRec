@@ -736,6 +736,10 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
     directory name is derived from the SID's own location. The trainer still
     receives no command-line arguments.
     """
+    if expected_sha is None or not str(expected_sha).strip():
+        return {"started": False,
+                "refused": "sha lock: expected_sha is required for a formal launch",
+                "expected_sha": expected_sha}
     try:
         sha_lock = assert_clean_expected_sha(REPO, expected_sha)
     except ShaLockError as exc:
@@ -932,7 +936,7 @@ TOOLS = {
     "stage3_start": {
         "fn": tool_stage3_start,
         "args": {"item_sids": "string, optional", "waive_collision": "boolean, optional",
-                 "allow_binding_drift": "boolean, optional"},
+                 "allow_binding_drift": "boolean, optional", "expected_sha": "string"},
         "description": "Start one formal Stage3 run for a Stage2 SID after the collision "
         "gate and archive-binding check; the trainer starts immediately.",
     },

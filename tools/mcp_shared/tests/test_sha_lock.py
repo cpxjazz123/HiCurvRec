@@ -47,3 +47,15 @@ def test_bad_sha_format_fails_closed(tmp_path):
     repo, _ = _repo(tmp_path)
     with pytest.raises(ShaLockError, match="full 40"):
         assert_clean_expected_sha(repo, "abc")
+
+
+def test_missing_expected_sha_fails_closed(tmp_path):
+    repo, _ = _repo(tmp_path)
+    with pytest.raises(ShaLockError, match="required"):
+        assert_clean_expected_sha(repo, None)
+
+
+@pytest.mark.parametrize("value", [None, "", "   "])
+def test_missing_sha_fails_closed(value):
+    with pytest.raises(ShaLockError, match="required"):
+        assert_clean_expected_sha(Path("."), value)

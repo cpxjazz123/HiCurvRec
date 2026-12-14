@@ -643,7 +643,7 @@ def run_stage2_smoke(
     }
 
 
-def tool_stage2_start(source_dir: str, verification_id: str = "", expected_sha: str = "") -> dict:
+def tool_stage2_start(source_dir: str, verification_id: str = "", expected_sha: str | None = None) -> dict:
     """Launch a Stage2 run.
 
     The sub-agents that authored the independent verification suites were removed,
@@ -652,17 +652,6 @@ def tool_stage2_start(source_dir: str, verification_id: str = "", expected_sha: 
     entrypoint, the GPU layout probe, the frozen source snapshot); the formal
     trainer starts immediately, with no pre-run smoke or determinism probe.
     """
-    if expected_sha:
-        try:
-            actual_sha = _require_git_head()
-            dirty = subprocess.check_output(
-                ["git", "-C", str(REPO), "status", "--porcelain"], text=True).strip()
-        except (OSError, subprocess.CalledProcessError, RuntimeError) as exc:
-            return {"started": False, "refused": "SHA lock unavailable: " + str(exc)}
-        if actual_sha != expected_sha:
-            return {"started": False, "refused": f"HEAD {actual_sha} != expected_sha {expected_sha}"}
-        if dirty:
-            return {"started": False, "refused": "worktree is dirty; expected_sha lock refused"}
     try:
         sha_lock = assert_clean_expected_sha(REPO, expected_sha)
     except ShaLockError as exc:

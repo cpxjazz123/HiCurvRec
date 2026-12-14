@@ -20,6 +20,12 @@ PASS = re.compile(
     r"(?:, \d+ (?:warning|warnings|error|errors|skipped))?"
     r" in (?P<duration>\d+(?:\.\d+)?)s"
 )
+AUX = re.compile(
+    r"(?P<passed>\d+) passed"
+    r"(?:, (?P<skipped>\d+) skipped)?"
+    r"(?:, \d+ (?:warning|warnings|error|errors))?"
+    r" in (?P<duration>\d+(?:\.\d+)?)s"
+)
 
 
 class ReceiptGenerationError(RuntimeError):
@@ -37,11 +43,22 @@ def parse(path: Path) -> dict:
             "duration_s": float(match.group("duration"))}
 
 
+def parse_aux(path: Path) -> dict:
+    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    matches = list(AUX.finditer(text))
+    if not matches:
+        raise ReceiptGenerationError(f"no pytest summary in auxiliary log {path}")
+    match = matches[-1]
+    return {"path": str(Path(path).name), "passed": int(match.group("passed")),
+            "skipped": int(match.group("skipped") or 0),
+            "duration_s": float(match.group("duration"))}
+
+
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _write_status(receipt: Path, parsed: dict) -> None:
+def _write_status(receipt: Path, parsed: dict, aux: dict | None = None) -> None:
     status_path = receipt / "STATUS.json"
     if status_path.is_file():
         status = json.loads(status_path.read_text(encoding="utf-8"))
@@ -52,15 +69,21 @@ def _write_status(receipt: Path, parsed: dict) -> None:
         "failed": parsed["failed"],
         "duration_s": parsed["duration_s"],
     }
+    if aux is not None:
+        status["no_host_assets"] = aux
     status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
 
 
-def _write_narrative(receipt: Path, parsed: dict, exit_code: int) -> None:
+def _write_narrative(receipt: Path, parsed: dict, exit_code: int,
+                     aux: dict | None = None) -> None:
     text = (
         "# Receipt\n\n"
         f"- {parsed['passed']} passed in {parsed['duration_s']:.2f}s\n"
         f"- exit code: {exit_code}\n"
     )
+    if aux is not None:
+        text += (f"- no-host assets: {aux['passed']} passed, "
+                 f"{aux['skipped']} skipped in {aux['duration_s']:.2f}s\n")
     for name in ("REPORT.md", "RUN_LOG.md"):
         (receipt / name).write_text(text, encoding="utf-8")
 
@@ -85,7 +108,8 @@ def _write_manifests(receipt: Path, repo: Path, sources: tuple[str, ...] = ()) -
 
 
 def generate(receipt: Path | str, command: str, *, repo: Path | str | None = None,
-             stage: bool = True, sources: tuple[str, ...] = ()) -> dict:
+             stage: bool = True, sources: tuple[str, ...] = (),
+             aux_log: str | None = None) -> dict:
     """Run ``command`` once and derive every receipt artifact from its log."""
     receipt = Path(receipt).resolve()
     root = Path(repo).resolve() if repo is not None else Path.cwd().resolve()
@@ -95,8 +119,14 @@ def generate(receipt: Path | str, command: str, *, repo: Path | str | None = Non
                                capture_output=True, text=True)
     log.write_text(completed.stdout + completed.stderr, encoding="utf-8")
     parsed = parse(log)
-    _write_status(receipt, parsed)
-    _write_narrative(receipt, parsed, completed.returncode)
+    aux = None
+    if aux_log is not None:
+        aux_path = Path(aux_log)
+        if not aux_path.is_absolute():
+            aux_path = root / aux_path
+        aux = parse_aux(aux_path)
+    _write_status(receipt, parsed, aux)
+    _write_narrative(receipt, parsed, completed.returncode, aux)
     _write_manifests(receipt, root, sources)
     if stage:
         subprocess.run(["git", "-C", str(root), "add", "--", str(receipt), *sources], check=True)
@@ -121,10 +151,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-stage", action="store_true")
     parser.add_argument("--source", action="append", default=[],
                         help="additional tracked source path to hash in the receipt")
+    parser.add_argument("--aux-log", default=None,
+                        help="optional no-host pytest log to summarize in the receipt")
     args = parser.parse_args(argv)
     try:
         result = generate(args.dir, args.command, repo=args.repo,
-                          stage=not args.no_stage, sources=tuple(args.source))
+                          stage=not args.no_stage, sources=tuple(args.source),
+                          aux_log=args.aux_log)
     except (OSError, ValueError, KeyError, ReceiptGenerationError) as exc:
         print(f"receipt generation failed: {exc}", file=sys.stderr)
         return 1

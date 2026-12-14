@@ -30,8 +30,10 @@ def test_a_new_top_level_sid_is_refused_before_dispatch():
              mock.patch.object(server, "record_sid_layers",
                                return_value={"passed": True}), \
              mock.patch.object(server, "stage3_sid_quality",
-                               return_value={"allow": True, "collision": 0.0}):
-            result = server.tool_stage3_start(str(sid))
+                               return_value={"allow": True, "collision": 0.0}), \
+             mock.patch.object(server, "assert_clean_expected_sha",
+                               return_value={"locked": True}):
+            result = server.tool_stage3_start(str(sid), expected_sha="a" * 40)
     finally:
         shutil.rmtree(folder)
     assert result["started"] is False, result

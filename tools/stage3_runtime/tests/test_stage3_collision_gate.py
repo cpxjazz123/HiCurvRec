@@ -18,6 +18,12 @@ import torch
 ROOT = Path(__file__).resolve().parents[3]
 from tools.stage3_runtime import service as server
 
+
+@pytest.fixture(autouse=True)
+def _sha_lock_stub(monkeypatch):
+    monkeypatch.setattr(server, "assert_clean_expected_sha",
+                        lambda repo, sha: {"locked": True, "expected_sha": sha})
+
 BASE = ROOT / "results" / "stage2_RQ-VAE"
 ITEMS = 24587  # the gate compares the SID against stage1's own embedding table
 WIDTH = 768
@@ -47,8 +53,10 @@ def test_a_sid_above_the_forty_percent_limit_is_refused():
     sid = _arm(distinct=1)
     try:
         with mock.patch.object(server, "stage3_export_gate",
-                               return_value={"allow": True, "state": "STUB"}):
-            result = server.tool_stage3_start(str(sid))
+                               return_value={"allow": True, "state": "STUB"}), \
+             mock.patch.object(server, "assert_clean_expected_sha",
+                               return_value={"locked": True}):
+            result = server.tool_stage3_start(str(sid), expected_sha="a" * 40)
     finally:
         shutil.rmtree(sid.parent)
     assert result["started"] is False
@@ -107,9 +115,11 @@ def test_the_mcp_gate_forwards_the_waiver_and_records_it():
     sid = _arm(distinct=1)
     try:
         with mock.patch.object(server, "stage3_export_gate",
-                               return_value={"allow": True, "state": "STUB"}):
+                               return_value={"allow": True, "state": "STUB"}), \
+             mock.patch.object(server, "assert_clean_expected_sha",
+                               return_value={"locked": True}):
             result = server.tool_stage3_start(
-                str(sid), waive_collision=True)
+                str(sid), waive_collision=True, expected_sha="a" * 40)
     finally:
         shutil.rmtree(sid.parent)
     # It may still refuse later (no embeddings, no live GPU), but the collision

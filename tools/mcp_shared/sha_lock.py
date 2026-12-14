@@ -17,13 +17,14 @@ def _git(repo: Path, *args: str) -> str:
 
 
 def assert_clean_expected_sha(repo: Path | str, expected_sha: str | None) -> dict:
-    """Require a clean worktree and, when supplied, the exact HEAD commit.
+    """Require a clean worktree and the exact HEAD commit.
 
-    ``expected_sha`` is optional for diagnosis-only callers, but a formal run
-    should pass it.  A dirty worktree is always refused when the lock is active.
+    ``expected_sha`` is mandatory for every caller: a missing, empty or malformed
+    value must never turn the lock off.  Diagnosis callers that only read state
+    do not call this function.
     """
-    if not expected_sha:
-        return {"locked": False, "expected_sha": None}
+    if expected_sha is None or not str(expected_sha).strip():
+        raise ShaLockError("expected_sha is required for a formal launch")
     expected = str(expected_sha).strip().lower()
     if len(expected) != 40 or any(c not in "0123456789abcdef" for c in expected):
         raise ShaLockError("expected_sha must be a full 40-character git SHA")
