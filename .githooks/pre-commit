@@ -1,3 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-exec python3 tools/research/local_gates.py pre-commit
+# Git exports repository-local variables into hooks; temporary test repositories
+# must not inherit them.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+PYTHON="${GENREC_CANDIDATE_PYTHON:-/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9}"
+[ -x "$PYTHON" ] || PYTHON=python3
+exec "$PYTHON" tools/research/local_gates.py pre-commit --python "$PYTHON"
