@@ -9,7 +9,6 @@ HERE=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(HERE))
 import fulldiff as FD
 import graphcoord as GC
 HOST=HERE.parents[1]/'assets/behavior_graph_2018/undirected.npz'
-pytestmark=pytest.mark.skipif(not HOST.is_file(), reason='host graph absent')
 
 def _graph(edges,n):
     r=[u for u,v in edges]; c=[v for u,v in edges]
@@ -32,9 +31,8 @@ def test_build_preserves_all_valid_nodes_and_target_identity():
     g=_graph([(0,1),(1,2),(2,3),(3,0),(0,4)],5)
     arr=FD.build_arrays(g,np.arange(5))
     assert int(arr['valid'].sum())==5
-    t=GC.GraphTarget.__new__(GC.GraphTarget)
-    # target schema is checked by GraphTarget on the host product below.
 
+@pytest.mark.skipif(not HOST.is_file(), reason='host graph absent')
 def test_host_target_matches_pinned_identity():
     target_path=HERE.parents[1].joinpath(*FD.TARGET_REL)
     stats=json.loads((HERE.parents[1]/'results/research/issue1197/full_graph_stats.json').read_text())

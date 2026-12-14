@@ -433,7 +433,7 @@ def main() -> None:
         num_workers=NUM_WORKERS, eval_interval=EVAL_INTERVAL, early_stop="disabled",
         all_items=len(all_embeddings), train_items=len(train_embeddings),
         embedding_shape=list(embeddings.shape), world_size=world_size, single_card=single,
-        mechanism="square_motif_spectral_coordinate",
+        mechanism="whole_graph_diffusion_coordinate",
         graph_weight_max=GRAPH_WEIGHT_MAX, graph_huber_delta=GRAPH_HUBER_DELTA,
         graph_ramp_start_epoch=RAMP_START_EPOCH, graph_coord_dim=GRAPH_COORD_DIM,
         graph_seed=GRAPH_SEED, target_path=str(target.path), target_digest=target.digest,
@@ -681,7 +681,7 @@ def main() -> None:
         summary = {
             "issue": 495,
             "arm": ARM_NAME,
-            "mechanism": "square_motif_spectral_coordinate",
+            "mechanism": "whole_graph_diffusion_coordinate",
             "epochs": EPOCHS,
             "world_size": world_size,
             "single_card": single,

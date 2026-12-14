@@ -54,21 +54,38 @@ def low_curvature_edges(curvatures: dict, filtered_edges: set, *, quantile: floa
     return {e for e in filtered_edges if curvatures.get(e, np.inf) <= threshold}
 
 
-def heldout_support(train_frame) -> dict[tuple[int, int], int]:
-    """Undirected next-purchase support from the final training row per user."""
-    support = {}
+def temporal_splits(train_frame) -> tuple[dict[tuple[int, int], int], dict[tuple[int, int], int]]:
+    """Disjoint train-only support and recovery slices.
+
+    For each user with at least two training rows, the penultimate row supplies
+    edge-selection support and the final row supplies offline recovery pairs.
+    The two transition keys are disjoint; no validation or test data is read.
+    """
+    support: dict[tuple[int, int], int] = {}
+    evaluation: dict[tuple[int, int], int] = {}
     if train_frame is None or len(train_frame) == 0:
-        return support
-    for _, row in train_frame.groupby("user", sort=False).tail(1).iterrows():
-        history = row["history"]
-        if len(history) == 0:
+        return support, evaluation
+    for _, rows in train_frame.groupby("user", sort=False):
+        rows = rows.sort_values("history", key=lambda s: s.map(len))
+        if len(rows) < 2:
             continue
-        a, b = int(history[-1]), int(row["target"])
-        if a == b:
-            continue
-        key = (min(a, b), max(a, b))
-        support[key] = support.get(key, 0) + 1
-    return support
+        choose = []
+        for _, row in rows.iloc[-2:].iterrows():
+            history = row["history"]
+            if len(history) == 0:
+                choose.append(None); continue
+            a, b = int(history[-1]), int(row["target"])
+            choose.append(None if a == b else (min(a, b), max(a, b)))
+        if choose[0] is not None:
+            support[choose[0]] = support.get(choose[0], 0) + 1
+        if choose[1] is not None and choose[1] != choose[0]:
+            evaluation[choose[1]] = evaluation.get(choose[1], 0) + 1
+    return support, evaluation
+
+
+def heldout_support(train_frame) -> dict[tuple[int, int], int]:
+    """Backward-compatible name for the disjoint support slice."""
+    return temporal_splits(train_frame)[0]
 
 
 def _edge_set(graph) -> set[tuple[int, int]]:
@@ -96,8 +113,8 @@ def build_groups(adjacency, curvatures: dict, support: dict, *, backfill_edges: 
     low = low_curvature_edges(curvatures, filtered)
     def rank(edges):
         return sorted(edges, key=lambda e: (-int(support.get(e, 0)), e))
-    behavior = rank(filtered)
-    curv = rank(low & filtered)
+    behavior = rank({e for e in filtered if support.get(e, 0) > 0})
+    curv = rank({e for e in low & filtered if support.get(e, 0) > 0})
     k = min(int(backfill_edges), len(behavior), len(curv))
     g2_edges = set(behavior[:k]); g3_edges = set(curv[:k])
     g2 = _add_edges(base, g2_edges, original.shape[0])

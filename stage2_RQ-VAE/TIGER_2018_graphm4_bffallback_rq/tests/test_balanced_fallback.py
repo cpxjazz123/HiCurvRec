@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 from scipy import sparse
 HERE=Path(__file__).resolve().parents[1]; ROOT=HERE.parents[1]; sys.path.insert(0,str(HERE))
+HOST_STATS=ROOT/'results/research/issue1196/groups_stats.json'
 import balanced_fallback as B
 import graphcoord as GC
 
@@ -26,25 +27,29 @@ def test_low_curvature_selects_bridge_not_dense_triangle():
     low=B.low_curvature_edges(c,filtered,quantile=0.25)
     assert (0,1) in low and (2,3) not in low
 
-def test_heldout_support_uses_only_last_training_row_per_user():
+def test_temporal_splits_use_disjoint_train_slices():
     frame=pd.DataFrame({"user":[0,0,1,1],"history":[[0],[0,1],[2],[2,3]],"target":[1,2,3,4]})
-    s=B.heldout_support(frame)
-    assert s=={(1,2):1,(3,4):1}
+    support,evaluation=B.temporal_splits(frame)
+    assert support=={(0,1):1,(2,3):1}
+    assert evaluation=={(1,2):1,(3,4):1}
+    assert not (set(support) & set(evaluation))
 
-def test_groups_match_backfill_count_and_uniform_weights():
-    g=_graph([(0,1),(1,2),(2,3),(3,0),(0,4),(4,5),(5,1)],6)
+def test_groups_have_nonempty_matched_backfill_and_drop_zero_support():
+    g=_graph([(0,1),(1,2),(2,3),(3,0),(4,6),(4,8),(6,9),(5,7),(5,10),(7,11)],12)
     c=B.balanced_forman_curvature(g)
-    support={(0,4):5,(4,5):4,(5,1):3}
-    groups,meta=B.build_groups(g,c,support,backfill_edges=3)
-    assert meta['k']>=0 and len(meta['group2_edges'])==len(meta['group3_edges'])==meta['k']
-    assert meta['weights_group2']==meta['weights_group3']==[1.0]*meta['k']
+    support={(4,6):5,(5,7):4}
+    groups,meta=B.build_groups(g,c,support,backfill_edges=256)
+    assert meta['k']==2
+    assert len(meta['group2_edges'])==len(meta['group3_edges'])==2
+    assert (4,8) not in meta['group2_edges'] and (4,8) not in meta['group3_edges']
+    assert meta['weights_group2']==meta['weights_group3']==[1.0,1.0]
     for name in ('group2','group3'):
         m=groups[name]; assert (m-m.T).nnz==0 and np.all(m.diagonal()==0)
         assert np.all(m.data>0)
 
+@pytest.mark.skipif(not HOST_STATS.is_file(), reason='host groups not built')
 def test_host_group_stats_and_group3_target_are_hash_bound():
-    stats_path=ROOT/'results/research/issue1196/groups_stats.json'
-    if not stats_path.is_file(): pytest.skip('host groups not built')
+    stats_path=HOST_STATS
     stats=json.loads(stats_path.read_text()); assert stats['same_backfill_count']; assert stats['same_weight_distribution']
     target=ROOT/'results/research/issue1196/group3_coords.npz'
     import hashlib, bftarget as BT

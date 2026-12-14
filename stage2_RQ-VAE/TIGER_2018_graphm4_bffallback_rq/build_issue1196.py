@@ -33,11 +33,11 @@ def main():
     root = GC.repo_root(); adj = GC.load_adjacency(); items = np.load(root/'assets/behavior_graph_2018/item_ids.npy')
     curv = B.balanced_forman_curvature(adj)
     train = pd.read_parquet(root/'results/stage0_build_parquet_2018/train.parquet', columns=['user','history','target'])
-    support = B.heldout_support(train)
+    support, evaluation = B.temporal_splits(train)
     groups, meta = B.build_groups(adj, curv, support)
     out = root/'results/research/issue1196'; out.mkdir(parents=True, exist_ok=True)
-    pairs = sorted(support)
-    result = {"schema":"genrec.issue1196.groups/1","k":meta["k"],
+    pairs = sorted(evaluation)
+    result = {"schema":"genrec.issue1196.groups/1","k":meta["k"],"support_pairs":len(support),"evaluation_pairs":len(evaluation),"split":"train-penultimate-vs-final-disjoint",
               "base_edges":len(meta["base_edges"]),"filtered_edges":len(meta["filtered_edges"]),
               "low_curvature_edges":len(meta["low_curvature"]),
               "group2_backfill":len(meta["group2_edges"]),"group3_backfill":len(meta["group3_edges"]),
