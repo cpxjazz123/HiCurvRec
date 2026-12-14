@@ -1,0 +1,86 @@
+command: stage2_RQ-VAE/TIGER_2018_graphm4_bffallback_rq/build_issue1196.py
+started: 2026-12-14T16:49:53+11:00
+{
+  "schema": "genrec.issue1196.groups/1",
+  "k": 7,
+  "support_pairs": 22714,
+  "evaluation_raw_pairs": 21671,
+  "evaluation_pairs": 20189,
+  "split": "train-penultimate-vs-final-disjoint-events",
+  "graph_source": "train.parquet rows before each user's last two rows",
+  "holdout_source": "train.parquet",
+  "used_validation": false,
+  "used_test": false,
+  "construction_edges": 74565,
+  "support_edges_in_construction": 2104,
+  "evaluation_edges_in_construction": 1482,
+  "evaluation_edges_excluded_from_construction": 1482,
+  "base_edges": 68920,
+  "filtered_edges": 5645,
+  "low_curvature_edges": 1729,
+  "group2_backfill": 7,
+  "group3_backfill": 7,
+  "same_backfill_count": true,
+  "same_weight_distribution": true,
+  "groups": {
+    "group1": {
+      "graph_sha256": "f833f798bfad851fb399e300edf9bab0aa25e5d329ad99efe00a6bc2d860efe1",
+      "graph": {
+        "nodes": 9922,
+        "edges_undirected": 68920,
+        "nonzero_nodes": 8721,
+        "weight_min": 1.0,
+        "weight_max": 9576.0,
+        "weight_mean": 233.2181659895531
+      },
+      "target_sha256": "0cffc137ee1b27f7dd4e179f027135e9241ef2e24e6b0e95d5cbad991fc645fa",
+      "target_digest": "b43e72e84f3630d289f66f5723c2c6d79e6080856abbe586d82012ac258b7573",
+      "valid_nodes": 8721,
+      "recovery": {
+        "pairs": 17887,
+        "recall_at_10": 0.008665511265164644,
+        "mean_rank": 5.670967741935484
+      }
+    },
+    "group2": {
+      "graph_sha256": "60f3e379f0e321a748a5799f7b8286a99654df396a46535e29704a747b057608",
+      "graph": {
+        "nodes": 9922,
+        "edges_undirected": 68927,
+        "nonzero_nodes": 8726,
+        "weight_min": 1.0,
+        "weight_max": 9576.0,
+        "weight_mean": 233.19458267442366
+      },
+      "target_sha256": "397cd3d9de2161e0e4c6ce7f2501a9882f20b2aa90ccb8002a8b7bd92559b53a",
+      "target_digest": "94d7e7897038e949348f5d5507c282d4bbad6cc87264a91d36a92862372eae8d",
+      "valid_nodes": 8726,
+      "recovery": {
+        "pairs": 17903,
+        "recall_at_10": 0.008601910294364074,
+        "mean_rank": 5.720779220779221
+      }
+    },
+    "group3": {
+      "graph_sha256": "25036acef360fec20cbf0fed7479c00780a77fdd231dee49a92387c95750d113",
+      "graph": {
+        "nodes": 9922,
+        "edges_undirected": 68927,
+        "nonzero_nodes": 8721,
+        "weight_min": 1.0,
+        "weight_max": 9576.0,
+        "weight_mean": 233.19458267442366
+      },
+      "target_sha256": "e7f803a69293f1b8bea88eaa9378de60e4695971b6f2224c2b57f35255e9024c",
+      "target_digest": "1052a98db56a67c6d316c100c4be33252d0c99443cda60373ce6886213520eb8",
+      "valid_nodes": 8721,
+      "recovery": {
+        "pairs": 17887,
+        "recall_at_10": 0.008665511265164644,
+        "mean_rank": 5.683870967741935
+      }
+    }
+  }
+}
+
+exit_code: 0

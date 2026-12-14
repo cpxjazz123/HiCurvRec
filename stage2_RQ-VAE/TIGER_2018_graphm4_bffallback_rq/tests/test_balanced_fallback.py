@@ -34,7 +34,7 @@ def test_construction_graph_excludes_support_and_evaluation_edges():
         "history":[[0],[0,1],[0,1,2],[3],[3,4],[3,4,5]],
         "target":[1,2,3,4,5,6]})
     support,evaluation=B.temporal_splits(frame)
-    graph=B.construction_graph(frame,7,excluded_edges=set(support)|set(evaluation))
+    graph=B.construction_graph(frame,7)
     assert not (B.edge_set(graph) & (set(support)|set(evaluation)))
 
 
@@ -55,7 +55,7 @@ def test_temporal_splits_keep_frozen_row_order():
 def test_construction_graph_excludes_reserved_edges():
     frame=pd.DataFrame({"user":[0,0,0],"history":[[0],[0,1,2,3],[0,1]],"target":[1,4,2]})
     support,evaluation=B.temporal_splits(frame)
-    graph=B.construction_graph(frame,5,excluded_edges=set(support)|set(evaluation))
+    graph=B.construction_graph(frame,5)
     assert (0,1) in B.edge_set(graph)
     assert not ((set(support)|set(evaluation)) & B.edge_set(graph))
 
@@ -80,12 +80,13 @@ def test_groups_have_nonempty_matched_backfill_and_drop_zero_support():
             assert m[u,v] == 1.0 and m[v,u] == 1.0
 
 @pytest.mark.skipif(not HOST_STATS.is_file(), reason='host groups not built')
-def test_host_groups_exclude_both_held_out_slices():
+def test_host_groups_have_nonempty_event_level_backfill():
     stats=json.loads(HOST_STATS.read_text())
-    assert stats['k'] == 0
+    assert stats['k'] > 0
     assert stats['group2_backfill'] == stats['group3_backfill'] == stats['k']
-    assert stats['support_edges_in_construction'] == 0
-    assert stats['evaluation_edges_in_construction'] == 0
+    assert stats['support_edges_in_construction'] > 0
+    assert stats['evaluation_edges_in_construction'] > 0
+    assert stats['evaluation_pairs'] < stats['evaluation_raw_pairs']
 
 @pytest.mark.skipif(not HOST_STATS.is_file(), reason='host groups not built')
 def test_host_group_stats_and_group3_target_are_hash_bound():
@@ -105,9 +106,22 @@ def test_temporal_splits_tie_breaker_is_train_row_order():
     assert evaluation=={(2,3):1,(6,7):1}
     assert not (set(support)&set(evaluation))
 
-def test_candidate_builder_excludes_both_slices():
+def test_candidate_builder_uses_event_level_construction():
     import build_issue1196 as BI
-    support, evaluation = {(0, 1)}, {(2, 3)}
-    assert BI.excluded_slice_edges(support, evaluation) == support | evaluation
-    with pytest.raises(RuntimeError):
-        BI.excluded_slice_edges({(0, 1)}, {(0, 1)})
+    src=(HERE/'build_issue1196.py').read_text()
+    assert 'construction_graph(train' in src
+    assert 'GC.load_adjacency' not in src
+    assert 'excluded_slice_edges' not in src
+    assert 'evaluation_raw_pairs' in src
+    assert BI.build_payload
+
+
+@pytest.mark.skipif(not HOST_STATS.is_file(), reason='host groups not built')
+def test_main_entry_k_is_positive_and_groups_differ():
+    import build_issue1196 as BI
+    result, groups, _, _, _ = BI.build_payload(ROOT)
+    assert result['k'] > 0
+    assert result['group2_backfill'] == result['group3_backfill'] == result['k']
+    assert result['support_edges_in_construction'] > 0
+    assert B.graph_stats(groups['group2'])['edges_undirected'] > B.graph_stats(groups['group1'])['edges_undirected']
+    assert B.graph_stats(groups['group3'])['edges_undirected'] > B.graph_stats(groups['group1'])['edges_undirected']

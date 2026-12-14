@@ -1,8 +1,8 @@
 # Issue #1196 run log (no training)
 
-1. Excluded both support and evaluation edges from construction and asserted
-   zero overlap.
-2. Rebuilt host groups: k=0, support overlap 0, evaluation overlap 0.
-3. `python3.9 -m pytest tests -q`: **51 passed in 7.61s**.
-4. No-host: **48 passed, 3 skipped in 7.49s**.
+1. Event-level split: construction uses rows before each user's last two rows;
+   evaluation keys are excluded; support/evaluation disjoint.
+2. Rebuilt host groups: construction 74,565; k=7; 1,482 evaluation keys excluded.
+3. `python3.9 -m pytest tests -q`: **52 passed in 27.39s**.
+4. No-host: **48 passed, 4 skipped in 6.92s**.
 5. No training, evaluation, SID export or replay.

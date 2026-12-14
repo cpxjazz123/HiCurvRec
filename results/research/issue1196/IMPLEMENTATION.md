@@ -1,4 +1,4 @@
-# Issue #1196 corrected implementation (issue #1200)
+# Issue #1196 corrected implementation (issue #1202)
 
 ## Formula
 
@@ -9,28 +9,18 @@ count `s1`, and simple 4-cycle count `s2`:
 F(u,v) = 2/du + 2/dv - 2 + (2/q)*(s1 + s2 - 1) + (1/p)*s1
 ```
 
-Edges with `min(du,dv) <= 1` are assigned `0.0`.  This exactly matches
-`results/research/issue1196/balanced_forman.py`; a `C4` edge is `0`, a triangle
-edge is `0.5`, and a multi-neighbour bridge is negative.
+Edges with `min(du,dv) <= 1` are assigned `0.0`.
 
-## Split and construction isolation
+## Event-level split
 
-- Construction: `construction_graph` uses train rows before each user's last
-  two rows and explicitly excludes every evaluation transition key.
-- Support: penultimate row per user, sorted by training history length with the frozen train row index as a deterministic tie-breaker.
-- Offline recovery: final row per user; support/evaluation global keys are
-  disjoint.  Evaluation keys are excluded from construction.
-- Host: support edges present in construction 0; evaluation keys excluded
-  21,671; construction edges 70,979.  No validation/test data is read.
-
-## Matched groups
-
-- base 64,386 edges; filtered 6,593; low-curvature 2,116; positive-support
-  low-curvature candidates `k=0`.
-- groups 2/3 both 64,386 edges with 0 backfill edges (k=0); exact
-  count and weight distribution.
-- group 3 target SHA-256 `d4e594456cd8aed80b516a5e44fd030665add276d5a00391bc5b4d0e423973d0`,
-  digest `80926cb7816467bafa9de0c4bd31b81a930e26c91c402cf8648ce7b1ea17e743` from `groups_stats.json`.
-- Offline recovery pairs 19,093 / 19,093 / 19,093; R@10
-  0.009323 / 0.009323 / 0.009323; mean rank 5.303 / 5.303 / 5.303.
-- No Stage2/SID/Stage3/Stage4/training/evaluation/replay.
+- construction: train rows before each user's last two rows; evaluation
+  transition keys are excluded. Support edges remaining from earlier user
+  histories are allowed (event-level, not global edge deletion).
+- support: penultimate row per user; offline recovery: final row per user;
+  support/evaluation keys are disjoint; val/test are never read.
+- Host: construction 74,565 edges; support edges present 2,104; evaluation keys
+  in/excluded 1,482; evaluation pairs 20,189.
+- k=7 positive-support low-curvature backfills; groups 2/3 each 68,927 edges.
+- group3 target SHA-256 `e7f803a69293f1b8bea88eaa9378de60e4695971b6f2224c2b57f35255e9024c`.
+- Offline recovery pairs 17,887 / 17,903 / 17,887; R@10
+  `0.008666 / 0.008602 / 0.008666`.
