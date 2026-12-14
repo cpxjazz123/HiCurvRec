@@ -1,8 +1,12 @@
-## #1194 deadlock fixed (no training)
+## #1194 runtime-artifact SHA deadlock repaired (no training)
 
-- Ignored Stage2 `_runs` and Stage3 runtime log/checkpoint products so a
-  completed Stage2 cannot make Stage3's `expected_sha` lock fail as "dirty".
-- Any source/script/test change or unignored file still fails closed; added a
-  regression test for both branches.
-- `issue1193` receipt verifies OK; SHA/runtime lock tests **9 passed**.
-- No Stage2/SID/Stage3/Stage4/R2 training or evaluation.
+- Added versioned ignore rules for `results/stage2_RQ-VAE/_runs/` and
+  `results/stage3_T5Train/*/logs/`, plus `determinism_gate.json`.
+- The SHA lock still rejects every non-whitelisted source/test/config change.
+- New integration test writes a Stage2 `_runs/.../workspace.json` and Stage3
+  logs, then proves `assert_clean_expected_sha` and `tool_stage3_start` get past
+  the lock; a new untracked source file still fails closed.
+- `results/research/issue1193` verified at the current receipt state:
+  `OK ... paths=18 logs=2`.
+- Gate/integration suite: **40 passed**.
+- No Stage2/SID/Stage3/Stage4/R2 training, evaluation, replay or rerank.

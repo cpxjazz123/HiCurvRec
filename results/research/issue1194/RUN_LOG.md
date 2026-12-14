@@ -1,5 +1,4 @@
-# Issue #1194 run log
+# Receipt
 
-- SHA/runtime lock tests: 9 passed, exit 0.
-- verify_receipts.py issue1193: OK.
-- No training or evaluation command was run.
+- 40 passed in 9.38s
+- exit code: 0
