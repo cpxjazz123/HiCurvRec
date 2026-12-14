@@ -857,6 +857,8 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             single_card_ok=stage2_supports_single_gpu(entry_check or (tree / "train_rqvae.py")))
         if refusal:
             raise ValueError(refusal)
+        from tools.stage2_identity.export_contract import check_tree as check_export_contract
+        check_export_contract(tree)
         digest = source_digest(tree)
         graph = check_behavior_graph(tree)
         if graph.get("status") not in ("PASS", "NOT_APPLICABLE"):

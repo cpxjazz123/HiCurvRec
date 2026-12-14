@@ -49,3 +49,17 @@ def check_export_module(module, *, plain_model=None) -> dict:
     return {"passed": True, "zero_l4_padding": False,
             "plain_model_rejected": plain_model is not None,
             "module": getattr(module, "__name__", str(module))}
+
+
+def check_tree(tree) -> dict:
+    """Static startup guard for a candidate's versioned export adapter."""
+    from pathlib import Path
+    root = Path(tree)
+    adapters = sorted(root.glob("v*_export.py"))
+    for path in adapters:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if "if model is not None" in text or "np.zeros" in text and "raw.shape[1] == 3" in text:
+            raise ExportContractError(f"export bypass in {path.name}: model= or zero-L4 fallback")
+        if "ExportRQVAE" not in text:
+            raise ExportContractError(f"export adapter lacks ExportRQVAE: {path.name}")
+    return {"adapters": [p.name for p in adapters]}

@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
 from tools.stage2_identity.export_contract import (  # noqa: E402
-    ExportContractError, check_export_module,
+    ExportContractError, check_export_module, check_tree,
 )
 
 
@@ -64,3 +64,8 @@ def test_curvature_override_is_rejected():
         return {}
     with pytest.raises(ExportContractError, match="curvature"):
         check_export_module(_module(target=target))
+
+def test_check_tree_rejects_export_bypass(tmp_path):
+    (tmp_path / "v63_export.py").write_text("if model is not None:\n    pass\nclass ExportRQVAE: pass\n")
+    with pytest.raises(ExportContractError):
+        check_tree(tmp_path)
