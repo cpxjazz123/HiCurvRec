@@ -1,0 +1,62 @@
+{
+  "schema": "genrec.issue1186.stage2_metrics/1",
+  "issue": 1186,
+  "arm": "TIGER_2018_graphrecip_v63_clcs_rq",
+  "run_id": "stage2_5b32a2d0d3914cbd89fca98af92ab7ba",
+  "sid_path": "results/stage2_RQ-VAE/_runs/stage2_5b32a2d0d3914cbd89fca98af92ab7ba/TIGER_2018_graphrecip_v63_clcs_rq/result/item_sids.json",
+  "sid_sha256": "88040b2e9e31ff5e38a581778083b85c826acaeec375b9f056c2d32285d1114e",
+  "sid_shape": [
+    9922,
+    4
+  ],
+  "items": 9922,
+  "pairs": 131837,
+  "levels": {
+    "L1": {
+      "unique": 248,
+      "collision": 0.9750050393065914,
+      "entropy_bits": 7.529620636787431
+    },
+    "L2": {
+      "unique": 6171,
+      "collision": 0.3780487804878049,
+      "entropy_bits": 7.299892930434378
+    },
+    "L3": {
+      "unique": 8056,
+      "collision": 0.18806692199153396,
+      "entropy_bits": 6.557124008306878
+    }
+  },
+  "distinct_l2_prefixes": 6171,
+  "distinct_trigrams": 8056,
+  "distinct_full": 9922,
+  "l3_collision": 0.18806692199153396,
+  "l4_collision": 0.0,
+  "l1_hard_er": null,
+  "l1_pos_prefix_hit": null,
+  "l1_neg_prefix_hit": null,
+  "l3_refinement_gain_bits": null,
+  "conditional_g3_bits": null,
+  "notes": {
+    "l1_hard_er": "unavailable without encoder outputs",
+    "l1_prefix_hits": "diagnostic only, not measured",
+    "l3_refinement_gain_bits": "not available from SID alone",
+    "conditional_g3_bits": "not available from SID alone"
+  },
+  "inputs": {
+    "train": "results/stage0_build_parquet_2018/train.parquet",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "valid": "results/stage0_build_parquet_2018/valid.parquet",
+    "valid_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+    "test": "results/stage0_build_parquet_2018/test.parquet",
+    "test_sha256": "d878decb22c1d289a197575f0c87c0ace11ba4dbcd90a5128a4c177e32c3d557",
+    "embeddings": "stage1_GeneEmbedding/output_2018/sentence_t5.npy",
+    "embeddings_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "training": true,
+  "stage2": true,
+  "stage3": true,
+  "stage4": false,
+  "r2": false
+}
