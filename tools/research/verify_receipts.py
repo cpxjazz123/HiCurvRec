@@ -26,6 +26,9 @@ PASS_RE = re.compile(
     r"(?:, \d+ (?:warning|warnings|error|errors|skipped))?"
     r" in (?P<duration>\d+(?:\.\d+)?)s"
 )
+NO_HOST_RE = re.compile(
+    r"(?P<passed>\d+) passed, (?P<skipped>\d+) skipped in (?P<duration>\d+(?:\.\d+)?)s"
+)
 
 
 class ReceiptError(RuntimeError):
@@ -168,6 +171,23 @@ def _verify_logs(receipt: Path) -> dict:
                     and float(focused.get("duration_s", -1)) == v["duration_s"]
                     for v in candidates):
                 raise ReceiptError("STATUS.json focused_tests disagrees with focused logs")
+    no_host = receipt / "no_host_assets.txt"
+    if no_host.is_file():
+        text = no_host.read_text(encoding="utf-8", errors="replace")
+        matches = list(NO_HOST_RE.finditer(text))
+        if not matches:
+            raise ReceiptError("no pytest summary in no_host_assets.txt")
+        parsed = matches[-1]
+        status_path = receipt / "STATUS.json"
+        if status_path.is_file():
+            status = json.loads(status_path.read_text(encoding="utf-8"))
+            field = status.get("no_host_assets")
+            if field:
+                for key in ("passed", "skipped"):
+                    if key in field and int(field[key]) != int(parsed.group(key)):
+                        raise ReceiptError(f"STATUS.json no_host_assets.{key} disagrees with log")
+                if "duration_s" in field and float(field["duration_s"]) != float(parsed.group("duration")):
+                    raise ReceiptError("STATUS.json no_host_assets.duration_s disagrees with log")
     if canonical:
         needle_passed = f"{canonical['passed']} passed"
         needle_time = f"{canonical['duration_s']:.2f}s"

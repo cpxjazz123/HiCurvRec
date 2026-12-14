@@ -74,7 +74,7 @@ def build_payload(root):
         "construction_edges": len(construction_edges),
         "support_edges_in_construction": len(support_overlap),
         "evaluation_edges_in_construction": len(evaluation_overlap),
-        "evaluation_edges_excluded_from_construction": len(evaluation_overlap),
+        "evaluation_edges_excluded_from_eval": len(evaluation_overlap),
         "base_edges": len(meta["base_edges"]),
         "filtered_edges": len(meta["filtered_edges"]),
         "low_curvature_edges": len(meta["low_curvature"]),

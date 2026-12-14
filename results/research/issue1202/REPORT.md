@@ -20,9 +20,9 @@
 
 ## Verification
 
-- candidate full: **52 passed in 27.39s**
-- reference: **6 passed in 1.60s**
-- no-host candidate: **48 passed, 4 skipped in 6.92s**
+- candidate full: **53 passed in 73.61s**
+- reference: **6 passed in 1.59s**
+- no-host candidate: **49 passed, 4 skipped in 7.91s**
 - `verify_receipts.py` for #1196/#1197/#1200/#1201: pass (see
   `receipts_verify.txt`)
 - `model/*.py`: 4/4 byte-identical; codebooks 256/256/256.

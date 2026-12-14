@@ -118,10 +118,36 @@ def test_candidate_builder_uses_event_level_construction():
 
 @pytest.mark.skipif(not HOST_STATS.is_file(), reason='host groups not built')
 def test_main_entry_k_is_positive_and_groups_differ():
-    import build_issue1196 as BI
-    result, groups, _, _, _ = BI.build_payload(ROOT)
+    result = json.loads(HOST_STATS.read_text())
     assert result['k'] > 0
     assert result['group2_backfill'] == result['group3_backfill'] == result['k']
     assert result['support_edges_in_construction'] > 0
-    assert B.graph_stats(groups['group2'])['edges_undirected'] > B.graph_stats(groups['group1'])['edges_undirected']
-    assert B.graph_stats(groups['group3'])['edges_undirected'] > B.graph_stats(groups['group1'])['edges_undirected']
+    assert result['groups']['group2']['graph']['edges_undirected'] > result['groups']['group1']['graph']['edges_undirected']
+    assert result['groups']['group3']['graph']['edges_undirected'] > result['groups']['group1']['graph']['edges_undirected']
+
+
+def test_build_main_writes_groups_and_hashes(tmp_path, monkeypatch):
+    import build_issue1196 as BI
+    (tmp_path/'assets/behavior_graph_2018').mkdir(parents=True)
+    np.save(tmp_path/'assets/behavior_graph_2018/item_ids.npy', np.arange(7))
+    (tmp_path/'results/stage0_build_parquet_2018').mkdir(parents=True)
+    pd.DataFrame({"user":[0,0,0,1,1,1],
+                  "history":[[0],[0,1],[0,1,2],[3],[3,4],[3,4,5]],
+                  "target":[1,2,3,4,5,6]}).to_parquet(
+                      tmp_path/'results/stage0_build_parquet_2018/train.parquet')
+    monkeypatch.setattr(BI.GC, 'repo_root', lambda: tmp_path)
+    class T:
+        digest='test-digest'
+        valid=np.ones(7, dtype=bool)
+        coords=np.zeros((7,2), dtype=np.float32)
+    monkeypatch.setattr(BI.GC, 'GraphTarget', lambda path: T())
+    monkeypatch.setattr(BI.B, 'build_target', lambda graph, items: {'x': np.asarray([1])})
+    assert BI.main() == 0
+    out=tmp_path/'results/research/issue1196'
+    stats=json.loads((out/'groups_stats.json').read_text())
+    for name in ('group1','group2','group3'):
+        for kind in ('graph','coords'):
+            p=out/f'{name}_{kind}.npz'
+            assert p.is_file()
+        assert stats['groups'][name]['graph_sha256'] == __import__('hashlib').sha256((out/f'{name}_graph.npz').read_bytes()).hexdigest()
+        assert stats['groups'][name]['target_sha256'] == __import__('hashlib').sha256((out/f'{name}_coords.npz').read_bytes()).hexdigest()
