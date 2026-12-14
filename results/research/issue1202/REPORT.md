@@ -17,7 +17,7 @@
 
 ## Verification
 
-- #1196: **51 passed in 7.61s**; no-host **48 passed, 3 skipped in 7.49s**
+- #1196: **52 passed in 27.39s**; no-host **48 passed, 4 skipped in 6.92s**
 - #1197: **45 passed in 8.93s**; no-host **44 passed, 1 skipped in 9.17s**
 - `#1196`, `#1197`, `#1200`, `#1201` receipts pass `verify_receipts.py`.
 - No training, Stage2/3/4, SID export, evaluation or replay.
