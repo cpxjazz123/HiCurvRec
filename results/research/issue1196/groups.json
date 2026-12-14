@@ -1,77 +1,80 @@
 {
   "schema": "genrec.issue1196.groups/1",
-  "k": 5,
+  "k": 9,
   "support_pairs": 22714,
-  "evaluation_pairs": 20189,
+  "evaluation_pairs": 21671,
   "evaluation_raw_pairs": 21671,
   "split": "train-penultimate-vs-final-disjoint",
   "graph_source": "train.parquet rows before each user's last two rows",
-  "construction_edges": 74565,
+  "holdout_source": "train.parquet",
+  "used_validation": false,
+  "used_test": false,
+  "construction_edges": 73083,
   "support_edges_in_construction": 2104,
-  "evaluation_edges_excluded_from_construction": 1482,
-  "base_edges": 68920,
-  "filtered_edges": 5645,
-  "low_curvature_edges": 1414,
-  "group2_backfill": 5,
-  "group3_backfill": 5,
+  "evaluation_edges_excluded_from_construction": 21671,
+  "base_edges": 67125,
+  "filtered_edges": 5958,
+  "low_curvature_edges": 1854,
+  "group2_backfill": 9,
+  "group3_backfill": 9,
   "same_backfill_count": true,
   "same_weight_distribution": true,
   "groups": {
     "group1": {
-      "graph_sha256": "f833f798bfad851fb399e300edf9bab0aa25e5d329ad99efe00a6bc2d860efe1",
+      "graph_sha256": "300201c575fc376254323e1ad393bdefb556c3bffc9f5d8147848cf74025286f",
       "graph": {
         "nodes": 9922,
-        "edges_undirected": 68920,
-        "nonzero_nodes": 8721,
+        "edges_undirected": 67125,
+        "nonzero_nodes": 8668,
         "weight_min": 1.0,
-        "weight_max": 9576.0,
-        "weight_mean": 233.2181659895531
+        "weight_max": 7059.0,
+        "weight_mean": 165.1842383612663
       },
-      "target_sha256": "0cffc137ee1b27f7dd4e179f027135e9241ef2e24e6b0e95d5cbad991fc645fa",
-      "target_digest": "b43e72e84f3630d289f66f5723c2c6d79e6080856abbe586d82012ac258b7573",
-      "valid_nodes": 8721,
+      "target_sha256": "83907f3f98c23715e7aa19cccba362446bb09adb543a33848ebcc280584eb25b",
+      "target_digest": "baa16a91c348baf3a9ae82072ea506bf2162a1f8499037c4c07e671d9e771e70",
+      "valid_nodes": 8668,
       "recovery": {
-        "pairs": 17887,
-        "recall_at_10": 0.008665511265164644,
-        "mean_rank": 5.670967741935484
+        "pairs": 19237,
+        "recall_at_10": 0.011540260955450434,
+        "mean_rank": 5.585585585585585
       }
     },
     "group2": {
-      "graph_sha256": "9cc453739626a3558c754d3fad51338fe2dfd49b397adec9db9377367cf776cc",
+      "graph_sha256": "c5af09b307ae4c966492474289ab06d474cecb4ec412f5cd136fbd5762d9d3e8",
       "graph": {
         "nodes": 9922,
-        "edges_undirected": 68925,
-        "nonzero_nodes": 8725,
+        "edges_undirected": 67134,
+        "nonzero_nodes": 8673,
         "weight_min": 1.0,
-        "weight_max": 9576.0,
-        "weight_mean": 233.20132027566194
+        "weight_max": 7059.0,
+        "weight_mean": 165.1622277832395
       },
-      "target_sha256": "9c73bd2e37a2540a93c8a2b1a92a3255f63e3b5182f9228235d535127cd5113b",
-      "target_digest": "0bb51e1c6589462db8ff561c7aabf5968bf0209df2a4d43d6890faf890caf830",
-      "valid_nodes": 8725,
+      "target_sha256": "156858b296522212aa3345303e1ad5aaed96466da56b78d9412cad35920d9f64",
+      "target_digest": "73daffd0a3dfe5f42be95e6b0f6c77bfc58e8ea11726510125f8257c2026a547",
+      "valid_nodes": 8673,
       "recovery": {
-        "pairs": 17900,
-        "recall_at_10": 0.0088268156424581,
-        "mean_rank": 5.727848101265823
+        "pairs": 19253,
+        "recall_at_10": 0.009920531865163871,
+        "mean_rank": 5.43455497382199
       }
     },
     "group3": {
-      "graph_sha256": "8597bb33397b2748e7aaa93f26bdade488c65a7658123f1dd80f61ca58027518",
+      "graph_sha256": "ec11de3d168c359d1f5623ffc8f69358988443c4984fa9ec68f8191929867fcc",
       "graph": {
         "nodes": 9922,
-        "edges_undirected": 68925,
-        "nonzero_nodes": 8721,
+        "edges_undirected": 67134,
+        "nonzero_nodes": 8668,
         "weight_min": 1.0,
-        "weight_max": 9576.0,
-        "weight_mean": 233.20132027566194
+        "weight_max": 7059.0,
+        "weight_mean": 165.1622277832395
       },
-      "target_sha256": "53cb6e67c6c3c836c465a5f12fd3ebcced594556f52f23b0467b4288a4c4adb9",
-      "target_digest": "b5a06f71c307563457532aa8ac68fde626252c2ce5096768d1b528dae569cd87",
-      "valid_nodes": 8721,
+      "target_sha256": "4f6dbb74b211a580cc4f11faf922eeaeac70fd3f587d960eaf800b30088282f0",
+      "target_digest": "4f64106b51d75bffc868bb799a6dc9f4722d88500ba6cf74e7d775a14b4463f7",
+      "valid_nodes": 8668,
       "recovery": {
-        "pairs": 17887,
-        "recall_at_10": 0.008665511265164644,
-        "mean_rank": 5.67741935483871
+        "pairs": 19237,
+        "recall_at_10": 0.011696210427821386,
+        "mean_rank": 5.64
       }
     }
   }

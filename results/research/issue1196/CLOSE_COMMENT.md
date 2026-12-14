@@ -1,8 +1,9 @@
-Issue #1196 mechanism audit fixes completed without training.
+Issue #1200 corrections applied (no training).
 
-- Support selection now uses the penultimate train row per user; offline recovery uses the disjoint final row (train only, no val/test).
-- Zero-support filtered edges are excluded; host k=107 positive-support low-curvature backfill edges, exactly matched in count and uniform weight between groups 2/3.
-- Group 3 target SHA-256 `20a3c6cc...`, digest `0c309b70...`.
-- Offline recovery (22,489/22,524/22,493 pairs): R@10 `0.02708/0.02726/0.02716`, mean rank `4.993/5.067/5.036` (not Stage3).
-- Tests: **44 passed in 7.53s**; no-host **42 passed, 2 skipped in 7.23s**, including non-empty backfill and zero-support rejection.
-- No Stage2/SID/Stage3/Stage4/training/evaluation/replay.
+- Balanced Forman formula now matches the reference exactly: C4=0, triangle=0.5, bridge=-4/3; exact truth tests added.
+- Construction excludes evaluation keys; support/recovery use disjoint train-only slices with deterministic row order; host k=9.
+- Real sparse-matrix backfill weights asserted, not just metadata.
+- #1196: 51 passed in 7.36s; no-host 48 passed, 3 skipped in 7.80s.
+- #1197 tests isolate synthetic cases; labels and receipt refreshed.
+- All #1193-#1197 receipts pass current and --historical.
+- No Stage2/3/4, SID export, evaluation, replay or training.

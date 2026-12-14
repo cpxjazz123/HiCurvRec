@@ -15,17 +15,28 @@ def _graph(edges,n):
     r=[u for u,v in edges]+[v for u,v in edges]; c=[v for u,v in edges]+[u for u,v in edges]
     return sparse.csr_matrix((np.ones(len(r)),(r,c)),shape=(n,n)).tocsr()
 
-def test_bridge_has_negative_curvature_and_dense_triangle_positive():
-    g=_graph([(0,1),(0,6),(0,7),(1,8),(1,9),(2,3),(2,4),(2,5),(3,4),(3,5),(4,5)],10)
-    c=B.balanced_forman_curvature(g)
-    assert c[(0,1)] < 0.0
-    assert c[(2,3)] > 0.0 and c[(3,4)] > 0.0
+def test_curvature_exact_values_for_c4_triangle_and_bridge():
+    c4=_graph([(0,1),(1,2),(2,3),(3,0)],4)
+    tri=_graph([(0,1),(1,2),(2,0)],3)
+    bridge=_graph([(0,1),(0,2),(0,3),(1,4),(1,5)],6)
+    assert B.balanced_forman_curvature(c4)[(0,1)] == pytest.approx(0.0)
+    assert B.balanced_forman_curvature(tri)[(0,1)] == pytest.approx(0.5)
+    assert B.balanced_forman_curvature(bridge)[(0,1)] == pytest.approx(-4.0/3.0)
 
 def test_low_curvature_selects_bridge_not_dense_triangle():
     g=_graph([(0,1),(0,6),(0,7),(1,8),(1,9),(2,3),(2,4),(2,5),(3,4),(3,5),(4,5)],10)
     c=B.balanced_forman_curvature(g); filtered=set(c)
     low=B.low_curvature_edges(c,filtered,quantile=0.25)
     assert (0,1) in low and (2,3) not in low
+
+def test_construction_graph_excludes_support_and_evaluation_edges():
+    frame=pd.DataFrame({"user":[0,0,0,1,1,1],
+        "history":[[0],[0,1],[0,1,2],[3],[3,4],[3,4,5]],
+        "target":[1,2,3,4,5,6]})
+    support,evaluation=B.temporal_splits(frame)
+    graph=B.construction_graph(frame,7,excluded_edges=set(support)|set(evaluation))
+    assert not (B.edge_set(graph) & (set(support)|set(evaluation)))
+
 
 def test_temporal_splits_use_disjoint_train_slices():
     frame=pd.DataFrame({"user":[0,0,1,1],"history":[[0],[0,1],[2],[2,3]],"target":[1,2,3,4]})
@@ -61,9 +72,12 @@ def test_groups_have_nonempty_matched_backfill_and_drop_zero_support():
     assert len(meta['group2_edges'])==len(meta['group3_edges'])==2
     assert (4,8) not in meta['group2_edges'] and (4,8) not in meta['group3_edges']
     assert meta['weights_group2']==meta['weights_group3']==[1.0,1.0]
-    for name in ('group2','group3'):
+    base_edges=B.edge_set(groups['group1'])
+    for name, selected in (('group2',meta['group2_edges']),('group3',meta['group3_edges'])):
         m=groups[name]; assert (m-m.T).nnz==0 and np.all(m.diagonal()==0)
-        assert np.all(m.data>0)
+        assert B.edge_set(m)-base_edges == selected
+        for u,v in selected:
+            assert m[u,v] == 1.0 and m[v,u] == 1.0
 
 @pytest.mark.skipif(not HOST_STATS.is_file(), reason='host groups not built')
 def test_host_groups_have_nonempty_positive_support():
@@ -81,3 +95,18 @@ def test_host_group_stats_and_group3_target_are_hash_bound():
     import hashlib, bftarget as BT
     assert hashlib.sha256(target.read_bytes()).hexdigest()==BT.TARGET_SHA256
     assert GC.GraphTarget(target).digest==stats['groups']['group3']['target_digest']
+
+def test_temporal_splits_tie_breaker_is_train_row_order():
+    frame=pd.DataFrame({"user":[0,0,0,1,1,1],
+        "history":[[0],[1],[1,2],[4],[5],[5,6]],
+        "target":[1,2,3,5,6,7]})
+    support,evaluation=B.temporal_splits(frame)
+    assert support=={(1,2):1,(5,6):1}
+    assert evaluation=={(2,3):1,(6,7):1}
+    assert not (set(support)&set(evaluation))
+
+def test_candidate_builder_uses_train_construction_not_full_graph():
+    src=(HERE/'build_issue1196.py').read_text()
+    assert 'construction_graph(train' in src
+    assert 'GC.load_adjacency' not in src
+    assert 'set(support) & set(evaluation)' in src

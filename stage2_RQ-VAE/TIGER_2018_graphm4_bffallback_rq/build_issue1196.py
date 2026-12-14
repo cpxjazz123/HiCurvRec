@@ -33,24 +33,31 @@ def main():
     root = GC.repo_root(); items = np.load(root/'assets/behavior_graph_2018/item_ids.npy')
     train = pd.read_parquet(root/'results/stage0_build_parquet_2018/train.parquet', columns=['user','history','target'])
     support, evaluation = B.temporal_splits(train)
-    adj = B.construction_graph(train, len(items))
+    if set(support) & set(evaluation):
+        raise RuntimeError("support/evaluation overlap before construction")
+    assert not (set(support) & set(evaluation))
+    evaluation_excluded = len(set(evaluation))
+    adj = B.construction_graph(train, len(items), excluded_edges=set(evaluation))
     construction_edges = B.edge_set(adj)
     support_overlap = set(support) & construction_edges
-    evaluation_raw_overlap = set(evaluation) & construction_edges
     evaluation = {edge: count for edge, count in evaluation.items()
                   if edge not in construction_edges}
+    if set(evaluation) & construction_edges:
+        raise RuntimeError("evaluation edges remain in construction graph")
     curv = B.balanced_forman_curvature(adj)
     groups, meta = B.build_groups(adj, curv, support)
     out = root/'results/research/issue1196'; out.mkdir(parents=True, exist_ok=True)
     pairs = sorted(evaluation)
     result = {"schema":"genrec.issue1196.groups/1","k":meta["k"],
               "support_pairs":len(support),"evaluation_pairs":len(evaluation),
-              "evaluation_raw_pairs":len(evaluation) + len(evaluation_raw_overlap),
+              "evaluation_raw_pairs":len(evaluation),
               "split":"train-penultimate-vs-final-disjoint",
               "graph_source":"train.parquet rows before each user's last two rows",
+              "holdout_source":"train.parquet",
+              "used_validation":False,"used_test":False,
               "construction_edges":len(construction_edges),
               "support_edges_in_construction":len(support_overlap),
-              "evaluation_edges_excluded_from_construction":len(evaluation_raw_overlap),
+              "evaluation_edges_excluded_from_construction":evaluation_excluded,
               "base_edges":len(meta["base_edges"]),"filtered_edges":len(meta["filtered_edges"]),
               "low_curvature_edges":len(meta["low_curvature"]),
               "group2_backfill":len(meta["group2_edges"]),"group3_backfill":len(meta["group3_edges"]),

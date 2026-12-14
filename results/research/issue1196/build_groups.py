@@ -1,35 +1,20 @@
-"""Build issue #1196 group graphs and stats on the frozen host assets; no training."""
-from __future__ import annotations
-import hashlib, json
-from pathlib import Path
-import numpy as np
-from .balanced_forman import build_groups
-import graphcoord as GC
+"""Build issue #1196 groups through the candidate train-only builder.
 
-def _sha(path: Path) -> str:
-    h=hashlib.sha256()
-    with path.open('rb') as f:
-        for b in iter(lambda:f.read(1<<20),b''): h.update(b)
-    return h.hexdigest()
+This is a thin, path-stable entry point for the evidence directory.  The
+candidate builder is the single implementation of the split and construction;
+it never loads the full behaviour graph for composition.
+"""
+from __future__ import annotations
+import sys
+from pathlib import Path
 
 def main() -> int:
-    root=GC.repo_root(); adj=GC.load_adjacency(); train=root/'results/stage0_build_parquet_2018/train.parquet'
-    result=build_groups(adj, train)
-    out=root/'results/research/issue1196'
-    payload = {}
-    for name, matrix in result["matrices"].items():
-        payload[f"{name}_data"] = matrix.data
-        payload[f"{name}_indices"] = matrix.indices
-        payload[f"{name}_indptr"] = matrix.indptr
-        payload[f"{name}_shape"] = np.asarray(matrix.shape)
-    path=out/'groups.npz'; np.savez(path, **payload)
-    stats={"schema":"genrec.issue1196.groups/1","groups_path":"results/research/issue1196/groups.npz","groups_sha256":_sha(path),
-           "stats":result["stats"],"matched_backfill_edge_count":result["matched_backfill_edge_count"],
-           "backfill_weight_each":result["backfill_weight_each"],"removed_edges":len(result["removed_edges"]),
-           "supported_removed_edges":len(result["supported_removed_edges"]),
-           "holdout_source":result["holdout_source"],"used_validation":False,"used_test":False}
-    (out/'groups.json').write_text(json.dumps(stats,indent=2)+'\n')
-    print(json.dumps(stats,indent=2))
-    return 0
+    root = Path(__file__).resolve().parents[3]
+    tree = root / "stage2_RQ-VAE" / "TIGER_2018_graphm4_bffallback_rq"
+    if str(tree) not in sys.path:
+        sys.path.insert(0, str(tree))
+    import build_issue1196
+    return int(build_issue1196.main())
 
-if __name__ == '__main__': raise SystemExit(main())
+if __name__ == "__main__":
+    raise SystemExit(main())

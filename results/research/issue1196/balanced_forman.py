@@ -17,7 +17,7 @@ if str(STAGE2_TREE) not in sys.path:
     sys.path.insert(0, str(STAGE2_TREE))
 import graphm4 as GM4  # noqa: E402
 
-BACKFILL_WEIGHT = 0.25
+BACKFILL_WEIGHT = 1.0
 HOLDOUT_MODULUS = 5
 
 

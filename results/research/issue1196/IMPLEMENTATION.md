@@ -1,31 +1,36 @@
-# Issue #1196 corrected implementation (issue #1199)
+# Issue #1196 corrected implementation (issue #1200)
 
-## Split and construction
+## Formula
 
-- `temporal_splits` uses the frozen per-user row order.  For users with at
-  least two training rows, the penultimate row supplies edge-selection support
-  and the final row supplies offline recovery pairs.  Validation and test files
-  are never opened.
-- `construction_graph` builds the graph only from rows before each user's last
-  two rows.  The construction graph therefore contains no row from the support
-  or evaluation slices.
-- Any evaluation transition whose undirected edge is already present in the
-  construction graph is removed from the offline evaluation, so offline
-  recovery has no direct graph edge.  The counts are recorded in
-  `groups_stats.json`.
-- The builder rejects a frame without the `user` column; per-user row order is
-  preserved rather than sorting by history length.
+For an original edge `(u,v)` with `p=min(du,dv)`, `q=max(du,dv)`, triangle
+count `s1`, and simple 4-cycle count `s2`:
+
+```
+F(u,v) = 2/du + 2/dv - 2 + (2/q)*(s1 + s2 - 1) + (1/p)*s1
+```
+
+Edges with `min(du,dv) <= 1` are assigned `0.0`.  This exactly matches
+`results/research/issue1196/balanced_forman.py`; a `C4` edge is `0`, a triangle
+edge is `0.5`, and a multi-neighbour bridge is negative.
+
+## Split and construction isolation
+
+- Construction: `construction_graph` uses train rows before each user's last
+  two rows and explicitly excludes every evaluation transition key.
+- Support: penultimate row per user, sorted by training history length with the frozen train row index as a deterministic tie-breaker.
+- Offline recovery: final row per user; support/evaluation global keys are
+  disjoint.  Evaluation keys are excluded from construction.
+- Host: support edges present in construction 2,104; evaluation keys excluded
+  21,671; construction edges 73,083.  No validation/test data is read.
 
 ## Matched groups
 
-- Base graph: 68,920 hard edges; filtered edges: 5,645; low-curvature candidates:
-  1,414.
-- Positive-support low-curvature candidates: `k = 5`; groups 2 and 3 each
-  backfill exactly those 5 edges with uniform weight `1.0`.
-- Group 1: 68,920 edges; groups 2/3: 68,925 edges each.  Group 2/3 have equal
-  edge count and weight distribution.
-- Offline recovery on the graph-absent evaluation slice:
-  group 1 `17,887` pairs / R@10 `0.0086655`;
-  group 2 `17,900` / `0.0088268`;
-  group 3 `17,887` / `0.0086655`.
+- base 67,125 edges; filtered 5,958; low-curvature 1,854; positive-support
+  low-curvature candidates `k=9`.
+- groups 2/3 both 67,134 edges with 9 uniform-weight-1 backfill edges; exact
+  count and weight distribution.
+- group 3 target SHA-256 `4f6dbb74b211a580cc4f11faf922eeaeac70fd3f587d960eaf800b30088282f0`,
+  digest `4f64106b51d75bffc868bb799a6dc9f4722d88500ba6cf74e7d775a14b4463f7` from `groups_stats.json`.
+- Offline recovery pairs 19,237 / 19,253 / 19,237; R@10
+  0.011540 / 0.009921 / 0.011696; mean rank 5.586 / 5.435 / 5.640.
 - No Stage2/SID/Stage3/Stage4/training/evaluation/replay.

@@ -59,7 +59,18 @@ def test_only_train_parquet_is_accepted_for_holdout(tmp_path):
 def test_real_group_receipt_is_hash_bound():
     path=ROOT/"results/research/issue1196/groups.json"
     if not path.is_file(): pytest.skip("real group artifact not built")
-    data=json.loads(path.read_text()); assert data["used_validation"] is False and data["used_test"] is False
-    assert data["stats"]["group2"]["backfill_edge_count"] == data["stats"]["group3"]["backfill_edge_count"]
-    assert data["stats"]["group2"]["backfill_weight_histogram"] == data["stats"]["group3"]["backfill_weight_histogram"]
-    assert data["stats"]["group2"]["weight_sum"] == data["stats"]["group3"]["weight_sum"]
+    data=json.loads(path.read_text())
+    assert data.get("used_validation") is False and data.get("used_test") is False
+    assert data["same_backfill_count"] is True
+    assert data["same_weight_distribution"] is True
+    assert data["group2_backfill"] == data["group3_backfill"] == data["k"] > 0
+    assert data["groups"]["group2"]["graph"]["edges_undirected"] == data["groups"]["group3"]["graph"]["edges_undirected"]
+    assert data["groups"]["group2"]["graph"]["weight_mean"] == data["groups"]["group3"]["graph"]["weight_mean"]
+
+def test_reference_curvature_exact_c4_triangle_bridge():
+    c4=_undirected([(0,1),(1,2),(2,3),(3,0)],4)
+    tri=_undirected([(0,1),(1,2),(2,0)],3)
+    bridge=_undirected([(0,1),(0,2),(0,3),(1,4),(1,5)],6)
+    assert BF.balanced_forman_curvature(c4)[(0,1)] == 0.0
+    assert BF.balanced_forman_curvature(tri)[(0,1)] == 0.5
+    assert BF.balanced_forman_curvature(bridge)[(0,1)] == pytest.approx(-4.0/3.0)

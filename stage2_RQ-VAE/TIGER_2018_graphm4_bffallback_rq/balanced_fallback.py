@@ -37,16 +37,20 @@ def balanced_forman_curvature(adjacency) -> dict[tuple[int, int], float]:
     upper = sparse.triu(a, k=1).tocoo()
     for u, v in zip(upper.row.tolist(), upper.col.tolist()):
         du, dv = float(degrees[u]), float(degrees[v])
-        if du <= 0 or dv <= 0:
+        if min(du, dv) <= 1.0:
+            out[(u, v)] = 0.0
             continue
         triangles = len(nbr[u] & nbr[v])
         four_cycles = float(four[u, v])
-        denom = max(du, dv)
-        out[(u, v)] = 2.0 / du + 2.0 / dv - 2.0 + 2.0 * triangles / denom + four_cycles / denom
+        pdeg, qdeg = min(du, dv), max(du, dv)
+        out[(u, v)] = (2.0 / du + 2.0 / dv - 2.0
+                       + (2.0 / qdeg) * (triangles + four_cycles - 1.0)
+                       + (1.0 / pdeg) * triangles)
     return out
 
 
 def low_curvature_edges(curvatures: dict, filtered_edges: set, *, quantile: float = LOW_QUANTILE) -> set:
+    """Select the lowest-quantile curvature edges among supported candidates."""
     vals = np.asarray([curvatures[e] for e in filtered_edges if e in curvatures], dtype=np.float64)
     if vals.size == 0:
         return set()
@@ -75,9 +79,12 @@ def temporal_splits(train_frame) -> tuple[dict[tuple[int, int], int], dict[tuple
     evaluation: dict[tuple[int, int], int] = {}
     if train_frame is None or len(train_frame) == 0:
         return support, evaluation
-    for _, rows in train_frame.groupby("user", sort=False):
+    indexed = train_frame.reset_index(drop=True)
+    indexed["_row_order"] = np.arange(len(indexed), dtype=np.int64)
+    for _, rows in indexed.groupby("user", sort=False):
         if len(rows) < 2:
             continue
+        rows = rows.sort_values("_row_order", kind="mergesort")
         last_two = rows.iloc[-2:]
         support_key = _transition(last_two.iloc[0])
         evaluation_key = _transition(last_two.iloc[1])
@@ -87,6 +94,8 @@ def temporal_splits(train_frame) -> tuple[dict[tuple[int, int], int], dict[tuple
             evaluation[evaluation_key] = evaluation.get(evaluation_key, 0) + 1
     evaluation = {edge: count for edge, count in evaluation.items()
                   if edge not in support}
+    if set(support) & set(evaluation):
+        raise RuntimeError("support and evaluation slices overlap after filtering")
     return support, evaluation
 
 
@@ -148,6 +157,20 @@ def edge_set(graph) -> set[tuple[int, int]]:
     return _edge_set(graph)
 
 
+def remove_edges(graph, edges) -> sparse.csr_matrix:
+    """Remove undirected edges from a symmetric graph."""
+    drop = set(edges)
+    if not drop:
+        return binary_adjacency(graph)
+    upper = sparse.triu(binary_adjacency(graph), k=1).tocoo()
+    keep = [(int(u), int(v)) for u, v in zip(upper.row, upper.col)
+            if (int(u), int(v)) not in drop]
+    rows = [u for u, _ in keep]; cols = [v for _, v in keep]
+    out = sparse.csr_matrix((np.ones(len(keep)), (rows, cols)), shape=graph.shape)
+    out = (out + out.T).tocsr(); out.setdiag(0.0); out.eliminate_zeros()
+    return out
+
+
 def _add_edges(base, edges: set[tuple[int, int]], n: int):
     if not edges:
         return base.copy()
@@ -178,6 +201,7 @@ def build_groups(adjacency, curvatures: dict, support: dict, *, backfill_edges: 
         "base_edges": base_edges, "filtered_edges": filtered,
         "low_curvature": low, "group2_edges": g2_edges, "group3_edges": g3_edges,
         "k": k, "weights_group2": [1.0] * k, "weights_group3": [1.0] * k,
+        "weight_each": 1.0,
     }
 
 
