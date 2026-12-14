@@ -98,3 +98,9 @@ def test_check_tree_rejects_unrejected_model_argument(tmp_path):
         "    raise ValueError('plain')\n")
     with pytest.raises(ExportContractError, match="model="):
         check_tree(tmp_path)
+
+
+def test_stage2_startup_wires_export_contract_before_freeze():
+    source = (REPO / "tools/stage2_runtime/service.py").read_text(encoding="utf-8")
+    assert "check_export_contract(tree)" in source
+    assert source.index("check_export_contract(tree)") < source.index("freeze_run(")
