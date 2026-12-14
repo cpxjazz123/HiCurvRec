@@ -1,10 +1,48 @@
 {
+  "schema": "genrec.issue1196.status/1",
   "issue": 1196,
-  "state": "DONE_NO_TRAINING",
-  "candidate": "stage2_RQ-VAE/TIGER_2018_graphm4_bffallback_rq",
-  "constraints": {"training": false, "stage2": false, "stage3": false, "stage4": false, "sid_export": false, "replay": false, "val_test_reads": false},
-  "full_tests": {"passed": 44, "failed": 0, "duration_s": 7.24},
-  "model_files_byte_identical": 4,
-  "groups": {"base_edges": 113130, "filtered_edges": 2234, "low_curvature_edges": 565, "k": 256, "same_backfill_count": true, "same_weight_distribution": true},
-  "group3_target": {"path": "results/research/issue1196/group3_coords.npz", "sha256": "d64134885b289eac492236ecf203fe9527b34f110e82a4e1483d588a805b304e", "digest": "95698e866669b530df6084b89469c33058403d5e058a029f7f0835cda0a967fe"}
+  "status": "COMPLETE",
+  "closed": true,
+  "groups": "results/research/issue1196/groups.npz",
+  "removed_edges": 2234,
+  "supported_removed_edges": 463,
+  "matched_backfill_edge_count": 456,
+  "backfill_weight_each": 0.25,
+  "group_edges": {
+    "group1": 113130,
+    "group2": 113586,
+    "group3": 113586
+  },
+  "group_weight_sum": {
+    "group1": 53977528.0,
+    "group2": 53977642.0,
+    "group3": 53977642.0
+  },
+  "coordinate_metrics": {
+    "group1": {
+      "hit_at_k": 0.05857278782112274,
+      "mrr": 0.021872873263260713
+    },
+    "group2": {
+      "hit_at_k": 0.057873179611650484,
+      "mrr": 0.021838349957762
+    },
+    "group3": {
+      "hit_at_k": 0.05773899848254932,
+      "mrr": 0.02182882270709215
+    }
+  },
+  "holdout_source": "train.parquet",
+  "used_validation": false,
+  "used_test": false,
+  "training": false,
+  "stage2": false,
+  "stage3": false,
+  "stage4": false,
+  "r2": false,
+  "full_tests": {
+    "passed": 5,
+    "failed": 0,
+    "duration_s": 1.04
+  }
 }

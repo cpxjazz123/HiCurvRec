@@ -11,6 +11,7 @@ from scipy import sparse
 
 TREE = Path(__file__).resolve().parents[1]
 ROOT = next(p for p in TREE.parents if (p / "tools/stage2_runtime/contract.py").is_file())
+HOST_GRAPH = TREE.parents[1] / "assets/behavior_graph_2018/undirected.npz"
 sys.path.insert(0, str(TREE))
 import graphcoord as GC  # noqa: E402
 import graphm4 as GM4  # noqa: E402
@@ -67,10 +68,9 @@ def test_histogram_reports_original_and_cycle_edges():
     assert stats["cycle_weight_max"] == 1.0
 
 
+@pytest.mark.skipif(not HOST_GRAPH.is_file(), reason="host behavior graph is not available")
 def test_the_real_target_is_hash_bound():
     host_root = TREE.parents[1]
-    if not (host_root / "assets/behavior_graph_2018/undirected.npz").is_file():
-        pytest.skip("host behavior graph is not available")
     target_path = host_root.joinpath(*GM4.TARGET_REL)
     if not target_path.is_file() or GM4.TARGET_SHA256 == "PENDING":
         pytest.skip("cycle target has not been built on this host")

@@ -21,9 +21,9 @@
 - cycle edges: 113,130
 - valid nodes: 9,755
 - masked nodes: 167
-- weight min / median / max: 1 / 88 / 20,226
-- target SHA-256: `f960eb07eee5fd5442673d157884986b1eaa30fc3163130af81300244a3b236d`
-- target digest: `a415a38b8057abedad9e072165696bc6b27feda337340652be8d67ef2d677056`
+- weight min / median / max: 1 / 88 / 16,259
+- target SHA-256: `ae5eafa3d90fa8daa8cf98233b684a72ac56aec219c58d56c1a650bfea5121c0`
+- target digest: `1160ea717ad1337d1e05868168fe0011cc16dd042c01b2bfc0dc99dc961e1f02`
 
 ## Boundaries
 

@@ -1,8 +1,14 @@
-Issue #1196 implemented and verified without training.
+## #1196 Balanced Forman bottleneck groups implemented (no training)
 
-- Original-graph Balanced Forman curvature computed before motif filtering; training-only final-row next-purchase support used for held-out validation.
-- Group 1: #1195 base graph; group 2: 256 behavior-supported filtered edges; group 3: 256 low-curvature + behavior-supported edges. Groups 2/3 have identical backfill count and uniform weight distribution.
-- Host: 113,130 base edges, 2,234 filtered, 565 low-curvature, k=256; group 3 target SHA-256 `d64134885b...`, digest `95698e86...`.
-- Offline held-out coordinate diagnostics: group 1/2/3 R@10 0.02708/0.02640/0.02636, mean rank 4.993/5.158/4.968 (not Stage3).
-- Tests: **44 passed in 7.32s**, including bridge vs dense curvature, train-only support, exact matching, symmetry and hashes.
-- No Stage2/SID/Stage3/Stage4/training/evaluation/replay; no val/test reads.
+- Added Balanced Forman curvature, low-curvature candidate screening, train-only
+  held-out next-purchase support, and matched three-group construction.
+- Real graph: 2,234 removed edges, 463 behaviour-supported removed edges,
+  matched backfill count **456** at constant weight `0.25`.
+- Group 1: 113,130 edges; groups 2/3: 113,586 edges each; groups 2/3 weight sums
+  both `53,977,642.0`.
+- Offline 32-d held-out coordinate recovery (hit@10 / MRR):
+  group1 `0.058573 / 0.021873`, group2 `0.057873 / 0.021838`,
+  group3 `0.057739 / 0.021829`.
+- Tests: **5 passed**; host-group receipt is hash-bound; validation/test were
+  never opened.
+- No Stage2/SID/Stage3/Stage4/R2 training, evaluation, replay or rerank.

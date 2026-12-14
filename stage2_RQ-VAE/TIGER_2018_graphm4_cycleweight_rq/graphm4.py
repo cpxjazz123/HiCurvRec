@@ -23,7 +23,7 @@ TARGET_REL = ("results", "research", "issue1195", "cycle_motif_coords.npz")
 TARGET_SCHEMA = "genrec.issue1195.cycle_motif_coords/1"
 # Filled by the deterministic builder after the NPZ is written; the trainer
 # refuses to load any target whose bytes do not match this constant.
-TARGET_SHA256 = "f960eb07eee5fd5442673d157884986b1eaa30fc3163130af81300244a3b236d"
+TARGET_SHA256 = "ae5eafa3d90fa8daa8cf98233b684a72ac56aec219c58d56c1a650bfea5121c0"
 
 
 def binary_adjacency(adjacency) -> sparse.csr_matrix:
@@ -58,9 +58,12 @@ def four_cycle_edge_weights(adjacency) -> sparse.csr_matrix:
         # Count edges x--y with x in N(v), y in N(u).  Iterate the smaller side
         # to keep the builder cheap on hub-heavy graphs.
         outer, inner = (nv, nu) if len(nv) <= len(nu) else (nu, nv)
-        count = 0
+        pairs = set()
         for x in outer:
-            count += len(neighbours[x] & inner)
+            for y in neighbours[x] & inner:
+                if x != y:
+                    pairs.add((min(x, y), max(x, y)))
+        count = len(pairs)
         if count > 0:
             rows.append(int(u)); cols.append(int(v)); vals.append(float(count))
     if not rows:
