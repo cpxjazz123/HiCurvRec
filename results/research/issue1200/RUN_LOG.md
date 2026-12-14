@@ -6,7 +6,7 @@
    train rows and excluded every evaluation key.
 3. Added exact curvature truth tests and real sparse-matrix backfill tests;
    retained a host-free path for all synthetic tests.
-4. Rebuilt groups/targets: k=9, groups 2/3 67,134 edges.
+4. Rebuilt groups/targets: k=0, groups 2/3 64,386 edges.
 5. Commands and logs:
    - `stage2_RQ-VAE/TIGER_2018_graphm4_bffallback_rq/build_issue1196.py`
      -> `build_issue1196.txt`

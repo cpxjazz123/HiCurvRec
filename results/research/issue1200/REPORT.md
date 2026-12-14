@@ -19,18 +19,18 @@
 
 ## Host results
 
-- construction 73,083 edges; support edges present in construction 2,104;
+- construction 70,979 edges; support edges present in construction 0;
   evaluation keys excluded 21,671.
-- base 67,125 edges; filtered 5,958; low-curvature 1,854; `k=9`.
-- groups 2/3 both 67,134 edges; equal edge count and uniform weight 1.0.
-- group target SHAs: `83907f3f...`, `156858b2...`, `4f6dbb74...`.
-- offline recovery 19,237 / 19,253 / 19,237 pairs; R@10
-  `0.011540 / 0.009921 / 0.011696` (diagnostic only).
+- base 64,386 edges; filtered 6,593; low-curvature 2,116; `k=0`.
+- groups 2/3 both 64,386 edges; equal edge count and uniform weight 1.0.
+- group target SHA-256: `d4e59445...` (all three groups identical).
+- offline recovery 19,093 / 19,093 / 19,093 pairs; R@10
+  `0.009323 / 0.009323 / 0.009323` (diagnostic only).
 
 ## Verification
 
 - full candidate: **51 passed in 7.61s** (`pytest_full.txt`)
-- reference: **6 passed in 1.42s** (`pytest_reference.txt`)
+- reference: **6 passed in 1.69s** (`pytest_reference.txt`)
 - no-host candidate: **48 passed, 3 skipped in 8.38s** (`no_host_assets.txt`)
 - `model/*.py`: 4/4 byte-identical to the base; codebooks `256/256/256`.
 - `#1196/#1197/#1199` receipt verification: pass.

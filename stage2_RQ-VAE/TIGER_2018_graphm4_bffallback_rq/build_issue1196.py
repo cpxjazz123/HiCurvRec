@@ -8,6 +8,14 @@ import balanced_fallback as B
 import graphcoord as GC
 from sklearn.neighbors import NearestNeighbors
 
+def excluded_slice_edges(support, evaluation):
+    """The construction graph must exclude both held-out slices."""
+    support, evaluation = set(support), set(evaluation)
+    if support & evaluation:
+        raise RuntimeError("support/evaluation slices overlap")
+    return support | evaluation
+
+
 def recovery(coords, valid, pairs, k=10):
     index = np.flatnonzero(valid); inv = {int(v): i for i, v in enumerate(index)}
     x = np.asarray(coords, dtype=np.float64)[index]
@@ -33,17 +41,16 @@ def main():
     root = GC.repo_root(); items = np.load(root/'assets/behavior_graph_2018/item_ids.npy')
     train = pd.read_parquet(root/'results/stage0_build_parquet_2018/train.parquet', columns=['user','history','target'])
     support, evaluation = B.temporal_splits(train)
-    if set(support) & set(evaluation):
-        raise RuntimeError("support/evaluation overlap before construction")
-    assert not (set(support) & set(evaluation))
+    excluded = excluded_slice_edges(support, evaluation)
     evaluation_excluded = len(set(evaluation))
-    adj = B.construction_graph(train, len(items), excluded_edges=set(evaluation))
+    adj = B.construction_graph(train, len(items), excluded_edges=excluded)
     construction_edges = B.edge_set(adj)
     support_overlap = set(support) & construction_edges
+    evaluation_overlap = set(evaluation) & construction_edges
+    if support_overlap or evaluation_overlap:
+        raise RuntimeError("held-out edges leaked into construction graph")
     evaluation = {edge: count for edge, count in evaluation.items()
                   if edge not in construction_edges}
-    if set(evaluation) & construction_edges:
-        raise RuntimeError("evaluation edges remain in construction graph")
     curv = B.balanced_forman_curvature(adj)
     groups, meta = B.build_groups(adj, curv, support)
     out = root/'results/research/issue1196'; out.mkdir(parents=True, exist_ok=True)
@@ -57,6 +64,7 @@ def main():
               "used_validation":False,"used_test":False,
               "construction_edges":len(construction_edges),
               "support_edges_in_construction":len(support_overlap),
+              "evaluation_edges_in_construction":len(evaluation_overlap),
               "evaluation_edges_excluded_from_construction":evaluation_excluded,
               "base_edges":len(meta["base_edges"]),"filtered_edges":len(meta["filtered_edges"]),
               "low_curvature_edges":len(meta["low_curvature"]),

@@ -20,17 +20,17 @@ edge is `0.5`, and a multi-neighbour bridge is negative.
 - Support: penultimate row per user, sorted by training history length with the frozen train row index as a deterministic tie-breaker.
 - Offline recovery: final row per user; support/evaluation global keys are
   disjoint.  Evaluation keys are excluded from construction.
-- Host: support edges present in construction 2,104; evaluation keys excluded
-  21,671; construction edges 73,083.  No validation/test data is read.
+- Host: support edges present in construction 0; evaluation keys excluded
+  21,671; construction edges 70,979.  No validation/test data is read.
 
 ## Matched groups
 
-- base 67,125 edges; filtered 5,958; low-curvature 1,854; positive-support
-  low-curvature candidates `k=9`.
-- groups 2/3 both 67,134 edges with 9 uniform-weight-1 backfill edges; exact
+- base 64,386 edges; filtered 6,593; low-curvature 2,116; positive-support
+  low-curvature candidates `k=0`.
+- groups 2/3 both 64,386 edges with 0 backfill edges (k=0); exact
   count and weight distribution.
-- group 3 target SHA-256 `4f6dbb74b211a580cc4f11faf922eeaeac70fd3f587d960eaf800b30088282f0`,
-  digest `4f64106b51d75bffc868bb799a6dc9f4722d88500ba6cf74e7d775a14b4463f7` from `groups_stats.json`.
-- Offline recovery pairs 19,237 / 19,253 / 19,237; R@10
-  0.011540 / 0.009921 / 0.011696; mean rank 5.586 / 5.435 / 5.640.
+- group 3 target SHA-256 `d4e594456cd8aed80b516a5e44fd030665add276d5a00391bc5b4d0e423973d0`,
+  digest `80926cb7816467bafa9de0c4bd31b81a930e26c91c402cf8648ce7b1ea17e743` from `groups_stats.json`.
+- Offline recovery pairs 19,093 / 19,093 / 19,093; R@10
+  0.009323 / 0.009323 / 0.009323; mean rank 5.303 / 5.303 / 5.303.
 - No Stage2/SID/Stage3/Stage4/training/evaluation/replay.

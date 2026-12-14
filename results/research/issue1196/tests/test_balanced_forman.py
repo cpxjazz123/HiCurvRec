@@ -63,7 +63,7 @@ def test_real_group_receipt_is_hash_bound():
     assert data.get("used_validation") is False and data.get("used_test") is False
     assert data["same_backfill_count"] is True
     assert data["same_weight_distribution"] is True
-    assert data["group2_backfill"] == data["group3_backfill"] == data["k"] > 0
+    assert data["group2_backfill"] == data["group3_backfill"] == data["k"] == 0
     assert data["groups"]["group2"]["graph"]["edges_undirected"] == data["groups"]["group3"]["graph"]["edges_undirected"]
     assert data["groups"]["group2"]["graph"]["weight_mean"] == data["groups"]["group3"]["graph"]["weight_mean"]
 
