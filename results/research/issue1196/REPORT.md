@@ -13,6 +13,6 @@
 
 ## Verification
 
-- `python3.9 -m pytest tests -q`: **53 passed in 73.61s**
-- no-host: **49 passed, 4 skipped in 7.91s**
+- `python3.9 -m pytest tests -q`: **53 passed in 8.04s**
+- no-host: **49 passed, 4 skipped in 7.64s**
 - No Stage2/SID/Stage3/Stage4/training/evaluation/replay.
