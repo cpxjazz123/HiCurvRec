@@ -1,4 +1,4 @@
 # Receipt
 
-- 26 passed in 11.22s
+- 26 passed in 6.75s
 - exit code: 0

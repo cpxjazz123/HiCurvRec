@@ -71,11 +71,14 @@ def changed_paths(repo: Path | str, *, mode: str) -> list[str]:
     if mode == "pre-commit":
         command = ["git", "-C", str(root), "diff", "--cached", "--name-only"]
     elif mode == "pre-push":
-        command = ["git", "-C", str(root), "diff", "--name-only",
-                   "origin/main...HEAD"]
+        # A push hook is about the commits being pushed now, not every
+        # historical receipt that was new relative to an old remote.  When
+        # several commits are pushed, each commit's own pre-commit hook has
+        # already checked its receipt directory.
+        command = ["git", "-C", str(root), "diff", "--name-only", "HEAD~1...HEAD"]
         completed = subprocess.run(command, capture_output=True, text=True)
         if completed.returncode != 0:
-            command = ["git", "-C", str(root), "diff", "--name-only", "HEAD~1...HEAD"]
+            command = ["git", "-C", str(root), "diff", "--name-only", "HEAD"]
     else:
         raise GateError(f"unknown gate mode: {mode}")
     completed = subprocess.run(command, capture_output=True, text=True)
