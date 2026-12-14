@@ -21,6 +21,7 @@ def test_completion_protocol_comes_from_single_card_train_start(tmp_path):
         "batch_size_per_rank": 1024,
         "gradient_accumulation_steps": 4,
         "global_batch_size": 4096,
+        "seed": None,
     }) + "\n", encoding="utf-8")
     protocol = service._completion_protocol(metrics)
     assert protocol == {
@@ -28,6 +29,7 @@ def test_completion_protocol_comes_from_single_card_train_start(tmp_path):
         "batch_size_per_rank": 1024,
         "gradient_accumulation_steps": 4,
         "global_batch_size": 4096,
+        "seed": None,
     }
 
 
@@ -39,6 +41,7 @@ def test_completion_protocol_does_not_use_gpu_probe_world_size(tmp_path):
         "batch_size_per_rank": 1024,
         "gradient_accumulation_steps": 4,
         "global_batch_size": 4096,
+        "seed": None,
     }) + "\n", encoding="utf-8")
     assert service._completion_protocol(metrics)["world_size"] == 1
 

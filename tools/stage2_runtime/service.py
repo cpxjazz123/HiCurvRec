@@ -1,6 +1,7 @@
 from __future__ import annotations
 from tools.mcp_shared.core import *
 from tools.mcp_shared.core import _stage2_finished
+from tools.mcp_shared.sha_lock import ShaLockError, assert_clean_expected_sha
 from tools.stage2_identity import *
 STAGE2_SMOKE_TEMPLATE = '''"""One-epoch gradient smoke for one Stage2 tree, run by the Stage2 runtime.
 
@@ -642,7 +643,7 @@ def run_stage2_smoke(
     }
 
 
-def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
+def tool_stage2_start(source_dir: str, verification_id: str = "", expected_sha: str = "") -> dict:
     """Launch a Stage2 run.
 
     The sub-agents that authored the independent verification suites were removed,
@@ -651,6 +652,21 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
     entrypoint, the GPU layout probe, the frozen source snapshot); the formal
     trainer starts immediately, with no pre-run smoke or determinism probe.
     """
+    if expected_sha:
+        try:
+            actual_sha = _require_git_head()
+            dirty = subprocess.check_output(
+                ["git", "-C", str(REPO), "status", "--porcelain"], text=True).strip()
+        except (OSError, subprocess.CalledProcessError, RuntimeError) as exc:
+            return {"started": False, "refused": "SHA lock unavailable: " + str(exc)}
+        if actual_sha != expected_sha:
+            return {"started": False, "refused": f"HEAD {actual_sha} != expected_sha {expected_sha}"}
+        if dirty:
+            return {"started": False, "refused": "worktree is dirty; expected_sha lock refused"}
+    try:
+        sha_lock = assert_clean_expected_sha(REPO, expected_sha)
+    except ShaLockError as exc:
+        return {"started": False, "refused": "sha lock: " + str(exc), "expected_sha": expected_sha}
     tree, problem = resolve_stage2_tree(source_dir)
     if tree is None:
         return {
@@ -732,6 +748,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "") -> dict:
             "gpu_probe": gpu_probe,
             "git_commit": _require_git_head(),
             "verification_id": verification_id,
+            "expected_sha": expected_sha,
         }
     )
     from tools.stage2_runtime.contract import dispatch_claim
@@ -820,6 +837,13 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
     from tools.stage2_runtime.checks import check_behavior_graph
     from tools.stage2_identity.admission import source_digest
 
+    try:
+        assert_clean_expected_sha(REPO, spec.get("expected_sha"))
+    except ShaLockError as exc:
+        pending = load_state(spec["state_key"])
+        pending.update(status="refused", refused="sha lock: " + str(exc))
+        save_state(spec["state_key"], pending)
+        return 1
     tree = Path(tree_arg).resolve()
     state_key = spec["state_key"]
     pending = load_state(state_key)
@@ -1012,6 +1036,7 @@ def _completion_protocol(metrics_path: Path) -> dict:
         "batch_size_per_rank": first.get("batch_size_per_rank"),
         "gradient_accumulation_steps": first.get("gradient_accumulation_steps"),
         "global_batch_size": first.get("global_batch_size"),
+        "seed": first.get("seed"),
     }
 
 
@@ -1388,7 +1413,7 @@ def tool_stage2_status(source_dir: str) -> dict:
 TOOLS = {
     "stage2_start": {
         "fn": tool_stage2_start,
-        "args": {"source_dir": "string"},
+        "args": {"source_dir": "string", "expected_sha": "string"},
         "description": "Start one Stage2 candidate: resolve the tree, probe the GPU "
         "layout, snapshot the source, and launch the contract-epoch training directly.",
     },
