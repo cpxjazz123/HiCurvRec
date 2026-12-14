@@ -1,8 +1,13 @@
-Issue #1198 completed without training.
+## #1198 receipt alignment / white-box review complete
 
-- #1195 candidate/counts aligned (`TIGER_2018_graphm4_cycleweight_rq`, 39 passed in 6.87s; no-host 38 passed/1 skipped) and host test uses `@pytest.mark.skipif`.
-- #1193 `sha_gate_tests.passed` corrected to 11.
-- #1194 `.gitignore` recorded as historical snapshot at `bf348fc7c`; current and `--historical` verification pass.
-- #1195/#1197 hashes refreshed; #1196 re-verified.
-- All five receipts pass `verify_receipts.py` in both modes; evidence in `results/research/issue1198/`.
-- No Stage2/3/4, SID export, evaluation, replay or training.
+- `issue1195` candidate path and 39-test count aligned; host target test now
+  uses `@pytest.mark.skipif`; no-host evidence is 38 passed, 1 skipped.
+- `issue1193` SHA gate count corrected to 11.
+- `issue1194` verifies at current HEAD and with `--historical`; no stale
+  `.gitignore` conflict remains.
+- `issue1193`–`issue1197` all pass `verify_receipts.py` at the current HEAD.
+- #1196 white-box: 456 matched backfill edges, constant weight 0.25,
+  group2/3 weight sums identical; train-only held-out behavior.
+- #1197 white-box: original graph used directly, 115,364 edges / 9,913 nonzero
+  nodes, 45 tests passed.
+- No Stage2/SID/Stage3/Stage4/R2 training, evaluation, replay or rerank.
