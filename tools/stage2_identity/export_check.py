@@ -203,15 +203,22 @@ def infer_tokens(model, vectors, kwargs: dict, device) -> "np.ndarray":
     import numpy as np
     import torch
 
+    def _as_numpy(value):
+        if hasattr(value, "cpu"):
+            value = value.cpu()
+        if hasattr(value, "numpy"):
+            value = value.numpy()
+        return np.asarray(value, dtype=np.int64)
+
     with torch.no_grad():
         try:
-            return model.get_indices(vectors.to(device), **kwargs).cpu().numpy().astype(np.int64)
+            return _as_numpy(model.get_indices(vectors.to(device), **kwargs))
         except TypeError:
             if "item_ids" not in kwargs:
                 raise
             kwargs = dict(kwargs)
             kwargs["item_ids"] = kwargs["item_ids"].cpu()
-            return model.get_indices(vectors.to(device), **kwargs).cpu().numpy().astype(np.int64)
+            return _as_numpy(model.get_indices(vectors.to(device), **kwargs))
 
 
 def load_into_model(model, state) -> None:
@@ -279,7 +286,11 @@ def check(tree: Path, checkpoint: Path, sid: Path,
     if differing and rewrite:
         extend = getattr(trainer, "_extend_collisions", None)
         sizes = list(config_sizes(trainer))
-        if adapter is not None and hasattr(adapter, "extend_anchor_collisions"):
+        if hasattr(model, "export_sid"):
+            # CLCS adapters must preserve their four-code suffix path.  Falling
+            # back to the raw three-token table would silently drop L4.
+            rows = model.export_sid(tokens[:, :3])
+        elif adapter is not None and hasattr(adapter, "extend_anchor_collisions"):
             rows = adapter.extend_anchor_collisions(
                 tokens[:, :3], adapter._phase1_full(), adapter._default_anchor(), sizes)
         else:
