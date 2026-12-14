@@ -14,8 +14,8 @@
 
 ## Verification
 
-- v64 focused tests: 10 passed.
-- Full candidate suite: **74 passed**, exit 0, 7.41s.
+- v64 focused tests: 16 passed.
+- Full candidate suite: **80 passed**, exit 0, 62.55s.
 - Target digest: `b2e1275e895e9c6a010e73f2cf844c985e8a528c67b487dd9d3d98ece2ea70dd`.
 - Target SHA-256: `2ff0a388fcbde7f5ec4b86a07eecc558dc6647edb9675f9e6819832fa64803f2`.
 

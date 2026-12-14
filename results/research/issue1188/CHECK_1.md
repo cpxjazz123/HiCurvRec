@@ -8,5 +8,5 @@
 | no unused SECOND_ORDER metadata | target identity has no `second_order` |
 | target SHA/digest regenerated | `TARGET_MANIFEST.json` |
 | #1186 phantom path removed | `issue1186/MODULE_CHECKS.json` |
-| full v64 suite | `74 passed in 7.44s` |
+| full v64 suite | `80 passed in 62.55s` |
 | training/eval forbidden | not run |
