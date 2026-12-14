@@ -94,3 +94,51 @@ def test_gradient_uses_center_edge_difference_not_opposite_edge():
     denom = max(1.0, float(tri_count[0]) * scale)
     expected = (float(f[0, 1]) - float(f[0, 2])) * (h[1] - h[2]) / denom
     assert np.allclose(g[0], expected, atol=1e-12)
+
+def test_zero_curvature_edge_is_retained_and_counted():
+    # Triangle 0-1-2 with extra leaves: d=(4,3,2), so F_01=0, while
+    # F_02=1 and F_12=2.  The zero edge must stay in the Forman matrix.
+    b = V64.binary_adjacency(_graph(
+        [(0, 1), (1, 2), (0, 2), (0, 3), (0, 4), (1, 5)], 6))
+    f = V64.forman_curvature(b)
+    assert float(f[0, 1]) == 0.0
+    assert (0, 1) in {(int(i), int(j)) for i, j in zip(
+        np.repeat(np.arange(f.shape[0]), np.diff(f.indptr)), f.indices)}
+    t0 = np.arange(6 * V64.RANK, dtype=np.float32).reshape(6, V64.RANK) / 1000.0
+    g, tri_count, _ = V64.curvature_gradient(b, f, t0, np.ones(6, dtype=bool))
+    assert int(tri_count.sum()) == 3
+    assert np.any(g != 0.0)
+
+
+def test_all_zero_curvature_differences_are_bitwise_t0():
+    # A zero Forman matrix is the direct all-zero-curvature case.  (A simple
+    # triangle cannot have all three endpoint degree sums equal to 7 with
+    # integer degrees, so this is tested at the transport contract boundary.)
+    b = V64.binary_adjacency(_graph([(0, 1), (1, 2), (0, 2)], 3))
+    f = sparse.csr_matrix(b.shape, dtype=np.float64)
+    t0 = np.arange(3 * V64.RANK, dtype=np.float32).reshape(3, V64.RANK) / 1000.0
+    g, _, _ = V64.curvature_gradient(b, f, t0, np.ones(3, dtype=bool))
+    assert not np.any(g)
+    assert np.array_equal(t0 + g, t0)
+
+
+def test_zero_curvature_edge_in_triangle_keeps_full_gradient_truth():
+    # Triangle 0-1-2 with tails: d=(3,4,2), so F_01=0, F_02=2, F_12=1.
+    b = V64.binary_adjacency(_graph([(0, 1), (1, 2), (0, 2), (0, 3), (1, 4), (1, 5)], 6))
+    f = V64.forman_curvature(b)
+    assert float(f[0, 1]) == 0.0
+    h = np.linspace(-1, 1, 6 * V64.RANK, dtype=np.float64).reshape(6, V64.RANK)
+    g, tri_count, scale = V64.curvature_gradient(b, f, h, np.ones(6, dtype=bool))
+    denom = max(1.0, float(tri_count[0]) * scale)
+    expected = (float(f[0, 1]) - float(f[0, 2])) * (h[1] - h[2]) / denom
+    assert np.allclose(g[0], expected, atol=1e-12)
+
+
+def test_all_zero_curvature_triangle_is_bitwise_t0():
+    b = V64.binary_adjacency(_graph([(0, 1), (1, 2), (0, 2)], 3))
+    t0 = np.linspace(-1, 1, 3 * V64.RANK, dtype=np.float32).reshape(3, V64.RANK)
+    zero = sparse.csr_matrix((3, 3), dtype=np.float64)
+    arrays, identity = V64.build_target(b, t0=t0, valid=np.ones(3, dtype=bool),
+                                        item_ids=np.arange(3, dtype=np.int64), curvature=zero)
+    assert identity["zero_flow"] is True
+    assert np.array_equal(arrays["coords"], t0)

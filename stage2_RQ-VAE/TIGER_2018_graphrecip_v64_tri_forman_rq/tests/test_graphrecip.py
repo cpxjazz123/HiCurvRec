@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 import torch
 from scipy import sparse
 
@@ -16,6 +17,12 @@ sys.path.insert(0, str(TREE))
 import graphcoord as GC  # noqa: E402
 import graphrecip as GREC  # noqa: E402
 from model import RQVAE  # noqa: E402
+
+pytestmark = pytest.mark.skipif(
+    not (ROOT / "results/research/issue500/graphrecip_stats.json").is_file()
+    or not (ROOT / "results/research/issue500/motif_recip_coords.npz").is_file(),
+    reason="host issue500 reciprocal target assets are not available",
+)
 
 
 def _directed(edges, n):

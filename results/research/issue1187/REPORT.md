@@ -14,9 +14,9 @@
 
 ## Verification
 
-- v64 focused tests: 5 passed.
-- Full candidate suite: **70 passed**, exit 0, 8.33s.
-- Target digest: `d841ff5cda9e8c112a5d5d5bbdff339fe127b05adfff4c4bd1d73846556ca4d4`.
-- Target SHA-256: `5f43a5c6732240047553e26e095580a97c237258ca0850a651f71eab1f4cedde`.
+- v64 focused tests: 10 passed.
+- Full candidate suite: **74 passed**, exit 0, 7.41s.
+- Target digest: `b2e1275e895e9c6a010e73f2cf844c985e8a528c67b487dd9d3d98ece2ea70dd`.
+- Target SHA-256: `2ff0a388fcbde7f5ec4b86a07eecc558dc6647edb9675f9e6819832fa64803f2`.
 
 No Stage2/SID/Stage3/Stage4/R2 training, evaluation, tuning or replay.

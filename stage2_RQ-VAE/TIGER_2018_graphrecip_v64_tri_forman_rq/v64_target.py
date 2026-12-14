@@ -24,7 +24,7 @@ import graphcoord as GC
 
 SEED = 42
 RANK = 32
-SECOND_ORDER = 0.5
+SECOND_ORDER = 0.0
 TARGET_RULE_ID = "forman.triangle_gradient_transport.v1"
 TARGET_SCHEMA = "genrec.issue1187.v64_target/1"
 PHASE1_TARGET = GC.repo_root() / "results/research/issue956/graphrecip_k64_base_coords.npz"
@@ -72,7 +72,8 @@ def forman_curvature(binary, triangles=None) -> sparse.csr_matrix:
     t_values = np.asarray(t.tocsr()[rows, cols]).ravel()
     f.data = 4.0 - degree[rows] - degree[cols] + 3.0 * t_values
     f.setdiag(0.0)
-    f.eliminate_zeros()
+    # Keep zero-curvature edges: F_ij == 0 is a real edge and must remain
+    # visible to curvature_gradient().
     return f
 
 
@@ -93,22 +94,22 @@ def curvature_gradient(binary, forman, h, valid=None):
     h_scale = float(np.linalg.norm(h[valid], axis=1).mean())
     if not np.isfinite(h_scale) or h_scale <= 0.0:
         raise ValueError("target scale must be finite and positive")
-    # Dictionary lookup keeps triangle checks O(1) and independent of CSR order.
-    f_value = {(int(r), int(c)): float(v) for r, c, v in
-               zip(np.repeat(np.arange(f.shape[0]), np.diff(f.indptr)), f.indices, f.data)}
+    # Zero-curvature edges may be absent from the sparse F matrix.  Look up
+    # curvature by the binary graph edge set and default to exactly 0.0.
+    f_value = {}
+    for r, c in zip(*b.nonzero()):
+        f_value[(int(r), int(c))] = float(f[r, c])
     g = np.zeros_like(h, dtype=np.float64)
     tri_count = np.zeros(len(h), dtype=np.int64)
     for i in range(b.shape[0]):
         nbrs = b.indices[b.indptr[i]:b.indptr[i + 1]].tolist()
         for pos, j in enumerate(nbrs):
-            fij = f_value.get((i, j))
-            if fij is None:
-                continue
+            fij = f_value.get((i, j), 0.0)
             for k in nbrs[pos + 1:]:
                 if (j, k) not in f_value:
                     continue
                 tri_count[i] += 1
-                g[i] += (fij - f_value[(i, k)]) * (h[j] - h[k])
+                g[i] += (fij - f_value.get((i, k), 0.0)) * (h[j] - h[k])
     denom = np.maximum(1, tri_count * h_scale)
     g = g / denom[:, None]
     g[~valid] = 0.0
@@ -127,7 +128,7 @@ def _load_phase1():
     return t0, valid, item_ids
 
 
-def build_target(adjacency=None, *, t0=None, valid=None, item_ids=None):
+def build_target(adjacency=None, *, t0=None, valid=None, item_ids=None, curvature=None):
     if adjacency is None:
         adjacency = GC.load_adjacency()
     if t0 is None or valid is None or item_ids is None:
@@ -143,7 +144,7 @@ def build_target(adjacency=None, *, t0=None, valid=None, item_ids=None):
     if b.shape[0] != len(t0):
         raise ValueError("graph/target item count mismatch")
     t = triangle_counts(b)
-    f = forman_curvature(b, t)
+    f = forman_curvature(b, t) if curvature is None else sparse.csr_matrix(curvature, dtype=np.float64)
     if b.nnz == 0 or t.nnz == 0:
         g = np.zeros_like(t0)
         tri_count = np.zeros(len(t0), dtype=np.int64)
@@ -171,7 +172,7 @@ def build_target(adjacency=None, *, t0=None, valid=None, item_ids=None):
         "triangle_count": tri_count.astype(np.int64),
     }
     scalars = {
-        "seed": SEED, "rank": RANK, "second_order": SECOND_ORDER,
+        "seed": SEED, "rank": RANK, "second_order": 0.0,
         "graph_sha256": GC.GRAPH_SHA256, "train_sha256": GC.TRAIN_SHA256,
         "items_sha256": GC.ITEMS_SHA256, "metadata_sha256": GC.METADATA_SHA256,
     }
@@ -192,7 +193,6 @@ def build_target(adjacency=None, *, t0=None, valid=None, item_ids=None):
         "items": int(len(t0)),
         "seed": SEED,
         "rank": RANK,
-        "second_order": SECOND_ORDER,
         "graph_sha256": GC.GRAPH_SHA256,
         "phase1_target_sha256": PHASE1_TARGET_SHA,
         "target_rule": "F_ij=4-d_i-d_j+3*T_ij; g_i=sum_tri(F_ij-F_ik)(h_j-h_k)/max(1,tri_i*||h||)",
@@ -209,7 +209,7 @@ def save_target(arrays, identity, *, target_path=None, identity_path=None):
     payload.update({
         "seed": np.asarray(SEED, dtype=np.int64),
         "rank": np.asarray(RANK, dtype=np.int64),
-        "second_order": np.asarray(SECOND_ORDER, dtype=np.float32),
+        "second_order": np.asarray(0.0, dtype=np.float32),
         "graph_sha256": np.asarray(GC.GRAPH_SHA256),
         "train_sha256": np.asarray(GC.TRAIN_SHA256),
         "items_sha256": np.asarray(GC.ITEMS_SHA256),

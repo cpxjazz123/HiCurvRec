@@ -8,5 +8,5 @@
 | zero-flow bitwise T0 | `test_triangle_only_graph_has_zero_flow_and_bitwise_t0`, `test_no_triangle_graph_has_zero_flow` |
 | target SHA/digest | `TARGET_MANIFEST.json`, `target_identity.json` |
 | model unchanged | `model/*.py` diff empty |
-| full candidate tests | `70 passed in 8.33s` |
+| full candidate tests | `74 passed in 7.44s` |
 | no training/eval | not run |
