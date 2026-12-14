@@ -17,7 +17,7 @@
 
 ## Verification
 
-- Gate suite: **13 passed**, exit 0.
+- Gate suite: **13 passed in 3.17s**, exit 0.
 - Receipt verifier passed for issue1187, issue1188, issue1189, issue1190.
-- Candidate v64 suite: **80 passed**.
+- Candidate v64 suite: **80 passed in 62.55s**.
 - No Stage2/SID/Stage3/Stage4/R2 training, evaluation or replay.

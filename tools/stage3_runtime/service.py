@@ -1,5 +1,6 @@
 from __future__ import annotations
 from tools.mcp_shared.core import *
+from tools.mcp_shared.sha_lock import ShaLockError, assert_clean_expected_sha
 from tools.stage2_identity import *
 from tools.stage2_runtime.service import (  # noqa: E402,F401
     _first_record, _gpu_processes, _last_record, _tail_text,
@@ -726,7 +727,7 @@ def stage3_sid_quality(sid: Path, waive_collision: bool = False) -> dict:
     return verdict
 
 
-def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = False, allow_binding_drift: bool = False) -> dict:
+def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = False, allow_binding_drift: bool = False, expected_sha: str | None = None) -> dict:
     """Start Stage3 for the SID path given by the caller -- the only argument.
 
     Nothing about the SID is hardcoded and nothing else is configurable: the path
@@ -735,6 +736,10 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
     directory name is derived from the SID's own location. The trainer still
     receives no command-line arguments.
     """
+    try:
+        sha_lock = assert_clean_expected_sha(REPO, expected_sha)
+    except ShaLockError as exc:
+        return {"started": False, "refused": "sha lock: " + str(exc), "expected_sha": expected_sha}
     if not item_sids:
         return {"started": False, "refused": "item_sids is required: pass the Stage2 item_sids.json path"}
     given = Path(item_sids)

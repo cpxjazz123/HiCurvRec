@@ -26,6 +26,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from tools.stage2_identity.export_contract import check_export_module
+
 REPO = Path(__file__).resolve().parents[2]
 #: The current dataset is the 2018 build (CLAUDE.md 3a/12); the 2023 output/ tree
 #: remains only for the historical arms.
@@ -254,6 +256,8 @@ def check(tree: Path, checkpoint: Path, sid: Path,
     vectors = torch.from_numpy(np.load(embeddings).astype(np.float32))
     trainer = _load_trainer(tree)
     adapter = _load_export_adapter(tree)
+    if adapter is not None and hasattr(adapter, "ExportRQVAE"):
+        check_export_module(adapter)
     model = _build_model(tree, trainer, len(vectors), features=vectors)
     payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
     state = payload["state_dict"] if "state_dict" in payload else payload
