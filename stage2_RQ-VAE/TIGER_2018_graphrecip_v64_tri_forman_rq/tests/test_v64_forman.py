@@ -134,11 +134,20 @@ def test_zero_curvature_edge_in_triangle_keeps_full_gradient_truth():
     assert np.allclose(g[0], expected, atol=1e-12)
 
 
-def test_all_zero_curvature_triangle_is_bitwise_t0():
-    b = V64.binary_adjacency(_graph([(0, 1), (1, 2), (0, 2)], 3))
-    t0 = np.linspace(-1, 1, 3 * V64.RANK, dtype=np.float32).reshape(3, V64.RANK)
-    zero = sparse.csr_matrix((3, 3), dtype=np.float64)
-    arrays, identity = V64.build_target(b, t0=t0, valid=np.ones(3, dtype=bool),
-                                        item_ids=np.arange(3, dtype=np.int64), curvature=zero)
+def test_real_cycle_has_zero_flow_through_full_build_target():
+    b = V64.binary_adjacency(_graph([(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)], 5))
+    t0 = np.linspace(-1, 1, 5 * V64.RANK, dtype=np.float32).reshape(5, V64.RANK)
+    arrays, identity = V64.build_target(b, t0=t0, valid=np.ones(5, dtype=bool),
+                                        item_ids=np.arange(5, dtype=np.int64))
+    assert identity["zero_flow"] is True
+    assert np.array_equal(arrays["coords"], t0)
+
+
+def test_real_k4_equicurvature_triangle_is_bitwise_t0():
+    edges = [(i, j) for i in range(4) for j in range(i + 1, 4)]
+    b = V64.binary_adjacency(_graph(edges, 4))
+    t0 = np.linspace(-1, 1, 4 * V64.RANK, dtype=np.float32).reshape(4, V64.RANK)
+    arrays, identity = V64.build_target(b, t0=t0, valid=np.ones(4, dtype=bool),
+                                        item_ids=np.arange(4, dtype=np.int64))
     assert identity["zero_flow"] is True
     assert np.array_equal(arrays["coords"], t0)

@@ -24,7 +24,6 @@ import graphcoord as GC
 
 SEED = 42
 RANK = 32
-SECOND_ORDER = 0.0
 TARGET_RULE_ID = "forman.triangle_gradient_transport.v1"
 TARGET_SCHEMA = "genrec.issue1187.v64_target/1"
 PHASE1_TARGET = GC.repo_root() / "results/research/issue956/graphrecip_k64_base_coords.npz"
@@ -128,7 +127,7 @@ def _load_phase1():
     return t0, valid, item_ids
 
 
-def build_target(adjacency=None, *, t0=None, valid=None, item_ids=None, curvature=None):
+def build_target(adjacency=None, *, t0=None, valid=None, item_ids=None):
     if adjacency is None:
         adjacency = GC.load_adjacency()
     if t0 is None or valid is None or item_ids is None:
@@ -144,7 +143,7 @@ def build_target(adjacency=None, *, t0=None, valid=None, item_ids=None, curvatur
     if b.shape[0] != len(t0):
         raise ValueError("graph/target item count mismatch")
     t = triangle_counts(b)
-    f = forman_curvature(b, t) if curvature is None else sparse.csr_matrix(curvature, dtype=np.float64)
+    f = forman_curvature(b, t)
     if b.nnz == 0 or t.nnz == 0:
         g = np.zeros_like(t0)
         tri_count = np.zeros(len(t0), dtype=np.int64)
