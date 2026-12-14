@@ -14,5 +14,5 @@
 
 ## Verification
 
-- Full v64 candidate suite: **74 passed**, exit 0, 7.41s.
+- Full v64 candidate suite: **75 passed**, exit 0, 62.90s.
 - No Stage2/SID/Stage3/Stage4/R2 training, evaluation or replay.

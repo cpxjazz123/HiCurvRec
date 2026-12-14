@@ -1,11 +1,9 @@
-## #1189 closeout
+## #1189 repairs complete (Stage-2 only, no training)
 
-- Removed the external `curvature=` path from `build_target`; target identity
-  always reflects the real `F_ij=4-d_i-d_j+3*T_ij` computation.
-- Removed the unused `SECOND_ORDER` constant; only the `GraphTarget` compatibility
-  JSON field remains.
-- Added real-graph tests: `C5` cycle, `K4` equi-curvature, and an `F=0` triangle
-  edge through the full transport path.
-- Canonical receipts: full `74 passed in 7.44s`, focused `10 passed in 2.92s`;
-  #1186/#1188 paths have no phantom entries.
-- No training, Stage2/3/4, R2, evaluation, replay, rerank or postprocess.
+- Removed `build_target(curvature=...)`; only the internal Forman formula can
+  produce `T64`.
+- Removed unused `SECOND_ORDER`; target hash/digest unchanged and verified.
+- Real C5 and K4 full-path zero-flow tests added; asymmetric F=0 triangle
+  gradient retained.
+- #1188/#1189 receipts/logs unified at **75 passed / 62.90s**.
+- No Stage2/SID/Stage3/Stage4/R2 training or evaluation.
