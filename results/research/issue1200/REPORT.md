@@ -30,8 +30,10 @@
 ## Verification
 
 - full candidate: **51 passed in 7.61s** (`pytest_full.txt`)
-- reference: **6 passed in 1.69s** (`pytest_reference.txt`)
+- reference: **6 passed in 1.42s** (`pytest_reference.txt`)
 - no-host candidate: **48 passed, 3 skipped in 8.38s** (`no_host_assets.txt`)
+- #1196 no-host: **48 passed, 3 skipped in 7.49s** (`issue1196/no_host_assets.txt`)
+- #1197: **45 passed in 8.93s** (`issue1197/pytest_full.txt`)
 - `model/*.py`: 4/4 byte-identical to the base; codebooks `256/256/256`.
 - `#1196/#1197/#1199` receipt verification: pass.
 - No Stage2/SID/Stage3/Stage4/R2/training/evaluation/replay.
