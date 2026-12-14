@@ -30,14 +30,27 @@ def recovery(coords, valid, pairs, k=10):
             "mean_rank": float(np.mean(ranks)) if ranks else None}
 
 def main():
-    root = GC.repo_root(); adj = GC.load_adjacency(); items = np.load(root/'assets/behavior_graph_2018/item_ids.npy')
-    curv = B.balanced_forman_curvature(adj)
+    root = GC.repo_root(); items = np.load(root/'assets/behavior_graph_2018/item_ids.npy')
     train = pd.read_parquet(root/'results/stage0_build_parquet_2018/train.parquet', columns=['user','history','target'])
     support, evaluation = B.temporal_splits(train)
+    adj = B.construction_graph(train, len(items))
+    construction_edges = B.edge_set(adj)
+    support_overlap = set(support) & construction_edges
+    evaluation_raw_overlap = set(evaluation) & construction_edges
+    evaluation = {edge: count for edge, count in evaluation.items()
+                  if edge not in construction_edges}
+    curv = B.balanced_forman_curvature(adj)
     groups, meta = B.build_groups(adj, curv, support)
     out = root/'results/research/issue1196'; out.mkdir(parents=True, exist_ok=True)
     pairs = sorted(evaluation)
-    result = {"schema":"genrec.issue1196.groups/1","k":meta["k"],"support_pairs":len(support),"evaluation_pairs":len(evaluation),"split":"train-penultimate-vs-final-disjoint",
+    result = {"schema":"genrec.issue1196.groups/1","k":meta["k"],
+              "support_pairs":len(support),"evaluation_pairs":len(evaluation),
+              "evaluation_raw_pairs":len(evaluation) + len(evaluation_raw_overlap),
+              "split":"train-penultimate-vs-final-disjoint",
+              "graph_source":"train.parquet rows before each user's last two rows",
+              "construction_edges":len(construction_edges),
+              "support_edges_in_construction":len(support_overlap),
+              "evaluation_edges_excluded_from_construction":len(evaluation_raw_overlap),
               "base_edges":len(meta["base_edges"]),"filtered_edges":len(meta["filtered_edges"]),
               "low_curvature_edges":len(meta["low_curvature"]),
               "group2_backfill":len(meta["group2_edges"]),"group3_backfill":len(meta["group3_edges"]),
@@ -52,7 +65,16 @@ def main():
         result["groups"][name] = {"graph_sha256":gsha,"graph":B.graph_stats(graph),
             "target_sha256":tsha,"target_digest":target.digest,"valid_nodes":int(target.valid.sum()),
             "recovery":recovery(target.coords,target.valid,pairs)}
-    (out/'groups_stats.json').write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps(result,indent=2))
+    payload = {}
+    for name, graph in groups.items():
+        payload[f"{name}_data"] = graph.data
+        payload[f"{name}_indices"] = graph.indices
+        payload[f"{name}_indptr"] = graph.indptr
+        payload[f"{name}_shape"] = np.asarray(graph.shape, dtype=np.int64)
+    np.savez(out/'groups.npz', **payload)
+    text=json.dumps(result,indent=2)+'\n'
+    (out/'groups_stats.json').write_text(text)
+    (out/'groups.json').write_text(text)
+    print(text)
     return 0
 if __name__ == '__main__': raise SystemExit(main())

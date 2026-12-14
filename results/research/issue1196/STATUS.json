@@ -1,12 +1,74 @@
 {
+  "schema": "genrec.issue1196.status/2",
   "issue": 1196,
-  "state": "DONE_NO_TRAINING",
-  "candidate": "stage2_RQ-VAE/TIGER_2018_graphm4_bffallback_rq",
-  "constraints": {"training": false, "stage2": false, "stage3": false, "stage4": false, "sid_export": false, "replay": false, "val_test_reads": false},
-  "split": {"support_pairs": 22714, "evaluation_pairs": 22630, "mode": "train-penultimate-vs-final-disjoint"},
-  "full_tests": {"passed": 44, "failed": 0, "duration_s": 7.53},
-  "no_host_assets": {"passed": 42, "skipped": 2, "duration_s": 7.23},
-  "model_files_byte_identical": 4,
-  "groups": {"base_edges": 113130, "filtered_edges": 2234, "low_curvature_edges": 565, "k": 107, "same_backfill_count": true, "same_weight_distribution": true},
-  "group3_target": {"path": "results/research/issue1196/group3_coords.npz", "sha256": "20a3c6cc93f9a0d0e5903282ea4351478aaaa9168c0e0b4ae73e51679c605842", "digest": "0c309b7004cee8209a40049a3cf5b8edac92085e37f50643cbf7b7e4bb0b9fd7"}
+  "status": "CORRECTED",
+  "closed": true,
+  "groups": "results/research/issue1196/groups.npz",
+  "groups_stats": "results/research/issue1196/groups_stats.json",
+  "split": "train-penultimate-vs-final-disjoint",
+  "graph_source": "train.parquet rows before each user's last two rows",
+  "construction_edges": 74565,
+  "support_pairs": 22714,
+  "evaluation_pairs": 20189,
+  "evaluation_raw_pairs": 21671,
+  "support_edges_in_construction": 2104,
+  "evaluation_edges_excluded_from_construction": 1482,
+  "base_edges": 68920,
+  "filtered_edges": 5645,
+  "low_curvature_edges": 1414,
+  "matched_backfill_edge_count": 5,
+  "backfill_weight_each": 1.0,
+  "group_edges": {
+    "group1": 68920,
+    "group2": 68925,
+    "group3": 68925
+  },
+  "coordinate_metrics": {
+    "group1": {
+      "pairs": 17887,
+      "hit_at_k": 0.008665511265164644,
+      "mrr": null,
+      "mean_rank": 5.670967741935484,
+      "target_coverage": 0.8789558556742593,
+      "target_sha256": "0cffc137ee1b27f7dd4e179f027135e9241ef2e24e6b0e95d5cbad991fc645fa",
+      "target_digest": "b43e72e84f3630d289f66f5723c2c6d79e6080856abbe586d82012ac258b7573"
+    },
+    "group2": {
+      "pairs": 17900,
+      "hit_at_k": 0.0088268156424581,
+      "mrr": null,
+      "mean_rank": 5.727848101265823,
+      "target_coverage": 0.8793590002015723,
+      "target_sha256": "9c73bd2e37a2540a93c8a2b1a92a3255f63e3b5182f9228235d535127cd5113b",
+      "target_digest": "0bb51e1c6589462db8ff561c7aabf5968bf0209df2a4d43d6890faf890caf830"
+    },
+    "group3": {
+      "pairs": 17887,
+      "hit_at_k": 0.008665511265164644,
+      "mrr": null,
+      "mean_rank": 5.67741935483871,
+      "target_coverage": 0.8789558556742593,
+      "target_sha256": "53cb6e67c6c3c836c465a5f12fd3ebcced594556f52f23b0467b4288a4c4adb9",
+      "target_digest": "b5a06f71c307563457532aa8ac68fde626252c2ce5096768d1b528dae569cd87"
+    }
+  },
+  "holdout_source": "results/stage0_build_parquet_2018/train.parquet",
+  "used_validation": false,
+  "used_test": false,
+  "training": false,
+  "stage2": false,
+  "stage3": false,
+  "stage4": false,
+  "r2": false,
+  "full_tests": {
+    "passed": 48,
+    "failed": 0,
+    "duration_s": 6.99
+  },
+  "no_host_assets": {
+    "path": "no_host_assets.txt",
+    "passed": 45,
+    "skipped": 3,
+    "duration_s": 7.42
+  }
 }

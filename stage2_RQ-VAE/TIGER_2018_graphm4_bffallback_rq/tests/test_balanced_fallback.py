@@ -34,6 +34,24 @@ def test_temporal_splits_use_disjoint_train_slices():
     assert evaluation=={(1,2):1,(3,4):1}
     assert not (set(support) & set(evaluation))
 
+def test_temporal_splits_keep_frozen_row_order():
+    frame=pd.DataFrame({"user":[0,0,0],"history":[[0],[0,1,2,3],[0,1]],"target":[1,4,2]})
+    support,evaluation=B.temporal_splits(frame)
+    assert support=={(3,4):1}
+    assert evaluation=={(1,2):1}
+    assert not (set(support) & set(evaluation))
+
+def test_construction_graph_excludes_reserved_edges():
+    frame=pd.DataFrame({"user":[0,0,0],"history":[[0],[0,1,2,3],[0,1]],"target":[1,4,2]})
+    support,evaluation=B.temporal_splits(frame)
+    graph=B.construction_graph(frame,5,excluded_edges=set(support)|set(evaluation))
+    assert (0,1) in B.edge_set(graph)
+    assert not ((set(support)|set(evaluation)) & B.edge_set(graph))
+
+def test_construction_graph_rejects_unkeyed_frame():
+    with pytest.raises(ValueError, match="user column"):
+        B.construction_graph(pd.DataFrame({"history":[[0]],"target":[1]}),2)
+
 def test_groups_have_nonempty_matched_backfill_and_drop_zero_support():
     g=_graph([(0,1),(1,2),(2,3),(3,0),(4,6),(4,8),(6,9),(5,7),(5,10),(7,11)],12)
     c=B.balanced_forman_curvature(g)
@@ -46,6 +64,14 @@ def test_groups_have_nonempty_matched_backfill_and_drop_zero_support():
     for name in ('group2','group3'):
         m=groups[name]; assert (m-m.T).nnz==0 and np.all(m.diagonal()==0)
         assert np.all(m.data>0)
+
+@pytest.mark.skipif(not HOST_STATS.is_file(), reason='host groups not built')
+def test_host_groups_have_nonempty_positive_support():
+    stats=json.loads(HOST_STATS.read_text())
+    assert stats['k'] > 0
+    assert stats['group2_backfill'] == stats['group3_backfill'] == stats['k']
+    assert stats['support_edges_in_construction'] > 0
+    assert stats['evaluation_edges_excluded_from_construction'] > 0
 
 @pytest.mark.skipif(not HOST_STATS.is_file(), reason='host groups not built')
 def test_host_group_stats_and_group3_target_are_hash_bound():

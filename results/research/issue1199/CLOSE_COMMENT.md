@@ -1,7 +1,14 @@
-Issue #1199 completed without training.
+## #1199 completed — corrected split and receipt alignment
 
-- #1196 support/recovery now use disjoint train-only penultimate/final slices; zero-support edges are filtered before ranking; host k=107 and group2/3 match exactly.
-- Non-empty backfill regression and `@pytest.mark.skipif` host guard added; report pair counts corrected.
-- #1197 synthetic tests no longer skipped; log label fixed; receipt refreshed.
-- #1196 44 passed (no-host 42/2 skipped); #1197 45 passed (no-host 44/1 skipped).
-- All #1193-#1197 receipts pass current and --historical; no Stage2/3/4, SID export, evaluation, replay or training.
+- #1196 now builds its graph only from rows before each user's last two rows;
+  support uses the penultimate row and offline recovery uses the disjoint final
+  row.  Evaluation edges present in the construction graph are removed.
+- Zero-support edges are filtered before ranking; `k=5` is the actual positive
+  support count, not a padded quota.  Groups 2/3 have equal edge counts and
+  uniform weights.
+- #1197's module-level `skipif` was moved to the host-only product test; the
+  trainer label is `whole_graph_diffusion_coordinate`; its receipt now
+  verifies.
+- Evidence: `results/research/issue1199/`,
+  `results/research/issue1196/`, `results/research/issue1197/`.
+- No Stage2/SID/Stage3/Stage4/R2/training/evaluation/replay.

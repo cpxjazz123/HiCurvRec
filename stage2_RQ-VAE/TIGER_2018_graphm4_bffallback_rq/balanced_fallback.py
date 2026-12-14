@@ -54,33 +54,84 @@ def low_curvature_edges(curvatures: dict, filtered_edges: set, *, quantile: floa
     return {e for e in filtered_edges if curvatures.get(e, np.inf) <= threshold}
 
 
+def _transition(row):
+    history = row["history"]
+    if len(history) == 0:
+        return None
+    a, b = int(history[-1]), int(row["target"])
+    return None if a == b else (min(a, b), max(a, b))
+
+
 def temporal_splits(train_frame) -> tuple[dict[tuple[int, int], int], dict[tuple[int, int], int]]:
     """Disjoint train-only support and recovery slices.
 
-    For each user with at least two training rows, the penultimate row supplies
-    edge-selection support and the final row supplies offline recovery pairs.
-    The two transition keys are disjoint; no validation or test data is read.
+    Rows are in the frozen per-user order.  For each user with at least two
+    training rows, the penultimate row supplies edge-selection support and the
+    final row supplies offline recovery pairs.  Any pair appearing in both
+    slices is removed from evaluation, so the two global key sets are disjoint.
+    No validation or test data is read.
     """
     support: dict[tuple[int, int], int] = {}
     evaluation: dict[tuple[int, int], int] = {}
     if train_frame is None or len(train_frame) == 0:
         return support, evaluation
     for _, rows in train_frame.groupby("user", sort=False):
-        rows = rows.sort_values("history", key=lambda s: s.map(len))
         if len(rows) < 2:
             continue
-        choose = []
-        for _, row in rows.iloc[-2:].iterrows():
-            history = row["history"]
-            if len(history) == 0:
-                choose.append(None); continue
-            a, b = int(history[-1]), int(row["target"])
-            choose.append(None if a == b else (min(a, b), max(a, b)))
-        if choose[0] is not None:
-            support[choose[0]] = support.get(choose[0], 0) + 1
-        if choose[1] is not None and choose[1] != choose[0]:
-            evaluation[choose[1]] = evaluation.get(choose[1], 0) + 1
+        last_two = rows.iloc[-2:]
+        support_key = _transition(last_two.iloc[0])
+        evaluation_key = _transition(last_two.iloc[1])
+        if support_key is not None:
+            support[support_key] = support.get(support_key, 0) + 1
+        if evaluation_key is not None:
+            evaluation[evaluation_key] = evaluation.get(evaluation_key, 0) + 1
+    evaluation = {edge: count for edge, count in evaluation.items()
+                  if edge not in support}
     return support, evaluation
+
+
+def construction_graph(train_frame, n_items: int, *, excluded_edges=()):
+    """Train-only graph built from rows before each user's last two rows.
+
+    The last two rows are reserved for support and offline recovery, so none of
+    their edges enter the graph.  Any supplied excluded edge is removed again
+    as a fail-closed guard.
+    """
+    if train_frame is None or "user" not in train_frame.columns:
+        raise ValueError("construction_graph needs the train user column")
+    n_items = int(n_items)
+    rows, cols = [], []
+    for _, group in train_frame.groupby("user", sort=False):
+        for _, row in group.iloc[:-2].iterrows():
+            history = [int(value) for value in row["history"]]
+            if not history:
+                continue
+            for a, b in zip(history[:-1], history[1:]):
+                if a != b:
+                    rows.append(a); cols.append(b)
+            a, b = history[-1], int(row["target"])
+            if a != b:
+                rows.append(a); cols.append(b)
+    if not rows:
+        return sparse.csr_matrix((n_items, n_items), dtype=np.float64)
+    directed = sparse.csr_matrix((np.ones(len(rows), dtype=np.float64), (rows, cols)),
+                                 shape=(n_items, n_items))
+    directed.sum_duplicates(); directed.data[:] = 1.0
+    graph = (directed + directed.T).tocsr()
+    graph.setdiag(0.0); graph.eliminate_zeros()
+    excluded = set(excluded_edges)
+    if excluded:
+        upper = sparse.triu(graph, k=1).tocoo()
+        keep = [(int(u), int(v)) for u, v in zip(upper.row, upper.col)
+                if (int(u), int(v)) not in excluded]
+        if len(keep) != len(upper.row):
+            rows2 = [u for u, v in keep]
+            cols2 = [v for u, v in keep]
+            graph = sparse.csr_matrix((np.ones(len(keep), dtype=np.float64),
+                                       (rows2, cols2)), shape=(n_items, n_items))
+            graph = (graph + graph.T).tocsr()
+            graph.setdiag(0.0); graph.eliminate_zeros()
+    return graph
 
 
 def heldout_support(train_frame) -> dict[tuple[int, int], int]:
@@ -91,6 +142,10 @@ def heldout_support(train_frame) -> dict[tuple[int, int], int]:
 def _edge_set(graph) -> set[tuple[int, int]]:
     upper = sparse.triu(binary_adjacency(graph), k=1).tocoo()
     return {(int(u), int(v)) for u, v in zip(upper.row, upper.col)}
+
+
+def edge_set(graph) -> set[tuple[int, int]]:
+    return _edge_set(graph)
 
 
 def _add_edges(base, edges: set[tuple[int, int]], n: int):
