@@ -1,12 +1,3 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)"
-if [ "$(git config --get core.hooksPath || true)" != ".githooks" ]; then
-  echo "gates: set git config core.hooksPath .githooks" >&2
-  exit 1
-fi
-changed=$(git diff --cached --name-only | sed -n 's#^\(results/research/issue[0-9][0-9]*\)/.*#\1#p' | sort -u)
-for d in $changed; do
-  python3 tools/research/verify_receipts.py "$d"
-done
-python3 -m pytest tools/stage2_identity/tests/test_export_contract.py tools/mcp_shared/tests/test_sha_lock.py -q
+exec python3 tools/research/local_gates.py pre-commit

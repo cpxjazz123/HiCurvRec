@@ -1,5 +1,4 @@
-# Issue #1192 run log
+# Receipt
 
-- Local gate suite: 11 passed, 0.83s, exit 0.
-- Receipt verifier: issue1187-1190 all OK.
-- No training or evaluation command was run.
+- 26 passed in 7.45s
+- exit code: 0

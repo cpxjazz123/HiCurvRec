@@ -1,0 +1,12 @@
++ /home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9 -m pytest tests -q
+................................................................ssssssss [ 90%]
+ssssssss                                                                 [100%]
+=============================== warnings summary ===============================
+tests/test_geokernel_v36_recip.py::test_curvature_gradient_is_nonzero_and_gradcheck_passes
+  /fs04/ar57/wenyu/GeneRec/results/research/.receipt-gate-7w81tb4d/stage2_RQ-VAE/TIGER_2018_graphrecip_v64_tri_forman_rq/tests/test_geokernel_v36_recip.py:181: DeprecationWarning: __array_wrap__ must accept context and return_scalar arguments (positionally) in the future. (Deprecated NumPy 2.0)
+    assert np.isfinite(grad).all() and float(grad.abs().sum()) > 0.0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+64 passed, 16 skipped, 1 warning in 7.40s
+no-host gate: PASS
+no-host gate exit=0

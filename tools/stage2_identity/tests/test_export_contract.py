@@ -69,3 +69,32 @@ def test_check_tree_rejects_export_bypass(tmp_path):
     (tmp_path / "v63_export.py").write_text("if model is not None:\n    pass\nclass ExportRQVAE: pass\n")
     with pytest.raises(ExportContractError):
         check_tree(tmp_path)
+
+
+def test_check_tree_accepts_a_complete_adapter(tmp_path):
+    (tmp_path / "v99_export.py").write_text(
+        "class ExportRQVAE:\n"
+        "    def __init__(self, model=None):\n"
+        "        if model is not None:\n"
+        "            raise ValueError('plain model rejected')\n"
+        "    def export_sid(self, raw_tokens):\n"
+        "        return raw_tokens\n"
+        "def build_item_sids(raw, target):\n"
+        "    return raw\n"
+        "def reject_plain_get_indices(model):\n"
+        "    raise ValueError('plain')\n")
+    assert check_tree(tmp_path)["adapters"] == ["v99_export.py"]
+
+
+def test_check_tree_rejects_unrejected_model_argument(tmp_path):
+    (tmp_path / "v99_export.py").write_text(
+        "class ExportRQVAE:\n"
+        "    def __init__(self, model=None):\n"
+        "        if model is not None:\n"
+        "            self.model = model\n"
+        "def build_item_sids(raw, target):\n"
+        "    return raw\n"
+        "def reject_plain_get_indices(model):\n"
+        "    raise ValueError('plain')\n")
+    with pytest.raises(ExportContractError, match="model="):
+        check_tree(tmp_path)

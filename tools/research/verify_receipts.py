@@ -73,10 +73,44 @@ def _paths(receipt: Path) -> set[str]:
     return set(module["files"]) | set(hashes)
 
 
+def _historical_entries(receipt: Path) -> dict:
+    module = json.loads((receipt / "MODULE_CHECKS.json").read_text(encoding="utf-8"))
+    historical = module.get("historical", {})
+    if not historical:
+        return {}
+    if not isinstance(historical, dict) or not historical.get("commit") or not isinstance(historical.get("files"), dict):
+        raise ReceiptError("MODULE_CHECKS.json historical entry needs commit and files")
+    return historical
+
+
+def _verify_historical(repo: Path, receipt: Path) -> int:
+    historical = _historical_entries(receipt)
+    if not historical:
+        return 0
+    commit = historical["commit"]
+    count = 0
+    for rel, digest in historical["files"].items():
+        candidate = Path(rel)
+        if candidate.is_absolute() or ".." in candidate.parts:
+            raise ReceiptError(f"unsafe historical receipt path: {rel}")
+        completed = subprocess.run(
+            ["git", "-C", str(repo), "show", f"{commit}:{rel}"],
+            capture_output=True,
+        )
+        if completed.returncode != 0:
+            raise ReceiptError(f"historical receipt path is not in {commit}: {rel}")
+        actual = hashlib.sha256(completed.stdout).hexdigest()
+        if actual != digest:
+            raise ReceiptError(f"historical hash mismatch: {rel}")
+        count += 1
+    return count
+
+
 def _verify_paths(repo: Path, receipt: Path) -> int:
     module = json.loads((receipt / "MODULE_CHECKS.json").read_text(encoding="utf-8"))["files"]
     source = _read_hashes(receipt / "source_hashes.txt")
     paths = _paths(receipt)
+    historical_paths = set(_historical_entries(receipt).get("files", {}))
     for rel in paths:
         if rel.endswith(".log"):
             raise ReceiptError(f"phantom .log path: {rel}")
@@ -84,9 +118,13 @@ def _verify_paths(repo: Path, receipt: Path) -> int:
         if candidate.is_absolute() or ".." in candidate.parts:
             raise ReceiptError(f"unsafe receipt path: {rel}")
         if not _git_tracked(repo, rel):
+            if rel in historical_paths and not (repo / rel).exists():
+                continue
             raise ReceiptError(f"receipt path is not tracked by git: {rel}")
         full = repo / rel
         if not full.is_file():
+            if rel in historical_paths:
+                continue
             raise ReceiptError(f"receipt path is missing: {rel}")
         digest = _sha(full)
         if rel in module and module[rel] != digest:
@@ -142,55 +180,23 @@ def _verify_logs(receipt: Path) -> dict:
     return {"logs": len(logs), "full": canonical}
 
 
-def verify_receipts(receipt: Path, repo: Path | str | None = None) -> dict:
+def verify_receipts(receipt: Path, repo: Path | str | None = None, *,
+                    historical: bool = False) -> dict:
     receipt = Path(receipt).resolve()
     repo = Path(repo).resolve() if repo is not None else receipt.parents[2]
     if not receipt.is_dir():
         raise ReceiptError(f"not a receipt directory: {receipt}")
     count = _verify_paths(repo, receipt)
+    historical_count = _verify_historical(repo, receipt) if historical else 0
     logs = _verify_logs(receipt)
-    return {"receipt": str(receipt), "paths": count, **logs,
-            "passed": True}
+    return {"receipt": str(receipt), "paths": count,
+            "historical_paths": historical_count, **logs, "passed": True}
 
 
 def generate_receipt(receipt: Path, command: str, *, repo: Path | str | None = None) -> dict:
-    """Run one canonical pytest command and write only pytest_full.txt."""
-    receipt = Path(receipt).resolve()
-    repo = Path(repo).resolve() if repo is not None else receipt.parents[2]
-    receipt.mkdir(parents=True, exist_ok=True)
-    log = receipt / "pytest_full.txt"
-    completed = subprocess.run(command, cwd=str(repo), shell=True,
-                               capture_output=True, text=True)
-    log.write_text(completed.stdout + completed.stderr, encoding="utf-8")
-    parsed = parse_test_log(log)
-    status_path = receipt / "STATUS.json"
-    if status_path.is_file():
-        status = json.loads(status_path.read_text(encoding="utf-8"))
-    else:
-        status = {}
-    status["full_tests"] = {"passed": parsed["passed"], "failed": parsed["failed"],
-                            "duration_s": parsed["duration_s"]}
-    status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-    # The canonical generator updates the two manifests and stages only the
-    # generated receipt files, so the tracking check remains meaningful.
-    paths = [path for path in sorted(receipt.iterdir()) if path.is_file()]
-    module_path = receipt / "MODULE_CHECKS.json"
-    source_path = receipt / "source_hashes.txt"
-    manifest_paths = {module_path, source_path}
-    payload_paths = [path for path in paths if path not in manifest_paths]
-    if module_path.is_file():
-        module = json.loads(module_path.read_text(encoding="utf-8"))
-        files = module.setdefault("files", {})
-        for path in payload_paths:
-            files[str(path.relative_to(repo))] = _sha(path)
-        module_path.write_text(json.dumps(module, indent=2) + "\n", encoding="utf-8")
-    if source_path.is_file() or module_path.is_file():
-        hashes = {str(path.relative_to(repo)): _sha(path) for path in payload_paths}
-        source_path.write_text("".join(f"{digest}  {rel}\n" for rel, digest in sorted(hashes.items())),
-                               encoding="utf-8")
-    subprocess.run(["git", "-C", str(repo), "add", "--", str(receipt)], check=True)
-    return verify_receipts(receipt, repo)
-
+    """Compatibility wrapper around the single-entry generator."""
+    from tools.research.generate_receipt import generate
+    return generate(receipt, command, repo=repo, stage=True)
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -198,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", default=None)
     parser.add_argument("--generate", action="store_true")
     parser.add_argument("--command", default=None)
+    parser.add_argument("--historical", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -209,7 +216,8 @@ def main(argv: list[str] | None = None) -> int:
                     raise ReceiptError("--generate requires --command")
                 results.append(generate_receipt(receipt, args.command, repo=args.repo))
             else:
-                results.append(verify_receipts(receipt, repo=args.repo))
+                results.append(verify_receipts(receipt, repo=args.repo,
+                                               historical=args.historical))
     except (OSError, ValueError, KeyError, ReceiptError) as exc:
         print(f"receipt verification failed: {exc}", file=sys.stderr)
         return 1

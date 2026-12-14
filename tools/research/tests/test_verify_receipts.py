@@ -96,3 +96,29 @@ def test_generate_runs_one_command_and_writes_txt(tmp_path):
     assert result["passed"] is True
     assert (receipt / "pytest_full.txt").is_file()
     assert not list(receipt.glob("*.log"))
+
+
+def test_historical_snapshot_is_checked_separately_from_head(tmp_path):
+    repo, receipt = _receipt(tmp_path)
+    old = receipt / "old_snapshot.txt"
+    old.write_text("historical evidence\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "add", str(old)], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-qm", "old snapshot"], check=True)
+    commit = subprocess.check_output(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    digest = _sha(old)
+    subprocess.run(["git", "-C", str(repo), "rm", "-q", str(old)], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-qm", "remove old snapshot"], check=True)
+    module_path = receipt / "MODULE_CHECKS.json"
+    data = json.loads(module_path.read_text())
+    data["historical"] = {"commit": commit,
+                           "files": {"results/research/issue_test/old_snapshot.txt": digest}}
+    module_path.write_text(json.dumps(data), encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "add", str(module_path)], check=True)
+
+    assert verify_receipts(receipt, repo)["passed"] is True
+    assert verify_receipts(receipt, repo, historical=True)["historical_paths"] == 1
+    data["historical"]["files"]["results/research/issue_test/old_snapshot.txt"] = "0" * 64
+    module_path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ReceiptError, match="historical hash mismatch"):
+        verify_receipts(receipt, repo, historical=True)
