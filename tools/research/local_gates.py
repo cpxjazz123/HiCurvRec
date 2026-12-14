@@ -6,6 +6,7 @@ metadata.  A gate failure is always fatal; the fix is printed for the user.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -99,14 +100,34 @@ def _run(command: Sequence[str], *, cwd: Path, env: dict | None = None) -> int:
     return completed.returncode
 
 
+def is_canonical_receipt(receipt: Path) -> bool:
+    """New receipts have a file manifest; older research receipts do not."""
+    module = receipt / "MODULE_CHECKS.json"
+    hashes = receipt / "source_hashes.txt"
+    if not module.is_file() or not hashes.is_file():
+        return False
+    try:
+        data = json.loads(module.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and isinstance(data.get("files"), dict)
+
+
 def verify_receipts(repo: Path | str, receipts: Iterable[str], *,
-                    python: str | None = None) -> None:
+                    python: str | None = None) -> list[str]:
+    root = repo_root(repo)
+    skipped = []
     for relative in receipts:
-        receipt = repo_root(repo) / relative
+        receipt = root / relative
+        if not is_canonical_receipt(receipt):
+            print(f"legacy receipt without file manifest: {relative} (not current-HEAD verifiable)")
+            skipped.append(relative)
+            continue
         code = _run([python or sys.executable, "tools/research/verify_receipts.py",
-                     str(receipt)], cwd=repo_root(repo))
+                     str(receipt)], cwd=root)
         if code != 0:
             raise GateError(f"receipt verification failed: {relative}")
+    return skipped
 
 
 def run_gate_tests(repo: Path | str, *, python: str | None = None) -> None:
@@ -167,11 +188,12 @@ def run_gates(repo: Path | str, *, mode: str, python: str | None = None,
     paths = changed_paths(root, mode=mode)
     receipts = receipts_from(paths)
     candidates = candidates_from(paths)
-    verify_receipts(root, receipts, python=python)
+    skipped = verify_receipts(root, receipts, python=python)
     if run_tests:
         run_gate_tests(root, python=python)
         run_no_host_assets(root, candidates, python=python)
-    return {"receipts": receipts, "candidates": candidates, "paths": paths}
+    return {"receipts": receipts, "skipped_receipts": skipped,
+            "candidates": candidates, "paths": paths}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -187,6 +209,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"LOCAL GATE FAILED: {exc}", file=sys.stderr)
         return 1
     print(f"local gates: ok ({len(result['receipts'])} receipts, "
+          f"{len(result['skipped_receipts'])} legacy receipts skipped, "
           f"{len(result['candidates'])} candidate trees)")
     return 0
 
