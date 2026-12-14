@@ -1,11 +1,40 @@
 {
   "issue": 1200,
   "state": "DONE_NO_TRAINING",
-  "constraints": {"training": false, "stage2": false, "stage3": false, "stage4": false, "sid_export": false, "replay": false},
-  "formula": "2/du+2/dv-2+(2/max)*(s1+s2-1)+(1/min)*s1",
-  "construction_edges": 73083,
-  "support_edges_in_construction": 2104,
-  "evaluation_edges_excluded_from_construction": 21671,
-  "k": 9,
-  "tests": {"issue1196": "51 passed in 7.36s", "issue1197": "45 passed in 34.22s"}
+  "infra_mode": "FROZEN",
+  "constraints": {
+    "training": false,
+    "stage2": false,
+    "stage3": false,
+    "stage4": false,
+    "sid_export": false,
+    "replay": false,
+    "evaluation": false
+  },
+  "formula": "F=2/du+2/dv-2+(2/max)*(triangles+four_cycles-1)+(1/min)*triangles",
+  "truth": {"c4": 0.0, "triangle": 0.5, "bridge": -1.3333333333333335},
+  "split": {
+    "support_pairs": 22714,
+    "evaluation_pairs": 21671,
+    "construction_edges": 73083,
+    "support_edges_in_construction": 2104,
+    "evaluation_edges_excluded_from_construction": 21671
+  },
+  "groups": {
+    "base_edges": 67125,
+    "filtered_edges": 5958,
+    "low_curvature_edges": 1854,
+    "k": 9,
+    "group1_edges": 67125,
+    "group2_edges": 67134,
+    "group3_edges": 67134,
+    "group3_target_sha256": "4f6dbb74b211a580cc4f11faf922eeaeac70fd3f587d960eaf800b30088282f0"
+  },
+  "tests": {
+    "candidate_full": {"passed": 51, "failed": 0, "duration_s": 7.61},
+    "reference": {"passed": 6, "failed": 0, "duration_s": 1.42},
+    "no_host_assets": {"passed": 48, "skipped": 3, "duration_s": 8.38}
+  },
+  "model_files_byte_identical": 4,
+  "codebook_sizes": [256, 256, 256]
 }

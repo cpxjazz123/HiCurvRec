@@ -24,8 +24,8 @@
 
 ## Verification
 
-- `python3.9 -m pytest tests -q`: **51 passed in 7.36s**
-- no-host: **48 passed, 3 skipped in 7.80s**
+- `python3.9 -m pytest tests -q`: **51 passed in 7.61s**
+- no-host: **48 passed, 3 skipped in 8.38s**
 - Exact truth tests cover C4=0, triangle=0.5, bridge=-4/3, and real sparse
   matrix backfill weights.
 - No Stage2/SID/Stage3/Stage4/training/evaluation/replay.
