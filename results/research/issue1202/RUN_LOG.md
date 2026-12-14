@@ -8,3 +8,5 @@
 4. Added main() wiring test with non-empty backfill and target injection.
 5. Refreshed #1196/#1197/#1200/#1201 receipts.
 6. No training, evaluation, SID export or replay.
+
+- Full pytest log: **52 passed in 27.39s**; no-host **48 passed, 4 skipped in 6.92s**.
