@@ -8,5 +8,5 @@
   (zero flow) and K4 equicurvature triangles (`T64 == T0` bitwise), plus the
   existing asymmetric F=0 edge gradient truth.
 - #1188/#1189 logs and receipts now agree with the final full suite:
-  **75 passed / 62.90s**.
+  **80 passed / 62.55s**.
 - No Stage2/SID/Stage3/Stage4/R2 training, evaluation or replay.

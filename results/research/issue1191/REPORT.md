@@ -2,24 +2,22 @@
 
 ## Implemented
 
-- `tools/stage2_runtime/verify_receipts.py`: fail-closed receipt checker.
-  - every MODULE_CHECKS/source_hashes path must be tracked by `git ls-files`;
-  - every declared SHA-256 must match;
-  - the canonical pytest `.txt` log's pass count/duration must equal
-    `STATUS.json`, and `REPORT.md`/`RUN_LOG.md` must state the count;
-  - `.log` receipt paths are rejected.
-- `.github/workflows/no-host-assets.yml`: clean-container receipts, shared
-  export-contract and candidate tests.
+- `tools/research/verify_receipts.py`: fail-closed receipt verifier.
+  All manifest paths must be git-tracked, SHA-256 must match, `.log` receipts
+  are rejected, and the pytest `.txt` count/duration must agree with
+  STATUS/REPORT/RUN_LOG.
+- `.github/workflows/research-gates.yml` and
+  `.github/workflows/no-host-assets.yml`: clean-container receipt, export and
+  no-host-assets candidate tests.
+- `tools/mcp_shared/sha_lock.py`: clean-worktree + exact `expected_sha` lock.
+- `tools/stage2_runtime/service.py`: `stage2_start` accepts `expected_sha` and
+  refuses a dirty/mismatched worktree; receipts include `seed`.
 - `tools/stage2_identity/export_contract.py`: shared rejection of model
-  bypass, zero-padded L4, and curvature/test override kwargs.
-- `stage2_start` accepts `expected_sha`; it refuses a mismatched HEAD or a
-  dirty worktree before dispatch. Completion receipts now include `seed`.
-- New tests: `test_verify_receipts.py`, `test_expected_sha.py`,
-  `test_export_contract.py`, plus completion receipt seed coverage.
+  bypass, zero-padded L4 and override kwargs.
 
 ## Verification
 
-- Gate tests: **12 passed**, exit 0.
-- `verify_receipts.py --dir results/research/issue1190`: **ok** with 41 files.
-- Existing v64 candidate suite: **80 passed** (previous canonical log).
+- Gate suite: **13 passed**, exit 0.
+- Receipt verifier passed for issue1187, issue1188, issue1189, issue1190.
+- Candidate v64 suite: **80 passed**.
 - No Stage2/SID/Stage3/Stage4/R2 training, evaluation or replay.

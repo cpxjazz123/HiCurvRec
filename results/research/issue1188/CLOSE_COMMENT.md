@@ -6,5 +6,5 @@
 - Removed unused `SECOND_ORDER=0.5`; added `test_graphrecip.py` skipif.
 - Rebuilt target SHA `2ff0a388...4803f2`, digest `b2e1275e...2ea70dd`.
 - Removed the untracked `issue1186/item_sids.json` receipt path.
-- Full candidate suite: **80 passed**, exit 0, 48.10s.
+- Full candidate suite: **80 passed**, exit 0, 62.55s.
 - No Stage2/SID/Stage3/Stage4/R2 training or evaluation.
