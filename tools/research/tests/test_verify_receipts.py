@@ -122,3 +122,31 @@ def test_historical_snapshot_is_checked_separately_from_head(tmp_path):
     module_path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ReceiptError, match="historical hash mismatch"):
         verify_receipts(receipt, repo, historical=True)
+
+
+def test_no_host_skipped_mismatch_fails(tmp_path):
+    repo, receipt = _receipt(tmp_path)
+    log = receipt / "no_host_assets.txt"
+    log.write_text("4 passed, 1 skipped in 0.10s\n", encoding="utf-8")
+    status_path = receipt / "STATUS.json"
+    status = json.loads(status_path.read_text())
+    status["no_host_assets"] = {"passed": 4, "skipped": 2, "duration_s": 0.10}
+    status_path.write_text(json.dumps(status), encoding="utf-8")
+    data = json.loads((receipt / "MODULE_CHECKS.json").read_text())
+    for path in (log, status_path):
+        rel = str(path.relative_to(repo))
+        data["files"][rel] = _sha(path)
+    (receipt / "MODULE_CHECKS.json").write_text(json.dumps(data), encoding="utf-8")
+    src = receipt / "source_hashes.txt"
+    lines = [line for line in src.read_text().splitlines()
+             if not line.endswith(("no_host_assets.txt", "STATUS.json"))]
+    for path in (log, status_path):
+        lines.append(f"{_sha(path)}  {path.relative_to(repo)}")
+    src.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    data["files"][str(src.relative_to(repo))] = _sha(src)
+    (receipt / "MODULE_CHECKS.json").write_text(json.dumps(data), encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "add", str(log), str(status_path),
+                    str(src), str(receipt / "MODULE_CHECKS.json")], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-qm", "no-host count"], check=True)
+    with pytest.raises(ReceiptError, match="no_host_assets.skipped"):
+        verify_receipts(receipt, repo)

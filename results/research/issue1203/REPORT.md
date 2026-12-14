@@ -1,20 +1,23 @@
-# Issue #1203 report: main end-to-end test, field semantics, receipt closure
+# Issue #1203 report
 
 ## Fixed
 
 - Added `test_build_main_writes_groups_and_hashes`: calls `build_issue1196.main()`
-  on a temporary repository, then verifies three graph/target files and their
-  SHA-256 values in `groups_stats.json`.
-- Renamed the misleading field to `evaluation_edges_excluded_from_eval`
-  (1,482 host pairs removed from offline evaluation because they remain in
-  construction via earlier events); `groups.json` and stats synchronized.
-- Extended `verify_receipts.py` to parse `no_host_assets.txt`, including passed,
-  skipped and duration, and compare it with `STATUS.json.no_host_assets`.
-- Marked #1198/#1199 receipts as historical boundaries in final verification.
+  against a temporary root, writes three graph/target pairs plus
+  `groups_stats.json`, and verifies recorded graph/target SHA-256 values.
+- Renamed the overlap counter to `evaluation_edges_excluded_from_eval`; the
+  builder now records its actual semantics (evaluation keys removed from the
+  evaluation set).
+- Added a verifier regression test that rejects a no-host skipped-count mismatch
+  against `STATUS.json`.
+- Marked #1199 as historical/superseded by #1202.
+- Refreshed `receipts_verify.txt` for #1196/#1197/#1198/#1199/#1200/#1201/#1202.
 
 ## Verification
 
-- #1196: **53 passed in 8.04s**; no-host **49 passed, 4 skipped in 7.64s**
-- #1197: **45 passed in 8.93s**; no-host **44 passed, 1 skipped in 9.17s**
-- `verify_receipts.py` coverage for #1198-#1203, including no-host skipped counts.
-- No training, Stage2/3/4, SID export, evaluation or replay.
+- candidate full: **53 passed in 8.04s**
+- reference: **6 passed in 1.59s**
+- no-host candidate: **49 passed, 4 skipped in 7.64s**
+- three groups: 68,920 / 68,927 / 68,927; `k=7`
+- `model/*.py`: 4/4 byte-identical; codebooks 256/256/256.
+- No Stage2/SID/Stage3/Stage4/R2/training/Stage3 evaluation/replay.

@@ -1,9 +1,28 @@
 {
   "issue": 1203,
   "state": "DONE_NO_TRAINING",
-  "constraints": {"training": false, "stage2": false, "stage3": false, "stage4": false, "sid_export": false, "replay": false},
-  "full_tests": {"passed": 53, "failed": 0, "duration_s": 8.04},
-  "no_host_assets": {"passed": 49, "skipped": 4, "duration_s": 7.64},
-  "field": "evaluation_edges_excluded_from_eval",
-  "receipts": ["1198","1199","1200","1201","1202","1203"]
+  "infra_mode": "FROZEN",
+  "constraints": {
+    "training": false,
+    "stage2": false,
+    "stage3": false,
+    "stage4": false,
+    "sid_export": false,
+    "replay": false,
+    "stage3_evaluation": false
+  },
+  "groups": {
+    "group1_edges": 68920,
+    "group2_edges": 68927,
+    "group3_edges": 68927,
+    "k": 7,
+    "group3_target_sha256": "e7f803a69293f1b8bea88eaa9378de60e4695971b6f2224c2b57f35255e9024c"
+  },
+  "tests": {
+    "candidate_full": {"passed": 53, "failed": 0, "duration_s": 8.04},
+    "reference": {"passed": 6, "failed": 0, "duration_s": 1.59},
+    "no_host_assets": {"passed": 49, "skipped": 4, "duration_s": 7.64}
+  },
+  "model_files_byte_identical": 4,
+  "codebook_sizes": [256, 256, 256]
 }

@@ -1,7 +1,8 @@
-Issue #1203 completed without training.
+Issue #1203 completed (Stage-2 only, no training).
 
-- Added actual `build_issue1196.main()` end-to-end test verifying group graph/target files and SHA-256 values.
-- Renamed `evaluation_edges_excluded_from_construction` to `evaluation_edges_excluded_from_eval` and synchronized stats.
-- Extended `verify_receipts.py` to validate `no_host_assets.txt` passed/skipped/duration against STATUS.
-- #1196 53 passed in 8.04s / no-host 49 passed, 4 skipped in 7.64s.
-- #1197 45 passed in 8.93s; #1198-#1203 receipts checked; no training/Stage2/3/4/SID/eval/replay.
+- Added actual `main()` write/SHA end-to-end test.
+- Renamed overlap counter to `evaluation_edges_excluded_from_eval`.
+- Added no-host skipped-count verifier regression; #1199 marked superseded.
+- Candidate 53 passed / 8.04s; reference 6 passed / 1.59s; no-host 49 passed / 4 skipped / 7.64s.
+- Receipts #1196/#1197/#1198/#1199/#1200/#1201/#1202 verified.
+- No Stage2/SID/Stage3/Stage4/R2/training/Stage3 evaluation/replay.

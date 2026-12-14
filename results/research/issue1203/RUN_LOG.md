@@ -1,9 +1,10 @@
 # Issue #1203 run log
 
-1. Added actual main() output/SHA end-to-end test.
-2. Renamed evaluation-field semantics and synchronized stats.
-3. Extended no-host receipt validation in verify_receipts.py.
-4. Re-ran #1196 full/no-host suites.
-5. No training, evaluation, SID export or replay.
-
-- `#1196` full: **53 passed in 8.04s**; no-host: **49 passed, 4 skipped in 7.91s**.
+1. Added actual `main()` output/SHA test.
+2. Renamed evaluation overlap field to `evaluation_edges_excluded_from_eval`.
+3. Added no-host skipped-count verifier regression.
+4. Marked #1199 historical/superseded.
+5. `python3.9 -m pytest tests -q` -> `pytest_full.txt`: 53 passed, 8.04s.
+6. reference -> `pytest_reference.txt`: 6 passed, 1.59s.
+7. no-host -> `no_host_assets.txt`: 49 passed, 4 skipped, 7.64s.
+8. No Stage2/SID/Stage3/Stage4/R2/training/Stage3 evaluation/replay.
