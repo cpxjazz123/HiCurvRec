@@ -59,3 +59,18 @@ def test_missing_expected_sha_fails_closed(tmp_path):
 def test_missing_sha_fails_closed(value):
     with pytest.raises(ShaLockError, match="required"):
         assert_clean_expected_sha(Path("."), value)
+
+
+def test_runtime_runs_directory_is_ignored_but_source_change_is_not(tmp_path):
+    repo, head = _repo(tmp_path)
+    (repo / ".gitignore").write_text("results/stage2_RQ-VAE/_runs/\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "add", ".gitignore"], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-qm", "ignore"], check=True)
+    head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    run = repo / "results/stage2_RQ-VAE/_runs/run1"
+    run.mkdir(parents=True)
+    (run / "workspace.json").write_text("{}", encoding="utf-8")
+    assert assert_clean_expected_sha(repo, head)["locked"] is True
+    (repo / "new_source.py").write_text("x=1\n", encoding="utf-8")
+    with pytest.raises(ShaLockError, match="not clean"):
+        assert_clean_expected_sha(repo, head)

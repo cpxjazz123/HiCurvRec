@@ -1080,3 +1080,15 @@ results/research/issue354/webhook_relay/config.json
 
 !results/research/issue1187/v64_target.npz
 !results/research/issue1187/target_identity.json
+
+# Runtime products are immutable evidence but must not dirty the launch worktree
+/results/stage2_RQ-VAE/_runs/*/
+/results/stage2_RQ-VAE/*/logs/
+/results/stage3_T5Train/*/logs/
+/results/stage3_T5Train/*/ckpt/
+
+# Runtime outputs written by formal Stage2/Stage3 launches.  The SHA lock still
+# rejects every source, test, config or non-whitelisted untracked file.
+results/stage2_RQ-VAE/_runs/
+results/stage3_T5Train/*/logs/
+results/stage3_T5Train/*/determinism_gate.json
