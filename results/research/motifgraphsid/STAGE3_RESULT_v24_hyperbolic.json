@@ -1,0 +1,303 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/25",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v24_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v24_hyperbolic_rq",
+  "implementation": "MotifGraphSID v24 residual hyperbolic motif-view fusion target: v21 candidate-table hyperbolic view fusion plus per-item additive residual adapter r_i; rank anchor tangent u_i = z_i^fused + r_i against unit-initialized candidate tangent table under self-excluded Lorentz distance, export natural-scale u_i as fixed RQ-VAE readout target (catalog 9913, events 24772, dropped 0).",
+  "mechanism_diagnosis": {
+    "v24_builder": {
+      "events": 24772,
+      "dropped_events": 0,
+      "catalog": 9913,
+      "epochs": 500,
+      "batch_size": 2048,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "candidate_weight_decay": 0.1,
+      "hyperbolic_model": "lorentz_hyperboloid_view_fusion_residual",
+      "additive_residual": true,
+      "curvature": 1.0,
+      "self_exclusion": true,
+      "initial_loss": 9.18557693640814,
+      "final_loss": 5.456116676882339,
+      "training_top1": 0.3115614403358631,
+      "training_top5": 0.491845632165348,
+      "training_top10": 0.5290650734700468,
+      "outer_validation_top1": 0.03281142533478982,
+      "outer_validation_top5": 0.071812922280212,
+      "outer_validation_top10": 0.09398389772221548,
+      "residual_norm_mean": 2.103995937271473,
+      "residual_norm_p95": 3.728598099923368,
+      "residual_norm_max": 4.5123498162584665,
+      "target_norm_mean": 2.673715829849243,
+      "target_norm_min": 0.9999998807907104,
+      "target_norm_max": 4.343359470367432,
+      "effective_rank": 13.542992425585895,
+      "top1_variance_fraction": 0.2105456524830367,
+      "mean_pairwise_cos": 0.009519186802208424,
+      "note": "Residual adapter sharply overfit training anchors (train top10 0.529 vs val top10 0.09398), restoring target effective rank to 13.54 and natural norm 2.674 but failing hierarchy order."
+    },
+    "stage2": {
+      "final_collision": 0.009675468655513053,
+      "l1_distinct": 225,
+      "l1_max_bucket": 152,
+      "distinct_l2_prefixes": 7834,
+      "distinct_l3_triples": 9826,
+      "l3_refinement_gain_bits": 0.45318703806607274,
+      "structure_loss": 0.0037250822060741484,
+      "audit_loss": 0.07450814545154572,
+      "audit_swap_delta": 3.387033939361572e-05,
+      "quant_error": 0.11266626328428146,
+      "sid_effective_rank": 4.2772903258783845,
+      "l1_positive_hit_rate": 0.06753592766026159,
+      "l1_negative_hit_probability": 0.0066577593865101235,
+      "note": "Best Stage2 collision 0.009675, L2 prefixes 7834, L3 triples 9826; L1 distinct 225 (max bucket 152), gain 0.453 bits; audit_loss 0.0745, structure_loss 0.00373; quant_error 0.1127 above band warning, SID effective rank 4.28."
+    },
+    "hierarchy_diagnostic": {
+      "file": "results/research/motifgraphsid/HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24.json",
+      "reference_neighbor_overlap_at_10": 0.03595,
+      "knn_purity": {
+        "20": 0.82825,
+        "80": 0.1782,
+        "200": 0.04675
+      },
+      "pair_distance_medians": {
+        "same_fine": 4.412277986492326,
+        "same_coarse_not_fine": 4.526354903759742,
+        "same_medium_not_fine": 4.473456311793032,
+        "different_coarse": 4.458290820057878
+      },
+      "fine_over_different_coarse_ratio": 0.989679266018596,
+      "coarse_not_fine_over_different_coarse_ratio": 1.0152668559430091,
+      "hierarchical_order_holds": false,
+      "note": "v24 overlap@10 0.03595; purity@20 0.8283, purity@80 0.1782; pair ratios 0.990/1.015; hierarchical order holds FALSE (different_coarse median 4.458 < same_coarse_not_fine 4.526), first ordering failure."
+    }
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v24_hyperbolic_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v24_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-17-2026_10-33-41/test_final.json",
+    "test_final_sha256": "6dce714490fc2235a3b26031222b236671c7bc292efa78c5845071568152e470",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v24_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-17-2026_10-33-41/HG_Rec.log",
+    "log_sha256": "66ae17f91d71d6b85c308028434b4e0d2a5d5511f135114597879897751206f6",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v24_hyperbolic_rq/ckpt/Amazon_2018_Instruments/Dec-17-2026_10-33-41/HG_Rec_best.pth",
+    "checkpoint_sha256": "6a5c69e096411af9844bfb328f63a5a093ce7b8a785fe7579c6c8f1fe92c9964",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.0699983852736961,
+      "test_R@10": 0.08796221540448894,
+      "test_NDCG@5": 0.06033985278223025,
+      "test_NDCG@10": 0.06607771248437985
+    },
+    "layer_hits": {
+      "L1": 11681,
+      "L2": 3091,
+      "L3": 2775,
+      "full": 2179,
+      "L1_first_loss": 13091,
+      "L2_first_loss": 21681,
+      "L3_first_loss": 21997,
+      "L2_given_L1": 0.26461775532916704,
+      "L3_given_L2": 0.897767712714332
+    },
+    "wall_time_s": 874.2
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_ac93538bde924f24a85d3475d3f11c13",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ac93538bde924f24a85d3475d3f11c13/TIGER_2018_motifgraphsid_v24_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "01fa08fd896dee32163eb75183dde63cfd08ae8e0040697a4fc479ebc32359cc",
+    "l3_collision": 0.009675468655513053,
+    "l1_collision": 0.9773231203386414,
+    "l2_collision": 0.21044144325740777,
+    "l1_distinct": 225,
+    "distinct_l2_prefixes": 7834,
+    "distinct_l3_triples": 9826,
+    "codebook_occupancy": [
+      225,
+      256,
+      256
+    ],
+    "stage2_metrics_record": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v24_hyperbolic_rq/stage2_metrics/01fa08fd896dee32163eb75183dde63cfd08ae8e0040697a4fc479ebc32359cc.json",
+    "stage2_source_digest": "6e84890e0d65614eb58bdfc0601a16ed3d2916cd9a87cb819dc67ca5bbf796ef",
+    "stage2_git_commit": "01ddff465efe31f8a98aa94052ec0f0703c43bd0",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.009675468655513053,
+      "structure_loss": 0.0037250822060741484,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.07450814545154572,
+      "audit_swap_delta": 3.387033939361572e-05,
+      "target_space": "hyperbolic_tangent",
+      "target_curvature": 1.0
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v24_hyperbolic.npz",
+      "sha256": "ceae3a80348df508025b72898231515acaccb7fa6ebbf09928fb108978bde534",
+      "digest": "ce67d1ca287c1bb56678a22cc4c5b80368500fec1bc53144acfede63773b94fa",
+      "coverage": 0.9962709131223544,
+      "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "base_target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v23_hyperbolic_rq": {
+      "R@5": 0.0735104149846601,
+      "R@10": 0.09228160826739867,
+      "NDCG@5": 0.06191964010962336,
+      "NDCG@10": 0.06797412877660156,
+      "delta_R@10_abs": -0.004319392862909735,
+      "delta_R@10_pp": -0.4319392862909735,
+      "delta_R@10_rel_pct": -4.681
+    },
+    "TIGER_2018_motifgraphsid_v22_hyperbolic_rq": {
+      "R@5": 0.07367188761504925,
+      "R@10": 0.09312933957694171,
+      "NDCG@5": 0.06294596608377949,
+      "NDCG@10": 0.0692066691844972,
+      "delta_R@10_abs": -0.0051671241724527694,
+      "delta_R@10_pp": -0.516712417245277,
+      "delta_R@10_rel_pct": -5.548
+    },
+    "TIGER_2018_motifgraphsid_v21_hyperbolic_rq": {
+      "R@5": 0.08025189730340707,
+      "R@10": 0.10104149846601002,
+      "NDCG@5": 0.06789145515326096,
+      "NDCG@10": 0.07459347045181354,
+      "delta_R@10_abs": -0.013079283061521077,
+      "delta_R@10_pp": -1.3079283061521076,
+      "delta_R@10_rel_pct": -12.944
+    },
+    "TIGER_2018_motifgraphsid_v20_hyperbolic_rq": {
+      "R@5": 0.07528661391894075,
+      "R@10": 0.09482480219602778,
+      "NDCG@5": 0.06381690196177003,
+      "NDCG@10": 0.07011927574826747,
+      "delta_R@10_abs": -0.006862586791538838,
+      "delta_R@10_pp": -0.6862586791538838,
+      "delta_R@10_rel_pct": -7.237
+    },
+    "TIGER_2018_motifgraphsid_v19_hyperbolic_rq": {
+      "R@5": 0.07560955917971904,
+      "R@10": 0.09450185693524947,
+      "NDCG@5": 0.06345951035264312,
+      "NDCG@10": 0.06954822874805135,
+      "delta_R@10_abs": -0.0065396415307605316,
+      "delta_R@10_pp": -0.6539641530760532,
+      "delta_R@10_rel_pct": -6.92
+    },
+    "TIGER_2018_motifgraphsid_v18_hyperbolic_rq": {
+      "R@5": 0.07722428548361053,
+      "R@10": 0.09728725980946229,
+      "NDCG@5": 0.06491619500692793,
+      "NDCG@10": 0.07139896683275647,
+      "delta_R@10_abs": -0.009325044404973351,
+      "delta_R@10_pp": -0.932504440497335,
+      "delta_R@10_rel_pct": -9.585
+    },
+    "TIGER_2018_motifgraphsid_v17_hyperbolic_rq": {
+      "R@5": 0.07710318101081867,
+      "R@10": 0.09603584692394639,
+      "NDCG@5": 0.06576274679354427,
+      "NDCG@10": 0.07186714070262484,
+      "delta_R@10_abs": -0.008073631519457447,
+      "delta_R@10_pp": -0.8073631519457447,
+      "delta_R@10_rel_pct": -8.407
+    },
+    "TIGER_2018_motifgraphsid_v16_hyperbolic_rq": {
+      "R@5": 0.0788793799450993,
+      "R@10": 0.0975698369126433,
+      "NDCG@5": 0.06653751319142409,
+      "NDCG@10": 0.07252912135843018,
+      "delta_R@10_abs": -0.009607621508154363,
+      "delta_R@10_pp": -0.9607621508154363,
+      "delta_R@10_rel_pct": -9.847
+    },
+    "TIGER_2018_motifgraphsid_v15_hyperbolic_rq": {
+      "R@5": 0.07778943968997255,
+      "R@10": 0.09700468270628129,
+      "NDCG@5": 0.06614228857246213,
+      "NDCG@10": 0.07228454627854412,
+      "delta_R@10_abs": -0.009042467301792353,
+      "delta_R@10_pp": -0.9042467301792354,
+      "delta_R@10_rel_pct": -9.322
+    },
+    "TIGER_2018_motifgraphsid_v12_hyperbolic_rq": {
+      "R@5": 0.07835459389633458,
+      "R@10": 0.09861940901017277,
+      "NDCG@5": 0.06588998882816134,
+      "NDCG@10": 0.07237935141767364,
+      "delta_R@10_abs": -0.010657193605683832,
+      "delta_R@10_pp": -1.0657193605683832,
+      "delta_R@10_rel_pct": -10.806
+    },
+    "TIGER_2018_motifgraphsid_v6_hyperbolic_rq": {
+      "R@5": 0.08130146940093654,
+      "R@10": 0.10088002583562086,
+      "NDCG@5": 0.0678311435333902,
+      "NDCG@10": 0.07410692974044852,
+      "delta_R@10_abs": -0.012917810431131924,
+      "delta_R@10_pp": -1.2917810431131924,
+      "delta_R@10_rel_pct": -12.805
+    },
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": -0.016147263038914908,
+      "delta_R@10_pp": -1.6147263038914907,
+      "delta_R@10_rel_pct": -15.51
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": -0.006701114161149685,
+      "delta_R@10_pp": -0.6701114161149685,
+      "delta_R@10_rel_pct": -7.079
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.015622758282493876,
+      "delta_R@10_pp": -1.5622758282493876,
+      "delta_R@10_rel_pct": -15.082
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq_all_metrics": false,
+    "beats_base_rq_R@10": false,
+    "beats_beh_rq_R@10": false,
+    "beats_v23_R@10": false,
+    "beats_v22_R@10": false,
+    "beats_v21_R@10": false,
+    "beats_v3_R@10": false,
+    "rejected_relative_to_base_rq_and_all_hyperbolic_variants": true,
+    "best_hyperbolic_arm": "TIGER_2018_motifgraphsid_v21_hyperbolic_rq",
+    "best_hyperbolic_R@5_arm": "TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+    "best_hyperbolic_canonical_arm": "TIGER_2018_motifgraphsid_v12_hyperbolic_rq",
+    "best_additive_natural_arm": "TIGER_2018_motifgraphsid_v16_hyperbolic_rq",
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq"
+  },
+  "notes": "v24 residual adapter achieved best Stage2 collision 0.0097 and high L2/L3 distinct prefixes but overfit training anchors (train top10 0.529 vs val 0.094), broke hierarchy ordering (holds false) and collapsed Stage3 below base_rq all four (R@10 -0.670pp). Per-item residual capacity in the fusion objective is harmful; best remains v21 unit-fused candidate-table fusion. Next hypothesis v25: stop-gradient prototype-aligned hyperbolic view fusion — remove per-item residual and auxiliary candidate table gradients by using current fused directions as stop-gradient catalog prototypes while training anchor fused directions under self-excluded Lorentz distance (valid-only catalog 9885/events 24734), export fused unit directions; prevents both v23 shared-gradient collapse and v24 per-item overfit.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-17"
+}
