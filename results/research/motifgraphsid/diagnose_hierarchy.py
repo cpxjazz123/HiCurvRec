@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Independent validation-split multi-scale hierarchy diagnostic for v3/v6/v7 targets."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import sparse
+from scipy.cluster.hierarchy import linkage, fcluster
+from scipy.spatial.distance import squareform
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+N_ITEMS = 9922
+SAMPLE_SIZE = 2000
+SCALES = (20, 80, 200)
+SEED = 42
+
+
+def hyperbolic_tangent_distance(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+    left = np.asarray(left, dtype=np.float64)
+    right = np.asarray(right, dtype=np.float64)
+    ln = np.linalg.norm(left, axis=1, keepdims=True)
+    rn = np.linalg.norm(right, axis=1, keepdims=True)
+    cosine = np.clip((left @ right.T) / np.maximum(ln * rn.T, 1e-12), -1.0, 1.0)
+    one_minus = np.clip(1.0 - cosine, 0.0, 2.0)
+    radial = np.sinh(0.5 * (ln - rn.T))
+    angular = 0.5 * np.sinh(ln) * np.sinh(rn.T) * one_minus
+    distance = 2.0 * np.arcsinh(np.sqrt(radial * radial + angular + 1e-14))
+    np.fill_diagonal(distance, 0.0)
+    return distance
+
+
+def euclidean_distance(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+    left = np.asarray(left, dtype=np.float64)
+    right = np.asarray(right, dtype=np.float64)
+    sq = (left * left).sum(axis=1, keepdims=True) + (right * right).sum(axis=1)[None, :] - 2.0 * left @ right.T
+    distance = np.sqrt(np.maximum(sq, 0.0))
+    np.fill_diagonal(distance, 0.0)
+    return distance
+
+
+def main() -> None:
+    valid = pd.read_parquet(REPO / "results/stage0_build_parquet_2018/valid.parquet")
+    rows: list[int] = []
+    cols: list[int] = []
+    for history, target in zip(valid["history"], valid["target"]):
+        sequence = [int(item) for item in history] + [int(target)]
+        for left, right in zip(sequence[:-1], sequence[1:]):
+            if left != right:
+                rows.append(left)
+                cols.append(right)
+    transition = sparse.csr_matrix(
+        (np.ones(len(rows), dtype=np.float64), (rows, cols)), shape=(N_ITEMS, N_ITEMS)
+    )
+    transition.sum_duplicates()
+    _ = transition.sum(axis=1).ravel()
+    total_transitions = int(transition.nnz)
+    undirected = (transition + transition.T).tocsr()
+    support = np.asarray(undirected.sum(axis=1)).ravel()
+    with np.load(HERE / "motifgraphsid_target_v3.npz", allow_pickle=False) as base:
+        base_valid = np.asarray(base["valid"], dtype=np.uint8).astype(bool)
+    active = np.where((support > 0) & base_valid)[0]
+    rng = np.random.default_rng(SEED)
+    if len(active) < SAMPLE_SIZE:
+        raise RuntimeError("not enough active items for hierarchy diagnostic")
+    sample = np.sort(rng.choice(active, size=SAMPLE_SIZE, replace=False))
+
+    profile = transition[sample].toarray()
+    profile_norm = np.linalg.norm(profile, axis=1, keepdims=True)
+    keep = profile_norm[:, 0] > 0
+    sample = sample[keep]
+    profile = profile[keep] / profile_norm[keep]
+    similarity = np.clip(profile @ profile.T, 0.0, 1.0)
+    np.fill_diagonal(similarity, 1.0)
+    reference_distance = 1.0 - similarity
+    np.fill_diagonal(reference_distance, 0.0)
+    condensed = squareform(reference_distance, checks=False)
+    tree = linkage(condensed, method="average")
+    labels = {
+        scale: fcluster(tree, t=scale, criterion="maxclust") for scale in SCALES
+    }
+    nesting = {}
+    for coarse, fine in zip(SCALES[:-1], SCALES[1:]):
+        coarse_labels = labels[coarse]
+        fine_labels = labels[fine]
+        nested = True
+        for fine_label in np.unique(fine_labels):
+            members = coarse_labels[fine_labels == fine_label]
+            if len(np.unique(members)) != 1:
+                nested = False
+                break
+        nesting[f"{coarse}->{fine}"] = bool(nested)
+
+    targets = {
+        "v3_euclid": HERE / "motifgraphsid_target_v3.npz",
+        "v6_hyperbolic": HERE / "motifgraphsid_target_v6_hyperbolic.npz",
+        "v7_hyperbolic_canonical": HERE / "motifgraphsid_target_v7_hyperbolic.npz",
+    }
+    loaded = {}
+    for name, path in targets.items():
+        with np.load(path, allow_pickle=False) as data:
+            coords = np.asarray(data["coords"], dtype=np.float32)
+            valid_mask = np.asarray(data["valid"], dtype=np.uint8).astype(bool)
+        if not valid_mask[sample].all():
+            raise RuntimeError(f"{name} target has invalid rows inside diagnostic sample")
+        loaded[name] = coords[sample]
+
+    reference_top10 = np.argsort(-similarity, axis=1)[:, 1:11]
+    results = {}
+    for name, coords in loaded.items():
+        if name == "v3_euclid":
+            distance = euclidean_distance(coords, coords)
+        elif name == "v7_hyperbolic_canonical":
+            distance = hyperbolic_tangent_distance(coords, coords)
+        else:
+            distance = hyperbolic_tangent_distance(coords, coords)
+        working = distance.copy()
+        np.fill_diagonal(working, np.inf)
+        top10 = np.argsort(working, axis=1)[:, :10]
+        overlap = np.mean([
+            len(set(top10[i]) & set(reference_top10[i])) / 10.0 for i in range(len(coords))
+        ])
+        purity = {}
+        for scale in SCALES:
+            scale_labels = labels[scale]
+            purity[str(scale)] = float(
+                np.mean(scale_labels[top10] == scale_labels[:, None])
+            )
+        fine = labels[SCALES[-1]]
+        medium = labels[SCALES[-2]]
+        coarse = labels[SCALES[0]]
+        upper_i, upper_j = np.triu_indices(len(coords), 1)
+        same_fine = fine[upper_i] == fine[upper_j]
+        same_coarse = coarse[upper_i] == coarse[upper_j]
+        same_medium = medium[upper_i] == medium[upper_j]
+        groups = {
+            "same_fine": same_fine,
+            "same_coarse_not_fine": same_coarse & ~same_fine,
+            "same_medium_not_fine": same_medium & ~same_fine,
+            "different_coarse": ~same_coarse,
+        }
+        medians = {
+            key: float(np.median(distance[upper_i[mask], upper_j[mask]]))
+            for key, mask in groups.items()
+            if bool(mask.any())
+        }
+        results[name] = {
+            "reference_neighbor_overlap_at_10": float(overlap),
+            "knn_purity": purity,
+            "pair_distance_medians": medians,
+            "fine_over_different_coarse_ratio": float(
+                medians["same_fine"] / max(medians["different_coarse"], 1e-12)
+            ),
+            "coarse_not_fine_over_different_coarse_ratio": float(
+                medians["same_coarse_not_fine"] / max(medians["different_coarse"], 1e-12)
+            ),
+            "hierarchical_order_holds": bool(
+                medians["same_fine"] < medians["same_coarse_not_fine"] < medians["different_coarse"]
+            ),
+        }
+    output = {
+        "schema": "genrec.motifgraphsid.hierarchy_diagnostic/1",
+        "reference": {
+            "source": "results/stage0_build_parquet_2018/valid.parquet",
+            "uses_train_target_labels": False,
+            "transition_edges": total_transitions,
+            "sample_size": int(len(sample)),
+            "seed": SEED,
+            "clustering": "average linkage on cosine distance of row-normalized validation transition profiles",
+            "scales": list(SCALES),
+            "nested_partitions": nesting,
+        },
+        "targets_compared": {
+            "v3_euclid": "Euclidean distance on v3 unit-norm fused motif coordinates",
+            "v6_hyperbolic": "Lorentz hyperbolic distance on v6 unscaled tangent target",
+            "v7_hyperbolic_canonical": "Lorentz hyperbolic distance on v7 mean-radius-canonical tangent target",
+        },
+        "metrics": results,
+    }
+    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7.json"
+    out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
+    print(json.dumps(output, indent=2))
+
+
+if __name__ == "__main__":
+    main()
