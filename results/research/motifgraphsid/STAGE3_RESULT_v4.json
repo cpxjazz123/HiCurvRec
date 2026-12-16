@@ -1,0 +1,127 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/5",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v4_rq",
+  "arm": "TIGER_2018_motifgraphsid_v4_rq",
+  "implementation": "MotifGraphSID v4: v3 target/fusion unchanged; normalize valid readout predictions and targets to unit directions before Huber loss to remove v3 radial mismatch.",
+  "mechanism_diagnosis": {
+    "v3_readout_audit": {
+      "target_norm": 1.0,
+      "prediction_norm_mean": 0.6117,
+      "radial_error_mean": 0.3883,
+      "cosine_mean": 0.6518,
+      "audit_loss": 0.00882437638938427
+    },
+    "v4_change": "READOUT_NORMALIZE=True: F.normalize(predicted[mask]) and F.normalize(target[mask]) before Huber; no config, target, or fusion change."
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v4_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v4_rq/logs/Amazon_2018_Instruments/Dec-16-2026_18-17-12/test_final.json",
+    "test_final_sha256": "015b422cab7344ea1188bf1b9c51b6900b88565052b3773df4be9354d44fed78",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v4_rq/logs/Amazon_2018_Instruments/Dec-16-2026_18-17-12/HG_Rec.log",
+    "log_sha256": "b12e2e4d6c69c24969f2a36c5e97ee365fb8b00aa1177ce150a3f5106c61b17c",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v4_rq/ckpt/Amazon_2018_Instruments/Dec-16-2026_18-17-12/HG_Rec_best.pth",
+    "checkpoint_sha256": "854d12cb2a2e01ca33173b5c9dc3e702327a35c2d55545e3077bd095ebfe4ea2",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.08057484256418537,
+      "test_R@10": 0.09995155821088325,
+      "test_NDCG@5": 0.06890626015344475,
+      "test_NDCG@10": 0.07515202259796892
+    },
+    "layer_hits": {
+      "L1": 14024,
+      "L2": 3978,
+      "L3": 3129,
+      "full": 2476,
+      "L1_first_loss": 10748,
+      "L2_first_loss": 20794,
+      "L3_first_loss": 21643,
+      "L2_given_L1": 0.283656588705077,
+      "L3_given_L2": 0.7865761689291101
+    },
+    "wall_time_s": 867.117
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_dbc7bd5db1dd4e68bc86786cb97a31ff",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_dbc7bd5db1dd4e68bc86786cb97a31ff/TIGER_2018_motifgraphsid_v4_rq/result/item_sids.json",
+    "sid_sha256": "62a31c2420cd0b5db0b0f7b7f809a2113f0862b3143c5c9dd1e06df2df120d4f",
+    "l3_collision": 0.04132231404958675,
+    "l1_distinct": 160,
+    "distinct_l2_prefixes": 6374,
+    "distinct_l3_triples": 9512,
+    "codebook_occupancy": [160, 250, 256],
+    "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v4_rq/stage2_metrics/62a31c2420cd0b5db0b0f7b7f809a2113f0862b3143c5c9dd1e06df2df120d4f.json",
+    "stage2_source_digest": "676bda7ee18e01dff3cd2ba96d3fb7a18171b04fdb3b2e106fca7c070ec2d47c",
+    "stage2_git_commit": "233c960cf3fb250aaee8edd95f05833068e5b148",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.04132231404958675,
+      "structure_loss": 0.0005941291019553319,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.011870990507304668,
+      "audit_swap_delta": 1.1138617992401123e-06,
+      "readout_normalize": true
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+      "sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@5_abs": -0.00306797997739383,
+      "delta_R@10_abs": -0.0041579202325206,
+      "delta_R@10_pp": -0.41579202325206,
+      "delta_R@10_rel_pct": -3.9938
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": 0.00528822864524463,
+      "delta_R@10_pp": 0.528822864524463,
+      "delta_R@10_rel_pct": 5.5863
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.00363341547609956,
+      "delta_R@10_pp": -0.363341547609956,
+      "delta_R@10_rel_pct": -3.5077
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq": true,
+    "beats_beh_rq_R@10": false,
+    "rejected_relative_to_v3": true,
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq"
+  },
+  "notes": "v4 removed the radial Huber component and regressed on all four Stage3 metrics vs v3. Keep v3 as best; next hypothesis must preserve radial readout scale while using evidence-backed mechanism changes. Stage3 was deterministic ddp4 count-only; no replay was run.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-16"
+}
