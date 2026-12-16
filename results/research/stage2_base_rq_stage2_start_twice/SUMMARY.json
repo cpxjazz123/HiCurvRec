@@ -1,0 +1,70 @@
+{
+  "schema": "genrec.stage2.baseline_repeat/1",
+  "date": "2026-12-16",
+  "tree": "stage2_RQ-VAE/baseline/TIGER_2018_base_rq",
+  "arm": "TIGER_2018_base_rq",
+  "launcher": "stage2_start",
+  "git_commit": "e29e54ed9ec5f2fb6db13f147326510d44ccf393",
+  "dataset": "Amazon-2018 Instruments",
+  "source_digest": "7f1d7fd2dad788b9be7cb987f20afe3af1429019dcb182e422a31a448140c6c6",
+  "protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "epochs": 1000,
+    "seed": 42,
+    "deterministic": true,
+    "nondeterministic_opt_out": false
+  },
+  "runs": [
+    {
+      "run_id": "stage2_db096876c7ce4337a61e8b31f0aaecdc",
+      "status": "completed",
+      "exit_code": 0,
+      "result_dir": "results/stage2_RQ-VAE/_runs/stage2_db096876c7ce4337a61e8b31f0aaecdc/TIGER_2018_base_rq/result",
+      "metrics_rows": 1003,
+      "last_epoch": 1000,
+      "total_wall_time_s": 26.823,
+      "final_collision": 0.10451521870590608,
+      "item_sids_sha256": "779dc3014aaa6422f51802f75305a390095edb5c19d8bb7a61e41e307adf1092",
+      "sids_for_hgrec_sha256": "df54209ab83a3da4304f0d0af762f6f61bdbfbee7e4ab76f90918a492758f536",
+      "checkpoint_sha256": "faeaef95e94adc2fa2141df208f56135d6585f6b4f56246c1f2876251f79efea",
+      "metrics_sha256": "0785ee45986d61b44cf10a968af7d52d1e0837c26cd812eb4f4e4a548d1ff09d",
+      "export_manifest": {
+        "tokens_match": true,
+        "rewritten_from_checkpoint": false,
+        "original_differing_items": 0
+      }
+    },
+    {
+      "run_id": "stage2_44f3b441e874431c920aaeef9c9e64be",
+      "status": "completed",
+      "exit_code": 0,
+      "result_dir": "results/stage2_RQ-VAE/_runs/stage2_44f3b441e874431c920aaeef9c9e64be/TIGER_2018_base_rq/result",
+      "metrics_rows": 1003,
+      "last_epoch": 1000,
+      "total_wall_time_s": 27.778,
+      "final_collision": 0.10451521870590608,
+      "item_sids_sha256": "779dc3014aaa6422f51802f75305a390095edb5c19d8bb7a61e41e307adf1092",
+      "sids_for_hgrec_sha256": "df54209ab83a3da4304f0d0af762f6f61bdbfbee7e4ab76f90918a492758f536",
+      "checkpoint_sha256": "fa8336f8c648208272939b907e3b26f2ac6b610db2bbee963787d849cf242091",
+      "metrics_sha256": "f0c38798b65cc24b2868a725b00445ab8282f7df711c2ff1f2a73358d46445f6",
+      "export_manifest": {
+        "tokens_match": true,
+        "rewritten_from_checkpoint": false,
+        "original_differing_items": 0
+      }
+    }
+  ],
+  "comparison": {
+    "sid_npy_equal": true,
+    "sid_json_equal": true,
+    "sid_rows": 9922,
+    "sid_rows_differing": 0,
+    "sid_unique_rows": 9922,
+    "epoch_loss_sequence_equal": true,
+    "final_collision_equal": true,
+    "checkpoint_equal": false,
+    "metrics_file_equal": false,
+    "conclusion": "Two 4-card stage2_start runs produced byte-identical SID tables (sids_for_hgrec.npy and item_sids.json), identical epoch-loss sequences and identical final collision; saved checkpoint bytes differ."
+  }
+}
