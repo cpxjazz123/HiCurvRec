@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Iterable, Sequence
 
 RECEIPT_RE = re.compile(r"(results/research/issue[0-9]+)/")
-CANDIDATE_RE = re.compile(r"(stage2_RQ-VAE/(?:reproduce/)?TIGER_[^/]+)/")
+CANDIDATE_RE = re.compile(r"^(stage2_RQ-VAE/(?:reproduce/)?TIGER_[^/]+)/")
 HOOKS_PATH = ".githooks"
 GATE_TESTS = (
     "tools/stage2_identity/tests/test_export_contract.py",

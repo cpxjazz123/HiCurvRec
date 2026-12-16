@@ -42,6 +42,12 @@ def test_changed_receipts_and_candidates_are_extracted():
     assert L.candidates_from(paths) == ["stage2_RQ-VAE/TIGER_2018_graphm4_bffallback_rq"]
 
 
+def test_stage2_results_paths_are_not_candidate_trees():
+    paths = ["results/stage2_RQ-VAE/TIGER_2018_base_rq/stage2_metrics/record.json",
+             "results/stage2_RQ-VAE/reproduce/TIGER_2018_cost3_rq/item_sids.json"]
+    assert L.candidates_from(paths) == []
+
+
 
 def test_no_host_asset_gate_rejects_missing_skipif(tmp_path):
     repo = _git_repo(tmp_path)
