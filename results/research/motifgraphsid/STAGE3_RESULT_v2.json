@@ -1,0 +1,94 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/2",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v2_rq",
+  "arm": "TIGER_2018_motifgraphsid_v2_rq",
+  "implementation": "Chinese MotifGraphSID: prefix-graph H_m = OffDiag(S_m + 0.5 S_m^2), rank-32 SVD views (P4, K1,3, C4), masked view-attention fusion trained with full-catalog held-out next-purchase CE (500 epochs), frozen fused 32-d coordinate Huber readout.",
+  "stage2_run_id": "stage2_77545f5de30944e18f2cec7cfdef60c8",
+  "stage2_sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_77545f5de30944e18f2cec7cfdef60c8/TIGER_2018_motifgraphsid_v2_rq/result/item_sids.json",
+    "sha256": "82b0a719b0d816515d13e8e3fd9da12847bd32df8eefb4cce0a3fc747edd059c"
+  },
+  "stage3_run_id": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v2_rq/logs/Amazon_2018_Instruments/Dec-16-2026_16-01-11",
+  "test_final": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v2_rq/logs/Amazon_2018_Instruments/Dec-16-2026_16-01-11/test_final.json",
+    "sha256": "e754cd1803392446559425a7db471ac6f663eda6064b12b9b3ee2c126f180a68"
+  },
+  "metrics": {
+    "test_recall@5": 0.0748021960277733,
+    "test_recall@10": 0.09288713063135798,
+    "test_ndcg@5": 0.06436342766630311,
+    "test_ndcg@10": 0.07016407133301865,
+    "n_eval": 24772,
+    "stage3_completed_epochs": 150,
+    "stage3_world_size": 4,
+    "layer_hits": {
+      "L1": 10589,
+      "L2": 3332,
+      "L3": 2840,
+      "full": 2301,
+      "L1_first_loss": 14183,
+      "L2_first_loss": 21440,
+      "L3_first_loss": 21932,
+      "L2_given_L1": 0.3146661629993389,
+      "L3_given_L2": 0.8523409363745498
+    }
+  },
+  "checkpoint": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v2_rq/ckpt/Amazon_2018_Instruments/Dec-16-2026_16-01-11/HG_Rec_best.pth",
+    "sha256": "0dabbfc5e0dc4def681ee035f4b9fbaa762946c33ef438db7646d93f9a3533f2"
+  },
+  "target": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v2.npz",
+    "sha256": "33fc47d4f28cd500875cf0f979d1d1f0308498e6d18572af2858164c40b81dd0",
+    "digest": "44207681d6e3ad39879066fdb96c148168022644b4f217227319bc4d7ff080ee",
+    "coverage": 0.9962709131223544,
+    "fusion_epochs": 500,
+    "fusion_initial_loss": 9.200813733614408,
+    "fusion_final_loss": 6.519446152907151,
+    "fusion_training_top1": 0.0706442757952527,
+    "fusion_training_top5": 0.15073470046827062,
+    "fusion_training_top10": 0.20075084773130955
+  },
+  "protocol": {
+    "dispatch_mode": "ddp",
+    "reported_mode": "ddp4",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "deterministic": true,
+    "nondeterministic_opt_out": false,
+    "stage3_count_only": true,
+    "num_epochs": 150,
+    "no_eval": true,
+    "skip_test": false,
+    "seed": 42,
+    "beam_size": 20
+  },
+  "timing": {
+    "trainer_total_wall_time_s": 870.192,
+    "trainer_total_wall_time_hms": "14m30.192s"
+  },
+  "comparison": {
+    "base_rq_recall_at_10": 0.09466332956563862,
+    "delta_vs_base_rq_recall_at_10": -0.00177619893428064,
+    "relative_vs_base_rq_percent": -1.8763,
+    "v1_recall_at_10": 0.09571290166316809,
+    "delta_vs_v1_recall_at_10": -0.00282577103181011,
+    "beh_rq_recall_at_10": 0.1035846923946391,
+    "delta_vs_beh_rq_recall_at_10": -0.0106975617632811
+  },
+  "acceptance": {
+    "threshold_recall_at_10": 0.065,
+    "threshold_met": true
+  },
+  "artifacts": {
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v2_rq/logs/Amazon_2018_Instruments/Dec-16-2026_16-01-11/HG_Rec.log",
+    "log_sha256": "1944d12b064aee68d68f2011f65dc1634648f3ca134fae8f380b4e85a221f8f8",
+    "metrics_stream": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v2_rq/logs/Amazon_2018_Instruments/Dec-16-2026_16-01-11/training_metrics.jsonl",
+    "trace_note": "MCP Stage3 runs with GENREC_COUNT_ONLY=1 per current server policy; test_final and layer_hits are complete, no decode trace was emitted."
+  },
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-16"
+}
