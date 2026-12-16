@@ -24,3 +24,13 @@
 - SID quality: collision `0.104515` passed (< 0.40); diagnostic warnings only: quant_error `0.0280` below band [0.035, 0.100], effective_rank `8.57` above 8.0.
 - Layer record: `results/stage2_RQ-VAE/TIGER_2018_base_rq/stage2_metrics/779dc3014aaa6422f51802f75305a390095edb5c19d8bb7a61e41e307adf1092.json`
 - Archive binding SHA-256: `702168299a98b5423e17eef012b1bd75abeffe97af944a13d15c6219ea5fc7e4`
+
+## Repeat run (2026-12-16)
+
+Second `stage3_start` run at git commit `b948e5b55bca8b28b3dd31a6a8dd2810215d5ede`
+(run dir `Dec-16-2026_14-01-20`) reproduced identical results:
+`test_recall@10 = 0.09466332956563862`, `test_recall@5 = 0.07649765864685935`,
+`test_ndcg@10 = 0.07048383710804915`, `layer_hits.full = 2345`,
+epoch-loss sequence identical, and checkpoint SHA-256
+`a4e17e3775ca2dd4a3940b18df0f10bf5028124dd8536527cf7e545f014ec5ba` identical.
+Only run-dir paths and timestamp/wall-time fields differ. See `REPEAT_COMPARE.json`.
