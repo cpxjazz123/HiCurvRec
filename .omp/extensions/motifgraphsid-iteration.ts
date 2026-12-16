@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 const STATE_REL = ".omp/motifgraphsid-loop-state.json";
-const DEFAULT_MAX_ITERATIONS = 15;
+const DEFAULT_MAX_ITERATIONS = 50;
 const HISTORY_LIMIT = 20;
 
 interface LoopState {
@@ -97,7 +97,7 @@ ${previousContext ? `上一轮状态：\n${previousContext}\n` : ""}
 2. 对当前 v3 基线或上一轮双曲候选做机制诊断：检查 Stage2 分层指标与 Stage3 layer_hits、模体视图/target 统计、双曲坐标/切空间映射/距离与梯度、双曲排序目标、以及和欧氏 v3/base_rq/beh_rq 的差异。每轮只选一个有明确证据的机制假设或最小验证步骤；先写机制规格/数学公式/守恒与边界条件，再实现。若假设尚缺诊断证据，本轮做可复算诊断与规格，不强行启动正式训练。
 3. 实现必须按 TDD：先写会失败的测试再实现，只修改 MotifGraphSID 机制及其专属测试；不修改训练配置/超参：Stage2 保持 4 卡、BATCH_SIZE_PER_RANK=4096、全局 batch 16384、1000 epochs、seed 42；Stage3 保持 150 epochs、beam 20、确定性协议。遵守 §19g：不做参数试值调优、不做消融、不对同一机制/seed 重复正式运行。在 v3 机制基础上新建独立候选树和 ARM_NAME，不修改/覆盖 v3 候选树、结果和运行目录；遵守 §19b/§19h/§90、源码绝对路径禁令和行为图契约。
 4. 若确定新候选：写完机制规格/最小实现并通过测试后，先运行 \`python3 tools/commit_guard.py\`，commit 并 push；用 \`mcp__stage2_start\` 正式启动 Stage2 并监控到完成，按 §63 写入 \`stage2_metrics/<sid_sha>.json\` 并 commit/push；再用 \`mcp__stage3_start\` 正式启动 Stage3 并监控到完成，读取 final test 结果，写结果 JSON 并 commit/push。每个候选只跑一次正式 Stage2/Stage3。
-5. 每轮结束前必须更新 \`.omp/motifgraphsid-loop-state.json\`：保留 \`enabled\`、\`iteration\`、\`maxIterations\`、\`pendingContinuation\`，写入 \`lastCommit\`、\`lastResult\`、\`nextHypothesis\`、\`decision\`。必须完成全部 \`maxIterations=15\` 轮；在达到 15 轮上限之前，除非用户明确要求停止或遇到不可恢复的环境/GPU 阻塞，不得把 \`status\` 设为 \`"done"\`。若当前机制假设已失败，仍须基于诊断证据提出下一个可检验的双曲机制变体或可复算诊断步骤，并保持 \`status\` 为 \`"continue"\`，直到完成第 15 轮。不要删除或重置历史候选结果。
+5. 每轮结束前必须更新 \`.omp/motifgraphsid-loop-state.json\`：保留 \`enabled\`、\`iteration\`、\`maxIterations\`、\`pendingContinuation\`，写入 \`lastCommit\`、\`lastResult\`、\`nextHypothesis\`、\`decision\`。必须完成全部 \`maxIterations=${cap}\` 轮；在达到 ${cap} 轮上限之前，除非用户明确要求停止或遇到不可恢复的环境/GPU 阻塞，不得把 \`status\` 设为 \`"done"\`。若当前机制假设已失败，仍须基于诊断证据提出下一个可检验的双曲机制变体或可复算诊断步骤，并保持 \`status\` 为 \`"continue"\`，直到完成第 ${cap} 轮。不要删除或重置历史候选结果。
 6. 最后用中文汇报：上一轮复核结论、双曲假设与机制诊断、公式/规格与改动、测试结果、Stage2/Stage3 结果（若有）、与 v3/base_rq/beh_rq 对比、commit SHA、下一步双曲假设，以及本轮写入的状态字段。`;
 }
 
@@ -136,7 +136,7 @@ export default function motifGraphSidLoop(pi: ExtensionAPI) {
 			}
 			if (action === "reset") {
 				writeState(ctx.cwd, defaultState());
-				ctx.ui.notify("MotifGraphSID 双曲自动迭代状态已重置（iteration=0，maxIterations=15，重新启用）", "info");
+				ctx.ui.notify(`MotifGraphSID 双曲自动迭代状态已重置（iteration=0，maxIterations=${DEFAULT_MAX_ITERATIONS}，重新启用）`, "info");
 				return;
 			}
 			if (action === "max") {
