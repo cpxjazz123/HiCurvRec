@@ -36,10 +36,11 @@ def test_missing_hooks_path_fails_closed_with_fix_command(tmp_path):
 
 def test_changed_receipts_and_candidates_are_extracted():
     paths = ["results/research/issue1192/STATUS.json",
-             "stage2_RQ-VAE/TIGER_2018_graphrecip_v64_tri_forman_rq/v64_target.py",
+             "stage2_RQ-VAE/TIGER_2018_graphm4_bffallback_rq/train_rqvae.py",
              "tools/research/local_gates.py"]
     assert L.receipts_from(paths) == ["results/research/issue1192"]
-    assert L.candidates_from(paths) == ["stage2_RQ-VAE/TIGER_2018_graphrecip_v64_tri_forman_rq"]
+    assert L.candidates_from(paths) == ["stage2_RQ-VAE/TIGER_2018_graphm4_bffallback_rq"]
+
 
 
 def test_no_host_asset_gate_rejects_missing_skipif(tmp_path):

@@ -3,8 +3,8 @@
 This directory is a **read-only code snapshot**, not a set of active training
 trees. The five Phase 3 same-target originals are archived under
 `stage2_RQ-VAE/_archive/`; the files here exist so the five motif implementations
-can be compared side by side. The runnable always-ON v23 candidates are the
-five `stage2_RQ-VAE/TIGER_2018_*_geokernel_v23_active_rq/` trees created for
+can be compared side by side. The archived always-ON v23 candidates are the
+five `stage2_RQ-VAE/_archive/TIGER_2018_*_geokernel_v23_active_rq/` trees created for
 issue #1057.
 
 | motif | tree | Stage3 hits@10 | test R@10 | SID sha256 (prefix) |
@@ -39,11 +39,10 @@ archived Phase 3 record.
 
 ## Important
 
-The runnable always-ON candidates are the five active trees
-`stage2_RQ-VAE/TIGER_2018_*_geokernel_v23_active_rq/`; this directory is only a
+The archived always-ON candidates are the five trees
+`stage2_RQ-VAE/_archive/TIGER_2018_*_geokernel_v23_active_rq/`; this directory is only a
 code snapshot. Running a copied tree would write to
-`results/stage2_RQ-VAE/<ARM_NAME>/`, so use the new active trees and their new
-result directories instead of these snapshots.
+`results/stage2_RQ-VAE/<ARM_NAME>/`, so do not run the archived copies in place.
 
 The trainer derives `REPO_ROOT` by searching upward for the
 `stage2_RQ-VAE/baseline`, `results`, and

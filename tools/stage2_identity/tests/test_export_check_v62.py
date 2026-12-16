@@ -9,7 +9,8 @@ import numpy as np
 import pytest
 
 REPO = Path(__file__).resolve().parents[3]
-TREE = REPO / "stage2_RQ-VAE/TIGER_2018_graphrecip_v62_prefanchor_rq"
+TREE = REPO / "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_v62_prefanchor_rq"
+
 sys_path = None
 
 

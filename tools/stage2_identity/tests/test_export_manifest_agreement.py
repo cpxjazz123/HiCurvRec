@@ -80,7 +80,7 @@ if __name__ == '__main__':
 
 class V61AdapterDiscoveryTests(unittest.TestCase):
     def test_v61_adapter_is_discovered_and_missing_adapter_refuses(self):
-        tree = export_check.REPO / "stage2_RQ-VAE/TIGER_2018_graphrecip_v61_l3diff_rq"
+        tree = export_check.REPO / "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_v61_l3diff_rq"
         adapter = export_check._load_export_adapter(tree)
         self.assertTrue(hasattr(adapter, "assert_frozen_l12"))
         with tempfile.TemporaryDirectory() as name:
@@ -93,7 +93,8 @@ class V61AdapterDiscoveryTests(unittest.TestCase):
 
 class V62AdapterDiscoveryTests(unittest.TestCase):
     def test_v62_adapter_is_discovered_and_missing_adapter_refuses(self):
-        tree = export_check.REPO / "stage2_RQ-VAE/TIGER_2018_graphrecip_v62_prefanchor_rq"
+        tree = export_check.REPO / "stage2_RQ-VAE/_archive/TIGER_2018_graphrecip_v62_prefanchor_rq"
+
         adapter = export_check._load_export_adapter(tree)
         self.assertTrue(hasattr(adapter, "ExportRQVAE"))
         self.assertTrue(hasattr(adapter, "validate_manifest"))
