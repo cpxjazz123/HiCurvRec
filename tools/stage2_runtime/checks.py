@@ -12,6 +12,7 @@ pass: the admission treats it as missing evidence.
 """
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -60,6 +61,141 @@ def _constants_from_config(loader_file: Path, config_file: Path) -> dict:
     return {name: getattr(config, name) for name in
             ("EPOCHS", "BATCH_SIZE_PER_RANK", "LR", "WEIGHT_DECAY", "CODEBOOK_NUM",
              "CODEBOOK_DIM", "GRADIENT_CLIP_NORM", "SEED")}
+
+
+RECIPE_FIELDS = (
+    "EPOCHS",
+    "BATCH_SIZE_PER_RANK",
+    "LR",
+    "WEIGHT_DECAY",
+    "HIDDEN_SIZES",
+    "CODEBOOK_NUM",
+    "CODEBOOK_SIZE",
+    "CODEBOOK_DIM",
+    "GRADIENT_CLIP_NORM",
+    "SEED",
+)
+GLOBAL_BATCH_FIELD = "GLOBAL_BATCH_SIZE"
+
+
+def _normalise_recipe_value(value):
+    if isinstance(value, (list, tuple)):
+        return tuple(_normalise_recipe_value(item) for item in value)
+    return value
+
+
+def _literal_assignments(entry: Path, names: set[str]) -> dict:
+    if not entry.is_file():
+        return {}
+    try:
+        parsed = ast.parse(entry.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError):
+        return {}
+    found = {}
+    for node in parsed.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if isinstance(target, ast.Name) and target.id in names:
+                try:
+                    found[target.id] = _normalise_recipe_value(ast.literal_eval(node.value))
+                except (ValueError, SyntaxError):
+                    continue
+    return found
+
+
+def effective_recipe(tree: Path | str) -> tuple[dict, dict]:
+    """Read the effective frozen training recipe a tree will actually run.
+
+    Config-backed trees are read through their own ``train_config.py`` loader,
+    exactly as the trainer reads them; literal-only trainers are parsed from
+    top-level assignments.  A malformed config loader fail-closes with ``_error``
+    instead of falling back to guessed defaults.
+    """
+    tree = Path(tree).resolve()
+    entry = tree / "train_rqvae.py"
+    config_file = tree / "config" / "train_config.json"
+    loader_file = tree / "train_config.py"
+    extras = _literal_assignments(entry, {GLOBAL_BATCH_FIELD})
+    if config_file.is_file() and loader_file.is_file():
+        try:
+            import importlib.util
+
+            spec = importlib.util.spec_from_file_location("_candidate_tree_config", loader_file)
+            if spec is None or spec.loader is None:
+                raise RuntimeError("config loader cannot be imported")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            config = module.load_train_config(config_file)
+            recipe = {name: _normalise_recipe_value(getattr(config, name))
+                      for name in RECIPE_FIELDS if hasattr(config, name)}
+            return recipe, extras
+        except Exception as exc:                              # noqa: BLE001
+            return {"_error": "config cannot be read: " + str(exc)[:200]}, extras
+    if not entry.is_file():
+        return {"_error": "train_rqvae.py is missing"}, extras
+    return _literal_assignments(entry, set(RECIPE_FIELDS)), extras
+
+
+def check_launch_recipe(tree: Path | str, *, baseline: Path | str | None = None) -> dict:
+    """Refuse a launch whose effective recipe differs from the frozen baseline.
+
+    The canonical baseline is the only reference for framework-owned hyperparameters.
+    This is deliberately a launch gate rather than a diagnostic: a candidate copied
+    from the baseline must not silently run with a different batch size, epoch count,
+    optimizer or quantizer recipe.
+    """
+    tree = Path(tree).resolve()
+    from .baseline import baseline_path
+
+    baseline_tree = Path(baseline) if baseline is not None else baseline_path()
+    baseline_tree = baseline_tree.resolve()
+    base_recipe, base_extras = effective_recipe(baseline_tree)
+    if "_error" in base_recipe:
+        return {"status": "FAIL", "name": "launch_recipe", "tree": str(tree),
+                "baseline_tree": str(baseline_tree),
+                "detail": "canonical baseline recipe cannot be read: " + str(base_recipe["_error"])}
+    candidate_recipe, candidate_extras = effective_recipe(tree)
+    if "_error" in candidate_recipe:
+        return {"status": "FAIL", "name": "launch_recipe", "tree": str(tree),
+                "baseline_tree": str(baseline_tree),
+                "detail": "candidate recipe cannot be read: " + str(candidate_recipe["_error"])}
+    mismatched = {}
+    for name in RECIPE_FIELDS:
+        if name not in base_recipe:
+            continue
+        expected = base_recipe[name]
+        if name not in candidate_recipe:
+            mismatched[name] = {"expected": expected, "found": "<missing>"}
+        elif candidate_recipe[name] != expected:
+            mismatched[name] = {"expected": expected, "found": candidate_recipe[name]}
+    if isinstance(base_recipe.get("BATCH_SIZE_PER_RANK"), int):
+        expected_global = base_extras.get(
+            GLOBAL_BATCH_FIELD, base_recipe["BATCH_SIZE_PER_RANK"] * contract.WORLD_SIZE
+        )
+        if GLOBAL_BATCH_FIELD in candidate_extras:
+            found_global = candidate_extras[GLOBAL_BATCH_FIELD]
+            if found_global != expected_global:
+                mismatched[GLOBAL_BATCH_FIELD] = {
+                    "expected": expected_global, "found": found_global
+                }
+    if mismatched:
+        detail = "; ".join(
+            f"{name}: candidate={entry['found']!r}, baseline={entry['expected']!r}"
+            for name, entry in sorted(mismatched.items())
+        )
+        return {"status": "FAIL", "name": "launch_recipe", "tree": str(tree),
+                "baseline_tree": str(baseline_tree),
+                "detail": detail,
+                "candidate_recipe": candidate_recipe,
+                "baseline_recipe": base_recipe,
+                "mismatched": mismatched}
+    return {"status": "PASS", "name": "launch_recipe", "tree": str(tree),
+            "baseline_tree": str(baseline_tree),
+            "detail": "effective training recipe matches the canonical baseline",
+            "candidate_recipe": candidate_recipe,
+            "baseline_recipe": base_recipe,
+            "mismatched": {}}
 
 
 def check_constants(tree: Path | str) -> dict:

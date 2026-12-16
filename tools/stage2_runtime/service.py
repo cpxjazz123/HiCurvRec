@@ -3,6 +3,7 @@ from tools.mcp_shared.core import *
 from tools.mcp_shared.core import _stage2_finished
 from tools.mcp_shared.sha_lock import ShaLockError, assert_clean_expected_sha
 from tools.stage2_identity import *
+from tools.stage2_runtime.checks import check_launch_recipe
 STAGE2_SMOKE_TEMPLATE = '''"""One-epoch gradient smoke for one Stage2 tree, run by the Stage2 runtime.
 
 Runs the tree's own trainer for a single epoch on its real data with the
@@ -663,6 +664,14 @@ def tool_stage2_start(source_dir: str, verification_id: str = "", expected_sha: 
             "refused": problem,
             "available_trees": [item.name for item in stage2_trees()],
         }
+    recipe = check_launch_recipe(tree)
+    if recipe.get("status") != "PASS":
+        return {
+            "started": False,
+            "refused": "training recipe mismatch: " + str(recipe.get("detail") or "failed"),
+            "tree": str(tree),
+            "launch_recipe": recipe,
+        }
     from tools.stage2_runtime.training_admission import check_receipt, required
     if required(tree):
         try:
@@ -685,6 +694,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "", expected_sha: 
         "entrypoint": str(entry) if entry else None,
         "entrypoint_verdicts": verdicts,
         "gpu_probe": gpu_probe,
+        "launch_recipe": recipe,
     }
     if entry is None:
         return {
@@ -840,6 +850,10 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
     state = {**pending, "tree": str(tree), "arm": spec.get("arm") or tree.name,
              "gpu_probe": gpu_probe}
     try:
+        recipe = check_launch_recipe(tree)
+        state["launch_recipe"] = recipe
+        if recipe.get("status") != "PASS":
+            raise ValueError("training recipe mismatch: " + str(recipe.get("detail") or "failed"))
         entry_check, _ = tree_entrypoint(tree)
         refusal = stage2_launch_decision(
             gpu_probe,

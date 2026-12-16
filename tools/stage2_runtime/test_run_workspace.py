@@ -244,6 +244,7 @@ class PersistedRunTests(unittest.TestCase):
                 patch.object(module,'tree_result_dir',return_value=old.parent), \
                 patch.object(module,'tree_python',return_value=sys.executable), \
                 patch.object(module,'tree_arm',return_value='Arm'), \
+                patch.object(module,'check_launch_recipe',return_value={'status':'PASS','detail':'ok'}), \
                 patch.object(module,'probe_gpu_layout',return_value=layout), \
                 patch.object(module,'allocate_stage2_card') as single_card, \
                 patch.object(module,'load_state',return_value={}), \
