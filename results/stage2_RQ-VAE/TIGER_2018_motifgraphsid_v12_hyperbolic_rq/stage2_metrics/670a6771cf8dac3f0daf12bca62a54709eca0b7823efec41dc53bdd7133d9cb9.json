@@ -1,0 +1,91 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_motifgraphsid_v12_hyperbolic_rq",
+  "label": "MotifGraphSID_v12_canonical_radial_1000ep_4card_baseline_recipe",
+  "run_id": "stage2_cb6c9c1253ca44b988c78a4d563b0e59",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v12_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_radial_canonical",
+    "source_digest": "b91749291800a9536f73bc28dc81e39477f1b0d72edb5add6c0278c83461829b",
+    "git_commit": "090b5990f0eadf8cfdb696f1d015ffbc869b46b4"
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_cb6c9c1253ca44b988c78a4d563b0e59/TIGER_2018_motifgraphsid_v12_hyperbolic_rq/result/item_sids.json",
+    "sha256": "670a6771cf8dac3f0daf12bca62a54709eca0b7823efec41dc53bdd7133d9cb9"
+  },
+  "stage2_run_id": "stage2_cb6c9c1253ca44b988c78a4d563b0e59",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_cb6c9c1253ca44b988c78a4d563b0e59/TIGER_2018_motifgraphsid_v12_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "670a6771cf8dac3f0daf12bca62a54709eca0b7823efec41dc53bdd7133d9cb9",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "l1_hard_er": 0.9081220733085742,
+  "l1_positive_hit_rate": 0.0918779266914258,
+  "l1_negative_hit_probability": 0.008636242625476936,
+  "l1_collision": 0.980649062688974,
+  "l2_collision": 0.34136262850231813,
+  "l3_collision": 0.0208627292884499,
+  "l4_collision": 0.0,
+  "l1_distinct": 192,
+  "distinct_l2_prefixes": 6535,
+  "distinct_l3_triples": 9715,
+  "distinct_full": 9922,
+  "l3_refinement_gain_bits": 0.8116302643802804,
+  "conditional_g3_bits": 0.8116302643802804,
+  "entropy_bits": {
+    "L1": 7.324738210792171,
+    "L2": 12.417431060722425,
+    "L3": 13.229061325102705
+  },
+  "codebook_occupancy": [
+    192,
+    256,
+    256
+  ],
+  "max_bucket_by_level": [
+    163,
+    195,
+    75
+  ],
+  "max_bucket": 163,
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "b91749291800a9536f73bc28dc81e39477f1b0d72edb5add6c0278c83461829b",
+    "recipe_matches_baseline": true
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.0208627292884499,
+    "raw_unique": 9715,
+    "raw_total": 9922,
+    "structure_loss": 0.0006289350567385554,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.012580976821482182,
+    "audit_swap_delta": 5.195196717977524e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "b151cdc1ea1e7b293a1c3c7ec80a1669504925018d7db823a58cb4ff11c55989",
+    "head_sha256": "493f4374ed5883c064aa41fee44db0ef333266bf9a2b19ad17729ecba06fb8af",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v12_hyperbolic.npz",
+    "target_sha256": "e24bba8ff2e0c213f73274415d4ec667730f3adb28d00aa57252251f7e25c7eb",
+    "target_digest": "317c453d96e4f354e803fdd20e66bd41af2811afd80a8d6a091b1a9c498dcd6c",
+    "target_coverage": 0.9962709131223544
+  },
+  "read_stage3_scores": false,
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses the same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid pairs with history[-1] != target; positive_hit_rate = mean L1 match; negative_hit_probability = mean (L1_bucket(anchor)-1)/(items-1).",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. Stage2 recipe aligned with baseline. v12 mechanism: v11 radial-only hyperbolic ranking on frozen v3 directions with canonical mean-radius scale (mean valid radius 1.0) on exported origin tangent target."
+}
