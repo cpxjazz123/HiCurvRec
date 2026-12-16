@@ -1,0 +1,156 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/6",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v5_rq",
+  "arm": "TIGER_2018_motifgraphsid_v5_rq",
+  "implementation": "MotifGraphSID v5: v3 target/fusion unchanged; candidate vectors in the fusion ranking loss use fused structural coordinates plus a zero-initialized learned residual (structural candidate prior), with candidate-specific AdamW weight decay 0.1.",
+  "mechanism_diagnosis": {
+    "v4_conclusion": "v4 removed the radial Huber term and regressed all four Stage3 metrics vs v3; keep v3 as best.",
+    "v5_change": "STRUCTURAL_CANDIDATE_PRIOR=True: candidate vectors E = fused_coordinates[c] + residual_embedding[c], residual initialized at zero; target/fusion/view normalization unchanged."
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v5_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v5_rq/logs/Amazon_2018_Instruments/Dec-16-2026_19-24-06/test_final.json",
+    "test_final_sha256": "7093286ffb8af0691f66047570bb818e8f052a7e43d377a97eb5b82c7cd09ed8",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v5_rq/logs/Amazon_2018_Instruments/Dec-16-2026_19-24-06/HG_Rec.log",
+    "log_sha256": "5fe49b93f6b40851a565f7bf459aeda3c0ae9e5aa663170819959b5e9f2bd70f",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v5_rq/ckpt/Amazon_2018_Instruments/Dec-16-2026_19-24-06/HG_Rec_best.pth",
+    "checkpoint_sha256": "506fc7bef6b31b83f62cb92cd56615404105f553a715a04a2b9fbcabe9d2c38d",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.08122073308574197,
+      "test_R@10": 0.10217180687873405,
+      "test_NDCG@5": 0.06837704829445597,
+      "test_NDCG@10": 0.07509410713016505
+    },
+    "layer_hits": {
+      "L1": 19682,
+      "L2": 4658,
+      "L3": 3224,
+      "full": 2531,
+      "L1_first_loss": 5090,
+      "L2_first_loss": 20114,
+      "L3_first_loss": 21548,
+      "L2_given_L1": 0.23666294075805305,
+      "L3_given_L2": 0.6921425504508373
+    },
+    "wall_time_s": 864.132
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_87f00c818ff64f16bb4c14f9ce7bac18",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_87f00c818ff64f16bb4c14f9ce7bac18/TIGER_2018_motifgraphsid_v5_rq/result/item_sids.json",
+    "sid_sha256": "be34bab4fba9e881cd4c8888b245b0fb2361e9238bcc4e8faed8349fcf4117a7",
+    "l3_collision": 0.03688772424914333,
+    "l1_collision": 0.9933481152993349,
+    "l2_collision": 0.4952630518040717,
+    "l1_distinct": 66,
+    "distinct_l2_prefixes": 5008,
+    "distinct_l3_triples": 9556,
+    "codebook_occupancy": [66, 256, 256],
+    "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v5_rq/stage2_metrics/be34bab4fba9e881cd4c8888b245b0fb2361e9238bcc4e8faed8349fcf4117a7.json",
+    "stage2_source_digest": "ede304f53d57065446cf500ef43df3d6e93c750feca9fe37ee66ec57ae85b904",
+    "stage2_git_commit": "a8f3fb24b243ccc591f0019f9b28d913c01b78d9",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.03688772424914333,
+      "structure_loss": 0.0004087241613888182,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.008166658692061901,
+      "audit_swap_delta": 5.61075285077095e-05,
+      "readout_normalize": false,
+      "structural_candidate_prior": true
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v5.npz",
+      "sha256": "a04d58fe1e346c4d2ea9ca1df03124996e52a642162c26e6dcadee7fdb53f59c",
+      "digest": "802e6b0748c12bb6126310c8d83cdbc441571a41fa931a50efdc7a02f07a0c46",
+      "coverage": 0.9962709131223544,
+      "fusion": {
+        "epochs": 500,
+        "batch_size": 2048,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "candidate_weight_decay": 0.1,
+        "view_normalize": true,
+        "fuse_normalize": true,
+        "structural_candidate_prior": true,
+        "initial_loss": 9.029480714064379,
+        "final_loss": 6.15394375874446,
+        "training_top1": 0.06959470369772323,
+        "training_top5": 0.15711286936864202,
+        "training_top10": 0.219925722590021
+      },
+      "coordinates": {
+        "norm_mean": 1.0,
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896,
+        "mean_pairwise_cos": 0.11415084451436996,
+        "effective_rank": 23.7080754117114,
+        "top1_variance_fraction": 0.07962291906095394
+      }
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": -0.0019376715646698,
+      "delta_R@10_pp": -0.19376715646698,
+      "delta_R@10_rel_pct": -1.8612
+    },
+    "TIGER_2018_motifgraphsid_v4_rq": {
+      "R@5": 0.08057484256418537,
+      "R@10": 0.09995155821088325,
+      "NDCG@5": 0.06890626015344475,
+      "NDCG@10": 0.07515202259796892,
+      "delta_R@10_abs": 0.0022202486678508,
+      "delta_R@10_pp": 0.22202486678508,
+      "delta_R@10_rel_pct": 2.2213
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": 0.00750847731309543,
+      "delta_R@10_pp": 0.750847731309543,
+      "delta_R@10_rel_pct": 7.932
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.00141316680824876,
+      "delta_R@10_pp": -0.141316680824876,
+      "delta_R@10_rel_pct": -1.3643
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq": true,
+    "beats_beh_rq_R@10": false,
+    "rejected_relative_to_v3": true,
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq"
+  },
+  "notes": "v5 improved over v4 on R@5/R@10 but regressed on all four metrics vs v3. Keep v3 as best. Stage3 was deterministic ddp4 count-only; no replay was run.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-16"
+}
