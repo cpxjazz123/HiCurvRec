@@ -98,6 +98,7 @@ def main() -> None:
         "v3_euclid": HERE / "motifgraphsid_target_v3.npz",
         "v6_hyperbolic": HERE / "motifgraphsid_target_v6_hyperbolic.npz",
         "v7_hyperbolic_canonical": HERE / "motifgraphsid_target_v7_hyperbolic.npz",
+        "v8_hyperbolic_qc": HERE / "motifgraphsid_target_v8_hyperbolic.npz",
     }
     loaded = {}
     for name, path in targets.items():
@@ -113,8 +114,6 @@ def main() -> None:
     for name, coords in loaded.items():
         if name == "v3_euclid":
             distance = euclidean_distance(coords, coords)
-        elif name == "v7_hyperbolic_canonical":
-            distance = hyperbolic_tangent_distance(coords, coords)
         else:
             distance = hyperbolic_tangent_distance(coords, coords)
         working = distance.copy()
@@ -177,10 +176,11 @@ def main() -> None:
             "v3_euclid": "Euclidean distance on v3 unit-norm fused motif coordinates",
             "v6_hyperbolic": "Lorentz hyperbolic distance on v6 unscaled tangent target",
             "v7_hyperbolic_canonical": "Lorentz hyperbolic distance on v7 mean-radius-canonical tangent target",
+            "v8_hyperbolic_qc": "Lorentz hyperbolic distance on v8 query-candidate origin tangent target",
         },
         "metrics": results,
     }
-    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7.json"
+    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8.json"
     out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps(output, indent=2))
 
