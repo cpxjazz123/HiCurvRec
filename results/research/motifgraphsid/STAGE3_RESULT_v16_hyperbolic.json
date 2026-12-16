@@ -1,0 +1,209 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/17",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v16_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v16_hyperbolic_rq",
+  "implementation": "MotifGraphSID v16 additive disentangled natural-scale hyperbolic target: tangent u_i = exp(s_i) * (z_i + r_i), initialized s_i=0, r_i=0 at frozen v3 unit directions; learn residual r_i and log-radius s_i jointly under self-excluded negative Lorentz full-catalog next-item ranking; export natural-scale origin tangent coords as fixed RQ-VAE readout target (no direction normalize, no canonical rescaling).",
+  "mechanism_diagnosis": {
+    "v16_builder": {
+      "events": 24734,
+      "dropped_events": 38,
+      "catalog": 9885,
+      "residual_norm_mean": 2.2172319211430938,
+      "residual_norm_p95": 3.736110216582997,
+      "residual_norm_max": 3.9869591788771226,
+      "log_radius_mean": 0.9587483406066895,
+      "log_radius_std": 0.44764453172683716,
+      "log_radius_max": 2.189617872238159,
+      "training_top10": 0.37927549122665155,
+      "outer_validation_top10": 0.10776525897706088,
+      "outer_validation_top5": 0.08300235065250872,
+      "initial_loss": 9.027916397652445,
+      "final_loss": 5.758650334116851,
+      "natural_tangent_norm_mean": 7.419644832611084,
+      "natural_tangent_norm_p5": 4.103184223175049,
+      "natural_tangent_norm_p95": 12.856497764587402,
+      "natural_tangent_norm_min": 1.5880180597305298,
+      "natural_tangent_norm_max": 15.092028617858887,
+      "effective_rank": 18.25025799497619,
+      "top1_variance_fraction": 0.1442252198852716,
+      "mean_pairwise_cos": 0.045128337095588535,
+      "note": "Best hyperbolic teacher so far (validation top10 0.10777 > v3 fusion 0.0988) and additive residual restored target effective rank 18.25 (v14/v15 8.47, v6 19.75); natural scale mean norm 7.42 still inflates audit_loss."
+    },
+    "stage2": {
+      "final_collision": 0.022777665793186852,
+      "l1_distinct": 66,
+      "l1_max_bucket": 376,
+      "l2_unique": 256,
+      "distinct_l2_prefixes": 5119,
+      "distinct_l3_triples": 9696,
+      "l3_refinement_gain_bits": 1.316750544699989,
+      "structure_loss": 0.021861545275896788,
+      "audit_loss": 0.4372749626636505,
+      "audit_swap_delta": 5.3495168685913086e-05,
+      "quant_error": 0.256919527121115,
+      "sid_effective_rank": 6.103128013436736,
+      "note": "Stage2 occupancy 66/256/256 near v3's 46/256/256; L3 refinement gain 1.317 bits (v15 0.876, v3 1.704); L1 positive hit rate 0.1487 (v15 0.1090); audit_loss 0.437 and structure_loss 0.02186 reflect natural target norm mean 7.42."
+    },
+    "hierarchy_diagnostic": {
+      "file": "results/research/motifgraphsid/HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16.json",
+      "reference_neighbor_overlap_at_10": 0.03875,
+      "knn_purity": {"20": 0.9122, "80": 0.269, "200": 0.07005},
+      "pair_distance_medians": {"same_fine": 11.07308261999951, "same_medium_not_fine": 11.306999199978481, "same_coarse_not_fine": 12.052401691480753, "different_coarse": 14.969895994360742},
+      "fine_over_different_coarse_ratio": 0.7396900168291626,
+      "coarse_not_fine_over_different_coarse_ratio": 0.8051092469861495,
+      "hierarchical_order_holds": true,
+      "note": "Purity@20 0.9122 (near best v11 0.9119), purity@80 0.269, branch ratio 0.740 (better than v15 0.766, v3 0.926); reference overlap 0.0388 remains low."
+    }
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v16_hyperbolic_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v16_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-17-2026_02-13-52/test_final.json",
+    "test_final_sha256": "76d7ecd42b6c2e4fdb96443164b48c3bd2dd402dce8522a6b972ad3dc9483d35",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v16_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-17-2026_02-13-52/HG_Rec.log",
+    "log_sha256": "64b124ea2abb9ce5b1499128fb16093c62d70eb9a1f2654c6b6d7351249e07bd",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v16_hyperbolic_rq/ckpt/Amazon_2018_Instruments/Dec-17-2026_02-13-52/HG_Rec_best.pth",
+    "checkpoint_sha256": "df6c1f85f5febae154b8f29ebc49324bf5c9b2b65e42ffac220ccd9ff916f4c9",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.0788793799450993,
+      "test_R@10": 0.0975698369126433,
+      "test_NDCG@5": 0.06653751319142409,
+      "test_NDCG@10": 0.07252912135843018
+    },
+    "layer_hits": {
+      "L1": 19052,
+      "L2": 4545,
+      "L3": 3023,
+      "full": 2417,
+      "L1_first_loss": 5720,
+      "L2_first_loss": 20227,
+      "L3_first_loss": 21749,
+      "L2_given_L1": 0.2385576317446987,
+      "L3_given_L2": 0.6651265126512651
+    },
+    "wall_time_s": 869.535
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_24f32beb0c594ed5bfc84e69819ba9e9",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_24f32beb0c594ed5bfc84e69819ba9e9/TIGER_2018_motifgraphsid_v16_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "d48465f9d03dc56acbd5fa3d92624245d2f357dea48def6a8659e135a16e32fa",
+    "l3_collision": 0.022777665793186852,
+    "l1_collision": 0.9933481152993349,
+    "l2_collision": 0.48407579117113486,
+    "l1_distinct": 66,
+    "distinct_l2_prefixes": 5119,
+    "distinct_l3_triples": 9696,
+    "codebook_occupancy": [66, 256, 256],
+    "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v16_hyperbolic_rq/stage2_metrics/d48465f9d03dc56acbd5fa3d92624245d2f357dea48def6a8659e135a16e32fa.json",
+    "stage2_source_digest": "5c045ed738debf951255ab0e2d1d1d4df43f609714ad8884d182988e49e31a6d",
+    "stage2_git_commit": "058b00acf8070ee3de4ddd0c799a82101aabb7c1",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.022777665793186852,
+      "structure_loss": 0.021861545275896788,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.4372749626636505,
+      "audit_swap_delta": 5.3495168685913086e-05,
+      "target_space": "hyperbolic_tangent",
+      "target_curvature": 1.0
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v16_hyperbolic.npz",
+      "sha256": "93f7d2ad22a029a9c3ec36179e4dde0933cac995715a93e674d2d98ed03ad0ea",
+      "digest": "ed4e557ae101787c01afd6369e099074c9154cb1e6010e7d9079f400c492ea81",
+      "coverage": 0.9962709131223544,
+      "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "base_target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v15_hyperbolic_rq": {
+      "R@5": 0.07778943968997255,
+      "R@10": 0.09700468270628129,
+      "NDCG@5": 0.06614228857246213,
+      "NDCG@10": 0.07228454627854412,
+      "delta_R@10_abs": 0.00056515420636204,
+      "delta_R@10_pp": 0.056515420636204,
+      "delta_R@10_rel_pct": 0.583
+    },
+    "TIGER_2018_motifgraphsid_v12_hyperbolic_rq": {
+      "R@5": 0.07835459389633458,
+      "R@10": 0.09861940901017277,
+      "NDCG@5": 0.06588998882816134,
+      "NDCG@10": 0.07237935141767364,
+      "delta_R@10_abs": -0.00104957209752946,
+      "delta_R@10_pp": -0.104957209752946,
+      "delta_R@10_rel_pct": -1.064
+    },
+    "TIGER_2018_motifgraphsid_v6_hyperbolic_rq": {
+      "R@5": 0.08130146940093654,
+      "R@10": 0.10088002583562086,
+      "NDCG@5": 0.0678311435333902,
+      "NDCG@10": 0.07410692974044852,
+      "delta_R@10_abs": -0.00331018892297758,
+      "delta_R@10_pp": -0.331018892297758,
+      "delta_R@10_rel_pct": -3.281
+    },
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": -0.00653964153076057,
+      "delta_R@10_pp": -0.653964153076057,
+      "delta_R@10_rel_pct": -6.282
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": 0.00290650734700467,
+      "delta_R@10_pp": 0.290650734700467,
+      "delta_R@10_rel_pct": 3.070
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.00601513677433948,
+      "delta_R@10_pp": -0.601513677433948,
+      "delta_R@10_rel_pct": -5.807
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq_all_metrics": true,
+    "beats_base_rq_R@10": true,
+    "beats_beh_rq_R@10": false,
+    "beats_v15_all_metrics": true,
+    "beats_v12_three_of_four_metrics": true,
+    "beats_v12_R@10": false,
+    "beats_v6_R@10": false,
+    "rejected_relative_to_v12_R@10_v6_v3": true,
+    "best_hyperbolic_arm": "TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+    "best_hyperbolic_canonical_arm": "TIGER_2018_motifgraphsid_v12_hyperbolic_rq",
+    "best_stage2_sid_quality_arm": "TIGER_2018_motifgraphsid_v14_hyperbolic_rq",
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq"
+  },
+  "notes": "v16 additive disentanglement improved all four metrics over v15 (+0.056pp R@10), beat v12 on R@5 (+0.052pp), NDCG@5 (+0.065pp) and NDCG@10 (+0.015pp) while R@10 is -0.105pp below v12; beats base_rq all four (R@10 +0.291pp). Best hyperbolic teacher val top10 0.10777 and restored target rank 18.25; Stage3 L1 hits 19052 / L2 4545 / L3 3023 with L2|L1 0.239 close to v3 0.232. Remaining gap to v6/v3 tracks high natural target scale mean 7.42 (audit 0.437, structure 0.0219, quant_error 0.257 warning). Next hypothesis v17: apply canonical mean-radius scaling to v16 additive disentangled target (scale ~7.42 -> 1.0) to preserve additive rank 18.25 and best teacher while restoring v3-like readout scale, testing whether reduced audit/structure error lifts R@10 past v12/v6. Stage3 deterministic ddp4 count-only; no replay.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-17"
+}
