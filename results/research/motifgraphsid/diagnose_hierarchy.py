@@ -103,6 +103,7 @@ def main() -> None:
         "v10_hyperbolic_joint": HERE / "motifgraphsid_target_v10_hyperbolic.npz",
         "v11_hyperbolic_radial": HERE / "motifgraphsid_target_v11_hyperbolic.npz",
         "v12_hyperbolic_radial_canonical": HERE / "motifgraphsid_target_v12_hyperbolic.npz",
+        "v13_hyperbolic_candidate_radial_canonical": HERE / "motifgraphsid_target_v13_hyperbolic.npz",
     }
     loaded = {}
     for name, path in targets.items():
@@ -185,10 +186,11 @@ def main() -> None:
             "v10_hyperbolic_joint": "Lorentz hyperbolic distance on v10 joint motif-fusion origin tangent target",
             "v11_hyperbolic_radial": "Lorentz hyperbolic distance on v11 radial-only origin tangent target",
             "v12_hyperbolic_radial_canonical": "Lorentz hyperbolic distance on v12 canonical radial origin tangent target",
+            "v13_hyperbolic_candidate_radial_canonical": "Lorentz hyperbolic distance on v13 query-fixed candidate-radial origin tangent target",
         },
         "metrics": results,
     }
-    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12.json"
+    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13.json"
     out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps(output, indent=2))
 
