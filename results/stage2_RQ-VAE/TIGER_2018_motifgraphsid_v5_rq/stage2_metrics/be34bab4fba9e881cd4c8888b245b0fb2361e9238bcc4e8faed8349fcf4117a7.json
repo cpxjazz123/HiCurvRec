@@ -1,0 +1,89 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_motifgraphsid_v5_rq",
+  "label": "MotifGraphSID_v5_structural_candidate_prior_1000ep_4card_baseline_recipe",
+  "run_id": "stage2_87f00c818ff64f16bb4c14f9ce7bac18",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v5_rq",
+    "mechanism": "motifgraphsid_structural_coordinate",
+    "source_digest": "ede304f53d57065446cf500ef43df3d6e93c750feca9fe37ee66ec57ae85b904",
+    "git_commit": "a8f3fb24b243ccc591f0019f9b28d913c01b78d9"
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_87f00c818ff64f16bb4c14f9ce7bac18/TIGER_2018_motifgraphsid_v5_rq/result/item_sids.json",
+    "sha256": "be34bab4fba9e881cd4c8888b245b0fb2361e9238bcc4e8faed8349fcf4117a7"
+  },
+  "stage2_run_id": "stage2_87f00c818ff64f16bb4c14f9ce7bac18",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_87f00c818ff64f16bb4c14f9ce7bac18/TIGER_2018_motifgraphsid_v5_rq/result/item_sids.json",
+  "sid_sha256": "be34bab4fba9e881cd4c8888b245b0fb2361e9238bcc4e8faed8349fcf4117a7",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "l1_hard_er": 0.822097529468755,
+  "l1_positive_hit_rate": 0.17790247053124494,
+  "l1_negative_hit_probability": 0.024429375889973227,
+  "l1_collision": 0.9933481152993349,
+  "l2_collision": 0.4952630518040717,
+  "l3_collision": 0.03688772424914333,
+  "l4_collision": 0.0,
+  "l1_distinct": 66,
+  "distinct_l2_prefixes": 5008,
+  "distinct_l3_triples": 9556,
+  "distinct_full": 9922,
+  "l3_refinement_gain_bits": 1.3605058436511062,
+  "conditional_g3_bits": 1.3605058436511062,
+  "entropy_bits": {
+    "L1": 5.665806722816953,
+    "L2": 11.830014355655923,
+    "L3": 13.190520199307029
+  },
+  "codebook_occupancy": [
+    66,
+    256,
+    256
+  ],
+  "max_bucket_by_level": [
+    430,
+    132,
+    117
+  ],
+  "max_bucket": 430,
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "ede304f53d57065446cf500ef43df3d6e93c750feca9fe37ee66ec57ae85b904",
+    "recipe_matches_baseline": true
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.03688772424914333,
+    "raw_unique": 9556,
+    "raw_total": 9922,
+    "structure_loss": 0.0004087241613888182,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.008166658692061901,
+    "audit_swap_delta": 5.61075285077095e-05,
+    "checkpoint_selection": "final_epoch",
+    "structural_candidate_prior": true
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "201f08c5d18eb2d8591e23c496ee583c850a38d73b1defefd72f59454e1be853",
+    "head_sha256": "9f41fd7583e2a58bceec7ff1b0307eaacf3d6ddc66282dc279157d6450eb50df",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v5.npz",
+    "target_sha256": "a04d58fe1e346c4d2ea9ca1df03124996e52a642162c26e6dcadee7fdb53f59c",
+    "target_digest": "802e6b0748c12bb6126310c8d83cdbc441571a41fa931a50efdc7a02f07a0c46",
+    "target_coverage": 0.9962709131223544
+  },
+  "read_stage3_scores": false,
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses the same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid pairs with history[-1] != target; positive_hit_rate = mean L1 match; negative_hit_probability = mean (L1_bucket(anchor)-1)/(items-1).",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. Stage2 recipe aligned with baseline: BATCH_SIZE_PER_RANK=4096, global batch=16384. v5 mechanism: v3 target/fusion unchanged, fusion ranking candidate vectors use structural coordinates + zero-initialized learned residual (structural candidate prior) with candidate-specific weight decay 0.1."
+}
