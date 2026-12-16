@@ -109,6 +109,7 @@ def main() -> None:
         "v16_hyperbolic_additive_disentangled_natural": HERE / "motifgraphsid_target_v16_hyperbolic.npz",
         "v17_hyperbolic_additive_disentangled_canonical": HERE / "motifgraphsid_target_v17_hyperbolic.npz",
         "v18_hyperbolic_radial_base_additive": HERE / "motifgraphsid_target_v18_hyperbolic.npz",
+        "v19_hyperbolic_decoupled_additive": HERE / "motifgraphsid_target_v19_hyperbolic.npz",
     }
     loaded = {}
     for name, path in targets.items():
@@ -197,10 +198,11 @@ def main() -> None:
             "v16_hyperbolic_additive_disentangled_natural": "Lorentz hyperbolic distance on v16 additive disentangled natural-scale origin tangent target",
             "v17_hyperbolic_additive_disentangled_canonical": "Lorentz hyperbolic distance on v17 additive disentangled canonical origin tangent target",
             "v18_hyperbolic_radial_base_additive": "Lorentz hyperbolic distance on v18 radial-base additive natural-scale origin tangent target",
+            "v19_hyperbolic_decoupled_additive": "Lorentz hyperbolic distance on v19 decoupled additive z+r natural-scale origin tangent target",
         },
         "metrics": results,
     }
-    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18.json"
+    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19.json"
     out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps(output, indent=2))
 
