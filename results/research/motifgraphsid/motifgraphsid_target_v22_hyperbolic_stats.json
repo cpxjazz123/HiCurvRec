@@ -1,0 +1,83 @@
+{
+  "schema": "genrec.motifgraphsid.hyperbolic_view_fusion_radial_target_stats/1",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target_v22_hyperbolic.npz",
+  "target_sha256": "66ad00d36b2dd4344865eb87d4b71e86b72011cf9215b6eadac8823dd4351a6c",
+  "content_digest": "e4297904d32bb1427757ad0c2972571ae7e01eb662543190d87c0f46cbc83444",
+  "base_target": {
+    "path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+    "sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+    "content_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+  },
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "heldout_events": 24772,
+  "second_order": 0.5,
+  "views": {
+    "P4": {
+      "operator_nnz": 10057200,
+      "nonempty_rows": 9885,
+      "edge_weight_sum": 1529579286.0,
+      "view_norm_mean": 0.02008403092622757
+    },
+    "K1,3": {
+      "operator_nnz": 10057192,
+      "nonempty_rows": 9883,
+      "edge_weight_sum": 2134409304.0,
+      "view_norm_mean": 0.022484101355075836
+    },
+    "C4": {
+      "operator_nnz": 9846200,
+      "nonempty_rows": 9416,
+      "edge_weight_sum": 12422336.0,
+      "view_norm_mean": 0.01475976500660181
+    }
+  },
+  "context_items": 9885,
+  "target_space": "hyperbolic_tangent",
+  "curvature": 1.0,
+  "fusion": {
+    "events": 24772,
+    "dropped_events": 0,
+    "catalog": 9913,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_radial",
+    "radial_depth": true,
+    "curvature": 1.0,
+    "self_exclusion": true,
+    "initial_loss": 9.186302652520395,
+    "final_loss": 6.7237007201514745,
+    "training_top1": 0.13704989504279025,
+    "training_top5": 0.24705312449539804,
+    "training_top10": 0.2842725658000969,
+    "log_radius_mean": 0.4940648376941681,
+    "log_radius_std": 0.9318438768386841,
+    "log_radius_min": -2.4624617099761963,
+    "log_radius_max": 2.09716796875,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.03212363960027512,
+    "outer_validation_top5": 0.06962819112351823,
+    "outer_validation_top10": 0.08945260347129506
+  },
+  "coordinates": {
+    "norm_mean": 2.347862958908081,
+    "norm_min": 0.08522488921880722,
+    "norm_max": 8.143075942993164,
+    "mean_pairwise_cos": 0.012071925215423107,
+    "effective_rank": 4.889745127419835,
+    "top1_variance_fraction": 0.38919061015289463
+  },
+  "device": "cuda:0"
+}
