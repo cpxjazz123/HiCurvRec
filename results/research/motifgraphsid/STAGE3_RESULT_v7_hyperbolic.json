@@ -1,0 +1,162 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/8",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v7_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v7_hyperbolic_rq",
+  "implementation": "MotifGraphSID v7 canonical hyperbolic tangent target: same Lorentz hyperbolic-distance residual ranking on frozen v3 motif coords as v6, then divide valid origin tangent vectors by their mean valid radius mu=4.7701743692 so target mean norm is 1 while preserving radial ratios and directions before RQ-VAE Huber readout.",
+  "mechanism_diagnosis": {
+    "v6_problem": "v6 target norm mean 4.77 / max 9.15 produced audit_loss 0.2072 and SID effective rank 6.59, and all four Stage3 metrics regressed vs v3.",
+    "v7_scale_effect": {
+      "canonical_tangent_scale_mu": 4.770174369200981,
+      "target_tangent_norm_mean": 1.0,
+      "target_tangent_norm_min": 0.21282890439033508,
+      "target_tangent_norm_max": 1.918115258216858,
+      "target_effective_rank": 19.748577960258427,
+      "stage2_audit_loss": 0.009898482821881771,
+      "stage2_structure_loss": 0.0004949206268065609,
+      "stage2_l3_collision": 0.017436000806289043,
+      "stage2_l1_distinct": 212
+    },
+    "hierarchy_diagnostic": {
+      "file": "results/research/motifgraphsid/HIERARCHY_DIAGNOSTIC_v3_v6_v7.json",
+      "reference": "valid.parquet row-normalized transition profiles, 2000-item deterministic sample, average-linkage nested clusters at 20/80/200, seed 42",
+      "v3_euclid_reference_overlap_at_10": 0.0702,
+      "v6_hyperbolic_reference_overlap_at_10": 0.03875,
+      "v7_hyperbolic_canonical_reference_overlap_at_10": 0.04115,
+      "v3_euclid_knn_purity": {"20": 0.86055, "80": 0.2294, "200": 0.09405},
+      "v6_hyperbolic_knn_purity": {"20": 0.91155, "80": 0.27985, "200": 0.07245},
+      "v7_hyperbolic_canonical_knn_purity": {"20": 0.8786, "80": 0.22645, "200": 0.06395},
+      "v3_fine_over_different_coarse_distance_ratio": 0.9258001695649326,
+      "v6_fine_over_different_coarse_distance_ratio": 0.9425366188598044,
+      "v7_fine_over_different_coarse_distance_ratio": 0.9031639377363078,
+      "note": "Reference hierarchy is nested by construction; all variants satisfy same_fine<same_coarse_not_fine<different_coarse. Hyperbolic targets only slightly improve coarse-cluster purity / v6 pair ratio and have substantially lower validation neighbor overlap than v3 Euclidean, giving no direct evidence that hyperbolic geometry better captures the multi-scale hierarchy."
+    },
+    "note": "Despite fixing the v6 scale-induced audit loss (0.207 -> 0.0099), v7 regressed further on all four Stage3 metrics vs v6 and v3. Hyperbolic tangent targets in this implementation do not improve SID recommendation on this dataset."
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v7_hyperbolic_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v7_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-16-2026_21-03-31/test_final.json",
+    "test_final_sha256": "5cef147fa5582ff1b77fd86d534de2e817c21822dcc000ba3bd8cdc3a573dd60",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v7_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-16-2026_21-03-31/HG_Rec.log",
+    "log_sha256": "ef05c31a7ffa0ce42749efbec0c2ac639197122cbb9814925d4f58422180f8e0",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v7_hyperbolic_rq/ckpt/Amazon_2018_Instruments/Dec-16-2026_21-03-31/HG_Rec_best.pth",
+    "checkpoint_sha256": "e5958311cfbdd45d779d43c6ae456b04ccefa560223ed374e9cf8a704f1d3183",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.07855643468432101,
+      "test_R@10": 0.09660100113030841,
+      "test_NDCG@5": 0.06627096308721202,
+      "test_NDCG@10": 0.07204289367499697
+    },
+    "layer_hits": {
+      "L1": 12565,
+      "L2": 3801,
+      "L3": 2984,
+      "full": 2393,
+      "L1_first_loss": 12207,
+      "L2_first_loss": 20971,
+      "L3_first_loss": 21788,
+      "L2_given_L1": 0.30250696378830083,
+      "L3_given_L2": 0.7850565640620889
+    },
+    "wall_time_s": 864.54
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_7f81fe81acb04a1ca80e5fa1753973f1",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_7f81fe81acb04a1ca80e5fa1753973f1/TIGER_2018_motifgraphsid_v7_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "10231c912428b62f07d508458ada3cff9dcab7a924aaa7408c4bdb86425238a0",
+    "l3_collision": 0.017436000806289043,
+    "l1_collision": 0.9786333400524088,
+    "l2_collision": 0.2610360814351945,
+    "l1_distinct": 212,
+    "distinct_l2_prefixes": 7332,
+    "distinct_l3_triples": 9749,
+    "codebook_occupancy": [212, 256, 256],
+    "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v7_hyperbolic_rq/stage2_metrics/10231c912428b62f07d508458ada3cff9dcab7a924aaa7408c4bdb86425238a0.json",
+    "stage2_source_digest": "9761d7fda269dfba618e12d89e6e8f6282fc55c5cda275f2802837569a9758d1",
+    "stage2_git_commit": "54042495d0d3da819dba8394345248e792b155b8",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.017436000806289043,
+      "structure_loss": 0.0004949206268065609,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.009898482821881771,
+      "audit_swap_delta": 5.060434341430664e-05,
+      "target_space": "hyperbolic_tangent_canonical",
+      "target_curvature": 1.0,
+      "target_canonical_scale": 4.770174369200981
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v7_hyperbolic.npz",
+      "sha256": "fcb7a7c8ae6a2cc08eecc80d36207428e4cef6cbe3ab11a24077d8fbbe85ff95",
+      "digest": "5bff9fa2cad94f6b805ad84cdea0c44b7fb8ea430a132e815d8cc6488d745961",
+      "coverage": 0.9962709131223544,
+      "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "base_target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": -0.00750847731309543,
+      "delta_R@10_pp": -0.750847731309543,
+      "delta_R@10_rel_pct": -7.212
+    },
+    "TIGER_2018_motifgraphsid_v6_hyperbolic_rq": {
+      "R@5": 0.08130146940093654,
+      "R@10": 0.10088002583562086,
+      "NDCG@5": 0.0678311435333902,
+      "NDCG@10": 0.07410692974044852,
+      "delta_R@10_abs": -0.00427902470531245,
+      "delta_R@10_pp": -0.427902470531245,
+      "delta_R@10_rel_pct": -4.242
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": 0.0019376715646698,
+      "delta_R@10_pp": 0.19376715646698,
+      "delta_R@10_rel_pct": 2.047
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.0069839725566744,
+      "delta_R@10_pp": -0.69839725566744,
+      "delta_R@10_rel_pct": -6.742
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq": true,
+    "beats_beh_rq_R@10": false,
+    "rejected_relative_to_v3": true,
+    "rejected_relative_to_v6": true,
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq"
+  },
+  "notes": "v7 canonical scaling removed the v6 magnitude problem (audit_loss 0.207 -> 0.0099, L1 codes 71 -> 212) but lowered all four Stage3 metrics further (R@10 0.10088 -> 0.09660). Combined with the hierarchy diagnostic, current hyperbolic tangent mechanism is not supported on this dataset; keep v3 best. Stage3 was deterministic ddp4 count-only; no replay was run.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-16"
+}
