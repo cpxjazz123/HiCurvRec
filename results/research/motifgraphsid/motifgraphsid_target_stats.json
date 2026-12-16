@@ -1,0 +1,86 @@
+{
+  "schema": "genrec.motifgraphsid.target_stats/1",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target.npz",
+  "target_sha256": "8a276006bd1ebc07683d68f9f1ce49ed65c41c83444e3a715f49f970f420b290",
+  "content_digest": "55a954253819b70561ea73dd0d1e8231fd638b957c224c1a7838bb93d35a791d",
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "edges": {
+    "prefix": 95175,
+    "full": 115364
+  },
+  "heldout_events": 24772,
+  "motif_edges": {
+    "P4": {
+      "prefix_nonzero_edges": 95175,
+      "full_nonzero_edges": 115364,
+      "prefix_edge_weight_sum": 1529579286.0,
+      "full_edge_weight_sum": 2437038411.0
+    },
+    "K1,3": {
+      "prefix_nonzero_edges": 95173,
+      "full_nonzero_edges": 115363,
+      "prefix_edge_weight_sum": 2134409304.0,
+      "full_edge_weight_sum": 3450823479.0
+    },
+    "C4": {
+      "prefix_nonzero_edges": 91175,
+      "full_nonzero_edges": 112896,
+      "prefix_edge_weight_sum": 12422336.0,
+      "full_edge_weight_sum": 20942412.0
+    }
+  },
+  "operators": {
+    "P4": {
+      "prefix_nnz": 10057200,
+      "full_nnz": 13233364,
+      "prefix_nonempty_rows": 9885,
+      "full_nonempty_rows": 9913
+    },
+    "K1,3": {
+      "prefix_nnz": 10057192,
+      "full_nnz": 13233362,
+      "prefix_nonempty_rows": 9883,
+      "full_nonempty_rows": 9913
+    },
+    "C4": {
+      "prefix_nnz": 9846205,
+      "full_nnz": 13104018,
+      "prefix_nonempty_rows": 9416,
+      "full_nonempty_rows": 9735
+    }
+  },
+  "coverage": {
+    "prefix_context": 9885,
+    "full_context": 9913,
+    "eligible_anchor_items": 1150,
+    "heldout_anchor_items": 1150,
+    "heldout_events_with_support": 14275
+  },
+  "teacher": {
+    "motifs": [
+      "P4",
+      "K1,3",
+      "C4"
+    ],
+    "second_order": 0.5,
+    "channel_dim": 64,
+    "fuse_hidden": 128,
+    "epochs": 200,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "seed": 42,
+    "support_min": 5,
+    "pair_count": 100000,
+    "label_mean": 0.005875148344784975,
+    "label_std": 0.02695484831929207,
+    "final_loss": 0.11111556738615036
+  },
+  "valid_coordinate_norm_min": 0.9999998807907104,
+  "valid_coordinate_norm_max": 1.0000001192092896
+}
