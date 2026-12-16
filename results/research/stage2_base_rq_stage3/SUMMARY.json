@@ -1,0 +1,68 @@
+{
+  "schema": "genrec.stage3.baseline_run/1",
+  "date": "2026-12-16",
+  "variant": "TIGER_2018_base_rq",
+  "stage2_run_id": "stage2_44f3b441e874431c920aaeef9c9e64be",
+  "stage2_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_44f3b441e874431c920aaeef9c9e64be/TIGER_2018_base_rq/result/item_sids.json",
+  "stage2_sid_sha256": "779dc3014aaa6422f51802f75305a390095edb5c19d8bb7a61e41e307adf1092",
+  "git_commit": "dcadcf5c05b2b77e65274610a99ea95d1ce96620",
+  "launcher": "stage3_start",
+  "protocol": {
+    "mode": "ddp4",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "num_epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "count_only": true,
+    "fast": false,
+    "compile": false
+  },
+  "sid_quality": {
+    "allow": true,
+    "collision": 0.10451521870590608,
+    "quant_error": 0.028008643813345658,
+    "effective_rank": 8.573863368999506,
+    "warnings": [
+      "quantisation error 0.028 is below 0.035: the codebook reproduces the item vectors instead of learning a structure that generalises",
+      "effective rank 8.57 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+    ]
+  },
+  "layer_record": {
+    "passed": true,
+    "report": "results/stage2_RQ-VAE/TIGER_2018_base_rq/stage2_metrics/779dc3014aaa6422f51802f75305a390095edb5c19d8bb7a61e41e307adf1092.json",
+    "sha256": "076d021f120e17c2f102a08e825de21ade410a59c8a1b1a38be9ebeab712bc92"
+  },
+  "run_dir": "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Dec-16-2026_13-40-15",
+  "test_final": "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Dec-16-2026_13-40-15/test_final.json",
+  "test_final_sha256": "66b5f69174acb4ef9068a58813eef05e73f1d9150cd41f1fcecec8ca2057cbd2",
+  "metrics_sha256": "66681993e1e829d6ae6d9c1239b544a147169648ca6df24b61e7bba0f8f74daf",
+  "checkpoint": "results/stage3_T5Train/TIGER_2018_base_rq/ckpt/Amazon_2018_Instruments/Dec-16-2026_13-40-15/HG_Rec_best.pth",
+  "checkpoint_sha256": "a4e17e3775ca2dd4a3940b18df0f10bf5028124dd8536527cf7e545f014ec5ba",
+  "trainer_sha256": "c7b4e0d3cb170d9322a680d2874ea1f382a6e031dad724626cb3f651b5d32eca",
+  "metrics": {
+    "n_eval": 24772,
+    "test_recall@5": 0.07649765864685935,
+    "test_recall@10": 0.09466332956563862,
+    "test_ndcg@5": 0.06460717727512241,
+    "test_ndcg@10": 0.07048383710804915,
+    "layer_hits": {
+      "L1": 15389,
+      "L2": 4655,
+      "L3": 3181,
+      "full": 2345,
+      "L1_first_loss": 9383,
+      "L2_first_loss": 20117,
+      "L3_first_loss": 21591,
+      "L2_given_L1": 0.302488790694652,
+      "L3_given_L2": 0.6833512352309344
+    },
+    "stage3_completed_epochs": 150,
+    "stage3_world_size": 4,
+    "stage3_count_only": true
+  },
+  "archive_binding_sha256": "702168299a98b5423e17eef012b1bd75abeffe97af944a13d15c6219ea5fc7e4"
+}
