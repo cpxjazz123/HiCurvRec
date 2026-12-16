@@ -1,0 +1,183 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/12",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v11_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v11_hyperbolic_rq",
+  "implementation": "MotifGraphSID v11 radial-only hyperbolic ranking: freeze v3 fused motif directions z_i; learn one per-item log-radius rho_i initialized 1; rank next item by negative Lorentz distance on exp_0(rho_i z_i) with anchor self-exclusion; export origin tangent coords u_i=rho_i z_i as fixed RQ-VAE target.",
+  "mechanism_diagnosis": {
+    "v11_builder": {
+      "events": 24734,
+      "dropped_events": 38,
+      "catalog": 9885,
+      "log_radius_mean": 1.1753329038619995,
+      "log_radius_std": 0.7296691536903381,
+      "log_radius_min": -3.134636878967285,
+      "log_radius_max": 2.1291823387145996,
+      "training_top10": 0.09703242500202151,
+      "outer_validation_top10": 0.08296182216097917,
+      "tangent_norm_mean": 4.129218578338623,
+      "tangent_norm_min": 0.04351555183529854,
+      "tangent_norm_p95": 8.337408065795898,
+      "tangent_norm_max": 8.407989501953125,
+      "effective_rank": 25.683617440779372,
+      "top1_variance_fraction": 0.06990830276758728,
+      "mean_pairwise_cos": 0.07720396915208216,
+      "note": "Freezing v3 directions preserved high effective rank 25.68, but radial-only ranking learned extreme radii (0.044-8.41) and lower validation ranking top10 than v3."
+    },
+    "stage2": {
+      "final_collision": 0.011892763555734764,
+      "l1_distinct": 173,
+      "l1_max_bucket": 144,
+      "l2_unique": 256,
+      "distinct_l2_prefixes": 6794,
+      "structure_loss": 0.009529435075819492,
+      "audit_loss": 0.19059467315673828,
+      "audit_swap_delta": 5.170702934265137e-05
+    },
+    "hierarchy_diagnostic": {
+      "file": "results/research/motifgraphsid/HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11.json",
+      "reference_neighbor_overlap_at_10": 0.0351,
+      "knn_purity": {"20": 0.91185, "80": 0.27145, "200": 0.06915},
+      "fine_over_different_coarse_ratio": 0.5510612818089206,
+      "coarse_not_fine_over_different_coarse_ratio": 0.6233717421822035,
+      "hierarchical_order_holds": true,
+      "note": "v11 reference overlap improves over v8-v10 (0.0351 vs 0.020-0.027) but remains well below v3 (0.0702); hyperbolic distances strongly separate coarse branches (ratio 0.551) while fine purity (0.069) remains lower than v3 (0.094)."
+    }
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v11_hyperbolic_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v11_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-16-2026_23-25-19/test_final.json",
+    "test_final_sha256": "b9078801c0ba2a8527f83944a363009fbf03ce80c469ed18fa24889806c2b655",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v11_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-16-2026_23-25-19/HG_Rec.log",
+    "log_sha256": "e51539d69cc80373afc8d2b1b6d9e590e8232df8793d8d3600500e91742e6e2d",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v11_hyperbolic_rq/ckpt/Amazon_2018_Instruments/Dec-16-2026_23-25-19/HG_Rec_best.pth",
+    "checkpoint_sha256": "a4ddce92ea37ad55876aae5ebb2277f9b574dfb3984cb1bbffce0854aacca6c6",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.07524624576134345,
+      "test_R@10": 0.09551106087518166,
+      "test_NDCG@5": 0.06372279104634289,
+      "test_NDCG@10": 0.07023378153332624
+    },
+    "layer_hits": {
+      "L1": 14084,
+      "L2": 3951,
+      "L3": 2942,
+      "full": 2366,
+      "L1_first_loss": 10688,
+      "L2_first_loss": 20821,
+      "L3_first_loss": 21830,
+      "L2_given_L1": 0.2805310991195683,
+      "L3_given_L2": 0.744621614781068
+    },
+    "wall_time_s": 873.699
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_185643c17244430db60ba69d2a7be2c5",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_185643c17244430db60ba69d2a7be2c5/TIGER_2018_motifgraphsid_v11_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "f95f5ac802c9870684d593712aca47adac324741abcc29660db132c500762a92",
+    "l3_collision": 0.011892763555734764,
+    "l1_collision": 0.982563999193711,
+    "l2_collision": 0.3152590203587986,
+    "l1_distinct": 173,
+    "distinct_l2_prefixes": 6794,
+    "distinct_l3_triples": 9804,
+    "codebook_occupancy": [173, 256, 256],
+    "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v11_hyperbolic_rq/stage2_metrics/f95f5ac802c9870684d593712aca47adac324741abcc29660db132c500762a92.json",
+    "stage2_source_digest": "7d20185083a9c048a494e3799cf95edabd459484a160c9b3bc9ea82d438e1749",
+    "stage2_git_commit": "1d89f48be00d2c58f16fed1119f0c22dac4403bf",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.011892763555734764,
+      "structure_loss": 0.009529435075819492,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.19059467315673828,
+      "audit_swap_delta": 5.170702934265137e-05,
+      "target_space": "hyperbolic_tangent",
+      "target_curvature": 1.0
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v11_hyperbolic.npz",
+      "sha256": "c78e9b80ef70e176023ae61e1f006bc236ac089cd34aae1cf7174ad96ac6d428",
+      "digest": "ab0c85587651d9e9e4d34d947481b880a454b527b7dac63170797b39f8975b6b",
+      "coverage": 0.9962709131223544,
+      "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "base_target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": -0.00859841756822219,
+      "delta_R@10_pp": -0.859841756822219,
+      "delta_R@10_rel_pct": -8.259
+    },
+    "TIGER_2018_motifgraphsid_v10_hyperbolic_rq": {
+      "R@5": 0.07298562893589537,
+      "R@10": 0.09139350880025836,
+      "NDCG@5": 0.06222022485729328,
+      "NDCG@10": 0.0681493398066799,
+      "delta_R@10_abs": 0.0041175520749233,
+      "delta_R@10_pp": 0.41175520749233,
+      "delta_R@10_rel_pct": 4.505
+    },
+    "TIGER_2018_motifgraphsid_v6_hyperbolic_rq": {
+      "R@5": 0.08130146940093654,
+      "R@10": 0.10088002583562086,
+      "NDCG@5": 0.0678311435333902,
+      "NDCG@10": 0.07410692974044852,
+      "delta_R@10_abs": -0.0053689649604392,
+      "delta_R@10_pp": -0.53689649604392,
+      "delta_R@10_rel_pct": -5.322
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": 0.00084773130954304,
+      "delta_R@10_pp": 0.084773130954304,
+      "delta_R@10_rel_pct": 0.896
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.00807391281180115,
+      "delta_R@10_pp": -0.807391281180115,
+      "delta_R@10_rel_pct": -7.794
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq_R@10_only": true,
+    "beats_base_rq_all_metrics": false,
+    "beats_beh_rq_R@10": false,
+    "rejected_relative_to_v3": true,
+    "rejected_relative_to_v6": true,
+    "best_hyperbolic_arm": "TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq"
+  },
+  "notes": "v11 improved Stage3 over v8-v10 (R@10 0.095511, +0.412pp vs v10) and slightly beats base_rq on R@10 (+0.085pp), while R@5/NDCG remain below base_rq and all metrics below v3. Keep v3 best; loop now extended to 50 iterations per user request and will continue with canonical radial scaling next. Stage3 was deterministic ddp4 count-only; no replay was run.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-16"
+}
