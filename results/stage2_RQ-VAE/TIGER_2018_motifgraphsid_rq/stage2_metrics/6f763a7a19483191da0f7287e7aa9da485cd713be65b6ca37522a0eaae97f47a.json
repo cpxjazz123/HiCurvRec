@@ -1,0 +1,79 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_motifgraphsid_rq",
+  "label": "MotifGraphSID_1000ep_4card",
+  "run_id": "stage2_14b65952a33a4f1db4692e5ed3d04a09",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_rq",
+    "mechanism": "motifgraphsid_structural_coordinate",
+    "source_digest": "b849a72ae08108983f2a43ddc84c61ac43a8f40629ac9f3ebec43d5e2154a722",
+    "git_commit": "d0e573cb0b9a5bf7a4d0ee9db04468de026c6ffe"
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_14b65952a33a4f1db4692e5ed3d04a09/TIGER_2018_motifgraphsid_rq/result/item_sids.json",
+    "sha256": "6f763a7a19483191da0f7287e7aa9da485cd713be65b6ca37522a0eaae97f47a"
+  },
+  "stage2_run_id": "stage2_14b65952a33a4f1db4692e5ed3d04a09",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_14b65952a33a4f1db4692e5ed3d04a09/TIGER_2018_motifgraphsid_rq/result/item_sids.json",
+  "sid_sha256": "6f763a7a19483191da0f7287e7aa9da485cd713be65b6ca37522a0eaae97f47a",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "l1_hard_er": 0.9065073470046827,
+  "l1_positive_hit_rate": 0.0934926529953173,
+  "l1_negative_hit_probability": 0.008154892730562727,
+  "l1_collision": 0.9822616407982262,
+  "l2_collision": 0.33118322918766374,
+  "l3_collision": 0.02368474097964124,
+  "l4_collision": 0.0,
+  "l1_distinct": 176,
+  "distinct_l2_prefixes": 6636,
+  "distinct_l3_triples": 9687,
+  "distinct_full": 9922,
+  "l3_refinement_gain_bits": 0.8652481887812051,
+  "conditional_g3_bits": 0.8652481887812051,
+  "entropy_bits": {
+    "L1": 7.078540697879025,
+    "L2": 12.360587267025462,
+    "L3": 13.225835455806667
+  },
+  "codebook_occupancy": [176, 256, 256],
+  "max_bucket_by_level": [289, 145, 93],
+  "max_bucket": 289,
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 1024,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 4096,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "b849a72ae08108983f2a43ddc84c61ac43a8f40629ac9f3ebec43d5e2154a722"
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.02368474097964124,
+    "raw_unique": 9687,
+    "raw_total": 9922,
+    "structure_loss": 6.011302442251084e-05,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9990929248135456,
+    "audit_loss": 0.0011845480185002089,
+    "audit_swap_delta": 5.017907824367285e-05,
+    "wall_time_s": 47.574,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "05d2fe7601b65520637a9073343ddce4ea7d8bc22bbda32ebafe7568e2b652f4",
+    "head_sha256": "60fbc5c94277cfb5454d9357a5b134ba0c59b23f3535e7b9d7a15f0ddf0009db",
+    "target_sha256": "8a276006bd1ebc07683d68f9f1ce49ed65c41c83444e3a715f49f970f420b290",
+    "target_digest": "55a954253819b70561ea73dd0d1e8231fd638b957c224c1a7838bb93d35a791d",
+    "target_coverage": 0.9990929248135456
+  },
+  "read_stage3_scores": false,
+  "definitions": "catalogue metrics from item_sids.json first three levels; l1/l2/l3 collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses the same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid pairs with history[-1] != target; positive_hit_rate = mean L1 match; negative_hit_probability = mean (L1_bucket(anchor)-1)/(items-1) over legal uniform catalogue negatives.",
+  "notes": "Manual \u00a763 record written from immutable run item_sids.json + valid.parquet after completion and before reading any Stage3 score."
+}
