@@ -15,8 +15,8 @@ import train_rqvae as T  # noqa: E402
 def test_frozen_contract_constants_and_config_identity():
     assert T.ARM_NAME == "TIGER_2018_motifgraphsid_v2_rq"
     assert T.EPOCHS == 1000
-    assert T.BATCH_SIZE_PER_RANK == 1024
-    assert T.GLOBAL_BATCH_SIZE == 4096
+    assert T.BATCH_SIZE_PER_RANK == 4096
+    assert T.GLOBAL_BATCH_SIZE == 16384
     assert T.CODEBOOK_NUM == 3
     assert T.CODEBOOK_SIZE == (256, 256, 256)
     assert T.CODEBOOK_DIM == 32
@@ -25,7 +25,7 @@ def test_frozen_contract_constants_and_config_identity():
     assert T.accumulation_steps(2) == 2
     assert T.accumulation_steps(1) == 4
     for world in (1, 2, 4):
-        assert T.BATCH_SIZE_PER_RANK * world * T.accumulation_steps(world) == 4096
+        assert T.BATCH_SIZE_PER_RANK * world * T.accumulation_steps(world) == 16384
     assert T.CONFIG.sha256 == __import__("hashlib").sha256(
         (TREE / "config" / "train_config.json").read_bytes()
     ).hexdigest()
