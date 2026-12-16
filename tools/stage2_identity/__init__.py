@@ -4,7 +4,8 @@ def stage2_trees() -> list[Path]:
     """Every Stage2 source tree: a directory under stage2_RQ-VAE/ holding a trainer.
 
     The ten-mechanism reproduction candidates (CLAUDE.md §90) live under
-    ``stage2_RQ-VAE/reproduce/``; the top level keeps the other active trees.
+    ``stage2_RQ-VAE/reproduce/``, and frozen baselines live under
+    ``stage2_RQ-VAE/baseline/``; the top level keeps the other active trees.
     """
     if not STAGE2_ROOT.is_dir():
         return []
@@ -12,7 +13,7 @@ def stage2_trees() -> list[Path]:
         item for item in STAGE2_ROOT.iterdir()
         if item.is_dir() and (item / "train_rqvae.py").is_file()
     ]
-    for group in ("reproduce",):
+    for group in ("reproduce", "baseline"):
         container = STAGE2_ROOT / group
         if container.is_dir():
             trees.extend(
@@ -24,7 +25,7 @@ def stage2_trees() -> list[Path]:
 
 
 def resolve_stage2_tree(source_dir: str | None) -> tuple[Path | None, str | None]:
-    """Allowlist a Stage2 tree: directly under stage2_RQ-VAE/ or under its reproduce/.
+    """Allowlist a Stage2 tree: top level, reproduce/ or baseline/.
 
     The returned path keeps the logical /home form the repository hardcodes, not
     the /fs04 form that Path.resolve() produces, so every command this server

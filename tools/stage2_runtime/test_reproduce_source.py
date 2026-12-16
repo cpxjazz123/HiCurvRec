@@ -26,6 +26,14 @@ def test_reproduce_tree_passes_the_source_guard(tmp_path):
         assert "must be a Stage2 candidate tree" not in str(exc), str(exc)
 
 
+def test_baseline_tree_passes_the_source_guard(tmp_path):
+    tree = _tree(tmp_path, "baseline/TIGER_2018_base_rq")
+    try:
+        freeze_run(tmp_path, tree, "run", "TIGER_2018_base_rq")
+    except ValueError as exc:
+        assert "must be a Stage2 candidate tree" not in str(exc), str(exc)
+
+
 def test_deep_nested_tree_is_refused(tmp_path):
     tree = _tree(tmp_path, "some/other/ARM")
     with pytest.raises(ValueError, match="must be a Stage2 candidate tree"):

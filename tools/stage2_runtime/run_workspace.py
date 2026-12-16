@@ -80,7 +80,8 @@ def _paths(repo, run_id, arm):
     }
 
 
-FORMAL_CONTAINERS = ("", "reproduce")
+FORMAL_CONTAINERS = ("", "reproduce", "baseline")
+
 
 
 def is_formal_source(repo, tree) -> bool:
