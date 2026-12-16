@@ -1,0 +1,149 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/7",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+  "implementation": "MotifGraphSID v6 hyperbolic tangent mechanism on v3: start from fixed v3 fused motif coordinates z_i, learn per-item tangent residual r_i with u_i=z_i+r_i, rank next-item catalog via negative Lorentz hyperbolic distance d_H(exp_0(u_a), exp_0(u_c)) with anchor self-exclusion, then project learned hyperbolic coordinates back to origin tangent space v_i=log_0(exp_0(u_i)) for fixed RQ-VAE readout supervision.",
+  "mechanism_diagnosis": {
+    "v3_baseline": {
+      "R@5": 0.0836428,
+      "R@10": 0.1041095,
+      "NDCG@5": 0.0693810,
+      "NDCG@10": 0.0759519
+    },
+    "v6_local_validation": {
+      "hyperbolic_ranking_training_top10": 0.3526965929274988,
+      "hyperbolic_ranking_outer_validation_top10": 0.09252741028441963,
+      "tangent_norm_mean": 4.770174026489258,
+      "tangent_norm_p95": 8.992003440856934,
+      "effective_rank": 19.748577959503436,
+      "mean_pairwise_cos": 0.030591178833124035,
+      "hyperboloid_radius_mean": 4.770174026489258,
+      "pairwise_distance_mean": 7.029356536463151
+    },
+    "stage2_audit": {
+      "structure_loss": 0.010359182255342603,
+      "audit_loss": 0.2071942687034607,
+      "audit_swap_delta": 4.9591064453125e-05,
+      "l3_collision": 0.017133642410804284,
+      "quantisation_error": 0.2171339832037549,
+      "sid_effective_rank": 6.587906548505234
+    },
+    "note": "Hyperbolic tangent target has large radius variation (norms 1.02-9.15) and much larger magnitude than unit-norm v3 target; audit_loss rose from 0.0088 to 0.207 and SID effective rank dropped to 6.59, coinciding with all four Stage3 metrics below v3."
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v6_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-16-2026_20-31-21/test_final.json",
+    "test_final_sha256": "92a6a3f91f1e99f7064d73ecc04952ddc35d5875dbec798e85cf01fcade37887",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v6_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-16-2026_20-31-21/HG_Rec.log",
+    "log_sha256": "9d822aec1f6c511888c9c5ee346d26a0dff1a4bc8e364f8611a18665558d440c",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v6_hyperbolic_rq/ckpt/Amazon_2018_Instruments/Dec-16-2026_20-31-21/HG_Rec_best.pth",
+    "checkpoint_sha256": "9d5af079d33b2133392a17accd1045943900dc670eb4510270044976e8b5595d",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.08130146940093654,
+      "test_R@10": 0.10088002583562086,
+      "test_NDCG@5": 0.0678311435333902,
+      "test_NDCG@10": 0.07410692974044852
+    },
+    "layer_hits": {
+      "L1": 18366,
+      "L2": 4308,
+      "L3": 3041,
+      "full": 2499,
+      "L1_first_loss": 6406,
+      "L2_first_loss": 20464,
+      "L3_first_loss": 21731,
+      "L2_given_L1": 0.23456386801698792,
+      "L3_given_L2": 0.7058960074280408
+    },
+    "wall_time_s": 864.501
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_ab636bc90dc64232a2fb7dd416800569",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ab636bc90dc64232a2fb7dd416800569/TIGER_2018_motifgraphsid_v6_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "65ce9a341010c406ade3a59e68b969fbe2824546cc3083de0d4d39392caf3935",
+    "l3_collision": 0.017133642410804284,
+    "l1_collision": 0.9928441846401935,
+    "l2_collision": 0.4283410602701069,
+    "l1_distinct": 71,
+    "distinct_l2_prefixes": 5672,
+    "distinct_l3_triples": 9752,
+    "codebook_occupancy": [71, 256, 256],
+    "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v6_hyperbolic_rq/stage2_metrics/65ce9a341010c406ade3a59e68b969fbe2824546cc3083de0d4d39392caf3935.json",
+    "stage2_source_digest": "9cb19f85fe6413ebfd1f68e2bb35470cadd39d4ed09182207f9e5a416abfe585",
+    "stage2_git_commit": "70eeaa40651f907a5846deb9c1e208d3aed2a7ab",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.017133642410804284,
+      "structure_loss": 0.010359182255342603,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.2071942687034607,
+      "audit_swap_delta": 4.9591064453125e-05,
+      "target_space": "hyperbolic_tangent",
+      "target_curvature": 1.0
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v6_hyperbolic.npz",
+      "sha256": "f7f3f51679ccd52576e6f615359a51b816948eea343f24eb387e2f2eff19cba9",
+      "digest": "7a5516b62c0240b56251d1ca38a0e1fc5a3739866dca6f5e90a4ddbd11796c14",
+      "coverage": 0.9962709131223544,
+      "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "base_target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": -0.00322945260778299,
+      "delta_R@10_pp": -0.3229452607783,
+      "delta_R@10_rel_pct": -3.1021
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": 0.00621669626998224,
+      "delta_R@10_pp": 0.621669626998224,
+      "delta_R@10_rel_pct": 6.567
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.00270494785136195,
+      "delta_R@10_pp": -0.270494785136195,
+      "delta_R@10_rel_pct": -2.6113
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq": true,
+    "beats_beh_rq_R@10": false,
+    "rejected_relative_to_v3": true,
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq"
+  },
+  "notes": "First hyperbolic candidate v6 still beats base_rq on all four metrics but regresses vs v3 on all four metrics. Keep v3 as best. Stage3 was deterministic ddp4 count-only; no replay was run.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-16"
+}
