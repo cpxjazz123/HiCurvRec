@@ -1,0 +1,79 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_motifgraphsid_v2_rq",
+  "label": "MotifGraphSID_v2_1000ep_4card",
+  "run_id": "stage2_77545f5de30944e18f2cec7cfdef60c8",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v2_rq",
+    "mechanism": "motifgraphsid_structural_coordinate",
+    "source_digest": "3a4cf733bafd04c3eb2f5229be1bfb24fbe135d7e44c56641bbc45965216cb4e",
+    "git_commit": "1fa918c1f80d493be581724b65d65ae5068ab544"
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_77545f5de30944e18f2cec7cfdef60c8/TIGER_2018_motifgraphsid_v2_rq/result/item_sids.json",
+    "sha256": "82b0a719b0d816515d13e8e3fd9da12847bd32df8eefb4cce0a3fc747edd059c"
+  },
+  "stage2_run_id": "stage2_77545f5de30944e18f2cec7cfdef60c8",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_77545f5de30944e18f2cec7cfdef60c8/TIGER_2018_motifgraphsid_v2_rq/result/item_sids.json",
+  "sid_sha256": "82b0a719b0d816515d13e8e3fd9da12847bd32df8eefb4cce0a3fc747edd059c",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "l1_hard_er": 0.9235023413531407,
+  "l1_positive_hit_rate": 0.07649765864685935,
+  "l1_negative_hit_probability": 0.004564938356142869,
+  "l1_collision": 0.9766176174158436,
+  "l2_collision": 0.3908486192299939,
+  "l3_collision": 0.03104212860310418,
+  "l4_collision": 0.0,
+  "l1_distinct": 232,
+  "distinct_l2_prefixes": 6044,
+  "distinct_l3_triples": 9614,
+  "distinct_full": 9922,
+  "l3_refinement_gain_bits": 0.9726592202159718,
+  "conditional_g3_bits": 0.9726592202159718,
+  "entropy_bits": {
+    "L1": 7.372476025958017,
+    "L2": 12.232858896586944,
+    "L3": 13.205518116802915
+  },
+  "codebook_occupancy": [232, 254, 256],
+  "max_bucket_by_level": [203, 289, 131],
+  "max_bucket": 289,
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 1024,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 4096,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "3a4cf733bafd04c3eb2f5229be1bfb24fbe135d7e44c56641bbc45965216cb4e"
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.03104212860310418,
+    "raw_unique": 9614,
+    "raw_total": 9922,
+    "structure_loss": 8.489197898597922e-05,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.0017124065198004246,
+    "audit_swap_delta": 5.167699418962002e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "0224f7a57e2c78a625579dc1b1885594d37538ba5ba3594a9746cf67118189a7",
+    "head_sha256": "1185fe8ab5c1435e60de04851f7e606576d43fc4002cde394d2e45e0b394bbe0",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v2.npz",
+    "target_sha256": "33fc47d4f28cd500875cf0f979d1d1f0308498e6d18572af2858164c40b81dd0",
+    "target_digest": "44207681d6e3ad39879066fdb96c148168022644b4f217227319bc4d7ff080ee",
+    "target_coverage": 0.9962709131223544
+  },
+  "read_stage3_scores": false,
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses the same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid pairs with history[-1] != target; positive_hit_rate = mean L1 match; negative_hit_probability = mean (L1_bucket(anchor)-1)/(items-1).",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score."
+}
