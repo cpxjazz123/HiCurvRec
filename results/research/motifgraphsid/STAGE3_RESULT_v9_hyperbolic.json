@@ -1,0 +1,178 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/10",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v9_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v9_hyperbolic_rq",
+  "implementation": "MotifGraphSID v9 fixed-radius hyperbolic shell query-candidate model: frozen v3 fused motif coords and learned candidate embeddings are L2-normalized to unit radius before curvature -1 Lorentz exp_0; full-catalog next-item ranking uses negative hyperbolic distance; unit origin tangent directions of candidates are fixed RQ-VAE target.",
+  "mechanism_diagnosis": {
+    "v9_builder": {
+      "hyperbolic_model": "lorentz_hyperboloid_shell",
+      "shell_radius": 1.0,
+      "training_top10": 0.3543516873889876,
+      "outer_validation_top10": 0.0489137031193106,
+      "target_tangent_norm_mean": 1.0,
+      "effective_rank": 5.5226845428391265,
+      "top1_variance_fraction": 0.4070328763931302,
+      "mean_pairwise_cos": 0.0022310590452907816,
+      "note": "Unit shell removed radial collapse relative to v8 (rank 2.07 -> 5.52) but target still low-rank relative to v3 (25.31) and v6/v7 (19.75); validation top10 fell to 4.89%."
+    },
+    "stage2": {
+      "final_collision": 0.021971376738560755,
+      "l1_distinct": 228,
+      "l1_max_bucket": 160,
+      "l2_unique": 253,
+      "distinct_l2_prefixes": 6913,
+      "structure_loss": 0.0003666687334771268,
+      "audit_loss": 0.007332246284931898,
+      "audit_swap_delta": 5.004648119211197e-05
+    },
+    "hierarchy_diagnostic": {
+      "file": "results/research/motifgraphsid/HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9.json",
+      "reference_neighbor_overlap_at_10": 0.0216,
+      "knn_purity": {"20": 0.85465, "80": 0.1644, "200": 0.0355},
+      "fine_over_different_coarse_ratio": 0.9568963199427328,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9875314126304942,
+      "hierarchical_order_holds": true,
+      "note": "v9 reference neighbor overlap lowest among all variants; fine purity 0.0355; branch ratio slightly higher than v3 but no reference-subgroup alignment support."
+    },
+    "conclusion": "Removing radial freedom improved effective rank over v8 but still yielded worst-tier Stage3 (R@10 0.09131, below base_rq on all four metrics). Combined with v6/v7 failures and hierarchy diagnostic, hyperbolic mechanism direction is exhausted on Amazon 2018 Instruments."
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v9_hyperbolic_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v9_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-16-2026_22-09-53/test_final.json",
+    "test_final_sha256": "8b850bfd16965db37637dfc544748bc701249c21af69a3fcab4e0cfc58c9a6d3",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v9_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-16-2026_22-09-53/HG_Rec.log",
+    "log_sha256": "c07e28db5c9c8af78356789ff8f8530d7c346cfa4497e521a8dcfa1749182bbb",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v9_hyperbolic_rq/ckpt/Amazon_2018_Instruments/Dec-16-2026_22-09-53/HG_Rec_best.pth",
+    "checkpoint_sha256": "6e0982d9757f560b5c849ba2140faf04124b50f425827e9e2fd28ef79e42d3cf",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.07435814629420313,
+      "test_R@10": 0.09131277248506378,
+      "test_NDCG@5": 0.0642641719823289,
+      "test_NDCG@10": 0.06971148770586752
+    },
+    "layer_hits": {
+      "L1": 12353,
+      "L2": 3312,
+      "L3": 2867,
+      "full": 2262,
+      "L1_first_loss": 12419,
+      "L2_first_loss": 21460,
+      "L3_first_loss": 21905,
+      "L2_given_L1": 0.2681130089856715,
+      "L3_given_L2": 0.8656400966183575
+    },
+    "wall_time_s": 863.731
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_35585cde79cf4bac96961a8a92e5b12a",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_35585cde79cf4bac96961a8a92e5b12a/TIGER_2018_motifgraphsid_v9_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "ffc5f5e61f44a31b5e24d5a239932f3f3895d6878fd32d2b3108b652728f7bff",
+    "l3_collision": 0.021971376738560755,
+    "l1_collision": 0.9770207619431566,
+    "l2_collision": 0.30326547067123566,
+    "l1_distinct": 228,
+    "distinct_l2_prefixes": 6913,
+    "distinct_l3_triples": 9704,
+    "codebook_occupancy": [228, 253, 256],
+    "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v9_hyperbolic_rq/stage2_metrics/ffc5f5e61f44a31b5e24d5a239932f3f3895d6878fd32d2b3108b652728f7bff.json",
+    "stage2_source_digest": "b5570ce45d634cd1b7ff1acf41cddc3cb125abb4bcb7026f26f38f2a954875d7",
+    "stage2_git_commit": "432bb79640d9162214ce6c2df85f95e557f565c7",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.021971376738560755,
+      "structure_loss": 0.0003666687334771268,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.007332246284931898,
+      "audit_swap_delta": 5.004648119211197e-05,
+      "target_space": "hyperbolic_shell_tangent",
+      "target_curvature": 1.0,
+      "shell_radius": 1.0
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v9_hyperbolic.npz",
+      "sha256": "bb076984b252ff717b968883b0d5ba0e021c0de934d28faceeb51c82efe165b2",
+      "digest": "21211fad4f561124b2b689e22be1f189976a69455caaac1b36cfaee057d3b9df",
+      "coverage": 0.9962709131223544,
+      "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "base_target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": -0.01279670595834007,
+      "delta_R@10_pp": -1.279670595834007,
+      "delta_R@10_rel_pct": -12.292
+    },
+    "TIGER_2018_motifgraphsid_v8_hyperbolic_rq": {
+      "R@5": 0.0741563055062167,
+      "R@10": 0.0912724043274665,
+      "NDCG@5": 0.062196661226113295,
+      "NDCG@10": 0.06768078536729405,
+      "delta_R@10_abs": 0.00004036815759728,
+      "delta_R@10_pp": 0.004036815759728,
+      "delta_R@10_rel_pct": 0.044
+    },
+    "TIGER_2018_motifgraphsid_v6_hyperbolic_rq": {
+      "R@5": 0.08130146940093654,
+      "R@10": 0.10088002583562086,
+      "NDCG@5": 0.0678311435333902,
+      "NDCG@10": 0.07410692974044852,
+      "delta_R@10_abs": -0.00956725335055708,
+      "delta_R@10_pp": -0.956725335055708,
+      "delta_R@10_rel_pct": -9.484
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": -0.00335055708057484,
+      "delta_R@10_pp": -0.335055708057484,
+      "delta_R@10_rel_pct": -3.539
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.01227220120191903,
+      "delta_R@10_pp": -1.227220120191903,
+      "delta_R@10_rel_pct": -11.847
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq": false,
+    "beats_beh_rq_R@10": false,
+    "rejected_relative_to_v3": true,
+    "rejected_relative_to_v6": true,
+    "rejected_relative_to_v7": true,
+    "rejected_relative_to_v8_r10": true,
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq",
+    "hyperbolic_direction_exhausted": true
+  },
+  "notes": "v9 slightly improves R@10 vs v8 (+0.004pp) and NDCG (+0.20pp) but remains below base_rq on all four metrics and far below v3. With v6-v9 all rejected and hierarchy diagnostics unsupportive, the hyperbolic mechanism direction is exhausted on this dataset; keep v3 best and stop the loop (status=done).",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-16"
+}
