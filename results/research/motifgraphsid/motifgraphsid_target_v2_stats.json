@@ -1,0 +1,61 @@
+{
+  "schema": "genrec.motifgraphsid.target_stats/2",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target_v2.npz",
+  "target_sha256": "33fc47d4f28cd500875cf0f979d1d1f0308498e6d18572af2858164c40b81dd0",
+  "content_digest": "44207681d6e3ad39879066fdb96c148168022644b4f217227319bc4d7ff080ee",
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "heldout_events": 24772,
+  "second_order": 0.5,
+  "views": {
+    "P4": {
+      "operator_nnz": 10057200,
+      "nonempty_rows": 9885,
+      "edge_weight_sum": 1529579286.0,
+      "view_norm_mean": 0.02008403092622757
+    },
+    "K1,3": {
+      "operator_nnz": 10057192,
+      "nonempty_rows": 9883,
+      "edge_weight_sum": 2134409304.0,
+      "view_norm_mean": 0.022484101355075836
+    },
+    "C4": {
+      "operator_nnz": 9846200,
+      "nonempty_rows": 9416,
+      "edge_weight_sum": 12422336.0,
+      "view_norm_mean": 0.01475976500660181
+    }
+  },
+  "context_items": 9885,
+  "fusion": {
+    "events": 24772,
+    "dropped_events": 0,
+    "catalog": 9913,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "initial_loss": 9.200813733614408,
+    "final_loss": 6.519446152907151,
+    "training_top1": 0.0706442757952527,
+    "training_top5": 0.15073470046827062,
+    "training_top10": 0.20075084773130955
+  },
+  "coordinates": {
+    "norm_mean": 0.5324894785881042,
+    "norm_min": 0.037412311881780624,
+    "norm_max": 7.3037495613098145,
+    "mean_pairwise_cos": 0.10871617496013641,
+    "effective_rank": 11.762115849322194,
+    "top1_variance_fraction": 0.16938151125387407
+  },
+  "device": "cuda:0"
+}
