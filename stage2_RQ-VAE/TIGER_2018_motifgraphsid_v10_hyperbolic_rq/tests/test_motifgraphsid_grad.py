@@ -1,0 +1,316 @@
+"""Gradient-path tests for MotifGraphSID v10 joint hyperbolic motif-fusion ranking and readout."""
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+TREE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TREE))
+import motifgraphsid as M  # noqa: E402
+from model import RQVAE  # noqa: E402
+from losses import build_loss  # noqa: E402
+
+
+def _cfg():
+    return SimpleNamespace(
+        hidden_sizes=(8, 16), codebook_num=3, codebook_size=(8, 8, 8),
+        codebook_dim=8, dropout=0.0, beta=0.25, vq_type="vq",
+        ema_decay=0.99, fix_code_embs=False, sk_epsilon=-1.0, sk_iters=-1,
+    )
+
+
+def _model_and_batch(seed: int = 0):
+    torch.manual_seed(seed)
+    model = RQVAE(_cfg(), in_dim=8)
+    x = torch.randn(6, 8)
+    return model, x
+
+
+def test_cumulative_quantized_forward_value_and_ste_backward():
+    model, x = _model_and_batch()
+    reconstructed, quant_parts, unused, tokens, quantized = model(x, return_quantized=True)
+    assert reconstructed.shape == (6, 8)
+    assert quantized.shape == (6, 8)
+    assert len(quant_parts) == 3
+    expected = sum(model.rq.vq_layers[level].embed_code(tokens[:, level]) for level in range(3))
+    assert torch.allclose(quantized, expected, atol=1e-5, rtol=0.0)
+    loss = reconstructed.square().mean() + quantized.square().mean()
+    loss.backward()
+    encoder_grads = [p.grad for p in model.encoder.parameters() if p.grad is not None]
+    assert encoder_grads and any(float(g.abs().sum()) > 0 for g in encoder_grads)
+    assert all(torch.isfinite(g).all() for g in encoder_grads)
+
+
+def test_structure_distillation_loss_reaches_readout_and_encoder():
+    model, x = _model_and_batch(seed=3)
+    criterion = build_loss(_cfg())
+    reconstructed, quant_parts, _, _, quantized = model(x, return_quantized=True)
+    rq_loss, _ = criterion(reconstructed, x, quant_parts)
+    head = M.build_readout(8, 8)
+    target = torch.randn(6, 8)
+    valid = torch.tensor([True, True, False, True, False, True])
+    aux = M.structure_distillation_loss(head, quantized, target, valid, weight=0.05)
+    total = rq_loss + aux
+    assert total.requires_grad and total.grad_fn is not None
+    total.backward()
+    head_grads = [p.grad for p in head.parameters() if p.grad is not None]
+    assert head_grads and all(torch.isfinite(g).all() for g in head_grads)
+    assert any(float(g.abs().sum()) > 0 for g in head_grads)
+    encoder_grads = [p.grad for p in model.encoder.parameters() if p.grad is not None]
+    assert encoder_grads and any(float(g.abs().sum()) > 0 for g in encoder_grads)
+    head_zero = M.build_readout(8, 8)
+    for parameter in head_zero.parameters():
+        parameter.grad = None
+    aux_valid_only = M.structure_distillation_loss(
+        head_zero, quantized[:2], target[:2], torch.ones(2, dtype=torch.bool), weight=0.05
+    )
+    aux_masked = M.structure_distillation_loss(
+        head_zero, quantized, target, torch.tensor([True, True, False, False, False, False]),
+        weight=0.05,
+    )
+    assert torch.allclose(aux_valid_only, aux_masked, atol=1e-6, rtol=0.0)
+
+
+def test_structure_loss_is_disabled_with_zero_weight_and_empty_mask():
+    model, x = _model_and_batch(seed=5)
+    _, _, _, _, quantized = model(x, return_quantized=True)
+    head = M.build_readout(8, 8)
+    target = torch.randn(6, 8)
+    valid = torch.ones(6, dtype=torch.bool)
+    zero = M.structure_distillation_loss(head, quantized, target, valid, weight=0.0)
+    assert float(zero.detach()) == 0.0
+    empty = M.structure_distillation_loss(head, quantized, target, torch.zeros(6, dtype=torch.bool), weight=0.05)
+    assert float(empty.detach()) == 0.0
+    empty.backward()
+    assert all(p.grad is None or float(p.grad.abs().sum()) == 0.0 for p in head.parameters())
+
+
+def test_huber_formula_matches_reference():
+    class Identity(torch.nn.Module):
+        def forward(self, value):
+            return value
+
+    prediction = torch.tensor([0.0, 2.0])
+    target = torch.tensor([1.0, 2.0])
+    valid = torch.tensor([True, True])
+    loss = M.structure_distillation_loss(
+        Identity(), prediction, target, valid, weight=1.0, delta=1.0
+    )
+    assert torch.allclose(loss, torch.tensor(0.5) / 2.0)
+
+
+def test_ranking_fusion_and_candidate_embedding_receive_nonzero_gradients():
+    torch.manual_seed(7)
+    fusion = M.ViewFusion()
+    candidates = torch.nn.Embedding(12, M.FUSION_DIM)
+    torch.nn.init.xavier_normal_(candidates.weight)
+    views = [torch.randn(20, M.VIEW_DIM) for _ in range(3)]
+    valid = [
+        torch.ones(20, dtype=torch.bool),
+        torch.tensor([i % 2 == 0 for i in range(20)]),
+        torch.tensor([i % 3 == 0 for i in range(20)]),
+    ]
+    z, _ = fusion(views, valid)
+    anchors = torch.tensor([0, 1, 2, 3, 4, 5])
+    targets = torch.tensor([4, 5, 6, 7, 8, 9])
+    logits = z[anchors] @ candidates.weight.t()
+    loss = F.cross_entropy(logits, targets)
+    loss.backward()
+    for projection in fusion.projections:
+        assert projection.weight.grad is not None
+        assert float(projection.weight.grad.abs().sum()) > 0
+    for scorer in fusion.scorers:
+        assert scorer.weight.grad is not None
+        assert float(scorer.weight.grad.abs().sum()) > 0
+    assert candidates.weight.grad is not None
+    assert float(candidates.weight.grad.abs().sum()) > 0
+    assert bool(torch.isfinite(loss))
+
+
+def test_hyperbolic_geometry_roundtrip_and_distance():
+    torch.manual_seed(13)
+    tangent = torch.randn(6, 8) * 1.5
+    point = M.expmap0(tangent)
+    assert point.shape == (6, 9)
+    minkowski = -point[:, :1].square() + point[:, 1:].square().sum(dim=-1, keepdim=True)
+    assert torch.allclose(minkowski, torch.full_like(minkowski, -1.0), atol=1e-9, rtol=0.0)
+    recovered = M.logmap0(point)
+    assert torch.allclose(recovered, tangent.to(point.dtype), atol=1e-5, rtol=1e-5)
+    distances = M.hyperbolic_distance_matrix(point, point)
+    assert torch.allclose(
+        torch.diagonal(distances), torch.zeros_like(torch.diagonal(distances)), atol=1e-5, rtol=0.0
+    )
+    assert torch.allclose(distances, distances.T, atol=1e-6, rtol=0.0)
+    assert torch.all(distances >= 0.0)
+    # Direction/radius-based stable distance matches the Lorentz inner product.
+    reference = torch.acosh(
+        (-M.lorentz_inner_matrix(point, point)).clamp_min(1.0)
+    )
+    tangent_distances = M.hyperbolic_distance_tangent_matrix(tangent, tangent)
+    assert torch.allclose(tangent_distances, reference.to(tangent_distances.dtype), atol=1e-4, rtol=1e-4)
+    assert torch.all(torch.isfinite(tangent_distances))
+    assert torch.allclose(tangent_distances, tangent_distances.T, atol=1e-5, rtol=0.0)
+
+
+def test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual():
+    base = torch.randn(10, 6)
+    residual = torch.zeros(10, 6, requires_grad=True)
+    anchors = torch.tensor([0, 1, 2, 3])
+    candidates = torch.tensor([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    logits = M.hyperbolic_ranking_logits(
+        base, residual, anchors, candidates, self_logit=M.NO_SELF_LOGIT
+    )
+    assert logits.shape == (4, 10)
+    for row, anchor in enumerate(anchors.tolist()):
+        assert float(logits[row, anchor].detach()) <= -1.0e8
+    targets = torch.tensor([4, 5, 6, 7])
+    loss = F.cross_entropy(logits, targets)
+    loss.backward()
+    assert residual.grad is not None
+    assert bool(torch.isfinite(residual.grad).all())
+    assert float(residual.grad.abs().sum()) > 0
+
+
+def test_hyperbolic_joint_fusion_logits_backprop_to_fusion_and_candidates():
+    torch.manual_seed(31)
+    fusion = M.ViewFusion()
+    candidates = torch.nn.Embedding(12, M.FUSION_DIM)
+    torch.nn.init.xavier_normal_(candidates.weight)
+    views = [torch.randn(20, M.VIEW_DIM) for _ in range(3)]
+    valid = [torch.ones(20, dtype=torch.bool) for _ in range(3)]
+    query_log_scale = torch.zeros(1, requires_grad=True)
+    fused, _ = fusion(views, valid)
+    query = fused[torch.tensor([0, 1, 2, 3, 4, 5])] * torch.exp(query_log_scale)
+    logits = -M.hyperbolic_distance_tangent_matrix(query, candidates.weight)
+    loss = torch.nn.functional.cross_entropy(logits, torch.tensor([4, 5, 6, 7, 8, 9]))
+    loss.backward()
+    assert loss.requires_grad and bool(torch.isfinite(loss))
+    for projection in fusion.projections:
+        assert projection.weight.grad is not None and float(projection.weight.grad.abs().sum()) > 0
+    for scorer in fusion.scorers:
+        assert scorer.weight.grad is not None and float(scorer.weight.grad.abs().sum()) > 0
+    assert candidates.weight.grad is not None and float(candidates.weight.grad.abs().sum()) > 0
+    assert query_log_scale.grad is not None and bool(torch.isfinite(query_log_scale.grad).all())
+    assert float(query_log_scale.grad.abs().sum()) > 0
+
+
+def test_hyperbolic_joint_fusion_training_reduces_loss_and_exports_coords():
+    rng = np.random.default_rng(37)
+    n = 24
+    views = [rng.normal(size=(n, M.VIEW_DIM)).astype(np.float32) for _ in range(3)]
+    valid = [np.ones(n, dtype=bool) for _ in range(3)]
+    valid[2][0] = False
+    catalog = np.arange(n, dtype=np.int64)
+    anchors = np.arange(n, dtype=np.int64)
+    targets = (anchors + 1) % n
+    coords, stats = M.train_hyperbolic_joint_fusion(
+        views, valid, anchor_ids=anchors, target_ids=targets, catalog_ids=catalog,
+        epochs=25, batch_size=8, lr=5e-2, weight_decay=0.0,
+        candidate_weight_decay=0.0, seed=42, device="cpu",
+    )
+    assert np.isfinite(stats["final_loss"])
+    assert stats["final_loss"] < stats["initial_loss"]
+    assert stats["training_top10"] >= stats["training_top1"]
+    assert stats["hyperbolic_model"] == M.HYPERBOLIC_MODEL
+    assert stats["curvature"] == M.CURVATURE
+    assert stats["query_scale"] > 0.0 and np.isfinite(stats["query_scale"])
+    assert coords.shape == (n, M.COORD_DIM)
+    assert np.allclose(coords[~np.logical_or.reduce(valid)], 0.0)
+    assert np.isfinite(coords[np.logical_or.reduce(valid)]).all()
+
+
+def test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale():
+    base = torch.randn(8, M.COORD_DIM)
+    candidates = torch.randn(10, M.COORD_DIM, requires_grad=True)
+    query_log_scale = torch.zeros(1, requires_grad=True)
+    anchors = torch.tensor([0, 1, 2, 3])
+    logits = M.hyperbolic_query_candidate_logits(
+        base, anchors, candidates, query_log_scale
+    )
+    assert logits.shape == (4, 10)
+    targets = torch.tensor([4, 5, 6, 7])
+    loss = F.cross_entropy(logits, targets)
+    loss.backward()
+    assert candidates.grad is not None and bool(torch.isfinite(candidates.grad).all())
+    assert float(candidates.grad.abs().sum()) > 0
+    assert query_log_scale.grad is not None and bool(torch.isfinite(query_log_scale.grad).all())
+    assert float(query_log_scale.grad.abs().sum()) > 0
+
+
+def test_hyperbolic_query_candidate_ranking_reduces_loss_and_exports_tangent_coords():
+    rng = np.random.default_rng(23)
+    n = 24
+    base = rng.normal(size=(n, M.COORD_DIM)).astype(np.float32)
+    base /= np.maximum(np.linalg.norm(base, axis=1, keepdims=True), 1e-12)
+    valid = np.ones(n, dtype=bool)
+    valid[0] = False
+    catalog = np.arange(n, dtype=np.int64)
+    anchors = np.arange(n, dtype=np.int64)
+    targets = (anchors + 1) % n
+    coords, stats = M.train_hyperbolic_query_candidate(
+        base, valid, anchor_ids=anchors, target_ids=targets, catalog_ids=catalog,
+        epochs=25, batch_size=8, lr=5e-2, weight_decay=0.0, seed=42, device="cpu",
+    )
+    assert np.isfinite(stats["final_loss"])
+    assert stats["final_loss"] < stats["initial_loss"]
+    assert stats["training_top10"] >= stats["training_top1"]
+    assert stats["hyperbolic_model"] == "lorentz_hyperboloid"
+    assert stats["curvature"] == M.CURVATURE
+    assert stats["query_scale"] > 0.0 and np.isfinite(stats["query_scale"])
+    assert coords.shape == (n, M.COORD_DIM)
+    assert np.allclose(coords[~valid], 0.0)
+    assert np.isfinite(coords[valid]).all()
+
+
+def test_hyperbolic_residual_ranking_reduces_loss_and_reports_geometry():
+    rng = np.random.default_rng(17)
+    n = 24
+    base = rng.normal(size=(n, M.COORD_DIM)).astype(np.float32)
+    base /= np.maximum(np.linalg.norm(base, axis=1, keepdims=True), 1e-12)
+    valid = np.ones(n, dtype=bool)
+    valid[0] = False
+    catalog = np.arange(n, dtype=np.int64)
+    anchors = np.arange(n, dtype=np.int64)
+    targets = (anchors + 1) % n
+    coords, stats = M.train_hyperbolic_residual(
+        base, valid, anchor_ids=anchors, target_ids=targets, catalog_ids=catalog,
+        epochs=25, batch_size=8, lr=5e-2, weight_decay=0.0, seed=42, device="cpu",
+    )
+    assert np.isfinite(stats["final_loss"])
+    assert stats["final_loss"] < stats["initial_loss"]
+    assert stats["self_exclusion"] is True
+    assert stats["training_top10"] >= stats["training_top1"]
+    assert stats["hyperbolic_model"] == "lorentz_hyperboloid"
+    assert stats["curvature"] == M.CURVATURE
+    assert coords.shape == (n, M.COORD_DIM)
+    assert np.allclose(coords[~valid], 0.0)
+    assert np.isfinite(coords[valid]).all()
+
+
+def test_train_view_fusion_reduces_loss_and_reports_topk():
+    rng = np.random.default_rng(11)
+    n = 24
+    views = [rng.normal(size=(n, M.VIEW_DIM)).astype(np.float32) for _ in range(3)]
+    valid = [np.ones(n, dtype=bool), np.ones(n, dtype=bool),
+             np.array([i % 4 != 0 for i in range(n)], dtype=bool)]
+    catalog = np.arange(n, dtype=np.int64)
+    anchors = np.arange(n, dtype=np.int64)
+    targets = (anchors + 1) % n
+    _, _, stats = M.train_view_fusion(
+        views, valid, anchor_ids=anchors, target_ids=targets, catalog_ids=catalog,
+        epochs=25, batch_size=8, lr=5e-2, weight_decay=0.0, seed=42, device="cpu",
+    )
+    assert stats["events"] == n
+    assert np.isfinite(stats["final_loss"])
+    assert stats["final_loss"] < stats["initial_loss"]
+    assert 0.0 <= stats["training_top1"] <= 1.0
+    assert stats["training_top10"] >= stats["training_top1"]
+    assert stats["view_normalize"] is True
+    assert stats["fuse_normalize"] is True
+    assert stats["candidate_weight_decay"] == M.CANDIDATE_WEIGHT_DECAY
+    assert M.CANDIDATE_WEIGHT_DECAY > M.FUSION_WEIGHT_DECAY
