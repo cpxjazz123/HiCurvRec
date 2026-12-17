@@ -1,0 +1,90 @@
+{
+  "schema": "genrec.motifgraphsid.hyperbolic_view_fusion_v44_attention_weighted_consensus_prototype_dual_geometry_target_stats/1",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target_v44_hyperbolic.npz",
+  "target_sha256": "8ca71150858ba1ffc1ac0334e8238aa1b6a943bd8cd3345d38a11de31e709d13",
+  "content_digest": "107824901f2c26967e12c8e129ef26888ed3ea2d297a53d33d57ef7cf56d6923",
+  "base_target": {
+    "path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+    "sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+    "content_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+  },
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "heldout_events": 24772,
+  "second_order": 0.5,
+  "views": {
+    "P4": {
+      "operator_nnz": 10057200,
+      "nonempty_rows": 9885,
+      "edge_weight_sum": 1529579286.0,
+      "view_norm_mean": 0.02008403092622757
+    },
+    "K1,3": {
+      "operator_nnz": 10057192,
+      "nonempty_rows": 9883,
+      "edge_weight_sum": 2134409304.0,
+      "view_norm_mean": 0.022484101355075836
+    },
+    "C4": {
+      "operator_nnz": 9846200,
+      "nonempty_rows": 9416,
+      "edge_weight_sum": 12422336.0,
+      "view_norm_mean": 0.01475976500660181
+    }
+  },
+  "context_items": 9885,
+  "target_space": "hyperbolic_tangent",
+  "curvature": 1.0,
+  "fusion": {
+    "events": 24734,
+    "dropped_events": 38,
+    "catalog": 9913,
+    "prototype_catalog": 9885,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "candidate_table": true,
+    "stop_gradient_prototypes": true,
+    "attention_weighted_consensus_prototypes": true,
+    "prototype_source": "attention_weighted_view_consensus",
+    "reverse_consensus_consistency": true,
+    "reverse_consensus_consistency_weight": 1.0,
+    "reverse_consensus_consistency_space": "full_catalog_euclidean_logits",
+    "reverse_consensus_consistency_teacher_aggregation": "attention_weighted_probability_mean",
+    "attention_weighted_reverse_consensus_consistency_dual_geometry": true,
+    "self_exclusion_euclidean": false,
+    "self_exclusion_prototype": true,
+    "prototype_weight": 1.0,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_attention_weighted_consensus_prototype_dual_geometry",
+    "curvature": 1.0,
+    "initial_loss": 18.216942266834945,
+    "final_loss": 15.94011429957583,
+    "training_top1": 0.058462036063717956,
+    "training_top5": 0.13641141748200858,
+    "training_top10": 0.20870057410851459,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.0370190557106445,
+    "outer_validation_top5": 0.07395719545252255,
+    "outer_validation_top10": 0.09434801958166444
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.04957135394215584,
+    "effective_rank": 21.644822222671095,
+    "top1_variance_fraction": 0.11381298993729518
+  },
+  "device": "cuda:0"
+}
