@@ -125,6 +125,7 @@ def main() -> None:
         "v32_hyperbolic_view_fusion_radial_modulated_fused_dual_geometry": HERE / "motifgraphsid_target_v32_hyperbolic.npz",
         "v33_hyperbolic_view_fusion_normalized_table_prototype_dual_geometry": HERE / "motifgraphsid_target_v33_hyperbolic.npz",
         "v34_hyperbolic_view_fusion_fused_aligned_dual_geometry": HERE / "motifgraphsid_target_v34_hyperbolic.npz",
+        "v35_hyperbolic_view_fusion_cross_view_consistency_dual_geometry": HERE / "motifgraphsid_target_v35_hyperbolic.npz",
     }
     loaded = {}
     for name, path in targets.items():
@@ -229,10 +230,11 @@ def main() -> None:
             "v32_hyperbolic_view_fusion_radial_modulated_fused_dual_geometry": "Lorentz hyperbolic distance on v32 radial-modulated fused dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
             "v33_hyperbolic_view_fusion_normalized_table_prototype_dual_geometry": "Lorentz hyperbolic distance on v33 normalized candidate-table prototype dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
             "v34_hyperbolic_view_fusion_fused_aligned_dual_geometry": "Lorentz hyperbolic distance on v34 fused-aligned dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
+            "v35_hyperbolic_view_fusion_cross_view_consistency_dual_geometry": "Lorentz hyperbolic distance on v35 cross-view consistency dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
         },
         "metrics": results,
     }
-    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25_v26_v27_v28_v29_v30_v31_v32_v33_v34.json"
+    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25_v26_v27_v28_v29_v30_v31_v32_v33_v34_v35.json"
     out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps(output, indent=2))
 
