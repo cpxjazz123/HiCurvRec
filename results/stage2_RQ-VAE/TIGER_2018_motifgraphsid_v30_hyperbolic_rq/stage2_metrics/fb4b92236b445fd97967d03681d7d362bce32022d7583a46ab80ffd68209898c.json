@@ -1,0 +1,91 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_motifgraphsid_v30_hyperbolic_rq",
+  "label": "MotifGraphSID_v30_radial_prototype_dual_geometry_fusion_1000ep_4card_baseline_recipe",
+  "run_id": "stage2_f5cef8dd2fd548bab6062a60d87917c6",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v30_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_view_fusion_radial_prototype_dual_geometry",
+    "source_digest": "dee437a8c04f3abc91d9aac0f7e7fecea78186526e29148da9b46541298ca356",
+    "git_commit": "6a23020f70fa3d7a7d082cd2da307f4b6a627c21"
+  },
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f5cef8dd2fd548bab6062a60d87917c6/TIGER_2018_motifgraphsid_v30_hyperbolic_rq/result/item_sids.json",
+    "sha256": "fb4b92236b445fd97967d03681d7d362bce32022d7583a46ab80ffd68209898c"
+  },
+  "stage2_run_id": "stage2_f5cef8dd2fd548bab6062a60d87917c6",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f5cef8dd2fd548bab6062a60d87917c6/TIGER_2018_motifgraphsid_v30_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "fb4b92236b445fd97967d03681d7d362bce32022d7583a46ab80ffd68209898c",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "l1_hard_er": 0.8473276279670596,
+  "l1_positive_hit_rate": 0.15267237203294043,
+  "l1_negative_hit_probability": 0.02255889913979407,
+  "l1_collision": 0.99304575690385,
+  "l2_collision": 0.4627091312235436,
+  "l3_collision": 0.034972787744406375,
+  "l4_collision": 0.0,
+  "l1_distinct": 69,
+  "distinct_l2_prefixes": 5331,
+  "distinct_l3_triples": 9575,
+  "distinct_full": 9575,
+  "l3_refinement_gain_bits": 1.2204037513196724,
+  "conditional_g3_bits": 1.2204037513196724,
+  "entropy_bits": {
+    "L1": 5.759442912284682,
+    "L2": 11.974316773652657,
+    "L3": 13.194720524972329
+  },
+  "codebook_occupancy": [
+    69,
+    256,
+    256
+  ],
+  "max_bucket_by_level": [
+    434,
+    125,
+    85
+  ],
+  "max_bucket": 434,
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "dee437a8c04f3abc91d9aac0f7e7fecea78186526e29148da9b46541298ca356",
+    "recipe_matches_baseline": true
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.034972787744406375,
+    "raw_unique": 9575,
+    "raw_total": 9922,
+    "structure_loss": 0.0004079986392753199,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.00815738458186388,
+    "audit_swap_delta": 5.162134766578674e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "50c2646741054ba607697238b8d32a2492a9c153d03c8db564a54217ebc96722",
+    "head_sha256": "e7c4e42c6f890b532dc66e887afff741e6cd3d7dfacba3738ce763eefcbc3353",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v30_hyperbolic.npz",
+    "target_sha256": "0045f4d4b87105cf5f95405d7aff5fb20126bf48848ae83d3fa3f5e6b3f73e97",
+    "target_digest": "b24a27764b0b402dc2e85e7e93991ccad97f8454d1e14f4d1c1fadd367a6aa5c",
+    "target_coverage": 0.9962709131223544
+  },
+  "read_stage3_scores": false,
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses the same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid pairs with history[-1] != target; positive_hit_rate = mean L1 match; negative_hit_probability = mean (L1_bucket(anchor)-1)/(items-1).",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. Stage2 recipe aligned with baseline. v30 mechanism: radial-prototype dual-geometry hyperbolic motif-view fusion target."
+}
