@@ -128,6 +128,7 @@ def main() -> None:
         "v35_hyperbolic_view_fusion_cross_view_consistency_dual_geometry": HERE / "motifgraphsid_target_v35_hyperbolic.npz",
         "v36_hyperbolic_view_fusion_euclidean_cross_view_consistency_dual_geometry": HERE / "motifgraphsid_target_v36_hyperbolic.npz",
         "v37_hyperbolic_view_fusion_unit_view_normalized_dual_geometry": HERE / "motifgraphsid_target_v37_hyperbolic.npz",
+        "v38_hyperbolic_view_fusion_reverse_consensus_consistency_dual_geometry": HERE / "motifgraphsid_target_v38_hyperbolic.npz",
     }
     loaded = {}
     for name, path in targets.items():
@@ -235,10 +236,11 @@ def main() -> None:
             "v35_hyperbolic_view_fusion_cross_view_consistency_dual_geometry": "Lorentz hyperbolic distance on v35 cross-view consistency dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
             "v36_hyperbolic_view_fusion_euclidean_cross_view_consistency_dual_geometry": "Lorentz hyperbolic distance on v36 Euclidean cross-view consistency dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
             "v37_hyperbolic_view_fusion_unit_view_normalized_dual_geometry": "Lorentz hyperbolic distance on v37 unit-view-normalized dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
+            "v38_hyperbolic_view_fusion_reverse_consensus_consistency_dual_geometry": "Lorentz hyperbolic distance on v38 reverse consensus consistency dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
         },
         "metrics": results,
     }
-    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25_v26_v27_v28_v29_v30_v31_v32_v33_v34_v35_v36_v37.json"
+    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25_v26_v27_v28_v29_v30_v31_v32_v33_v34_v35_v36_v37_v38.json"
     out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps(output, indent=2))
 
