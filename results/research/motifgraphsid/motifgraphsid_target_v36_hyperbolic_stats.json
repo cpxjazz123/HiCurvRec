@@ -1,0 +1,87 @@
+{
+  "schema": "genrec.motifgraphsid.hyperbolic_view_fusion_v36_euclidean_cross_view_consistency_dual_geometry_target_stats/1",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target_v36_hyperbolic.npz",
+  "target_sha256": "540e5712f5f3f7d5283b39543d6af6b28350a8ea23d20958ec5d977f53b27b74",
+  "content_digest": "2a1ac75696232f25890201d159d6ed317c3ad1dceb9f5a03275aadec2af9f13f",
+  "base_target": {
+    "path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+    "sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+    "content_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+  },
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "heldout_events": 24772,
+  "second_order": 0.5,
+  "views": {
+    "P4": {
+      "operator_nnz": 10057200,
+      "nonempty_rows": 9885,
+      "edge_weight_sum": 1529579286.0,
+      "view_norm_mean": 0.02008403092622757
+    },
+    "K1,3": {
+      "operator_nnz": 10057192,
+      "nonempty_rows": 9883,
+      "edge_weight_sum": 2134409304.0,
+      "view_norm_mean": 0.022484101355075836
+    },
+    "C4": {
+      "operator_nnz": 9846200,
+      "nonempty_rows": 9416,
+      "edge_weight_sum": 12422336.0,
+      "view_norm_mean": 0.01475976500660181
+    }
+  },
+  "context_items": 9885,
+  "target_space": "hyperbolic_tangent",
+  "curvature": 1.0,
+  "fusion": {
+    "events": 24734,
+    "dropped_events": 38,
+    "catalog": 9913,
+    "prototype_catalog": 9885,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "candidate_table": true,
+    "stop_gradient_prototypes": true,
+    "cross_view_consistency": true,
+    "cross_view_consistency_weight": 1.0,
+    "cross_view_consistency_space": "full_catalog_euclidean_logits",
+    "euclidean_cross_view_consistency_dual_geometry": true,
+    "self_exclusion_euclidean": false,
+    "self_exclusion_prototype": true,
+    "prototype_weight": 1.0,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_euclidean_cross_view_consistency_dual_geometry",
+    "curvature": 1.0,
+    "initial_loss": 18.216278401543185,
+    "final_loss": 15.64497703802829,
+    "training_top1": 0.042613406646721114,
+    "training_top5": 0.12133096142961106,
+    "training_top10": 0.1648742621492682,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.02751142938058826,
+    "outer_validation_top5": 0.07553505684346806,
+    "outer_validation_top10": 0.09883885584820164
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.13192269206047058,
+    "effective_rank": 15.306814357169987,
+    "top1_variance_fraction": 0.13981267131223066
+  },
+  "device": "cuda:0"
+}
