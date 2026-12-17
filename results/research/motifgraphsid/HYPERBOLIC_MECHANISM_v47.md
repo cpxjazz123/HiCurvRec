@@ -84,17 +84,25 @@
   tunable constants (constants 1 and 2 define the bounded normalized shell depth, analogous to the
   existing `REVERSE_CONSENSUS_CONSISTENCY_WEIGHT=1.0` and `NO_SELF_LOGIT` fixed constants).
 
-## Verification (TDD for v47 next round)
+## Frozen Target
+- Target sha256 `940460a38973a6e2ac8277274551aee727522f766a0e6ca4fe4c9e6977c843f7`,
+  digest `1c26b48f2c7b1fbd3791d78c2771822ea6531d87c14a6cb8041296671dfe3559`;
+  teacher training top10 `0.2441`, outer validation top10 `0.09625`; target unit rank `24.65`,
+  mean pairwise cos `0.0357`, norms in `[1 - 1.2e-7, 1 + 1.2e-7]`.
 
-- New failing test before implementation: bounded normalized attention-entropy radius (uniform
+## Verification (TDD)
+
+- New failing tests before implementation: bounded normalized attention-entropy radius (uniform
   multiview -> `r=1`; one-hot -> `r=2`; single valid view -> `r=2`; invalid/no-view -> excluded
   zero); detached prototype radius/direction construction (no gradient through attention/views);
   radialized Lorentz prototype logits equal `-hyperbolic_distance_tangent_matrix(u_anchor, r*u_prototype)`
   with self-mask `NO_SELF_LOGIT`; backward gives nonzero gradient only on fused anchor rows.
-- Training test checks loss decreases and stats report
-  `attention_entropy_radial_prototypes=True`, radius range `[1,2]`, unit exported fused norm,
-  `reverse_consensus_consistency_teacher_aggregation="attention_weighted_probability_mean"`,
+- Training tests check loss decreases and stats report `entropy_radial_prototypes=True`,
+  `prototype_radius_source="normalized_attention_entropy"`, `prototype_radius_range=[1,2]`,
+  unit exported fused norm, `reverse_consensus_consistency_teacher_aggregation="attention_weighted_probability_mean"`,
   `attention_weighted_reverse_consensus_consistency_dual_geometry=True`.
+- Full v47 suite: **54 passed**; target builder completed deterministically with unit-norm fused
+  coordinates and `entropy_radial_prototypes=True`.
 - One formal Stage2/Stage3 run only, no seed rerun or ablation; compare against v3 baseline, best
   v41 (R@5/R@10), and v38 (NDCG) with Stage4 diagnostics; if v47 fails, report radial range/geometry
   statistics and revert to v41 without further teacher microvariants unless new diagnostic evidence.
