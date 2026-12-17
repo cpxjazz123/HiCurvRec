@@ -117,6 +117,7 @@ def main() -> None:
         "v24_hyperbolic_view_fusion_residual": HERE / "motifgraphsid_target_v24_hyperbolic.npz",
         "v25_hyperbolic_view_fusion_stopgrad_prototype": HERE / "motifgraphsid_target_v25_hyperbolic.npz",
         "v26_hyperbolic_view_fusion_dual_prototype": HERE / "motifgraphsid_target_v26_hyperbolic.npz",
+        "v27_hyperbolic_view_fusion_dual_geometry": HERE / "motifgraphsid_target_v27_hyperbolic.npz",
     }
     loaded = {}
     for name, path in targets.items():
@@ -213,10 +214,11 @@ def main() -> None:
             "v24_hyperbolic_view_fusion_residual": "Lorentz hyperbolic distance on v24 residual hyperbolic motif-view fusion natural-scale origin tangent target",
             "v25_hyperbolic_view_fusion_stopgrad_prototype": "Lorentz hyperbolic distance on v25 stop-gradient prototype hyperbolic motif-view fusion unit-norm origin tangent target",
             "v26_hyperbolic_view_fusion_dual_prototype": "Lorentz hyperbolic distance on v26 dual-prototype hyperbolic motif-view fusion unit-norm origin tangent target",
+            "v27_hyperbolic_view_fusion_dual_geometry": "Lorentz hyperbolic distance on v27 dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
         },
         "metrics": results,
     }
-    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25_v26.json"
+    out_path = HERE / "HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25_v26_v27.json"
     out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps(output, indent=2))
 
