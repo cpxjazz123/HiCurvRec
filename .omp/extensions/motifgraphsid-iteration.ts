@@ -69,6 +69,22 @@ function writeState(cwd: string, state: LoopState): void {
 	fs.renameSync(temporary, target);
 }
 
+function resolveCwd(ctx: { cwd?: string } | undefined): string {
+	return ctx?.cwd ?? process.cwd();
+}
+
+function logExtensionError(cwd: string, message: string, error: unknown): void {
+	const detail = error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error);
+	const target = path.join(cwd, ".omp/motifgraphsid-loop-extension.log");
+	try {
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.appendFileSync(target, `${new Date().toISOString()} ${message}: ${detail}\n`, "utf8");
+	} catch {
+		// Never let extension logging break the agent lifecycle.
+	}
+	console.error(`[motifgraphsid-loop] ${message}: ${detail}`);
+}
+
 function buildPrompt(iteration: number, maxIterations: number, previous: LoopState | null): string {
 	const cap = maxIterations > 0 ? `${maxIterations}` : "不限（仍受 harness advisory continuation 上限约束）";
 	const previousContext = previous
@@ -105,11 +121,15 @@ export default function motifGraphSidLoop(pi: ExtensionAPI) {
 	pi.setLabel("MotifGraphSID Hyperbolic Auto-Iteration");
 
 	const clearPending = async (_event: unknown, ctx: { cwd?: string } | undefined) => {
-		const cwd = ctx?.cwd ?? process.cwd();
-		const state = loadState(cwd);
-		if (state.pendingContinuation) {
-			state.pendingContinuation = false;
-			writeState(cwd, state);
+		const cwd = resolveCwd(ctx);
+		try {
+			const state = loadState(cwd);
+			if (state.pendingContinuation) {
+				state.pendingContinuation = false;
+				writeState(cwd, state);
+			}
+		} catch (error) {
+			logExtensionError(cwd, "failed to clear pendingContinuation", error);
 		}
 	};
 	pi.on("agent_start", clearPending);
@@ -118,24 +138,25 @@ export default function motifGraphSidLoop(pi: ExtensionAPI) {
 	pi.registerCommand("motif-loop", {
 		description: "查看/控制 MotifGraphSID 双曲自动迭代：status | off | on | reset | max <N>",
 		handler: async (args, ctx) => {
+			const cwd = resolveCwd(ctx);
 			const parts = (args ?? "").trim().split(/\s+/).filter(Boolean);
 			const action = parts[0] ?? "status";
-			const state = loadState(ctx.cwd);
+			const state = loadState(cwd);
 			if (action === "off") {
 				state.enabled = false;
-				writeState(ctx.cwd, state);
+				writeState(cwd, state);
 				ctx.ui.notify(`MotifGraphSID 双曲自动迭代已关闭（iteration=${state.iteration}）`, "info");
 				return;
 			}
 			if (action === "on") {
 				state.enabled = true;
 				if (state.status === "done") state.status = "continue";
-				writeState(ctx.cwd, state);
+				writeState(cwd, state);
 				ctx.ui.notify(`MotifGraphSID 双曲自动迭代已开启（iteration=${state.iteration}）`, "info");
 				return;
 			}
 			if (action === "reset") {
-				writeState(ctx.cwd, defaultState());
+				writeState(cwd, defaultState());
 				ctx.ui.notify(`MotifGraphSID 双曲自动迭代状态已重置（iteration=0，maxIterations=${DEFAULT_MAX_ITERATIONS}，重新启用）`, "info");
 				return;
 			}
@@ -146,7 +167,7 @@ export default function motifGraphSidLoop(pi: ExtensionAPI) {
 					return;
 				}
 				state.maxIterations = value;
-				writeState(ctx.cwd, state);
+				writeState(cwd, state);
 				ctx.ui.notify(`MotifGraphSID 双曲 maxIterations=${value}`, "info");
 				return;
 			}
@@ -160,29 +181,43 @@ export default function motifGraphSidLoop(pi: ExtensionAPI) {
 
 	pi.on("session_stop", async (_event, ctx) => {
 		if (process.env.MOTIFGRAPHSID_LOOP_DISABLED === "1") return;
-		const state = loadState(ctx.cwd);
-		if (!state.enabled || state.status === "done" || state.pendingContinuation) return;
-		if (state.maxIterations > 0 && state.iteration >= state.maxIterations) return;
+		const cwd = resolveCwd(ctx);
+		try {
+			const state = loadState(cwd);
+			if (!state.enabled || state.status === "done") return;
+			if (state.maxIterations > 0 && state.iteration >= state.maxIterations) return;
+			if (state.pendingContinuation) {
+				// Previous continuation was never acknowledged by agent_start.
+				// Retry the same round prompt without incrementing iteration/history.
+				return {
+					continue: true,
+					additionalContext: buildPrompt(state.iteration, state.maxIterations, state),
+				};
+			}
 
-		const previous = { ...state };
-		state.iteration += 1;
-		state.lastPromptAt = new Date().toISOString();
-		state.status = "continue";
-		state.pendingContinuation = true;
-		state.history = [
-			...state.history,
-			{
-				iteration: state.iteration,
-				dispatchedAt: state.lastPromptAt,
-				previousDecision: previous.decision,
-				previousNextHypothesis: previous.nextHypothesis,
-			},
-		].slice(-HISTORY_LIMIT);
-		writeState(ctx.cwd, state);
+			const previous = { ...state };
+			state.iteration += 1;
+			state.lastPromptAt = new Date().toISOString();
+			state.status = "continue";
+			state.pendingContinuation = true;
+			state.history = [
+				...state.history,
+				{
+					iteration: state.iteration,
+					dispatchedAt: state.lastPromptAt,
+					previousDecision: previous.decision,
+					previousNextHypothesis: previous.nextHypothesis,
+				},
+			].slice(-HISTORY_LIMIT);
+			writeState(cwd, state);
 
-		return {
-			continue: true,
-			additionalContext: buildPrompt(state.iteration, state.maxIterations, previous),
-		};
+			return {
+				continue: true,
+				additionalContext: buildPrompt(state.iteration, state.maxIterations, previous),
+			};
+		} catch (error) {
+			logExtensionError(cwd, "session_stop continuation failed", error);
+			return;
+		}
 	});
 }
