@@ -1,0 +1,546 @@
+{
+  "schema": "genrec.motifgraphsid.hierarchy_diagnostic/1",
+  "reference": {
+    "source": "results/stage0_build_parquet_2018/valid.parquet",
+    "uses_train_target_labels": false,
+    "transition_edges": 140169,
+    "sample_size": 2000,
+    "seed": 42,
+    "clustering": "average linkage on cosine distance of row-normalized validation transition profiles",
+    "scales": [
+      20,
+      80,
+      200
+    ],
+    "nested_partitions": {
+      "20->80": true,
+      "80->200": true
+    }
+  },
+  "targets_compared": {
+    "v3_euclid": "Euclidean distance on v3 unit-norm fused motif coordinates",
+    "v6_hyperbolic": "Lorentz hyperbolic distance on v6 unscaled tangent target",
+    "v7_hyperbolic_canonical": "Lorentz hyperbolic distance on v7 mean-radius-canonical tangent target",
+    "v8_hyperbolic_qc": "Lorentz hyperbolic distance on v8 query-candidate origin tangent target",
+    "v9_hyperbolic_shell": "Lorentz hyperbolic distance on v9 unit-shell origin tangent target",
+    "v10_hyperbolic_joint": "Lorentz hyperbolic distance on v10 joint motif-fusion origin tangent target",
+    "v11_hyperbolic_radial": "Lorentz hyperbolic distance on v11 radial-only origin tangent target",
+    "v12_hyperbolic_radial_canonical": "Lorentz hyperbolic distance on v12 canonical radial origin tangent target",
+    "v13_hyperbolic_candidate_radial_canonical": "Lorentz hyperbolic distance on v13 query-fixed candidate-radial origin tangent target",
+    "v14_hyperbolic_disentangled_canonical": "Lorentz hyperbolic distance on v14 disentangled radial+angular origin tangent target",
+    "v15_hyperbolic_disentangled_natural": "Lorentz hyperbolic distance on v15 disentangled natural-scale origin tangent target",
+    "v16_hyperbolic_additive_disentangled_natural": "Lorentz hyperbolic distance on v16 additive disentangled natural-scale origin tangent target",
+    "v17_hyperbolic_additive_disentangled_canonical": "Lorentz hyperbolic distance on v17 additive disentangled canonical origin tangent target",
+    "v18_hyperbolic_radial_base_additive": "Lorentz hyperbolic distance on v18 radial-base additive natural-scale origin tangent target",
+    "v19_hyperbolic_decoupled_additive": "Lorentz hyperbolic distance on v19 decoupled additive z+r natural-scale origin tangent target",
+    "v20_hyperbolic_full_support_additive": "Lorentz hyperbolic distance on v20 full-support radial-base additive natural-scale origin tangent target",
+    "v21_hyperbolic_view_fusion": "Lorentz hyperbolic distance on v21 hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v22_hyperbolic_view_fusion_radial": "Lorentz hyperbolic distance on v22 radial-depth hyperbolic motif-view fusion natural-scale origin tangent target",
+    "v23_hyperbolic_view_fusion_self_ranked": "Lorentz hyperbolic distance on v23 self-ranked hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v24_hyperbolic_view_fusion_residual": "Lorentz hyperbolic distance on v24 residual hyperbolic motif-view fusion natural-scale origin tangent target",
+    "v25_hyperbolic_view_fusion_stopgrad_prototype": "Lorentz hyperbolic distance on v25 stop-gradient prototype hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v26_hyperbolic_view_fusion_dual_prototype": "Lorentz hyperbolic distance on v26 dual-prototype hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v27_hyperbolic_view_fusion_dual_geometry": "Lorentz hyperbolic distance on v27 dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v28_hyperbolic_view_fusion_dual_geometry_poe": "Lorentz hyperbolic distance on v28 PoE dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v29_hyperbolic_view_fusion_v3faithful_dual_geometry": "Lorentz hyperbolic distance on v29 v3-faithful dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v30_hyperbolic_view_fusion_radial_prototype_dual_geometry": "Lorentz hyperbolic distance on v30 radial-prototype dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v31_hyperbolic_view_fusion_tri_prototype_dual_geometry": "Lorentz hyperbolic distance on v31 tri-prototype dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v32_hyperbolic_view_fusion_radial_modulated_fused_dual_geometry": "Lorentz hyperbolic distance on v32 radial-modulated fused dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target",
+    "v33_hyperbolic_view_fusion_normalized_table_prototype_dual_geometry": "Lorentz hyperbolic distance on v33 normalized candidate-table prototype dual-geometry hyperbolic motif-view fusion unit-norm origin tangent target"
+  },
+  "metrics": {
+    "v3_euclid": {
+      "reference_neighbor_overlap_at_10": 0.0702,
+      "knn_purity": {
+        "20": 0.86055,
+        "80": 0.2294,
+        "200": 0.09405
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.257775106532827,
+        "same_coarse_not_fine": 1.3404752258038488,
+        "same_medium_not_fine": 1.3165586749172646,
+        "different_coarse": 1.3585816333603629
+      },
+      "fine_over_different_coarse_ratio": 0.9258001695649326,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9866725656288102,
+      "hierarchical_order_holds": true
+    },
+    "v6_hyperbolic": {
+      "reference_neighbor_overlap_at_10": 0.03875,
+      "knn_purity": {
+        "20": 0.91155,
+        "80": 0.27985,
+        "200": 0.07245
+      },
+      "pair_distance_medians": {
+        "same_fine": 7.48384169241957,
+        "same_coarse_not_fine": 7.849809943059801,
+        "same_medium_not_fine": 7.6426786795634625,
+        "different_coarse": 7.940107092574126
+      },
+      "fine_over_different_coarse_ratio": 0.9425366188598044,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9886277164197478,
+      "hierarchical_order_holds": true
+    },
+    "v7_hyperbolic_canonical": {
+      "reference_neighbor_overlap_at_10": 0.041150000000000006,
+      "knn_purity": {
+        "20": 0.8786,
+        "80": 0.22645,
+        "200": 0.06395
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.249049030561568,
+        "same_coarse_not_fine": 1.3587010638452055,
+        "same_medium_not_fine": 1.3011976815419974,
+        "different_coarse": 1.3829704424339477
+      },
+      "fine_over_different_coarse_ratio": 0.9031639377363078,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9824512673271386,
+      "hierarchical_order_holds": true
+    },
+    "v8_hyperbolic_qc": {
+      "reference_neighbor_overlap_at_10": 0.02665,
+      "knn_purity": {
+        "20": 0.9068,
+        "80": 0.2424,
+        "200": 0.054
+      },
+      "pair_distance_medians": {
+        "same_fine": 7.606962838059355,
+        "same_coarse_not_fine": 8.66806809938934,
+        "same_medium_not_fine": 7.827801161507318,
+        "different_coarse": 9.60662292528356
+      },
+      "fine_over_different_coarse_ratio": 0.7918456774272546,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9023012734866434,
+      "hierarchical_order_holds": true
+    },
+    "v9_hyperbolic_shell": {
+      "reference_neighbor_overlap_at_10": 0.0216,
+      "knn_purity": {
+        "20": 0.85465,
+        "80": 0.1644,
+        "200": 0.0355
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.4843619335331126,
+        "same_coarse_not_fine": 1.5318838692624641,
+        "same_medium_not_fine": 1.5053042279048305,
+        "different_coarse": 1.5512254594332089
+      },
+      "fine_over_different_coarse_ratio": 0.9568963199427328,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9875314126304942,
+      "hierarchical_order_holds": true
+    },
+    "v10_hyperbolic_joint": {
+      "reference_neighbor_overlap_at_10": 0.02015,
+      "knn_purity": {
+        "20": 0.85985,
+        "80": 0.1589,
+        "200": 0.0328
+      },
+      "pair_distance_medians": {
+        "same_fine": 6.237975095395097,
+        "same_coarse_not_fine": 7.2809669193551985,
+        "same_medium_not_fine": 6.509801674726767,
+        "different_coarse": 8.238483593353726
+      },
+      "fine_over_different_coarse_ratio": 0.7571751554409225,
+      "coarse_not_fine_over_different_coarse_ratio": 0.8837751312910316,
+      "hierarchical_order_holds": true
+    },
+    "v11_hyperbolic_radial": {
+      "reference_neighbor_overlap_at_10": 0.0351,
+      "knn_purity": {
+        "20": 0.91185,
+        "80": 0.27145,
+        "200": 0.06915
+      },
+      "pair_distance_medians": {
+        "same_fine": 4.81765811319782,
+        "same_coarse_not_fine": 5.4498329503463525,
+        "same_medium_not_fine": 5.083627208268784,
+        "different_coarse": 8.74250881387151
+      },
+      "fine_over_different_coarse_ratio": 0.5510612818089206,
+      "coarse_not_fine_over_different_coarse_ratio": 0.6233717421822035,
+      "hierarchical_order_holds": true
+    },
+    "v12_hyperbolic_radial_canonical": {
+      "reference_neighbor_overlap_at_10": 0.056299999999999996,
+      "knn_purity": {
+        "20": 0.8774,
+        "80": 0.24305,
+        "200": 0.08785
+      },
+      "pair_distance_medians": {
+        "same_fine": 0.9489295193275429,
+        "same_coarse_not_fine": 1.1289173471979397,
+        "same_medium_not_fine": 1.006674022786818,
+        "different_coarse": 1.9255533928766109
+      },
+      "fine_over_different_coarse_ratio": 0.49280872856499913,
+      "coarse_not_fine_over_different_coarse_ratio": 0.5862820274806477,
+      "hierarchical_order_holds": true
+    },
+    "v13_hyperbolic_candidate_radial_canonical": {
+      "reference_neighbor_overlap_at_10": 0.0562,
+      "knn_purity": {
+        "20": 0.8756,
+        "80": 0.243,
+        "200": 0.0875
+      },
+      "pair_distance_medians": {
+        "same_fine": 0.9463869014663464,
+        "same_coarse_not_fine": 1.1244392770756013,
+        "same_medium_not_fine": 1.0040433043284196,
+        "different_coarse": 1.9426187157652997
+      },
+      "fine_over_different_coarse_ratio": 0.4871706906692263,
+      "coarse_not_fine_over_different_coarse_ratio": 0.5788265437526301,
+      "hierarchical_order_holds": true
+    },
+    "v14_hyperbolic_disentangled_canonical": {
+      "reference_neighbor_overlap_at_10": 0.03775,
+      "knn_purity": {
+        "20": 0.86795,
+        "80": 0.19775,
+        "200": 0.0544
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.2227700167192794,
+        "same_coarse_not_fine": 1.3484809411268543,
+        "same_medium_not_fine": 1.2674894502323921,
+        "different_coarse": 1.440181472709825
+      },
+      "fine_over_different_coarse_ratio": 0.8490388467632018,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9363270995214039,
+      "hierarchical_order_holds": true
+    },
+    "v15_hyperbolic_disentangled_natural": {
+      "reference_neighbor_overlap_at_10": 0.037950000000000005,
+      "knn_purity": {
+        "20": 0.90495,
+        "80": 0.24605,
+        "200": 0.06445
+      },
+      "pair_distance_medians": {
+        "same_fine": 9.624942742086843,
+        "same_coarse_not_fine": 10.366765088552652,
+        "same_medium_not_fine": 9.794101857414477,
+        "different_coarse": 12.562403257937408
+      },
+      "fine_over_different_coarse_ratio": 0.7661704965572916,
+      "coarse_not_fine_over_different_coarse_ratio": 0.8252214863427929,
+      "hierarchical_order_holds": true
+    },
+    "v16_hyperbolic_additive_disentangled_natural": {
+      "reference_neighbor_overlap_at_10": 0.03875,
+      "knn_purity": {
+        "20": 0.9122,
+        "80": 0.269,
+        "200": 0.07005
+      },
+      "pair_distance_medians": {
+        "same_fine": 11.07308261999951,
+        "same_coarse_not_fine": 12.052401691480753,
+        "same_medium_not_fine": 11.306999199978481,
+        "different_coarse": 14.969895994360742
+      },
+      "fine_over_different_coarse_ratio": 0.7396900168291626,
+      "coarse_not_fine_over_different_coarse_ratio": 0.8051092469861495,
+      "hierarchical_order_holds": true
+    },
+    "v17_hyperbolic_additive_disentangled_canonical": {
+      "reference_neighbor_overlap_at_10": 0.03995,
+      "knn_purity": {
+        "20": 0.87495,
+        "80": 0.2212,
+        "200": 0.0615
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.1735868469136232,
+        "same_coarse_not_fine": 1.3326949019490342,
+        "same_medium_not_fine": 1.2229708970998097,
+        "different_coarse": 1.5085101198566784
+      },
+      "fine_over_different_coarse_ratio": 0.7779774437476921,
+      "coarse_not_fine_over_different_coarse_ratio": 0.883451084886094,
+      "hierarchical_order_holds": true
+    },
+    "v18_hyperbolic_radial_base_additive": {
+      "reference_neighbor_overlap_at_10": 0.039049999999999994,
+      "knn_purity": {
+        "20": 0.91155,
+        "80": 0.28325,
+        "200": 0.0731
+      },
+      "pair_distance_medians": {
+        "same_fine": 7.893699557729671,
+        "same_coarse_not_fine": 8.293873962263726,
+        "same_medium_not_fine": 8.047991483051048,
+        "different_coarse": 8.4603329462494
+      },
+      "fine_over_different_coarse_ratio": 0.9330246939311145,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9803247714902913,
+      "hierarchical_order_holds": true
+    },
+    "v19_hyperbolic_decoupled_additive": {
+      "reference_neighbor_overlap_at_10": 0.039450000000000006,
+      "knn_purity": {
+        "20": 0.90555,
+        "80": 0.2769,
+        "200": 0.0728
+      },
+      "pair_distance_medians": {
+        "same_fine": 7.241167718956199,
+        "same_coarse_not_fine": 7.616772405513025,
+        "same_medium_not_fine": 7.4386419034111535,
+        "different_coarse": 7.677596352741368
+      },
+      "fine_over_different_coarse_ratio": 0.9431555640940492,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9920777357347492,
+      "hierarchical_order_holds": true
+    },
+    "v20_hyperbolic_full_support_additive": {
+      "reference_neighbor_overlap_at_10": 0.0387,
+      "knn_purity": {
+        "20": 0.9124,
+        "80": 0.28185,
+        "200": 0.0735
+      },
+      "pair_distance_medians": {
+        "same_fine": 7.724408329120012,
+        "same_coarse_not_fine": 8.138825957559204,
+        "same_medium_not_fine": 7.897644429308251,
+        "different_coarse": 8.303327182511902
+      },
+      "fine_over_different_coarse_ratio": 0.9302786894136625,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9801885170442082,
+      "hierarchical_order_holds": true
+    },
+    "v21_hyperbolic_view_fusion": {
+      "reference_neighbor_overlap_at_10": 0.0493,
+      "knn_purity": {
+        "20": 0.86185,
+        "80": 0.22035,
+        "200": 0.06695
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.3093919628790636,
+        "same_coarse_not_fine": 1.5391776134600126,
+        "same_medium_not_fine": 1.4401495260744965,
+        "different_coarse": 1.5476515087860334
+      },
+      "fine_over_different_coarse_ratio": 0.8460509070973873,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9945246747876286,
+      "hierarchical_order_holds": true
+    },
+    "v22_hyperbolic_view_fusion_radial": {
+      "reference_neighbor_overlap_at_10": 0.03075,
+      "knn_purity": {
+        "20": 0.8517,
+        "80": 0.19735,
+        "200": 0.04625
+      },
+      "pair_distance_medians": {
+        "same_fine": 3.4927391573336495,
+        "same_coarse_not_fine": 4.04076556340518,
+        "same_medium_not_fine": 3.348947094239558,
+        "different_coarse": 4.459892879903043
+      },
+      "fine_over_different_coarse_ratio": 0.7831441811242742,
+      "coarse_not_fine_over_different_coarse_ratio": 0.906023008223692,
+      "hierarchical_order_holds": true
+    },
+    "v23_hyperbolic_view_fusion_self_ranked": {
+      "reference_neighbor_overlap_at_10": 0.040650000000000006,
+      "knn_purity": {
+        "20": 0.8559,
+        "80": 0.1973,
+        "200": 0.05665
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.3526470501231918,
+        "same_coarse_not_fine": 1.5344374676976673,
+        "same_medium_not_fine": 1.45774749428236,
+        "different_coarse": 1.5544450002572627
+      },
+      "fine_over_different_coarse_ratio": 0.8701800642025461,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9871288256861555,
+      "hierarchical_order_holds": true
+    },
+    "v24_hyperbolic_view_fusion_residual": {
+      "reference_neighbor_overlap_at_10": 0.03595,
+      "knn_purity": {
+        "20": 0.82825,
+        "80": 0.1782,
+        "200": 0.04675
+      },
+      "pair_distance_medians": {
+        "same_fine": 4.412277986492326,
+        "same_coarse_not_fine": 4.526354903759742,
+        "same_medium_not_fine": 4.473456311793032,
+        "different_coarse": 4.458290820057878
+      },
+      "fine_over_different_coarse_ratio": 0.989679266018596,
+      "coarse_not_fine_over_different_coarse_ratio": 1.0152668559430091,
+      "hierarchical_order_holds": false
+    },
+    "v25_hyperbolic_view_fusion_stopgrad_prototype": {
+      "reference_neighbor_overlap_at_10": 0.02955,
+      "knn_purity": {
+        "20": 0.86075,
+        "80": 0.1965,
+        "200": 0.0445
+      },
+      "pair_distance_medians": {
+        "same_fine": 0.9316444503606273,
+        "same_coarse_not_fine": 1.419909293556738,
+        "same_medium_not_fine": 1.0625668446107632,
+        "different_coarse": 1.529549084316503
+      },
+      "fine_over_different_coarse_ratio": 0.6090974522579271,
+      "coarse_not_fine_over_different_coarse_ratio": 0.928318880457008,
+      "hierarchical_order_holds": true
+    },
+    "v26_hyperbolic_view_fusion_dual_prototype": {
+      "reference_neighbor_overlap_at_10": 0.03735,
+      "knn_purity": {
+        "20": 0.86185,
+        "80": 0.1961,
+        "200": 0.04885
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.2227497795104398,
+        "same_coarse_not_fine": 1.5271198766211462,
+        "same_medium_not_fine": 1.3714504856051615,
+        "different_coarse": 1.5721461095804743
+      },
+      "fine_over_different_coarse_ratio": 0.7777583597727628,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9713600201120345,
+      "hierarchical_order_holds": true
+    },
+    "v27_hyperbolic_view_fusion_dual_geometry": {
+      "reference_neighbor_overlap_at_10": 0.060450000000000004,
+      "knn_purity": {
+        "20": 0.86055,
+        "80": 0.22195,
+        "200": 0.07905
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.3378131117139769,
+        "same_coarse_not_fine": 1.445298429462655,
+        "same_medium_not_fine": 1.4095830623044807,
+        "different_coarse": 1.463115401086512
+      },
+      "fine_over_different_coarse_ratio": 0.914359257458786,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9878225794010328,
+      "hierarchical_order_holds": true
+    },
+    "v28_hyperbolic_view_fusion_dual_geometry_poe": {
+      "reference_neighbor_overlap_at_10": 0.06609999999999999,
+      "knn_purity": {
+        "20": 0.86135,
+        "80": 0.2296,
+        "200": 0.0888
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.3526608780855711,
+        "same_coarse_not_fine": 1.440151558370711,
+        "same_medium_not_fine": 1.4157052277838411,
+        "different_coarse": 1.4542944250815506
+      },
+      "fine_over_different_coarse_ratio": 0.9301148754728394,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9902751007863854,
+      "hierarchical_order_holds": true
+    },
+    "v29_hyperbolic_view_fusion_v3faithful_dual_geometry": {
+      "reference_neighbor_overlap_at_10": 0.06075,
+      "knn_purity": {
+        "20": 0.8615,
+        "80": 0.2228,
+        "200": 0.07955
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.3361374521801321,
+        "same_coarse_not_fine": 1.444523540538033,
+        "same_medium_not_fine": 1.4084334330732564,
+        "different_coarse": 1.4624229069442505
+      },
+      "fine_over_different_coarse_ratio": 0.9136464191278341,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9877604718024977,
+      "hierarchical_order_holds": true
+    },
+    "v30_hyperbolic_view_fusion_radial_prototype_dual_geometry": {
+      "reference_neighbor_overlap_at_10": 0.06634999999999999,
+      "knn_purity": {
+        "20": 0.8634,
+        "80": 0.228,
+        "200": 0.08725
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.3628003244367677,
+        "same_coarse_not_fine": 1.453513985715417,
+        "same_medium_not_fine": 1.4266772461730304,
+        "different_coarse": 1.4725416126934232
+      },
+      "fine_over_different_coarse_ratio": 0.925474915404307,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9870783774027255,
+      "hierarchical_order_holds": true
+    },
+    "v31_hyperbolic_view_fusion_tri_prototype_dual_geometry": {
+      "reference_neighbor_overlap_at_10": 0.0587,
+      "knn_purity": {
+        "20": 0.86485,
+        "80": 0.22565,
+        "200": 0.07885
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.3269726234612984,
+        "same_coarse_not_fine": 1.450439424331131,
+        "same_medium_not_fine": 1.406598839074691,
+        "different_coarse": 1.475300898340401
+      },
+      "fine_over_different_coarse_ratio": 0.8994589679664939,
+      "coarse_not_fine_over_different_coarse_ratio": 0.983148201131554,
+      "hierarchical_order_holds": true
+    },
+    "v32_hyperbolic_view_fusion_radial_modulated_fused_dual_geometry": {
+      "reference_neighbor_overlap_at_10": 0.0503,
+      "knn_purity": {
+        "20": 0.8613,
+        "80": 0.21175,
+        "200": 0.06875
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.265667737489311,
+        "same_coarse_not_fine": 1.4031705371636347,
+        "same_medium_not_fine": 1.36495194485704,
+        "different_coarse": 1.427987865243313
+      },
+      "fine_over_different_coarse_ratio": 0.8863294768080229,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9826207710277359,
+      "hierarchical_order_holds": true
+    },
+    "v33_hyperbolic_view_fusion_normalized_table_prototype_dual_geometry": {
+      "reference_neighbor_overlap_at_10": 0.0653,
+      "knn_purity": {
+        "20": 0.8652,
+        "80": 0.2299,
+        "200": 0.0869
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.3437368803306398,
+        "same_coarse_not_fine": 1.4384549602313905,
+        "same_medium_not_fine": 1.4080462890574643,
+        "different_coarse": 1.4594492988685213
+      },
+      "fine_over_different_coarse_ratio": 0.9207150131028253,
+      "coarse_not_fine_over_different_coarse_ratio": 0.985614890045576,
+      "hierarchical_order_holds": true
+    }
+  }
+}
