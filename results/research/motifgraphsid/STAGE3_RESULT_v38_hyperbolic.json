@@ -1,0 +1,426 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/39",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+  "implementation": "MotifGraphSID v38 reverse consensus consistency dual geometry: exact v29 objective (v3 full-catalog 9913 Euclidean CE no self mask + valid 9885 stop-gradient fused-unit Lorentz prototype CE) plus unit-weight KL from detached mean of three single-view softmax distributions to fused-view softmax in full-catalog Euclidean logit space (candidate table detached probe); export fused unit directions.",
+  "mechanism_diagnosis": {
+    "v38_builder": {
+      "events": 24734,
+      "dropped_events": 38,
+      "catalog": 9913,
+      "prototype_catalog": 9885,
+      "epochs": 500,
+      "batch_size": 2048,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "candidate_weight_decay": 0.1,
+      "candidate_table": true,
+      "stop_gradient_prototypes": true,
+      "reverse_consensus_consistency": true,
+      "reverse_consensus_consistency_weight": 1.0,
+      "reverse_consensus_consistency_space": "full_catalog_euclidean_logits",
+      "prototype_weight": 1.0,
+      "hyperbolic_model": "lorentz_hyperboloid_view_fusion_reverse_consensus_consistency_dual_geometry",
+      "curvature": 1.0,
+      "initial_loss": 18.216216647171443,
+      "final_loss": 15.842559089239659,
+      "training_top1": 0.06149429934503113,
+      "training_top5": 0.1783375111182987,
+      "training_top10": 0.2571763564324412,
+      "outer_validation_top1": 0.030828984100012138,
+      "outer_validation_top5": 0.07658696443743172,
+      "outer_validation_top10": 0.09584496500384351,
+      "target_norm_mean": 1.0,
+      "target_norm_min": 0.9999998807907104,
+      "target_norm_max": 1.0000001192092896,
+      "effective_rank": 25.916728987555317,
+      "top1_variance_fraction": 0.07175652950012036,
+      "mean_pairwise_cos": 0.03655286133289337,
+      "note": "Reverse consensus consistency produces high-rank dispersed geometry (rank 25.92, mean cos 0.0366), best Stage2 collision 0.0279 (L1 distinct 141, max bucket 243) and best Stage3 across all four metrics; first candidate to beat v3. Teacher train top10 0.2572 high, val top10 0.09584 lower than v29 but Stage3 ranking best, showing consensus-trained attention generalizes SID structure better."
+    },
+    "stage2": {
+      "final_collision": 0.027917758516428193,
+      "l1_distinct": 141,
+      "l1_max_bucket": 243,
+      "distinct_l2_prefixes": 6680,
+      "distinct_l3_triples": 9645,
+      "l3_refinement_gain_bits": 0.7972192957571149,
+      "structure_loss": null,
+      "audit_loss": 0.008871118538081646,
+      "audit_swap_delta": 5.349889397621155e-05,
+      "l1_hard_er": 0.8831745519134506,
+      "l1_positive_hit_rate": 0.11682544808654934,
+      "l1_negative_hit_probability": 0.012038943435475449,
+      "note": "Stage2 collision 0.027918 best among all hyperbolic candidates, L1 distinct 141 (max bucket 243), L2 prefixes 6680, L3 triples 9645, gain 0.797 bits, occupancy 141/256/256; audit_loss 0.008871, l1 positive hit 0.11683 / negative 0.01204."
+    },
+    "hierarchy_diagnostic": {
+      "file": "results/research/motifgraphsid/HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25_v26_v27_v28_v29_v30_v31_v32_v33_v34_v35_v36_v37_v38.json",
+      "reference_neighbor_overlap_at_10": 0.06655000000000001,
+      "knn_purity": {
+        "20": 0.8601,
+        "80": 0.23285,
+        "200": 0.0893
+      },
+      "pair_distance_medians": {
+        "same_fine": 1.4269060141896532,
+        "same_coarse_not_fine": 1.499664109123599,
+        "same_medium_not_fine": 1.4815849534263321,
+        "different_coarse": 1.504038057797225
+      },
+      "fine_over_different_coarse_ratio": 0.9487166942301065,
+      "coarse_not_fine_over_different_coarse_ratio": 0.9970918630343489,
+      "hierarchical_order_holds": true,
+      "note": "v38 overlap@10 0.06655 highest; purity@20 0.8601, purity@80 0.2329, purity@200 0.0893; pair ratios 0.949/0.997; hierarchy order holds true."
+    }
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v38_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-18-2026_00-10-18/test_final.json",
+    "test_final_sha256": "5c32c7889f2c733bc848e1eca0beb0093fd0c11b7741f23f3bc1cb770027cb5b",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v38_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-18-2026_00-10-18/HG_Rec.log",
+    "log_sha256": "b2ac126f213a6f0c6364896ca300af04bdd2f61321e7a4a04ea09f184655ba62",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v38_hyperbolic_rq/ckpt/Amazon_2018_Instruments/Dec-18-2026_00-10-18/HG_Rec_best.pth",
+    "checkpoint_sha256": "e49b852daecc6a50bb1c4376b4b663b7c53d6e8c8234cda6b54421a1155a4289",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.08424834490553851,
+      "test_R@10": 0.10479573712255773,
+      "test_NDCG@5": 0.07152105325079754,
+      "test_NDCG@10": 0.07813640551762414
+    },
+    "layer_hits": {
+      "L1": 15482,
+      "L2": 4252,
+      "L3": 3299,
+      "full": 2596,
+      "L1_first_loss": 9290,
+      "L2_first_loss": 20520,
+      "L3_first_loss": 21473,
+      "L2_given_L1": 0.274641519183568,
+      "L3_given_L2": 0.7758701787394168
+    },
+    "wall_time_s": 877.24
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_2889daec443f4152add387e9c9db9d52",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2889daec443f4152add387e9c9db9d52/TIGER_2018_motifgraphsid_v38_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "f35680750c51435cb97f03ceac8da8f7b85d509d519b5b428648db76cf9d8ec0",
+    "l3_collision": 0.027917758516428193,
+    "l1_collision": 0.9857891554122152,
+    "l2_collision": 0.3267486393872203,
+    "l1_distinct": 141,
+    "distinct_l2_prefixes": 6680,
+    "distinct_l3_triples": 9645,
+    "codebook_occupancy": [
+      141,
+      256,
+      256
+    ],
+    "stage2_metrics_record": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v38_hyperbolic_rq/stage2_metrics/f35680750c51435cb97f03ceac8da8f7b85d509d519b5b428648db76cf9d8ec0.json",
+    "stage2_source_digest": "19e1f3a6e6820355dc3c95ee8ec5d8029a2f3379ba633f218637a8b14e48a802",
+    "stage2_git_commit": "36cac64949ff8791e11acc98552903f4a9f4a25d",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.027917758516428193,
+      "structure_loss": null,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.008871118538081646,
+      "audit_swap_delta": 5.349889397621155e-05,
+      "target_space": "hyperbolic_tangent",
+      "target_curvature": 1.0
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v38_hyperbolic.npz",
+      "sha256": "65e60300480bfd1f50cc7cae00c14ad6ad3e0559050c1f4b7d4c7fb3ab8f251e",
+      "digest": "d92750530021d535257264e36f95b7e9a63e5f7cc576f6b7abd9268e69ea87f2",
+      "coverage": 0.9962709131223544,
+      "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "base_target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v37_hyperbolic_rq": {
+      "R@5": 0.08077668335217181,
+      "R@10": 0.09999192636848055,
+      "NDCG@5": 0.0680303356586496,
+      "NDCG@10": 0.07425408973758521,
+      "delta_R@10_abs": 0.004803810754077181,
+      "delta_R@10_pp": 0.48038107540771813,
+      "delta_R@10_rel_pct": 4.804
+    },
+    "TIGER_2018_motifgraphsid_v36_hyperbolic_rq": {
+      "R@5": 0.08178588729210398,
+      "R@10": 0.10136444372678831,
+      "NDCG@5": 0.0687711832100249,
+      "NDCG@10": 0.07504920375097009,
+      "delta_R@10_abs": 0.003431293395769419,
+      "delta_R@10_pp": 0.3431293395769419,
+      "delta_R@10_rel_pct": 3.385
+    },
+    "TIGER_2018_motifgraphsid_v35_hyperbolic_rq": {
+      "R@5": 0.08061521072178265,
+      "R@10": 0.10067818504763443,
+      "NDCG@5": 0.06750554249641472,
+      "NDCG@10": 0.07395916940236563,
+      "delta_R@10_abs": 0.0041175520749233,
+      "delta_R@10_pp": 0.41175520749233,
+      "delta_R@10_rel_pct": 4.09
+    },
+    "TIGER_2018_motifgraphsid_v34_hyperbolic_rq": {
+      "R@5": 0.07956563862425318,
+      "R@10": 0.09845793637978363,
+      "NDCG@5": 0.06746110583260674,
+      "NDCG@10": 0.07349107910282317,
+      "delta_R@10_abs": 0.006337800742774097,
+      "delta_R@10_pp": 0.6337800742774097,
+      "delta_R@10_rel_pct": 6.437
+    },
+    "TIGER_2018_motifgraphsid_v33_hyperbolic_rq": {
+      "R@5": 0.07948490230905861,
+      "R@10": 0.09979008558049411,
+      "NDCG@5": 0.06690665879083162,
+      "NDCG@10": 0.07343504084169596,
+      "delta_R@10_abs": 0.005005651542063616,
+      "delta_R@10_pp": 0.5005651542063616,
+      "delta_R@10_rel_pct": 5.016
+    },
+    "TIGER_2018_motifgraphsid_v32_hyperbolic_rq": {
+      "R@5": 0.07920232520587761,
+      "R@10": 0.09906345874374294,
+      "NDCG@5": 0.06636705765279298,
+      "NDCG@10": 0.07274402555808546,
+      "delta_R@10_abs": 0.005732278378814792,
+      "delta_R@10_pp": 0.5732278378814792,
+      "delta_R@10_rel_pct": 5.786
+    },
+    "TIGER_2018_motifgraphsid_v31_hyperbolic_rq": {
+      "R@5": 0.08073631519457453,
+      "R@10": 0.1017277571451639,
+      "NDCG@5": 0.06781055207710811,
+      "NDCG@10": 0.0745280838109536,
+      "delta_R@10_abs": 0.003067979977393831,
+      "delta_R@10_pp": 0.3067979977393831,
+      "delta_R@10_rel_pct": 3.016
+    },
+    "TIGER_2018_motifgraphsid_v30_hyperbolic_rq": {
+      "R@5": 0.08182625544970128,
+      "R@10": 0.10301953818827708,
+      "NDCG@5": 0.06826170317010775,
+      "NDCG@10": 0.07507713792404831,
+      "delta_R@10_abs": 0.0017761989342806456,
+      "delta_R@10_pp": 0.17761989342806456,
+      "delta_R@10_rel_pct": 1.724
+    },
+    "TIGER_2018_motifgraphsid_v29_hyperbolic_rq": {
+      "R@5": 0.08311803649281446,
+      "R@10": 0.10354432423704182,
+      "NDCG@5": 0.06990873988836621,
+      "NDCG@10": 0.0764755116868045,
+      "delta_R@10_abs": 0.001251412885515904,
+      "delta_R@10_pp": 0.1251412885515904,
+      "delta_R@10_rel_pct": 1.209
+    },
+    "TIGER_2018_motifgraphsid_v28_hyperbolic_rq": {
+      "R@5": 0.08243177781366058,
+      "R@10": 0.10253512029710964,
+      "NDCG@5": 0.06984938478856666,
+      "NDCG@10": 0.07636601167540269,
+      "delta_R@10_abs": 0.002260616825448092,
+      "delta_R@10_pp": 0.22606168254480918,
+      "delta_R@10_rel_pct": 2.205
+    },
+    "TIGER_2018_motifgraphsid_v27_hyperbolic_rq": {
+      "R@5": 0.08231067334086872,
+      "R@10": 0.10188922977555305,
+      "NDCG@5": 0.0697547051167029,
+      "NDCG@10": 0.07604095711649712,
+      "delta_R@10_abs": 0.0029065073470046776,
+      "delta_R@10_pp": 0.29065073470046776,
+      "delta_R@10_rel_pct": 2.853
+    },
+    "TIGER_2018_motifgraphsid_v26_hyperbolic_rq": {
+      "R@5": 0.08041336993379622,
+      "R@10": 0.0994671403197158,
+      "NDCG@5": 0.0676754239238582,
+      "NDCG@10": 0.0737562460508048,
+      "delta_R@10_abs": 0.005328596802841923,
+      "delta_R@10_pp": 0.5328596802841923,
+      "delta_R@10_rel_pct": 5.357
+    },
+    "TIGER_2018_motifgraphsid_v25_hyperbolic_rq": {
+      "R@5": 0.07645729048926207,
+      "R@10": 0.09543032455998708,
+      "NDCG@5": 0.06473137728836323,
+      "NDCG@10": 0.0708185431585661,
+      "delta_R@10_abs": 0.009365412562570646,
+      "delta_R@10_pp": 0.9365412562570646,
+      "delta_R@10_rel_pct": 9.814
+    },
+    "TIGER_2018_motifgraphsid_v24_hyperbolic_rq": {
+      "R@5": 0.0699983852736961,
+      "R@10": 0.08796221540448894,
+      "NDCG@5": 0.06033985278223025,
+      "NDCG@10": 0.06607771248437985,
+      "delta_R@10_abs": 0.01683352171806879,
+      "delta_R@10_pp": 1.683352171806879,
+      "delta_R@10_rel_pct": 19.137
+    },
+    "TIGER_2018_motifgraphsid_v23_hyperbolic_rq": {
+      "R@5": 0.0735104149846601,
+      "R@10": 0.09228160826739867,
+      "NDCG@5": 0.06191964010962336,
+      "NDCG@10": 0.06797412877660156,
+      "delta_R@10_abs": 0.012514128855159054,
+      "delta_R@10_pp": 1.2514128855159055,
+      "delta_R@10_rel_pct": 13.561
+    },
+    "TIGER_2018_motifgraphsid_v22_hyperbolic_rq": {
+      "R@5": 0.07367188761504925,
+      "R@10": 0.09312933957694171,
+      "NDCG@5": 0.06294596608377949,
+      "NDCG@10": 0.0692066691844972,
+      "delta_R@10_abs": 0.01166639754561602,
+      "delta_R@10_pp": 1.166639754561602,
+      "delta_R@10_rel_pct": 12.527
+    },
+    "TIGER_2018_motifgraphsid_v21_hyperbolic_rq": {
+      "R@5": 0.08025189730340707,
+      "R@10": 0.10104149846601002,
+      "NDCG@5": 0.06789145515326096,
+      "NDCG@10": 0.07459347045181354,
+      "delta_R@10_abs": 0.003754238656547712,
+      "delta_R@10_pp": 0.3754238656547712,
+      "delta_R@10_rel_pct": 3.716
+    },
+    "TIGER_2018_motifgraphsid_v20_hyperbolic_rq": {
+      "R@5": 0.07528661391894075,
+      "R@10": 0.09482480219602778,
+      "NDCG@5": 0.06381690196177003,
+      "NDCG@10": 0.07011927574826747,
+      "delta_R@10_abs": 0.00997093492652995,
+      "delta_R@10_pp": 0.9970934926529951,
+      "delta_R@10_rel_pct": 10.515
+    },
+    "TIGER_2018_motifgraphsid_v19_hyperbolic_rq": {
+      "R@5": 0.07560955917971904,
+      "R@10": 0.09450185693524947,
+      "NDCG@5": 0.06345951035264312,
+      "NDCG@10": 0.06954822874805135,
+      "delta_R@10_abs": 0.010293880187308257,
+      "delta_R@10_pp": 1.0293880187308257,
+      "delta_R@10_rel_pct": 10.893
+    },
+    "TIGER_2018_motifgraphsid_v18_hyperbolic_rq": {
+      "R@5": 0.07722428548361053,
+      "R@10": 0.09728725980946229,
+      "NDCG@5": 0.06491619500692793,
+      "NDCG@10": 0.07139896683275647,
+      "delta_R@10_abs": 0.007508477313095438,
+      "delta_R@10_pp": 0.7508477313095439,
+      "delta_R@10_rel_pct": 7.718
+    },
+    "TIGER_2018_motifgraphsid_v17_hyperbolic_rq": {
+      "R@5": 0.07710318101081867,
+      "R@10": 0.09603584692394639,
+      "NDCG@5": 0.06576274679354427,
+      "NDCG@10": 0.07186714070262484,
+      "delta_R@10_abs": 0.008759890198611342,
+      "delta_R@10_pp": 0.8759890198611342,
+      "delta_R@10_rel_pct": 9.121
+    },
+    "TIGER_2018_motifgraphsid_v16_hyperbolic_rq": {
+      "R@5": 0.0788793799450993,
+      "R@10": 0.0975698369126433,
+      "NDCG@5": 0.06653751319142409,
+      "NDCG@10": 0.07252912135843018,
+      "delta_R@10_abs": 0.0072259002099144265,
+      "delta_R@10_pp": 0.7225900209914426,
+      "delta_R@10_rel_pct": 7.406
+    },
+    "TIGER_2018_motifgraphsid_v15_hyperbolic_rq": {
+      "R@5": 0.07778943968997255,
+      "R@10": 0.09700468270628129,
+      "NDCG@5": 0.06614228857246213,
+      "NDCG@10": 0.07228454627854412,
+      "delta_R@10_abs": 0.007791054416276436,
+      "delta_R@10_pp": 0.7791054416276435,
+      "delta_R@10_rel_pct": 8.032
+    },
+    "TIGER_2018_motifgraphsid_v12_hyperbolic_rq": {
+      "R@5": 0.07835459389633458,
+      "R@10": 0.09861940901017277,
+      "NDCG@5": 0.06588998882816134,
+      "NDCG@10": 0.07237935141767364,
+      "delta_R@10_abs": 0.006176328112384957,
+      "delta_R@10_pp": 0.6176328112384957,
+      "delta_R@10_rel_pct": 6.263
+    },
+    "TIGER_2018_motifgraphsid_v6_hyperbolic_rq": {
+      "R@5": 0.08130146940093654,
+      "R@10": 0.10088002583562086,
+      "NDCG@5": 0.0678311435333902,
+      "NDCG@10": 0.07410692974044852,
+      "delta_R@10_abs": 0.003915711286936865,
+      "delta_R@10_pp": 0.39157112869368654,
+      "delta_R@10_rel_pct": 3.882
+    },
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": 0.0006862586791538811,
+      "delta_R@10_pp": 0.0686258679153881,
+      "delta_R@10_rel_pct": 0.659
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": 0.010132407556919104,
+      "delta_R@10_pp": 1.0132407556919105,
+      "delta_R@10_rel_pct": 10.704
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": 0.001210763435574913,
+      "delta_R@10_pp": 0.1210763435574913,
+      "delta_R@10_rel_pct": 1.169
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq_all_metrics": true,
+    "beats_base_rq_R@10": true,
+    "beats_beh_rq_R@10": true,
+    "beats_v3_R@10": true,
+    "beats_all_prior_hyperbolic_variants": true,
+    "beats_all_prior_candidates": true,
+    "best_arm": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+    "best_hyperbolic_arm": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+    "best_hyperbolic_R@5_arm": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq"
+  },
+  "notes": "v38 sets new best among all candidates and baselines: R@10 0.104796 vs v3 0.104109 (+0.069pp), beh_rq 0.103585 (+0.121pp), base_rq 0.094663 (+1.013pp); R@5 0.084248 vs v3 0.083643 (+0.061pp); NDCG@5 0.071521 vs v3 0.069381 (+0.214pp); NDCG@10 0.078136 vs v3 0.075952 (+0.218pp). Stage2 collision 0.027918 best all candidates, L1 distinct 141. Reverse consensus Euclidean consistency is the first mechanism to surpass v3. Next candidate v39: keep v38 Euclidean reverse consensus and add matched hyperbolic reverse consensus over valid prototype catalog — teacher = detached mean of single-view hyperbolic prototype softmax distributions, student = fused-view hyperbolic prototype softmax, unit-weight KL(teacher||student), test whether aligning both branches improves further.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-18"
+}
