@@ -1,0 +1,311 @@
+{
+  "schema": "genrec.motifgraphsid.stage3_result/26",
+  "status": "finished",
+  "variant": "TIGER_2018_motifgraphsid_v25_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v25_hyperbolic_rq",
+  "implementation": "MotifGraphSID v25 stop-gradient prototype-aligned hyperbolic motif-view fusion: four motif diffusion views fused by masked attention ViewFusion; ranking compares fused anchor directions to stop-gradient catalog prototypes taken from the same fused item directions (self-excluded Lorentz distance; valid-only catalog 9885, events 24734, dropped 38); gradients flow only through anchor rows; export fused unit-norm tangent target.",
+  "mechanism_diagnosis": {
+    "v25_builder": {
+      "events": 24734,
+      "dropped_events": 38,
+      "catalog": 9885,
+      "epochs": 500,
+      "batch_size": 2048,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "candidate_table": false,
+      "stop_gradient_prototypes": true,
+      "hyperbolic_model": "lorentz_hyperboloid_view_fusion_stopgrad_prototype",
+      "curvature": 1.0,
+      "self_exclusion": true,
+      "initial_loss": 9.026626993421718,
+      "final_loss": 8.823248038156372,
+      "training_top1": 0.0223983181046333,
+      "training_top5": 0.055106331365731384,
+      "training_top10": 0.06222204253254629,
+      "outer_validation_top1": 0.01989948934100673,
+      "outer_validation_top5": 0.046405122801329336,
+      "outer_validation_top10": 0.05191699764934749,
+      "target_norm_mean": 1.0,
+      "target_norm_min": 0.9999998807907104,
+      "target_norm_max": 1.0000001192092896,
+      "effective_rank": 3.0160824879279584,
+      "top1_variance_fraction": 0.5193387137600579,
+      "mean_pairwise_cos": 0.16315598785877228,
+      "note": "Stop-gradient prototypes further collapsed fused directions (rank 3.02, mean cos 0.163, top1 variance 0.519) and teacher val top10 0.0519 below v23 0.0595, but Stage3 rebounded above v23/v24/v22 (R@10 0.0954) and near base_rq."
+    },
+    "stage2": {
+      "final_collision": 0.04888127393670627,
+      "l1_distinct": 48,
+      "l1_max_bucket": 834,
+      "distinct_l2_prefixes": 3584,
+      "distinct_l3_triples": 9437,
+      "l3_refinement_gain_bits": 2.0678133244694212,
+      "structure_loss": 6.874481550767086e-05,
+      "audit_loss": 0.0013749540084972978,
+      "audit_swap_delta": 5.1287002861499786e-05,
+      "quant_error": 0.045359180329716316,
+      "sid_effective_rank": 2.9487902494342784,
+      "l1_positive_hit_rate": 0.2078960116260294,
+      "l1_negative_hit_probability": 0.047656825592616026,
+      "note": "Worst Stage2 SID collapse: collision 0.048881, L1 distinct 48 (max bucket 834), L2 prefixes 3584, L3 triples 9437, occupancy 48/253/256; audit_loss 0.001375, structure_loss 0.0000687, quant_error 0.045 in-band, SID effective rank 2.95, no warnings; L3 gain 2.068 bits high due coarse collapse."
+    },
+    "hierarchy_diagnostic": {
+      "file": "results/research/motifgraphsid/HIERARCHY_DIAGNOSTIC_v3_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25.json",
+      "reference_neighbor_overlap_at_10": 0.02955,
+      "knn_purity": {
+        "20": 0.86075,
+        "80": 0.1965,
+        "200": 0.0445
+      },
+      "pair_distance_medians": {
+        "same_fine": 0.9316444503606273,
+        "same_coarse_not_fine": 1.419909293556738,
+        "same_medium_not_fine": 1.0625668446107632,
+        "different_coarse": 1.529549084316503
+      },
+      "fine_over_different_coarse_ratio": 0.6090974522579271,
+      "coarse_not_fine_over_different_coarse_ratio": 0.928318880457008,
+      "hierarchical_order_holds": true,
+      "note": "v25 overlap@10 0.02955 low (target collapsed) but hierarchy order holds true with strong pair ratios 0.609/0.928; purity@20 0.8608, purity@80 0.1965."
+    }
+  },
+  "stage3_protocol": {
+    "arm": "TIGER_2018_motifgraphsid_v25_hyperbolic_rq",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "deterministic": true,
+    "compile": false,
+    "count_only": true,
+    "completed_epochs": 150,
+    "final_test_executed": true
+  },
+  "stage3_run": {
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v25_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-17-2026_11-09-29/test_final.json",
+    "test_final_sha256": "a3b4607c2230549ec2932bdee93e80fb53089f29f3e4b660d9f7b393f5072a11",
+    "log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v25_hyperbolic_rq/logs/Amazon_2018_Instruments/Dec-17-2026_11-09-29/HG_Rec.log",
+    "log_sha256": "0c7331b29867d83e12c6a9ff598a1700407e58672ebe6d007b98bdc1a24d40b0",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v25_hyperbolic_rq/ckpt/Amazon_2018_Instruments/Dec-17-2026_11-09-29/HG_Rec_best.pth",
+    "checkpoint_sha256": "c6de47d5fe238cf0b5526a84c514cbb1454ff9481975706053f2178c92e5e370",
+    "n_eval": 24772,
+    "metrics": {
+      "test_R@5": 0.07645729048926207,
+      "test_R@10": 0.09543032455998708,
+      "test_NDCG@5": 0.06473137728836323,
+      "test_NDCG@10": 0.0708185431585661
+    },
+    "layer_hits": {
+      "L1": 22529,
+      "L2": 5585,
+      "L3": 3014,
+      "full": 2364,
+      "L1_first_loss": 2243,
+      "L2_first_loss": 19187,
+      "L3_first_loss": 21758,
+      "L2_given_L1": 0.2479027031825647,
+      "L3_given_L2": 0.5396598030438675
+    },
+    "wall_time_s": 871.781
+  },
+  "stage2_provenance": {
+    "run_id": "stage2_2a1c4aa29ad94cc7ac052652f745171b",
+    "result_item_sids": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2a1c4aa29ad94cc7ac052652f745171b/TIGER_2018_motifgraphsid_v25_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "c72afaeb327cd78c4319c23b7a6a9af841e79eb99a59170ae7a9621b2887b7bc",
+    "l3_collision": 0.04888127393670627,
+    "l1_collision": 0.9951622656722435,
+    "l2_collision": 0.6387825035275145,
+    "l1_distinct": 48,
+    "distinct_l2_prefixes": 3584,
+    "distinct_l3_triples": 9437,
+    "codebook_occupancy": [
+      48,
+      253,
+      256
+    ],
+    "stage2_metrics_record": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v25_hyperbolic_rq/stage2_metrics/c72afaeb327cd78c4319c23b7a6a9af841e79eb99a59170ae7a9621b2887b7bc.json",
+    "stage2_source_digest": "84790dbf008c4f7cc55d900d330d3fbf729ac6488f21562477869e84251345c8",
+    "stage2_git_commit": "3350429d41de1ea178b4a5759b5ff1d3fce0a7f3",
+    "stage2_dynamics": {
+      "final_epoch": 1000,
+      "final_collision": 0.04888127393670627,
+      "structure_loss": 6.874481550767086e-05,
+      "structure_weight": 0.05,
+      "structure_coverage": 0.9962709131223544,
+      "audit_loss": 0.0013749540084972978,
+      "audit_swap_delta": 5.1287002861499786e-05,
+      "target_space": "hyperbolic_tangent",
+      "target_curvature": 1.0
+    },
+    "target": {
+      "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v25_hyperbolic.npz",
+      "sha256": "370403aaf0e9e1d8e7ab41aef454c8ce70e5bf67fafe13e3a60e42174447ea1f",
+      "digest": "accb1e688ee3b665c8b761a9e912c6f2f7d3fa9e93207221c00492f25dd1d437",
+      "coverage": 0.9962709131223544,
+      "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "base_target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+    }
+  },
+  "comparisons": {
+    "TIGER_2018_motifgraphsid_v24_hyperbolic_rq": {
+      "R@5": 0.0699983852736961,
+      "R@10": 0.08796221540448894,
+      "NDCG@5": 0.06033985278223025,
+      "NDCG@10": 0.06607771248437985,
+      "delta_R@10_abs": 0.007468109155498143,
+      "delta_R@10_pp": 0.7468109155498143,
+      "delta_R@10_rel_pct": 8.49
+    },
+    "TIGER_2018_motifgraphsid_v23_hyperbolic_rq": {
+      "R@5": 0.0735104149846601,
+      "R@10": 0.09228160826739867,
+      "NDCG@5": 0.06191964010962336,
+      "NDCG@10": 0.06797412877660156,
+      "delta_R@10_abs": 0.0031487162925884077,
+      "delta_R@10_pp": 0.31487162925884077,
+      "delta_R@10_rel_pct": 3.412
+    },
+    "TIGER_2018_motifgraphsid_v22_hyperbolic_rq": {
+      "R@5": 0.07367188761504925,
+      "R@10": 0.09312933957694171,
+      "NDCG@5": 0.06294596608377949,
+      "NDCG@10": 0.0692066691844972,
+      "delta_R@10_abs": 0.0023009849830453732,
+      "delta_R@10_pp": 0.23009849830453732,
+      "delta_R@10_rel_pct": 2.471
+    },
+    "TIGER_2018_motifgraphsid_v21_hyperbolic_rq": {
+      "R@5": 0.08025189730340707,
+      "R@10": 0.10104149846601002,
+      "NDCG@5": 0.06789145515326096,
+      "NDCG@10": 0.07459347045181354,
+      "delta_R@10_abs": -0.005611173906022934,
+      "delta_R@10_pp": -0.5611173906022935,
+      "delta_R@10_rel_pct": -5.553
+    },
+    "TIGER_2018_motifgraphsid_v20_hyperbolic_rq": {
+      "R@5": 0.07528661391894075,
+      "R@10": 0.09482480219602778,
+      "NDCG@5": 0.06381690196177003,
+      "NDCG@10": 0.07011927574826747,
+      "delta_R@10_abs": 0.0006055223639593044,
+      "delta_R@10_pp": 0.06055223639593044,
+      "delta_R@10_rel_pct": 0.639
+    },
+    "TIGER_2018_motifgraphsid_v19_hyperbolic_rq": {
+      "R@5": 0.07560955917971904,
+      "R@10": 0.09450185693524947,
+      "NDCG@5": 0.06345951035264312,
+      "NDCG@10": 0.06954822874805135,
+      "delta_R@10_abs": 0.0009284676247376111,
+      "delta_R@10_pp": 0.09284676247376111,
+      "delta_R@10_rel_pct": 0.982
+    },
+    "TIGER_2018_motifgraphsid_v18_hyperbolic_rq": {
+      "R@5": 0.07722428548361053,
+      "R@10": 0.09728725980946229,
+      "NDCG@5": 0.06491619500692793,
+      "NDCG@10": 0.07139896683275647,
+      "delta_R@10_abs": -0.0018569352494752084,
+      "delta_R@10_pp": -0.18569352494752084,
+      "delta_R@10_rel_pct": -1.909
+    },
+    "TIGER_2018_motifgraphsid_v17_hyperbolic_rq": {
+      "R@5": 0.07710318101081867,
+      "R@10": 0.09603584692394639,
+      "NDCG@5": 0.06576274679354427,
+      "NDCG@10": 0.07186714070262484,
+      "delta_R@10_abs": -0.0006055223639593044,
+      "delta_R@10_pp": -0.06055223639593044,
+      "delta_R@10_rel_pct": -0.631
+    },
+    "TIGER_2018_motifgraphsid_v16_hyperbolic_rq": {
+      "R@5": 0.0788793799450993,
+      "R@10": 0.0975698369126433,
+      "NDCG@5": 0.06653751319142409,
+      "NDCG@10": 0.07252912135843018,
+      "delta_R@10_abs": -0.00213951235265622,
+      "delta_R@10_pp": -0.213951235265622,
+      "delta_R@10_rel_pct": -2.193
+    },
+    "TIGER_2018_motifgraphsid_v15_hyperbolic_rq": {
+      "R@5": 0.07778943968997255,
+      "R@10": 0.09700468270628129,
+      "NDCG@5": 0.06614228857246213,
+      "NDCG@10": 0.07228454627854412,
+      "delta_R@10_abs": -0.0015743581462942108,
+      "delta_R@10_pp": -0.15743581462942108,
+      "delta_R@10_rel_pct": -1.623
+    },
+    "TIGER_2018_motifgraphsid_v12_hyperbolic_rq": {
+      "R@5": 0.07835459389633458,
+      "R@10": 0.09861940901017277,
+      "NDCG@5": 0.06588998882816134,
+      "NDCG@10": 0.07237935141767364,
+      "delta_R@10_abs": -0.003189084450185689,
+      "delta_R@10_pp": -0.3189084450185689,
+      "delta_R@10_rel_pct": -3.234
+    },
+    "TIGER_2018_motifgraphsid_v6_hyperbolic_rq": {
+      "R@5": 0.08130146940093654,
+      "R@10": 0.10088002583562086,
+      "NDCG@5": 0.0678311435333902,
+      "NDCG@10": 0.07410692974044852,
+      "delta_R@10_abs": -0.005449701275633781,
+      "delta_R@10_pp": -0.544970127563378,
+      "delta_R@10_rel_pct": -5.402
+    },
+    "TIGER_2018_motifgraphsid_v3_rq": {
+      "R@5": 0.0836428225415792,
+      "R@10": 0.10410947844340385,
+      "NDCG@5": 0.06938098967361209,
+      "NDCG@10": 0.07595187988118014,
+      "delta_R@10_abs": -0.008679153883416765,
+      "delta_R@10_pp": -0.8679153883416766,
+      "delta_R@10_rel_pct": -8.337
+    },
+    "TIGER_2018_base_rq": {
+      "R@5": 0.07649765864685935,
+      "R@10": 0.09466332956563862,
+      "NDCG@5": 0.06460717727512241,
+      "NDCG@10": 0.07048383710804915,
+      "delta_R@10_abs": 0.0007669949943484577,
+      "delta_R@10_pp": 0.07669949943484577,
+      "delta_R@10_rel_pct": 0.81
+    },
+    "TIGER_2018_beh_rq": {
+      "R@5": 0.08271435491684159,
+      "R@10": 0.10358497368698281,
+      "NDCG@5": 0.06990280111506136,
+      "NDCG@10": 0.07657779538106287,
+      "delta_R@10_abs": -0.008154649126995733,
+      "delta_R@10_pp": -0.8154649126995733,
+      "delta_R@10_rel_pct": -7.872
+    }
+  },
+  "verdict": {
+    "passes_final_acceptance_R@10_gt_0.065": true,
+    "beats_base_rq_all_metrics": false,
+    "beats_base_rq_R@10": true,
+    "beats_beh_rq_R@10": false,
+    "beats_v24_R@10": true,
+    "beats_v23_R@10": true,
+    "beats_v22_R@10": true,
+    "beats_v21_R@10": false,
+    "beats_v6_R@10": false,
+    "beats_v3_R@10": false,
+    "rejected_relative_to_v21_v6_v3_and_beh_rq": true,
+    "best_hyperbolic_arm": "TIGER_2018_motifgraphsid_v21_hyperbolic_rq",
+    "best_hyperbolic_R@5_arm": "TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+    "best_hyperbolic_canonical_arm": "TIGER_2018_motifgraphsid_v12_hyperbolic_rq",
+    "best_additive_natural_arm": "TIGER_2018_motifgraphsid_v16_hyperbolic_rq",
+    "best_arm": "TIGER_2018_motifgraphsid_v3_rq"
+  },
+  "notes": "v25 stop-gradient prototypes beat base_rq on R@10 (+0.077pp), NDCG@5 (+0.012pp), NDCG@10 (+0.034pp), R@5 marginally below (-0.004pp), and rebounded vs v24 (+0.747pp R@10), v23 (+0.315pp), v22 (+0.230pp); yet still below v21 (-0.561pp), v6 (-0.545pp), v3 (-0.868pp). Stage2 SID collapse worsened (collision 0.0489, L1 48) while Stage3 improved, showing stop-gradient anchor-only training preserves some Stage3 signal without per-item residual overfit. Next hypothesis v26: dual-prototype hyperbolic view fusion — restore v21 candidate-table ranking loss AND add stop-gradient fused-prototype ranking loss with equal unit weight (sum/average of two cross-entropies, no new hyperparameter) so candidate table provides discriminative prototypes while stop-gradient prototypes keep fused target geometry aligned, exporting fused unit directions; test whether combined teacher recovers v21 R@10 and v25 hierarchy stability.",
+  "read_stage3_scores": true,
+  "recorded_at": "2026-12-17"
+}
