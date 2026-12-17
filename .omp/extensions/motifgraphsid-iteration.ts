@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 const STATE_REL = ".omp/motifgraphsid-loop-state.json";
-const DEFAULT_MAX_ITERATIONS = 50;
+const DEFAULT_MAX_ITERATIONS = 100;
 const HISTORY_LIMIT = 20;
 
 interface LoopState {
