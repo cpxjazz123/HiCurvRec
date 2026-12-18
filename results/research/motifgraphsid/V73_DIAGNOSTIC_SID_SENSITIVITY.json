@@ -1,0 +1,1542 @@
+{
+  "schema": "genrec.motifgraphsid.v73_sid_stage3_sensitivity_diagnostic/1",
+  "scope": "diagnostic_only_no_formal_training",
+  "leakage_boundary": {
+    "test_parquet_used": false,
+    "training_fusion_events_used_for_reference": false,
+    "reference_baseline": "v41 Stage3/SID/target",
+    "valid_target_items": 9885
+  },
+  "reference_v41": {
+    "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+    "result_json": "results/research/motifgraphsid/STAGE3_RESULT_v41_hyperbolic.json",
+    "result_json_sha256": "5a91aba056377dc2d68c00d830075a15515969216df84d2b6465194214a8e9b7",
+    "sid_sha256": "6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16",
+    "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+    "stage3": {
+      "metrics": {
+        "test_R@5": 0.08473276279670595,
+        "test_R@10": 0.10616825448086549,
+        "test_NDCG@5": 0.07100716606892374,
+        "test_NDCG@10": 0.07792759755338928
+      },
+      "layer_hits": {
+        "L1": 16048,
+        "L2": 4351,
+        "L3": 3350,
+        "full": 2630,
+        "L1_first_loss": 8724,
+        "L2_first_loss": 20421,
+        "L3_first_loss": 21422,
+        "L2_given_L1": 0.27112412761714855,
+        "L3_given_L2": 0.7699379452999311
+      },
+      "n_eval": 24772,
+      "L1_rate": 0.6478281931212659,
+      "L2_given_L1": 0.27112412761714855,
+      "L3_given_L2": 0.7699379452999311,
+      "full_given_L3": 0.7850746268656716,
+      "full_rate": 0.10616825448086549,
+      "L1_first_loss_fraction": 0.35217180687873406
+    }
+  },
+  "candidates": {
+    "v38": {
+      "arm": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+      "result_json": "results/research/motifgraphsid/STAGE3_RESULT_v38_hyperbolic.json",
+      "result_json_sha256": "711dac8787e6281a0a651099bd83df0aedc5ef60676dac073329d75ac459ea21",
+      "sid_sha256": "f35680750c51435cb97f03ceac8da8f7b85d509d519b5b428648db76cf9d8ec0",
+      "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v38_hyperbolic.npz",
+      "target_sha256": "65e60300480bfd1f50cc7cae00c14ad6ad3e0559050c1f4b7d4c7fb3ab8f251e",
+      "sid_vs_v41": {
+        "L1": {
+          "nmi": 0.6650297447869243,
+          "ari": 0.3790769852629062,
+          "same_prefix_fraction": 0.03075366717248356,
+          "prefix_groups": 141,
+          "partition": {
+            "n_groups": 141,
+            "n_singletons": 3,
+            "largest_fraction": 0.024481537683358624,
+            "max_bucket": 242,
+            "p90_group_size": 158.0,
+            "pair_fraction": 0.011638005415167997,
+            "entropy_bits": 6.698354653572753
+          }
+        },
+        "L2": {
+          "nmi": 0.9387429257406761,
+          "ari": 0.1256837128359283,
+          "same_prefix_fraction": 0.00010116337885685381,
+          "prefix_groups": 6660,
+          "partition": {
+            "n_groups": 6660,
+            "n_singletons": 4860,
+            "largest_fraction": 0.005361659079413252,
+            "max_bucket": 53,
+            "p90_group_size": 2.0,
+            "pair_fraction": 0.00017841764672528083,
+            "entropy_bits": 12.411255569097936
+          }
+        },
+        "L3": {
+          "nmi": 0.9959990056406132,
+          "ari": 0.23828947436049328,
+          "same_prefix_fraction": 0.0,
+          "prefix_groups": 9610,
+          "partition": {
+            "n_groups": 9610,
+            "n_singletons": 9404,
+            "largest_fraction": 0.0010116337885685382,
+            "max_bucket": 10,
+            "p90_group_size": 1.0,
+            "pair_fraction": 8.556514035241783e-06,
+            "entropy_bits": 13.207284062009082
+          }
+        }
+      },
+      "same_full4_fraction": 0.0,
+      "conditional_structure": {
+        "L1_groups": 141,
+        "L2_groups": 6660,
+        "H_L1_bits": 6.698354653572753,
+        "H_L2_bits": 12.411255569097936,
+        "H_L3_bits": 13.207284062009082,
+        "H_L2_given_L1_bits": 5.712900915525182,
+        "H_L3_given_L2_bits": 0.7960284929111463,
+        "L1_children_mean": 47.234042553191486,
+        "L1_children_max": 121,
+        "L2_children_mean": 1.442942942942943,
+        "L2_children_max": 34,
+        "L2_singleton_L3_child_fraction": 0.737987987987988
+      },
+      "target_vs_v41": {
+        "target_sha256": "65e60300480bfd1f50cc7cae00c14ad6ad3e0559050c1f4b7d4c7fb3ab8f251e",
+        "same_target_bytes": false,
+        "cosine_mean": 0.9612255596130275,
+        "cosine_std": 0.030216412932251812,
+        "cosine_min": 0.3594096256438561,
+        "cosine_p05": 0.9062064953680499,
+        "cosine_p95": 0.9870842610429533,
+        "l2_distance_mean": 0.2649838328361511,
+        "top10_overlap": 0.7413758219524532,
+        "top50_overlap": 0.7881719777440567,
+        "neighbor_rank_shift": {
+          "reference_top1_rank_mean": 2.211836115326252,
+          "reference_top1_rank_median": 1.0,
+          "reference_top10_rank_mean": 9.424137582195245,
+          "reference_top10_rank_median": 7.4,
+          "reference_top10_rank_p90": 14.2
+        },
+        "geometry": {
+          "valid_count": 9885,
+          "norm_mean": 1.0,
+          "norm_std": 3.7835278021702834e-08,
+          "norm_min": 0.9999998807907104,
+          "norm_max": 1.0000001192092896,
+          "mean_pairwise_cos": 0.03655285994528712,
+          "effective_rank": 25.916728996522107,
+          "top1_variance_fraction": 0.07175652949250415
+        },
+        "neighbor_cosine_mean_top10": 0.7618128657341003
+      },
+      "stage2_trajectory": {
+        "source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2889daec443f4152add387e9c9db9d52/TIGER_2018_motifgraphsid_v38_hyperbolic_rq/result/logs/training_metrics.jsonl",
+        "selected_epochs": [
+          {
+            "epoch": 50,
+            "raw_unique": 5645,
+            "collision": 0.4310622858294698,
+            "l1_unique": 28,
+            "l1_max_bucket": 2375,
+            "l2_unique": 216,
+            "l3_unique": 252,
+            "structure_loss": 0.000725757287000306,
+            "loss": 0.00029219926364021376
+          },
+          {
+            "epoch": 200,
+            "raw_unique": 8740,
+            "collision": 0.11912920782100378,
+            "l1_unique": 41,
+            "l1_max_bucket": 1237,
+            "l2_unique": 245,
+            "l3_unique": 256,
+            "structure_loss": 0.0005992687656544149,
+            "loss": 0.00033991986856563017
+          },
+          {
+            "epoch": 500,
+            "raw_unique": 9540,
+            "collision": 0.03850030235839552,
+            "l1_unique": 112,
+            "l1_max_bucket": 335,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.000503109215060249,
+            "loss": 0.0005789160059066489
+          },
+          {
+            "epoch": 1000,
+            "raw_unique": 9645,
+            "collision": 0.027917758516428193,
+            "l1_unique": 141,
+            "l1_max_bucket": 243,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.0004438551331986673,
+            "loss": 0.0007609894819324836
+          }
+        ],
+        "final": {
+          "epoch": 1000,
+          "raw_unique": 9645,
+          "collision": 0.027917758516428193,
+          "l1_unique": 141,
+          "l1_max_bucket": 243,
+          "l2_unique": 256,
+          "l3_unique": 256,
+          "structure_loss": 0.0004438551331986673,
+          "loss": 0.0007609894819324836
+        },
+        "max_l1_bucket": 2375,
+        "max_l1_bucket_epoch": 50
+      },
+      "stage2_metrics": {
+        "l1_hard_er": 0.8831745519134506,
+        "l1_positive_hit_rate": 0.11682544808654934,
+        "l1_negative_hit_probability": 0.012038943435475449,
+        "l1_distinct": 141,
+        "distinct_l2_prefixes": 6680,
+        "distinct_l3_triples": 9645,
+        "l1_collision": 0.9857891554122152,
+        "l2_collision": 0.3267486393872203,
+        "l3_collision": 0.027917758516428193,
+        "conditional_g3_bits": 0.7972192957571149,
+        "l3_refinement_gain_bits": 0.7972192957571149,
+        "entropy_bits": {
+          "L1": 6.698911037170255,
+          "L2": 12.415289309428847,
+          "L3": 13.212508605185961
+        },
+        "codebook_occupancy": [
+          141,
+          256,
+          256
+        ],
+        "max_bucket_by_level": [
+          243,
+          146,
+          113
+        ]
+      },
+      "stage3": {
+        "metrics": {
+          "test_R@5": 0.08424834490553851,
+          "test_R@10": 0.10479573712255773,
+          "test_NDCG@5": 0.07152105325079754,
+          "test_NDCG@10": 0.07813640551762414
+        },
+        "layer_hits": {
+          "L1": 15482,
+          "L2": 4252,
+          "L3": 3299,
+          "full": 2596,
+          "L1_first_loss": 9290,
+          "L2_first_loss": 20520,
+          "L3_first_loss": 21473,
+          "L2_given_L1": 0.274641519183568,
+          "L3_given_L2": 0.7758701787394168
+        },
+        "n_eval": 24772,
+        "L1_rate": 0.6249798159212013,
+        "L2_given_L1": 0.274641519183568,
+        "L3_given_L2": 0.7758701787394168,
+        "full_given_L3": 0.7869051227644741,
+        "full_rate": 0.10479573712255773,
+        "L1_first_loss_fraction": 0.37502018407879867
+      },
+      "stage3_delta_vs_v41": {
+        "R@5_pp": -0.04844178911674463,
+        "R@10_pp": -0.1372517358307762,
+        "NDCG@5_pp": 0.051388718187379834,
+        "NDCG@10_pp": 0.020880796423486392,
+        "L2_given_L1_pp": 0.3517391566419448,
+        "L3_given_L2_pp": 0.5932233439485679,
+        "full_hits": -34,
+        "full_given_L3_pp": 0.18304958988024644
+      },
+      "hierarchy_full_hit_decomposition": {
+        "full_hits_vs_v41": -34,
+        "full_hit_ratio_vs_v41": 0.9870722433460076,
+        "log_ratio": -0.013012047347829599,
+        "log_factor_contributions": {
+          "L1_rate": -0.03590617243705809,
+          "L2_given_L1": 0.012889929178216394,
+          "L3_given_L2": 0.00767528966831075,
+          "full_given_L3": 0.0023289062427011525
+        },
+        "layer_hit_absolute_deltas": {
+          "L1": -566,
+          "L2": -99,
+          "L3": -51,
+          "full": -34
+        },
+        "dominant_negative_log_factor": "L1_rate",
+        "dominant_positive_log_factor": "L2_given_L1"
+      }
+    },
+    "v41": {
+      "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+      "result_json": "results/research/motifgraphsid/STAGE3_RESULT_v41_hyperbolic.json",
+      "result_json_sha256": "5a91aba056377dc2d68c00d830075a15515969216df84d2b6465194214a8e9b7",
+      "sid_sha256": "6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16",
+      "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic.npz",
+      "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+      "sid_vs_v41": {
+        "L1": {
+          "nmi": 1.0,
+          "ari": 1.0,
+          "same_prefix_fraction": 1.0,
+          "prefix_groups": 138,
+          "partition": {
+            "n_groups": 138,
+            "n_singletons": 4,
+            "largest_fraction": 0.034597875569044007,
+            "max_bucket": 342,
+            "p90_group_size": 163.5,
+            "pair_fraction": 0.012548680526172392,
+            "entropy_bits": 6.625934232288923
+          }
+        },
+        "L2": {
+          "nmi": 1.0,
+          "ari": 1.0,
+          "same_prefix_fraction": 1.0,
+          "prefix_groups": 6545,
+          "partition": {
+            "n_groups": 6545,
+            "n_singletons": 4786,
+            "largest_fraction": 0.008598887202832575,
+            "max_bucket": 85,
+            "p90_group_size": 2.0,
+            "pair_fraction": 0.000262959280614153,
+            "entropy_bits": 12.329460062170458
+          }
+        },
+        "L3": {
+          "nmi": 1.0,
+          "ari": 1.0,
+          "same_prefix_fraction": 1.0,
+          "prefix_groups": 9553,
+          "partition": {
+            "n_groups": 9553,
+            "n_singletons": 9345,
+            "largest_fraction": 0.0014162873039959534,
+            "max_bucket": 14,
+            "p90_group_size": 1.0,
+            "pair_fraction": 1.5495887858081414e-05,
+            "entropy_bits": 13.184673579512678
+          }
+        }
+      },
+      "same_full4_fraction": 1.0,
+      "conditional_structure": {
+        "L1_groups": 138,
+        "L2_groups": 6545,
+        "H_L1_bits": 6.625934232288923,
+        "H_L2_bits": 12.329460062170458,
+        "H_L3_bits": 13.184673579512678,
+        "H_L2_given_L1_bits": 5.703525829881535,
+        "H_L3_given_L2_bits": 0.8552135173422197,
+        "L1_children_mean": 47.427536231884055,
+        "L1_children_max": 118,
+        "L2_children_mean": 1.4595874713521773,
+        "L2_children_max": 40,
+        "L2_singleton_L3_child_fraction": 0.7367456073338426
+      },
+      "target_vs_v41": {
+        "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+        "same_target_bytes": true,
+        "cosine_mean": 1.0,
+        "cosine_std": 0.0,
+        "top10_overlap": 1.0,
+        "top50_overlap": 1.0,
+        "neighbor_rank_shift": {
+          "reference_top1_rank_mean": 0.9995953464845726,
+          "reference_top1_rank_median": 1.0,
+          "reference_top10_rank_mean": 5.499817905918058,
+          "reference_top10_rank_median": 5.5,
+          "reference_top10_rank_p90": 5.5
+        }
+      },
+      "stage2_trajectory": {
+        "source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4c312fa35afd4f3e8816333d67dc8bdd/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/result/logs/training_metrics.jsonl",
+        "selected_epochs": [
+          {
+            "epoch": 50,
+            "raw_unique": 5492,
+            "collision": 0.4464825639991937,
+            "l1_unique": 25,
+            "l1_max_bucket": 2099,
+            "l2_unique": 214,
+            "l3_unique": 254,
+            "structure_loss": 0.0007210630719782785,
+            "loss": 0.00030860242259223014
+          },
+          {
+            "epoch": 200,
+            "raw_unique": 8869,
+            "collision": 0.10612779681515827,
+            "l1_unique": 44,
+            "l1_max_bucket": 893,
+            "l2_unique": 242,
+            "l3_unique": 256,
+            "structure_loss": 0.0005787444533780217,
+            "loss": 0.00033649589749984443
+          },
+          {
+            "epoch": 500,
+            "raw_unique": 9463,
+            "collision": 0.04626083450917151,
+            "l1_unique": 106,
+            "l1_max_bucket": 339,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.0004821155816898681,
+            "loss": 0.0005524001462617889
+          },
+          {
+            "epoch": 1000,
+            "raw_unique": 9590,
+            "collision": 0.03346099576698247,
+            "l1_unique": 138,
+            "l1_max_bucket": 342,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.0004217874302412383,
+            "loss": 0.00074896561272908
+          }
+        ],
+        "final": {
+          "epoch": 1000,
+          "raw_unique": 9590,
+          "collision": 0.03346099576698247,
+          "l1_unique": 138,
+          "l1_max_bucket": 342,
+          "l2_unique": 256,
+          "l3_unique": 256,
+          "structure_loss": 0.0004217874302412383,
+          "loss": 0.00074896561272908
+        },
+        "max_l1_bucket": 2099,
+        "max_l1_bucket_epoch": 50
+      },
+      "stage2_metrics": {
+        "l1_hard_er": 0.8697723235911513,
+        "l1_positive_hit_rate": 0.1302276764088487,
+        "l1_negative_hit_probability": 0.013412180999799921,
+        "l1_distinct": 138,
+        "distinct_l2_prefixes": 6569,
+        "distinct_l3_triples": 9590,
+        "l1_collision": 0.9860915138077001,
+        "l2_collision": 0.3379359000201573,
+        "l3_collision": 0.03346099576698247,
+        "conditional_g3_bits": 0.8559899862426761,
+        "l3_refinement_gain_bits": 0.8559899862426761,
+        "entropy_bits": {
+          "L1": 6.627503798417133,
+          "L2": 12.334395597427767,
+          "L3": 13.190385583670443
+        },
+        "codebook_occupancy": [
+          138,
+          256,
+          256
+        ],
+        "max_bucket_by_level": [
+          342,
+          198,
+          124
+        ]
+      },
+      "stage3": {
+        "metrics": {
+          "test_R@5": 0.08473276279670595,
+          "test_R@10": 0.10616825448086549,
+          "test_NDCG@5": 0.07100716606892374,
+          "test_NDCG@10": 0.07792759755338928
+        },
+        "layer_hits": {
+          "L1": 16048,
+          "L2": 4351,
+          "L3": 3350,
+          "full": 2630,
+          "L1_first_loss": 8724,
+          "L2_first_loss": 20421,
+          "L3_first_loss": 21422,
+          "L2_given_L1": 0.27112412761714855,
+          "L3_given_L2": 0.7699379452999311
+        },
+        "n_eval": 24772,
+        "L1_rate": 0.6478281931212659,
+        "L2_given_L1": 0.27112412761714855,
+        "L3_given_L2": 0.7699379452999311,
+        "full_given_L3": 0.7850746268656716,
+        "full_rate": 0.10616825448086549,
+        "L1_first_loss_fraction": 0.35217180687873406
+      }
+    },
+    "v54": {
+      "arm": "TIGER_2018_motifgraphsid_v54_hyperbolic_rq",
+      "result_json": "results/research/motifgraphsid/STAGE3_RESULT_v54_hyperbolic.json",
+      "result_json_sha256": "a544b4602a1f95449cf558079487a5c91f797b092560f74aea3d5980af1569c4",
+      "sid_sha256": "24aec239c73de5b6056e171c1fc19c8f6d8e29266f95466919bd1abf4bfd27de",
+      "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic.npz",
+      "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+      "sid_vs_v41": {
+        "L1": {
+          "nmi": 0.5779619970411523,
+          "ari": 0.23733774416613648,
+          "same_prefix_fraction": 0.15690440060698027,
+          "prefix_groups": 55,
+          "partition": {
+            "n_groups": 55,
+            "n_singletons": 3,
+            "largest_fraction": 0.08416793120890238,
+            "max_bucket": 832,
+            "p90_group_size": 427.80000000000007,
+            "pair_fraction": 0.0421635534670565,
+            "entropy_bits": 4.892209195755309
+          }
+        },
+        "L2": {
+          "nmi": 0.8889849305255443,
+          "ari": 0.138553304243554,
+          "same_prefix_fraction": 0.001112797167425392,
+          "prefix_groups": 3528,
+          "partition": {
+            "n_groups": 3528,
+            "n_singletons": 1792,
+            "largest_fraction": 0.008700050581689428,
+            "max_bucket": 86,
+            "p90_group_size": 6.0,
+            "pair_fraction": 0.0007996451298389594,
+            "entropy_bits": 11.041489252762883
+          }
+        },
+        "L3": {
+          "nmi": 0.9931067120164865,
+          "ari": 0.2158418852491063,
+          "same_prefix_fraction": 0.0,
+          "prefix_groups": 9230,
+          "partition": {
+            "n_groups": 9230,
+            "n_singletons": 8763,
+            "largest_fraction": 0.0020232675771370764,
+            "max_bucket": 20,
+            "p90_group_size": 1.0,
+            "pair_fraction": 2.4523214866554205e-05,
+            "entropy_bits": 13.113038718826141
+          }
+        }
+      },
+      "same_full4_fraction": 0.0,
+      "conditional_structure": {
+        "L1_groups": 55,
+        "L2_groups": 3528,
+        "H_L1_bits": 4.892209195755309,
+        "H_L2_bits": 11.041489252762883,
+        "H_L3_bits": 13.113038718826141,
+        "H_L2_given_L1_bits": 6.149280057007574,
+        "H_L3_given_L2_bits": 2.0715494660632583,
+        "L1_children_mean": 64.14545454545454,
+        "L1_children_max": 180,
+        "L2_children_mean": 2.616213151927438,
+        "L2_children_max": 48,
+        "L2_singleton_L3_child_fraction": 0.5144557823129252
+      },
+      "target_vs_v41": {
+        "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+        "same_target_bytes": true,
+        "cosine_mean": 1.0000000497402914,
+        "cosine_std": 5.94678136036592e-08,
+        "cosine_min": 0.9999998408681599,
+        "cosine_p05": 0.9999999538863612,
+        "cosine_p95": 1.0000001432587944,
+        "l2_distance_mean": 0.0,
+        "top10_overlap": 1.0,
+        "top50_overlap": 1.0,
+        "neighbor_rank_shift": {
+          "reference_top1_rank_mean": 0.9995953464845726,
+          "reference_top1_rank_median": 1.0,
+          "reference_top10_rank_mean": 5.499817905918058,
+          "reference_top10_rank_median": 5.5,
+          "reference_top10_rank_p90": 5.5
+        },
+        "geometry": {
+          "valid_count": 9885,
+          "norm_mean": 1.0,
+          "norm_std": 3.8433743299037815e-08,
+          "norm_min": 0.9999998211860657,
+          "norm_max": 1.0000001192092896,
+          "mean_pairwise_cos": 0.03670198193831098,
+          "effective_rank": 24.599995879555202,
+          "top1_variance_fraction": 0.0747343329054173
+        },
+        "neighbor_cosine_mean_top10": 0.7748757004737854
+      },
+      "stage2_trajectory": {
+        "source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4285e976c84a48c4a6dd11e3d0256996/TIGER_2018_motifgraphsid_v54_hyperbolic_rq/result/logs/training_metrics.jsonl",
+        "selected_epochs": [
+          {
+            "epoch": 50,
+            "raw_unique": 5460,
+            "collision": 0.449707720217698,
+            "l1_unique": 26,
+            "l1_max_bucket": 2602,
+            "l2_unique": 211,
+            "l3_unique": 251,
+            "structure_loss": 0.06902962234995388,
+            "loss": 0.0003081416289205663
+          },
+          {
+            "epoch": 200,
+            "raw_unique": 8421,
+            "collision": 0.15127998387421893,
+            "l1_unique": 31,
+            "l1_max_bucket": 1848,
+            "l2_unique": 230,
+            "l3_unique": 256,
+            "structure_loss": 0.06739946381110032,
+            "loss": 0.0003649693462648429
+          },
+          {
+            "epoch": 500,
+            "raw_unique": 9110,
+            "collision": 0.08183833904454751,
+            "l1_unique": 48,
+            "l1_max_bucket": 879,
+            "l2_unique": 255,
+            "l3_unique": 256,
+            "structure_loss": 0.061595254013702735,
+            "loss": 0.0006098180892877281
+          },
+          {
+            "epoch": 1000,
+            "raw_unique": 9263,
+            "collision": 0.0664180608748236,
+            "l1_unique": 55,
+            "l1_max_bucket": 834,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.057931946660227544,
+            "loss": 0.0007901131903054193
+          }
+        ],
+        "final": {
+          "epoch": 1000,
+          "raw_unique": 9263,
+          "collision": 0.0664180608748236,
+          "l1_unique": 55,
+          "l1_max_bucket": 834,
+          "l2_unique": 256,
+          "l3_unique": 256,
+          "structure_loss": 0.057931946660227544,
+          "loss": 0.0007901131903054193
+        },
+        "max_l1_bucket": 2602,
+        "max_l1_bucket_epoch": 50
+      },
+      "stage2_metrics": {
+        "l1_hard_er": 0.7429355724204747,
+        "l1_positive_hit_rate": 0.25706442757952525,
+        "l1_negative_hit_probability": 0.04567788256110728,
+        "l1_distinct": 55,
+        "distinct_l2_prefixes": 3536,
+        "distinct_l3_triples": 9263,
+        "l1_collision": 0.9944567627494457,
+        "l2_collision": 0.6436202378552711,
+        "l3_collision": 0.0664180608748236,
+        "conditional_g3_bits": 2.07352087997854,
+        "l3_refinement_gain_bits": 2.07352087997854,
+        "entropy_bits": {
+          "L1": 4.893198395240634,
+          "L2": 11.044349341886491,
+          "L3": 13.117870221865031
+        },
+        "codebook_occupancy": [
+          55,
+          256,
+          256
+        ],
+        "max_bucket_by_level": [
+          834,
+          142,
+          106
+        ]
+      },
+      "stage3": {
+        "metrics": {
+          "test_R@5": 0.08412724043274665,
+          "test_R@10": 0.10548199580171161,
+          "test_NDCG@5": 0.07031650441606116,
+          "test_NDCG@10": 0.07718368364189497
+        },
+        "layer_hits": {
+          "L1": 22887,
+          "L2": 5935,
+          "L3": 3406,
+          "full": 2613,
+          "L1_first_loss": 1885,
+          "L2_first_loss": 18837,
+          "L3_first_loss": 21366,
+          "L2_given_L1": 0.25931751649407964,
+          "L3_given_L2": 0.5738837405223252
+        },
+        "n_eval": 24772,
+        "L1_rate": 0.9239060229291135,
+        "L2_given_L1": 0.25931751649407964,
+        "L3_given_L2": 0.5738837405223252,
+        "full_given_L3": 0.767175572519084,
+        "full_rate": 0.10548199580171161,
+        "L1_first_loss_fraction": 0.07609397707088648
+      },
+      "stage3_delta_vs_v41": {
+        "R@5_pp": -0.06055223639593044,
+        "R@10_pp": -0.0686258679153881,
+        "NDCG@5_pp": -0.06906616528625786,
+        "NDCG@10_pp": -0.07439139114943094,
+        "L2_given_L1_pp": -1.180661112306891,
+        "L3_given_L2_pp": -19.605420477760592,
+        "full_hits": -17,
+        "full_given_L3_pp": -1.7899054346587673
+      },
+      "hierarchy_full_hit_decomposition": {
+        "full_hits_vs_v41": -17,
+        "full_hit_ratio_vs_v41": 0.9935361216730038,
+        "log_ratio": -0.006484859651197793,
+        "log_factor_contributions": {
+          "L1_rate": 0.3549848325566223,
+          "L2_given_L1": -0.04452350823353387,
+          "L3_given_L2": -0.2938830879195669,
+          "full_given_L3": -0.023063096054719276
+        },
+        "layer_hit_absolute_deltas": {
+          "L1": 6839,
+          "L2": 1584,
+          "L3": 56,
+          "full": -17
+        },
+        "dominant_negative_log_factor": "L3_given_L2",
+        "dominant_positive_log_factor": "L1_rate"
+      }
+    },
+    "v68": {
+      "arm": "TIGER_2018_motifgraphsid_v68_hyperbolic_rq",
+      "result_json": "results/research/motifgraphsid/STAGE3_RESULT_v68_hyperbolic.json",
+      "result_json_sha256": "6c582e472c0da4b0b3885f492f533a1e2fb0d074bf3fe434207a1ae072522de4",
+      "sid_sha256": "fefcbe5b2b8382abcf67f96c827a100c168da89688b168ea45e7900eb066bf00",
+      "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic.npz",
+      "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+      "sid_vs_v41": {
+        "L1": {
+          "nmi": 0.5740668594892548,
+          "ari": 0.19300352133777138,
+          "same_prefix_fraction": 0.01689428426909459,
+          "prefix_groups": 91,
+          "partition": {
+            "n_groups": 91,
+            "n_singletons": 28,
+            "largest_fraction": 0.13768335862417805,
+            "max_bucket": 1361,
+            "p90_group_size": 319.0,
+            "pair_fraction": 0.07029266348519918,
+            "entropy_bits": 4.345552077624512
+          }
+        },
+        "L2": {
+          "nmi": 0.8524938802098266,
+          "ari": 0.10153874380744629,
+          "same_prefix_fraction": 0.00010116337885685381,
+          "prefix_groups": 2410,
+          "partition": {
+            "n_groups": 2410,
+            "n_singletons": 1212,
+            "largest_fraction": 0.014668689934243804,
+            "max_bucket": 145,
+            "p90_group_size": 9.0,
+            "pair_fraction": 0.0019218994969875133,
+            "entropy_bits": 10.036361672486116
+          }
+        },
+        "L3": {
+          "nmi": 0.9895164479729406,
+          "ari": 0.1966160941207001,
+          "same_prefix_fraction": 0.0,
+          "prefix_groups": 8845,
+          "partition": {
+            "n_groups": 8845,
+            "n_singletons": 8152,
+            "largest_fraction": 0.002832574607991907,
+            "max_bucket": 28,
+            "p90_group_size": 1.0,
+            "pair_fraction": 4.6549073962056976e-05,
+            "entropy_bits": 13.009629914542307
+          }
+        }
+      },
+      "same_full4_fraction": 0.0,
+      "conditional_structure": {
+        "L1_groups": 91,
+        "L2_groups": 2410,
+        "H_L1_bits": 4.345552077624512,
+        "H_L2_bits": 10.036361672486116,
+        "H_L3_bits": 13.009629914542307,
+        "H_L2_given_L1_bits": 5.690809594861604,
+        "H_L3_given_L2_bits": 2.973268242056191,
+        "L1_children_mean": 26.483516483516482,
+        "L1_children_max": 174,
+        "L2_children_mean": 3.6701244813278007,
+        "L2_children_max": 63,
+        "L2_singleton_L3_child_fraction": 0.5095435684647303
+      },
+      "target_vs_v41": {
+        "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+        "same_target_bytes": true,
+        "cosine_mean": 1.0000000497402914,
+        "cosine_std": 5.94678136036592e-08,
+        "cosine_min": 0.9999998408681599,
+        "cosine_p05": 0.9999999538863612,
+        "cosine_p95": 1.0000001432587944,
+        "l2_distance_mean": 0.0,
+        "top10_overlap": 1.0,
+        "top50_overlap": 1.0,
+        "neighbor_rank_shift": {
+          "reference_top1_rank_mean": 0.9995953464845726,
+          "reference_top1_rank_median": 1.0,
+          "reference_top10_rank_mean": 5.499817905918058,
+          "reference_top10_rank_median": 5.5,
+          "reference_top10_rank_p90": 5.5
+        },
+        "geometry": {
+          "valid_count": 9885,
+          "norm_mean": 1.0,
+          "norm_std": 3.8433743299037815e-08,
+          "norm_min": 0.9999998211860657,
+          "norm_max": 1.0000001192092896,
+          "mean_pairwise_cos": 0.03670198193831098,
+          "effective_rank": 24.599995879555202,
+          "top1_variance_fraction": 0.0747343329054173
+        },
+        "neighbor_cosine_mean_top10": 0.7748757004737854
+      },
+      "stage2_trajectory": {
+        "source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_81a93821afef489f80b789905ed22b6b/TIGER_2018_motifgraphsid_v68_hyperbolic_rq/result/logs/training_metrics.jsonl",
+        "selected_epochs": [
+          {
+            "epoch": 50,
+            "raw_unique": 4445,
+            "collision": 0.5520056440233824,
+            "l1_unique": 56,
+            "l1_max_bucket": 3303,
+            "l2_unique": 191,
+            "l3_unique": 256,
+            "structure_loss": 0.12380892624465875,
+            "loss": 0.00034222194517496973
+          },
+          {
+            "epoch": 200,
+            "raw_unique": 7750,
+            "collision": 0.21890747833098168,
+            "l1_unique": 99,
+            "l1_max_bucket": 1602,
+            "l2_unique": 244,
+            "l3_unique": 256,
+            "structure_loss": 0.09908531269931056,
+            "loss": 0.0004294942191336304
+          },
+          {
+            "epoch": 500,
+            "raw_unique": 8658,
+            "collision": 0.12739367063092122,
+            "l1_unique": 89,
+            "l1_max_bucket": 1409,
+            "l2_unique": 255,
+            "l3_unique": 256,
+            "structure_loss": 0.0814026333628911,
+            "loss": 0.000696359362336807
+          },
+          {
+            "epoch": 1000,
+            "raw_unique": 8880,
+            "collision": 0.10501914936504742,
+            "l1_unique": 91,
+            "l1_max_bucket": 1365,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.07487308374238637,
+            "loss": 0.0008797899063210934
+          }
+        ],
+        "final": {
+          "epoch": 1000,
+          "raw_unique": 8880,
+          "collision": 0.10501914936504742,
+          "l1_unique": 91,
+          "l1_max_bucket": 1365,
+          "l2_unique": 256,
+          "l3_unique": 256,
+          "structure_loss": 0.07487308374238637,
+          "loss": 0.0008797899063210934
+        },
+        "max_l1_bucket": 3303,
+        "max_l1_bucket_epoch": 50
+      },
+      "stage2_metrics": {
+        "l1_hard_er": 0.6377361537219441,
+        "l1_positive_hit_rate": 0.36226384627805586,
+        "l1_negative_hit_probability": 0.07673454700220117,
+        "l1_distinct": 91,
+        "distinct_l2_prefixes": 2413,
+        "distinct_l3_triples": 8880,
+        "l1_collision": 0.9908284620036283,
+        "l2_collision": 0.7568030638984076,
+        "l3_collision": 0.10501914936504742,
+        "conditional_g3_bits": 2.975454828730946,
+        "l3_refinement_gain_bits": 2.975454828730946,
+        "entropy_bits": {
+          "L1": 4.345411982525772,
+          "L2": 10.040136698477792,
+          "L3": 13.015591527208738
+        },
+        "codebook_occupancy": [
+          91,
+          2413,
+          8880
+        ],
+        "max_bucket_by_level": [
+          1365,
+          145,
+          28
+        ]
+      },
+      "stage3": {
+        "metrics": {
+          "test_R@5": 0.08130146940093654,
+          "test_R@10": 0.10104149846601002,
+          "test_NDCG@5": 0.06858807635689157,
+          "test_NDCG@10": 0.0749336406087629
+        },
+        "layer_hits": {
+          "L1": 23639,
+          "L2": 7940,
+          "L3": 3456,
+          "full": 2503,
+          "L1_first_loss": 1133,
+          "L2_first_loss": 16832,
+          "L3_first_loss": 21316,
+          "L2_given_L1": 0.3358856127585769,
+          "L3_given_L2": 0.43526448362720405
+        },
+        "n_eval": 24772,
+        "L1_rate": 0.9542628774422736,
+        "L2_given_L1": 0.3358856127585769,
+        "L3_given_L2": 0.43526448362720405,
+        "full_given_L3": 0.7242476851851852,
+        "full_rate": 0.10104149846601002,
+        "L1_first_loss_fraction": 0.04573712255772647
+      },
+      "stage3_delta_vs_v41": {
+        "R@5_pp": -0.3431293395769419,
+        "R@10_pp": -0.5126756014855474,
+        "NDCG@5_pp": -0.24190897120321686,
+        "NDCG@10_pp": -0.2993956944626383,
+        "L2_given_L1_pp": 6.476148514142838,
+        "L3_given_L2_pp": -33.4673461672727,
+        "full_hits": -127,
+        "full_given_L3_pp": -6.082694168048642
+      },
+      "hierarchy_full_hit_decomposition": {
+        "full_hits_vs_v41": -127,
+        "full_hit_ratio_vs_v41": 0.9517110266159696,
+        "log_ratio": -0.04949383374003597,
+        "log_factor_contributions": {
+          "L1_rate": 0.3873136592391642,
+          "L2_given_L1": 0.2141939122813371,
+          "L3_given_L2": -0.5703560664156673,
+          "full_given_L3": -0.08064533884487013
+        },
+        "layer_hit_absolute_deltas": {
+          "L1": 7591,
+          "L2": 3589,
+          "L3": 106,
+          "full": -127
+        },
+        "dominant_negative_log_factor": "L3_given_L2",
+        "dominant_positive_log_factor": "L1_rate"
+      }
+    },
+    "v70": {
+      "arm": "TIGER_2018_motifgraphsid_v70_hyperbolic_rq",
+      "result_json": "results/research/motifgraphsid/STAGE3_RESULT_v70_hyperbolic.json",
+      "result_json_sha256": "42e17e3d43eb80ec745fe7d3434de2ed885c97cb190cdfef35baaf6d8096556d",
+      "sid_sha256": "7133189ffed71be39f86bcef571f054869473e240b1644baff44322fcdabb720",
+      "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v70_hyperbolic.npz",
+      "target_sha256": "ccc3091f8618293b96e61daeb8d5516e483d2e71cc034f7a3ce80cb2c573aebd",
+      "sid_vs_v41": {
+        "L1": {
+          "nmi": 0.6854145706790588,
+          "ari": 0.4264970668990642,
+          "same_prefix_fraction": 0.10824481537683359,
+          "prefix_groups": 142,
+          "partition": {
+            "n_groups": 142,
+            "n_singletons": 3,
+            "largest_fraction": 0.042994436014162876,
+            "max_bucket": 425,
+            "p90_group_size": 139.8,
+            "pair_fraction": 0.012428643688127754,
+            "entropy_bits": 6.668449958837034
+          }
+        },
+        "L2": {
+          "nmi": 0.9381616701743444,
+          "ari": 0.16338622381765203,
+          "same_prefix_fraction": 0.001112797167425392,
+          "prefix_groups": 6558,
+          "partition": {
+            "n_groups": 6558,
+            "n_singletons": 4797,
+            "largest_fraction": 0.004957005563985837,
+            "max_bucket": 49,
+            "p90_group_size": 2.0,
+            "pair_fraction": 0.00023080070752954813,
+            "entropy_bits": 12.337690977428368
+          }
+        },
+        "L3": {
+          "nmi": 0.9954316614523352,
+          "ari": 0.22507305508612302,
+          "same_prefix_fraction": 0.0,
+          "prefix_groups": 9550,
+          "partition": {
+            "n_groups": 9550,
+            "n_singletons": 9337,
+            "largest_fraction": 0.0013151239251390997,
+            "max_bucket": 13,
+            "p90_group_size": 1.0,
+            "pair_fraction": 1.4697552816515792e-05,
+            "entropy_bits": 13.185149474920584
+          }
+        }
+      },
+      "same_full4_fraction": 0.0,
+      "conditional_structure": {
+        "L1_groups": 142,
+        "L2_groups": 6558,
+        "H_L1_bits": 6.668449958837034,
+        "H_L2_bits": 12.337690977428368,
+        "H_L3_bits": 13.185149474920584,
+        "H_L2_given_L1_bits": 5.669241018591334,
+        "H_L3_given_L2_bits": 0.8474584974922159,
+        "L1_children_mean": 46.183098591549296,
+        "L1_children_max": 113,
+        "L2_children_mean": 1.4562366575175358,
+        "L2_children_max": 31,
+        "L2_singleton_L3_child_fraction": 0.7383348581884721
+      },
+      "target_vs_v41": {
+        "target_sha256": "ccc3091f8618293b96e61daeb8d5516e483d2e71cc034f7a3ce80cb2c573aebd",
+        "same_target_bytes": false,
+        "cosine_mean": 0.9794965603728377,
+        "cosine_std": 0.025183485710451457,
+        "cosine_min": 0.4046884585684004,
+        "cosine_p05": 0.9412480059031361,
+        "cosine_p95": 0.9948490081165726,
+        "l2_distance_mean": 0.18527862429618835,
+        "top10_overlap": 0.849135053110774,
+        "top50_overlap": 0.8804572584724331,
+        "neighbor_rank_shift": {
+          "reference_top1_rank_mean": 1.3889731917046029,
+          "reference_top1_rank_median": 1.0,
+          "reference_top10_rank_mean": 6.613161355589276,
+          "reference_top10_rank_median": 6.1,
+          "reference_top10_rank_p90": 8.2
+        },
+        "geometry": {
+          "valid_count": 9885,
+          "norm_mean": 1.0,
+          "norm_std": 3.7568359090300874e-08,
+          "norm_min": 0.9999998807907104,
+          "norm_max": 1.0000001192092896,
+          "mean_pairwise_cos": 0.03613974337688419,
+          "effective_rank": 24.98787010298894,
+          "top1_variance_fraction": 0.07461528906374623
+        },
+        "neighbor_cosine_mean_top10": 0.7736108303070068
+      },
+      "stage2_trajectory": {
+        "source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5ed5d063754f49c28acd6ed9c65c750b/TIGER_2018_motifgraphsid_v70_hyperbolic_rq/result/logs/training_metrics.jsonl",
+        "selected_epochs": [
+          {
+            "epoch": 50,
+            "raw_unique": 5672,
+            "collision": 0.4283410602701069,
+            "l1_unique": 32,
+            "l1_max_bucket": 2157,
+            "l2_unique": 226,
+            "l3_unique": 255,
+            "structure_loss": 0.0007222620479296893,
+            "loss": 0.0002967228792840615
+          },
+          {
+            "epoch": 200,
+            "raw_unique": 8850,
+            "collision": 0.10804273331989522,
+            "l1_unique": 47,
+            "l1_max_bucket": 857,
+            "l2_unique": 246,
+            "l3_unique": 256,
+            "structure_loss": 0.0005834603798575699,
+            "loss": 0.00034256874641869217
+          },
+          {
+            "epoch": 500,
+            "raw_unique": 9491,
+            "collision": 0.04343882281798028,
+            "l1_unique": 103,
+            "l1_max_bucket": 434,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.0004913620068691671,
+            "loss": 0.0005774817982455716
+          },
+          {
+            "epoch": 1000,
+            "raw_unique": 9585,
+            "collision": 0.03396492642612381,
+            "l1_unique": 142,
+            "l1_max_bucket": 426,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.0004264458839315921,
+            "loss": 0.0007568318687845021
+          }
+        ],
+        "final": {
+          "epoch": 1000,
+          "raw_unique": 9585,
+          "collision": 0.03396492642612381,
+          "l1_unique": 142,
+          "l1_max_bucket": 426,
+          "l2_unique": 256,
+          "l3_unique": 256,
+          "structure_loss": 0.0004264458839315921,
+          "loss": 0.0007568318687845021
+        },
+        "max_l1_bucket": 2157,
+        "max_l1_bucket_epoch": 50
+      },
+      "stage2_metrics": {
+        "l1_hard_er": 0.8746165025028257,
+        "l1_positive_hit_rate": 0.12538349749717423,
+        "l1_negative_hit_probability": 0.012859657221143623,
+        "l1_distinct": 142,
+        "distinct_l2_prefixes": 6575,
+        "distinct_l3_triples": 9585,
+        "l1_collision": 0.9856883692803871,
+        "l2_collision": 0.33733118322918765,
+        "l3_collision": 0.03396492642612381,
+        "conditional_g3_bits": 0.8494644480082982,
+        "l3_refinement_gain_bits": 0.8494644480082982,
+        "entropy_bits": {
+          "L1": 6.669490180950754,
+          "L2": 12.340992111889337,
+          "L3": 13.190456559897635
+        },
+        "codebook_occupancy": [
+          142,
+          6575,
+          9585
+        ],
+        "max_bucket_by_level": [
+          426,
+          49,
+          13
+        ]
+      },
+      "stage3": {
+        "metrics": {
+          "test_R@5": 0.08255288228645245,
+          "test_R@10": 0.10265622476990151,
+          "test_NDCG@5": 0.06974698700930808,
+          "test_NDCG@10": 0.07622371687923776
+        },
+        "layer_hits": {
+          "L1": 15210,
+          "L2": 4261,
+          "L3": 3225,
+          "full": 2543,
+          "L1_first_loss": 9562,
+          "L2_first_loss": 20511,
+          "L3_first_loss": 21547,
+          "L2_given_L1": 0.2801446416831032,
+          "L3_given_L2": 0.7568645857779864
+        },
+        "n_eval": 24772,
+        "L1_rate": 0.6139996770547392,
+        "L2_given_L1": 0.2801446416831032,
+        "L3_given_L2": 0.7568645857779864,
+        "full_given_L3": 0.7885271317829458,
+        "full_rate": 0.10265622476990151,
+        "L1_first_loss_fraction": 0.38600032294526077
+      },
+      "stage3_delta_vs_v41": {
+        "R@5_pp": -0.21798805102535013,
+        "R@10_pp": -0.3512029710963982,
+        "NDCG@5_pp": -0.12601790596156598,
+        "NDCG@10_pp": -0.17038806741515172,
+        "L2_given_L1_pp": 0.9020514065954666,
+        "L3_given_L2_pp": -1.307335952194466,
+        "full_hits": -87,
+        "full_given_L3_pp": 0.3452504917274113
+      },
+      "hierarchy_full_hit_decomposition": {
+        "full_hits_vs_v41": -87,
+        "full_hit_ratio_vs_v41": 0.9669201520912547,
+        "log_ratio": -0.03363935974969065,
+        "log_factor_contributions": {
+          "L1_rate": -0.05363112494837823,
+          "L2_given_L1": 0.03272929572761006,
+          "L3_given_L2": -0.017125566368471158,
+          "full_given_L3": 0.004388035839548698
+        },
+        "layer_hit_absolute_deltas": {
+          "L1": -838,
+          "L2": -90,
+          "L3": -125,
+          "full": -87
+        },
+        "dominant_negative_log_factor": "L1_rate",
+        "dominant_positive_log_factor": "L2_given_L1"
+      }
+    },
+    "v72": {
+      "arm": "TIGER_2018_motifgraphsid_v72_hyperbolic_rq",
+      "result_json": "results/research/motifgraphsid/STAGE3_RESULT_v72_hyperbolic.json",
+      "result_json_sha256": "0758290c9feb968dc05aef1c7415f5c6cd67ce2c8eabdf39589e5841e9ebc60b",
+      "sid_sha256": "e0c48003a48d48f88e2fe9d18ceb4059e5bdbf80c7f38ab6a661695d6d7bb2d0",
+      "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v72_hyperbolic.npz",
+      "target_sha256": "3941cd1cc906f472b4bfdd2c567a456b3de88587e32ef574538c803483837799",
+      "sid_vs_v41": {
+        "L1": {
+          "nmi": 0.6842658479681824,
+          "ari": 0.4354852681102035,
+          "same_prefix_fraction": 0.06494688922610015,
+          "prefix_groups": 129,
+          "partition": {
+            "n_groups": 129,
+            "n_singletons": 3,
+            "largest_fraction": 0.0343955488113303,
+            "max_bucket": 340,
+            "p90_group_size": 157.60000000000002,
+            "pair_fraction": 0.013145364324290244,
+            "entropy_bits": 6.544130375865738
+          }
+        },
+        "L2": {
+          "nmi": 0.9361593588573325,
+          "ari": 0.16125847916041666,
+          "same_prefix_fraction": 0.0008093070308548305,
+          "prefix_groups": 6395,
+          "partition": {
+            "n_groups": 6395,
+            "n_singletons": 4560,
+            "largest_fraction": 0.00556398583712696,
+            "max_bucket": 55,
+            "p90_group_size": 3.0,
+            "pair_fraction": 0.00023020707378069164,
+            "entropy_bits": 12.300508122679588
+          }
+        },
+        "L3": {
+          "nmi": 0.995514751449955,
+          "ari": 0.3038715527261088,
+          "same_prefix_fraction": 0.0,
+          "prefix_groups": 9544,
+          "partition": {
+            "n_groups": 9544,
+            "n_singletons": 9318,
+            "largest_fraction": 0.0021244309559939304,
+            "max_bucket": 21,
+            "p90_group_size": 1.0,
+            "pair_fraction": 1.5086485272663146e-05,
+            "entropy_bits": 13.185037190094338
+          }
+        }
+      },
+      "same_full4_fraction": 0.0,
+      "conditional_structure": {
+        "L1_groups": 129,
+        "L2_groups": 6395,
+        "H_L1_bits": 6.544130375865738,
+        "H_L2_bits": 12.300508122679588,
+        "H_L3_bits": 13.185037190094338,
+        "H_L2_given_L1_bits": 5.75637774681385,
+        "H_L3_given_L2_bits": 0.8845290674147499,
+        "L1_children_mean": 49.57364341085271,
+        "L1_children_max": 122,
+        "L2_children_mean": 1.4924159499609069,
+        "L2_children_max": 30,
+        "L2_singleton_L3_child_fraction": 0.7208756841282252
+      },
+      "target_vs_v41": {
+        "target_sha256": "3941cd1cc906f472b4bfdd2c567a456b3de88587e32ef574538c803483837799",
+        "same_target_bytes": false,
+        "cosine_mean": 0.9902281520522358,
+        "cosine_std": 0.007812264053282628,
+        "cosine_min": 0.8244421715599264,
+        "cosine_p05": 0.9762700880425039,
+        "cosine_p95": 0.9967658520823863,
+        "l2_distance_mean": 0.13289815187454224,
+        "top10_overlap": 0.8552250885179564,
+        "top50_overlap": 0.8859645928174001,
+        "neighbor_rank_shift": {
+          "reference_top1_rank_mean": 1.3650986342943854,
+          "reference_top1_rank_median": 1.0,
+          "reference_top10_rank_mean": 6.516813353566009,
+          "reference_top10_rank_median": 6.0,
+          "reference_top10_rank_p90": 7.9
+        },
+        "geometry": {
+          "valid_count": 9885,
+          "norm_mean": 1.0,
+          "norm_std": 2.057616299566689e-08,
+          "norm_min": 0.9999999403953552,
+          "norm_max": 1.0,
+          "mean_pairwise_cos": 0.03565735535669767,
+          "effective_rank": 25.171664469925226,
+          "top1_variance_fraction": 0.07268380072793787
+        },
+        "neighbor_cosine_mean_top10": 0.768458366394043
+      },
+      "stage2_trajectory": {
+        "source": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_2cbfe6a9c45f44cf9543110ebf8d5a9a/TIGER_2018_motifgraphsid_v72_hyperbolic_rq/result/logs/training_metrics.jsonl",
+        "selected_epochs": [
+          {
+            "epoch": 50,
+            "raw_unique": 5811,
+            "collision": 0.4143317879459786,
+            "l1_unique": 31,
+            "l1_max_bucket": 2478,
+            "l2_unique": 222,
+            "l3_unique": 253,
+            "structure_loss": 0.0007237626559799537,
+            "loss": 0.0002993045636685565
+          },
+          {
+            "epoch": 200,
+            "raw_unique": 8811,
+            "collision": 0.11197339246119731,
+            "l1_unique": 45,
+            "l1_max_bucket": 1020,
+            "l2_unique": 237,
+            "l3_unique": 256,
+            "structure_loss": 0.0005907214799663052,
+            "loss": 0.0003378958790563047
+          },
+          {
+            "epoch": 500,
+            "raw_unique": 9478,
+            "collision": 0.04474904253174761,
+            "l1_unique": 99,
+            "l1_max_bucket": 379,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.000494665335281752,
+            "loss": 0.0005606982740573585
+          },
+          {
+            "epoch": 1000,
+            "raw_unique": 9581,
+            "collision": 0.03436807095343686,
+            "l1_unique": 129,
+            "l1_max_bucket": 340,
+            "l2_unique": 256,
+            "l3_unique": 256,
+            "structure_loss": 0.0004328483555582352,
+            "loss": 0.0007595515344291925
+          }
+        ],
+        "final": {
+          "epoch": 1000,
+          "raw_unique": 9581,
+          "collision": 0.03436807095343686,
+          "l1_unique": 129,
+          "l1_max_bucket": 340,
+          "l2_unique": 256,
+          "l3_unique": 256,
+          "structure_loss": 0.0004328483555582352,
+          "loss": 0.0007595515344291925
+        },
+        "max_l1_bucket": 2478,
+        "max_l1_bucket_epoch": 50
+      },
+      "stage2_metrics": {
+        "l1_hard_er": 0.8698126917487485,
+        "l1_positive_hit_rate": 0.1301873082512514,
+        "l1_negative_hit_probability": 0.01387308358204777,
+        "l1_distinct": 129,
+        "distinct_l2_prefixes": 6417,
+        "distinct_l3_triples": 9581,
+        "l1_collision": 0.9869985889941544,
+        "l2_collision": 0.3532553920580528,
+        "l3_collision": 0.03436807095343686,
+        "conditional_g3_bits": 0.8847600666602986,
+        "l3_refinement_gain_bits": 0.8847600666602986,
+        "entropy_bits": {
+          "L1": 6.5457659332198554,
+          "L2": 12.305987771658279,
+          "L3": 13.190747838318577
+        },
+        "codebook_occupancy": [
+          129,
+          6417,
+          9581
+        ],
+        "max_bucket_by_level": [
+          340,
+          55,
+          21
+        ]
+      },
+      "stage3": {
+        "metrics": {
+          "test_R@5": 0.08118036492814468,
+          "test_R@10": 0.10100113030841272,
+          "test_NDCG@5": 0.06805117306331887,
+          "test_NDCG@10": 0.07441504362955714
+        },
+        "layer_hits": {
+          "L1": 15915,
+          "L2": 4147,
+          "L3": 3209,
+          "full": 2502,
+          "L1_first_loss": 8857,
+          "L2_first_loss": 20625,
+          "L3_first_loss": 21563,
+          "L2_given_L1": 0.2605717876217405,
+          "L3_given_L2": 0.7738123945020496
+        },
+        "n_eval": 24772,
+        "L1_rate": 0.6424592281608268,
+        "L2_given_L1": 0.2605717876217405,
+        "L3_given_L2": 0.7738123945020496,
+        "full_given_L3": 0.7796821439700842,
+        "full_rate": 0.10100113030841272,
+        "L1_first_loss_fraction": 0.35754077183917327
+      },
+      "stage3_delta_vs_v41": {
+        "R@5_pp": -0.3552397868561277,
+        "R@10_pp": -0.516712417245277,
+        "NDCG@5_pp": -0.2955993005604868,
+        "NDCG@10_pp": -0.35125539238321374,
+        "L2_given_L1_pp": -1.0552339995408055,
+        "L3_given_L2_pp": 0.3874449202118546,
+        "full_hits": -128,
+        "full_given_L3_pp": -0.5392482895587469
+      },
+      "hierarchy_full_hit_decomposition": {
+        "full_hits_vs_v41": -128,
+        "full_hit_ratio_vs_v41": 0.9513307984790874,
+        "log_ratio": -0.04989343414495383,
+        "log_factor_contributions": {
+          "L1_rate": -0.008322170485523469,
+          "L2_given_L1": -0.03969835198877528,
+          "L3_given_L2": 0.005019538765043503,
+          "full_given_L3": -0.0068924504356985
+        },
+        "layer_hit_absolute_deltas": {
+          "L1": -133,
+          "L2": -204,
+          "L3": -141,
+          "full": -128
+        },
+        "dominant_negative_log_factor": "L2_given_L1",
+        "dominant_positive_log_factor": "L3_given_L2"
+      }
+    }
+  },
+  "stage4_v72": {
+    "vs_v3": {
+      "bundle_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v72_hyperbolic_rq/TIGER_2018_motifgraphsid_v3_rq/3941cd1cc906_5ac79efa7647/collect.json",
+      "bundle_sha256": "888e63975d65bf7bed3333b493ffa3394675306da394e9d42f095b416b3f05cf",
+      "validation_top10": {
+        "n": 24734,
+        "candidate_hits": 1481,
+        "baseline_hits": 806,
+        "candidate_rate": 0.05987709226166411,
+        "baseline_rate": 0.03258672272984556,
+        "delta": 0.02729036953181855,
+        "delta_pp": 2.729036953181855,
+        "discordant": {
+          "candidate_only": 796,
+          "baseline_only": 121
+        },
+        "mcnemar_p": 1.8479636000026966e-122,
+        "bootstrap_ci95_pp": [
+          2.4904989083852187,
+          2.9555470202959486
+        ]
+      },
+      "baseline": "TIGER_2018_motifgraphsid_v3_rq"
+    },
+    "vs_prev_best_v41": {
+      "bundle_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v72_hyperbolic_rq/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/3941cd1cc906_4e829b73bb92/collect.json",
+      "bundle_sha256": "4c894fa64757229fb7861991896798554144a04ad80bafcc44543f694a3b0ca9",
+      "validation_top10": {
+        "n": 24734,
+        "candidate_hits": 1481,
+        "baseline_hits": 1485,
+        "candidate_rate": 0.05987709226166411,
+        "baseline_rate": 0.060038812970000806,
+        "delta": -0.00016172070833670252,
+        "delta_pp": -0.01617207083367025,
+        "discordant": {
+          "candidate_only": 38,
+          "baseline_only": 42
+        },
+        "mcnemar_p": 0.7375543089843226,
+        "bootstrap_ci95_pp": [
+          -0.08894638958518637,
+          0.064688283334681
+        ]
+      },
+      "baseline": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq"
+    },
+    "vs_v54": {
+      "bundle_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v72_hyperbolic_rq/TIGER_2018_motifgraphsid_v54_hyperbolic_rq/3941cd1cc906_4e829b73bb92/collect.json",
+      "bundle_sha256": "4711ca24093e32448cf0ec18a3e0df91a9b5656ccb46405c17adb076798a31fd",
+      "validation_top10": {
+        "n": 24734,
+        "candidate_hits": 1481,
+        "baseline_hits": 1485,
+        "candidate_rate": 0.05987709226166411,
+        "baseline_rate": 0.060038812970000806,
+        "delta": -0.00016172070833670252,
+        "delta_pp": -0.01617207083367025,
+        "discordant": {
+          "candidate_only": 38,
+          "baseline_only": 42
+        },
+        "mcnemar_p": 0.7375543089843226,
+        "bootstrap_ci95_pp": [
+          -0.08894638958518637,
+          0.064688283334681
+        ]
+      },
+      "baseline": "TIGER_2018_motifgraphsid_v54_hyperbolic_rq"
+    }
+  }
+}
