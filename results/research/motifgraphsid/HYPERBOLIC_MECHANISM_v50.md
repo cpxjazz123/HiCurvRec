@@ -78,3 +78,13 @@
   training/audit paths.
 - One formal Stage2/Stage3 run only (same target content, only structure loss mechanism differs);
   compare against v3/v41/v38 with stage4 diagnostics; no seed rerun or ablation.
+
+## Frozen Target and Verification
+- v50 target file `results/research/motifgraphsid/motifgraphsid_target_v50_hyperbolic.npz` is a
+  byte-identical copy of the v41 target: sha256
+  `4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574`, digest
+  `e4479b62f527234f6ea7000043aa6cdb1e354ba60c4c03374d929884ea2538e4`.
+- TDD: hyperbolic pair distance matches diagonal of
+  `hyperbolic_distance_tangent_matrix` (including zero-norm finiteness), hyperbolic structure loss
+  matches c=1 tangent-chart formula, differs from Huber, reaches readout and encoder with target
+  detached, masks invalid rows and returns zero for weight 0/empty mask. Full v50 suite: 55 passed.
