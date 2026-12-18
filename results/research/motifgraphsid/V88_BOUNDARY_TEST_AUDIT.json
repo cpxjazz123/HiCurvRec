@@ -1,0 +1,1015 @@
+{
+  "schema": "motifgraphsid.boundary_test_audit/4",
+  "round": 92,
+  "summary": {
+    "round": 92,
+    "framing": {
+      "prompt_scope": "hyperbolic geometry restricted to next-item ranking",
+      "no_formal_training": true,
+      "no_full_suite": true,
+      "no_parquet_labels_read": true,
+      "required_stage4_mcp_call": "mcp__stage4_collect --arm TIGER_2018_motifgraphsid_v8_hyperbolic_rq --baseline TIGER_2018_motifgraphsid_v3_rq (exit 0)"
+    },
+    "versions": [
+      "v6_hyperbolic",
+      "v8_hyperbolic",
+      "v9_hyperbolic",
+      "v10_hyperbolic",
+      "v11_hyperbolic",
+      "v15_hyperbolic",
+      "v16_hyperbolic",
+      "v18_hyperbolic",
+      "v19_hyperbolic",
+      "v20_hyperbolic"
+    ],
+    "legacy_no_stopgrad_versions": [
+      "v10_hyperbolic",
+      "v11_hyperbolic",
+      "v15_hyperbolic",
+      "v16_hyperbolic",
+      "v18_hyperbolic",
+      "v19_hyperbolic",
+      "v20_hyperbolic",
+      "v6_hyperbolic",
+      "v8_hyperbolic",
+      "v9_hyperbolic"
+    ],
+    "passed_trees": [
+      "v10_hyperbolic",
+      "v11_hyperbolic",
+      "v15_hyperbolic",
+      "v16_hyperbolic",
+      "v18_hyperbolic",
+      "v19_hyperbolic",
+      "v20_hyperbolic",
+      "v6_hyperbolic",
+      "v8_hyperbolic",
+      "v9_hyperbolic"
+    ],
+    "failed_trees": [],
+    "all_passed": true,
+    "total_selected_tests": 70,
+    "total_passed_counts": 70,
+    "stage4_required_call": {
+      "found": true,
+      "bundle_path": "results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v8_hyperbolic_rq/TIGER_2018_motifgraphsid_v3_rq/f3583643f8cf_5ac79efa7647/collect.json",
+      "bundle_sha256": "f4beea707f5359e13e03d6c5da2af1251397ecce37cfcd3608c430eee7d993e4",
+      "arm": "TIGER_2018_motifgraphsid_v8_hyperbolic_rq",
+      "baseline": "TIGER_2018_motifgraphsid_v3_rq",
+      "validation_paired": {
+        "n": 24772,
+        "levels": {
+          "top10": {
+            "n": 24734,
+            "candidate_hits": 761,
+            "baseline_hits": 806,
+            "delta_pp": -0.18193579687879033,
+            "mcnemar_p": 0.1891849120453094,
+            "bootstrap_ci95_pp": [
+              -0.4406889302175143,
+              0.08500444731947916
+            ],
+            "discordant": {
+              "candidate_only": 539,
+              "baseline_only": 584
+            }
+          },
+          "top5": {
+            "n": 24734,
+            "candidate_hits": 394,
+            "baseline_hits": 612,
+            "delta_pp": -0.8813778604350286,
+            "mcnemar_p": 1.7151039454147964e-12,
+            "bootstrap_ci95_pp": [
+              -1.1200169806743754,
+              -0.634652704778847
+            ],
+            "discordant": {
+              "candidate_only": 368,
+              "baseline_only": 586
+            }
+          },
+          "top1": {
+            "n": 24734,
+            "candidate_hits": 70,
+            "baseline_hits": 270,
+            "delta_pp": -0.8086035416835126,
+            "mcnemar_p": 7.679034608175061e-29,
+            "bootstrap_ci95_pp": [
+              -0.9461672192124202,
+              -0.6670979218888978
+            ],
+            "discordant": {
+              "candidate_only": 70,
+              "baseline_only": 270
+            }
+          }
+        }
+      },
+      "sid_layers": {
+        "candidate_global": {
+          "items": 9922,
+          "levels": {
+            "L1": {
+              "distinct": 50,
+              "collision": 0.994960693408587,
+              "max_bucket": 2641,
+              "entropy_bits": 4.6854924587190006
+            },
+            "L2": {
+              "distinct": 3612,
+              "collision": 0.6359604918363233,
+              "max_bucket": 152,
+              "entropy_bits": 10.678660234873764
+            },
+            "L3": {
+              "distinct": 8861,
+              "collision": 0.10693408586978437,
+              "max_bucket": 11,
+              "entropy_bits": 13.016355238966
+            },
+            "full": {
+              "distinct": 9922,
+              "collision": 0.0
+            }
+          }
+        },
+        "baseline_global": {
+          "items": 9922,
+          "levels": {
+            "L1": {
+              "distinct": 46,
+              "collision": 0.9953638379359,
+              "max_bucket": 626,
+              "entropy_bits": 5.100162172155098
+            },
+            "L2": {
+              "distinct": 4276,
+              "collision": 0.5690385003023584,
+              "max_bucket": 49,
+              "entropy_bits": 11.469330306370288
+            },
+            "L3": {
+              "distinct": 9482,
+              "collision": 0.04434589800443456,
+              "max_bucket": 19,
+              "entropy_bits": 13.173093063805323
+            },
+            "full": {
+              "distinct": 9922,
+              "collision": 0.0
+            }
+          }
+        },
+        "bucket_migration": {
+          "L1": {
+            "same_fraction": 0.0061479540415238865,
+            "changed_items": 9861
+          },
+          "L2": {
+            "same_fraction": 0.0,
+            "changed_items": 9922
+          },
+          "L3": {
+            "same_fraction": 0.0,
+            "changed_items": 9922
+          },
+          "full": {
+            "same_fraction": 0.0,
+            "changed_items": 9922
+          }
+        }
+      },
+      "target_geometry": {
+        "neighbor_overlap_at_10_vs_baseline": 0.009735940334609958,
+        "valid_mask_agreement": 1.0,
+        "candidate": {
+          "items": 9922,
+          "dim": 32,
+          "valid_count": 9885,
+          "valid_fraction": 0.9962709131223544,
+          "norm_min": 0.5759871528850167,
+          "norm_max": 8.305421688932542,
+          "norm_mean": 5.009958613185178,
+          "effective_rank": 2.0724287221723703,
+          "top1_variance_fraction": 0.6917598721369829,
+          "mean_pairwise_cos": 0.0073569547704535575
+        },
+        "baseline": {
+          "items": 9922,
+          "dim": 32,
+          "valid_count": 9885,
+          "valid_fraction": 0.9962709131223544,
+          "norm_min": 0.999999883445859,
+          "norm_max": 1.0000001140719768,
+          "norm_mean": 1.000000000417602,
+          "effective_rank": 25.313950644319803,
+          "top1_variance_fraction": 0.07324831543165723,
+          "mean_pairwise_cos": 0.11472158906724128
+        }
+      }
+    }
+  },
+  "trees": {
+    "v6_hyperbolic": {
+      "version": "v6_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v6_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_residual_ranking_reduces_loss_and_reports_geometry"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_hyperbolic_residual_ranking_reduces_loss_and_reports_geometry",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_residual_ranking_reduces_loss_and_reports_geometry"
+      ],
+      "returncode": 0,
+      "wall_time_s": 6.66,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 5.42s"
+    },
+    "v8_hyperbolic": {
+      "version": "v8_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v8_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v8_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_query_candidate_ranking_reduces_loss_and_exports_tangent_coords"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_hyperbolic_query_candidate_ranking_reduces_loss_and_exports_tangent_coords",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_query_candidate_ranking_reduces_loss_and_exports_tangent_coords"
+      ],
+      "returncode": 0,
+      "wall_time_s": 6.258,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 5.02s"
+    },
+    "v9_hyperbolic": {
+      "version": "v9_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v9_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v9_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_shell_logits_unit_radius_normalization_and_scale_invariance",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_shell_ranking_reduces_loss_and_exports_unit_tangent_coords"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_hyperbolic_shell_logits_unit_radius_normalization_and_scale_invariance",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_hyperbolic_shell_ranking_reduces_loss_and_exports_unit_tangent_coords",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_shell_logits_unit_radius_normalization_and_scale_invariance",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_shell_ranking_reduces_loss_and_exports_unit_tangent_coords"
+      ],
+      "returncode": 0,
+      "wall_time_s": 5.926,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 4.71s"
+    },
+    "v10_hyperbolic": {
+      "version": "v10_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v10_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v10_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_joint_fusion_logits_backprop_to_fusion_and_candidates",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_joint_fusion_training_reduces_loss_and_exports_coords"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_hyperbolic_joint_fusion_logits_backprop_to_fusion_and_candidates",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_hyperbolic_joint_fusion_training_reduces_loss_and_exports_coords",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_joint_fusion_logits_backprop_to_fusion_and_candidates",
+        "tests/test_motifgraphsid_grad.py::test_hyperbolic_joint_fusion_training_reduces_loss_and_exports_coords"
+      ],
+      "returncode": 0,
+      "wall_time_s": 5.939,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 4.70s"
+    },
+    "v11_hyperbolic": {
+      "version": "v11_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v11_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v11_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+        "tests/test_motifgraphsid_grad.py::test_radial_hyperbolic_ranking_reduces_loss_and_exports_coords"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_radial_hyperbolic_ranking_reduces_loss_and_exports_coords",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+        "tests/test_motifgraphsid_grad.py::test_radial_hyperbolic_ranking_reduces_loss_and_exports_coords"
+      ],
+      "returncode": 0,
+      "wall_time_s": 5.65,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 4.42s"
+    },
+    "v15_hyperbolic": {
+      "version": "v15_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v15_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v15_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+        "tests/test_motifgraphsid_grad.py::test_disentangled_hyperbolic_ranking_reduces_loss_and_exports_coords"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_disentangled_hyperbolic_ranking_reduces_loss_and_exports_coords",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+        "tests/test_motifgraphsid_grad.py::test_disentangled_hyperbolic_ranking_reduces_loss_and_exports_coords"
+      ],
+      "returncode": 0,
+      "wall_time_s": 5.819,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 4.59s"
+    },
+    "v16_hyperbolic": {
+      "version": "v16_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v16_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v16_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+        "tests/test_motifgraphsid_grad.py::test_additive_disentangled_ranking_reduces_loss_and_exports_coords"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_additive_disentangled_ranking_reduces_loss_and_exports_coords",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+        "tests/test_motifgraphsid_grad.py::test_additive_disentangled_ranking_reduces_loss_and_exports_coords"
+      ],
+      "returncode": 0,
+      "wall_time_s": 6.935,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 5.70s"
+    },
+    "v18_hyperbolic": {
+      "version": "v18_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v18_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v18_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_ranking_reduces_loss_and_exports_coords"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_radial_base_additive_ranking_reduces_loss_and_exports_coords",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_ranking_reduces_loss_and_exports_coords"
+      ],
+      "returncode": 0,
+      "wall_time_s": 6.706,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 5.37s"
+    },
+    "v19_hyperbolic": {
+      "version": "v19_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v19_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v19_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+        "tests/test_motifgraphsid_grad.py::test_decoupled_export_uses_additive_residual_while_preserving_radial_teacher"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_decoupled_export_uses_additive_residual_while_preserving_radial_teacher",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+        "tests/test_motifgraphsid_grad.py::test_decoupled_export_uses_additive_residual_while_preserving_radial_teacher"
+      ],
+      "returncode": 0,
+      "wall_time_s": 7.324,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 6.05s"
+    },
+    "v20_hyperbolic": {
+      "version": "v20_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v20_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v20_hyperbolic_rq",
+      "selected_tests": [
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_ranking_reduces_loss_and_exports_coords"
+      ],
+      "selector_checks": [
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+          "present": true,
+          "reason": "ok"
+        },
+        {
+          "selector": "tests/test_motifgraphsid_grad.py::test_radial_base_additive_ranking_reduces_loss_and_exports_coords",
+          "present": true,
+          "reason": "ok"
+        }
+      ],
+      "missing_tests": [],
+      "legacy_no_stopgrad_test": true,
+      "executed": true,
+      "command": [
+        "/home/wlia0047/ar57_scratch/wenyu/genrec_env_v2/bin/python3.9",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_motifgraphsid_grad.py::test_structure_distillation_loss_reaches_readout_and_encoder",
+        "tests/test_motifgraphsid_grad.py::test_cumulative_quantized_forward_value_and_ste_backward",
+        "tests/test_motifgraphsid_grad.py::test_structure_loss_is_disabled_with_zero_weight_and_empty_mask",
+        "tests/test_motifgraphsid_grad.py::test_huber_formula_matches_reference",
+        "tests/test_trainer_wiring.py::test_fixed_structure_weight_and_switch_gate",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+        "tests/test_motifgraphsid_grad.py::test_radial_base_additive_ranking_reduces_loss_and_exports_coords"
+      ],
+      "returncode": 0,
+      "wall_time_s": 6.028,
+      "timed_out": false,
+      "passed": true,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "output_tail": ".......                                                                  [100%]\n7 passed in 4.81s"
+    }
+  }
+}
