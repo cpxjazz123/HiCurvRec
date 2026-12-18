@@ -1,0 +1,112 @@
+[build-v88] nodes=9922 prefix_edges=95175 events=24772 catalog=9913 device=cuda:0
+[build-v3] motif weights 76.29s
+[build-v3] view=P4 op_nnz=10057200 nonempty=9885 svd=10.8s
+[build-v3] view=K1,3 op_nnz=10057192 nonempty=9883 svd=3.0s
+[build-v3] view=C4 op_nnz=9846200 nonempty=9416 svd=3.5s
+[build-v88] context_items=9885/9922
+[v88-self-excluded-full-euclid-attn] epoch=1 loss=18.216111
+[v88-self-excluded-full-euclid-attn] epoch=10 loss=17.751273
+[v88-self-excluded-full-euclid-attn] epoch=20 loss=17.404520
+[v88-self-excluded-full-euclid-attn] epoch=30 loss=17.160000
+[v88-self-excluded-full-euclid-attn] epoch=40 loss=16.979458
+[v88-self-excluded-full-euclid-attn] epoch=50 loss=16.830317
+[v88-self-excluded-full-euclid-attn] epoch=60 loss=16.729179
+[v88-self-excluded-full-euclid-attn] epoch=70 loss=16.619550
+[v88-self-excluded-full-euclid-attn] epoch=80 loss=16.547019
+[v88-self-excluded-full-euclid-attn] epoch=90 loss=16.542320
+[v88-self-excluded-full-euclid-attn] epoch=100 loss=16.550536
+[v88-self-excluded-full-euclid-attn] epoch=110 loss=16.521850
+[v88-self-excluded-full-euclid-attn] epoch=120 loss=16.513768
+[v88-self-excluded-full-euclid-attn] epoch=130 loss=16.500183
+[v88-self-excluded-full-euclid-attn] epoch=140 loss=16.469817
+[v88-self-excluded-full-euclid-attn] epoch=150 loss=16.466357
+[v88-self-excluded-full-euclid-attn] epoch=160 loss=16.434283
+[v88-self-excluded-full-euclid-attn] epoch=170 loss=16.409948
+[v88-self-excluded-full-euclid-attn] epoch=180 loss=16.375258
+[v88-self-excluded-full-euclid-attn] epoch=190 loss=16.371779
+[v88-self-excluded-full-euclid-attn] epoch=200 loss=16.347812
+[v88-self-excluded-full-euclid-attn] epoch=210 loss=16.312595
+[v88-self-excluded-full-euclid-attn] epoch=220 loss=16.304066
+[v88-self-excluded-full-euclid-attn] epoch=230 loss=16.263360
+[v88-self-excluded-full-euclid-attn] epoch=240 loss=16.253719
+[v88-self-excluded-full-euclid-attn] epoch=250 loss=16.209675
+[v88-self-excluded-full-euclid-attn] epoch=260 loss=16.173152
+[v88-self-excluded-full-euclid-attn] epoch=270 loss=16.150937
+[v88-self-excluded-full-euclid-attn] epoch=280 loss=16.149903
+[v88-self-excluded-full-euclid-attn] epoch=290 loss=16.128299
+[v88-self-excluded-full-euclid-attn] epoch=300 loss=16.094998
+[v88-self-excluded-full-euclid-attn] epoch=310 loss=16.064188
+[v88-self-excluded-full-euclid-attn] epoch=320 loss=16.080193
+[v88-self-excluded-full-euclid-attn] epoch=330 loss=16.058102
+[v88-self-excluded-full-euclid-attn] epoch=340 loss=16.033027
+[v88-self-excluded-full-euclid-attn] epoch=350 loss=16.001827
+[v88-self-excluded-full-euclid-attn] epoch=360 loss=15.975863
+[v88-self-excluded-full-euclid-attn] epoch=370 loss=15.969891
+[v88-self-excluded-full-euclid-attn] epoch=380 loss=15.964501
+[v88-self-excluded-full-euclid-attn] epoch=390 loss=15.930935
+[v88-self-excluded-full-euclid-attn] epoch=400 loss=15.916711
+[v88-self-excluded-full-euclid-attn] epoch=410 loss=15.903127
+[v88-self-excluded-full-euclid-attn] epoch=420 loss=15.889266
+[v88-self-excluded-full-euclid-attn] epoch=430 loss=15.875479
+[v88-self-excluded-full-euclid-attn] epoch=440 loss=15.854303
+[v88-self-excluded-full-euclid-attn] epoch=450 loss=15.846585
+[v88-self-excluded-full-euclid-attn] epoch=460 loss=15.825571
+[v88-self-excluded-full-euclid-attn] epoch=470 loss=15.813135
+[v88-self-excluded-full-euclid-attn] epoch=480 loss=15.782581
+[v88-self-excluded-full-euclid-attn] epoch=490 loss=15.801897
+[v88-self-excluded-full-euclid-attn] epoch=500 loss=15.782035
+{
+  "target_sha256": "16da4fa974f8790dfcfcc268ba7628cdc561185853e4ba4d50c991f87fc3856f",
+  "content_digest": "c7a8c69615c218c2fb301825637f953be6355cc531280cdf4bbe66a3e590c565",
+  "fusion": {
+    "events": 24734,
+    "dropped_events": 38,
+    "catalog": 9913,
+    "prototype_catalog": 9885,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "candidate_table": true,
+    "stop_gradient_prototypes": true,
+    "reverse_consensus_consistency": true,
+    "reverse_consensus_consistency_weight": 1.0,
+    "reverse_consensus_consistency_space": "full_catalog_euclidean_logits_self_excluded",
+    "reverse_consensus_consistency_teacher_aggregation": "attention_weighted_probability_mean",
+    "attention_weighted_reverse_consensus_consistency_dual_geometry": true,
+    "self_excluded_full_catalog_attention_reverse_consensus": true,
+    "full_catalog_attention_reverse_consensus": true,
+    "full_catalog_reverse_consensus_self_exclusion": true,
+    "self_excluded_full_catalog_euclidean_cross_entropy": true,
+    "target_aware_identity_self_mask": true,
+    "confidence_weighted_reverse_consensus_consistency": false,
+    "cross_geometry_consistency": false,
+    "cross_geometry_consistency_weight": 0.0,
+    "v3_base_without_attention_reverse_consensus": false,
+    "self_exclusion_euclidean": true,
+    "self_exclusion_prototype": true,
+    "prototype_weight": 1.0,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_self_excluded_full_catalog_euclidean_and_attention_reverse_consensus_dual_geometry",
+    "curvature": 1.0,
+    "initial_loss": 18.216111272152958,
+    "final_loss": 15.782034752533294,
+    "training_top1": 0.053893426053206114,
+    "training_top5": 0.1667340502951403,
+    "training_top10": 0.24011482170291906,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.026135857911558848,
+    "outer_validation_top5": 0.07634421653113242,
+    "outer_validation_top10": 0.09665412469150787
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.03634362667798996,
+    "effective_rank": 24.558302138852305,
+    "top1_variance_fraction": 0.07505690690242774
+  }
+}

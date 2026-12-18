@@ -1,0 +1,89 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+___ test_v88_target_aware_self_excluded_main_euclidean_ce_exact_and_gradient ___
+
+    def test_v88_target_aware_self_excluded_main_euclidean_ce_exact_and_gradient():
+        torch.manual_seed(880)
+        n = 9
+        fused = torch.nn.functional.normalize(
+            torch.randn(n, M.COORD_DIM), dim=-1
+        ).requires_grad_(True)
+        candidates = torch.nn.Parameter(torch.randn(n, M.COORD_DIM))
+        anchors = torch.tensor([3, 4, 5])
+        anchor_columns = torch.tensor([8, 0, 2])
+        targets = torch.tensor([0, 4, 5])
+>       loss = M.self_excluded_full_catalog_euclidean_cross_entropy(
+            fused[anchors], candidates.weight, targets, anchor_columns
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'self_excluded_full_catalog_euclidean_cross_entropy'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v88_hyperbolic_rq/tests/test_v88_self_excluded_euclidean_and_attention_consensus.py:27: AttributeError
+_____________ test_v88_target_equal_anchor_keeps_self_logit_finite _____________
+
+    def test_v88_target_equal_anchor_keeps_self_logit_finite():
+        torch.manual_seed(881)
+        n = 9
+        fused = torch.nn.functional.normalize(
+            torch.randn(n, M.COORD_DIM), dim=-1
+        ).requires_grad_(True)
+        candidates = torch.nn.Parameter(torch.randn(n, M.COORD_DIM))
+        anchors = torch.tensor([0, 1, 2])
+        anchor_columns = torch.tensor([0, 1, 2])
+        targets = torch.tensor([0, 4, 5])
+>       loss = M.self_excluded_full_catalog_euclidean_cross_entropy(
+            fused[anchors], candidates.weight, targets, anchor_columns
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'self_excluded_full_catalog_euclidean_cross_entropy'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v88_hyperbolic_rq/tests/test_v88_self_excluded_euclidean_and_attention_consensus.py:50: AttributeError
+_______ test_v88_self_excluded_main_and_attention_training_reduces_loss ________
+
+    def test_v88_self_excluded_main_and_attention_training_reduces_loss():
+        rng = np.random.default_rng(880)
+        n = 24
+        views = [rng.normal(size=(n, M.VIEW_DIM)).astype(np.float32) for _ in range(3)]
+        valid = [np.ones(n, dtype=bool) for _ in range(3)]
+        anchors = np.arange(16, 24, dtype=np.int64)
+        targets = np.arange(8, 16, dtype=np.int64)
+        fusion, candidates, stats = (
+>           M.train_self_excluded_full_catalog_euclidean_and_attention_reverse_consensus_dual_geometry_view_fusion(
+                views,
+                valid,
+                anchor_ids=anchors,
+                target_ids=targets,
+                full_catalog_ids=np.arange(n, dtype=np.int64),
+                prototype_catalog_ids=np.arange(20, dtype=np.int64),
+                epochs=25,
+                batch_size=8,
+                lr=5e-3,
+                weight_decay=0.0,
+                seed=880,
+                device="cpu",
+            )
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'train_self_excluded_full_catalog_euclidean_and_attention_reverse_consensus_dual_geometry_view_fusion'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v88_hyperbolic_rq/tests/test_v88_self_excluded_euclidean_and_attention_consensus.py:69: AttributeError
+_____________ test_v88_active_trainer_identity_and_target_binding ______________
+
+    def test_v88_active_trainer_identity_and_target_binding():
+>       assert T.ARM_NAME == "TIGER_2018_motifgraphsid_v88_hyperbolic_rq"
+E       AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+E         
+E         - TIGER_2018_motifgraphsid_v88_hyperbolic_rq
+E         ?                            ^
+E         + TIGER_2018_motifgraphsid_v87_hyperbolic_rq
+E         ?                            ^
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v88_hyperbolic_rq/tests/test_v88_self_excluded_euclidean_and_attention_consensus.py:121: AssertionError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v88_hyperbolic_rq/tests/test_v88_self_excluded_euclidean_and_attention_consensus.py::test_v88_target_aware_self_excluded_main_euclidean_ce_exact_and_gradient - AttributeError: module 'motifgraphsid' has no attribute 'self_excluded_full_catalog_euclidean_cross_entropy'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v88_hyperbolic_rq/tests/test_v88_self_excluded_euclidean_and_attention_consensus.py::test_v88_target_equal_anchor_keeps_self_logit_finite - AttributeError: module 'motifgraphsid' has no attribute 'self_excluded_full_catalog_euclidean_cross_entropy'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v88_hyperbolic_rq/tests/test_v88_self_excluded_euclidean_and_attention_consensus.py::test_v88_self_excluded_main_and_attention_training_reduces_loss - AttributeError: module 'motifgraphsid' has no attribute 'train_self_excluded_full_catalog_euclidean_and_attention_reverse_consensus_dual_geometry_view_fusion'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v88_hyperbolic_rq/tests/test_v88_self_excluded_euclidean_and_attention_consensus.py::test_v88_active_trainer_identity_and_target_binding - AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+  
+  - TIGER_2018_motifgraphsid_v88_hyperbolic_rq
+  ?                            ^
+  + TIGER_2018_motifgraphsid_v87_hyperbolic_rq
+  ?                            ^
+4 failed in 4.50s

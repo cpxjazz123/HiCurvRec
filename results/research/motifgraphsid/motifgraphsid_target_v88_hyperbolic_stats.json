@@ -1,0 +1,97 @@
+{
+  "schema": "genrec.motifgraphsid.hyperbolic_view_fusion_v88_self_excluded_full_catalog_euclidean_and_attention_reverse_consensus_dual_geometry_target_stats/1",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target_v88_hyperbolic.npz",
+  "target_sha256": "16da4fa974f8790dfcfcc268ba7628cdc561185853e4ba4d50c991f87fc3856f",
+  "content_digest": "c7a8c69615c218c2fb301825637f953be6355cc531280cdf4bbe66a3e590c565",
+  "base_target": {
+    "path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+    "sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+    "content_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+  },
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "heldout_events": 24772,
+  "second_order": 0.5,
+  "views": {
+    "P4": {
+      "operator_nnz": 10057200,
+      "nonempty_rows": 9885,
+      "edge_weight_sum": 1529579286.0,
+      "view_norm_mean": 0.02008403092622757
+    },
+    "K1,3": {
+      "operator_nnz": 10057192,
+      "nonempty_rows": 9883,
+      "edge_weight_sum": 2134409304.0,
+      "view_norm_mean": 0.022484101355075836
+    },
+    "C4": {
+      "operator_nnz": 9846200,
+      "nonempty_rows": 9416,
+      "edge_weight_sum": 12422336.0,
+      "view_norm_mean": 0.01475976500660181
+    }
+  },
+  "context_items": 9885,
+  "target_space": "hyperbolic_tangent",
+  "curvature": 1.0,
+  "fusion": {
+    "events": 24734,
+    "dropped_events": 38,
+    "catalog": 9913,
+    "prototype_catalog": 9885,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "candidate_table": true,
+    "stop_gradient_prototypes": true,
+    "reverse_consensus_consistency": true,
+    "reverse_consensus_consistency_weight": 1.0,
+    "reverse_consensus_consistency_space": "full_catalog_euclidean_logits_self_excluded",
+    "reverse_consensus_consistency_teacher_aggregation": "attention_weighted_probability_mean",
+    "attention_weighted_reverse_consensus_consistency_dual_geometry": true,
+    "self_excluded_full_catalog_attention_reverse_consensus": true,
+    "full_catalog_attention_reverse_consensus": true,
+    "full_catalog_reverse_consensus_self_exclusion": true,
+    "self_excluded_full_catalog_euclidean_cross_entropy": true,
+    "target_aware_identity_self_mask": true,
+    "confidence_weighted_reverse_consensus_consistency": false,
+    "cross_geometry_consistency": false,
+    "cross_geometry_consistency_weight": 0.0,
+    "v3_base_without_attention_reverse_consensus": false,
+    "self_exclusion_euclidean": true,
+    "self_exclusion_prototype": true,
+    "prototype_weight": 1.0,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_self_excluded_full_catalog_euclidean_and_attention_reverse_consensus_dual_geometry",
+    "curvature": 1.0,
+    "initial_loss": 18.216111272152958,
+    "final_loss": 15.782034752533294,
+    "training_top1": 0.053893426053206114,
+    "training_top5": 0.1667340502951403,
+    "training_top10": 0.24011482170291906,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.026135857911558848,
+    "outer_validation_top5": 0.07634421653113242,
+    "outer_validation_top10": 0.09665412469150787
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.03634362667798996,
+    "effective_rank": 24.558302138852305,
+    "top1_variance_fraction": 0.07505690690242774
+  },
+  "device": "cuda:0"
+}
