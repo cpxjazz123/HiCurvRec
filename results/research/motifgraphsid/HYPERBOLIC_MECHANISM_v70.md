@@ -143,3 +143,22 @@
    with competitive quantizer diagnostics; if R@10 does not exceed v41/v54 or target
    validation paired/hierarchy degrades, mark rejected and record evidence. No seed rerun,
    ablation, or parameter tuning.
+
+## Built target and TDD verification (completed)
+
+- Builder: `results/research/motifgraphsid/build_target_v70_hyperbolic.py`; stats:
+  `results/research/motifgraphsid/motifgraphsid_target_v70_hyperbolic_stats.json`;
+  target: `results/research/motifgraphsid/motifgraphsid_target_v70_hyperbolic.npz`.
+- Target sha256 `ccc3091f8618293b96e61daeb8d5516e483d2e71cc034f7a3ce80cb2c573aebd`,
+  content digest `c4a7a5b6a1ddafd9a54645d23bcaed66a36abd0ec048b6ed8c807fbb4dd6d9cd`;
+  built once deterministically (`epochs=500`, batch 2048, seed 42, device cuda:0,
+  wall ~729 s) with `initial_loss=18.220338`, `final_loss=15.790020`,
+  `training_top10=0.245330`, `outer_validation_top10=0.096007`;
+  exported unit norm `1.0`, mean pairwise cosine `.036140`, effective rank `24.988`.
+- Candidate tree `stage2_RQ-VAE/TIGER_2018_motifgraphsid_v70_hyperbolic_rq/` copied from
+  v41 tree with `ARM_NAME=v70`, pure-Huber readout wiring unchanged, new target constants
+  bound, and `attention_weighted_reverse_consensus_hyperbolic_consistency_loss` /
+  `train_attention_weighted_reverse_consensus_hyperbolic_view_fusion` active.
+- TDD red evidence: 3 targeted new tests failed with `AttributeError` for both new
+  functions; green evidence: full v70 suite **55 passed in 66.41s** (grad + wiring + math
+  + two-rank gloo DDP). Wiring/config/target-identity checks passed.
