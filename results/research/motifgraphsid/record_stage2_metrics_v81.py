@@ -14,7 +14,7 @@ import pyarrow.parquet as pq
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ARM = "TIGER_2018_motifgraphsid_v81_hyperbolic_rq"
-RUN_ID = "PENDING"
+RUN_ID = "stage2_5215dff77aa0414f9252be00fc3dfd7f"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM
 SID = RUN / "result/item_sids.json"
 
