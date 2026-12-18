@@ -1,0 +1,206 @@
+{
+  "schema": "motifgraphsid.v80_scope_correction/1",
+  "generated_at_round": 88,
+  "reason": "Source-level v84 audit found 5 previously ranking_only arms whose active target-export path applies tangent canonicalization post-processing (canonicalize_tangent_coords/target_mean_norm), which is out of scope under the narrowed next-item-ranking-only prompt. The original V80 JSON is left immutable; this correction records the revised evidence/counts.",
+  "reference_v84_json": "results/research/motifgraphsid/V84_FULL_SOURCE_BOUNDARY_AUDIT.json",
+  "reference_v84_sha256": "7ff867436a1104eceb426b27d1ec9c21b9746b3e81037b6d7dc6939929b54b55",
+  "original_counts": {
+    "ranking_only": 43,
+    "baseline_euclidean": 3,
+    "readout_hyperbolic": 12,
+    "target_transform_hyperbolic": 2,
+    "quantization_hyperbolic": 1
+  },
+  "corrected_counts": {
+    "ranking_only": 38,
+    "baseline_euclidean": 3,
+    "readout_hyperbolic": 12,
+    "target_transform_hyperbolic": 7,
+    "quantization_hyperbolic": 1
+  },
+  "revoked_ranking_only_versions": [
+    "v7_hyperbolic",
+    "v12_hyperbolic",
+    "v13_hyperbolic",
+    "v14_hyperbolic",
+    "v17_hyperbolic"
+  ],
+  "revoked_details": [
+    {
+      "version": "v7_hyperbolic",
+      "builder_path": "results/research/motifgraphsid/build_target_v7_hyperbolic.py",
+      "save_line": 170,
+      "pre_savez_transform_calls": [],
+      "coords_transform_assignments": [],
+      "active_training_function": {
+        "name": "train_hyperbolic_residual",
+        "lineno": 532,
+        "end_lineno": 711
+      },
+      "internal_canonicalization_hits": [
+        {
+          "line": 626,
+          "source": "projected, canonical_tangent_scale = canonicalize_tangent_coordinates(projected_raw, mask)"
+        }
+      ],
+      "stage3_R@10": 0.09660100113030841
+    },
+    {
+      "version": "v12_hyperbolic",
+      "builder_path": "results/research/motifgraphsid/build_target_v12_hyperbolic.py",
+      "save_line": 177,
+      "pre_savez_transform_calls": [
+        {
+          "name": "M.canonicalize_tangent_coords",
+          "line": 147,
+          "enclosing": "main"
+        }
+      ],
+      "coords_transform_assignments": [
+        {
+          "lineno": 147,
+          "end_lineno": 149,
+          "source": "coords, canonical_info = M.canonicalize_tangent_coords(\n        coords, base_valid, target_mean_norm=1.0\n    )",
+          "has_transform": true,
+          "raw_export": false,
+          "before_savez": true
+        }
+      ],
+      "active_training_function": {
+        "name": "train_hyperbolic_radial",
+        "lineno": 536,
+        "end_lineno": 714
+      },
+      "internal_canonicalization_hits": [],
+      "stage3_R@10": 0.09861940901017277
+    },
+    {
+      "version": "v13_hyperbolic",
+      "builder_path": "results/research/motifgraphsid/build_target_v13_hyperbolic.py",
+      "save_line": 177,
+      "pre_savez_transform_calls": [
+        {
+          "name": "M.canonicalize_tangent_coords",
+          "line": 147,
+          "enclosing": "main"
+        }
+      ],
+      "coords_transform_assignments": [
+        {
+          "lineno": 147,
+          "end_lineno": 149,
+          "source": "coords, canonical_info = M.canonicalize_tangent_coords(\n        coords, base_valid, target_mean_norm=1.0\n    )",
+          "has_transform": true,
+          "raw_export": false,
+          "before_savez": true
+        }
+      ],
+      "active_training_function": {
+        "name": "train_hyperbolic_candidate_radial",
+        "lineno": 756,
+        "end_lineno": 757
+      },
+      "internal_canonicalization_hits": [],
+      "stage3_R@10": 0.09623768771193282
+    },
+    {
+      "version": "v14_hyperbolic",
+      "builder_path": "results/research/motifgraphsid/build_target_v14_hyperbolic.py",
+      "save_line": 177,
+      "pre_savez_transform_calls": [
+        {
+          "name": "M.canonicalize_tangent_coords",
+          "line": 147,
+          "enclosing": "main"
+        }
+      ],
+      "coords_transform_assignments": [
+        {
+          "lineno": 147,
+          "end_lineno": 149,
+          "source": "coords, canonical_info = M.canonicalize_tangent_coords(\n        coords, base_valid, target_mean_norm=1.0\n    )",
+          "has_transform": true,
+          "raw_export": false,
+          "before_savez": true
+        }
+      ],
+      "active_training_function": {
+        "name": "train_hyperbolic_disentangled",
+        "lineno": 785,
+        "end_lineno": 969
+      },
+      "internal_canonicalization_hits": [],
+      "stage3_R@10": 0.09555142903277894
+    },
+    {
+      "version": "v17_hyperbolic",
+      "builder_path": "results/research/motifgraphsid/build_target_v17_hyperbolic.py",
+      "save_line": 178,
+      "pre_savez_transform_calls": [
+        {
+          "name": "M.canonicalize_tangent_coords",
+          "line": 147,
+          "enclosing": "main"
+        }
+      ],
+      "coords_transform_assignments": [
+        {
+          "lineno": 147,
+          "end_lineno": 149,
+          "source": "coords, canonical_info = M.canonicalize_tangent_coords(\n        coords, base_valid, target_mean_norm=1.0\n    )",
+          "has_transform": true,
+          "raw_export": false,
+          "before_savez": true
+        }
+      ],
+      "active_training_function": {
+        "name": "train_hyperbolic_additive_disentangled",
+        "lineno": 1010,
+        "end_lineno": 1011
+      },
+      "internal_canonicalization_hits": [],
+      "stage3_R@10": 0.09603584692394639
+    }
+  ],
+  "strict_clean_ranking_only_versions": [
+    "v6_hyperbolic",
+    "v8_hyperbolic",
+    "v9_hyperbolic",
+    "v10_hyperbolic",
+    "v11_hyperbolic",
+    "v15_hyperbolic",
+    "v16_hyperbolic",
+    "v18_hyperbolic",
+    "v19_hyperbolic",
+    "v20_hyperbolic",
+    "v21_hyperbolic",
+    "v22_hyperbolic",
+    "v23_hyperbolic",
+    "v24_hyperbolic",
+    "v25_hyperbolic",
+    "v26_hyperbolic",
+    "v27_hyperbolic",
+    "v28_hyperbolic",
+    "v29_hyperbolic",
+    "v30_hyperbolic",
+    "v31_hyperbolic",
+    "v32_hyperbolic",
+    "v33_hyperbolic",
+    "v34_hyperbolic",
+    "v35_hyperbolic",
+    "v36_hyperbolic",
+    "v37_hyperbolic",
+    "v38_hyperbolic",
+    "v39_hyperbolic",
+    "v40_hyperbolic",
+    "v41_hyperbolic",
+    "v42_hyperbolic",
+    "v43_hyperbolic",
+    "v44_hyperbolic",
+    "v45_hyperbolic",
+    "v47_hyperbolic",
+    "v48_hyperbolic",
+    "v70_hyperbolic"
+  ],
+  "impact": "v41 remains the best in-scope strict-clean ranking-only arm (Stage3 R@10 0.106168); all 5 revoked arms have Stage3 R@10 in 0.09555-0.09862, far below v41; no training results changed."
+}
