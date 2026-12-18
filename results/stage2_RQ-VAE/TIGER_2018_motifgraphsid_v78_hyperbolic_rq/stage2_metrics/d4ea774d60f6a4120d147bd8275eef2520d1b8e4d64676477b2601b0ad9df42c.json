@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.motifgraphsid.stage2_metrics_v78/1",
+  "arm": "TIGER_2018_motifgraphsid_v78_hyperbolic_rq",
+  "label": "MotifGraphSID_v78_hyperbolic_detached_table_lorentz_to_euclidean_consistency_v3_target_pure_huber_RQVae_readout_1000ep_4card_baseline_recipe",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v78_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_view_fusion_detached_table_lorentz_to_euclidean_consistency_dual_geometry",
+    "source_digest": "33b6596bda9254643a370943e2ea904172b9bc7073eabe11710551154d78aa25",
+    "git_commit": "d0a54d04278eded27d86a4db8377ea537240d672"
+  },
+  "run_id": "stage2_566ddc2514744130b043228891a8e07d",
+  "stage2_run_id": "stage2_566ddc2514744130b043228891a8e07d",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_566ddc2514744130b043228891a8e07d/TIGER_2018_motifgraphsid_v78_hyperbolic_rq/result/item_sids.json",
+    "sha256": "d4ea774d60f6a4120d147bd8275eef2520d1b8e4d64676477b2601b0ad9df42c"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_566ddc2514744130b043228891a8e07d/TIGER_2018_motifgraphsid_v78_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "d4ea774d60f6a4120d147bd8275eef2520d1b8e4d64676477b2601b0ad9df42c",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 7.147990549806173,
+    "L2": 12.564625190437125,
+    "L3": 13.211937537636771
+  },
+  "conditional_g3_bits": 0.6473123471996463,
+  "l3_refinement_gain_bits": 0.6473123471996463,
+  "l1_hard_er": 0.8971823025997093,
+  "l1_positive_hit_rate": 0.10281769740029065,
+  "l1_negative_hit_probability": 0.009012283239173668,
+  "l1_distinct": 191,
+  "distinct_l2_prefixes": 7154,
+  "distinct_l3_triples": 9656,
+  "distinct_full": 9922,
+  "l1_collision": 0.9807498488208023,
+  "l2_collision": 0.2789760129006249,
+  "l3_collision": 0.026809111066317226,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    191,
+    7154,
+    9656
+  ],
+  "max_bucket": [
+    249,
+    25,
+    14
+  ],
+  "max_bucket_by_level": [
+    249,
+    25,
+    14
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2547,
+      712,
+      385
+    ],
+    "expected_negative_mass_by_level": [
+      223.2522804008101,
+      3.7239153216685783,
+      0.6800651578168233
+    ],
+    "positive_hit_rates_by_level": [
+      0.10281769740029065,
+      0.02874212820926853,
+      0.015541740674955595
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.009012283239173668,
+      0.00015032760058406985,
+      2.7452977467173555e-05
+    ],
+    "l1_positive_hit_rate": 0.10281769740029065,
+    "l1_negative_hit_probability": 0.009012283239173668,
+    "l1_hard_er": 0.8971823025997093,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.026809111066317226,
+    "raw_unique": 9656,
+    "raw_total": 9922,
+    "structure_loss": 0.0004657137469621375,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.009310055524110794,
+    "audit_swap_delta": 5.0951726734638214e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "26fceb0cb7e19571dd0aa868680f899bb9816b533a23e0155ee9d1219b6f3ede",
+    "head_sha256": "373ec57e29b986a0e413fdd7c2e23aeb3c85b61fdd347a81d80b47b5b557b581",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v78_hyperbolic.npz",
+    "target_sha256": "3000f0b08d8fe1063d5581d9c28c55947c8bcf6ad9caffb0be0492cc67560e6e",
+    "target_digest": "6e30c3d05caa8233620415e20936e6a119bd23b31c76dc032d30aa76dd57599e",
+    "target_coverage": 0.9962709131223544
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "33b6596bda9254643a370943e2ea904172b9bc7073eabe11710551154d78aa25",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; l1_negative_hit_probability uses raw L1 bucket counts; max_bucket_by_level over SID prefixes.",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. v78 mechanism: one-way KL from detached softmax of stop-gradient c=1 Lorentz prototype ranking to a live-anchor, detached-candidate-table Euclidean student on the shared 9885 valid prototype support, added at fixed unit weight to the v3/v41 dual-geometry ranking objective; the trainer reuses stop-gradient prototype logits as detached teacher (cross_geometry_reused_prototype_logits=true) and detaches the Euclidean candidate-table probe (cross_geometry_table_detached=true), so consistency gradients reach only live fused anchor rows; frozen v78 unit fused target; Stage2 readout is exact v3/v41 pure Huber structure_distillation_loss (no residual/prototype/target-consensus term), w=0.05.",
+  "read_stage3_scores": false
+}
