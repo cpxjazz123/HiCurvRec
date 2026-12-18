@@ -1,0 +1,1709 @@
+{
+  "schema": "genrec.stage4.collect/1",
+  "arm": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+  "baseline": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+  "artifacts": {
+    "candidate": {
+      "arm": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+      "metrics_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/stage2_metrics/4648c922a46857314efc3d57675f9fbda318a17b6aec0d9a1adf81ca023f65a6.json",
+      "metrics_sha256": "79043932f2a673d38633b10e78c5292c4d35d9cc228ae175741df52bc2fe9b0b",
+      "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v79_hyperbolic.npz",
+      "target_sha256": "038909475f24ba9ef55fecdbab9753c9df74b120885065fd8efdad97bf763ed3",
+      "stats_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v79_hyperbolic_stats.json",
+      "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_49c6d9226b9440769d7a193031d4cc53/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/result/item_sids.json",
+      "sid_sha256": "4648c922a46857314efc3d57675f9fbda318a17b6aec0d9a1adf81ca023f65a6"
+    },
+    "baseline": {
+      "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+      "metrics_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/stage2_metrics/6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16.json",
+      "metrics_sha256": "61672f07f1ee720ec431c5cf2e6f8468106dd0a8a104b4c877c1809a94d00a42",
+      "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic.npz",
+      "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+      "stats_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic_stats.json",
+      "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4c312fa35afd4f3e8816333d67dc8bdd/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/result/item_sids.json",
+      "sid_sha256": "6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16"
+    }
+  },
+  "stage3_result": null,
+  "validation_paired": {
+    "schema": "genrec.stage4.validation_paired/1",
+    "method": "unit-normalized cosine top-k on exported target coordinates; common catalog items; self anchor excluded; validation split only",
+    "candidate": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+    "baseline": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+    "n_validation_rows": 24772,
+    "n_events": 24734,
+    "events_dropped": 38,
+    "catalog_size": 9922,
+    "ks": [
+      1,
+      5,
+      10
+    ],
+    "candidate_target_valid_count": 9885,
+    "baseline_target_valid_count": 9885,
+    "candidate_only_target_valid_events": 0,
+    "baseline_only_target_valid_events": 0,
+    "levels": {
+      "top1": {
+        "n": 24734,
+        "candidate_hits": 526,
+        "baseline_hits": 513,
+        "candidate_rate": 0.021266273146276382,
+        "baseline_rate": 0.020740680844182097,
+        "delta": 0.0005255923020942831,
+        "delta_pp": 0.05255923020942831,
+        "discordant": {
+          "candidate_only": 31,
+          "baseline_only": 18
+        },
+        "mcnemar_p": 0.08543313315739454,
+        "bootstrap_ci95_pp": [
+          -0.004043017708417563,
+          0.10511846041885663
+        ]
+      },
+      "top5": {
+        "n": 24734,
+        "candidate_hits": 1333,
+        "baseline_hits": 1337,
+        "candidate_rate": 0.053893426053206114,
+        "baseline_rate": 0.05405514676154281,
+        "delta": -0.00016172070833670252,
+        "delta_pp": -0.01617207083367025,
+        "discordant": {
+          "candidate_only": 38,
+          "baseline_only": 42
+        },
+        "mcnemar_p": 0.7375543089843226,
+        "bootstrap_ci95_pp": [
+          -0.09298940729360394,
+          0.05255923020942831
+        ]
+      },
+      "top10": {
+        "n": 24734,
+        "candidate_hits": 1484,
+        "baseline_hits": 1485,
+        "candidate_rate": 0.05999838279291663,
+        "baseline_rate": 0.060038812970000806,
+        "delta": -4.043017708417563e-05,
+        "delta_pp": -0.004043017708417563,
+        "discordant": {
+          "candidate_only": 67,
+          "baseline_only": 68
+        },
+        "mcnemar_p": 1.0,
+        "bootstrap_ci95_pp": [
+          -0.09309048273631437,
+          0.09309048273631429
+        ]
+      }
+    },
+    "strata": {
+      "anchor_popularity_quartile": {
+        "Q1_low": {
+          "n": 5529,
+          "levels": {
+            "top1": {
+              "n": 5529,
+              "candidate_hits": 8,
+              "baseline_hits": 7,
+              "candidate_rate": 0.0014469162597214686,
+              "baseline_rate": 0.001266051727256285,
+              "delta": 0.00018086453246518358,
+              "delta_pp": 0.018086453246518357,
+              "discordant": {
+                "candidate_only": 3,
+                "baseline_only": 2
+              },
+              "mcnemar_p": 1.0,
+              "bootstrap_ci95_pp": [
+                -0.05425935973955508,
+                0.09043226623259179
+              ]
+            },
+            "top5": {
+              "n": 5529,
+              "candidate_hits": 25,
+              "baseline_hits": 24,
+              "candidate_rate": 0.004521613311629589,
+              "baseline_rate": 0.004340748779164406,
+              "delta": 0.00018086453246518358,
+              "delta_pp": 0.018086453246518357,
+              "discordant": {
+                "candidate_only": 5,
+                "baseline_only": 4
+              },
+              "mcnemar_p": 1.0,
+              "bootstrap_ci95_pp": [
+                -0.07234581298607343,
+                0.1266051727256285
+              ]
+            },
+            "top10": {
+              "n": 5529,
+              "candidate_hits": 52,
+              "baseline_hits": 46,
+              "candidate_rate": 0.009404955688189547,
+              "baseline_rate": 0.008319768493398445,
+              "delta": 0.0010851871947911015,
+              "delta_pp": 0.10851871947911015,
+              "discordant": {
+                "candidate_only": 10,
+                "baseline_only": 4
+              },
+              "mcnemar_p": 0.1795654296875,
+              "bootstrap_ci95_pp": [
+                -0.018086453246518357,
+                0.23512389220473867
+              ]
+            }
+          }
+        },
+        "Q2": {
+          "n": 6795,
+          "levels": {
+            "top1": {
+              "n": 6795,
+              "candidate_hits": 11,
+              "baseline_hits": 12,
+              "candidate_rate": 0.0016188373804267844,
+              "baseline_rate": 0.0017660044150110375,
+              "delta": -0.00014716703458425313,
+              "delta_pp": -0.014716703458425313,
+              "discordant": {
+                "candidate_only": 4,
+                "baseline_only": 5
+              },
+              "mcnemar_p": 1.0,
+              "bootstrap_ci95_pp": [
+                -0.08830022075055188,
+                0.07358351729212656
+              ]
+            },
+            "top5": {
+              "n": 6795,
+              "candidate_hits": 53,
+              "baseline_hits": 52,
+              "candidate_rate": 0.007799852832965416,
+              "baseline_rate": 0.007652685798381163,
+              "delta": 0.00014716703458425313,
+              "delta_pp": 0.014716703458425313,
+              "discordant": {
+                "candidate_only": 9,
+                "baseline_only": 8
+              },
+              "mcnemar_p": 1.0,
+              "bootstrap_ci95_pp": [
+                -0.10301692420897719,
+                0.13245033112582782
+              ]
+            },
+            "top10": {
+              "n": 6795,
+              "candidate_hits": 98,
+              "baseline_hits": 100,
+              "candidate_rate": 0.014422369389256806,
+              "baseline_rate": 0.014716703458425313,
+              "delta": -0.00029433406916850625,
+              "delta_pp": -0.029433406916850625,
+              "discordant": {
+                "candidate_only": 16,
+                "baseline_only": 18
+              },
+              "mcnemar_p": 0.8641662404406816,
+              "bootstrap_ci95_pp": [
+                -0.19131714495952906,
+                0.13281824871228812
+              ]
+            }
+          }
+        },
+        "Q3": {
+          "n": 6211,
+          "levels": {
+            "top1": {
+              "n": 6211,
+              "candidate_hits": 28,
+              "baseline_hits": 20,
+              "candidate_rate": 0.0045081307357913375,
+              "baseline_rate": 0.0032200933827080985,
+              "delta": 0.0012880373530832394,
+              "delta_pp": 0.12880373530832395,
+              "discordant": {
+                "candidate_only": 17,
+                "baseline_only": 9
+              },
+              "mcnemar_p": 0.16863754391670227,
+              "bootstrap_ci95_pp": [
+                -0.016100466913540494,
+                0.28980840444372885
+              ]
+            },
+            "top5": {
+              "n": 6211,
+              "candidate_hits": 109,
+              "baseline_hits": 120,
+              "candidate_rate": 0.01754950893575914,
+              "baseline_rate": 0.019320560296248592,
+              "delta": -0.001771051360489454,
+              "delta_pp": -0.1771051360489454,
+              "discordant": {
+                "candidate_only": 9,
+                "baseline_only": 20
+              },
+              "mcnemar_p": 0.06142834573984146,
+              "bootstrap_ci95_pp": [
+                -0.33810980518435035,
+                -0.016100466913540494
+              ]
+            },
+            "top10": {
+              "n": 6211,
+              "candidate_hits": 167,
+              "baseline_hits": 173,
+              "candidate_rate": 0.026887779745612624,
+              "baseline_rate": 0.027853807760425054,
+              "delta": -0.0009660280148124296,
+              "delta_pp": -0.09660280148124295,
+              "discordant": {
+                "candidate_only": 26,
+                "baseline_only": 32
+              },
+              "mcnemar_p": 0.5118423084381689,
+              "bootstrap_ci95_pp": [
+                -0.33810980518435035,
+                0.16100466913540493
+              ]
+            }
+          }
+        },
+        "Q4_high": {
+          "n": 6199,
+          "levels": {
+            "top1": {
+              "n": 6199,
+              "candidate_hits": 479,
+              "baseline_hits": 474,
+              "candidate_rate": 0.07727052750443619,
+              "baseline_rate": 0.0764639457977093,
+              "delta": 0.0008065817067268914,
+              "delta_pp": 0.08065817067268914,
+              "discordant": {
+                "candidate_only": 7,
+                "baseline_only": 2
+              },
+              "mcnemar_p": 0.1796875,
+              "bootstrap_ci95_pp": [
+                0.0,
+                0.17744797547991611
+              ]
+            },
+            "top5": {
+              "n": 6199,
+              "candidate_hits": 1146,
+              "baseline_hits": 1141,
+              "candidate_rate": 0.18486852718180352,
+              "baseline_rate": 0.18406194547507662,
+              "delta": 0.0008065817067268914,
+              "delta_pp": 0.08065817067268914,
+              "discordant": {
+                "candidate_only": 15,
+                "baseline_only": 10
+              },
+              "mcnemar_p": 0.42435622215270996,
+              "bootstrap_ci95_pp": [
+                -0.06452653653815131,
+                0.24197451201806744
+              ]
+            },
+            "top10": {
+              "n": 6199,
+              "candidate_hits": 1167,
+              "baseline_hits": 1166,
+              "candidate_rate": 0.18825617035005646,
+              "baseline_rate": 0.1880948540087111,
+              "delta": 0.00016131634134537829,
+              "delta_pp": 0.016131634134537828,
+              "discordant": {
+                "candidate_only": 15,
+                "baseline_only": 14
+              },
+              "mcnemar_p": 1.0,
+              "bootstrap_ci95_pp": [
+                -0.14518470721084045,
+                0.19357960961445395
+              ]
+            }
+          }
+        }
+      },
+      "history_length_quartile": {
+        "Q2": {
+          "n": 7844,
+          "levels": {
+            "top1": {
+              "n": 7844,
+              "candidate_hits": 224,
+              "baseline_hits": 214,
+              "candidate_rate": 0.02855685874553799,
+              "baseline_rate": 0.027281998980112188,
+              "delta": 0.0012748597654258032,
+              "delta_pp": 0.12748597654258031,
+              "discordant": {
+                "candidate_only": 13,
+                "baseline_only": 3
+              },
+              "mcnemar_p": 0.021270751953125,
+              "bootstrap_ci95_pp": [
+                0.0382457929627741,
+                0.22947475777664456
+              ]
+            },
+            "top5": {
+              "n": 7844,
+              "candidate_hits": 581,
+              "baseline_hits": 580,
+              "candidate_rate": 0.07406935237123917,
+              "baseline_rate": 0.07394186639469659,
+              "delta": 0.00012748597654258032,
+              "delta_pp": 0.012748597654258032,
+              "discordant": {
+                "candidate_only": 16,
+                "baseline_only": 15
+              },
+              "mcnemar_p": 1.0,
+              "bootstrap_ci95_pp": [
+                -0.12748597654258031,
+                0.1529831718510964
+              ]
+            },
+            "top10": {
+              "n": 7844,
+              "candidate_hits": 634,
+              "baseline_hits": 634,
+              "candidate_rate": 0.08082610912799593,
+              "baseline_rate": 0.08082610912799593,
+              "delta": 0.0,
+              "delta_pp": 0.0,
+              "discordant": {
+                "candidate_only": 23,
+                "baseline_only": 23
+              },
+              "mcnemar_p": 1.0,
+              "bootstrap_ci95_pp": [
+                -0.16573176950535443,
+                0.16605048444671058
+              ]
+            }
+          }
+        },
+        "Q3": {
+          "n": 9900,
+          "levels": {
+            "top1": {
+              "n": 9900,
+              "candidate_hits": 193,
+              "baseline_hits": 191,
+              "candidate_rate": 0.019494949494949496,
+              "baseline_rate": 0.019292929292929292,
+              "delta": 0.00020202020202020202,
+              "delta_pp": 0.0202020202020202,
+              "discordant": {
+                "candidate_only": 12,
+                "baseline_only": 10
+              },
+              "mcnemar_p": 0.8318119049072266,
+              "bootstrap_ci95_pp": [
+                -0.0707070707070707,
+                0.1111111111111111
+              ]
+            },
+            "top5": {
+              "n": 9900,
+              "candidate_hits": 504,
+              "baseline_hits": 502,
+              "candidate_rate": 0.05090909090909091,
+              "baseline_rate": 0.05070707070707071,
+              "delta": 0.00020202020202020202,
+              "delta_pp": 0.0202020202020202,
+              "discordant": {
+                "candidate_only": 16,
+                "baseline_only": 14
+              },
+              "mcnemar_p": 0.855535551905632,
+              "bootstrap_ci95_pp": [
+                -0.0808080808080808,
+                0.13131313131313133
+              ]
+            },
+            "top10": {
+              "n": 9900,
+              "candidate_hits": 570,
+              "baseline_hits": 573,
+              "candidate_rate": 0.05757575757575758,
+              "baseline_rate": 0.05787878787878788,
+              "delta": -0.00030303030303030303,
+              "delta_pp": -0.030303030303030304,
+              "discordant": {
+                "candidate_only": 24,
+                "baseline_only": 27
+              },
+              "mcnemar_p": 0.7797679305530743,
+              "bootstrap_ci95_pp": [
+                -0.1717171717171717,
+                0.1111111111111111
+              ]
+            }
+          }
+        },
+        "Q4_high": {
+          "n": 6990,
+          "levels": {
+            "top1": {
+              "n": 6990,
+              "candidate_hits": 109,
+              "baseline_hits": 108,
+              "candidate_rate": 0.01559370529327611,
+              "baseline_rate": 0.015450643776824034,
+              "delta": 0.0001430615164520744,
+              "delta_pp": 0.014306151645207441,
+              "discordant": {
+                "candidate_only": 6,
+                "baseline_only": 5
+              },
+              "mcnemar_p": 1.0,
+              "bootstrap_ci95_pp": [
+                -0.07153075822603719,
+                0.10014306151645207
+              ]
+            },
+            "top5": {
+              "n": 6990,
+              "candidate_hits": 248,
+              "baseline_hits": 255,
+              "candidate_rate": 0.03547925608011445,
+              "baseline_rate": 0.03648068669527897,
+              "delta": -0.0010014306151645207,
+              "delta_pp": -0.10014306151645207,
+              "discordant": {
+                "candidate_only": 6,
+                "baseline_only": 13
+              },
+              "mcnemar_p": 0.1670684814453125,
+              "bootstrap_ci95_pp": [
+                -0.2145922746781116,
+                0.014306151645207441
+              ]
+            },
+            "top10": {
+              "n": 6990,
+              "candidate_hits": 280,
+              "baseline_hits": 278,
+              "candidate_rate": 0.04005722460658083,
+              "baseline_rate": 0.03977110157367668,
+              "delta": 0.0002861230329041488,
+              "delta_pp": 0.028612303290414882,
+              "discordant": {
+                "candidate_only": 20,
+                "baseline_only": 18
+              },
+              "mcnemar_p": 0.8714146793645341,
+              "bootstrap_ci95_pp": [
+                -0.14306151645207438,
+                0.20028612303290413
+              ]
+            }
+          }
+        }
+      }
+    },
+    "events_npz": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/038909475f24_4e829b73bb92/validation_paired_events.npz",
+    "events_npz_sha256": "ece0ed088e11a5f414b24d105ae19c2377ad3f052b71cb65bdc2b8b1cf48860e",
+    "arm": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+    "artifacts": {
+      "candidate": {
+        "arm": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+        "metrics_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/stage2_metrics/4648c922a46857314efc3d57675f9fbda318a17b6aec0d9a1adf81ca023f65a6.json",
+        "metrics_sha256": "79043932f2a673d38633b10e78c5292c4d35d9cc228ae175741df52bc2fe9b0b",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v79_hyperbolic.npz",
+        "target_sha256": "038909475f24ba9ef55fecdbab9753c9df74b120885065fd8efdad97bf763ed3",
+        "stats_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v79_hyperbolic_stats.json",
+        "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_49c6d9226b9440769d7a193031d4cc53/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/result/item_sids.json",
+        "sid_sha256": "4648c922a46857314efc3d57675f9fbda318a17b6aec0d9a1adf81ca023f65a6"
+      },
+      "baseline": {
+        "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+        "metrics_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/stage2_metrics/6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16.json",
+        "metrics_sha256": "61672f07f1ee720ec431c5cf2e6f8468106dd0a8a104b4c877c1809a94d00a42",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic.npz",
+        "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+        "stats_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic_stats.json",
+        "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4c312fa35afd4f3e8816333d67dc8bdd/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/result/item_sids.json",
+        "sid_sha256": "6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16"
+      }
+    },
+    "output_json": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/038909475f24_4e829b73bb92/validation_paired.json"
+  },
+  "sid_layers": {
+    "schema": "genrec.stage4.sid_layers/1",
+    "candidate": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+    "baseline": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+    "items_common": 9922,
+    "candidate_items": 9922,
+    "baseline_items": 9922,
+    "candidate_global": {
+      "items": 9922,
+      "levels": {
+        "L1": {
+          "distinct": 113,
+          "collision": 0.9886111671034066,
+          "max_bucket": 396,
+          "entropy_bits": 6.403666172475103
+        },
+        "L2": {
+          "distinct": 6108,
+          "collision": 0.38439830679298526,
+          "max_bucket": 72,
+          "entropy_bits": 12.163027428391285
+        },
+        "L3": {
+          "distinct": 9511,
+          "collision": 0.04142310018141504,
+          "max_bucket": 17,
+          "entropy_bits": 13.170481467928116
+        },
+        "full": {
+          "distinct": 9922,
+          "collision": 0.0
+        }
+      }
+    },
+    "baseline_global": {
+      "items": 9922,
+      "levels": {
+        "L1": {
+          "distinct": 138,
+          "collision": 0.9860915138077001,
+          "max_bucket": 342,
+          "entropy_bits": 6.6275037984171306
+        },
+        "L2": {
+          "distinct": 6569,
+          "collision": 0.3379359000201573,
+          "max_bucket": 85,
+          "entropy_bits": 12.334395597428848
+        },
+        "L3": {
+          "distinct": 9590,
+          "collision": 0.03346099576698247,
+          "max_bucket": 14,
+          "entropy_bits": 13.19038558367237
+        },
+        "full": {
+          "distinct": 9922,
+          "collision": 0.0
+        }
+      }
+    },
+    "strata_items": {
+      "Q1_low": {
+        "n_items": 2023,
+        "candidate": {
+          "items": 2023,
+          "levels": {
+            "L1": {
+              "distinct": 112,
+              "collision": 0.9446366782006921,
+              "max_bucket": 61,
+              "entropy_bits": 6.488350454940003
+            },
+            "L2": {
+              "distinct": 1773,
+              "collision": 0.12357884330202673,
+              "max_bucket": 12,
+              "entropy_bits": 10.68662099765813
+            },
+            "L3": {
+              "distinct": 2007,
+              "collision": 0.007909045971329687,
+              "max_bucket": 6,
+              "entropy_bits": 10.96275031538165
+            },
+            "full": {
+              "distinct": 2023,
+              "collision": 0.0
+            }
+          }
+        },
+        "baseline": {
+          "items": 2023,
+          "levels": {
+            "L1": {
+              "distinct": 135,
+              "collision": 0.9332674246169056,
+              "max_bucket": 47,
+              "entropy_bits": 6.714711283948084
+            },
+            "L2": {
+              "distinct": 1809,
+              "collision": 0.10578348986653485,
+              "max_bucket": 11,
+              "entropy_bits": 10.746088996928421
+            },
+            "L3": {
+              "distinct": 2007,
+              "collision": 0.007909045971329687,
+              "max_bucket": 7,
+              "entropy_bits": 10.961933961227224
+            },
+            "full": {
+              "distinct": 2023,
+              "collision": 0.0
+            }
+          }
+        }
+      },
+      "Q2": {
+        "n_items": 2512,
+        "candidate": {
+          "items": 2512,
+          "levels": {
+            "L1": {
+              "distinct": 111,
+              "collision": 0.955812101910828,
+              "max_bucket": 116,
+              "entropy_bits": 6.398284423860963
+            },
+            "L2": {
+              "distinct": 2064,
+              "collision": 0.17834394904458595,
+              "max_bucket": 22,
+              "entropy_bits": 10.826826899740974
+            },
+            "L3": {
+              "distinct": 2466,
+              "collision": 0.018312101910827994,
+              "max_bucket": 6,
+              "entropy_bits": 11.253008756450154
+            },
+            "full": {
+              "distinct": 2512,
+              "collision": 0.0
+            }
+          }
+        },
+        "baseline": {
+          "items": 2512,
+          "levels": {
+            "L1": {
+              "distinct": 133,
+              "collision": 0.9470541401273885,
+              "max_bucket": 90,
+              "entropy_bits": 6.624715735071086
+            },
+            "L2": {
+              "distinct": 2149,
+              "collision": 0.14450636942675155,
+              "max_bucket": 19,
+              "entropy_bits": 10.925761415601794
+            },
+            "L3": {
+              "distinct": 2485,
+              "collision": 0.010748407643312086,
+              "max_bucket": 5,
+              "entropy_bits": 11.269989258851448
+            },
+            "full": {
+              "distinct": 2512,
+              "collision": 0.0
+            }
+          }
+        }
+      },
+      "Q3": {
+        "n_items": 2645,
+        "candidate": {
+          "items": 2645,
+          "levels": {
+            "L1": {
+              "distinct": 109,
+              "collision": 0.9587901701323251,
+              "max_bucket": 102,
+              "entropy_bits": 6.33795654720548
+            },
+            "L2": {
+              "distinct": 2145,
+              "collision": 0.18903591682419663,
+              "max_bucket": 23,
+              "entropy_bits": 10.881056612959561
+            },
+            "L3": {
+              "distinct": 2602,
+              "collision": 0.01625708884688093,
+              "max_bucket": 6,
+              "entropy_bits": 11.331192284699911
+            },
+            "full": {
+              "distinct": 2645,
+              "collision": 0.0
+            }
+          }
+        },
+        "baseline": {
+          "items": 2645,
+          "levels": {
+            "L1": {
+              "distinct": 129,
+              "collision": 0.9512287334593573,
+              "max_bucket": 96,
+              "entropy_bits": 6.53171618038229
+            },
+            "L2": {
+              "distinct": 2221,
+              "collision": 0.16030245746691874,
+              "max_bucket": 26,
+              "entropy_bits": 10.964033454125563
+            },
+            "L3": {
+              "distinct": 2607,
+              "collision": 0.014366729678638945,
+              "max_bucket": 5,
+              "entropy_bits": 11.336162132347445
+            },
+            "full": {
+              "distinct": 2645,
+              "collision": 0.0
+            }
+          }
+        }
+      },
+      "Q4_high": {
+        "n_items": 2742,
+        "candidate": {
+          "items": 2742,
+          "levels": {
+            "L1": {
+              "distinct": 103,
+              "collision": 0.962436177972283,
+              "max_bucket": 117,
+              "entropy_bits": 6.0732580808513825
+            },
+            "L2": {
+              "distinct": 2056,
+              "collision": 0.25018234865061995,
+              "max_bucket": 19,
+              "entropy_bits": 10.75623672163162
+            },
+            "L3": {
+              "distinct": 2657,
+              "collision": 0.030999270605397533,
+              "max_bucket": 7,
+              "entropy_bits": 11.347420423269444
+            },
+            "full": {
+              "distinct": 2742,
+              "collision": 0.0
+            }
+          }
+        },
+        "baseline": {
+          "items": 2742,
+          "levels": {
+            "L1": {
+              "distinct": 127,
+              "collision": 0.9536834427425237,
+              "max_bucket": 109,
+              "entropy_bits": 6.332343316563027
+            },
+            "L2": {
+              "distinct": 2150,
+              "collision": 0.21590080233406272,
+              "max_bucket": 35,
+              "entropy_bits": 10.852489622353366
+            },
+            "L3": {
+              "distinct": 2665,
+              "collision": 0.028081692195477737,
+              "max_bucket": 7,
+              "entropy_bits": 11.35339794315477
+            },
+            "full": {
+              "distinct": 2742,
+              "collision": 0.0
+            }
+          }
+        }
+      }
+    },
+    "bucket_migration": {
+      "L1": {
+        "same_fraction": 0.015722636565208628,
+        "changed_items": 9766
+      },
+      "L2": {
+        "same_fraction": 0.0,
+        "changed_items": 9922
+      },
+      "L3": {
+        "same_fraction": 0.0,
+        "changed_items": 9922
+      },
+      "full": {
+        "same_fraction": 0.0,
+        "changed_items": 9922
+      }
+    },
+    "strata_bucket_migration": {
+      "Q1_low": {
+        "L1": 0.018783984181908058,
+        "L2": 0.0,
+        "L3": 0.0
+      },
+      "Q2": {
+        "L1": 0.013136942675159236,
+        "L2": 0.0,
+        "L3": 0.0
+      },
+      "Q3": {
+        "L1": 0.015879017013232515,
+        "L2": 0.0,
+        "L3": 0.0
+      },
+      "Q4_high": {
+        "L1": 0.015681983953318747,
+        "L2": 0.0,
+        "L3": 0.0
+      }
+    },
+    "validation_paired": {
+      "n_validation_rows": 24772,
+      "n_events": 24772,
+      "events_dropped": 0,
+      "levels": {
+        "L1": {
+          "n": 24772,
+          "candidate_hits": 3432,
+          "baseline_hits": 3226,
+          "candidate_rate": 0.13854351687388988,
+          "baseline_rate": 0.1302276764088487,
+          "delta": 0.008315840465041175,
+          "delta_pp": 0.8315840465041175,
+          "discordant": {
+            "candidate_only": 1067,
+            "baseline_only": 861
+          },
+          "mcnemar_p": 3.030421898337491e-06,
+          "bootstrap_ci95_pp": [
+            0.4963264976586469,
+            1.166841595349588
+          ]
+        },
+        "L2": {
+          "n": 24772,
+          "candidate_hits": 539,
+          "baseline_hits": 690,
+          "candidate_rate": 0.021758436944937832,
+          "baseline_rate": 0.02785402874212821,
+          "delta": -0.006095591797190376,
+          "delta_pp": -0.6095591797190376,
+          "discordant": {
+            "candidate_only": 335,
+            "baseline_only": 486
+          },
+          "mcnemar_p": 1.527286003078967e-07,
+          "bootstrap_ci95_pp": [
+            -0.8315840465041175,
+            -0.3793597610205071
+          ]
+        },
+        "L3": {
+          "n": 24772,
+          "candidate_hits": 209,
+          "baseline_hits": 517,
+          "candidate_rate": 0.008436944937833037,
+          "baseline_rate": 0.020870337477797513,
+          "delta": -0.012433392539964476,
+          "delta_pp": -1.2433392539964476,
+          "discordant": {
+            "candidate_only": 48,
+            "baseline_only": 356
+          },
+          "mcnemar_p": 3.138041887151973e-59,
+          "bootstrap_ci95_pp": [
+            -1.4088487001453254,
+            -1.0939770708864847
+          ]
+        },
+        "full": {
+          "n": 24772,
+          "candidate_hits": 0,
+          "baseline_hits": 0,
+          "candidate_rate": 0.0,
+          "baseline_rate": 0.0,
+          "delta": 0.0,
+          "delta_pp": 0.0,
+          "discordant": {
+            "candidate_only": 0,
+            "baseline_only": 0
+          },
+          "mcnemar_p": 1.0,
+          "bootstrap_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "strata": {
+        "anchor_popularity_quartile": {
+          "Q1_low": {
+            "n": 5567,
+            "levels": {
+              "L1": {
+                "n": 5567,
+                "candidate_hits": 643,
+                "baseline_hits": 565,
+                "candidate_rate": 0.11550206574456619,
+                "baseline_rate": 0.10149092868690497,
+                "delta": 0.014011137057661218,
+                "delta_pp": 1.4011137057661218,
+                "discordant": {
+                  "candidate_only": 239,
+                  "baseline_only": 161
+                },
+                "mcnemar_p": 0.00011281407812981603,
+                "bootstrap_ci95_pp": [
+                  0.6646308604275193,
+                  2.0657445661936413
+                ]
+              },
+              "L2": {
+                "n": 5567,
+                "candidate_hits": 50,
+                "baseline_hits": 37,
+                "candidate_rate": 0.008981498113885397,
+                "baseline_rate": 0.006646308604275193,
+                "delta": 0.002335189509610203,
+                "delta_pp": 0.23351895096102032,
+                "discordant": {
+                  "candidate_only": 34,
+                  "baseline_only": 21
+                },
+                "mcnemar_p": 0.10478948242660335,
+                "bootstrap_ci95_pp": [
+                  -0.03592599245554159,
+                  0.48544997305550525
+                ]
+              },
+              "L3": {
+                "n": 5567,
+                "candidate_hits": 7,
+                "baseline_hits": 8,
+                "candidate_rate": 0.0012574097359439554,
+                "baseline_rate": 0.0014370396982216634,
+                "delta": -0.00017962996227770793,
+                "delta_pp": -0.017962996227770794,
+                "discordant": {
+                  "candidate_only": 3,
+                  "baseline_only": 4
+                },
+                "mcnemar_p": 1.0,
+                "bootstrap_ci95_pp": [
+                  -0.10777797736662474,
+                  0.07185198491108317
+                ]
+              },
+              "full": {
+                "n": 5567,
+                "candidate_hits": 0,
+                "baseline_hits": 0,
+                "candidate_rate": 0.0,
+                "baseline_rate": 0.0,
+                "delta": 0.0,
+                "delta_pp": 0.0,
+                "discordant": {
+                  "candidate_only": 0,
+                  "baseline_only": 0
+                },
+                "mcnemar_p": 1.0,
+                "bootstrap_ci95_pp": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "Q2": {
+            "n": 6795,
+            "levels": {
+              "L1": {
+                "n": 6795,
+                "candidate_hits": 873,
+                "baseline_hits": 818,
+                "candidate_rate": 0.12847682119205298,
+                "baseline_rate": 0.12038263428991906,
+                "delta": 0.008094186902133923,
+                "delta_pp": 0.8094186902133923,
+                "discordant": {
+                  "candidate_only": 296,
+                  "baseline_only": 241
+                },
+                "mcnemar_p": 0.019707038659910595,
+                "bootstrap_ci95_pp": [
+                  0.1320824135393672,
+                  1.456953642384106
+                ]
+              },
+              "L2": {
+                "n": 6795,
+                "candidate_hits": 87,
+                "baseline_hits": 65,
+                "candidate_rate": 0.012803532008830023,
+                "baseline_rate": 0.009565857247976454,
+                "delta": 0.003237674760853569,
+                "delta_pp": 0.3237674760853569,
+                "discordant": {
+                  "candidate_only": 62,
+                  "baseline_only": 40
+                },
+                "mcnemar_p": 0.037066767438560536,
+                "bootstrap_ci95_pp": [
+                  0.029433406916850625,
+                  0.5890360559234727
+                ]
+              },
+              "L3": {
+                "n": 6795,
+                "candidate_hits": 16,
+                "baseline_hits": 12,
+                "candidate_rate": 0.00235467255334805,
+                "baseline_rate": 0.0017660044150110375,
+                "delta": 0.0005886681383370125,
+                "delta_pp": 0.05886681383370125,
+                "discordant": {
+                  "candidate_only": 11,
+                  "baseline_only": 7
+                },
+                "mcnemar_p": 0.480682373046875,
+                "bootstrap_ci95_pp": [
+                  -0.05886681383370125,
+                  0.17660044150110377
+                ]
+              },
+              "full": {
+                "n": 6795,
+                "candidate_hits": 0,
+                "baseline_hits": 0,
+                "candidate_rate": 0.0,
+                "baseline_rate": 0.0,
+                "delta": 0.0,
+                "delta_pp": 0.0,
+                "discordant": {
+                  "candidate_only": 0,
+                  "baseline_only": 0
+                },
+                "mcnemar_p": 1.0,
+                "bootstrap_ci95_pp": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "Q3": {
+            "n": 6211,
+            "levels": {
+              "L1": {
+                "n": 6211,
+                "candidate_hits": 826,
+                "baseline_hits": 790,
+                "candidate_rate": 0.13298985670584446,
+                "baseline_rate": 0.1271936886169699,
+                "delta": 0.005796168088874577,
+                "delta_pp": 0.5796168088874577,
+                "discordant": {
+                  "candidate_only": 278,
+                  "baseline_only": 242
+                },
+                "mcnemar_p": 0.12473838750942512,
+                "bootstrap_ci95_pp": [
+                  -0.14530671389470293,
+                  1.3202382869103204
+                ]
+              },
+              "L2": {
+                "n": 6211,
+                "candidate_hits": 90,
+                "baseline_hits": 68,
+                "candidate_rate": 0.014490420222186443,
+                "baseline_rate": 0.010948317501207535,
+                "delta": 0.003542102720978908,
+                "delta_pp": 0.3542102720978908,
+                "discordant": {
+                  "candidate_only": 57,
+                  "baseline_only": 35
+                },
+                "mcnemar_p": 0.02801690195894669,
+                "bootstrap_ci95_pp": [
+                  0.06440186765416198,
+                  0.6444211882144578
+                ]
+              },
+              "L3": {
+                "n": 6211,
+                "candidate_hits": 29,
+                "baseline_hits": 36,
+                "candidate_rate": 0.004669135404926743,
+                "baseline_rate": 0.005796168088874577,
+                "delta": -0.0011270326839478344,
+                "delta_pp": -0.11270326839478344,
+                "discordant": {
+                  "candidate_only": 5,
+                  "baseline_only": 12
+                },
+                "mcnemar_p": 0.143463134765625,
+                "bootstrap_ci95_pp": [
+                  -0.2576074706166479,
+                  0.016100466913540494
+                ]
+              },
+              "full": {
+                "n": 6211,
+                "candidate_hits": 0,
+                "baseline_hits": 0,
+                "candidate_rate": 0.0,
+                "baseline_rate": 0.0,
+                "delta": 0.0,
+                "delta_pp": 0.0,
+                "discordant": {
+                  "candidate_only": 0,
+                  "baseline_only": 0
+                },
+                "mcnemar_p": 1.0,
+                "bootstrap_ci95_pp": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "Q4_high": {
+            "n": 6199,
+            "levels": {
+              "L1": {
+                "n": 6199,
+                "candidate_hits": 1090,
+                "baseline_hits": 1053,
+                "candidate_rate": 0.17583481206646234,
+                "baseline_rate": 0.16986610743668334,
+                "delta": 0.005968704629778996,
+                "delta_pp": 0.5968704629778996,
+                "discordant": {
+                  "candidate_only": 254,
+                  "baseline_only": 217
+                },
+                "mcnemar_p": 0.09705396324180747,
+                "bootstrap_ci95_pp": [
+                  -0.08065817067268914,
+                  1.2748023874818515
+                ]
+              },
+              "L2": {
+                "n": 6199,
+                "candidate_hits": 312,
+                "baseline_hits": 520,
+                "candidate_rate": 0.05033069849975803,
+                "baseline_rate": 0.08388449749959671,
+                "delta": -0.03355379899983869,
+                "delta_pp": -3.355379899983869,
+                "discordant": {
+                  "candidate_only": 182,
+                  "baseline_only": 390
+                },
+                "mcnemar_p": 2.0772683579175903e-18,
+                "bootstrap_ci95_pp": [
+                  -4.113566704307146,
+                  -2.5971930956605904
+                ]
+              },
+              "L3": {
+                "n": 6199,
+                "candidate_hits": 157,
+                "baseline_hits": 461,
+                "candidate_rate": 0.02532666559122439,
+                "baseline_rate": 0.07436683336021939,
+                "delta": -0.049040167768995,
+                "delta_pp": -4.9040167768995,
+                "discordant": {
+                  "candidate_only": 29,
+                  "baseline_only": 333
+                },
+                "mcnemar_p": 1.327670052000731e-66,
+                "bootstrap_ci95_pp": [
+                  -5.5012905307307625,
+                  -4.291014679787063
+                ]
+              },
+              "full": {
+                "n": 6199,
+                "candidate_hits": 0,
+                "baseline_hits": 0,
+                "candidate_rate": 0.0,
+                "baseline_rate": 0.0,
+                "delta": 0.0,
+                "delta_pp": 0.0,
+                "discordant": {
+                  "candidate_only": 0,
+                  "baseline_only": 0
+                },
+                "mcnemar_p": 1.0,
+                "bootstrap_ci95_pp": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "history_length_quartile": {
+          "Q2": {
+            "n": 7859,
+            "levels": {
+              "L1": {
+                "n": 7859,
+                "candidate_hits": 1282,
+                "baseline_hits": 1223,
+                "candidate_rate": 0.16312507952665734,
+                "baseline_rate": 0.15561776307418246,
+                "delta": 0.007507316452474869,
+                "delta_pp": 0.7507316452474869,
+                "discordant": {
+                  "candidate_only": 345,
+                  "baseline_only": 286
+                },
+                "mcnemar_p": 0.020873326108704945,
+                "bootstrap_ci95_pp": [
+                  0.12692454510752005,
+                  1.336365949866395
+                ]
+              },
+              "L2": {
+                "n": 7859,
+                "candidate_hits": 230,
+                "baseline_hits": 304,
+                "candidate_rate": 0.029265809899478305,
+                "baseline_rate": 0.038681766128006105,
+                "delta": -0.009415956228527802,
+                "delta_pp": -0.9415956228527802,
+                "discordant": {
+                  "candidate_only": 132,
+                  "baseline_only": 206
+                },
+                "mcnemar_p": 6.737184910106988e-05,
+                "bootstrap_ci95_pp": [
+                  -1.3996691691054841,
+                  -0.4835220766000763
+                ]
+              },
+              "L3": {
+                "n": 7859,
+                "candidate_hits": 95,
+                "baseline_hits": 244,
+                "candidate_rate": 0.012088051915001908,
+                "baseline_rate": 0.031047207023794376,
+                "delta": -0.018959155108792466,
+                "delta_pp": -1.8959155108792467,
+                "discordant": {
+                  "candidate_only": 9,
+                  "baseline_only": 158
+                },
+                "mcnemar_p": 2.5326891962067818e-36,
+                "bootstrap_ci95_pp": [
+                  -2.2270645120244303,
+                  -1.5778088815370912
+                ]
+              },
+              "full": {
+                "n": 7859,
+                "candidate_hits": 0,
+                "baseline_hits": 0,
+                "candidate_rate": 0.0,
+                "baseline_rate": 0.0,
+                "delta": 0.0,
+                "delta_pp": 0.0,
+                "discordant": {
+                  "candidate_only": 0,
+                  "baseline_only": 0
+                },
+                "mcnemar_p": 1.0,
+                "bootstrap_ci95_pp": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "Q3": {
+            "n": 9913,
+            "levels": {
+              "L1": {
+                "n": 9913,
+                "candidate_hits": 1353,
+                "baseline_hits": 1307,
+                "candidate_rate": 0.13648744073438918,
+                "baseline_rate": 0.1318470695046908,
+                "delta": 0.004640371229698376,
+                "delta_pp": 0.46403712296983757,
+                "discordant": {
+                  "candidate_only": 417,
+                  "baseline_only": 371
+                },
+                "mcnemar_p": 0.10886295890472876,
+                "bootstrap_ci95_pp": [
+                  -0.09104206597397356,
+                  1.0087763542822556
+                ]
+              },
+              "L2": {
+                "n": 9913,
+                "candidate_hits": 194,
+                "baseline_hits": 266,
+                "candidate_rate": 0.01957026127307576,
+                "baseline_rate": 0.026833451023908,
+                "delta": -0.007263189750832241,
+                "delta_pp": -0.7263189750832241,
+                "discordant": {
+                  "candidate_only": 128,
+                  "baseline_only": 200
+                },
+                "mcnemar_p": 8.323878052734189e-05,
+                "bootstrap_ci95_pp": [
+                  -1.0695551296277614,
+                  -0.36315948754161204
+                ]
+              },
+              "L3": {
+                "n": 9913,
+                "candidate_hits": 69,
+                "baseline_hits": 185,
+                "candidate_rate": 0.0069605568445475635,
+                "baseline_rate": 0.01866236255422173,
+                "delta": -0.011701805709674166,
+                "delta_pp": -1.1701805709674167,
+                "discordant": {
+                  "candidate_only": 25,
+                  "baseline_only": 141
+                },
+                "mcnemar_p": 7.919497893556145e-21,
+                "bootstrap_ci95_pp": [
+                  -1.4425501866236254,
+                  -0.90789871885403
+                ]
+              },
+              "full": {
+                "n": 9913,
+                "candidate_hits": 0,
+                "baseline_hits": 0,
+                "candidate_rate": 0.0,
+                "baseline_rate": 0.0,
+                "delta": 0.0,
+                "delta_pp": 0.0,
+                "discordant": {
+                  "candidate_only": 0,
+                  "baseline_only": 0
+                },
+                "mcnemar_p": 1.0,
+                "bootstrap_ci95_pp": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "Q4_high": {
+            "n": 7000,
+            "levels": {
+              "L1": {
+                "n": 7000,
+                "candidate_hits": 797,
+                "baseline_hits": 696,
+                "candidate_rate": 0.11385714285714285,
+                "baseline_rate": 0.09942857142857142,
+                "delta": 0.014428571428571428,
+                "delta_pp": 1.4428571428571428,
+                "discordant": {
+                  "candidate_only": 305,
+                  "baseline_only": 204
+                },
+                "mcnemar_p": 8.742466858844203e-06,
+                "bootstrap_ci95_pp": [
+                  0.8285714285714285,
+                  2.0428571428571427
+                ]
+              },
+              "L2": {
+                "n": 7000,
+                "candidate_hits": 115,
+                "baseline_hits": 120,
+                "candidate_rate": 0.016428571428571428,
+                "baseline_rate": 0.017142857142857144,
+                "delta": -0.0007142857142857143,
+                "delta_pp": -0.07142857142857142,
+                "discordant": {
+                  "candidate_only": 75,
+                  "baseline_only": 80
+                },
+                "mcnemar_p": 0.7481109519787563,
+                "bootstrap_ci95_pp": [
+                  -0.4285714285714286,
+                  0.2571428571428571
+                ]
+              },
+              "L3": {
+                "n": 7000,
+                "candidate_hits": 45,
+                "baseline_hits": 88,
+                "candidate_rate": 0.0064285714285714285,
+                "baseline_rate": 0.012571428571428572,
+                "delta": -0.006142857142857143,
+                "delta_pp": -0.6142857142857142,
+                "discordant": {
+                  "candidate_only": 14,
+                  "baseline_only": 57
+                },
+                "mcnemar_p": 2.6659171387086086e-07,
+                "bootstrap_ci95_pp": [
+                  -0.8571428571428572,
+                  -0.38571428571428573
+                ]
+              },
+              "full": {
+                "n": 7000,
+                "candidate_hits": 0,
+                "baseline_hits": 0,
+                "candidate_rate": 0.0,
+                "baseline_rate": 0.0,
+                "delta": 0.0,
+                "delta_pp": 0.0,
+                "discordant": {
+                  "candidate_only": 0,
+                  "baseline_only": 0
+                },
+                "mcnemar_p": 1.0,
+                "bootstrap_ci95_pp": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "events_npz": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/038909475f24_4e829b73bb92/sid_layers_events.npz",
+    "events_npz_sha256": "9db0d85c59f1847b70a7585bfc9dd096b59b3d3a30ba6f399db5e9129b248362",
+    "arm": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+    "artifacts": {
+      "candidate": {
+        "arm": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+        "metrics_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/stage2_metrics/4648c922a46857314efc3d57675f9fbda318a17b6aec0d9a1adf81ca023f65a6.json",
+        "metrics_sha256": "79043932f2a673d38633b10e78c5292c4d35d9cc228ae175741df52bc2fe9b0b",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v79_hyperbolic.npz",
+        "target_sha256": "038909475f24ba9ef55fecdbab9753c9df74b120885065fd8efdad97bf763ed3",
+        "stats_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v79_hyperbolic_stats.json",
+        "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_49c6d9226b9440769d7a193031d4cc53/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/result/item_sids.json",
+        "sid_sha256": "4648c922a46857314efc3d57675f9fbda318a17b6aec0d9a1adf81ca023f65a6"
+      },
+      "baseline": {
+        "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+        "metrics_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/stage2_metrics/6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16.json",
+        "metrics_sha256": "61672f07f1ee720ec431c5cf2e6f8468106dd0a8a104b4c877c1809a94d00a42",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic.npz",
+        "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+        "stats_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic_stats.json",
+        "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4c312fa35afd4f3e8816333d67dc8bdd/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/result/item_sids.json",
+        "sid_sha256": "6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16"
+      }
+    },
+    "output_json": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/038909475f24_4e829b73bb92/sid_layers.json"
+  },
+  "target_geometry": {
+    "schema": "genrec.stage4.target_geometry/1",
+    "candidate": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+    "baseline": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+    "candidate_geometry": {
+      "items": 9922,
+      "dim": 32,
+      "valid_count": 9885,
+      "valid_fraction": 0.9962709131223544,
+      "norm_min": 0.9999998818225857,
+      "norm_max": 1.0000001109078167,
+      "norm_mean": 0.9999999996963377,
+      "effective_rank": 22.54986603698787,
+      "top1_variance_fraction": 0.09501798839121589,
+      "mean_pairwise_cos": 0.03947068761833405
+    },
+    "baseline_geometry": {
+      "items": 9922,
+      "dim": 32,
+      "valid_count": 9885,
+      "valid_fraction": 0.9962709131223544,
+      "norm_min": 0.9999998882340616,
+      "norm_max": 1.0000001076695744,
+      "norm_mean": 0.999999999698616,
+      "effective_rank": 24.599995874052993,
+      "top1_variance_fraction": 0.07473433281023655,
+      "mean_pairwise_cos": 0.0366044815432624
+    },
+    "candidate_header": {
+      "coord_dim": "32",
+      "event_count": "24734",
+      "catalog_size": "9913",
+      "target_space": "hyperbolic_tangent",
+      "curvature": "1.0",
+      "content_digest": "8faf095c0893c351a5c93d21f03671d0d32356477f7ec45b6eefb0b5a0fed7e0",
+      "seed": "42"
+    },
+    "baseline_header": {
+      "coord_dim": "32",
+      "event_count": "24734",
+      "catalog_size": "9913",
+      "target_space": "hyperbolic_tangent",
+      "curvature": "1.0",
+      "content_digest": "e4479b62f527234f6ea7000043aa6cdb1e354ba60c4c03374d929884ea2538e4",
+      "seed": "42"
+    },
+    "candidate_builder_stats": {
+      "schema": "genrec.motifgraphsid.hyperbolic_view_fusion_v79_detached_table_euclidean_to_lorentz_consistency_dual_geometry_target_stats/1",
+      "fusion": {
+        "events": 24734,
+        "dropped_events": 38,
+        "catalog": 9913,
+        "prototype_catalog": 9885,
+        "cross_geometry_support": 9885,
+        "epochs": 500,
+        "batch_size": 2048,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "view_normalize": true,
+        "fuse_normalize": true,
+        "candidate_weight_decay": 0.1,
+        "candidate_table": true,
+        "stop_gradient_prototypes": true,
+        "reverse_consensus_consistency": true,
+        "reverse_consensus_consistency_weight": 1.0,
+        "reverse_consensus_consistency_space": "full_catalog_euclidean_logits",
+        "reverse_consensus_consistency_teacher_aggregation": "attention_weighted_probability_mean",
+        "attention_weighted_reverse_consensus_consistency_dual_geometry": true,
+        "cross_geometry_consistency": true,
+        "cross_geometry_consistency_weight": 1.0,
+        "cross_geometry_consistency_symmetric": false,
+        "cross_geometry_consistency_direction": "detached_table_euclid_to_prototype_lorentz",
+        "cross_geometry_consistency_space": "valid_prototype_catalog_euclidean_vs_lorentz",
+        "cross_geometry_table_detached": true,
+        "cross_geometry_prototype_detached": true,
+        "cross_geometry_teacher_detached": true,
+        "cross_geometry_reused_prototype_logits": true,
+        "self_exclusion_euclidean": false,
+        "self_exclusion_prototype": true,
+        "prototype_weight": 1.0,
+        "hyperbolic_model": "lorentz_hyperboloid_view_fusion_detached_table_euclidean_to_lorentz_consistency_dual_geometry",
+        "curvature": 1.0,
+        "initial_loss": 18.23502489162794,
+        "final_loss": 16.613475948322062,
+        "training_top1": 0.053327403574027654,
+        "training_top5": 0.15848629416996846,
+        "training_top10": 0.22988598690062262,
+        "validation_events": 24717,
+        "outer_validation_top1": 0.028158757130719747,
+        "outer_validation_top5": 0.07662742242181494,
+        "outer_validation_top10": 0.09746328437917223
+      },
+      "coordinates": {
+        "norm_mean": 1.0,
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896,
+        "mean_pairwise_cos": 0.03956789641369718,
+        "effective_rank": 22.54986603698787,
+        "top1_variance_fraction": 0.09501798839121589
+      }
+    },
+    "baseline_builder_stats": {
+      "schema": "genrec.motifgraphsid.hyperbolic_view_fusion_v41_attention_weighted_reverse_consensus_consistency_dual_geometry_target_stats/1",
+      "fusion": {
+        "events": 24734,
+        "dropped_events": 38,
+        "catalog": 9913,
+        "prototype_catalog": 9885,
+        "epochs": 500,
+        "batch_size": 2048,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "view_normalize": true,
+        "fuse_normalize": true,
+        "candidate_weight_decay": 0.1,
+        "candidate_table": true,
+        "stop_gradient_prototypes": true,
+        "reverse_consensus_consistency": true,
+        "reverse_consensus_consistency_weight": 1.0,
+        "reverse_consensus_consistency_space": "full_catalog_euclidean_logits",
+        "reverse_consensus_consistency_teacher_aggregation": "attention_weighted_probability_mean",
+        "attention_weighted_reverse_consensus_consistency_dual_geometry": true,
+        "self_exclusion_euclidean": false,
+        "self_exclusion_prototype": true,
+        "prototype_weight": 1.0,
+        "hyperbolic_model": "lorentz_hyperboloid_view_fusion_attention_weighted_reverse_consensus_consistency_dual_geometry",
+        "curvature": 1.0,
+        "initial_loss": 18.21621390967968,
+        "final_loss": 15.802288033974246,
+        "training_top1": 0.05882590765747554,
+        "training_top5": 0.16725964259723458,
+        "training_top10": 0.24080213471335005,
+        "validation_events": 24717,
+        "outer_validation_top1": 0.03115264797507788,
+        "outer_validation_top5": 0.07634421653113242,
+        "outer_validation_top10": 0.09604725492575959
+      },
+      "coordinates": {
+        "norm_mean": 1.0,
+        "norm_min": 0.9999998211860657,
+        "norm_max": 1.0000001192092896,
+        "mean_pairwise_cos": 0.036701980978250504,
+        "effective_rank": 24.599995874052993,
+        "top1_variance_fraction": 0.07473433281023655
+      }
+    },
+    "items_common": 9922,
+    "candidate_only_items": 0,
+    "baseline_only_items": 0,
+    "valid_mask_agreement": 1.0,
+    "valid_mask_changed_items": 0,
+    "neighbor_overlap_at_10_vs_baseline": 0.7204192703084056,
+    "neighbor_overlap_method": "unit cosine top-10 neighbor sets on common items; self excluded",
+    "arm": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+    "artifacts": {
+      "candidate": {
+        "arm": "TIGER_2018_motifgraphsid_v79_hyperbolic_rq",
+        "metrics_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/stage2_metrics/4648c922a46857314efc3d57675f9fbda318a17b6aec0d9a1adf81ca023f65a6.json",
+        "metrics_sha256": "79043932f2a673d38633b10e78c5292c4d35d9cc228ae175741df52bc2fe9b0b",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v79_hyperbolic.npz",
+        "target_sha256": "038909475f24ba9ef55fecdbab9753c9df74b120885065fd8efdad97bf763ed3",
+        "stats_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v79_hyperbolic_stats.json",
+        "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_49c6d9226b9440769d7a193031d4cc53/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/result/item_sids.json",
+        "sid_sha256": "4648c922a46857314efc3d57675f9fbda318a17b6aec0d9a1adf81ca023f65a6"
+      },
+      "baseline": {
+        "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+        "metrics_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/stage2_metrics/6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16.json",
+        "metrics_sha256": "61672f07f1ee720ec431c5cf2e6f8468106dd0a8a104b4c877c1809a94d00a42",
+        "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic.npz",
+        "target_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+        "stats_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic_stats.json",
+        "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_4c312fa35afd4f3e8816333d67dc8bdd/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/result/item_sids.json",
+        "sid_sha256": "6ed190992b88af9f988ea93ba91c7e02ca4800d0a06419dc65e8563f8ecb8d16"
+      }
+    },
+    "stage3_result": null,
+    "output_json": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v79_hyperbolic_rq/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/038909475f24_4e829b73bb92/target_geometry.json"
+  }
+}
