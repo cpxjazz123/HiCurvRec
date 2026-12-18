@@ -100,3 +100,20 @@
 4. Acceptance: Stage3 R@10 must exceed v41 `.106168`, with competitive R@5/NDCG and preserved
    deep `L3|L2`/full hits; if R@10 does not exceed v41/v54 or target hierarchy/quantizer
    degrades, mark rejected and record evidence. No seed rerun, ablation, or parameter tuning.
+
+## Built target and TDD verification (completed)
+
+- Builder: `results/research/motifgraphsid/build_target_v72_hyperbolic.py`; stats:
+  `results/research/motifgraphsid/motifgraphsid_target_v72_hyperbolic_stats.json`;
+  target: `results/research/motifgraphsid/motifgraphsid_target_v72_hyperbolic.npz`.
+- Target sha256 `3941cd1cc906f472b4bfdd2c567a456b3de88587e32ef574538c803483837799`,
+  content digest `53c6fb1c57210868fd7e807d6ee9e7958246f5aa0fdbfb896cc88b96e7deaaa6`;
+  valid rows 9885/9922; unit norm mean 1.0; mean pairwise cosine `.035657`;
+  effective rank `25.172`; input v38-v41 cosine mean `.961226`, midpoint-to-v38/v41
+  cosine mean `.990228` both (exact symmetry).
+- Candidate tree `stage2_RQ-VAE/TIGER_2018_motifgraphsid_v72_hyperbolic_rq/` copied from
+  v41 tree with `ARM_NAME=v72`, exact v41 pure-Huber readout (`structure_distillation_loss`
+  only), new target constants bound, and `lorentz_geodesic_midpoint_tangent` helper active.
+- TDD red evidence: midpoint helper test failed with `AttributeError` before implementation;
+  green evidence: full v72 suite **53 passed in 71.53s** (grad + wiring + math + two-rank
+  gloo DDP); config/wiring/no-absolute-path checks passed.
