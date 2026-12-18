@@ -1,0 +1,71 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____ test_v77_lorentz_to_euclidean_consistency_loss_exact_and_stop_gradient ____
+
+    def test_v77_lorentz_to_euclidean_consistency_loss_exact_and_stop_gradient():
+        torch.manual_seed(77)
+        n = 9
+        fused = torch.nn.functional.normalize(
+            torch.randn(n, M.COORD_DIM), dim=-1
+        ).requires_grad_(True)
+        candidates = torch.nn.Parameter(torch.randn(n, M.COORD_DIM))
+        prototype_ids = torch.tensor([0, 1, 2, 3, 4, 5, 6])
+        table_rows = torch.tensor([0, 1, 2, 3, 4, 5, 6])
+        anchors = torch.tensor([3, 4, 5])
+    
+>       loss = M.cross_geometry_lorentz_to_euclidean_consistency_loss(
+            fused, anchors, candidates, prototype_ids, table_rows
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'cross_geometry_lorentz_to_euclidean_consistency_loss'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v77_hyperbolic_rq/tests/test_v77_lorentz_to_euclidean_consistency.py:27: AttributeError
+________ test_v77_lorentz_to_euclidean_consensus_training_reduces_loss _________
+
+    def test_v77_lorentz_to_euclidean_consensus_training_reduces_loss():
+        rng = np.random.default_rng(770)
+        n = 24
+        views = [rng.normal(size=(n, M.VIEW_DIM)).astype(np.float32) for _ in range(3)]
+        valid = [np.ones(n, dtype=bool) for _ in range(3)]
+        anchors = np.arange(16, 24, dtype=np.int64)
+        targets = np.arange(8, 16, dtype=np.int64)
+        fusion, candidates, stats = (
+>           M.train_lorentz_to_euclidean_consensus_dual_geometry_view_fusion(
+                views,
+                valid,
+                anchor_ids=anchors,
+                target_ids=targets,
+                full_catalog_ids=np.arange(n, dtype=np.int64),
+                prototype_catalog_ids=np.arange(20, dtype=np.int64),
+                epochs=25,
+                batch_size=8,
+                lr=5e-3,
+                weight_decay=0.0,
+                seed=770,
+                device="cpu",
+            )
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'train_lorentz_to_euclidean_consensus_dual_geometry_view_fusion'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v77_hyperbolic_rq/tests/test_v77_lorentz_to_euclidean_consistency.py:70: AttributeError
+_____________ test_v77_active_trainer_identity_and_target_binding ______________
+
+    def test_v77_active_trainer_identity_and_target_binding():
+>       assert T.ARM_NAME == "TIGER_2018_motifgraphsid_v77_hyperbolic_rq"
+E       AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+E         
+E         - TIGER_2018_motifgraphsid_v77_hyperbolic_rq
+E         ?                            ^
+E         + TIGER_2018_motifgraphsid_v76_hyperbolic_rq
+E         ?                            ^
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v77_hyperbolic_rq/tests/test_v77_lorentz_to_euclidean_consistency.py:118: AssertionError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v77_hyperbolic_rq/tests/test_v77_lorentz_to_euclidean_consistency.py::test_v77_lorentz_to_euclidean_consistency_loss_exact_and_stop_gradient - AttributeError: module 'motifgraphsid' has no attribute 'cross_geometry_lorentz_to_euclidean_consistency_loss'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v77_hyperbolic_rq/tests/test_v77_lorentz_to_euclidean_consistency.py::test_v77_lorentz_to_euclidean_consensus_training_reduces_loss - AttributeError: module 'motifgraphsid' has no attribute 'train_lorentz_to_euclidean_consensus_dual_geometry_view_fusion'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v77_hyperbolic_rq/tests/test_v77_lorentz_to_euclidean_consistency.py::test_v77_active_trainer_identity_and_target_binding - AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+  
+  - TIGER_2018_motifgraphsid_v77_hyperbolic_rq
+  ?                            ^
+  + TIGER_2018_motifgraphsid_v76_hyperbolic_rq
+  ?                            ^
+3 failed in 5.21s
