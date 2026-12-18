@@ -1,0 +1,27 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_hyperbolic_lorentz_distance_registry_formula_and_boundaries _______
+
+    def test_hyperbolic_lorentz_distance_registry_formula_and_boundaries():
+>       assert "hyperbolic_lorentz" in D.DISTANCES
+E       AssertionError: assert 'hyperbolic_lorentz' in {'euclidean': {'description': 'squared Euclidean distance |x|^2 - 2 x.c + |c|^2', 'function': <function distances at 0x7f759d800f70>}}
+E        +  where {'euclidean': {'description': 'squared Euclidean distance |x|^2 - 2 x.c + |c|^2', 'function': <function distances at 0x7f759d800f70>}} = D.DISTANCES
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/tests/test_v75_hyperbolic_quantization_distance.py:40: AssertionError
+______________ test_kmeans_seed_and_candidate_mechanism_identity _______________
+
+    def test_kmeans_seed_and_candidate_mechanism_identity():
+        source = (TREE / "model" / "layers.py").read_text()
+        assert "random_state=42" in source
+        trainer = (TREE / "train_rqvae.py").read_text()
+        assert "HyperbolicTarget(" in trainer
+        assert "structure_distillation_loss(" in trainer
+>       assert "TIGER_2018_motifgraphsid_v75_hyperbolic_rq" in trainer
+E       assert 'TIGER_2018_motifgraphsid_v75_hyperbolic_rq' in '"""TIGER + MotifGraphSID stop-gradient prototype hyperbolic view fusion (v25).\n\nThe four MotifGraphSID motif diffus...must be launched by tools/stage2_runtime/launcher.py")\n\n\nif __name__ == "__main__":\n    _launch_via_torchrun()\n\n'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/tests/test_trainer_wiring.py:90: AssertionError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/tests/test_v75_hyperbolic_quantization_distance.py::test_hyperbolic_lorentz_distance_registry_formula_and_boundaries - AssertionError: assert 'hyperbolic_lorentz' in {'euclidean': {'description': 'squared Euclidean distance |x|^2 - 2 x.c + |c|^2', 'function': <function distances at 0x7f759d800f70>}}
+ +  where {'euclidean': {'description': 'squared Euclidean distance |x|^2 - 2 x.c + |c|^2', 'function': <function distances at 0x7f759d800f70>}} = D.DISTANCES
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/tests/test_trainer_wiring.py::test_kmeans_seed_and_candidate_mechanism_identity - assert 'TIGER_2018_motifgraphsid_v75_hyperbolic_rq' in '"""TIGER + MotifGraphSID stop-gradient prototype hyperbolic view fusion (v25).\n\nThe four MotifGraphSID motif diffus...must be launched by tools/stage2_runtime/launcher.py")\n\n\nif __name__ == "__main__":\n    _launch_via_torchrun()\n\n'
+2 failed in 3.82s
