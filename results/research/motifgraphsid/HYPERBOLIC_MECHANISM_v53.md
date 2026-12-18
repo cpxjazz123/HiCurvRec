@@ -76,3 +76,14 @@
   loss call.
 - One formal Stage2/Stage3 run only; compare v3/v41/v38/v50/v51 via Stage4 diagnostics; no seed rerun
   or ablation.
+
+## Frozen Target and TDD Verification
+- v53 target `results/research/motifgraphsid/motifgraphsid_target_v53_hyperbolic.npz` is a
+  byte-identical copy of v41/v50/v51 target: sha256
+  `4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574`, digest
+  `e4479b62f527234f6ea7000043aa6cdb1e354ba60c4c03374d929884ea2538e4`.
+- RQVae `forward(..., return_levels=True)` / `RQLayer.forward(..., return_quantized_levels=True)`
+  expose per-level hard-quantized tensors without changing existing default output tuples.
+- TDD test covers exact `p1 + p_res == head(q)` decomposition, residual loss equals formula,
+  residual-only gradient reaches q2/q3/head.weight with zero q1 and bias gradient, and primary
+  Huber gives nonzero q1 gradient. Full v53 suite: 57 passed.
