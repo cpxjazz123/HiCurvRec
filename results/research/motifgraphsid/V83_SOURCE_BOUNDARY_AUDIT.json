@@ -1,0 +1,4339 @@
+{
+  "schema": "motifgraphsid.source_boundary_audit/1",
+  "round": 87,
+  "summary": {
+    "round": 87,
+    "framing": {
+      "prompt_scope": "hyperbolic geometry restricted to next-item ranking",
+      "no_formal_training": true,
+      "no_parquet_labels_read": true,
+      "required_stage4_mcp_call": "mcp__stage4_collect --arm TIGER_2018_motifgraphsid_v41_hyperbolic_rq --baseline TIGER_2018_motifgraphsid_v3_rq (exit 0)"
+    },
+    "versions_audited": [
+      "v3",
+      "v38_hyperbolic",
+      "v40_hyperbolic",
+      "v41_hyperbolic",
+      "v44_hyperbolic",
+      "v48_hyperbolic",
+      "v70_hyperbolic"
+    ],
+    "candidate_versions": [
+      "v38_hyperbolic",
+      "v40_hyperbolic",
+      "v41_hyperbolic",
+      "v44_hyperbolic",
+      "v48_hyperbolic",
+      "v70_hyperbolic"
+    ],
+    "violations_count": 0,
+    "violations": [],
+    "all_candidates_boundary_clean": true,
+    "boundary_files": [
+      "distances/__init__.py",
+      "distances/distance.py",
+      "losses/__init__.py",
+      "losses/_pairs.py",
+      "losses/codebook.py",
+      "losses/commitment.py",
+      "losses/quantization.py",
+      "losses/reconstruction.py",
+      "model/__init__.py",
+      "model/layers.py",
+      "model/model.py",
+      "model/utils.py",
+      "config/train_config.json",
+      "train_config.py"
+    ],
+    "stage4_required_call": {
+      "found": true,
+      "bundle_path": "results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/TIGER_2018_motifgraphsid_v3_rq/4e829b73bb92_5ac79efa7647/collect.json",
+      "bundle_sha256": "abd88d1e263fad74abbb4f343869ed90b50f67944232e6fa189852be2b29fc5d",
+      "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+      "baseline": "TIGER_2018_motifgraphsid_v3_rq",
+      "validation_paired": {
+        "n": 24772,
+        "levels": {
+          "top10": {
+            "candidate_hits": 1485,
+            "baseline_hits": 806,
+            "delta_pp": 2.745209024015525,
+            "mcnemar_p": 2.0193853528780536e-121,
+            "bootstrap_ci95_pp": [
+              2.5026279615104716,
+              2.963633055712784
+            ],
+            "discordant": {
+              "candidate_only": 806,
+              "baseline_only": 127
+            }
+          },
+          "top5": {
+            "candidate_hits": 1337,
+            "baseline_hits": 612,
+            "delta_pp": 2.931187838602733,
+            "mcnemar_p": 9.353804008998861e-164,
+            "bootstrap_ci95_pp": [
+              2.6966928115145143,
+              3.1697258833993693
+            ],
+            "discordant": {
+              "candidate_only": 782,
+              "baseline_only": 57
+            }
+          },
+          "top1": {
+            "candidate_hits": 513,
+            "baseline_hits": 270,
+            "delta_pp": 0.9824533031454677,
+            "mcnemar_p": 5.145923455194961e-27,
+            "bootstrap_ci95_pp": [
+              0.8086035416835126,
+              1.1564041400501333
+            ],
+            "discordant": {
+              "candidate_only": 384,
+              "baseline_only": 141
+            }
+          }
+        }
+      },
+      "sid_layers": {
+        "candidate_global": {
+          "items": 9922,
+          "levels": {
+            "L1": {
+              "distinct": 138,
+              "collision": 0.9860915138077001,
+              "max_bucket": 342,
+              "entropy_bits": 6.6275037984171306
+            },
+            "L2": {
+              "distinct": 6569,
+              "collision": 0.3379359000201573,
+              "max_bucket": 85,
+              "entropy_bits": 12.334395597428848
+            },
+            "L3": {
+              "distinct": 9590,
+              "collision": 0.03346099576698247,
+              "max_bucket": 14,
+              "entropy_bits": 13.19038558367237
+            },
+            "full": {
+              "distinct": 9922,
+              "collision": 0.0
+            }
+          }
+        },
+        "baseline_global": {
+          "items": 9922,
+          "levels": {
+            "L1": {
+              "distinct": 46,
+              "collision": 0.9953638379359,
+              "max_bucket": 626,
+              "entropy_bits": 5.100162172155098
+            },
+            "L2": {
+              "distinct": 4276,
+              "collision": 0.5690385003023584,
+              "max_bucket": 49,
+              "entropy_bits": 11.469330306370288
+            },
+            "L3": {
+              "distinct": 9482,
+              "collision": 0.04434589800443456,
+              "max_bucket": 19,
+              "entropy_bits": 13.173093063805323
+            },
+            "full": {
+              "distinct": 9922,
+              "collision": 0.0
+            }
+          }
+        },
+        "bucket_migration": {
+          "L1": {
+            "same_fraction": 0.0048377343277565005,
+            "changed_items": 9874
+          },
+          "L2": {
+            "same_fraction": 0.0,
+            "changed_items": 9922
+          },
+          "L3": {
+            "same_fraction": 0.0,
+            "changed_items": 9922
+          },
+          "full": {
+            "same_fraction": 0.0,
+            "changed_items": 9922
+          }
+        }
+      },
+      "target_geometry": {
+        "neighbor_overlap_at_10_vs_baseline": 0.46940133037694015,
+        "valid_mask_agreement": 1.0,
+        "candidate": {
+          "items": 9922,
+          "dim": 32,
+          "valid_count": 9885,
+          "valid_fraction": 0.9962709131223544,
+          "norm_min": 0.9999998882340616,
+          "norm_max": 1.0000001076695744,
+          "norm_mean": 0.999999999698616,
+          "effective_rank": 24.599995874052993,
+          "top1_variance_fraction": 0.07473433281023655,
+          "mean_pairwise_cos": 0.0366044815432624
+        },
+        "baseline": {
+          "items": 9922,
+          "dim": 32,
+          "valid_count": 9885,
+          "valid_fraction": 0.9962709131223544,
+          "norm_min": 0.999999883445859,
+          "norm_max": 1.0000001140719768,
+          "norm_mean": 1.000000000417602,
+          "effective_rank": 25.313950644319803,
+          "top1_variance_fraction": 0.07324831543165723,
+          "mean_pairwise_cos": 0.11472158906724128
+        }
+      }
+    },
+    "candidate_trees": {
+      "v3": {
+        "arm": "TIGER_2018_motifgraphsid_v3_rq",
+        "stage3": {
+          "R@10": 0.10410947844340385,
+          "R@5": 0.0836428225415792,
+          "NDCG@10": 0.07595187988118014,
+          "full_hits": 2579,
+          "run_id": "stage2_bf824f427ce640c5892d4158366faa31"
+        },
+        "boundary_files_all_equal_v3": true,
+        "structure_loss_ast_sha": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+        "structure_loss_hyperbolic_ids": [],
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_distance_call_enclosing_unique": [],
+        "trainer_distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "trainer_constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "trainer_structure_loss_call_lines": [
+          492,
+          616,
+          624
+        ],
+        "trainer_hyperbolic_calls_excluding_target_loader": [],
+        "distance_name": "euclidean",
+        "target_builder": {
+          "path": "results/research/motifgraphsid/build_target_v3.py",
+          "sha256": "fdf06d657a557933737069cd35bcbf420f71b889929e70c909b683c51997343b",
+          "training_calls": [
+            {
+              "name": "M.train_view_fusion",
+              "line": 112,
+              "enclosing": "main"
+            }
+          ],
+          "transform_calls": [],
+          "coords_assignments": [
+            {
+              "line": 131,
+              "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+            },
+            {
+              "line": 161,
+              "source": "coords=coords.astype(np.float32),"
+            }
+          ],
+          "has_fused_detach_export": true,
+          "has_unit_norm_validation": true,
+          "savez_lines": [
+            159
+          ]
+        },
+        "tests": {
+          "test_files": [
+            "test_motifgraphsid_ddp.py",
+            "test_motifgraphsid_grad.py",
+            "test_motifgraphsid_math.py",
+            "test_trainer_wiring.py"
+          ],
+          "test_count": 18,
+          "required_boundary_tests_present": {
+            "structure_readout_gradient": true,
+            "ste_quantized_backward": true,
+            "huber_formula": true,
+            "structure_disabled_empty": true,
+            "stop_gradient_prototype_detach": false
+          },
+          "required_missing": [
+            "stop_gradient_prototype_detach"
+          ],
+          "stop_gradient_or_detach_tests": [],
+          "gradient_or_backprop_tests_count": 3,
+          "gradient_or_backprop_tests_sample": [
+            "test_cumulative_quantized_forward_value_and_ste_backward",
+            "test_ranking_fusion_and_candidate_embedding_receive_nonzero_gradients",
+            "test_structure_distillation_loss_reaches_readout_and_encoder"
+          ],
+          "mechanism_specific_tests": [],
+          "wiring_tests": [
+            "test_accumulation_boundaries_and_single_card_contract",
+            "test_fixed_structure_weight_and_switch_gate",
+            "test_frozen_contract_constants_and_config_identity",
+            "test_frozen_v3_target_loads_and_is_unit_norm",
+            "test_kmeans_seed_and_candidate_mechanism_identity",
+            "test_occupancy_and_extension_contract"
+          ],
+          "mechanism_specific_pattern": null
+        },
+        "run_snapshot": {
+          "checked": true,
+          "run_id": "stage2_bf824f427ce640c5892d4158366faa31",
+          "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_bf824f427ce640c5892d4158366faa31/TIGER_2018_motifgraphsid_v3_rq/src",
+          "files_compared": 22,
+          "mismatches": [],
+          "all_match": true
+        }
+      },
+      "v38_hyperbolic": {
+        "arm": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+        "stage3": {
+          "R@10": 0.10479573712255773,
+          "R@5": 0.08424834490553851,
+          "NDCG@10": 0.07813640551762414,
+          "full_hits": 2596,
+          "run_id": "stage2_2889daec443f4152add387e9c9db9d52"
+        },
+        "boundary_files_all_equal_v3": true,
+        "structure_loss_ast_sha": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+        "structure_loss_hyperbolic_ids": [],
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "trainer_distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "trainer_constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "trainer_structure_loss_call_lines": [
+          499,
+          623,
+          631
+        ],
+        "trainer_hyperbolic_calls_excluding_target_loader": [],
+        "distance_name": "euclidean",
+        "target_builder": {
+          "path": "results/research/motifgraphsid/build_target_v38_hyperbolic.py",
+          "sha256": "3b361c91b6b312bb7472b57c7884d71e336ee97ee14d6801958d9361b83d1816",
+          "training_calls": [
+            {
+              "name": "M.train_reverse_consensus_consistency_dual_geometry_view_fusion",
+              "line": 114,
+              "enclosing": "main"
+            }
+          ],
+          "transform_calls": [],
+          "coords_assignments": [
+            {
+              "line": 134,
+              "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+            },
+            {
+              "line": 198,
+              "source": "coords=coords.astype(np.float32),"
+            }
+          ],
+          "has_fused_detach_export": true,
+          "has_unit_norm_validation": true,
+          "savez_lines": [
+            196
+          ]
+        },
+        "tests": {
+          "test_files": [
+            "test_motifgraphsid_ddp.py",
+            "test_motifgraphsid_grad.py",
+            "test_motifgraphsid_math.py",
+            "test_trainer_wiring.py"
+          ],
+          "test_count": 50,
+          "required_boundary_tests_present": {
+            "structure_readout_gradient": true,
+            "ste_quantized_backward": true,
+            "huber_formula": true,
+            "structure_disabled_empty": true,
+            "stop_gradient_prototype_detach": true
+          },
+          "required_missing": [],
+          "stop_gradient_or_detach_tests": [
+            "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+            "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+            "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+          ],
+          "gradient_or_backprop_tests_count": 20,
+          "gradient_or_backprop_tests_sample": [
+            "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+            "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+            "test_cumulative_quantized_forward_value_and_ste_backward",
+            "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+            "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+            "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+            "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+            "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+            "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+            "test_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius"
+          ],
+          "mechanism_specific_tests": [
+            "test_frozen_v29_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+            "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+            "test_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+            "test_reverse_consensus_consistency_training_reduces_loss"
+          ],
+          "wiring_tests": [
+            "test_accumulation_boundaries_and_single_card_contract",
+            "test_fixed_structure_weight_and_switch_gate",
+            "test_frozen_contract_constants_and_config_identity",
+            "test_frozen_v29_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+            "test_kmeans_seed_and_candidate_mechanism_identity",
+            "test_occupancy_and_extension_contract"
+          ],
+          "mechanism_specific_pattern": "reverse_consensus_consistency"
+        },
+        "run_snapshot": {
+          "checked": true,
+          "run_id": "stage2_2889daec443f4152add387e9c9db9d52",
+          "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_2889daec443f4152add387e9c9db9d52/TIGER_2018_motifgraphsid_v38_hyperbolic_rq/src",
+          "files_compared": 22,
+          "mismatches": [],
+          "all_match": true
+        }
+      },
+      "v40_hyperbolic": {
+        "arm": "TIGER_2018_motifgraphsid_v40_hyperbolic_rq",
+        "stage3": {
+          "R@10": 0.10419021475859842,
+          "R@5": 0.08420797674794123,
+          "NDCG@10": 0.07683923030607218,
+          "full_hits": 2581,
+          "run_id": "stage2_ac3c76b5d26b438fac442fcdd342ceda"
+        },
+        "boundary_files_all_equal_v3": true,
+        "structure_loss_ast_sha": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+        "structure_loss_hyperbolic_ids": [],
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "trainer_distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "trainer_constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "trainer_structure_loss_call_lines": [
+          499,
+          623,
+          631
+        ],
+        "trainer_hyperbolic_calls_excluding_target_loader": [],
+        "distance_name": "euclidean",
+        "target_builder": {
+          "path": "results/research/motifgraphsid/build_target_v40_hyperbolic.py",
+          "sha256": "64a1b36392d6155900082f9906b5ab66f29db96c746c28eecee17af0b7479455",
+          "training_calls": [
+            {
+              "name": "M.train_logit_mean_reverse_consensus_dual_geometry_view_fusion",
+              "line": 114,
+              "enclosing": "main"
+            }
+          ],
+          "transform_calls": [],
+          "coords_assignments": [
+            {
+              "line": 134,
+              "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+            },
+            {
+              "line": 198,
+              "source": "coords=coords.astype(np.float32),"
+            }
+          ],
+          "has_fused_detach_export": true,
+          "has_unit_norm_validation": true,
+          "savez_lines": [
+            196
+          ]
+        },
+        "tests": {
+          "test_files": [
+            "test_motifgraphsid_ddp.py",
+            "test_motifgraphsid_grad.py",
+            "test_motifgraphsid_math.py",
+            "test_trainer_wiring.py"
+          ],
+          "test_count": 51,
+          "required_boundary_tests_present": {
+            "structure_readout_gradient": true,
+            "ste_quantized_backward": true,
+            "huber_formula": true,
+            "structure_disabled_empty": true,
+            "stop_gradient_prototype_detach": true
+          },
+          "required_missing": [],
+          "stop_gradient_or_detach_tests": [
+            "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+            "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+            "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+          ],
+          "gradient_or_backprop_tests_count": 20,
+          "gradient_or_backprop_tests_sample": [
+            "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+            "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+            "test_cumulative_quantized_forward_value_and_ste_backward",
+            "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+            "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+            "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+            "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+            "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+            "test_logit_mean_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+            "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops"
+          ],
+          "mechanism_specific_tests": [
+            "test_frozen_v29_logit_mean_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+            "test_logit_mean_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+            "test_logit_mean_reverse_consensus_uses_mean_view_logits_teacher"
+          ],
+          "wiring_tests": [
+            "test_accumulation_boundaries_and_single_card_contract",
+            "test_fixed_structure_weight_and_switch_gate",
+            "test_frozen_contract_constants_and_config_identity",
+            "test_frozen_v29_logit_mean_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+            "test_kmeans_seed_and_candidate_mechanism_identity",
+            "test_occupancy_and_extension_contract"
+          ],
+          "mechanism_specific_pattern": "logit_mean_reverse_consensus"
+        },
+        "run_snapshot": {
+          "checked": true,
+          "run_id": "stage2_ac3c76b5d26b438fac442fcdd342ceda",
+          "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_ac3c76b5d26b438fac442fcdd342ceda/TIGER_2018_motifgraphsid_v40_hyperbolic_rq/src",
+          "files_compared": 22,
+          "mismatches": [],
+          "all_match": true
+        }
+      },
+      "v41_hyperbolic": {
+        "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+        "stage3": {
+          "R@10": 0.10616825448086549,
+          "R@5": 0.08473276279670595,
+          "NDCG@10": 0.07792759755338928,
+          "full_hits": 2630,
+          "run_id": "stage2_4c312fa35afd4f3e8816333d67dc8bdd"
+        },
+        "boundary_files_all_equal_v3": true,
+        "structure_loss_ast_sha": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+        "structure_loss_hyperbolic_ids": [],
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "trainer_distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "trainer_constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "trainer_structure_loss_call_lines": [
+          499,
+          623,
+          631
+        ],
+        "trainer_hyperbolic_calls_excluding_target_loader": [],
+        "distance_name": "euclidean",
+        "target_builder": {
+          "path": "results/research/motifgraphsid/build_target_v41_hyperbolic.py",
+          "sha256": "0a204024dcdf3bdcee2f177f62464392045923f4e1f9b0bfd89f1ecd0da1076e",
+          "training_calls": [
+            {
+              "name": "M.train_attention_weighted_reverse_consensus_dual_geometry_view_fusion",
+              "line": 114,
+              "enclosing": "main"
+            }
+          ],
+          "transform_calls": [],
+          "coords_assignments": [
+            {
+              "line": 134,
+              "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+            },
+            {
+              "line": 198,
+              "source": "coords=coords.astype(np.float32),"
+            }
+          ],
+          "has_fused_detach_export": true,
+          "has_unit_norm_validation": true,
+          "savez_lines": [
+            196
+          ]
+        },
+        "tests": {
+          "test_files": [
+            "test_motifgraphsid_ddp.py",
+            "test_motifgraphsid_grad.py",
+            "test_motifgraphsid_math.py",
+            "test_trainer_wiring.py"
+          ],
+          "test_count": 52,
+          "required_boundary_tests_present": {
+            "structure_readout_gradient": true,
+            "ste_quantized_backward": true,
+            "huber_formula": true,
+            "structure_disabled_empty": true,
+            "stop_gradient_prototype_detach": true
+          },
+          "required_missing": [],
+          "stop_gradient_or_detach_tests": [
+            "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+            "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+            "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+            "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+          ],
+          "gradient_or_backprop_tests_count": 20,
+          "gradient_or_backprop_tests_sample": [
+            "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+            "test_attention_weighted_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+            "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+            "test_cumulative_quantized_forward_value_and_ste_backward",
+            "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+            "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+            "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+            "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+            "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+            "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops"
+          ],
+          "mechanism_specific_tests": [
+            "test_attention_weighted_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+            "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+            "test_frozen_v29_attention_weighted_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale"
+          ],
+          "wiring_tests": [
+            "test_accumulation_boundaries_and_single_card_contract",
+            "test_fixed_structure_weight_and_switch_gate",
+            "test_frozen_contract_constants_and_config_identity",
+            "test_frozen_v29_attention_weighted_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+            "test_kmeans_seed_and_candidate_mechanism_identity",
+            "test_occupancy_and_extension_contract"
+          ],
+          "mechanism_specific_pattern": "attention_weighted_reverse_consensus"
+        },
+        "run_snapshot": {
+          "checked": true,
+          "run_id": "stage2_4c312fa35afd4f3e8816333d67dc8bdd",
+          "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_4c312fa35afd4f3e8816333d67dc8bdd/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/src",
+          "files_compared": 22,
+          "mismatches": [],
+          "all_match": true
+        }
+      },
+      "v44_hyperbolic": {
+        "arm": "TIGER_2018_motifgraphsid_v44_hyperbolic_rq",
+        "stage3": {
+          "R@10": 0.10301953818827708,
+          "R@5": 0.08307766833521718,
+          "NDCG@10": 0.07617590899149339,
+          "full_hits": 2552,
+          "run_id": "stage2_6151120af78a4fe081068ed78c9413ba"
+        },
+        "boundary_files_all_equal_v3": true,
+        "structure_loss_ast_sha": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+        "structure_loss_hyperbolic_ids": [],
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_attention_consensus_prototype_hyperbolic_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "trainer_distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "trainer_constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "trainer_structure_loss_call_lines": [
+          499,
+          623,
+          631
+        ],
+        "trainer_hyperbolic_calls_excluding_target_loader": [],
+        "distance_name": "euclidean",
+        "target_builder": {
+          "path": "results/research/motifgraphsid/build_target_v44_hyperbolic.py",
+          "sha256": "4d2a8a3e267250c94357fe655ee467593b185d3fd402d1361140ab062253c683",
+          "training_calls": [
+            {
+              "name": "M.train_attention_weighted_consensus_prototype_dual_geometry_view_fusion",
+              "line": 114,
+              "enclosing": "main"
+            }
+          ],
+          "transform_calls": [],
+          "coords_assignments": [
+            {
+              "line": 134,
+              "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+            },
+            {
+              "line": 198,
+              "source": "coords=coords.astype(np.float32),"
+            }
+          ],
+          "has_fused_detach_export": true,
+          "has_unit_norm_validation": true,
+          "savez_lines": [
+            196
+          ]
+        },
+        "tests": {
+          "test_files": [
+            "test_motifgraphsid_ddp.py",
+            "test_motifgraphsid_grad.py",
+            "test_motifgraphsid_math.py",
+            "test_trainer_wiring.py"
+          ],
+          "test_count": 53,
+          "required_boundary_tests_present": {
+            "structure_readout_gradient": true,
+            "ste_quantized_backward": true,
+            "huber_formula": true,
+            "structure_disabled_empty": true,
+            "stop_gradient_prototype_detach": true
+          },
+          "required_missing": [],
+          "stop_gradient_or_detach_tests": [
+            "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+            "test_attention_weighted_view_consensus_prototypes_and_stop_gradient_logits",
+            "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+            "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+            "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+          ],
+          "gradient_or_backprop_tests_count": 21,
+          "gradient_or_backprop_tests_sample": [
+            "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+            "test_attention_weighted_consensus_prototype_dual_geometry_training_reduces_loss",
+            "test_attention_weighted_view_consensus_prototypes_and_stop_gradient_logits",
+            "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+            "test_cumulative_quantized_forward_value_and_ste_backward",
+            "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+            "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+            "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+            "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+            "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+            "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss"
+          ],
+          "mechanism_specific_tests": [
+            "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+            "test_attention_weighted_view_consensus_prototypes_and_stop_gradient_logits"
+          ],
+          "wiring_tests": [
+            "test_accumulation_boundaries_and_single_card_contract",
+            "test_fixed_structure_weight_and_switch_gate",
+            "test_frozen_contract_constants_and_config_identity",
+            "test_frozen_v29_attention_weighted_consensus_prototype_dual_geometry_fusion_target_loads_unit_scale",
+            "test_kmeans_seed_and_candidate_mechanism_identity",
+            "test_occupancy_and_extension_contract"
+          ],
+          "mechanism_specific_pattern": "attention_weighted_view_consensus_prototypes|attention_weighted_reverse_consensus"
+        },
+        "run_snapshot": {
+          "checked": true,
+          "run_id": "stage2_6151120af78a4fe081068ed78c9413ba",
+          "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_6151120af78a4fe081068ed78c9413ba/TIGER_2018_motifgraphsid_v44_hyperbolic_rq/src",
+          "files_compared": 22,
+          "mismatches": [],
+          "all_match": true
+        }
+      },
+      "v48_hyperbolic": {
+        "arm": "TIGER_2018_motifgraphsid_v48_hyperbolic_rq",
+        "stage3": {
+          "R@10": 0.10205070240594219,
+          "R@5": 0.08247214597125788,
+          "NDCG@10": 0.07540927895810233,
+          "full_hits": 2528,
+          "run_id": "stage2_8e8f66e1e18244cabf9e9670ad85c81b"
+        },
+        "boundary_files_all_equal_v3": true,
+        "structure_loss_ast_sha": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+        "structure_loss_hyperbolic_ids": [],
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "entropy_radial_stop_gradient_prototype_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "symmetric_entropy_radial_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "trainer_distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "trainer_constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "trainer_structure_loss_call_lines": [
+          499,
+          623,
+          631
+        ],
+        "trainer_hyperbolic_calls_excluding_target_loader": [],
+        "distance_name": "euclidean",
+        "target_builder": {
+          "path": "results/research/motifgraphsid/build_target_v48_hyperbolic.py",
+          "sha256": "621db9e2a9c447af107d5e840b8b0d4d50e35482dadaa0c84de4ffcb3c7f0be7",
+          "training_calls": [
+            {
+              "name": "M.train_symmetric_entropy_radial_hyperbolic_prototype_view_fusion",
+              "line": 114,
+              "enclosing": "main"
+            }
+          ],
+          "transform_calls": [],
+          "coords_assignments": [
+            {
+              "line": 134,
+              "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+            },
+            {
+              "line": 198,
+              "source": "coords=coords.astype(np.float32),"
+            }
+          ],
+          "has_fused_detach_export": true,
+          "has_unit_norm_validation": true,
+          "savez_lines": [
+            196
+          ]
+        },
+        "tests": {
+          "test_files": [
+            "test_motifgraphsid_ddp.py",
+            "test_motifgraphsid_grad.py",
+            "test_motifgraphsid_math.py",
+            "test_trainer_wiring.py"
+          ],
+          "test_count": 55,
+          "required_boundary_tests_present": {
+            "structure_readout_gradient": true,
+            "ste_quantized_backward": true,
+            "huber_formula": true,
+            "structure_disabled_empty": true,
+            "stop_gradient_prototype_detach": true
+          },
+          "required_missing": [],
+          "stop_gradient_or_detach_tests": [
+            "test_attention_entropy_radial_prototypes_radii_and_detachment",
+            "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+            "test_entropy_radial_prototype_hyperbolic_logits_detach_and_differ_from_unit_prototypes",
+            "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+            "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+            "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss",
+            "test_symmetric_entropy_radial_prototype_hyperbolic_logits_uses_anchor_and_prototype_radii_and_detaches"
+          ],
+          "gradient_or_backprop_tests_count": 20,
+          "gradient_or_backprop_tests_sample": [
+            "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+            "test_attention_weighted_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+            "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+            "test_cumulative_quantized_forward_value_and_ste_backward",
+            "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+            "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+            "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+            "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+            "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+            "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops"
+          ],
+          "mechanism_specific_tests": [
+            "test_attention_entropy_radial_prototypes_radii_and_detachment",
+            "test_symmetric_entropy_radial_prototype_hyperbolic_logits_uses_anchor_and_prototype_radii_and_detaches"
+          ],
+          "wiring_tests": [
+            "test_accumulation_boundaries_and_single_card_contract",
+            "test_fixed_structure_weight_and_switch_gate",
+            "test_frozen_contract_constants_and_config_identity",
+            "test_frozen_v29_attention_weighted_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+            "test_kmeans_seed_and_candidate_mechanism_identity",
+            "test_occupancy_and_extension_contract"
+          ],
+          "mechanism_specific_pattern": "attention_entropy_radial_prototypes|symmetric_entropy_radial_prototype"
+        },
+        "run_snapshot": {
+          "checked": true,
+          "run_id": "stage2_8e8f66e1e18244cabf9e9670ad85c81b",
+          "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_8e8f66e1e18244cabf9e9670ad85c81b/TIGER_2018_motifgraphsid_v48_hyperbolic_rq/src",
+          "files_compared": 22,
+          "mismatches": [],
+          "all_match": true
+        }
+      },
+      "v70_hyperbolic": {
+        "arm": "TIGER_2018_motifgraphsid_v70_hyperbolic_rq",
+        "stage3": {
+          "R@10": 0.10265622476990151,
+          "R@5": 0.08255288228645245,
+          "NDCG@10": 0.07622371687923776,
+          "full_hits": 2543,
+          "run_id": "stage2_5ed5d063754f49c28acd6ed9c65c750b"
+        },
+        "boundary_files_all_equal_v3": true,
+        "structure_loss_ast_sha": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+        "structure_loss_hyperbolic_ids": [],
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "attention_weighted_reverse_consensus_hyperbolic_consistency_loss",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "trainer_distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "trainer_constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "trainer_structure_loss_call_lines": [
+          499,
+          623,
+          631
+        ],
+        "trainer_hyperbolic_calls_excluding_target_loader": [],
+        "distance_name": "euclidean",
+        "target_builder": {
+          "path": "results/research/motifgraphsid/build_target_v70_hyperbolic.py",
+          "sha256": "520859bad0d0440d3bb2ad7973f5aa6d2dd62840dca165a7661c8d734247cfd1",
+          "training_calls": [
+            {
+              "name": "M.train_attention_weighted_reverse_consensus_hyperbolic_view_fusion",
+              "line": 114,
+              "enclosing": "main"
+            }
+          ],
+          "transform_calls": [],
+          "coords_assignments": [
+            {
+              "line": 134,
+              "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+            },
+            {
+              "line": 198,
+              "source": "coords=coords.astype(np.float32),"
+            }
+          ],
+          "has_fused_detach_export": true,
+          "has_unit_norm_validation": true,
+          "savez_lines": [
+            196
+          ]
+        },
+        "tests": {
+          "test_files": [
+            "test_motifgraphsid_ddp.py",
+            "test_motifgraphsid_grad.py",
+            "test_motifgraphsid_math.py",
+            "test_trainer_wiring.py"
+          ],
+          "test_count": 55,
+          "required_boundary_tests_present": {
+            "structure_readout_gradient": true,
+            "ste_quantized_backward": true,
+            "huber_formula": true,
+            "structure_disabled_empty": true,
+            "stop_gradient_prototype_detach": true
+          },
+          "required_missing": [],
+          "stop_gradient_or_detach_tests": [
+            "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+            "test_hyperbolic_reverse_consensus_loss_formula_masking_and_detachment",
+            "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+            "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+            "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+          ],
+          "gradient_or_backprop_tests_count": 21,
+          "gradient_or_backprop_tests_sample": [
+            "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+            "test_attention_weighted_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+            "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+            "test_cumulative_quantized_forward_value_and_ste_backward",
+            "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+            "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+            "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+            "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+            "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+            "test_hyperbolic_reverse_consensus_training_reduces_loss_and_reports_stats",
+            "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+            "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss"
+          ],
+          "mechanism_specific_tests": [
+            "test_hyperbolic_reverse_consensus_loss_formula_masking_and_detachment",
+            "test_hyperbolic_reverse_consensus_training_reduces_loss_and_reports_stats",
+            "test_hyperbolic_reverse_consensus_zero_view_attention_is_finite"
+          ],
+          "wiring_tests": [
+            "test_accumulation_boundaries_and_single_card_contract",
+            "test_fixed_structure_weight_and_switch_gate",
+            "test_frozen_contract_constants_and_config_identity",
+            "test_frozen_v29_attention_weighted_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+            "test_kmeans_seed_and_candidate_mechanism_identity",
+            "test_occupancy_and_extension_contract"
+          ],
+          "mechanism_specific_pattern": "hyperbolic_reverse_consensus"
+        },
+        "run_snapshot": {
+          "checked": true,
+          "run_id": "stage2_5ed5d063754f49c28acd6ed9c65c750b",
+          "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_5ed5d063754f49c28acd6ed9c65c750b/TIGER_2018_motifgraphsid_v70_hyperbolic_rq/src",
+          "files_compared": 22,
+          "mismatches": [],
+          "all_match": true
+        }
+      }
+    }
+  },
+  "trees": {
+    "v3": {
+      "version": "v3",
+      "arm": "TIGER_2018_motifgraphsid_v3_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq",
+      "tree_file_hashes": {
+        "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+        "distances/__init__.py": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+        "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "losses/__init__.py": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+        "losses/_pairs.py": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+        "losses/codebook.py": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+        "losses/commitment.py": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+        "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+        "losses/reconstruction.py": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+        "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "model/layers.py": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+        "model/model.py": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+        "model/utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+        "motifgraphsid.py": "b06d848a7a060d818d1543a44c36d69efe7b23cac7e1b50851e4123fb1f3cdde",
+        "scripts/ddp_smoke.py": "f22e7cf57dfd350b0444f9886d501e75091b333f8847fb215658d0c0336a49cf",
+        "scripts/grad_check.py": "170135611d419ee08c33b0f49a7af0668a84a0862468bb02d2c3e5f98108d3d6",
+        "tests/test_motifgraphsid_ddp.py": "768d2b32a17dfa7d098269bce478881a029599828140d07dbed3fe0e3d285c26",
+        "tests/test_motifgraphsid_grad.py": "d84098dde1a3bfcbdc8e2f9749a843dfe22635145efde326c076f3c03374a963",
+        "tests/test_motifgraphsid_math.py": "c134d836855cedfe8d916d80479a6ca3b1c6a67660685f9110b6a3ea841aba2f",
+        "tests/test_trainer_wiring.py": "70eed85e84ef792d15186fb0a247e3bb9add7cb7ce146a2ef1e274baefa0622b",
+        "train_config.py": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+        "train_rqvae.py": "5ddd358ac31a916488fc50b8cb36c0fc55a4f40122684fd329df9fc942a66cd6"
+      },
+      "boundary_files": {
+        "distances/__init__.py": {
+          "exists": true,
+          "sha256": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+          "equal_to_v3": false
+        },
+        "distances/distance.py": {
+          "exists": true,
+          "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+          "equal_to_v3": false
+        },
+        "losses/__init__.py": {
+          "exists": true,
+          "sha256": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+          "equal_to_v3": false
+        },
+        "losses/_pairs.py": {
+          "exists": true,
+          "sha256": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+          "equal_to_v3": false
+        },
+        "losses/codebook.py": {
+          "exists": true,
+          "sha256": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+          "equal_to_v3": false
+        },
+        "losses/commitment.py": {
+          "exists": true,
+          "sha256": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+          "equal_to_v3": false
+        },
+        "losses/quantization.py": {
+          "exists": true,
+          "sha256": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+          "equal_to_v3": false
+        },
+        "losses/reconstruction.py": {
+          "exists": true,
+          "sha256": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+          "equal_to_v3": false
+        },
+        "model/__init__.py": {
+          "exists": true,
+          "sha256": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+          "equal_to_v3": false
+        },
+        "model/layers.py": {
+          "exists": true,
+          "sha256": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+          "equal_to_v3": false
+        },
+        "model/model.py": {
+          "exists": true,
+          "sha256": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+          "equal_to_v3": false
+        },
+        "model/utils.py": {
+          "exists": true,
+          "sha256": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+          "equal_to_v3": false
+        },
+        "config/train_config.json": {
+          "exists": true,
+          "sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+          "equal_to_v3": false
+        },
+        "train_config.py": {
+          "exists": true,
+          "sha256": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+          "equal_to_v3": false
+        }
+      },
+      "motifgraphsid": {
+        "sha256": "b06d848a7a060d818d1543a44c36d69efe7b23cac7e1b50851e4123fb1f3cdde",
+        "structure_distillation_loss": {
+          "lineno": 528,
+          "end_lineno": 541,
+          "ast_sha256": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+          "raw_sha256": "67b152b562142e64f1946dab6af84f4d56b587a8d549ceb5e05aa830d9ba4979",
+          "hyperbolic_identifiers": []
+        },
+        "compute_target_digest": {
+          "lineno": 425,
+          "end_lineno": 435,
+          "ast_sha256": "b98ef07a889c9bac5534597979435b0c994f820fd82674358c796466f36a6f88",
+          "raw_sha256": "084837804972c65504a2a35ff9848deffa0066eec20e45f3bdb6a4499fcfa122",
+          "hyperbolic_identifiers": []
+        },
+        "target_loader": {
+          "classes": [
+            {
+              "name": "MotifTarget",
+              "lineno": 438,
+              "methods": [
+                {
+                  "name": "__init__",
+                  "lineno": 447,
+                  "end_lineno": 510,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "FileNotFoundError",
+                    "Path",
+                    "ValueError",
+                    "astype",
+                    "compute_target_digest",
+                    "float",
+                    "int",
+                    "item",
+                    "join",
+                    "joinpath",
+                    "len",
+                    "np.allclose",
+                    "np.any",
+                    "np.arange",
+                    "np.array_equal",
+                    "np.asarray",
+                    "np.isfinite",
+                    "np.linalg.norm",
+                    "np.load",
+                    "np.sort",
+                    "repo_root",
+                    "self.REQUIRED.difference",
+                    "self.path.is_file",
+                    "self.valid.any",
+                    "self.valid.astype",
+                    "sorted",
+                    "str",
+                    "verify_file_sha256"
+                  ]
+                },
+                {
+                  "name": "coverage",
+                  "lineno": 513,
+                  "end_lineno": 514,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "float",
+                    "self.valid.mean"
+                  ]
+                },
+                {
+                  "name": "tensors",
+                  "lineno": 516,
+                  "end_lineno": 518,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "self.valid.astype",
+                    "to",
+                    "torch.from_numpy"
+                  ]
+                }
+              ],
+              "forbidden_transform_calls": []
+            }
+          ]
+        },
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_named_functions_count": 0,
+        "hyperbolic_named_functions": [],
+        "hyperbolic_distance_call_sites_count": 0,
+        "hyperbolic_distance_call_enclosing_unique": [],
+        "forbidden_readout_boundary_sites": []
+      },
+      "train_rqvae": {
+        "sha256": "5ddd358ac31a916488fc50b8cb36c0fc55a4f40122684fd329df9fc942a66cd6",
+        "distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "distance_assignment_has_hyperbolic": false,
+        "constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "hyperbolic_calls_excluding_target_loader": [],
+        "structure_distillation_loss_call_sites": [
+          {
+            "name": "structure_distillation_loss",
+            "line": 492,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 616,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 624,
+            "enclosing": "main"
+          }
+        ],
+        "structure_distillation_loss_call_count": 3
+      },
+      "distance": {
+        "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "name": "euclidean",
+        "hyperbolic_tokens": []
+      },
+      "target_builder": {
+        "exists": true,
+        "path": "results/research/motifgraphsid/build_target_v3.py",
+        "sha256": "fdf06d657a557933737069cd35bcbf420f71b889929e70c909b683c51997343b",
+        "training_calls": [
+          {
+            "name": "M.train_view_fusion",
+            "line": 112,
+            "enclosing": "main"
+          }
+        ],
+        "transform_calls": [],
+        "forbidden_export_tokens": [],
+        "coords_assignments": [
+          {
+            "line": 131,
+            "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+          },
+          {
+            "line": 161,
+            "source": "coords=coords.astype(np.float32),"
+          }
+        ],
+        "has_fused_detach_export": true,
+        "has_unit_norm_validation": true,
+        "has_savez": true,
+        "savez_lines": [
+          159
+        ]
+      },
+      "tests": {
+        "test_files": [
+          "test_motifgraphsid_ddp.py",
+          "test_motifgraphsid_grad.py",
+          "test_motifgraphsid_math.py",
+          "test_trainer_wiring.py"
+        ],
+        "test_count": 18,
+        "required_boundary_tests_present": {
+          "structure_readout_gradient": true,
+          "ste_quantized_backward": true,
+          "huber_formula": true,
+          "structure_disabled_empty": true,
+          "stop_gradient_prototype_detach": false
+        },
+        "required_missing": [
+          "stop_gradient_prototype_detach"
+        ],
+        "stop_gradient_or_detach_tests": [],
+        "gradient_or_backprop_tests_count": 3,
+        "gradient_or_backprop_tests_sample": [
+          "test_cumulative_quantized_forward_value_and_ste_backward",
+          "test_ranking_fusion_and_candidate_embedding_receive_nonzero_gradients",
+          "test_structure_distillation_loss_reaches_readout_and_encoder"
+        ],
+        "mechanism_specific_tests": [],
+        "wiring_tests": [
+          "test_accumulation_boundaries_and_single_card_contract",
+          "test_fixed_structure_weight_and_switch_gate",
+          "test_frozen_contract_constants_and_config_identity",
+          "test_frozen_v3_target_loads_and_is_unit_norm",
+          "test_kmeans_seed_and_candidate_mechanism_identity",
+          "test_occupancy_and_extension_contract"
+        ],
+        "mechanism_specific_pattern": null
+      },
+      "run_snapshot": {
+        "checked": true,
+        "run_id": "stage2_bf824f427ce640c5892d4158366faa31",
+        "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_bf824f427ce640c5892d4158366faa31/TIGER_2018_motifgraphsid_v3_rq/src",
+        "files_compared": 22,
+        "mismatches": [],
+        "all_match": true
+      },
+      "stage3_summary": {
+        "R@10": 0.10410947844340385,
+        "R@5": 0.0836428225415792,
+        "NDCG@10": 0.07595187988118014,
+        "full_hits": 2579,
+        "run_id": "stage2_bf824f427ce640c5892d4158366faa31"
+      }
+    },
+    "v38_hyperbolic": {
+      "version": "v38_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v38_hyperbolic_rq",
+      "tree_file_hashes": {
+        "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+        "distances/__init__.py": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+        "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "losses/__init__.py": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+        "losses/_pairs.py": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+        "losses/codebook.py": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+        "losses/commitment.py": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+        "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+        "losses/reconstruction.py": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+        "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "model/layers.py": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+        "model/model.py": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+        "model/utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+        "motifgraphsid.py": "cade5bf335fa2b89f328fa60eab8d47e8325c03c0ee6c16a94886bd39b6e0ae1",
+        "scripts/ddp_smoke.py": "f22e7cf57dfd350b0444f9886d501e75091b333f8847fb215658d0c0336a49cf",
+        "scripts/grad_check.py": "170135611d419ee08c33b0f49a7af0668a84a0862468bb02d2c3e5f98108d3d6",
+        "tests/test_motifgraphsid_ddp.py": "768d2b32a17dfa7d098269bce478881a029599828140d07dbed3fe0e3d285c26",
+        "tests/test_motifgraphsid_grad.py": "522162e0619a2deb79fb466d8727d1b9509f69784aeab5d219d05293f4f6618c",
+        "tests/test_motifgraphsid_math.py": "c134d836855cedfe8d916d80479a6ca3b1c6a67660685f9110b6a3ea841aba2f",
+        "tests/test_trainer_wiring.py": "7bea21b09b3534482df95753e2e135e9fb4662803557481b716f4706b6ab4e9b",
+        "train_config.py": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+        "train_rqvae.py": "911aeeee10c7a633766957061d6486c7bf471b651d389cf93d95d385f3f615e9"
+      },
+      "boundary_files": {
+        "distances/__init__.py": {
+          "exists": true,
+          "sha256": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+          "equal_to_v3": true
+        },
+        "distances/distance.py": {
+          "exists": true,
+          "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+          "equal_to_v3": true
+        },
+        "losses/__init__.py": {
+          "exists": true,
+          "sha256": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+          "equal_to_v3": true
+        },
+        "losses/_pairs.py": {
+          "exists": true,
+          "sha256": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+          "equal_to_v3": true
+        },
+        "losses/codebook.py": {
+          "exists": true,
+          "sha256": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+          "equal_to_v3": true
+        },
+        "losses/commitment.py": {
+          "exists": true,
+          "sha256": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+          "equal_to_v3": true
+        },
+        "losses/quantization.py": {
+          "exists": true,
+          "sha256": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+          "equal_to_v3": true
+        },
+        "losses/reconstruction.py": {
+          "exists": true,
+          "sha256": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+          "equal_to_v3": true
+        },
+        "model/__init__.py": {
+          "exists": true,
+          "sha256": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+          "equal_to_v3": true
+        },
+        "model/layers.py": {
+          "exists": true,
+          "sha256": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+          "equal_to_v3": true
+        },
+        "model/model.py": {
+          "exists": true,
+          "sha256": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+          "equal_to_v3": true
+        },
+        "model/utils.py": {
+          "exists": true,
+          "sha256": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+          "equal_to_v3": true
+        },
+        "config/train_config.json": {
+          "exists": true,
+          "sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+          "equal_to_v3": true
+        },
+        "train_config.py": {
+          "exists": true,
+          "sha256": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+          "equal_to_v3": true
+        }
+      },
+      "motifgraphsid": {
+        "sha256": "cade5bf335fa2b89f328fa60eab8d47e8325c03c0ee6c16a94886bd39b6e0ae1",
+        "structure_distillation_loss": {
+          "lineno": 2275,
+          "end_lineno": 2288,
+          "ast_sha256": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+          "raw_sha256": "67b152b562142e64f1946dab6af84f4d56b587a8d549ceb5e05aa830d9ba4979",
+          "hyperbolic_identifiers": []
+        },
+        "compute_target_digest": {
+          "lineno": 1139,
+          "end_lineno": 1149,
+          "ast_sha256": "b98ef07a889c9bac5534597979435b0c994f820fd82674358c796466f36a6f88",
+          "raw_sha256": "084837804972c65504a2a35ff9848deffa0066eec20e45f3bdb6a4499fcfa122",
+          "hyperbolic_identifiers": []
+        },
+        "target_loader": {
+          "classes": [
+            {
+              "name": "HyperbolicTarget",
+              "lineno": 2169,
+              "methods": [
+                {
+                  "name": "__init__",
+                  "lineno": 2179,
+                  "end_lineno": 2256,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "FileNotFoundError",
+                    "Path",
+                    "ValueError",
+                    "abs",
+                    "astype",
+                    "compute_target_digest",
+                    "float",
+                    "int",
+                    "item",
+                    "join",
+                    "joinpath",
+                    "len",
+                    "np.any",
+                    "np.arange",
+                    "np.array_equal",
+                    "np.asarray",
+                    "np.isfinite",
+                    "np.linalg.norm",
+                    "np.load",
+                    "np.sort",
+                    "repo_root",
+                    "self.REQUIRED.difference",
+                    "self.path.is_file",
+                    "self.valid.any",
+                    "self.valid.astype",
+                    "sorted",
+                    "str",
+                    "verify_file_sha256"
+                  ]
+                },
+                {
+                  "name": "coverage",
+                  "lineno": 2259,
+                  "end_lineno": 2260,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "float",
+                    "self.valid.mean"
+                  ]
+                },
+                {
+                  "name": "tensors",
+                  "lineno": 2262,
+                  "end_lineno": 2264,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "self.valid.astype",
+                    "to",
+                    "torch.from_numpy"
+                  ]
+                }
+              ],
+              "forbidden_transform_calls": []
+            }
+          ]
+        },
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_named_functions_count": 33,
+        "hyperbolic_named_functions": [
+          {
+            "name": "hyperbolic_view_fusion_logits",
+            "lineno": 456
+          },
+          {
+            "name": "train_hyperbolic_view_fusion",
+            "lineno": 474
+          },
+          {
+            "name": "train_dual_prototype_hyperbolic_view_fusion",
+            "lineno": 685
+          },
+          {
+            "name": "train_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 689
+          },
+          {
+            "name": "train_poe_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 693
+          },
+          {
+            "name": "self_ranked_hyperbolic_view_fusion_logits",
+            "lineno": 887
+          },
+          {
+            "name": "stop_gradient_prototype_hyperbolic_logits",
+            "lineno": 904
+          },
+          {
+            "name": "dual_geometry_hyperbolic_logits",
+            "lineno": 939
+          },
+          {
+            "name": "poe_dual_geometry_hyperbolic_logits",
+            "lineno": 959
+          },
+          {
+            "name": "dual_prototype_hyperbolic_logits",
+            "lineno": 979
+          },
+          {
+            "name": "train_self_ranked_hyperbolic_view_fusion",
+            "lineno": 999
+          },
+          {
+            "name": "train_stop_gradient_prototype_hyperbolic_view_fusion",
+            "lineno": 1133
+          },
+          {
+            "name": "lorentz_inner_matrix",
+            "lineno": 1152
+          },
+          {
+            "name": "expmap0",
+            "lineno": 1161
+          },
+          {
+            "name": "logmap0",
+            "lineno": 1170
+          },
+          {
+            "name": "hyperbolic_distance_tangent_matrix",
+            "lineno": 1182
+          },
+          {
+            "name": "hyperbolic_distance_matrix",
+            "lineno": 1199
+          },
+          {
+            "name": "hyperbolic_ranking_logits",
+            "lineno": 1203
+          },
+          {
+            "name": "radial_hyperbolic_logits",
+            "lineno": 1219
+          },
+          {
+            "name": "candidate_radial_hyperbolic_logits",
+            "lineno": 1241
+          },
+          {
+            "name": "_train_hyperbolic_radial_impl",
+            "lineno": 1271
+          },
+          {
+            "name": "train_hyperbolic_radial",
+            "lineno": 1456
+          },
+          {
+            "name": "train_hyperbolic_candidate_radial",
+            "lineno": 1460
+          },
+          {
+            "name": "disentangled_hyperbolic_logits",
+            "lineno": 1464
+          },
+          {
+            "name": "additive_disentangled_hyperbolic_logits",
+            "lineno": 1488
+          },
+          {
+            "name": "radial_base_additive_hyperbolic_logits",
+            "lineno": 1510
+          },
+          {
+            "name": "_train_hyperbolic_disentangled_impl",
+            "lineno": 1532
+          },
+          {
+            "name": "train_hyperbolic_disentangled",
+            "lineno": 1736
+          },
+          {
+            "name": "train_hyperbolic_additive_disentangled",
+            "lineno": 1740
+          },
+          {
+            "name": "train_hyperbolic_radial_base_additive",
+            "lineno": 1744
+          },
+          {
+            "name": "hyperbolic_query_candidate_logits",
+            "lineno": 1788
+          },
+          {
+            "name": "train_hyperbolic_query_candidate",
+            "lineno": 1803
+          },
+          {
+            "name": "train_hyperbolic_residual",
+            "lineno": 1993
+          }
+        ],
+        "hyperbolic_distance_call_sites_count": 21,
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "forbidden_readout_boundary_sites": []
+      },
+      "train_rqvae": {
+        "sha256": "911aeeee10c7a633766957061d6486c7bf471b651d389cf93d95d385f3f615e9",
+        "distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "distance_assignment_has_hyperbolic": false,
+        "constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "hyperbolic_calls_excluding_target_loader": [],
+        "structure_distillation_loss_call_sites": [
+          {
+            "name": "structure_distillation_loss",
+            "line": 499,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 623,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 631,
+            "enclosing": "main"
+          }
+        ],
+        "structure_distillation_loss_call_count": 3
+      },
+      "distance": {
+        "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "name": "euclidean",
+        "hyperbolic_tokens": []
+      },
+      "target_builder": {
+        "exists": true,
+        "path": "results/research/motifgraphsid/build_target_v38_hyperbolic.py",
+        "sha256": "3b361c91b6b312bb7472b57c7884d71e336ee97ee14d6801958d9361b83d1816",
+        "training_calls": [
+          {
+            "name": "M.train_reverse_consensus_consistency_dual_geometry_view_fusion",
+            "line": 114,
+            "enclosing": "main"
+          }
+        ],
+        "transform_calls": [],
+        "forbidden_export_tokens": [],
+        "coords_assignments": [
+          {
+            "line": 134,
+            "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+          },
+          {
+            "line": 198,
+            "source": "coords=coords.astype(np.float32),"
+          }
+        ],
+        "has_fused_detach_export": true,
+        "has_unit_norm_validation": true,
+        "has_savez": true,
+        "savez_lines": [
+          196
+        ]
+      },
+      "tests": {
+        "test_files": [
+          "test_motifgraphsid_ddp.py",
+          "test_motifgraphsid_grad.py",
+          "test_motifgraphsid_math.py",
+          "test_trainer_wiring.py"
+        ],
+        "test_count": 50,
+        "required_boundary_tests_present": {
+          "structure_readout_gradient": true,
+          "ste_quantized_backward": true,
+          "huber_formula": true,
+          "structure_disabled_empty": true,
+          "stop_gradient_prototype_detach": true
+        },
+        "required_missing": [],
+        "stop_gradient_or_detach_tests": [
+          "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+          "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+          "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+        ],
+        "gradient_or_backprop_tests_count": 20,
+        "gradient_or_backprop_tests_sample": [
+          "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+          "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+          "test_cumulative_quantized_forward_value_and_ste_backward",
+          "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+          "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+          "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+          "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+          "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+          "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops",
+          "test_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius"
+        ],
+        "mechanism_specific_tests": [
+          "test_frozen_v29_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+          "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+          "test_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+          "test_reverse_consensus_consistency_training_reduces_loss"
+        ],
+        "wiring_tests": [
+          "test_accumulation_boundaries_and_single_card_contract",
+          "test_fixed_structure_weight_and_switch_gate",
+          "test_frozen_contract_constants_and_config_identity",
+          "test_frozen_v29_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+          "test_kmeans_seed_and_candidate_mechanism_identity",
+          "test_occupancy_and_extension_contract"
+        ],
+        "mechanism_specific_pattern": "reverse_consensus_consistency"
+      },
+      "run_snapshot": {
+        "checked": true,
+        "run_id": "stage2_2889daec443f4152add387e9c9db9d52",
+        "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_2889daec443f4152add387e9c9db9d52/TIGER_2018_motifgraphsid_v38_hyperbolic_rq/src",
+        "files_compared": 22,
+        "mismatches": [],
+        "all_match": true
+      },
+      "stage3_summary": {
+        "R@10": 0.10479573712255773,
+        "R@5": 0.08424834490553851,
+        "NDCG@10": 0.07813640551762414,
+        "full_hits": 2596,
+        "run_id": "stage2_2889daec443f4152add387e9c9db9d52"
+      }
+    },
+    "v40_hyperbolic": {
+      "version": "v40_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v40_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v40_hyperbolic_rq",
+      "tree_file_hashes": {
+        "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+        "distances/__init__.py": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+        "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "losses/__init__.py": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+        "losses/_pairs.py": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+        "losses/codebook.py": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+        "losses/commitment.py": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+        "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+        "losses/reconstruction.py": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+        "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "model/layers.py": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+        "model/model.py": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+        "model/utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+        "motifgraphsid.py": "b01818466863e21b8ad6f1812fb1a7e6cf76d67bc69eb305df18c0c7032b0568",
+        "scripts/ddp_smoke.py": "f22e7cf57dfd350b0444f9886d501e75091b333f8847fb215658d0c0336a49cf",
+        "scripts/grad_check.py": "170135611d419ee08c33b0f49a7af0668a84a0862468bb02d2c3e5f98108d3d6",
+        "tests/test_motifgraphsid_ddp.py": "768d2b32a17dfa7d098269bce478881a029599828140d07dbed3fe0e3d285c26",
+        "tests/test_motifgraphsid_grad.py": "ea4a8a35f4743f071d480f962f5d72b25fda0c3baf1c2be85308cc0b549987c2",
+        "tests/test_motifgraphsid_math.py": "c134d836855cedfe8d916d80479a6ca3b1c6a67660685f9110b6a3ea841aba2f",
+        "tests/test_trainer_wiring.py": "a967d1ca4238723b16e25ec31bd324885ddc220fbc0176437c120a28631671a3",
+        "train_config.py": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+        "train_rqvae.py": "82a0458da2aadea077532e4bb102b9932ad2ff8f7dd8e8517a70979a7f29aebc"
+      },
+      "boundary_files": {
+        "distances/__init__.py": {
+          "exists": true,
+          "sha256": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+          "equal_to_v3": true
+        },
+        "distances/distance.py": {
+          "exists": true,
+          "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+          "equal_to_v3": true
+        },
+        "losses/__init__.py": {
+          "exists": true,
+          "sha256": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+          "equal_to_v3": true
+        },
+        "losses/_pairs.py": {
+          "exists": true,
+          "sha256": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+          "equal_to_v3": true
+        },
+        "losses/codebook.py": {
+          "exists": true,
+          "sha256": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+          "equal_to_v3": true
+        },
+        "losses/commitment.py": {
+          "exists": true,
+          "sha256": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+          "equal_to_v3": true
+        },
+        "losses/quantization.py": {
+          "exists": true,
+          "sha256": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+          "equal_to_v3": true
+        },
+        "losses/reconstruction.py": {
+          "exists": true,
+          "sha256": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+          "equal_to_v3": true
+        },
+        "model/__init__.py": {
+          "exists": true,
+          "sha256": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+          "equal_to_v3": true
+        },
+        "model/layers.py": {
+          "exists": true,
+          "sha256": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+          "equal_to_v3": true
+        },
+        "model/model.py": {
+          "exists": true,
+          "sha256": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+          "equal_to_v3": true
+        },
+        "model/utils.py": {
+          "exists": true,
+          "sha256": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+          "equal_to_v3": true
+        },
+        "config/train_config.json": {
+          "exists": true,
+          "sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+          "equal_to_v3": true
+        },
+        "train_config.py": {
+          "exists": true,
+          "sha256": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+          "equal_to_v3": true
+        }
+      },
+      "motifgraphsid": {
+        "sha256": "b01818466863e21b8ad6f1812fb1a7e6cf76d67bc69eb305df18c0c7032b0568",
+        "structure_distillation_loss": {
+          "lineno": 2277,
+          "end_lineno": 2290,
+          "ast_sha256": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+          "raw_sha256": "67b152b562142e64f1946dab6af84f4d56b587a8d549ceb5e05aa830d9ba4979",
+          "hyperbolic_identifiers": []
+        },
+        "compute_target_digest": {
+          "lineno": 1141,
+          "end_lineno": 1151,
+          "ast_sha256": "b98ef07a889c9bac5534597979435b0c994f820fd82674358c796466f36a6f88",
+          "raw_sha256": "084837804972c65504a2a35ff9848deffa0066eec20e45f3bdb6a4499fcfa122",
+          "hyperbolic_identifiers": []
+        },
+        "target_loader": {
+          "classes": [
+            {
+              "name": "HyperbolicTarget",
+              "lineno": 2171,
+              "methods": [
+                {
+                  "name": "__init__",
+                  "lineno": 2181,
+                  "end_lineno": 2258,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "FileNotFoundError",
+                    "Path",
+                    "ValueError",
+                    "abs",
+                    "astype",
+                    "compute_target_digest",
+                    "float",
+                    "int",
+                    "item",
+                    "join",
+                    "joinpath",
+                    "len",
+                    "np.any",
+                    "np.arange",
+                    "np.array_equal",
+                    "np.asarray",
+                    "np.isfinite",
+                    "np.linalg.norm",
+                    "np.load",
+                    "np.sort",
+                    "repo_root",
+                    "self.REQUIRED.difference",
+                    "self.path.is_file",
+                    "self.valid.any",
+                    "self.valid.astype",
+                    "sorted",
+                    "str",
+                    "verify_file_sha256"
+                  ]
+                },
+                {
+                  "name": "coverage",
+                  "lineno": 2261,
+                  "end_lineno": 2262,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "float",
+                    "self.valid.mean"
+                  ]
+                },
+                {
+                  "name": "tensors",
+                  "lineno": 2264,
+                  "end_lineno": 2266,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "self.valid.astype",
+                    "to",
+                    "torch.from_numpy"
+                  ]
+                }
+              ],
+              "forbidden_transform_calls": []
+            }
+          ]
+        },
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_named_functions_count": 33,
+        "hyperbolic_named_functions": [
+          {
+            "name": "hyperbolic_view_fusion_logits",
+            "lineno": 456
+          },
+          {
+            "name": "train_hyperbolic_view_fusion",
+            "lineno": 474
+          },
+          {
+            "name": "train_dual_prototype_hyperbolic_view_fusion",
+            "lineno": 685
+          },
+          {
+            "name": "train_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 689
+          },
+          {
+            "name": "train_poe_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 693
+          },
+          {
+            "name": "self_ranked_hyperbolic_view_fusion_logits",
+            "lineno": 889
+          },
+          {
+            "name": "stop_gradient_prototype_hyperbolic_logits",
+            "lineno": 906
+          },
+          {
+            "name": "dual_geometry_hyperbolic_logits",
+            "lineno": 941
+          },
+          {
+            "name": "poe_dual_geometry_hyperbolic_logits",
+            "lineno": 961
+          },
+          {
+            "name": "dual_prototype_hyperbolic_logits",
+            "lineno": 981
+          },
+          {
+            "name": "train_self_ranked_hyperbolic_view_fusion",
+            "lineno": 1001
+          },
+          {
+            "name": "train_stop_gradient_prototype_hyperbolic_view_fusion",
+            "lineno": 1135
+          },
+          {
+            "name": "lorentz_inner_matrix",
+            "lineno": 1154
+          },
+          {
+            "name": "expmap0",
+            "lineno": 1163
+          },
+          {
+            "name": "logmap0",
+            "lineno": 1172
+          },
+          {
+            "name": "hyperbolic_distance_tangent_matrix",
+            "lineno": 1184
+          },
+          {
+            "name": "hyperbolic_distance_matrix",
+            "lineno": 1201
+          },
+          {
+            "name": "hyperbolic_ranking_logits",
+            "lineno": 1205
+          },
+          {
+            "name": "radial_hyperbolic_logits",
+            "lineno": 1221
+          },
+          {
+            "name": "candidate_radial_hyperbolic_logits",
+            "lineno": 1243
+          },
+          {
+            "name": "_train_hyperbolic_radial_impl",
+            "lineno": 1273
+          },
+          {
+            "name": "train_hyperbolic_radial",
+            "lineno": 1458
+          },
+          {
+            "name": "train_hyperbolic_candidate_radial",
+            "lineno": 1462
+          },
+          {
+            "name": "disentangled_hyperbolic_logits",
+            "lineno": 1466
+          },
+          {
+            "name": "additive_disentangled_hyperbolic_logits",
+            "lineno": 1490
+          },
+          {
+            "name": "radial_base_additive_hyperbolic_logits",
+            "lineno": 1512
+          },
+          {
+            "name": "_train_hyperbolic_disentangled_impl",
+            "lineno": 1534
+          },
+          {
+            "name": "train_hyperbolic_disentangled",
+            "lineno": 1738
+          },
+          {
+            "name": "train_hyperbolic_additive_disentangled",
+            "lineno": 1742
+          },
+          {
+            "name": "train_hyperbolic_radial_base_additive",
+            "lineno": 1746
+          },
+          {
+            "name": "hyperbolic_query_candidate_logits",
+            "lineno": 1790
+          },
+          {
+            "name": "train_hyperbolic_query_candidate",
+            "lineno": 1805
+          },
+          {
+            "name": "train_hyperbolic_residual",
+            "lineno": 1995
+          }
+        ],
+        "hyperbolic_distance_call_sites_count": 21,
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "forbidden_readout_boundary_sites": []
+      },
+      "train_rqvae": {
+        "sha256": "82a0458da2aadea077532e4bb102b9932ad2ff8f7dd8e8517a70979a7f29aebc",
+        "distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "distance_assignment_has_hyperbolic": false,
+        "constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "hyperbolic_calls_excluding_target_loader": [],
+        "structure_distillation_loss_call_sites": [
+          {
+            "name": "structure_distillation_loss",
+            "line": 499,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 623,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 631,
+            "enclosing": "main"
+          }
+        ],
+        "structure_distillation_loss_call_count": 3
+      },
+      "distance": {
+        "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "name": "euclidean",
+        "hyperbolic_tokens": []
+      },
+      "target_builder": {
+        "exists": true,
+        "path": "results/research/motifgraphsid/build_target_v40_hyperbolic.py",
+        "sha256": "64a1b36392d6155900082f9906b5ab66f29db96c746c28eecee17af0b7479455",
+        "training_calls": [
+          {
+            "name": "M.train_logit_mean_reverse_consensus_dual_geometry_view_fusion",
+            "line": 114,
+            "enclosing": "main"
+          }
+        ],
+        "transform_calls": [],
+        "forbidden_export_tokens": [],
+        "coords_assignments": [
+          {
+            "line": 134,
+            "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+          },
+          {
+            "line": 198,
+            "source": "coords=coords.astype(np.float32),"
+          }
+        ],
+        "has_fused_detach_export": true,
+        "has_unit_norm_validation": true,
+        "has_savez": true,
+        "savez_lines": [
+          196
+        ]
+      },
+      "tests": {
+        "test_files": [
+          "test_motifgraphsid_ddp.py",
+          "test_motifgraphsid_grad.py",
+          "test_motifgraphsid_math.py",
+          "test_trainer_wiring.py"
+        ],
+        "test_count": 51,
+        "required_boundary_tests_present": {
+          "structure_readout_gradient": true,
+          "ste_quantized_backward": true,
+          "huber_formula": true,
+          "structure_disabled_empty": true,
+          "stop_gradient_prototype_detach": true
+        },
+        "required_missing": [],
+        "stop_gradient_or_detach_tests": [
+          "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+          "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+          "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+        ],
+        "gradient_or_backprop_tests_count": 20,
+        "gradient_or_backprop_tests_sample": [
+          "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+          "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+          "test_cumulative_quantized_forward_value_and_ste_backward",
+          "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+          "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+          "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+          "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+          "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+          "test_logit_mean_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+          "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops"
+        ],
+        "mechanism_specific_tests": [
+          "test_frozen_v29_logit_mean_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+          "test_logit_mean_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+          "test_logit_mean_reverse_consensus_uses_mean_view_logits_teacher"
+        ],
+        "wiring_tests": [
+          "test_accumulation_boundaries_and_single_card_contract",
+          "test_fixed_structure_weight_and_switch_gate",
+          "test_frozen_contract_constants_and_config_identity",
+          "test_frozen_v29_logit_mean_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+          "test_kmeans_seed_and_candidate_mechanism_identity",
+          "test_occupancy_and_extension_contract"
+        ],
+        "mechanism_specific_pattern": "logit_mean_reverse_consensus"
+      },
+      "run_snapshot": {
+        "checked": true,
+        "run_id": "stage2_ac3c76b5d26b438fac442fcdd342ceda",
+        "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_ac3c76b5d26b438fac442fcdd342ceda/TIGER_2018_motifgraphsid_v40_hyperbolic_rq/src",
+        "files_compared": 22,
+        "mismatches": [],
+        "all_match": true
+      },
+      "stage3_summary": {
+        "R@10": 0.10419021475859842,
+        "R@5": 0.08420797674794123,
+        "NDCG@10": 0.07683923030607218,
+        "full_hits": 2581,
+        "run_id": "stage2_ac3c76b5d26b438fac442fcdd342ceda"
+      }
+    },
+    "v41_hyperbolic": {
+      "version": "v41_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v41_hyperbolic_rq",
+      "tree_file_hashes": {
+        "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+        "distances/__init__.py": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+        "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "losses/__init__.py": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+        "losses/_pairs.py": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+        "losses/codebook.py": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+        "losses/commitment.py": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+        "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+        "losses/reconstruction.py": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+        "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "model/layers.py": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+        "model/model.py": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+        "model/utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+        "motifgraphsid.py": "57626e894a0a1c03d30a076947c9721a86467d2ef26292d7b64859b7e8f8ccef",
+        "scripts/ddp_smoke.py": "f22e7cf57dfd350b0444f9886d501e75091b333f8847fb215658d0c0336a49cf",
+        "scripts/grad_check.py": "170135611d419ee08c33b0f49a7af0668a84a0862468bb02d2c3e5f98108d3d6",
+        "tests/test_motifgraphsid_ddp.py": "768d2b32a17dfa7d098269bce478881a029599828140d07dbed3fe0e3d285c26",
+        "tests/test_motifgraphsid_grad.py": "e7aab2f9ba5e70d522bbe852a60651db48ebb504861ef4fe69f626c244a25e93",
+        "tests/test_motifgraphsid_math.py": "c134d836855cedfe8d916d80479a6ca3b1c6a67660685f9110b6a3ea841aba2f",
+        "tests/test_trainer_wiring.py": "a34a6c688c56e13d72bfbc89ec404aebcf4b53c29edff418868c9c92ee25b9cc",
+        "train_config.py": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+        "train_rqvae.py": "e406366cf5ab1166d8d1e244cda6712611ae03dfd4aea0e32851e583ceca8a70"
+      },
+      "boundary_files": {
+        "distances/__init__.py": {
+          "exists": true,
+          "sha256": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+          "equal_to_v3": true
+        },
+        "distances/distance.py": {
+          "exists": true,
+          "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+          "equal_to_v3": true
+        },
+        "losses/__init__.py": {
+          "exists": true,
+          "sha256": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+          "equal_to_v3": true
+        },
+        "losses/_pairs.py": {
+          "exists": true,
+          "sha256": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+          "equal_to_v3": true
+        },
+        "losses/codebook.py": {
+          "exists": true,
+          "sha256": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+          "equal_to_v3": true
+        },
+        "losses/commitment.py": {
+          "exists": true,
+          "sha256": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+          "equal_to_v3": true
+        },
+        "losses/quantization.py": {
+          "exists": true,
+          "sha256": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+          "equal_to_v3": true
+        },
+        "losses/reconstruction.py": {
+          "exists": true,
+          "sha256": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+          "equal_to_v3": true
+        },
+        "model/__init__.py": {
+          "exists": true,
+          "sha256": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+          "equal_to_v3": true
+        },
+        "model/layers.py": {
+          "exists": true,
+          "sha256": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+          "equal_to_v3": true
+        },
+        "model/model.py": {
+          "exists": true,
+          "sha256": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+          "equal_to_v3": true
+        },
+        "model/utils.py": {
+          "exists": true,
+          "sha256": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+          "equal_to_v3": true
+        },
+        "config/train_config.json": {
+          "exists": true,
+          "sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+          "equal_to_v3": true
+        },
+        "train_config.py": {
+          "exists": true,
+          "sha256": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+          "equal_to_v3": true
+        }
+      },
+      "motifgraphsid": {
+        "sha256": "57626e894a0a1c03d30a076947c9721a86467d2ef26292d7b64859b7e8f8ccef",
+        "structure_distillation_loss": {
+          "lineno": 2296,
+          "end_lineno": 2309,
+          "ast_sha256": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+          "raw_sha256": "67b152b562142e64f1946dab6af84f4d56b587a8d549ceb5e05aa830d9ba4979",
+          "hyperbolic_identifiers": []
+        },
+        "compute_target_digest": {
+          "lineno": 1160,
+          "end_lineno": 1170,
+          "ast_sha256": "b98ef07a889c9bac5534597979435b0c994f820fd82674358c796466f36a6f88",
+          "raw_sha256": "084837804972c65504a2a35ff9848deffa0066eec20e45f3bdb6a4499fcfa122",
+          "hyperbolic_identifiers": []
+        },
+        "target_loader": {
+          "classes": [
+            {
+              "name": "HyperbolicTarget",
+              "lineno": 2190,
+              "methods": [
+                {
+                  "name": "__init__",
+                  "lineno": 2200,
+                  "end_lineno": 2277,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "FileNotFoundError",
+                    "Path",
+                    "ValueError",
+                    "abs",
+                    "astype",
+                    "compute_target_digest",
+                    "float",
+                    "int",
+                    "item",
+                    "join",
+                    "joinpath",
+                    "len",
+                    "np.any",
+                    "np.arange",
+                    "np.array_equal",
+                    "np.asarray",
+                    "np.isfinite",
+                    "np.linalg.norm",
+                    "np.load",
+                    "np.sort",
+                    "repo_root",
+                    "self.REQUIRED.difference",
+                    "self.path.is_file",
+                    "self.valid.any",
+                    "self.valid.astype",
+                    "sorted",
+                    "str",
+                    "verify_file_sha256"
+                  ]
+                },
+                {
+                  "name": "coverage",
+                  "lineno": 2280,
+                  "end_lineno": 2281,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "float",
+                    "self.valid.mean"
+                  ]
+                },
+                {
+                  "name": "tensors",
+                  "lineno": 2283,
+                  "end_lineno": 2285,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "self.valid.astype",
+                    "to",
+                    "torch.from_numpy"
+                  ]
+                }
+              ],
+              "forbidden_transform_calls": []
+            }
+          ]
+        },
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_named_functions_count": 33,
+        "hyperbolic_named_functions": [
+          {
+            "name": "hyperbolic_view_fusion_logits",
+            "lineno": 464
+          },
+          {
+            "name": "train_hyperbolic_view_fusion",
+            "lineno": 482
+          },
+          {
+            "name": "train_dual_prototype_hyperbolic_view_fusion",
+            "lineno": 693
+          },
+          {
+            "name": "train_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 697
+          },
+          {
+            "name": "train_poe_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 701
+          },
+          {
+            "name": "self_ranked_hyperbolic_view_fusion_logits",
+            "lineno": 908
+          },
+          {
+            "name": "stop_gradient_prototype_hyperbolic_logits",
+            "lineno": 925
+          },
+          {
+            "name": "dual_geometry_hyperbolic_logits",
+            "lineno": 960
+          },
+          {
+            "name": "poe_dual_geometry_hyperbolic_logits",
+            "lineno": 980
+          },
+          {
+            "name": "dual_prototype_hyperbolic_logits",
+            "lineno": 1000
+          },
+          {
+            "name": "train_self_ranked_hyperbolic_view_fusion",
+            "lineno": 1020
+          },
+          {
+            "name": "train_stop_gradient_prototype_hyperbolic_view_fusion",
+            "lineno": 1154
+          },
+          {
+            "name": "lorentz_inner_matrix",
+            "lineno": 1173
+          },
+          {
+            "name": "expmap0",
+            "lineno": 1182
+          },
+          {
+            "name": "logmap0",
+            "lineno": 1191
+          },
+          {
+            "name": "hyperbolic_distance_tangent_matrix",
+            "lineno": 1203
+          },
+          {
+            "name": "hyperbolic_distance_matrix",
+            "lineno": 1220
+          },
+          {
+            "name": "hyperbolic_ranking_logits",
+            "lineno": 1224
+          },
+          {
+            "name": "radial_hyperbolic_logits",
+            "lineno": 1240
+          },
+          {
+            "name": "candidate_radial_hyperbolic_logits",
+            "lineno": 1262
+          },
+          {
+            "name": "_train_hyperbolic_radial_impl",
+            "lineno": 1292
+          },
+          {
+            "name": "train_hyperbolic_radial",
+            "lineno": 1477
+          },
+          {
+            "name": "train_hyperbolic_candidate_radial",
+            "lineno": 1481
+          },
+          {
+            "name": "disentangled_hyperbolic_logits",
+            "lineno": 1485
+          },
+          {
+            "name": "additive_disentangled_hyperbolic_logits",
+            "lineno": 1509
+          },
+          {
+            "name": "radial_base_additive_hyperbolic_logits",
+            "lineno": 1531
+          },
+          {
+            "name": "_train_hyperbolic_disentangled_impl",
+            "lineno": 1553
+          },
+          {
+            "name": "train_hyperbolic_disentangled",
+            "lineno": 1757
+          },
+          {
+            "name": "train_hyperbolic_additive_disentangled",
+            "lineno": 1761
+          },
+          {
+            "name": "train_hyperbolic_radial_base_additive",
+            "lineno": 1765
+          },
+          {
+            "name": "hyperbolic_query_candidate_logits",
+            "lineno": 1809
+          },
+          {
+            "name": "train_hyperbolic_query_candidate",
+            "lineno": 1824
+          },
+          {
+            "name": "train_hyperbolic_residual",
+            "lineno": 2014
+          }
+        ],
+        "hyperbolic_distance_call_sites_count": 21,
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "forbidden_readout_boundary_sites": []
+      },
+      "train_rqvae": {
+        "sha256": "e406366cf5ab1166d8d1e244cda6712611ae03dfd4aea0e32851e583ceca8a70",
+        "distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "distance_assignment_has_hyperbolic": false,
+        "constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "hyperbolic_calls_excluding_target_loader": [],
+        "structure_distillation_loss_call_sites": [
+          {
+            "name": "structure_distillation_loss",
+            "line": 499,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 623,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 631,
+            "enclosing": "main"
+          }
+        ],
+        "structure_distillation_loss_call_count": 3
+      },
+      "distance": {
+        "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "name": "euclidean",
+        "hyperbolic_tokens": []
+      },
+      "target_builder": {
+        "exists": true,
+        "path": "results/research/motifgraphsid/build_target_v41_hyperbolic.py",
+        "sha256": "0a204024dcdf3bdcee2f177f62464392045923f4e1f9b0bfd89f1ecd0da1076e",
+        "training_calls": [
+          {
+            "name": "M.train_attention_weighted_reverse_consensus_dual_geometry_view_fusion",
+            "line": 114,
+            "enclosing": "main"
+          }
+        ],
+        "transform_calls": [],
+        "forbidden_export_tokens": [],
+        "coords_assignments": [
+          {
+            "line": 134,
+            "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+          },
+          {
+            "line": 198,
+            "source": "coords=coords.astype(np.float32),"
+          }
+        ],
+        "has_fused_detach_export": true,
+        "has_unit_norm_validation": true,
+        "has_savez": true,
+        "savez_lines": [
+          196
+        ]
+      },
+      "tests": {
+        "test_files": [
+          "test_motifgraphsid_ddp.py",
+          "test_motifgraphsid_grad.py",
+          "test_motifgraphsid_math.py",
+          "test_trainer_wiring.py"
+        ],
+        "test_count": 52,
+        "required_boundary_tests_present": {
+          "structure_readout_gradient": true,
+          "ste_quantized_backward": true,
+          "huber_formula": true,
+          "structure_disabled_empty": true,
+          "stop_gradient_prototype_detach": true
+        },
+        "required_missing": [],
+        "stop_gradient_or_detach_tests": [
+          "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+          "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+          "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+          "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+        ],
+        "gradient_or_backprop_tests_count": 20,
+        "gradient_or_backprop_tests_sample": [
+          "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+          "test_attention_weighted_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+          "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+          "test_cumulative_quantized_forward_value_and_ste_backward",
+          "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+          "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+          "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+          "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+          "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+          "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops"
+        ],
+        "mechanism_specific_tests": [
+          "test_attention_weighted_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+          "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+          "test_frozen_v29_attention_weighted_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale"
+        ],
+        "wiring_tests": [
+          "test_accumulation_boundaries_and_single_card_contract",
+          "test_fixed_structure_weight_and_switch_gate",
+          "test_frozen_contract_constants_and_config_identity",
+          "test_frozen_v29_attention_weighted_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+          "test_kmeans_seed_and_candidate_mechanism_identity",
+          "test_occupancy_and_extension_contract"
+        ],
+        "mechanism_specific_pattern": "attention_weighted_reverse_consensus"
+      },
+      "run_snapshot": {
+        "checked": true,
+        "run_id": "stage2_4c312fa35afd4f3e8816333d67dc8bdd",
+        "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_4c312fa35afd4f3e8816333d67dc8bdd/TIGER_2018_motifgraphsid_v41_hyperbolic_rq/src",
+        "files_compared": 22,
+        "mismatches": [],
+        "all_match": true
+      },
+      "stage3_summary": {
+        "R@10": 0.10616825448086549,
+        "R@5": 0.08473276279670595,
+        "NDCG@10": 0.07792759755338928,
+        "full_hits": 2630,
+        "run_id": "stage2_4c312fa35afd4f3e8816333d67dc8bdd"
+      }
+    },
+    "v44_hyperbolic": {
+      "version": "v44_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v44_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v44_hyperbolic_rq",
+      "tree_file_hashes": {
+        "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+        "distances/__init__.py": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+        "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "losses/__init__.py": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+        "losses/_pairs.py": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+        "losses/codebook.py": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+        "losses/commitment.py": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+        "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+        "losses/reconstruction.py": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+        "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "model/layers.py": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+        "model/model.py": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+        "model/utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+        "motifgraphsid.py": "a478eede0694643665680eb4a5c8257307cf3b6c4921f552b08a765cb4a1d612",
+        "scripts/ddp_smoke.py": "f22e7cf57dfd350b0444f9886d501e75091b333f8847fb215658d0c0336a49cf",
+        "scripts/grad_check.py": "170135611d419ee08c33b0f49a7af0668a84a0862468bb02d2c3e5f98108d3d6",
+        "tests/test_motifgraphsid_ddp.py": "768d2b32a17dfa7d098269bce478881a029599828140d07dbed3fe0e3d285c26",
+        "tests/test_motifgraphsid_grad.py": "1f5669e219ee362eb775f90651303d67023ee20f618e1034e492a16b379f2faf",
+        "tests/test_motifgraphsid_math.py": "c134d836855cedfe8d916d80479a6ca3b1c6a67660685f9110b6a3ea841aba2f",
+        "tests/test_trainer_wiring.py": "b3870e78035fb127ad1442d000bae751a3008c6da3c78ff2a74f4e3934f68144",
+        "train_config.py": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+        "train_rqvae.py": "079e318193c8b4b6263f5a35b7303251a81cda04622a51835030864475f409cd"
+      },
+      "boundary_files": {
+        "distances/__init__.py": {
+          "exists": true,
+          "sha256": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+          "equal_to_v3": true
+        },
+        "distances/distance.py": {
+          "exists": true,
+          "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+          "equal_to_v3": true
+        },
+        "losses/__init__.py": {
+          "exists": true,
+          "sha256": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+          "equal_to_v3": true
+        },
+        "losses/_pairs.py": {
+          "exists": true,
+          "sha256": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+          "equal_to_v3": true
+        },
+        "losses/codebook.py": {
+          "exists": true,
+          "sha256": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+          "equal_to_v3": true
+        },
+        "losses/commitment.py": {
+          "exists": true,
+          "sha256": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+          "equal_to_v3": true
+        },
+        "losses/quantization.py": {
+          "exists": true,
+          "sha256": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+          "equal_to_v3": true
+        },
+        "losses/reconstruction.py": {
+          "exists": true,
+          "sha256": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+          "equal_to_v3": true
+        },
+        "model/__init__.py": {
+          "exists": true,
+          "sha256": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+          "equal_to_v3": true
+        },
+        "model/layers.py": {
+          "exists": true,
+          "sha256": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+          "equal_to_v3": true
+        },
+        "model/model.py": {
+          "exists": true,
+          "sha256": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+          "equal_to_v3": true
+        },
+        "model/utils.py": {
+          "exists": true,
+          "sha256": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+          "equal_to_v3": true
+        },
+        "config/train_config.json": {
+          "exists": true,
+          "sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+          "equal_to_v3": true
+        },
+        "train_config.py": {
+          "exists": true,
+          "sha256": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+          "equal_to_v3": true
+        }
+      },
+      "motifgraphsid": {
+        "sha256": "a478eede0694643665680eb4a5c8257307cf3b6c4921f552b08a765cb4a1d612",
+        "structure_distillation_loss": {
+          "lineno": 2354,
+          "end_lineno": 2367,
+          "ast_sha256": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+          "raw_sha256": "67b152b562142e64f1946dab6af84f4d56b587a8d549ceb5e05aa830d9ba4979",
+          "hyperbolic_identifiers": []
+        },
+        "compute_target_digest": {
+          "lineno": 1218,
+          "end_lineno": 1228,
+          "ast_sha256": "b98ef07a889c9bac5534597979435b0c994f820fd82674358c796466f36a6f88",
+          "raw_sha256": "084837804972c65504a2a35ff9848deffa0066eec20e45f3bdb6a4499fcfa122",
+          "hyperbolic_identifiers": []
+        },
+        "target_loader": {
+          "classes": [
+            {
+              "name": "HyperbolicTarget",
+              "lineno": 2248,
+              "methods": [
+                {
+                  "name": "__init__",
+                  "lineno": 2258,
+                  "end_lineno": 2335,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "FileNotFoundError",
+                    "Path",
+                    "ValueError",
+                    "abs",
+                    "astype",
+                    "compute_target_digest",
+                    "float",
+                    "int",
+                    "item",
+                    "join",
+                    "joinpath",
+                    "len",
+                    "np.any",
+                    "np.arange",
+                    "np.array_equal",
+                    "np.asarray",
+                    "np.isfinite",
+                    "np.linalg.norm",
+                    "np.load",
+                    "np.sort",
+                    "repo_root",
+                    "self.REQUIRED.difference",
+                    "self.path.is_file",
+                    "self.valid.any",
+                    "self.valid.astype",
+                    "sorted",
+                    "str",
+                    "verify_file_sha256"
+                  ]
+                },
+                {
+                  "name": "coverage",
+                  "lineno": 2338,
+                  "end_lineno": 2339,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "float",
+                    "self.valid.mean"
+                  ]
+                },
+                {
+                  "name": "tensors",
+                  "lineno": 2341,
+                  "end_lineno": 2343,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "self.valid.astype",
+                    "to",
+                    "torch.from_numpy"
+                  ]
+                }
+              ],
+              "forbidden_transform_calls": []
+            }
+          ]
+        },
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_named_functions_count": 34,
+        "hyperbolic_named_functions": [
+          {
+            "name": "hyperbolic_view_fusion_logits",
+            "lineno": 464
+          },
+          {
+            "name": "train_hyperbolic_view_fusion",
+            "lineno": 482
+          },
+          {
+            "name": "train_dual_prototype_hyperbolic_view_fusion",
+            "lineno": 693
+          },
+          {
+            "name": "train_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 697
+          },
+          {
+            "name": "train_poe_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 701
+          },
+          {
+            "name": "self_ranked_hyperbolic_view_fusion_logits",
+            "lineno": 915
+          },
+          {
+            "name": "stop_gradient_prototype_hyperbolic_logits",
+            "lineno": 932
+          },
+          {
+            "name": "stop_gradient_attention_consensus_prototype_hyperbolic_logits",
+            "lineno": 980
+          },
+          {
+            "name": "dual_geometry_hyperbolic_logits",
+            "lineno": 1018
+          },
+          {
+            "name": "poe_dual_geometry_hyperbolic_logits",
+            "lineno": 1038
+          },
+          {
+            "name": "dual_prototype_hyperbolic_logits",
+            "lineno": 1058
+          },
+          {
+            "name": "train_self_ranked_hyperbolic_view_fusion",
+            "lineno": 1078
+          },
+          {
+            "name": "train_stop_gradient_prototype_hyperbolic_view_fusion",
+            "lineno": 1212
+          },
+          {
+            "name": "lorentz_inner_matrix",
+            "lineno": 1231
+          },
+          {
+            "name": "expmap0",
+            "lineno": 1240
+          },
+          {
+            "name": "logmap0",
+            "lineno": 1249
+          },
+          {
+            "name": "hyperbolic_distance_tangent_matrix",
+            "lineno": 1261
+          },
+          {
+            "name": "hyperbolic_distance_matrix",
+            "lineno": 1278
+          },
+          {
+            "name": "hyperbolic_ranking_logits",
+            "lineno": 1282
+          },
+          {
+            "name": "radial_hyperbolic_logits",
+            "lineno": 1298
+          },
+          {
+            "name": "candidate_radial_hyperbolic_logits",
+            "lineno": 1320
+          },
+          {
+            "name": "_train_hyperbolic_radial_impl",
+            "lineno": 1350
+          },
+          {
+            "name": "train_hyperbolic_radial",
+            "lineno": 1535
+          },
+          {
+            "name": "train_hyperbolic_candidate_radial",
+            "lineno": 1539
+          },
+          {
+            "name": "disentangled_hyperbolic_logits",
+            "lineno": 1543
+          },
+          {
+            "name": "additive_disentangled_hyperbolic_logits",
+            "lineno": 1567
+          },
+          {
+            "name": "radial_base_additive_hyperbolic_logits",
+            "lineno": 1589
+          },
+          {
+            "name": "_train_hyperbolic_disentangled_impl",
+            "lineno": 1611
+          },
+          {
+            "name": "train_hyperbolic_disentangled",
+            "lineno": 1815
+          },
+          {
+            "name": "train_hyperbolic_additive_disentangled",
+            "lineno": 1819
+          },
+          {
+            "name": "train_hyperbolic_radial_base_additive",
+            "lineno": 1823
+          },
+          {
+            "name": "hyperbolic_query_candidate_logits",
+            "lineno": 1867
+          },
+          {
+            "name": "train_hyperbolic_query_candidate",
+            "lineno": 1882
+          },
+          {
+            "name": "train_hyperbolic_residual",
+            "lineno": 2072
+          }
+        ],
+        "hyperbolic_distance_call_sites_count": 22,
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_attention_consensus_prototype_hyperbolic_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "forbidden_readout_boundary_sites": []
+      },
+      "train_rqvae": {
+        "sha256": "079e318193c8b4b6263f5a35b7303251a81cda04622a51835030864475f409cd",
+        "distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "distance_assignment_has_hyperbolic": false,
+        "constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "hyperbolic_calls_excluding_target_loader": [],
+        "structure_distillation_loss_call_sites": [
+          {
+            "name": "structure_distillation_loss",
+            "line": 499,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 623,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 631,
+            "enclosing": "main"
+          }
+        ],
+        "structure_distillation_loss_call_count": 3
+      },
+      "distance": {
+        "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "name": "euclidean",
+        "hyperbolic_tokens": []
+      },
+      "target_builder": {
+        "exists": true,
+        "path": "results/research/motifgraphsid/build_target_v44_hyperbolic.py",
+        "sha256": "4d2a8a3e267250c94357fe655ee467593b185d3fd402d1361140ab062253c683",
+        "training_calls": [
+          {
+            "name": "M.train_attention_weighted_consensus_prototype_dual_geometry_view_fusion",
+            "line": 114,
+            "enclosing": "main"
+          }
+        ],
+        "transform_calls": [],
+        "forbidden_export_tokens": [],
+        "coords_assignments": [
+          {
+            "line": 134,
+            "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+          },
+          {
+            "line": 198,
+            "source": "coords=coords.astype(np.float32),"
+          }
+        ],
+        "has_fused_detach_export": true,
+        "has_unit_norm_validation": true,
+        "has_savez": true,
+        "savez_lines": [
+          196
+        ]
+      },
+      "tests": {
+        "test_files": [
+          "test_motifgraphsid_ddp.py",
+          "test_motifgraphsid_grad.py",
+          "test_motifgraphsid_math.py",
+          "test_trainer_wiring.py"
+        ],
+        "test_count": 53,
+        "required_boundary_tests_present": {
+          "structure_readout_gradient": true,
+          "ste_quantized_backward": true,
+          "huber_formula": true,
+          "structure_disabled_empty": true,
+          "stop_gradient_prototype_detach": true
+        },
+        "required_missing": [],
+        "stop_gradient_or_detach_tests": [
+          "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+          "test_attention_weighted_view_consensus_prototypes_and_stop_gradient_logits",
+          "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+          "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+          "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+        ],
+        "gradient_or_backprop_tests_count": 21,
+        "gradient_or_backprop_tests_sample": [
+          "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+          "test_attention_weighted_consensus_prototype_dual_geometry_training_reduces_loss",
+          "test_attention_weighted_view_consensus_prototypes_and_stop_gradient_logits",
+          "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+          "test_cumulative_quantized_forward_value_and_ste_backward",
+          "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+          "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+          "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+          "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+          "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+          "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss"
+        ],
+        "mechanism_specific_tests": [
+          "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+          "test_attention_weighted_view_consensus_prototypes_and_stop_gradient_logits"
+        ],
+        "wiring_tests": [
+          "test_accumulation_boundaries_and_single_card_contract",
+          "test_fixed_structure_weight_and_switch_gate",
+          "test_frozen_contract_constants_and_config_identity",
+          "test_frozen_v29_attention_weighted_consensus_prototype_dual_geometry_fusion_target_loads_unit_scale",
+          "test_kmeans_seed_and_candidate_mechanism_identity",
+          "test_occupancy_and_extension_contract"
+        ],
+        "mechanism_specific_pattern": "attention_weighted_view_consensus_prototypes|attention_weighted_reverse_consensus"
+      },
+      "run_snapshot": {
+        "checked": true,
+        "run_id": "stage2_6151120af78a4fe081068ed78c9413ba",
+        "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_6151120af78a4fe081068ed78c9413ba/TIGER_2018_motifgraphsid_v44_hyperbolic_rq/src",
+        "files_compared": 22,
+        "mismatches": [],
+        "all_match": true
+      },
+      "stage3_summary": {
+        "R@10": 0.10301953818827708,
+        "R@5": 0.08307766833521718,
+        "NDCG@10": 0.07617590899149339,
+        "full_hits": 2552,
+        "run_id": "stage2_6151120af78a4fe081068ed78c9413ba"
+      }
+    },
+    "v48_hyperbolic": {
+      "version": "v48_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v48_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v48_hyperbolic_rq",
+      "tree_file_hashes": {
+        "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+        "distances/__init__.py": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+        "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "losses/__init__.py": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+        "losses/_pairs.py": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+        "losses/codebook.py": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+        "losses/commitment.py": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+        "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+        "losses/reconstruction.py": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+        "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "model/layers.py": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+        "model/model.py": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+        "model/utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+        "motifgraphsid.py": "dd5f30e5f7d935bcd745e96e1455b934ae7e75326874e206f2f70bc00dde9707",
+        "scripts/ddp_smoke.py": "f22e7cf57dfd350b0444f9886d501e75091b333f8847fb215658d0c0336a49cf",
+        "scripts/grad_check.py": "170135611d419ee08c33b0f49a7af0668a84a0862468bb02d2c3e5f98108d3d6",
+        "tests/test_motifgraphsid_ddp.py": "768d2b32a17dfa7d098269bce478881a029599828140d07dbed3fe0e3d285c26",
+        "tests/test_motifgraphsid_grad.py": "ed4700845e30113206fe00d9f458a82431d6d6cc6e5b7ec5aaee5b0bc193a70a",
+        "tests/test_motifgraphsid_math.py": "c134d836855cedfe8d916d80479a6ca3b1c6a67660685f9110b6a3ea841aba2f",
+        "tests/test_trainer_wiring.py": "dbcd5eaa78f6e259095878c2c56b87ad85bfb868a7d39e9900aa69e18814ecf0",
+        "train_config.py": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+        "train_rqvae.py": "754cdcad65f47835aab386e979c72d1c9dc40691739abbdd1ae1c8033c16e323"
+      },
+      "boundary_files": {
+        "distances/__init__.py": {
+          "exists": true,
+          "sha256": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+          "equal_to_v3": true
+        },
+        "distances/distance.py": {
+          "exists": true,
+          "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+          "equal_to_v3": true
+        },
+        "losses/__init__.py": {
+          "exists": true,
+          "sha256": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+          "equal_to_v3": true
+        },
+        "losses/_pairs.py": {
+          "exists": true,
+          "sha256": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+          "equal_to_v3": true
+        },
+        "losses/codebook.py": {
+          "exists": true,
+          "sha256": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+          "equal_to_v3": true
+        },
+        "losses/commitment.py": {
+          "exists": true,
+          "sha256": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+          "equal_to_v3": true
+        },
+        "losses/quantization.py": {
+          "exists": true,
+          "sha256": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+          "equal_to_v3": true
+        },
+        "losses/reconstruction.py": {
+          "exists": true,
+          "sha256": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+          "equal_to_v3": true
+        },
+        "model/__init__.py": {
+          "exists": true,
+          "sha256": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+          "equal_to_v3": true
+        },
+        "model/layers.py": {
+          "exists": true,
+          "sha256": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+          "equal_to_v3": true
+        },
+        "model/model.py": {
+          "exists": true,
+          "sha256": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+          "equal_to_v3": true
+        },
+        "model/utils.py": {
+          "exists": true,
+          "sha256": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+          "equal_to_v3": true
+        },
+        "config/train_config.json": {
+          "exists": true,
+          "sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+          "equal_to_v3": true
+        },
+        "train_config.py": {
+          "exists": true,
+          "sha256": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+          "equal_to_v3": true
+        }
+      },
+      "motifgraphsid": {
+        "sha256": "dd5f30e5f7d935bcd745e96e1455b934ae7e75326874e206f2f70bc00dde9707",
+        "structure_distillation_loss": {
+          "lineno": 2401,
+          "end_lineno": 2414,
+          "ast_sha256": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+          "raw_sha256": "67b152b562142e64f1946dab6af84f4d56b587a8d549ceb5e05aa830d9ba4979",
+          "hyperbolic_identifiers": []
+        },
+        "compute_target_digest": {
+          "lineno": 1265,
+          "end_lineno": 1275,
+          "ast_sha256": "b98ef07a889c9bac5534597979435b0c994f820fd82674358c796466f36a6f88",
+          "raw_sha256": "084837804972c65504a2a35ff9848deffa0066eec20e45f3bdb6a4499fcfa122",
+          "hyperbolic_identifiers": []
+        },
+        "target_loader": {
+          "classes": [
+            {
+              "name": "HyperbolicTarget",
+              "lineno": 2295,
+              "methods": [
+                {
+                  "name": "__init__",
+                  "lineno": 2305,
+                  "end_lineno": 2382,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "FileNotFoundError",
+                    "Path",
+                    "ValueError",
+                    "abs",
+                    "astype",
+                    "compute_target_digest",
+                    "float",
+                    "int",
+                    "item",
+                    "join",
+                    "joinpath",
+                    "len",
+                    "np.any",
+                    "np.arange",
+                    "np.array_equal",
+                    "np.asarray",
+                    "np.isfinite",
+                    "np.linalg.norm",
+                    "np.load",
+                    "np.sort",
+                    "repo_root",
+                    "self.REQUIRED.difference",
+                    "self.path.is_file",
+                    "self.valid.any",
+                    "self.valid.astype",
+                    "sorted",
+                    "str",
+                    "verify_file_sha256"
+                  ]
+                },
+                {
+                  "name": "coverage",
+                  "lineno": 2385,
+                  "end_lineno": 2386,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "float",
+                    "self.valid.mean"
+                  ]
+                },
+                {
+                  "name": "tensors",
+                  "lineno": 2388,
+                  "end_lineno": 2390,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "self.valid.astype",
+                    "to",
+                    "torch.from_numpy"
+                  ]
+                }
+              ],
+              "forbidden_transform_calls": []
+            }
+          ]
+        },
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_named_functions_count": 36,
+        "hyperbolic_named_functions": [
+          {
+            "name": "hyperbolic_view_fusion_logits",
+            "lineno": 464
+          },
+          {
+            "name": "train_hyperbolic_view_fusion",
+            "lineno": 482
+          },
+          {
+            "name": "train_dual_prototype_hyperbolic_view_fusion",
+            "lineno": 693
+          },
+          {
+            "name": "train_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 697
+          },
+          {
+            "name": "train_poe_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 701
+          },
+          {
+            "name": "train_symmetric_entropy_radial_hyperbolic_prototype_view_fusion",
+            "lineno": 748
+          },
+          {
+            "name": "self_ranked_hyperbolic_view_fusion_logits",
+            "lineno": 923
+          },
+          {
+            "name": "entropy_radial_stop_gradient_prototype_hyperbolic_logits",
+            "lineno": 980
+          },
+          {
+            "name": "symmetric_entropy_radial_prototype_hyperbolic_logits",
+            "lineno": 1002
+          },
+          {
+            "name": "stop_gradient_prototype_hyperbolic_logits",
+            "lineno": 1030
+          },
+          {
+            "name": "dual_geometry_hyperbolic_logits",
+            "lineno": 1065
+          },
+          {
+            "name": "poe_dual_geometry_hyperbolic_logits",
+            "lineno": 1085
+          },
+          {
+            "name": "dual_prototype_hyperbolic_logits",
+            "lineno": 1105
+          },
+          {
+            "name": "train_self_ranked_hyperbolic_view_fusion",
+            "lineno": 1125
+          },
+          {
+            "name": "train_stop_gradient_prototype_hyperbolic_view_fusion",
+            "lineno": 1259
+          },
+          {
+            "name": "lorentz_inner_matrix",
+            "lineno": 1278
+          },
+          {
+            "name": "expmap0",
+            "lineno": 1287
+          },
+          {
+            "name": "logmap0",
+            "lineno": 1296
+          },
+          {
+            "name": "hyperbolic_distance_tangent_matrix",
+            "lineno": 1308
+          },
+          {
+            "name": "hyperbolic_distance_matrix",
+            "lineno": 1325
+          },
+          {
+            "name": "hyperbolic_ranking_logits",
+            "lineno": 1329
+          },
+          {
+            "name": "radial_hyperbolic_logits",
+            "lineno": 1345
+          },
+          {
+            "name": "candidate_radial_hyperbolic_logits",
+            "lineno": 1367
+          },
+          {
+            "name": "_train_hyperbolic_radial_impl",
+            "lineno": 1397
+          },
+          {
+            "name": "train_hyperbolic_radial",
+            "lineno": 1582
+          },
+          {
+            "name": "train_hyperbolic_candidate_radial",
+            "lineno": 1586
+          },
+          {
+            "name": "disentangled_hyperbolic_logits",
+            "lineno": 1590
+          },
+          {
+            "name": "additive_disentangled_hyperbolic_logits",
+            "lineno": 1614
+          },
+          {
+            "name": "radial_base_additive_hyperbolic_logits",
+            "lineno": 1636
+          },
+          {
+            "name": "_train_hyperbolic_disentangled_impl",
+            "lineno": 1658
+          },
+          {
+            "name": "train_hyperbolic_disentangled",
+            "lineno": 1862
+          },
+          {
+            "name": "train_hyperbolic_additive_disentangled",
+            "lineno": 1866
+          },
+          {
+            "name": "train_hyperbolic_radial_base_additive",
+            "lineno": 1870
+          },
+          {
+            "name": "hyperbolic_query_candidate_logits",
+            "lineno": 1914
+          },
+          {
+            "name": "train_hyperbolic_query_candidate",
+            "lineno": 1929
+          },
+          {
+            "name": "train_hyperbolic_residual",
+            "lineno": 2119
+          }
+        ],
+        "hyperbolic_distance_call_sites_count": 23,
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "entropy_radial_stop_gradient_prototype_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "symmetric_entropy_radial_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "forbidden_readout_boundary_sites": []
+      },
+      "train_rqvae": {
+        "sha256": "754cdcad65f47835aab386e979c72d1c9dc40691739abbdd1ae1c8033c16e323",
+        "distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "distance_assignment_has_hyperbolic": false,
+        "constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "hyperbolic_calls_excluding_target_loader": [],
+        "structure_distillation_loss_call_sites": [
+          {
+            "name": "structure_distillation_loss",
+            "line": 499,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 623,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 631,
+            "enclosing": "main"
+          }
+        ],
+        "structure_distillation_loss_call_count": 3
+      },
+      "distance": {
+        "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "name": "euclidean",
+        "hyperbolic_tokens": []
+      },
+      "target_builder": {
+        "exists": true,
+        "path": "results/research/motifgraphsid/build_target_v48_hyperbolic.py",
+        "sha256": "621db9e2a9c447af107d5e840b8b0d4d50e35482dadaa0c84de4ffcb3c7f0be7",
+        "training_calls": [
+          {
+            "name": "M.train_symmetric_entropy_radial_hyperbolic_prototype_view_fusion",
+            "line": 114,
+            "enclosing": "main"
+          }
+        ],
+        "transform_calls": [],
+        "forbidden_export_tokens": [],
+        "coords_assignments": [
+          {
+            "line": 134,
+            "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+          },
+          {
+            "line": 198,
+            "source": "coords=coords.astype(np.float32),"
+          }
+        ],
+        "has_fused_detach_export": true,
+        "has_unit_norm_validation": true,
+        "has_savez": true,
+        "savez_lines": [
+          196
+        ]
+      },
+      "tests": {
+        "test_files": [
+          "test_motifgraphsid_ddp.py",
+          "test_motifgraphsid_grad.py",
+          "test_motifgraphsid_math.py",
+          "test_trainer_wiring.py"
+        ],
+        "test_count": 55,
+        "required_boundary_tests_present": {
+          "structure_readout_gradient": true,
+          "ste_quantized_backward": true,
+          "huber_formula": true,
+          "structure_disabled_empty": true,
+          "stop_gradient_prototype_detach": true
+        },
+        "required_missing": [],
+        "stop_gradient_or_detach_tests": [
+          "test_attention_entropy_radial_prototypes_radii_and_detachment",
+          "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+          "test_entropy_radial_prototype_hyperbolic_logits_detach_and_differ_from_unit_prototypes",
+          "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+          "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+          "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss",
+          "test_symmetric_entropy_radial_prototype_hyperbolic_logits_uses_anchor_and_prototype_radii_and_detaches"
+        ],
+        "gradient_or_backprop_tests_count": 20,
+        "gradient_or_backprop_tests_sample": [
+          "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+          "test_attention_weighted_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+          "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+          "test_cumulative_quantized_forward_value_and_ste_backward",
+          "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+          "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+          "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+          "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+          "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+          "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_radial_base_additive_hyperbolic_logits_scales_base_only_and_backprops"
+        ],
+        "mechanism_specific_tests": [
+          "test_attention_entropy_radial_prototypes_radii_and_detachment",
+          "test_symmetric_entropy_radial_prototype_hyperbolic_logits_uses_anchor_and_prototype_radii_and_detaches"
+        ],
+        "wiring_tests": [
+          "test_accumulation_boundaries_and_single_card_contract",
+          "test_fixed_structure_weight_and_switch_gate",
+          "test_frozen_contract_constants_and_config_identity",
+          "test_frozen_v29_attention_weighted_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+          "test_kmeans_seed_and_candidate_mechanism_identity",
+          "test_occupancy_and_extension_contract"
+        ],
+        "mechanism_specific_pattern": "attention_entropy_radial_prototypes|symmetric_entropy_radial_prototype"
+      },
+      "run_snapshot": {
+        "checked": true,
+        "run_id": "stage2_8e8f66e1e18244cabf9e9670ad85c81b",
+        "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_8e8f66e1e18244cabf9e9670ad85c81b/TIGER_2018_motifgraphsid_v48_hyperbolic_rq/src",
+        "files_compared": 22,
+        "mismatches": [],
+        "all_match": true
+      },
+      "stage3_summary": {
+        "R@10": 0.10205070240594219,
+        "R@5": 0.08247214597125788,
+        "NDCG@10": 0.07540927895810233,
+        "full_hits": 2528,
+        "run_id": "stage2_8e8f66e1e18244cabf9e9670ad85c81b"
+      }
+    },
+    "v70_hyperbolic": {
+      "version": "v70_hyperbolic",
+      "arm": "TIGER_2018_motifgraphsid_v70_hyperbolic_rq",
+      "tree_path": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v70_hyperbolic_rq",
+      "tree_file_hashes": {
+        "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+        "distances/__init__.py": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+        "distances/distance.py": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "losses/__init__.py": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+        "losses/_pairs.py": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+        "losses/codebook.py": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+        "losses/commitment.py": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+        "losses/quantization.py": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+        "losses/reconstruction.py": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+        "model/__init__.py": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+        "model/layers.py": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+        "model/model.py": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+        "model/utils.py": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+        "motifgraphsid.py": "e80b29ab3ac96544f736a1b2b58f76d11a9cdd2d7fc811856fa396713da6a168",
+        "scripts/ddp_smoke.py": "f22e7cf57dfd350b0444f9886d501e75091b333f8847fb215658d0c0336a49cf",
+        "scripts/grad_check.py": "170135611d419ee08c33b0f49a7af0668a84a0862468bb02d2c3e5f98108d3d6",
+        "tests/test_motifgraphsid_ddp.py": "768d2b32a17dfa7d098269bce478881a029599828140d07dbed3fe0e3d285c26",
+        "tests/test_motifgraphsid_grad.py": "7f05517500163752fe6d862ad157f84f067658993dd706d767dd0d9b443a9a94",
+        "tests/test_motifgraphsid_math.py": "c134d836855cedfe8d916d80479a6ca3b1c6a67660685f9110b6a3ea841aba2f",
+        "tests/test_trainer_wiring.py": "e44f8dd86f16f3b2efe80143180cb188aeebe1be12a30ce0b8e12cd3d9e2af59",
+        "train_config.py": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+        "train_rqvae.py": "a3c6c37624ef45330e06bd20924eba4bab22f8fe942a4fac32f282794128d1cf"
+      },
+      "boundary_files": {
+        "distances/__init__.py": {
+          "exists": true,
+          "sha256": "4060a8db940bd12207c0dd91b9a5842772a0b55536d0deeeaaf0463cce606917",
+          "equal_to_v3": true
+        },
+        "distances/distance.py": {
+          "exists": true,
+          "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+          "equal_to_v3": true
+        },
+        "losses/__init__.py": {
+          "exists": true,
+          "sha256": "fe57896283e767977639a74c0503acb0ac62cf33f3c6e02c0bc5b8b39d64d5a2",
+          "equal_to_v3": true
+        },
+        "losses/_pairs.py": {
+          "exists": true,
+          "sha256": "9d9a72d206dd6d0c88c62c550e4a7029e34f6a3908ef0489212b2b385ce6ce3f",
+          "equal_to_v3": true
+        },
+        "losses/codebook.py": {
+          "exists": true,
+          "sha256": "da7f54e2036206f060b428438840e9836a5c61ceffcd84ee45070a6912ba9b08",
+          "equal_to_v3": true
+        },
+        "losses/commitment.py": {
+          "exists": true,
+          "sha256": "01df29f012a27b4b7c9084d544ff1e35c19b75cf283b153ec6c610b61aade66d",
+          "equal_to_v3": true
+        },
+        "losses/quantization.py": {
+          "exists": true,
+          "sha256": "eb88d1f5e949ea002183823c7c877f119ebbc2e01b72f3ff15919f40f46c8623",
+          "equal_to_v3": true
+        },
+        "losses/reconstruction.py": {
+          "exists": true,
+          "sha256": "fe4cebadcca3a34c37b82fb91bf525dca7ff453fbef704c554af26f1adcf5ad5",
+          "equal_to_v3": true
+        },
+        "model/__init__.py": {
+          "exists": true,
+          "sha256": "a6360fa82aa5c24152e81c6d3dc3d6d4499a3311f6d7ae6d2f871b2d88a84aa4",
+          "equal_to_v3": true
+        },
+        "model/layers.py": {
+          "exists": true,
+          "sha256": "997b112eabfa076d53bca9690d0725d7220dbc3bf939d503e9d6952fbfbf5a85",
+          "equal_to_v3": true
+        },
+        "model/model.py": {
+          "exists": true,
+          "sha256": "0084857086da3fc777bf983d9e0e828fbba8ac1cdf04ec57a2746511b22c7bef",
+          "equal_to_v3": true
+        },
+        "model/utils.py": {
+          "exists": true,
+          "sha256": "5e3dff23978e850b006862c2108dc9d1f3e59e446702c8b076a940a67f306dac",
+          "equal_to_v3": true
+        },
+        "config/train_config.json": {
+          "exists": true,
+          "sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+          "equal_to_v3": true
+        },
+        "train_config.py": {
+          "exists": true,
+          "sha256": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d",
+          "equal_to_v3": true
+        }
+      },
+      "motifgraphsid": {
+        "sha256": "e80b29ab3ac96544f736a1b2b58f76d11a9cdd2d7fc811856fa396713da6a168",
+        "structure_distillation_loss": {
+          "lineno": 2384,
+          "end_lineno": 2397,
+          "ast_sha256": "ded0cb47de8f94c87345212d26b99bdb7761bae454bdd048add723d80946e294",
+          "raw_sha256": "67b152b562142e64f1946dab6af84f4d56b587a8d549ceb5e05aa830d9ba4979",
+          "hyperbolic_identifiers": []
+        },
+        "compute_target_digest": {
+          "lineno": 1248,
+          "end_lineno": 1258,
+          "ast_sha256": "b98ef07a889c9bac5534597979435b0c994f820fd82674358c796466f36a6f88",
+          "raw_sha256": "084837804972c65504a2a35ff9848deffa0066eec20e45f3bdb6a4499fcfa122",
+          "hyperbolic_identifiers": []
+        },
+        "target_loader": {
+          "classes": [
+            {
+              "name": "HyperbolicTarget",
+              "lineno": 2278,
+              "methods": [
+                {
+                  "name": "__init__",
+                  "lineno": 2288,
+                  "end_lineno": 2365,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "FileNotFoundError",
+                    "Path",
+                    "ValueError",
+                    "abs",
+                    "astype",
+                    "compute_target_digest",
+                    "float",
+                    "int",
+                    "item",
+                    "join",
+                    "joinpath",
+                    "len",
+                    "np.any",
+                    "np.arange",
+                    "np.array_equal",
+                    "np.asarray",
+                    "np.isfinite",
+                    "np.linalg.norm",
+                    "np.load",
+                    "np.sort",
+                    "repo_root",
+                    "self.REQUIRED.difference",
+                    "self.path.is_file",
+                    "self.valid.any",
+                    "self.valid.astype",
+                    "sorted",
+                    "str",
+                    "verify_file_sha256"
+                  ]
+                },
+                {
+                  "name": "coverage",
+                  "lineno": 2368,
+                  "end_lineno": 2369,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "float",
+                    "self.valid.mean"
+                  ]
+                },
+                {
+                  "name": "tensors",
+                  "lineno": 2371,
+                  "end_lineno": 2373,
+                  "forbidden_calls": [],
+                  "calls": [
+                    "self.valid.astype",
+                    "to",
+                    "torch.from_numpy"
+                  ]
+                }
+              ],
+              "forbidden_transform_calls": []
+            }
+          ]
+        },
+        "target_loader_forbidden_calls": [],
+        "hyperbolic_named_functions_count": 35,
+        "hyperbolic_named_functions": [
+          {
+            "name": "hyperbolic_view_fusion_logits",
+            "lineno": 465
+          },
+          {
+            "name": "train_hyperbolic_view_fusion",
+            "lineno": 483
+          },
+          {
+            "name": "train_dual_prototype_hyperbolic_view_fusion",
+            "lineno": 694
+          },
+          {
+            "name": "train_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 698
+          },
+          {
+            "name": "train_poe_dual_geometry_hyperbolic_view_fusion",
+            "lineno": 702
+          },
+          {
+            "name": "attention_weighted_reverse_consensus_hyperbolic_consistency_loss",
+            "lineno": 749
+          },
+          {
+            "name": "train_attention_weighted_reverse_consensus_hyperbolic_view_fusion",
+            "lineno": 990
+          },
+          {
+            "name": "self_ranked_hyperbolic_view_fusion_logits",
+            "lineno": 996
+          },
+          {
+            "name": "stop_gradient_prototype_hyperbolic_logits",
+            "lineno": 1013
+          },
+          {
+            "name": "dual_geometry_hyperbolic_logits",
+            "lineno": 1048
+          },
+          {
+            "name": "poe_dual_geometry_hyperbolic_logits",
+            "lineno": 1068
+          },
+          {
+            "name": "dual_prototype_hyperbolic_logits",
+            "lineno": 1088
+          },
+          {
+            "name": "train_self_ranked_hyperbolic_view_fusion",
+            "lineno": 1108
+          },
+          {
+            "name": "train_stop_gradient_prototype_hyperbolic_view_fusion",
+            "lineno": 1242
+          },
+          {
+            "name": "lorentz_inner_matrix",
+            "lineno": 1261
+          },
+          {
+            "name": "expmap0",
+            "lineno": 1270
+          },
+          {
+            "name": "logmap0",
+            "lineno": 1279
+          },
+          {
+            "name": "hyperbolic_distance_tangent_matrix",
+            "lineno": 1291
+          },
+          {
+            "name": "hyperbolic_distance_matrix",
+            "lineno": 1308
+          },
+          {
+            "name": "hyperbolic_ranking_logits",
+            "lineno": 1312
+          },
+          {
+            "name": "radial_hyperbolic_logits",
+            "lineno": 1328
+          },
+          {
+            "name": "candidate_radial_hyperbolic_logits",
+            "lineno": 1350
+          },
+          {
+            "name": "_train_hyperbolic_radial_impl",
+            "lineno": 1380
+          },
+          {
+            "name": "train_hyperbolic_radial",
+            "lineno": 1565
+          },
+          {
+            "name": "train_hyperbolic_candidate_radial",
+            "lineno": 1569
+          },
+          {
+            "name": "disentangled_hyperbolic_logits",
+            "lineno": 1573
+          },
+          {
+            "name": "additive_disentangled_hyperbolic_logits",
+            "lineno": 1597
+          },
+          {
+            "name": "radial_base_additive_hyperbolic_logits",
+            "lineno": 1619
+          },
+          {
+            "name": "_train_hyperbolic_disentangled_impl",
+            "lineno": 1641
+          },
+          {
+            "name": "train_hyperbolic_disentangled",
+            "lineno": 1845
+          },
+          {
+            "name": "train_hyperbolic_additive_disentangled",
+            "lineno": 1849
+          },
+          {
+            "name": "train_hyperbolic_radial_base_additive",
+            "lineno": 1853
+          },
+          {
+            "name": "hyperbolic_query_candidate_logits",
+            "lineno": 1897
+          },
+          {
+            "name": "train_hyperbolic_query_candidate",
+            "lineno": 1912
+          },
+          {
+            "name": "train_hyperbolic_residual",
+            "lineno": 2102
+          }
+        ],
+        "hyperbolic_distance_call_sites_count": 23,
+        "hyperbolic_distance_call_enclosing_unique": [
+          "_train_hyperbolic_disentangled_impl",
+          "_train_hyperbolic_radial_impl",
+          "additive_disentangled_hyperbolic_logits",
+          "attention_weighted_reverse_consensus_hyperbolic_consistency_loss",
+          "candidate_radial_hyperbolic_logits",
+          "disentangled_hyperbolic_logits",
+          "hyperbolic_distance_matrix",
+          "hyperbolic_query_candidate_logits",
+          "hyperbolic_ranking_logits",
+          "hyperbolic_view_fusion_logits",
+          "radial_base_additive_hyperbolic_logits",
+          "radial_hyperbolic_logits",
+          "self_ranked_hyperbolic_view_fusion_logits",
+          "stop_gradient_prototype_hyperbolic_logits",
+          "train_hyperbolic_query_candidate",
+          "train_hyperbolic_residual"
+        ],
+        "forbidden_readout_boundary_sites": []
+      },
+      "train_rqvae": {
+        "sha256": "a3c6c37624ef45330e06bd20924eba4bab22f8fe942a4fac32f282794128d1cf",
+        "distance_assignment": "DISTANCE = build_distance(CONFIG)",
+        "distance_assignment_has_hyperbolic": false,
+        "constants": {
+          "EPOCHS": "EPOCHS              = CONFIG.EPOCHS",
+          "BATCH_SIZE_PER_RANK": "BATCH_SIZE_PER_RANK = CONFIG.BATCH_SIZE_PER_RANK",
+          "SEED": "SEED                = CONFIG.SEED",
+          "SK_EPSILON": "SK_EPSILON          = CONFIG.SK_EPSILON",
+          "SK_ITERS": "SK_ITERS            = CONFIG.SK_ITERS",
+          "STRUCTURE_ENABLED": "STRUCTURE_ENABLED         = True",
+          "STRUCTURE_WEIGHT": "STRUCTURE_WEIGHT          = 0.05",
+          "STRUCTURE_HUBER_DELTA": "STRUCTURE_HUBER_DELTA     = HUBER_DELTA"
+        },
+        "hyperbolic_calls_excluding_target_loader": [],
+        "structure_distillation_loss_call_sites": [
+          {
+            "name": "structure_distillation_loss",
+            "line": 499,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 623,
+            "enclosing": "main"
+          },
+          {
+            "name": "structure_distillation_loss",
+            "line": 631,
+            "enclosing": "main"
+          }
+        ],
+        "structure_distillation_loss_call_count": 3
+      },
+      "distance": {
+        "sha256": "d8618ed2f2493d4295966ef87e919e4f7265df39162c0aebca8e7b8d6b7adf41",
+        "name": "euclidean",
+        "hyperbolic_tokens": []
+      },
+      "target_builder": {
+        "exists": true,
+        "path": "results/research/motifgraphsid/build_target_v70_hyperbolic.py",
+        "sha256": "520859bad0d0440d3bb2ad7973f5aa6d2dd62840dca165a7661c8d734247cfd1",
+        "training_calls": [
+          {
+            "name": "M.train_attention_weighted_reverse_consensus_hyperbolic_view_fusion",
+            "line": 114,
+            "enclosing": "main"
+          }
+        ],
+        "transform_calls": [],
+        "forbidden_export_tokens": [],
+        "coords_assignments": [
+          {
+            "line": 134,
+            "source": "coords = fused.detach().cpu().numpy().astype(np.float32)"
+          },
+          {
+            "line": 198,
+            "source": "coords=coords.astype(np.float32),"
+          }
+        ],
+        "has_fused_detach_export": true,
+        "has_unit_norm_validation": true,
+        "has_savez": true,
+        "savez_lines": [
+          196
+        ]
+      },
+      "tests": {
+        "test_files": [
+          "test_motifgraphsid_ddp.py",
+          "test_motifgraphsid_grad.py",
+          "test_motifgraphsid_math.py",
+          "test_trainer_wiring.py"
+        ],
+        "test_count": 55,
+        "required_boundary_tests_present": {
+          "structure_readout_gradient": true,
+          "ste_quantized_backward": true,
+          "huber_formula": true,
+          "structure_disabled_empty": true,
+          "stop_gradient_prototype_detach": true
+        },
+        "required_missing": [],
+        "stop_gradient_or_detach_tests": [
+          "test_attention_weighted_reverse_consensus_detaches_views_attention_and_table",
+          "test_hyperbolic_reverse_consensus_loss_formula_masking_and_detachment",
+          "test_reverse_consensus_consistency_detaches_views_and_table_and_trains_fused_anchor_rows",
+          "test_stop_gradient_prototype_hyperbolic_logits_detaches_prototypes_and_backprops_anchor",
+          "test_stop_gradient_prototype_hyperbolic_view_fusion_training_reduces_loss"
+        ],
+        "gradient_or_backprop_tests_count": 21,
+        "gradient_or_backprop_tests_sample": [
+          "test_additive_disentangled_hyperbolic_logits_preserves_additive_vectors_and_gradients",
+          "test_attention_weighted_reverse_consensus_consistency_dual_geometry_training_reduces_loss",
+          "test_candidate_radial_hyperbolic_logits_mask_self_and_backprop_to_log_radius",
+          "test_cumulative_quantized_forward_value_and_ste_backward",
+          "test_disentangled_hyperbolic_logits_mask_self_and_backprop_to_residual_and_radius",
+          "test_dual_geometry_hyperbolic_view_fusion_training_reduces_loss",
+          "test_dual_prototype_hyperbolic_view_fusion_training_reduces_loss",
+          "test_hyperbolic_query_candidate_logits_backprop_to_candidates_and_scale",
+          "test_hyperbolic_ranking_logits_mask_anchor_self_and_backprop_to_residual",
+          "test_hyperbolic_reverse_consensus_training_reduces_loss_and_reports_stats",
+          "test_hyperbolic_view_fusion_training_reduces_loss_and_exports_unit_coords",
+          "test_poe_dual_geometry_hyperbolic_view_fusion_training_reduces_loss"
+        ],
+        "mechanism_specific_tests": [
+          "test_hyperbolic_reverse_consensus_loss_formula_masking_and_detachment",
+          "test_hyperbolic_reverse_consensus_training_reduces_loss_and_reports_stats",
+          "test_hyperbolic_reverse_consensus_zero_view_attention_is_finite"
+        ],
+        "wiring_tests": [
+          "test_accumulation_boundaries_and_single_card_contract",
+          "test_fixed_structure_weight_and_switch_gate",
+          "test_frozen_contract_constants_and_config_identity",
+          "test_frozen_v29_attention_weighted_reverse_consensus_consistency_dual_geometry_fusion_target_loads_unit_scale",
+          "test_kmeans_seed_and_candidate_mechanism_identity",
+          "test_occupancy_and_extension_contract"
+        ],
+        "mechanism_specific_pattern": "hyperbolic_reverse_consensus"
+      },
+      "run_snapshot": {
+        "checked": true,
+        "run_id": "stage2_5ed5d063754f49c28acd6ed9c65c750b",
+        "snapshot_src": "results/stage2_RQ-VAE/_runs/stage2_5ed5d063754f49c28acd6ed9c65c750b/TIGER_2018_motifgraphsid_v70_hyperbolic_rq/src",
+        "files_compared": 22,
+        "mismatches": [],
+        "all_match": true
+      },
+      "stage3_summary": {
+        "R@10": 0.10265622476990151,
+        "R@5": 0.08255288228645245,
+        "NDCG@10": 0.07622371687923776,
+        "full_hits": 2543,
+        "run_id": "stage2_5ed5d063754f49c28acd6ed9c65c750b"
+      }
+    }
+  }
+}
