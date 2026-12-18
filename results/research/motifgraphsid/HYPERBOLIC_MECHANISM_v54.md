@@ -120,4 +120,4 @@
   byte-identical copy of v41/v50/v51/v53 target: sha256
   `4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574`, digest
   `e4479b62f527234f6ea7000043aa6cdb1e354ba60c4c03374d929884ea2538e4`.
-- TDD verification status will be appended after running the red/green tests.
+- TDD: new unit-shell test was red before implementation (`AttributeError: residual_unit_shell_hyperbolic_structure_distillation_loss`), then green; covers exact decomposition, unit-normalized angular formula vs unnormalized v53 Lorentz distance, q1/bias gradient isolation, radial scale invariance with `p1=0`, total `Huber + residual` formula, zero weight/empty mask/zero prediction finiteness, and model `return_levels=True` output. Full v54 suite: 57 passed.
