@@ -12,15 +12,15 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ARM = "TIGER_2018_motifgraphsid_v84_hyperbolic_rq"
-RUN_ID = "PENDING"
+RUN_ID = "stage2_accb94ae8cdd453bbfa3d62c312b8a0e"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM
 SID = RUN / "result/item_sids.json"
-SID_SHA = "PENDING"
+SID_SHA = "4a63fd832133a000a6ec2a00034d2f8c49abe36e394c8b66acd7f868a70827c8"
 METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
 STAGE3_DIR = REPO / "results/stage3_T5Train" / ARM
-TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/PENDING/test_final.json"
+TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/Dec-19-2026_07-17-30/test_final.json"
 HG_LOG = TEST_FINAL.with_name("HG_Rec.log")
 METRICS_STREAM = TEST_FINAL.with_name("training_metrics.jsonl")
 STAGE3_STATUS = HERE / "v84_stage3_status.json"
@@ -310,11 +310,11 @@ def main() -> None:
         "best_NDCG@5_arm": best_ndcg5,
     }
     sid_quality = {
-        "collision": 0.03910501914936504,
-        "quant_error": 0.08969320286860559,
-        "effective_rank": 11.636891279448735,
+        "collision": 0.03628300745817381,
+        "quant_error": 0.09455442515094298,
+        "effective_rank": 13.4553940130245,
         "warnings": [
-            "effective rank 11.64 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+            "effective rank 13.46 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
         ],
         "limits": {"collision": 0.4, "quant_error": [0.035, 0.1], "effective_rank": 8.0},
     }
@@ -372,14 +372,15 @@ def main() -> None:
                 "coordinates": builder_stats["coordinates"],
                 "transform": "raw unit fused tangent coordinates; no exp/log/tangent target projection",
                 "hypothesis_check": (
-                    "Unit-budget equal dual-consistency mixture preserved the unit-norm raw fused "
-                    "target and pure-Huber readout geometry (effective rank 21.177, mean pairwise "
-                    "cos 0.04846, outer-validation top10 0.099527). Stage4 validation top10 vs "
-                    "v3: 1502 vs 806 hits, +2.814pp (McNemar p=8.27e-125, bootstrap CI95 [2.571, "
-                    "3.036]pp); vs v41 top1 +0.077pp (p=0.0127), top5 -0.065pp (p=0.117), top10 "
-                    "+0.069pp (p=0.132, CI95 [-0.020, 0.158]pp). Formal Stage3 R@10 reached "
-                    "0.100840 (full hits 2498), below v3 0.104109 (2579) and v41 0.106168 (2630), "
-                    "so the unit-budget mixture mechanism is rejected."
+                    "Prototype-support self-excluded attention reverse consensus preserved the "
+                    "unit-norm raw fused target and pure-Huber readout geometry (effective rank "
+                    "24.639, mean pairwise cos 0.03584, outer-validation top10 0.096209). Stage4 "
+                    "validation top10 vs v3: 1485 vs 806 hits, +2.745pp (McNemar p=4.27e-121, "
+                    "bootstrap CI95 [2.507, 2.968]pp); vs v41 top1 +0.275pp (p=9.23e-8), top5 "
+                    "+0.0526pp (p=0.0106, CI95 [0.0162, 0.0930]pp), top10 0.000pp (p=1.0, CI95 "
+                    "[-0.0324, 0.0323]pp). Formal Stage3 R@10 reached 0.103383 (full hits 2561), "
+                    "below v3 0.104109 (2579) and v41 0.106168 (2630), so the mechanism is "
+                    "rejected."
                 ),
             },
             "stage2": {
@@ -453,11 +454,11 @@ def main() -> None:
         "comparisons": comparisons,
         "verdict": verdict,
         "notes": (
-            "v83 unit-budget equal dual-consistency mixture completed formal Stage2/Stage3 "
-            f"and is rejected: Stage3 R@10={metrics['test_R@10']:.6f}, "
+            "v84 prototype-support self-excluded attention reverse consensus completed formal "
+            f"Stage2/Stage3 and is rejected: Stage3 R@10={metrics['test_R@10']:.6f}, "
             f"R@5={metrics['test_R@5']:.6f}, NDCG@10={metrics['test_NDCG@10']:.6f}, full hits "
             f"{layer['full']} vs v3 R@10 0.104109 (2579) and v41 R@10 0.106168 (2630). "
-            "Stage2 SID sha256 661518c8...; v41 remains best in-scope R@10 and v38 best NDCG."
+            "Stage2 SID sha256 4a63fd83...; v41 remains best in-scope R@10 and v38 best NDCG."
         ),
         "read_stage3_scores": True,
         "recorded_at": "2026-12-19",
