@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.motifgraphsid.stage2_metrics_v80/1",
+  "arm": "TIGER_2018_motifgraphsid_v80_hyperbolic_rq",
+  "label": "MotifGraphSID_v80_hyperbolic_detached_table_symmetric_bidirectional_consistency_v3_target_pure_huber_RQVae_readout_1000ep_4card_baseline_recipe",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v80_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_view_fusion_detached_table_symmetric_bidirectional_consistency_dual_geometry",
+    "source_digest": "ed99600550a6ad79f65a629ca85e482ea285ca2b1d6937dd6921d676ac8c54f6",
+    "git_commit": "9e4c5a5cbf387553006f89d26b1dc36411841c64"
+  },
+  "run_id": "stage2_94de19e1bd4240839a2b3e88bcccae3e",
+  "stage2_run_id": "stage2_94de19e1bd4240839a2b3e88bcccae3e",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_94de19e1bd4240839a2b3e88bcccae3e/TIGER_2018_motifgraphsid_v80_hyperbolic_rq/result/item_sids.json",
+    "sha256": "088a508f4abbc7c3b4c3befdad162f752b74e48711c09b3e8870c79090abfde2"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_94de19e1bd4240839a2b3e88bcccae3e/TIGER_2018_motifgraphsid_v80_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "088a508f4abbc7c3b4c3befdad162f752b74e48711c09b3e8870c79090abfde2",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 6.773254300598954,
+    "L2": 12.372629699974313,
+    "L3": 13.194126551799386
+  },
+  "conditional_g3_bits": 0.8214968518250725,
+  "l3_refinement_gain_bits": 0.8214968518250725,
+  "l1_hard_er": 0.8779266914258034,
+  "l1_positive_hit_rate": 0.12207330857419667,
+  "l1_negative_hit_probability": 0.012340315373965986,
+  "l1_distinct": 157,
+  "distinct_l2_prefixes": 6709,
+  "distinct_l3_triples": 9588,
+  "distinct_full": 9922,
+  "l1_collision": 0.9841765773029632,
+  "l2_collision": 0.3238258415642008,
+  "l3_collision": 0.03366256803063894,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    157,
+    6709,
+    9588
+  ],
+  "max_bucket": [
+    335,
+    58,
+    15
+  ],
+  "max_bucket_by_level": [
+    335,
+    58,
+    15
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      3024,
+      544,
+      243
+    ],
+    "expected_negative_mass_by_level": [
+      305.6942924438854,
+      6.518835067623438,
+      0.35846223263150817
+    ],
+    "positive_hit_rates_by_level": [
+      0.12207330857419667,
+      0.02196027773292427,
+      0.009809462296140804
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.012340315373965986,
+      0.00026315336136054567,
+      1.447045989954417e-05
+    ],
+    "l1_positive_hit_rate": 0.12207330857419667,
+    "l1_negative_hit_probability": 0.012340315373965986,
+    "l1_hard_er": 0.8779266914258034,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.03366256803063894,
+    "raw_unique": 9588,
+    "raw_total": 9922,
+    "structure_loss": 0.00044141989201307297,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.008823812007904053,
+    "audit_swap_delta": 5.2560120820999146e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "3d53f76e036789c4b7263d12cff718a7d5973160f57fdf3cc8d31b2521aec13a",
+    "head_sha256": "b1f41fe4112fbac96f3820d2222a6fdc69a1fba9c370304189d0932eb2e1ecfb",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v80_hyperbolic.npz",
+    "target_sha256": "c84fde940a57f8e02b130ada1793975722582dd338b3d3f452cbf898f34e3a9d",
+    "target_digest": "86f2bdba8968f3e015bf483a700a74c4f1c5437f4ae80035b13a29f4284e465b",
+    "target_coverage": 0.9962709131223544
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "ed99600550a6ad79f65a629ca85e482ea285ca2b1d6937dd6921d676ac8c54f6",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; l1_negative_hit_probability uses raw L1 bucket counts; max_bucket_by_level over SID prefixes.",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. v80 mechanism: symmetric bidirectional detached-table consistency 0.5*(KL(sg(p_Lorentz)||p_Euclid_detached) + KL(sg(p_Euclid_detached)||p_Lorentz)) on the shared 9885 valid prototype support at fixed unit weight 1.0, added to the v3/v41 dual-geometry ranking objective; the candidate-table probe and Lorentz prototypes are detached in both directions (trainer reuses stop-gradient prototype logits as live Lorentz student, cross_geometry_reused_prototype_logits=true; cross_geometry_table_detached=true), so consistency gradients reach only live fused anchor rows; frozen v80 unit fused target; Stage2 readout is exact v3/v41 pure Huber structure_distillation_loss (no residual/prototype/target-consensus term), w=0.05.",
+  "read_stage3_scores": false
+}
