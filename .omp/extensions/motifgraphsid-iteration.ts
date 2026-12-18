@@ -189,9 +189,12 @@ export default function motifGraphSidLoop(pi: ExtensionAPI) {
 			if (state.pendingContinuation) {
 				// Previous continuation was never acknowledged by agent_start.
 				// Retry the same round prompt without incrementing iteration/history.
+				// Explicit decision:"block" is uncapped by the harness (advisory
+				// continue:true is capped at 8 per user turn) and is released as
+				// soon as this hook stops returning it or the operator interrupts.
 				return {
-					continue: true,
-					additionalContext: buildPrompt(state.iteration, state.maxIterations, state),
+					decision: "block" as const,
+					reason: buildPrompt(state.iteration, state.maxIterations, state),
 				};
 			}
 
@@ -212,8 +215,8 @@ export default function motifGraphSidLoop(pi: ExtensionAPI) {
 			writeState(cwd, state);
 
 			return {
-				continue: true,
-				additionalContext: buildPrompt(state.iteration, state.maxIterations, previous),
+				decision: "block" as const,
+				reason: buildPrompt(state.iteration, state.maxIterations, previous),
 			};
 		} catch (error) {
 			logExtensionError(cwd, "session_stop continuation failed", error);
