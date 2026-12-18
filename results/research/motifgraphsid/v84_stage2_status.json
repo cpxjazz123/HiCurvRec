@@ -1,0 +1,138 @@
+{
+  "status": "completed",
+  "completion_evidence": "train_end",
+  "completion_receipt": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/result/completion_receipt.json",
+  "exit_code": 0,
+  "tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v84_hyperbolic_rq",
+  "arm": "TIGER_2018_motifgraphsid_v84_hyperbolic_rq",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/result",
+  "run_id": "stage2_accb94ae8cdd453bbfa3d62c312b8a0e",
+  "source_tree": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/src",
+  "entrypoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/src/execution_entry.py",
+  "gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "visible_count": 4,
+    "required": 4,
+    "mode": "ddp"
+  },
+  "current_gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "visible_count": 4,
+    "required": 4,
+    "mode": "ddp"
+  },
+  "worker_pid": 2468230,
+  "worker_alive": false,
+  "worker_log": "/fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/stage2_worker_stage2_accb94ae8cdd453bbfa3d62c312b8a0e.log",
+  "worker_log_tail": "",
+  "pid": 2472494,
+  "launched_at": 1797624703.6164854,
+  "live_processes": [],
+  "gpu_processes": [],
+  "latest_train": {
+    "event": "train",
+    "timestamp": 1797624750.1118448,
+    "wall_time_s": 36.595,
+    "epoch": 1000,
+    "loss": 0.0007347024657065049,
+    "recon": 0.00013017424862482585,
+    "structure_loss": 0.000423176541517023,
+    "structure_weight": 0.05,
+    "structure_valid_rows": 2466.0,
+    "structure_coverage": 0.9962709131223544,
+    "lr": 0.0,
+    "epoch_time_s": 0.12,
+    "cumulative_time_s": 36.595,
+    "raw_unique": 9562,
+    "raw_total": 9922,
+    "collision": 0.03628300745817381,
+    "l1_unique": 145,
+    "l1_max_bucket": 463,
+    "l2_unique": 256,
+    "l2_max_bucket": 180,
+    "l3_unique": 256,
+    "l3_max_bucket": 101
+  },
+  "train_end": {
+    "event": "train_end",
+    "timestamp": 1797624750.4458456,
+    "wall_time_s": 36.929,
+    "total_wall_time_s": 36.924,
+    "final_collision": 0.03628300745817381,
+    "checkpoint_selection": "final_epoch",
+    "sid_shape": [
+      9922,
+      4
+    ],
+    "output_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/result/sids_for_hgrec.npy",
+    "output_json": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/result/item_sids.json",
+    "unique_after_extend": 9922,
+    "target_digest": "7dd6cd840d9dd39e88cc0ebcb5d37889d84e36058e76bf0295aaa2a7eb087613",
+    "target_coverage": 0.9962709131223544,
+    "head_sha256": "3fb10b90989603d59e3ef397976847873f01b3bab0702af39e29309ec458278e",
+    "rqvae_checkpoint_sha256": "e98995f4fbe91c0c57691321f469a2a7b712ee67fa46ec0f08de47c4ca77d76d",
+    "audit_loss": 0.008457978256046772,
+    "audit_swap_delta": 5.4135918617248535e-05,
+    "l1_unique": 145,
+    "l1_max_bucket": 463,
+    "l2_unique": 256,
+    "l2_max_bucket": 180,
+    "l3_unique": 256,
+    "l3_max_bucket": 101
+  },
+  "run_log_tail": "",
+  "native_log_tail": "438 recon=0.00013013 structure=0.000423 w=0.0500 valid=2466 lr=8.421e-06 time=0.018s\n\n\n[RQ-VAE] epoch=993 loss=0.00073447 recon=0.00013016 structure=0.000423 w=0.0500 valid=2466 lr=7.368e-06 time=0.021s[RQ-VAE] epoch=993 loss=0.00073447 recon=0.00013016 structure=0.000423 w=0.0500 valid=2466 lr=7.368e-06 time=0.021s[RQ-VAE] epoch=993 loss=0.00073447 recon=0.00013016 structure=0.000423 w=0.0500 valid=2466 lr=7.368e-06 time=0.021s[RQ-VAE] epoch=993 loss=0.00073447 recon=0.00013016 structure=0.000423 w=0.0500 valid=2466 lr=7.368e-06 time=0.019s\n\n\n\n[RQ-VAE] epoch=994 loss=0.00073446 recon=0.00013018 structure=0.000423 w=0.0500 valid=2466 lr=6.316e-06 time=0.02s[RQ-VAE] epoch=994 loss=0.00073446 recon=0.00013018 structure=0.000423 w=0.0500 valid=2466 lr=6.316e-06 time=0.019s[RQ-VAE] epoch=994 loss=0.00073446 recon=0.00013018 structure=0.000423 w=0.0500 valid=2466 lr=6.316e-06 time=0.019s\n\n[RQ-VAE] epoch=994 loss=0.00073446 recon=0.00013018 structure=0.000423 w=0.0500 valid=2466 lr=6.316e-06 time=0.018s\n\n[RQ-VAE] epoch=995 loss=0.00073452 recon=0.00013014 structure=0.000423 w=0.0500 valid=2466 lr=5.263e-06 time=0.019s[RQ-VAE] epoch=995 loss=0.00073452 recon=0.00013014 structure=0.000423 w=0.0500 valid=2466 lr=5.263e-06 time=0.019s[RQ-VAE] epoch=995 loss=0.00073452 recon=0.00013014 structure=0.000423 w=0.0500 valid=2466 lr=5.263e-06 time=0.019s\n[RQ-VAE] epoch=995 loss=0.00073452 recon=0.00013014 structure=0.000423 w=0.0500 valid=2466 lr=5.263e-06 time=0.018s\n\n\n[RQ-VAE] epoch=996 loss=0.00073452 recon=0.00013008 structure=0.000423 w=0.0500 valid=2466 lr=4.211e-06 time=0.019s[RQ-VAE] epoch=996 loss=0.00073452 recon=0.00013008 structure=0.000423 w=0.0500 valid=2466 lr=4.211e-06 time=0.019s[RQ-VAE] epoch=996 loss=0.00073452 recon=0.00013008 structure=0.000423 w=0.0500 valid=2466 lr=4.211e-06 time=0.019s\n\n[RQ-VAE] epoch=996 loss=0.00073452 recon=0.00013008 structure=0.000423 w=0.0500 valid=2466 lr=4.211e-06 time=0.018s\n\n[RQ-VAE] epoch=997 loss=0.00073470 recon=0.00013018 structure=0.000423 w=0.0500 valid=2466 lr=3.158e-06 time=0.019s[RQ-VAE] epoch=997 loss=0.00073470 recon=0.00013018 structure=0.000423 w=0.0500 valid=2466 lr=3.158e-06 time=0.02s[RQ-VAE] epoch=997 loss=0.00073470 recon=0.00013018 structure=0.000423 w=0.0500 valid=2466 lr=3.158e-06 time=0.02s\n\n[RQ-VAE] epoch=997 loss=0.00073470 recon=0.00013018 structure=0.000423 w=0.0500 valid=2466 lr=3.158e-06 time=0.018s\n\n[RQ-VAE] epoch=998 loss=0.00073467 recon=0.00013017 structure=0.000423 w=0.0500 valid=2466 lr=2.105e-06 time=0.019s[RQ-VAE] epoch=998 loss=0.00073467 recon=0.00013017 structure=0.000423 w=0.0500 valid=2466 lr=2.105e-06 time=0.019s[RQ-VAE] epoch=998 loss=0.00073467 recon=0.00013017 structure=0.000423 w=0.0500 valid=2466 lr=2.105e-06 time=0.019s\n\n[RQ-VAE] epoch=998 loss=0.00073467 recon=0.00013017 structure=0.000423 w=0.0500 valid=2466 lr=2.105e-06 time=0.018s\n\n[RQ-VAE] epoch=999 loss=0.00073460 recon=0.00013011 structure=0.000423 w=0.0500 valid=2466 lr=1.053e-06 time=0.019s[RQ-VAE] epoch=999 loss=0.00073460 recon=0.00013011 structure=0.000423 w=0.0500 valid=2466 lr=1.053e-06 time=0.019s[RQ-VAE] epoch=999 loss=0.00073460 recon=0.00013011 structure=0.000423 w=0.0500 valid=2466 lr=1.053e-06 time=0.019s\n[RQ-VAE] epoch=999 loss=0.00073460 recon=0.00013011 structure=0.000423 w=0.0500 valid=2466 lr=1.053e-06 time=0.018s\n\n\n[RQ-VAE] epoch=1000 loss=0.00073470 recon=0.00013017 structure=0.000423 w=0.0500 lr=0.000e+00 raw_unique=9562/9922 collision=0.036283 coverage=0.996271 occupancy={'l1_unique': 145, 'l1_max_bucket': 463, 'l2_unique': 256, 'l2_max_bucket': 180, 'l3_unique': 256, 'l3_max_bucket': 101} time=0.12s\n[RecBole RQ-VAE] exported raw_shape=(9922, 3) sid_shape=(9922, 4) unique=9922 occupancy={'l1_unique': 145, 'l1_max_bucket': 463, 'l2_unique': 256, 'l2_max_bucket': 180, 'l3_unique': 256, 'l3_max_bucket': 101} -> /fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/result/sids_for_hgrec.npy\n",
+  "refused": null,
+  "traceback": null,
+  "artifacts": {
+    "rqvae_best.pth": {
+      "bytes": 4611253,
+      "mtime": 1797624752.0
+    },
+    "sids_for_hgrec.npy": {
+      "bytes": 317632,
+      "mtime": 1797624750.0
+    },
+    "item_sids.json": {
+      "bytes": 502350,
+      "mtime": 1797624750.0
+    }
+  },
+  "assigned_card": null,
+  "card_conflicts": {},
+  "metrics": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/result/logs/training_metrics.jsonl",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/result/logs/train_migrated.log",
+  "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_accb94ae8cdd453bbfa3d62c312b8a0e/TIGER_2018_motifgraphsid_v84_hyperbolic_rq/result/logs/train_run.log",
+  "deterministic": true,
+  "nondeterministic_opt_out": false,
+  "bootstrap_version": "issue987.v1",
+  "bootstrap_env_sha256": "e176678eab4ca140d89fbf7891a1ed2c20e8341ea04b3021337cdea780b5d032"
+}
