@@ -1,0 +1,175 @@
+{
+  "schema": "genrec.motifgraphsid.v77_export_fidelity_audit/1",
+  "scope": "diagnostic_only_no_training_no_labels",
+  "inputs": {
+    "original_tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v75_hyperbolic_rq",
+    "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/rqvae_best.pth",
+    "framework_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/item_sids.json",
+    "trainer_backup_sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/item_sids.trainer.json",
+    "embeddings": "/fs04/ar57/wenyu/GeneRec/stage1_GeneEmbedding/output_2018/sentence_t5.npy",
+    "device_policy": "CUDA_VISIBLE_DEVICES='' (CPU deterministic export_check replay)",
+    "labels_read": []
+  },
+  "original_tree": {
+    "metric_model": {
+      "tree": "/fs04/ar57/wenyu/GeneRec/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v75_hyperbolic_rq",
+      "default_lines": [
+        "DEFAULT = \"euclidean\""
+      ],
+      "trainer_DISTANCE_module": "distances.hyperbolic_distance",
+      "export_check_built_model_rq_direction_module": "distances.distance",
+      "export_check_built_model_vq_layer_distance_module": "distances.distance",
+      "export_check_model_uses_hyperbolic_lorentz": false
+    },
+    "export_check_vs_framework_sid_rewrite_false": {
+      "schema": "genrec.stage2.export_manifest/1",
+      "tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v75_hyperbolic_rq",
+      "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/rqvae_best.pth",
+      "checkpoint_sha256": "c42799060aacfebb3c024d739dc8775f803ce600bea430d01e52f0b16490e657",
+      "sid": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/item_sids.json",
+      "sid_sha256": "b9a04b5407e508a7fe3bbb23bba562c6e668f3cc21cad6f950a3e5748a5adf1f",
+      "tokens_sha256": "ab5b2c75c615755f53d85796075089732845b1d0de48b32715b5f271020c6670",
+      "items": 9922,
+      "same_l1": 1.0,
+      "same_l3": 1.0,
+      "differing_items": 0,
+      "tokens_match": true,
+      "rewritten_from_checkpoint": false,
+      "original_sid_sha256": "b9a04b5407e508a7fe3bbb23bba562c6e668f3cc21cad6f950a3e5748a5adf1f",
+      "original_differing_items": 0,
+      "checked_at": "2026-12-18T11:53:10+00:00"
+    },
+    "export_check_vs_trainer_backup_rewrite_false": {
+      "schema": "genrec.stage2.export_manifest/1",
+      "tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v75_hyperbolic_rq",
+      "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/rqvae_best.pth",
+      "checkpoint_sha256": "c42799060aacfebb3c024d739dc8775f803ce600bea430d01e52f0b16490e657",
+      "sid": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/item_sids.trainer.json",
+      "sid_sha256": "58a612c8bf77f3904c510b820c7de1f9a7760745391ab1a8879aed87c20936d8",
+      "tokens_sha256": "ab5b2c75c615755f53d85796075089732845b1d0de48b32715b5f271020c6670",
+      "items": 9922,
+      "same_l1": 0.9952630518040717,
+      "same_l3": 0.9816569240072566,
+      "differing_items": 182,
+      "tokens_match": false,
+      "rewritten_from_checkpoint": false,
+      "original_sid_sha256": "58a612c8bf77f3904c510b820c7de1f9a7760745391ab1a8879aed87c20936d8",
+      "original_differing_items": 182,
+      "checked_at": "2026-12-18T11:53:10+00:00"
+    }
+  },
+  "temporary_patched_tree": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/_tmp_v77_export_fidelity/TIGER_2018_motifgraphsid_v75_hyperbolic_rq_defaultfix",
+    "patch_diff": [
+      "--- original/distances/__init__.py",
+      "+++ temporary/distances/__init__.py",
+      "@@ -35,7 +35,7 @@",
+      " }",
+      " ",
+      " #: The metric the frozen baseline trains with.",
+      "-DEFAULT = \"euclidean\"",
+      "+DEFAULT = \"hyperbolic_lorentz\"",
+      " ",
+      " ",
+      " class DistanceError(RuntimeError):"
+    ],
+    "only_distance_default_changed": true,
+    "changed_lines": [
+      "-DEFAULT = \"euclidean\"",
+      "+DEFAULT = \"hyperbolic_lorentz\""
+    ],
+    "metric_model": {
+      "tree": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/_tmp_v77_export_fidelity/TIGER_2018_motifgraphsid_v75_hyperbolic_rq_defaultfix",
+      "default_lines": [
+        "DEFAULT = \"hyperbolic_lorentz\""
+      ],
+      "trainer_DISTANCE_module": "distances.hyperbolic_distance",
+      "export_check_built_model_rq_direction_module": "distances.hyperbolic_distance",
+      "export_check_built_model_vq_layer_distance_module": "distances.hyperbolic_distance",
+      "export_check_model_uses_hyperbolic_lorentz": true
+    },
+    "export_check_vs_framework_sid_rewrite_false": {
+      "schema": "genrec.stage2.export_manifest/1",
+      "tree": "results/research/motifgraphsid/_tmp_v77_export_fidelity/TIGER_2018_motifgraphsid_v75_hyperbolic_rq_defaultfix",
+      "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/rqvae_best.pth",
+      "checkpoint_sha256": "c42799060aacfebb3c024d739dc8775f803ce600bea430d01e52f0b16490e657",
+      "sid": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/item_sids.json",
+      "sid_sha256": "b9a04b5407e508a7fe3bbb23bba562c6e668f3cc21cad6f950a3e5748a5adf1f",
+      "tokens_sha256": "b8a93236b92723c551855430c5a5705d985afd864cfeccba1ad38a9c31eb6fd4",
+      "items": 9922,
+      "same_l1": 0.9952630518040717,
+      "same_l3": 0.9816569240072566,
+      "differing_items": 182,
+      "tokens_match": false,
+      "rewritten_from_checkpoint": false,
+      "original_sid_sha256": "b9a04b5407e508a7fe3bbb23bba562c6e668f3cc21cad6f950a3e5748a5adf1f",
+      "original_differing_items": 182,
+      "checked_at": "2026-12-18T11:53:11+00:00"
+    },
+    "export_check_vs_trainer_backup_rewrite_false": {
+      "schema": "genrec.stage2.export_manifest/1",
+      "tree": "results/research/motifgraphsid/_tmp_v77_export_fidelity/TIGER_2018_motifgraphsid_v75_hyperbolic_rq_defaultfix",
+      "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/rqvae_best.pth",
+      "checkpoint_sha256": "c42799060aacfebb3c024d739dc8775f803ce600bea430d01e52f0b16490e657",
+      "sid": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/item_sids.trainer.json",
+      "sid_sha256": "58a612c8bf77f3904c510b820c7de1f9a7760745391ab1a8879aed87c20936d8",
+      "tokens_sha256": "b8a93236b92723c551855430c5a5705d985afd864cfeccba1ad38a9c31eb6fd4",
+      "items": 9922,
+      "same_l1": 1.0,
+      "same_l3": 1.0,
+      "differing_items": 0,
+      "tokens_match": true,
+      "rewritten_from_checkpoint": false,
+      "original_sid_sha256": "58a612c8bf77f3904c510b820c7de1f9a7760745391ab1a8879aed87c20936d8",
+      "original_differing_items": 0,
+      "checked_at": "2026-12-18T11:53:11+00:00"
+    }
+  },
+  "original_export_manifest": {
+    "checked_at": "2026-12-18T11:06:28+00:00",
+    "checkpoint": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/rqvae_best.pth",
+    "checkpoint_sha256": "c42799060aacfebb3c024d739dc8775f803ce600bea430d01e52f0b16490e657",
+    "differing_items": 0,
+    "items": 9922,
+    "original_differing_items": 182,
+    "original_sid_sha256": "58a612c8bf77f3904c510b820c7de1f9a7760745391ab1a8879aed87c20936d8",
+    "rewritten_from_checkpoint": true,
+    "same_l1": 1.0,
+    "same_l3": 1.0,
+    "schema": "genrec.stage2.export_manifest/1",
+    "sid": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/result/item_sids.json",
+    "sid_sha256": "b9a04b5407e508a7fe3bbb23bba562c6e668f3cc21cad6f950a3e5748a5adf1f",
+    "tokens_match": true,
+    "tokens_sha256": "ab5b2c75c615755f53d85796075089732845b1d0de48b32715b5f271020c6670",
+    "tree": "results/stage2_RQ-VAE/_runs/stage2_5363753d763a4eab845332d877ff90b6/TIGER_2018_motifgraphsid_v75_hyperbolic_rq/src"
+  },
+  "before_hashes": {
+    "framework_sid": "b9a04b5407e508a7fe3bbb23bba562c6e668f3cc21cad6f950a3e5748a5adf1f",
+    "trainer_backup": "58a612c8bf77f3904c510b820c7de1f9a7760745391ab1a8879aed87c20936d8",
+    "export_manifest": "2b8434b02decbd1ea0eae88d8427c911c1f51a97ad80ab3eca2c0adb084ff2c7",
+    "checkpoint": "c42799060aacfebb3c024d739dc8775f803ce600bea430d01e52f0b16490e657"
+  },
+  "after_hashes": {
+    "framework_sid": "b9a04b5407e508a7fe3bbb23bba562c6e668f3cc21cad6f950a3e5748a5adf1f",
+    "trainer_backup": "58a612c8bf77f3904c510b820c7de1f9a7760745391ab1a8879aed87c20936d8",
+    "export_manifest": "2b8434b02decbd1ea0eae88d8427c911c1f51a97ad80ab3eca2c0adb084ff2c7",
+    "checkpoint": "c42799060aacfebb3c024d739dc8775f803ce600bea430d01e52f0b16490e657"
+  },
+  "hash_invariance": true,
+  "cleanup": {
+    "temporary_parent": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/_tmp_v77_export_fidelity",
+    "temporary_parent_exists_after": false,
+    "temporary_tree_exists_after": false
+  },
+  "conclusion": {
+    "before_fix_built_metric_module": "distances.distance",
+    "after_fix_built_metric_module": "distances.hyperbolic_distance",
+    "patched_reproduces_trainer_backup_differing_items": 0,
+    "patched_reproduces_trainer_backup_tokens_match": true,
+    "patched_reproduces_trainer_backup_same_l3": 1.0,
+    "patched_vs_framework_sid_differing_items": 182,
+    "original_vs_trainer_backup_differing_items": 182,
+    "finding": "Changing only the candidate copy's distances.DEFAULT to hyperbolic_lorentz makes export_check build RQVAE with distances.hyperbolic_distance and reproduce the trainer hyperbolic SID backup with 0 differing items; original tree built RQVAE with distances.distance (Euclidean) and differed from the trainer backup by 182 items. This confirms the v75 overwrite root cause and the candidate-level fix without touching framework tools."
+  },
+  "regression_requirement_note": "Any future MotifGraphSID candidate that selects a non-default distance metric must set distances.DEFAULT to that selected metric in its own tree (and/or ensure the export model receives the injected metric) so tools.stage2_identity.export_check rebuilds the same tokenizer; tests must assert build_distance()/export-check-built model distance module equals the selected metric and export reproduction matches trainer SID."
+}
