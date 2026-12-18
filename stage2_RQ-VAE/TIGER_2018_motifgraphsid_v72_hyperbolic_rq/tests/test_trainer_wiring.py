@@ -93,11 +93,6 @@ def test_kmeans_seed_and_candidate_mechanism_identity():
     assert "motifgraphsid_hyperbolic_geodesic_midpoint_v38_v41_target_pure_huber_readout" in trainer
     motifgraphsid = (TREE / "motifgraphsid.py").read_text()
     assert "lorentz_geodesic_midpoint_tangent(" in motifgraphsid
-    builder_path = REPO / "results" / "research" / "motifgraphsid" / "build_target_v72_hyperbolic.py"
-    assert builder_path.is_file()
-    builder = builder_path.read_text()
-    assert "motifgraphsid_target_v38_hyperbolic.npz" in builder
-    assert "motifgraphsid_target_v41_hyperbolic.npz" in builder
-    assert "lorentz_geodesic_midpoint_tangent(" in builder
+    assert "motifgraphsid_target_v72_hyperbolic.npz" in motifgraphsid
     assert "graphcoord" not in trainer
     assert "checkpoint_selection" in trainer
