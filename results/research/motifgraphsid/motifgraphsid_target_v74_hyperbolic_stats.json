@@ -1,0 +1,44 @@
+{
+  "schema": "genrec.motifgraphsid.v74_hadamard_tangent_isometry_v41_target_stats/1",
+  "method": "fixed normalized 32x32 Hadamard orthogonal tangent isometry Q=H_32/sqrt(32), H_32=H_2^{tensor5}; row-wise Q t on valid rows, invalid rows zero",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target_v74_hyperbolic.npz",
+  "target_sha256": "7a1f3c3b74c88a4b50b9908d095fb31dc3ff007970e150bda0adaf9d9e3a5f89",
+  "content_digest": "1acb48a79bb69b122ed121cde47b841620cf177a640ae4ec30483f6c7cd56dc0",
+  "inputs": {
+    "v41_path": "results/research/motifgraphsid/motifgraphsid_target_v41_hyperbolic.npz",
+    "v41_sha256": "4e829b73bb928dda15e40e5b2740f9c5bb0464ff100ac8ad4df4b4a117eec574",
+    "v41_content_digest": "e4479b62f527234f6ea7000043aa6cdb1e354ba60c4c03374d929884ea2538e4"
+  },
+  "valid_count": 9885,
+  "items": 9922,
+  "coverage": 0.9962709131223544,
+  "target_space": "hyperbolic_tangent",
+  "curvature": 1.0,
+  "transform": {
+    "matrix": "Q=H_32/sqrt(32), H_32=H_2^{tensor5}, H_2=[[1,1],[1,-1]]",
+    "dim": 32,
+    "trainable_parameters": 0,
+    "orthogonality_max_abs_error": 1.1102230246251565e-16,
+    "entry_abs": 0.17677669529663692,
+    "deterministic_no_grad": true
+  },
+  "orientation_vs_v41": {
+    "itemwise_cosine_mean": 0.0060653969838482934,
+    "is_identity": false,
+    "top10_neighbor_overlap": 1.0,
+    "top10_neighbor_overlap_note": "exact neighbor sets preserved up to float roundoff"
+  },
+  "hyperbolic_distance_check": {
+    "sample_pairs_from_first_valid_rows": 128,
+    "max_abs_error": 1.9604432854869458e-08,
+    "eps": 1e-06
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.036701902747154236,
+    "effective_rank": 24.599995873208425,
+    "top1_variance_fraction": 0.07473433282289378
+  }
+}

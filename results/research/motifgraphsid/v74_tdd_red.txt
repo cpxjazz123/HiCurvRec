@@ -1,0 +1,29 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_hadamard_isometry_tangent_transform_preserves_norms_inner_products_and_hyperbolic_distance _
+
+    def test_hadamard_isometry_tangent_transform_preserves_norms_inner_products_and_hyperbolic_distance():
+        torch.manual_seed(174)
+        eye = torch.eye(M.COORD_DIM)
+>       q = M.hadamard_isometry_tangent(eye).T
+E       AttributeError: module 'motifgraphsid' has no attribute 'hadamard_isometry_tangent'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v74_hyperbolic_rq/tests/test_motifgraphsid_grad.py:1026: AttributeError
+______________ test_kmeans_seed_and_candidate_mechanism_identity _______________
+
+    def test_kmeans_seed_and_candidate_mechanism_identity():
+        source = (TREE / "model" / "layers.py").read_text()
+        assert "random_state=42" in source
+        trainer = (TREE / "train_rqvae.py").read_text()
+        assert "HyperbolicTarget(" in trainer
+        assert "structure_distillation_loss(" in trainer
+        assert " = residual_unit_shell_hyperbolic_structure_distillation_loss(" not in trainer
+        assert " = active_prototype_residual_unit_shell_hyperbolic_structure_distillation_loss(" not in trainer
+>       assert "TIGER_2018_motifgraphsid_v74_hyperbolic_rq" in trainer
+E       assert 'TIGER_2018_motifgraphsid_v74_hyperbolic_rq' in '"""TIGER + MotifGraphSID stop-gradient prototype hyperbolic view fusion (v25).\n\nThe four MotifGraphSID motif diffus...must be launched by tools/stage2_runtime/launcher.py")\n\n\nif __name__ == "__main__":\n    _launch_via_torchrun()\n\n'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v74_hyperbolic_rq/tests/test_trainer_wiring.py:92: AssertionError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v74_hyperbolic_rq/tests/test_motifgraphsid_grad.py::test_hadamard_isometry_tangent_transform_preserves_norms_inner_products_and_hyperbolic_distance - AttributeError: module 'motifgraphsid' has no attribute 'hadamard_isometry_tangent'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v74_hyperbolic_rq/tests/test_trainer_wiring.py::test_kmeans_seed_and_candidate_mechanism_identity - assert 'TIGER_2018_motifgraphsid_v74_hyperbolic_rq' in '"""TIGER + MotifGraphSID stop-gradient prototype hyperbolic view fusion (v25).\n\nThe four MotifGraphSID motif diffus...must be launched by tools/stage2_runtime/launcher.py")\n\n\nif __name__ == "__main__":\n    _launch_via_torchrun()\n\n'
+2 failed in 4.26s

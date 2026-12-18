@@ -212,3 +212,30 @@ whether v41's SID/Stage3 semantics are invariant to target orientation/isometry.
    target rotations/interpolations. If it preserves/near-preserves v41
    semantics, record orientation-invariance evidence and use it only to inform
    a later explicit hierarchy-balance mechanism, not to retune seeds.
+
+## Built target and TDD verification (completed)
+
+- Builder: `results/research/motifgraphsid/build_target_v74_hyperbolic.py`;
+  stats: `results/research/motifgraphsid/motifgraphsid_target_v74_hyperbolic_stats.json`;
+  target: `results/research/motifgraphsid/motifgraphsid_target_v74_hyperbolic.npz`.
+- Target sha256 `7a1f3c3b74c88a4b50b9908d095fb31dc3ff007970e150bda0adaf9d9e3a5f89`,
+  content digest `1acb48a79bb69b122ed121cde47b841620cf177a640ae4ec30483f6c7cd56dc0`;
+  valid rows `9885/9922`; coverage `.9962709`; target space
+  `hyperbolic_tangent`; curvature `1.0`; norm mean `1.0`, range
+  `[0.99999988, 1.00000012]`; mean pairwise cosine `.036702`; effective rank
+  `24.600`; top-1 variance fraction `.074734`.
+- Transform verification: orthogonality max abs error `1.11e-16`, entry
+  magnitude `1/sqrt(32)=0.1767767`, deterministic no-grad; itemwise cosine to
+  v41 mean `.006065` (not identity orientation); top-10 neighbor overlap with
+  v41 = `1.0`; sample c=1 hyperbolic pairwise distance max abs error
+  `1.96e-8` over the first 128 valid rows.
+- Candidate tree `stage2_RQ-VAE/TIGER_2018_motifgraphsid_v74_hyperbolic_rq/`
+  copied from v41 with `ARM_NAME=v74`, pure-Huber `structure_distillation_loss`
+  readout only, `hadamard_isometry_tangent` helper active, new target constants
+  bound; config/model/layers/Sinkhorn path byte-identical to v41; source
+  absolute-path scan clean.
+- TDD red evidence (`v74_tdd_red.txt`): 2 targeted failures before
+  implementation (`AttributeError: hadamard_isometry_tangent`; v74 ARM not yet
+  wired). Targeted green: 3 passed in 5.15s
+  (`v74_tdd_green_targeted.txt`). Full v74 suite: **53 passed in 65.06s**
+  (`v74_pytest_full.txt`; math + grad + wiring + two-rank gloo DDP).
