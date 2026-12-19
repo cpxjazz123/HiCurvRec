@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.motifgraphsid.stage2_metrics_v97/1",
+  "arm": "TIGER_2018_motifgraphsid_v97_hyperbolic_rq",
+  "label": "MotifGraphSID_v97_hyperbolic_attention_weighted_logit_consensus_prototype_support_lorentz_to_lorentz_consistency_v3_target_pure_huber_RQVae_readout_1000ep_4card_baseline_recipe",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v97_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_view_fusion_attention_weighted_logit_consensus_prototype_support_lorentz_to_lorentz_consistency_dual_geometry",
+    "source_digest": "b88d181a23a322af7aa820646d365802d5cabbb9175eceea2c4c302380b76168",
+    "git_commit": "4245ef2a5209a04fff925a73a0606edf7635c6e6"
+  },
+  "run_id": "stage2_8416ff85b4654712bd8b6e58a2226c35",
+  "stage2_run_id": "stage2_8416ff85b4654712bd8b6e58a2226c35",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8416ff85b4654712bd8b6e58a2226c35/TIGER_2018_motifgraphsid_v97_hyperbolic_rq/result/item_sids.json",
+    "sha256": "48988bf06f190006681b191d1be79d7fa2ed16a4020a8e0ba98aa7cbc9e831b2"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8416ff85b4654712bd8b6e58a2226c35/TIGER_2018_motifgraphsid_v97_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "48988bf06f190006681b191d1be79d7fa2ed16a4020a8e0ba98aa7cbc9e831b2",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 5.654637636405537,
+    "L2": 11.78323466201389,
+    "L3": 13.158572831747971
+  },
+  "conditional_g3_bits": 1.375338169734082,
+  "l3_refinement_gain_bits": 1.375338169734082,
+  "l1_hard_er": 0.8325932504440497,
+  "l1_positive_hit_rate": 0.16740674955595028,
+  "l1_negative_hit_probability": 0.023877026022276288,
+  "l1_distinct": 65,
+  "distinct_l2_prefixes": 5037,
+  "distinct_l3_triples": 9437,
+  "distinct_full": 9922,
+  "l1_collision": 0.993448901431163,
+  "l2_collision": 0.4923402539810522,
+  "l3_collision": 0.04888127393670627,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    65,
+    5037,
+    9437
+  ],
+  "max_bucket": [
+    532,
+    79,
+    13
+  ],
+  "max_bucket_by_level": [
+    532,
+    79,
+    13
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      4147,
+      589,
+      322
+    ],
+    "expected_negative_mass_by_level": [
+      591.4816886238282,
+      11.412774221215441,
+      0.6240054072620749
+    ],
+    "positive_hit_rates_by_level": [
+      0.16740674955595028,
+      0.023776844824802197,
+      0.012998546746326497
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.023877026022276288,
+      0.00046071266838428233,
+      2.518994862191486e-05
+    ],
+    "l1_positive_hit_rate": 0.16740674955595028,
+    "l1_negative_hit_probability": 0.023877026022276288,
+    "l1_hard_er": 0.8325932504440497,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.04888127393670627,
+    "raw_unique": 9437,
+    "raw_total": 9922,
+    "structure_loss": 0.000350507783878129,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.007009525317698717,
+    "audit_swap_delta": 5.384301766753197e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "acc71b858c24db7b2feb9c6764032aa011fe82eb91a291e83168eeb803907925",
+    "head_sha256": "7afa038ca65d20213203aa0bf0b2f21c2ac88455ed8327b293fc24be9cf7002e",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v97_hyperbolic.npz",
+    "target_sha256": "d7feb7f7cd372f43deba4d24d657230b1370a6333b316a6244d831a2c82d709a",
+    "target_digest": "501171479653c92e099fe6e3ed87e2aaf2227f31b3a950bb4a85e56c5cf1548c",
+    "target_coverage": 0.9962709131223544
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "b88d181a23a322af7aa820646d365802d5cabbb9175eceea2c4c302380b76168",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; l1_negative_hit_probability uses raw L1 bucket counts; max_bucket_by_level over SID prefixes.",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. v97 mechanism: v3 dual-geometry base (full-catalog Euclidean CE + stop-gradient Lorentz prototype CE) with a single directed attention-weighted hyperbolic logit-consensus prototype-support consistency term at fixed unit weight 1.0: detached per-view Lorentz prototype logits over the valid prototype catalog 9885 aggregated by detached normalized attention weights in logit space before one softmax teacher, aligned to live fused anchor Lorentz prototype student over the same self-excluded support reusing live stop-gradient prototype logits; teacher/views/attention/fused prototypes detached, consistency gradients only live fused anchor rows; stop-gradient prototype CE boundary unchanged; no confidence weighting, no mixture budget, no additional v82/v84/v85 support/cross terms and no v88 main-CE self-exclusion changes; frozen v97 unit fused target; Stage2 readout is exact v3 pure Huber structure_distillation_loss (no residual/prototype/target-consensus term), w=0.05.",
+  "read_stage3_scores": false
+}
