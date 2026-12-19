@@ -1,0 +1,103 @@
+{
+  "schema": "genrec.motifgraphsid.hyperbolic_view_fusion_v106_attention_weighted_reverse_consensus_and_per_view_lorentz_prototype_label_ce_dual_geometry_target_stats/1",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target_v106_hyperbolic.npz",
+  "target_sha256": "07fb592c03c09cf605b4769da5cf2a07d85f1b16dceb2c5edd7b4aab057f56aa",
+  "content_digest": "33104f252430c0b18c7e2fb7e87c6294c54ae1f2d423bf84eea7652ed29610c0",
+  "base_target": {
+    "path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+    "sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+    "content_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+  },
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "heldout_events": 24772,
+  "second_order": 0.5,
+  "views": {
+    "P4": {
+      "operator_nnz": 10057200,
+      "nonempty_rows": 9885,
+      "edge_weight_sum": 1529579286.0,
+      "view_norm_mean": 0.02008403092622757
+    },
+    "K1,3": {
+      "operator_nnz": 10057192,
+      "nonempty_rows": 9883,
+      "edge_weight_sum": 2134409304.0,
+      "view_norm_mean": 0.022484101355075836
+    },
+    "C4": {
+      "operator_nnz": 9846200,
+      "nonempty_rows": 9416,
+      "edge_weight_sum": 12422336.0,
+      "view_norm_mean": 0.01475976500660181
+    }
+  },
+  "context_items": 9885,
+  "target_space": "hyperbolic_tangent",
+  "curvature": 1.0,
+  "fusion": {
+    "events": 24734,
+    "dropped_events": 38,
+    "catalog": 9913,
+    "prototype_catalog": 9885,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "candidate_table": true,
+    "stop_gradient_prototypes": true,
+    "reverse_consensus_consistency": true,
+    "reverse_consensus_consistency_weight": 1.0,
+    "reverse_consensus_consistency_space": "full_catalog_euclidean_logits",
+    "reverse_consensus_consistency_teacher_aggregation": "attention_weighted_probability_mean",
+    "attention_weighted_reverse_consensus_consistency_dual_geometry": true,
+    "attention_weighted_teacher": true,
+    "teacher_attention_detached": true,
+    "live_attention_teacher_gradient": false,
+    "logit_consensus_teacher": false,
+    "reverse_consensus_self_exclusion": false,
+    "consistency_budget_weight": 1.0,
+    "confidence_weighted_reverse_consensus_consistency": false,
+    "v3_base_without_attention_reverse_consensus": true,
+    "cross_geometry_consistency": false,
+    "per_view_lorentz_prototype_label_ce": true,
+    "per_view_lorentz_prototype_label_ce_weight": 1.0,
+    "per_view_lorentz_prototype_label_ce_average": "uniform_over_available_views",
+    "per_view_prototype_stop_gradient": true,
+    "per_view_attention_used": false,
+    "protected_v3_v41_base_unchanged": true,
+    "self_exclusion_euclidean": false,
+    "self_exclusion_prototype": true,
+    "prototype_weight": 1.0,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_attention_weighted_reverse_consensus_and_per_view_lorentz_prototype_label_ce_dual_geometry",
+    "curvature": 1.0,
+    "initial_loss": 27.32922622648305,
+    "final_loss": 24.530951582547484,
+    "training_top1": 0.0386512492924719,
+    "training_top5": 0.1123150319398399,
+    "training_top10": 0.15052154928438585,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.026419063802241374,
+    "outer_validation_top5": 0.07549459885908484,
+    "outer_validation_top10": 0.09802969616053728
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.14983408153057098,
+    "effective_rank": 12.405906338548219,
+    "top1_variance_fraction": 0.16850525368268943
+  },
+  "device": "cuda:0"
+}
