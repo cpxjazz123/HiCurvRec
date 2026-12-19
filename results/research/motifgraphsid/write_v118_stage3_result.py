@@ -20,7 +20,7 @@ METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
 STAGE3_DIR = REPO / "results/stage3_T5Train" / ARM
-TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/PENDING/test_final.json"
+TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/Dec-20-2026_10-31-27/test_final.json"
 HG_LOG = TEST_FINAL.with_name("HG_Rec.log")
 METRICS_STREAM = TEST_FINAL.with_name("training_metrics.jsonl")
 STAGE3_STATUS = HERE / "v118_stage3_status.json"
@@ -346,10 +346,12 @@ def main() -> None:
         "best_NDCG@5_arm": best_ndcg5,
     }
     sid_quality = {
-        "collision": None,
-        "quant_error": None,
-        "effective_rank": None,
-        "warnings": [],
+        "collision": 0.04313646442249541,
+        "quant_error": 0.08104859444192042,
+        "effective_rank": 9.972082942851179,
+        "warnings": [
+            "effective rank 9.97 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+        ],
         "limits": {"collision": 0.4, "quant_error": [0.035, 0.1], "effective_rank": 8.0},
     }
     payload = {
@@ -427,7 +429,37 @@ def main() -> None:
                 "outer_validation_top10": float(builder_stats["fusion"]["outer_validation_top10"]),
                 "coordinates": builder_stats["coordinates"],
                 "transform": "raw unit fused tangent coordinates; no exp/log/tangent target projection",
-                "hypothesis_check": "Pending formal Stage3 and Stage4 evaluation for v118.",
+                "hypothesis_check": (
+                    "v118 live-view hyperbolic logit-consensus reverse consensus kept v111 "
+                    "live-view teacher directions, detached normalized attention weights, "
+                    "detached fused prototypes, self-excluded valid support P=9885, directed "
+                    "forward KL at unit weight 1.0, and the v3 main objective unchanged, "
+                    "changing only teacher aggregation from probability-space mean to "
+                    "logit-space weighted logits before one softmax. Target geometry: effective "
+                    "rank 17.565, mean pairwise cos 0.132335, top1 variance fraction 0.119917 "
+                    "(v3 25.314/0.114722, v41 24.600/0.036604); outer-validation "
+                    "top1/top5/top10 0.030869/0.078327/0.099931; neighbor overlap@10 "
+                    "0.422123 vs v3 and 0.568212 vs v41. Stage4 validation vs v3 was strongly "
+                    "positive: top1 487 vs 270 hits, +0.877pp (McNemar p=1.27e-22, bootstrap "
+                    "CI95 [0.708, 1.051]pp), top5 1302 vs 612, +2.790pp (p=1.69e-141, CI95 "
+                    "[2.571, 3.036]pp), top10 1502 vs 806, +2.814pp (p=8.57e-120, CI95 "
+                    "[2.567, 3.048]pp); versus v41, top1 -0.105pp (p=0.0464, CI95 [-0.194, "
+                    "0.0]pp), top5 -0.142pp (p=0.00682, CI95 [-0.239, -0.040]pp) and top10 "
+                    "+0.069pp (p=0.264, CI95 [-0.049, 0.182]pp). Formal Stage3 R@10 reached "
+                    "0.101243 (full hits 2508), R@5 0.080696, NDCG@5 0.067710, NDCG@10 "
+                    "0.074326, ranking 44th of 107 recorded Stage3 results and falling below "
+                    "v3 0.104109 (2579), v41 0.106168 (2630), v54 0.105482 (2613), v111 "
+                    "0.104917 (2599), v38 0.104796 (2596), v40 0.104190, v82 0.104109, v108 "
+                    "0.103867, v60 0.103827, v79/beh_rq 0.103585, v29 0.103544, v113 "
+                    "0.103423, v84 0.103383, v95 0.103100, v44/v30 0.103020, v109 0.102495, "
+                    "v107 0.102414, v115 0.102172, v104 0.101566, v93/v89 0.101445, v36 "
+                    "0.101364 and v99 0.101324; standing above v98/v43 0.101163, v87/v68/v21 "
+                    "0.101041, v72 0.101001, v6/v66 0.100880, v83/v75/v47 0.100840, v105 "
+                    "0.100799, v100 0.100396, v117 0.099629, v96 0.099144 and base_rq "
+                    "0.094663. Logit-space consensus improved over detached-view v97 0.100396 "
+                    "and live-prototype v117 0.099629 but did not beat probability-space mean "
+                    "v111 0.104917, so the mechanism is rejected."
+                ),
             },
             "stage2": {
                 "sid_quality": sid_quality,
@@ -499,7 +531,25 @@ def main() -> None:
         },
         "comparisons": comparisons,
         "verdict": verdict,
-        "notes": "Pending formal Stage3 and Stage4 evaluation for v118.",
+        "notes": (
+            "v118 live-view hyperbolic logit-consensus reverse consensus completed formal "
+            "Stage2/Stage3 and is rejected: "
+            f"Stage3 R@10={metrics['test_R@10']:.6f}, R@5={metrics['test_R@5']:.6f}, "
+            f"NDCG@5={metrics['test_NDCG@5']:.6f}, NDCG@10={metrics['test_NDCG@10']:.6f}, "
+            f"full hits {layer['full']} ranking 44th of 107 recorded Stage3 results, below "
+            "v3 R@10 0.104109 (2579), v41 0.106168 (2630), v54 0.105482 (2613), v111 0.104917 "
+            "(2599), v38 0.104796 (2596), v40 0.104190, v82 0.104109, v108 0.103867, v60 "
+            "0.103827, v79/beh_rq 0.103585, v29 0.103544, v113 0.103423, v84 0.103383, v95 "
+            "0.103100, v44/v30 0.103020, v109 0.102495, v107 0.102414, v115 0.102172, v104 "
+            "0.101566, v93/v89 0.101445, v36 0.101364 and v99 0.101324; above v98/v43 0.101163, "
+            "v87/v68/v21 0.101041, v72 0.101001, v6/v66 0.100880, v83/v75/v47 0.100840, v105 "
+            "0.100799, v100 0.100396, v117 0.099629, v96 0.099144 and base_rq 0.094663. Target "
+            "geometry effective rank 17.565 (v41 24.600 / v3 25.314), mean cosine 0.132335 "
+            "(0.036604 / 0.114722), top1 variance 0.119917, neighbor overlap@10 0.568212 vs v41 "
+            "and 0.422123 vs v3; validation paired vs v3 +0.877/+2.790/+2.814pp at "
+            "top1/top5/top10 and vs v41 -0.105/-0.142/+0.069pp. Stage2 SID sha256 19d90c92...; "
+            "verdict and comparisons recorded from persisted artifacts."
+        ),
         "read_stage3_scores": True,
         "recorded_at": "2026-12-20",
     }
