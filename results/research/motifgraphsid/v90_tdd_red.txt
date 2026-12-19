@@ -1,0 +1,75 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_v90_dual_geometry_mixture_loss_exact_weights_and_stop_gradient ______
+
+    def test_v90_dual_geometry_mixture_loss_exact_weights_and_stop_gradient():
+        torch.manual_seed(900)
+        n = 9
+        fused = torch.nn.functional.normalize(
+            torch.randn(n, M.COORD_DIM), dim=-1
+        ).requires_grad_(True)
+        candidates = torch.nn.Parameter(torch.randn(n, M.COORD_DIM))
+        views = [
+            torch.nn.functional.normalize(torch.randn(n, M.COORD_DIM), dim=-1).requires_grad_(True)
+            for _ in range(3)
+        ]
+        attention = torch.softmax(torch.randn(n, 3), dim=1).requires_grad_(True)
+        anchors = torch.tensor([3, 4, 5])
+        prototype_ids = torch.tensor([0, 1, 2, 3, 4, 5, 6])
+    
+>       loss = M.dual_geometry_attention_reverse_consensus_mixture_loss(
+            fused, views, attention, candidates, anchors, prototype_ids
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'dual_geometry_attention_reverse_consensus_mixture_loss'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v90_hyperbolic_rq/tests/test_v90_dual_geometry_attention_consensus_mixture.py:31: AttributeError
+_____________ test_v90_dual_geometry_mixture_training_reduces_loss _____________
+
+    def test_v90_dual_geometry_mixture_training_reduces_loss():
+        rng = np.random.default_rng(900)
+        n = 24
+        views = [rng.normal(size=(n, M.VIEW_DIM)).astype(np.float32) for _ in range(3)]
+        valid = [np.ones(n, dtype=bool) for _ in range(3)]
+        anchors = np.arange(16, 24, dtype=np.int64)
+        targets = np.arange(8, 16, dtype=np.int64)
+        fusion, candidates, stats = (
+>           M.train_dual_geometry_attention_reverse_consensus_mixture_dual_geometry_view_fusion(
+                views,
+                valid,
+                anchor_ids=anchors,
+                target_ids=targets,
+                full_catalog_ids=np.arange(n, dtype=np.int64),
+                prototype_catalog_ids=np.arange(20, dtype=np.int64),
+                epochs=25,
+                batch_size=8,
+                lr=5e-3,
+                weight_decay=0.0,
+                seed=900,
+                device="cpu",
+            )
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'train_dual_geometry_attention_reverse_consensus_mixture_dual_geometry_view_fusion'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v90_hyperbolic_rq/tests/test_v90_dual_geometry_attention_consensus_mixture.py:74: AttributeError
+_____________ test_v90_active_trainer_identity_and_target_binding ______________
+
+    def test_v90_active_trainer_identity_and_target_binding():
+>       assert T.ARM_NAME == "TIGER_2018_motifgraphsid_v90_hyperbolic_rq"
+E       AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+E         
+E         - TIGER_2018_motifgraphsid_v90_hyperbolic_rq
+E         ?                            -
+E         + TIGER_2018_motifgraphsid_v89_hyperbolic_rq
+E         ?                           +
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v90_hyperbolic_rq/tests/test_v90_dual_geometry_attention_consensus_mixture.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v90_hyperbolic_rq/tests/test_v90_dual_geometry_attention_consensus_mixture.py::test_v90_dual_geometry_mixture_loss_exact_weights_and_stop_gradient - AttributeError: module 'motifgraphsid' has no attribute 'dual_geometry_attention_reverse_consensus_mixture_loss'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v90_hyperbolic_rq/tests/test_v90_dual_geometry_attention_consensus_mixture.py::test_v90_dual_geometry_mixture_training_reduces_loss - AttributeError: module 'motifgraphsid' has no attribute 'train_dual_geometry_attention_reverse_consensus_mixture_dual_geometry_view_fusion'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v90_hyperbolic_rq/tests/test_v90_dual_geometry_attention_consensus_mixture.py::test_v90_active_trainer_identity_and_target_binding - AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+  
+  - TIGER_2018_motifgraphsid_v90_hyperbolic_rq
+  ?                            -
+  + TIGER_2018_motifgraphsid_v89_hyperbolic_rq
+  ?                           +
+3 failed in 4.70s
