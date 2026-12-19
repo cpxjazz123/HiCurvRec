@@ -12,15 +12,15 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ARM = "TIGER_2018_motifgraphsid_v109_hyperbolic_rq"
-RUN_ID = "PENDING"
+RUN_ID = "stage2_9d7a15b6cd47454d9a42156fd1ff0177"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM
 SID = RUN / "result/item_sids.json"
-SID_SHA = "PENDING"
+SID_SHA = "a471e15de3f8bef54683be5cf1c8acde70e3b83f1993e661f8354dcbb909efe7"
 METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
 STAGE3_DIR = REPO / "results/stage3_T5Train" / ARM
-TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/PENDING/test_final.json"
+TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/Dec-20-2026_02-32-57/test_final.json"
 HG_LOG = TEST_FINAL.with_name("HG_Rec.log")
 METRICS_STREAM = TEST_FINAL.with_name("training_metrics.jsonl")
 STAGE3_STATUS = HERE / "v109_stage3_status.json"
@@ -344,11 +344,11 @@ def main() -> None:
         "best_NDCG@5_arm": best_ndcg5,
     }
     sid_quality = {
-        "collision": 0.045051400927232366,
-        "quant_error": 0.08115349746331936,
-        "effective_rank": 10.243926477858183,
+        "collision": 0.03336020963515418,
+        "quant_error": 0.0968899733595876,
+        "effective_rank": 13.557606571957095,
         "warnings": [
-            "effective rank 10.24 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+            "effective rank 13.56 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
         ],
         "limits": {"collision": 0.4, "quant_error": [0.035, 0.1], "effective_rank": 8.0},
     }
@@ -426,26 +426,26 @@ def main() -> None:
                 "coordinates": builder_stats["coordinates"],
                 "transform": "raw unit fused tangent coordinates; no exp/log/tangent target projection",
                 "hypothesis_check": (
-                    "Attention-weighted Lorentz hyperbolic reverse consensus without the "
-                    "Euclidean reverse-consensus branch preserved the unit-norm raw fused "
-                    "target and pure-Huber readout geometry (effective rank 18.744, mean "
-                    "pairwise cos 0.12872, outer-validation top10 0.100295). Stage4 validation "
-                    "versus v3 was strongly positive: top1 490 vs 270 hits, +0.889pp (McNemar "
-                    "p=3.46e-23, bootstrap CI95 [0.720, 1.063]pp), top5 1321 vs 612, +2.866pp "
-                    "(p=8.91e-149, CI95 [2.636, 3.117]pp), top10 1516 vs 806, +2.871pp "
-                    "(p=5.71e-124, CI95 [2.620, 3.097]pp). Versus v41 mixed: top1 490 vs 513, "
-                    "-0.093pp (p=0.0451, CI95 [-0.174, -0.008]pp), top5 1321 vs 1337, -0.065pp "
-                    "(p=0.247, CI95 [-0.166, 0.036]pp), top10 1516 vs 1485, +0.125pp "
-                    "(p=0.0288, CI95 [0.012, 0.230]pp). Target geometry was much more "
-                    "anisotropic than v41/v3 (effective rank 18.744 vs v41 24.600 and v3 "
-                    "25.314; mean cos 0.12872 vs 0.03660/0.11472; neighbor overlap@10 0.613314 "
-                    "vs v41 and 0.445172 vs v3). Formal Stage3 R@10 reached 0.103867 (full hits "
-                    "2573), R@5 0.083643, NDCG@10 0.076164, below v3 0.104109 (2579), v38 "
-                    "0.104796 (2596), and v41 0.106168 (2630), while above beh_rq 0.103585, v79 "
-                    "0.103584, v95 0.103100, v92 0.102495 and v107 0.102414. Removing the "
-                    "Euclidean reverse branch improved validation top10 over v41 but the "
-                    "over-concentrated target and Stage3 R@10 below v3/v38/v41 keep the "
-                    "mechanism rejected."
+                    "Attention-weighted dual-geometry reverse consensus (v41 Euclidean plus "
+                    "v108 hyperbolic branches at equal unit weight) preserved the unit-norm raw "
+                    "fused target and pure-Huber readout geometry (effective rank 24.989, mean "
+                    "pairwise cos 0.03603, outer-validation top10 0.096047). Stage4 validation "
+                    "versus v3 was strongly positive: top1 483 vs 270 hits, +0.861pp (McNemar "
+                    "p=3.55e-22, bootstrap CI95 [0.691, 1.035]pp), top5 1331 vs 612, +2.907pp "
+                    "(p=3.92e-162, CI95 [2.672, 3.142]pp), top10 1481 vs 806, +2.729pp "
+                    "(p=8.67e-122, CI95 [2.490, 2.968]pp). Versus v41 nearly matched: top1 483 "
+                    "vs 513, -0.121pp (p=5.30e-6, CI95 [-0.174, -0.069]pp), top5 1331 vs 1337, "
+                    "-0.024pp (p=0.405, CI95 [-0.073, 0.020]pp), top10 1481 vs 1485, -0.016pp "
+                    "(p=0.708, CI95 [-0.081, 0.044]pp). Target geometry matched v41 "
+                    "(effective rank 24.989 vs v41 24.600 and v3 25.314; mean cos 0.03603 vs "
+                    "0.03660/0.11472; neighbor overlap@10 0.849456 vs v41 and 0.476769 vs v3). "
+                    "Formal Stage3 R@10 reached 0.102495 (full hits 2539), R@5 0.083118, "
+                    "NDCG@10 0.076777, below v3 0.104109 (2579), v38 0.104796 (2596), v41 "
+                    "0.106168 (2630), beh_rq 0.103585, v79 0.103584, v95 0.103100 and v108 "
+                    "0.103867, while above v107 0.102414, v104 0.101566, v105 0.100799, v106 "
+                    "0.100032 and v94 0.102333. Restoring the Euclidean branch recovered v41 "
+                    "target geometry and validation top5/top10, but Stage3 R@10 stayed below "
+                    "v3/v41, so the mechanism is rejected."
                 ),
             },
             "stage2": {
@@ -519,17 +519,18 @@ def main() -> None:
         "comparisons": comparisons,
         "verdict": verdict,
         "notes": (
-            "v108 attention-weighted hyperbolic reverse consensus (v41 minus the Euclidean "
-            "reverse-consensus branch) completed formal Stage2/Stage3 and is rejected: "
+            "v109 attention-weighted dual-geometry reverse consensus (v41 Euclidean plus v108 "
+            "hyperbolic branches) completed formal Stage2/Stage3 and is rejected: "
             f"Stage3 R@10={metrics['test_R@10']:.6f}, R@5={metrics['test_R@5']:.6f}, "
             f"NDCG@10={metrics['test_NDCG@10']:.6f}, full hits {layer['full']} below v3 R@10 "
-            "0.104109 (2579), v38 0.104796 (2596), and v41 0.106168 (2630); above beh_rq "
-            "0.103585, v79 0.103584, v95 0.103100, v92 0.102495 and v107 0.102414. Target "
-            "geometry effective rank 18.744 (v41 24.600 / v3 25.314), mean cosine 0.12872 "
-            "(0.03660 / 0.11472), neighbor overlap@10 0.613314 vs v41 and 0.445172 vs v3; "
-            "validation paired vs v3 +0.889/+2.866/+2.871pp at top1/top5/top10 and vs v41 "
-            "-0.093/-0.065/+0.125pp. Stage2 SID sha256 c55b98b3...; verdict and comparisons "
-            "recorded from persisted artifacts."
+            "0.104109 (2579), v38 0.104796 (2596), v41 0.106168 (2630), beh_rq 0.103585, v79 "
+            "0.103584, v95 0.103100 and v108 0.103867; above v107 0.102414, v104 0.101566, "
+            "v105 0.100799, v106 0.100032 and v94 0.102333. Target geometry effective rank "
+            "24.989 (v41 24.600 / v3 25.314), mean cosine 0.03603 (0.03660 / 0.11472), "
+            "neighbor overlap@10 0.849456 vs v41 and 0.476769 vs v3; validation paired vs v3 "
+            "+0.861/+2.907/+2.729pp at top1/top5/top10 and vs v41 -0.121/-0.024/-0.016pp. "
+            "Stage2 SID sha256 a471e15d...; verdict and comparisons recorded from persisted "
+            "artifacts."
         ),
         "read_stage3_scores": True,
         "recorded_at": "2026-12-20",
