@@ -1,0 +1,117 @@
+[build-v91] nodes=9922 prefix_edges=95175 events=24772 catalog=9913 device=cuda:0
+[build-v3] motif weights 76.22s
+[build-v3] view=P4 op_nnz=10057200 nonempty=9885 svd=6.7s
+[build-v3] view=K1,3 op_nnz=10057192 nonempty=9883 svd=2.6s
+[build-v3] view=C4 op_nnz=9846200 nonempty=9416 svd=2.7s
+[build-v91] context_items=9885/9922
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=1 loss=18.218270
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=10 loss=17.754351
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=20 loss=17.407027
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=30 loss=17.164034
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=40 loss=16.984315
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=50 loss=16.836564
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=60 loss=16.735475
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=70 loss=16.622162
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=80 loss=16.537901
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=90 loss=16.500965
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=100 loss=16.456398
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=110 loss=16.398438
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=120 loss=16.390105
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=130 loss=16.382325
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=140 loss=16.351953
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=150 loss=16.348214
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=160 loss=16.312094
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=170 loss=16.285763
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=180 loss=16.250995
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=190 loss=16.239450
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=200 loss=16.214003
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=210 loss=16.176785
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=220 loss=16.165888
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=230 loss=16.125201
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=240 loss=16.116869
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=250 loss=16.073210
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=260 loss=16.032769
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=270 loss=16.011776
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=280 loss=16.006539
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=290 loss=15.989483
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=300 loss=15.954065
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=310 loss=15.924638
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=320 loss=15.938827
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=330 loss=15.916537
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=340 loss=15.890127
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=350 loss=15.858825
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=360 loss=15.832301
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=370 loss=15.825183
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=380 loss=15.815676
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=390 loss=15.782094
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=400 loss=15.766973
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=410 loss=15.753757
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=420 loss=15.739260
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=430 loss=15.722639
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=440 loss=15.701036
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=450 loss=15.691808
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=460 loss=15.668908
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=470 loss=15.654829
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=480 loss=15.620241
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=490 loss=15.637228
+[v91-self-excluded-dual-geometry-attn-mixture] epoch=500 loss=15.615469
+{
+  "target_sha256": "4efd509de83c4786f0e51ac14f57be1f497b55ad44e780932048bcb3270a1b26",
+  "content_digest": "475575009f705349e659aecc52bd885dd02c1460cdbfe5c39241c196829ea632",
+  "fusion": {
+    "events": 24734,
+    "dropped_events": 38,
+    "catalog": 9913,
+    "prototype_catalog": 9885,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "candidate_table": true,
+    "stop_gradient_prototypes": true,
+    "reverse_consensus_consistency": true,
+    "reverse_consensus_consistency_weight": 1.0,
+    "reverse_consensus_consistency_space": "dual_geometry_mixture_full_catalog_minus_self_euclidean_and_prototype_lorentz_hyperbolic_logits",
+    "reverse_consensus_consistency_teacher_aggregation": "attention_weighted_probability_mean",
+    "dual_geometry_attention_reverse_consensus_mixture": true,
+    "consistency_budget_weight": 1.0,
+    "euclidean_full_catalog_attention_reverse_consensus_weight": 0.5,
+    "hyperbolic_prototype_space_attention_reverse_consensus_weight": 0.5,
+    "euclidean_full_catalog_attention_reverse_consensus": false,
+    "self_excluded_full_catalog_attention_reverse_consensus": true,
+    "full_catalog_reverse_consensus_self_exclusion": true,
+    "hyperbolic_prototype_space_attention_reverse_consensus_consistency": true,
+    "hyperbolic_prototype_space_consistency_curvature": 1.0,
+    "hyperbolic_prototype_space_consistency_self_exclusion": true,
+    "hyperbolic_prototype_space_consistency_prototype_catalog": 9885,
+    "confidence_weighted_reverse_consensus_consistency": false,
+    "cross_geometry_consistency": false,
+    "cross_geometry_consistency_weight": 0.0,
+    "v3_base_without_attention_reverse_consensus": false,
+    "self_exclusion_euclidean": false,
+    "self_exclusion_prototype": true,
+    "prototype_weight": 1.0,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_self_excluded_full_catalog_euclidean_and_hyperbolic_attention_reverse_consensus_unit_budget_mixture_dual_geometry",
+    "curvature": 1.0,
+    "initial_loss": 18.21827045620754,
+    "final_loss": 15.615469123248065,
+    "training_top1": 0.053408263928196004,
+    "training_top5": 0.15318994097194147,
+    "training_top10": 0.217999514837875,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.02852287899016871,
+    "outer_validation_top5": 0.07723429218756321,
+    "outer_validation_top10": 0.09827244406683659
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.04707184061408043,
+    "effective_rank": 22.581770747226756,
+    "top1_variance_fraction": 0.0869331198803739
+  }
+}
