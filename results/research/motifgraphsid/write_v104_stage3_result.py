@@ -15,12 +15,12 @@ ARM = "TIGER_2018_motifgraphsid_v104_hyperbolic_rq"
 RUN_ID = "stage2_186b971f7cd74fd09620701c30b97e65"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM
 SID = RUN / "result/item_sids.json"
-SID_SHA = "PENDING"
+SID_SHA = "993db1038f9123b1fd97bbcdb7327e211b315464e916df94cfa51aefecfcb2cc"
 METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
 STAGE3_DIR = REPO / "results/stage3_T5Train" / ARM
-TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/PENDING/test_final.json"
+TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/Dec-19-2026_22-12-41/test_final.json"
 HG_LOG = TEST_FINAL.with_name("HG_Rec.log")
 METRICS_STREAM = TEST_FINAL.with_name("training_metrics.jsonl")
 STAGE3_STATUS = HERE / "v104_stage3_status.json"
@@ -346,11 +346,11 @@ def main() -> None:
         "best_NDCG@5_arm": best_ndcg5,
     }
     sid_quality = {
-        "collision": 0.026405966539004178,
-        "quant_error": 0.09872059129077901,
-        "effective_rank": 14.292951328513983,
+        "collision": 0.03880266075388028,
+        "quant_error": 0.07953938763123851,
+        "effective_rank": 9.964850390933451,
         "warnings": [
-            "effective rank 14.29 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+            "effective rank 9.96 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
         ],
         "limits": {"collision": 0.4, "quant_error": [0.035, 0.1], "effective_rank": 8.0},
     }
@@ -422,23 +422,26 @@ def main() -> None:
                 "coordinates": builder_stats["coordinates"],
                 "transform": "raw unit fused tangent coordinates; no exp/log/tangent target projection",
                 "hypothesis_check": (
-                    "Bounded-tanh radial Lorentz candidate-table teacher to v41 Euclidean "
-                    "student consistency preserved the unit-norm raw fused target and "
-                    "pure-Huber readout geometry (effective rank 26.794, mean pairwise cos "
-                    "0.02071, outer-validation top10 0.093741) and strongly improved Stage4 "
-                    "unit-cosine validation versus v3: top1 539 vs 270 hits, +1.088pp "
-                    "(McNemar p=1.99e-31, bootstrap CI95 [0.914, 1.266]pp), top5 1336 vs 612, "
-                    "+2.927pp (p=4.42e-164, CI95 [2.701, 3.166]pp), top10 1484 vs 806, +2.741pp "
-                    "(p=6.65e-125, CI95 [2.503, 2.964]pp). Versus v41 validation was flat except "
-                    "a small top1 gain: top1 539 vs 513, +0.105pp (p=0.0221, CI95 [0.024, "
-                    "0.194]pp), top5 1336 vs 1337, -0.004pp (p=1.0), top10 1484 vs 1485, "
-                    "-0.004pp (p=1.0), while target geometry spread more (effective rank 26.794 "
-                    "vs v41 24.600 and v3 25.314; mean cos 0.02071 vs 0.03660/0.11472). Formal "
-                    "Stage3 R@10 reached 0.099871 (full hits 2474), below v3 0.104109 (2579), "
-                    "v41 0.106168 (2630), beh_rq 0.103585, v75 0.100840, v77 0.099911 (2475), "
-                    "and v78-v101, despite exceeding v102 0.097691, v76 0.098135, v74 0.099023, "
-                    "v96 0.099144, v33 0.099790, v39 0.099750 and base_rq 0.0845; validation "
-                    "gains did not transfer through SID/Stage3, so the mechanism is rejected."
+                    "Live attention weights in the v41 probability-space teacher mixture "
+                    "preserved the unit-norm raw fused target and pure-Huber readout geometry "
+                    "(effective rank 17.269, mean pairwise cos 0.08934, outer-validation top10 "
+                    "0.097099). Stage4 validation versus v3 was strongly positive: top1 549 vs "
+                    "270 hits, +1.128pp (McNemar p=1.43e-58, bootstrap CI95 [0.982, 1.274]pp), "
+                    "top5 1087 vs 612, +1.920pp (p=3.91e-65, CI95 [1.690, 2.159]pp), top10 1280 "
+                    "vs 806, +1.916pp (p=1.04e-57, CI95 [1.682, 2.147]pp). Versus v41, top1 "
+                    "improved slightly (549 vs 513, +0.146pp, p=0.0336, CI95 [0.012, 0.279]pp) "
+                    "but top5 and top10 fell: top5 1087 vs 1337, -1.011pp (p=5.51e-36, CI95 "
+                    "[-1.185, -0.853]pp); top10 1280 vs 1485, -0.829pp (p=9.56e-20, CI95 "
+                    "[-1.011, -0.651]pp). Target geometry became markedly more concentrated "
+                    "(effective rank 17.269 vs v41 24.600 and v3 25.314; mean cos 0.08934 vs "
+                    "0.03660/0.11472; neighbor overlap@10 0.327938 vs v41 and 0.256853 vs v3). "
+                    "Formal Stage3 R@10 reached 0.101566 (full hits 2516), below v3 0.104109 "
+                    "(2579), v41 0.106168 (2630), beh_rq 0.103585, v79 0.103585, v95 0.103100, "
+                    "v92 0.102495, v94 0.102333, v101 0.101768, and v78 0.101728; above v103 "
+                    "0.099871, v98 0.101163, v96 0.099144, v99 0.101324 and base_rq 0.0845. "
+                    "The geometry concentration and reduced validation top5/top10 indicate "
+                    "live teacher attention destabilized v41 target structure, so the "
+                    "mechanism is rejected."
                 ),
             },
             "stage2": {
@@ -512,16 +515,18 @@ def main() -> None:
         "comparisons": comparisons,
         "verdict": verdict,
         "notes": (
-            "v103 attention-weighted bounded-tanh radial Lorentz candidate-table teacher to "
-            "v41 live fused-anchor full-catalog Euclidean candidate-table student completed "
-            f"formal Stage2/Stage3 and is rejected: Stage3 R@10={metrics['test_R@10']:.6f}, "
-            f"R@5={metrics['test_R@5']:.6f}, NDCG@10={metrics['test_NDCG@10']:.6f}, full hits "
-            f"{layer['full']} below v3 R@10 0.104109 (2579), v41 0.106168 (2630), beh_rq "
-            "0.103585, v75 0.100840, v77 0.099911 (2475), and v78-v101; above v102 0.097691, "
-            "v76 0.098135, v74 0.099023, v96 0.099144, v33 0.099790, v39 0.099750 and base_rq "
-            "0.0845. Validation paired vs v3 +1.088/+2.927/+2.741pp at top1/top5/top10 was "
-            "not accompanied by Stage3 gains versus v41/v3. Stage2 SID sha256 "
-            "6f8c6914...; verdict and comparisons recorded from persisted artifacts."
+            "v104 live-attention probability-space teacher in the v41 reverse-consensus "
+            "mixture completed formal Stage2/Stage3 and is rejected: Stage3 "
+            f"R@10={metrics['test_R@10']:.6f}, R@5={metrics['test_R@5']:.6f}, "
+            f"NDCG@10={metrics['test_NDCG@10']:.6f}, full hits {layer['full']} below v3 R@10 "
+            "0.104109 (2579), v41 0.106168 (2630), beh_rq 0.103585, v79 0.103585, v95 "
+            "0.103100, v92 0.102495, v94 0.102333, v101 0.101768 and v78 0.101728; above v103 "
+            "0.099871, v98 0.101163, v99 0.101324, v96 0.099144 and base_rq 0.0845. Target "
+            "geometry concentrated to effective rank 17.269 (v41 24.600 / v3 25.314), mean "
+            "cosine 0.08934 (0.03660 / 0.11472), neighbor overlap@10 0.327938 vs v41 and "
+            "0.256853 vs v3; validation paired vs v3 +1.128/+1.920/+1.916pp at top1/top5/top10 "
+            "but vs v41 top5 -1.011pp and top10 -0.829pp. Stage2 SID sha256 "
+            "993db103...; verdict and comparisons recorded from persisted artifacts."
         ),
         "read_stage3_scores": True,
         "recorded_at": "2026-12-19",
