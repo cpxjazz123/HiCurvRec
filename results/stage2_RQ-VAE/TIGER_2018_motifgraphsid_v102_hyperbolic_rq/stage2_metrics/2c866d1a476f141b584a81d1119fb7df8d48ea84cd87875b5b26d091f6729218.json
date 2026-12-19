@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.motifgraphsid.stage2_metrics_v102/1",
+  "arm": "TIGER_2018_motifgraphsid_v102_hyperbolic_rq",
+  "label": "MotifGraphSID_v102_hyperbolic_attention_weighted_reverse_consensus_and_bounded_tanh_lorentz_candidate_table_label_ce_v3_target_pure_huber_RQVae_readout_1000ep_4card_baseline_recipe",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v102_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_view_fusion_attention_weighted_reverse_consensus_and_bounded_tanh_lorentz_candidate_table_label_ce_dual_geometry",
+    "source_digest": "08cbece2c0b2cd19358f6245067963475bd92edadcac9c1829c739f574a00915",
+    "git_commit": "cf009b3f8ceff2f03f0f13fadaaa4f9108c3f67d"
+  },
+  "run_id": "stage2_b579b977edda41938556a20b9faaf574",
+  "stage2_run_id": "stage2_b579b977edda41938556a20b9faaf574",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b579b977edda41938556a20b9faaf574/TIGER_2018_motifgraphsid_v102_hyperbolic_rq/result/item_sids.json",
+    "sha256": "2c866d1a476f141b584a81d1119fb7df8d48ea84cd87875b5b26d091f6729218"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b579b977edda41938556a20b9faaf574/TIGER_2018_motifgraphsid_v102_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "2c866d1a476f141b584a81d1119fb7df8d48ea84cd87875b5b26d091f6729218",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 7.170737940064318,
+    "L2": 12.6256345917448,
+    "L3": 13.224422836130087
+  },
+  "conditional_g3_bits": 0.5987882443852861,
+  "l3_refinement_gain_bits": 0.5987882443852861,
+  "l1_hard_er": 0.9104634264492169,
+  "l1_positive_hit_rate": 0.08953657355078314,
+  "l1_negative_hit_probability": 0.008739140949399421,
+  "l1_distinct": 190,
+  "distinct_l2_prefixes": 7364,
+  "distinct_l3_triples": 9688,
+  "distinct_full": 9922,
+  "l1_collision": 0.9808506349526305,
+  "l2_collision": 0.25781092521669013,
+  "l3_collision": 0.02358395484781295,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    190,
+    7364,
+    9688
+  ],
+  "max_bucket": [
+    176,
+    27,
+    8
+  ],
+  "max_bucket_by_level": [
+    176,
+    27,
+    8
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2218,
+      356,
+      158
+    ],
+    "expected_negative_mass_by_level": [
+      216.48599959852245,
+      2.85706573821261,
+      0.15573171805224884
+    ],
+    "positive_hit_rates_by_level": [
+      0.08953657355078314,
+      0.014371064104634264,
+      0.006378168900371387
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.008739140949399421,
+      0.0001153344799859765,
+      6.286602537229486e-06
+    ],
+    "l1_positive_hit_rate": 0.08953657355078314,
+    "l1_negative_hit_probability": 0.008739140949399421,
+    "l1_hard_er": 0.9104634264492169,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.02358395484781295,
+    "raw_unique": 9688,
+    "raw_total": 9922,
+    "structure_loss": 0.0004435044975252822,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.00886678509414196,
+    "audit_swap_delta": 5.314592272043228e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "020ee4a6b8a0f7b8aec72a468141828704bec61d179efd52542739d014b62fd4",
+    "head_sha256": "238fc72bf907fd2165e9cb088c43adfc7949d3eaaf26738db8ac9d1b14d8fc93",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v102_hyperbolic.npz",
+    "target_sha256": "eb09a04ac75e4922fe251b463662be8e9e4671f5e568da6862f162d1c7089f55",
+    "target_digest": "41cfde4688efafab060ee7652ab901e833a44beaf60aab7a64a5aeecf7ff64ac",
+    "target_coverage": 0.9962709131223544
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "08cbece2c0b2cd19358f6245067963475bd92edadcac9c1829c739f574a00915",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; l1_negative_hit_probability uses raw L1 bucket counts; max_bucket_by_level over SID prefixes.",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. v102 mechanism: full-catalog Euclidean CE plus v41 attention-weighted probability-space full-catalog Euclidean reverse consensus plus label-supervised bounded-tanh radial candidate-table Lorentz CE replacing the old stop-gradient fused-prototype CE at fixed unit weights 1.0: live candidate-table rows W_j mapped to bounded radial prototypes v_j=(tanh(r_j)/max(r_j,1e-12))W_j and scored with live fused anchors through stable curvature c=1 exp_0 Lorentz distance over full catalog 9913 with next-item cross-entropy labels; v41 consistency teacher/views/attention/candidate-table probe remain detached while candidate table and fused anchors receive gradients through the label Lorentz CE; old stop-gradient prototype CE removed; no confidence weighting, no extra mixture budget, no additional support/cross terms and no v88 main-CE self-exclusion changes; frozen v102 unit fused target; Stage2 readout is exact v3 pure Huber structure_distillation_loss (no residual/prototype/target-consensus term), w=0.05.",
+  "read_stage3_scores": false
+}
