@@ -1,0 +1,113 @@
+[build-v99] nodes=9922 prefix_edges=95175 events=24772 catalog=9913 device=cuda:0
+[build-v3] motif weights 76.30s
+[build-v3] view=P4 op_nnz=10057200 nonempty=9885 svd=18.1s
+[build-v3] view=K1,3 op_nnz=10057192 nonempty=9883 svd=2.9s
+[build-v3] view=C4 op_nnz=9846200 nonempty=9416 svd=7.9s
+[build-v99] context_items=9885/9922
+[v99-lorentz-candidate-table-reverse] epoch=1 loss=18.222701
+[v99-lorentz-candidate-table-reverse] epoch=10 loss=17.775008
+[v99-lorentz-candidate-table-reverse] epoch=20 loss=17.437658
+[v99-lorentz-candidate-table-reverse] epoch=30 loss=17.227928
+[v99-lorentz-candidate-table-reverse] epoch=40 loss=17.103123
+[v99-lorentz-candidate-table-reverse] epoch=50 loss=17.021566
+[v99-lorentz-candidate-table-reverse] epoch=60 loss=16.977817
+[v99-lorentz-candidate-table-reverse] epoch=70 loss=16.918881
+[v99-lorentz-candidate-table-reverse] epoch=80 loss=16.870479
+[v99-lorentz-candidate-table-reverse] epoch=90 loss=16.862127
+[v99-lorentz-candidate-table-reverse] epoch=100 loss=16.824419
+[v99-lorentz-candidate-table-reverse] epoch=110 loss=16.752076
+[v99-lorentz-candidate-table-reverse] epoch=120 loss=16.733468
+[v99-lorentz-candidate-table-reverse] epoch=130 loss=16.689426
+[v99-lorentz-candidate-table-reverse] epoch=140 loss=16.636238
+[v99-lorentz-candidate-table-reverse] epoch=150 loss=16.606952
+[v99-lorentz-candidate-table-reverse] epoch=160 loss=16.551704
+[v99-lorentz-candidate-table-reverse] epoch=170 loss=16.496319
+[v99-lorentz-candidate-table-reverse] epoch=180 loss=16.426738
+[v99-lorentz-candidate-table-reverse] epoch=190 loss=16.388560
+[v99-lorentz-candidate-table-reverse] epoch=200 loss=16.350529
+[v99-lorentz-candidate-table-reverse] epoch=210 loss=16.301915
+[v99-lorentz-candidate-table-reverse] epoch=220 loss=16.284555
+[v99-lorentz-candidate-table-reverse] epoch=230 loss=16.241075
+[v99-lorentz-candidate-table-reverse] epoch=240 loss=16.248076
+[v99-lorentz-candidate-table-reverse] epoch=250 loss=16.208986
+[v99-lorentz-candidate-table-reverse] epoch=260 loss=16.169336
+[v99-lorentz-candidate-table-reverse] epoch=270 loss=16.150450
+[v99-lorentz-candidate-table-reverse] epoch=280 loss=16.136107
+[v99-lorentz-candidate-table-reverse] epoch=290 loss=16.129858
+[v99-lorentz-candidate-table-reverse] epoch=300 loss=16.096370
+[v99-lorentz-candidate-table-reverse] epoch=310 loss=16.065727
+[v99-lorentz-candidate-table-reverse] epoch=320 loss=16.070276
+[v99-lorentz-candidate-table-reverse] epoch=330 loss=16.048427
+[v99-lorentz-candidate-table-reverse] epoch=340 loss=16.013589
+[v99-lorentz-candidate-table-reverse] epoch=350 loss=15.982306
+[v99-lorentz-candidate-table-reverse] epoch=360 loss=15.955099
+[v99-lorentz-candidate-table-reverse] epoch=370 loss=15.937803
+[v99-lorentz-candidate-table-reverse] epoch=380 loss=15.925354
+[v99-lorentz-candidate-table-reverse] epoch=390 loss=15.888112
+[v99-lorentz-candidate-table-reverse] epoch=400 loss=15.866932
+[v99-lorentz-candidate-table-reverse] epoch=410 loss=15.854681
+[v99-lorentz-candidate-table-reverse] epoch=420 loss=15.838382
+[v99-lorentz-candidate-table-reverse] epoch=430 loss=15.810013
+[v99-lorentz-candidate-table-reverse] epoch=440 loss=15.789645
+[v99-lorentz-candidate-table-reverse] epoch=450 loss=15.774734
+[v99-lorentz-candidate-table-reverse] epoch=460 loss=15.737095
+[v99-lorentz-candidate-table-reverse] epoch=470 loss=15.724815
+[v99-lorentz-candidate-table-reverse] epoch=480 loss=15.685565
+[v99-lorentz-candidate-table-reverse] epoch=490 loss=15.689079
+[v99-lorentz-candidate-table-reverse] epoch=500 loss=15.665330
+{
+  "target_sha256": "47c9ee88170a23947e48a9c77361b003d4aca9dc7d4754fb0ce3625acf7e97a4",
+  "content_digest": "87bc5bce85400927dc3233b704c5d87238a0716b961590321f7d0d4e1bb99f1a",
+  "fusion": {
+    "events": 24734,
+    "dropped_events": 38,
+    "catalog": 9913,
+    "prototype_catalog": 9885,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "candidate_table": true,
+    "stop_gradient_prototypes": true,
+    "reverse_consensus_consistency": true,
+    "reverse_consensus_consistency_weight": 1.0,
+    "reverse_consensus_consistency_space": "full_catalog_lorentz_candidate_table",
+    "reverse_consensus_consistency_teacher_aggregation": "attention_weighted_probability_mean",
+    "attention_weighted_reverse_consensus_consistency_dual_geometry": true,
+    "attention_weighted_teacher": true,
+    "logit_consensus_teacher": false,
+    "student_geometry": "lorentz_candidate_table",
+    "student_candidate_table_detached": true,
+    "candidate_table_unit_normalized_for_student": true,
+    "reverse_consensus_self_exclusion": false,
+    "consistency_budget_weight": 1.0,
+    "confidence_weighted_reverse_consensus_consistency": false,
+    "v3_base_without_attention_reverse_consensus": true,
+    "cross_geometry_consistency": false,
+    "self_exclusion_euclidean": false,
+    "self_exclusion_prototype": true,
+    "prototype_weight": 1.0,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_attention_weighted_lorentz_candidate_table_reverse_consensus_dual_geometry",
+    "curvature": 1.0,
+    "initial_loss": 18.22270064636155,
+    "final_loss": 15.665329612322473,
+    "training_top1": 0.04499878709468747,
+    "training_top5": 0.12751677852348994,
+    "training_top10": 0.1733645993369451,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.028361047052635837,
+    "outer_validation_top5": 0.07767933001577862,
+    "outer_validation_top10": 0.10005259537969818
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.14066186547279358,
+    "effective_rank": 15.977243566177144,
+    "top1_variance_fraction": 0.13335488624041889
+  }
+}
