@@ -12,15 +12,15 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ARM = "TIGER_2018_motifgraphsid_v115_hyperbolic_rq"
-RUN_ID = "PENDING"
+RUN_ID = "stage2_cbd524b33bd84308847f5f90c6ea4e9d"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM
 SID = RUN / "result/item_sids.json"
-SID_SHA = "PENDING"
+SID_SHA = "561a69fa540379587cc3a904c997768eaa20e16ca6f9f0951b78b7983624e912"
 METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
 STAGE3_DIR = REPO / "results/stage3_T5Train" / ARM
-TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/PENDING/test_final.json"
+TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/Dec-20-2026_07-34-30/test_final.json"
 HG_LOG = TEST_FINAL.with_name("HG_Rec.log")
 METRICS_STREAM = TEST_FINAL.with_name("training_metrics.jsonl")
 STAGE3_STATUS = HERE / "v115_stage3_status.json"
@@ -346,11 +346,11 @@ def main() -> None:
         "best_NDCG@5_arm": best_ndcg5,
     }
     sid_quality = {
-        "collision": 0.04142310018141504,
-        "quant_error": 0.07935695267569463,
-        "effective_rank": 9.446236095159122,
+        "collision": 0.045051400927232366,
+        "quant_error": 0.08139437779474826,
+        "effective_rank": 10.07901191662102,
         "warnings": [
-            "effective rank 9.45 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+            "effective rank 10.08 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
         ],
         "limits": {"collision": 0.4, "quant_error": [0.035, 0.1], "effective_rank": 8.0},
     }
@@ -427,26 +427,24 @@ def main() -> None:
                 "coordinates": builder_stats["coordinates"],
                 "transform": "raw unit fused tangent coordinates; no exp/log/tangent target projection",
                 "hypothesis_check": (
-                    "Live-view teacher Euclidean reverse consensus reduced the raw fused target "
-                    "to a more concentrated geometry (effective rank 14.925, mean pairwise cos "
-                    "0.12990, outer-validation top10 0.098515) than v41 (24.600/0.03660) and v3 "
-                    "(25.314/0.11472). Stage4 validation versus v3 was strongly positive: top1 "
-                    "592 vs 270 hits, +1.302pp (McNemar p=2.54e-70, bootstrap CI95 "
-                    "[1.148, 1.455]pp), top5 1284 vs 612, +2.717pp (p=2.40e-129, CI95 "
-                    "[2.503, 2.956]pp), top10 1513 vs 806, +2.858pp (p=3.15e-109, CI95 "
-                    "[2.612, 3.097]pp). Versus v41: top1 592 vs 513, +0.319pp (p=2.50e-7, CI95 "
-                    "[0.206, 0.449]pp), top5 1284 vs 1337, -0.214pp (p=0.000662, CI95 "
-                    "[-0.332, -0.097]pp), top10 1513 vs 1485, +0.113pp (p=0.127, CI95 "
-                    "[-0.020, 0.255]pp). Target geometry was more concentrated than v41/v3 "
-                    "(effective rank 14.925 vs v41 24.600 and v3 25.314; mean cos 0.12990 vs "
-                    "0.03660/0.11472; neighbor overlap@10 0.407972 vs v41 and 0.336132 vs v3). "
-                    "Formal Stage3 R@10 reached 0.100275 (full hits 2484), R@5 0.079727, "
-                    "NDCG@5 0.067208, NDCG@10 0.073791, far below v3 0.104109 (2579), v41 "
-                    "0.106168 (2630), v54 0.105482 (2613), v111 0.104917 (2599), v38 0.104796 "
-                    "(2596), beh_rq 0.103585, v113 0.103423, v109 0.102495, v107 0.102414 and "
-                    "v100 0.100396; above v106 0.100032, v103 0.099871, v96 0.099144 and "
-                    "base_rq 0.094663. Making teacher views live in the Euclidean reverse-"
-                    "consensus branch regressed Stage3 far below v41/v3, so the mechanism is "
+                    "Symmetric-KL live-view hyperbolic reverse consensus preserved the v111 "
+                    "target geometry (effective rank 17.563, mean pairwise cos 0.13239, "
+                    "outer-validation top10 0.100134; v41 24.600/0.03660, v3 25.314/0.11472). "
+                    "Stage4 validation versus v3 was strongly positive: top1 480 vs 270 hits, "
+                    "+0.849pp (McNemar p=1.55e-21, bootstrap CI95 [0.679, 1.023]pp), top5 "
+                    "1301 vs 612, +2.786pp (p=1.06e-141, CI95 [2.567, 3.028]pp), top10 1506 vs "
+                    "806, +2.830pp (p=1.01e-120, CI95 [2.583, 3.065]pp). Versus v41: top1 480 "
+                    "vs 513, -0.133pp (p=0.00269, CI95 [-0.222, -0.044]pp), top5 1301 vs 1337, "
+                    "-0.146pp (p=0.00491, CI95 [-0.243, -0.049]pp), top10 1506 vs 1485, "
+                    "+0.0849pp (p=0.162, CI95 [-0.028, 0.198]pp). Neighbor overlap@10 was "
+                    "0.568041 vs v41 and 0.420087 vs v3. Formal Stage3 R@10 reached 0.102172 "
+                    "(full hits 2531), R@5 0.081423, NDCG@5 0.068928, NDCG@10 0.075583, below "
+                    "v3 0.104109 (2579), v41 0.106168 (2630), v54 0.105482 (2613), v111 "
+                    "0.104917 (2599), v38 0.104796 (2596), beh_rq 0.103585, v113 0.103423, "
+                    "v109 0.102495 and v107 0.102414; above v104 0.101566, v105 0.100799, "
+                    "v100 0.100396, v114 0.100275, v106 0.100032, v103 0.099871, v96 0.099144 "
+                    "and base_rq 0.094663. Symmetric KL regressed Stage3 far below forward-KL "
+                    "v111 (-0.275pp R@10) with nearly identical geometry, so the mechanism is "
                     "rejected."
                 ),
             },
@@ -521,19 +519,20 @@ def main() -> None:
         "comparisons": comparisons,
         "verdict": verdict,
         "notes": (
-            "v114 live-view teacher Euclidean reverse consensus completed formal Stage2/Stage3 "
-            "and is rejected: "
+            "v115 symmetric-KL live-view hyperbolic reverse consensus completed formal "
+            "Stage2/Stage3 and is rejected: "
             f"Stage3 R@10={metrics['test_R@10']:.6f}, R@5={metrics['test_R@5']:.6f}, "
             f"NDCG@5={metrics['test_NDCG@5']:.6f}, NDCG@10={metrics['test_NDCG@10']:.6f}, "
             f"full hits {layer['full']} below v3 R@10 0.104109 (2579), v41 0.106168 (2630), "
             "v54 0.105482 (2613), v111 0.104917 (2599), v38 0.104796 (2596), beh_rq 0.103585, "
-            "v113 0.103423, v109 0.102495, v107 0.102414 and v100 0.100396; above v106 "
-            "0.100032, v103 0.099871, v96 0.099144 and base_rq 0.094663. Target geometry "
-            "effective rank 14.925 (v41 24.600 / v3 25.314), mean cosine 0.12990 (0.03660 / "
-            "0.11472), neighbor overlap@10 0.407972 vs v41 and 0.336132 vs v3; validation "
-            "paired vs v3 +1.302/+2.717/+2.858pp at top1/top5/top10 and vs v41 "
-            "+0.319/-0.214/+0.113pp. Stage2 SID sha256 6eced42c...; verdict and comparisons "
-            "recorded from persisted artifacts."
+            "v113 0.103423, v109 0.102495 and v107 0.102414; above v104 0.101566, v105 "
+            "0.100799, v100 0.100396, v114 0.100275, v106 0.100032, v103 0.099871, v96 "
+            "0.099144 and base_rq 0.094663. Target geometry effective rank 17.563 (v41 "
+            "24.600 / v3 25.314), mean cosine 0.13239 (0.03660 / 0.11472), neighbor "
+            "overlap@10 0.568041 vs v41 and 0.420087 vs v3; validation paired vs v3 "
+            "+0.849/+2.786/+2.830pp at top1/top5/top10 and vs v41 -0.133/-0.146/+0.0849pp. "
+            "Stage2 SID sha256 561a69fa...; verdict and comparisons recorded from persisted "
+            "artifacts."
         ),
         "read_stage3_scores": True,
         "recorded_at": "2026-12-20",
