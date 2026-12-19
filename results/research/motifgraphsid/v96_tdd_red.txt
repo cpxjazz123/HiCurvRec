@@ -1,0 +1,113 @@
+FFFF....F                                                                [100%]
+=================================== FAILURES ===================================
+_____ test_v96_logit_consensus_lorentz_to_euclid_formula_and_stop_gradient _____
+
+    def test_v96_logit_consensus_lorentz_to_euclid_formula_and_stop_gradient():
+        torch.manual_seed(960)
+        n = 9
+        fused = torch.nn.functional.normalize(
+            torch.randn(n, M.COORD_DIM), dim=-1
+        ).requires_grad_(True)
+        candidates = torch.nn.Parameter(torch.randn(n, M.COORD_DIM))
+        views = [
+            torch.nn.functional.normalize(torch.randn(n, M.COORD_DIM), dim=-1).requires_grad_(True)
+            for _ in range(3)
+        ]
+        attention = torch.softmax(torch.randn(n, 3), dim=1).requires_grad_(True)
+        anchors = torch.tensor([3, 4, 5])
+        prototype_ids = torch.tensor([0, 1, 2, 3, 4, 5, 6])
+        prototype_rows = torch.tensor([0, 1, 2, 3, 4, 5, 6])
+    
+>       loss = M.attention_weighted_logit_consensus_prototype_support_lorentz_to_euclidean_consistency_loss(
+            fused,
+            views,
+            attention,
+            candidates,
+            anchors,
+            prototype_ids,
+            prototype_rows,
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'attention_weighted_logit_consensus_prototype_support_lorentz_to_euclidean_consistency_loss'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_v96_attention_logit_consensus_lorentz_to_euclid.py:32: AttributeError
+_______________ test_v96_training_reduces_loss_and_reports_flags _______________
+
+    def test_v96_training_reduces_loss_and_reports_flags():
+        rng = np.random.default_rng(960)
+        n = 24
+        views = [rng.normal(size=(n, M.VIEW_DIM)).astype(np.float32) for _ in range(3)]
+        valid = [np.ones(n, dtype=bool) for _ in range(3)]
+        anchors = np.arange(16, 24, dtype=np.int64)
+        targets = np.arange(8, 16, dtype=np.int64)
+        fusion, candidates, stats = (
+>           M.train_attention_weighted_logit_consensus_prototype_support_lorentz_to_euclidean_consistency_dual_geometry_view_fusion(
+                views,
+                valid,
+                anchor_ids=anchors,
+                target_ids=targets,
+                full_catalog_ids=np.arange(n, dtype=np.int64),
+                prototype_catalog_ids=np.arange(20, dtype=np.int64),
+                epochs=25,
+                batch_size=8,
+                lr=5e-3,
+                weight_decay=0.0,
+                seed=960,
+                device="cpu",
+            )
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'train_attention_weighted_logit_consensus_prototype_support_lorentz_to_euclidean_consistency_dual_geometry_view_fusion'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_v96_attention_logit_consensus_lorentz_to_euclid.py:91: AttributeError
+_____________ test_v96_active_trainer_identity_and_target_binding ______________
+
+    def test_v96_active_trainer_identity_and_target_binding():
+>       assert T.ARM_NAME == "TIGER_2018_motifgraphsid_v96_hyperbolic_rq"
+E       AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+E         
+E         - TIGER_2018_motifgraphsid_v96_hyperbolic_rq
+E         ?                            ^
+E         + TIGER_2018_motifgraphsid_v95_hyperbolic_rq
+E         ?                            ^
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_v96_attention_logit_consensus_lorentz_to_euclid.py:151: AssertionError
+______________ test_frozen_contract_constants_and_config_identity ______________
+
+    def test_frozen_contract_constants_and_config_identity():
+>       assert T.ARM_NAME == "TIGER_2018_motifgraphsid_v96_hyperbolic_rq"
+E       AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+E         
+E         - TIGER_2018_motifgraphsid_v96_hyperbolic_rq
+E         ?                            ^
+E         + TIGER_2018_motifgraphsid_v95_hyperbolic_rq
+E         ?                            ^
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_trainer_wiring.py:16: AssertionError
+______________ test_kmeans_seed_and_candidate_mechanism_identity _______________
+
+    def test_kmeans_seed_and_candidate_mechanism_identity():
+        source = (TREE / "model" / "layers.py").read_text()
+        assert "random_state=42" in source
+        trainer = (TREE / "train_rqvae.py").read_text()
+        assert "HyperbolicTarget(" in trainer
+        assert "structure_distillation_loss(" in trainer
+>       assert "TIGER_2018_motifgraphsid_v96_hyperbolic_rq" in trainer
+E       assert 'TIGER_2018_motifgraphsid_v96_hyperbolic_rq' in '"""TIGER + MotifGraphSID attention-weighted logit-consensus prototype-support Euclidean-to-Lorentz consistency hyperb...must be launched by tools/stage2_runtime/launcher.py")\n\n\nif __name__ == "__main__":\n    _launch_via_torchrun()\n\n'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_trainer_wiring.py:90: AssertionError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_v96_attention_logit_consensus_lorentz_to_euclid.py::test_v96_logit_consensus_lorentz_to_euclid_formula_and_stop_gradient - AttributeError: module 'motifgraphsid' has no attribute 'attention_weighted_logit_consensus_prototype_support_lorentz_to_euclidean_consistency_loss'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_v96_attention_logit_consensus_lorentz_to_euclid.py::test_v96_training_reduces_loss_and_reports_flags - AttributeError: module 'motifgraphsid' has no attribute 'train_attention_weighted_logit_consensus_prototype_support_lorentz_to_euclidean_consistency_dual_geometry_view_fusion'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_v96_attention_logit_consensus_lorentz_to_euclid.py::test_v96_active_trainer_identity_and_target_binding - AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+  
+  - TIGER_2018_motifgraphsid_v96_hyperbolic_rq
+  ?                            ^
+  + TIGER_2018_motifgraphsid_v95_hyperbolic_rq
+  ?                            ^
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_trainer_wiring.py::test_frozen_contract_constants_and_config_identity - AssertionError: assert 'TIGER_2018_m...hyperbolic_rq' == 'TIGER_2018_m...hyperbolic_rq'
+  
+  - TIGER_2018_motifgraphsid_v96_hyperbolic_rq
+  ?                            ^
+  + TIGER_2018_motifgraphsid_v95_hyperbolic_rq
+  ?                            ^
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v96_hyperbolic_rq/tests/test_trainer_wiring.py::test_kmeans_seed_and_candidate_mechanism_identity - assert 'TIGER_2018_motifgraphsid_v96_hyperbolic_rq' in '"""TIGER + MotifGraphSID attention-weighted logit-consensus prototype-support Euclidean-to-Lorentz consistency hyperb...must be launched by tools/stage2_runtime/launcher.py")\n\n\nif __name__ == "__main__":\n    _launch_via_torchrun()\n\n'
+5 failed, 4 passed in 5.38s
