@@ -1,0 +1,101 @@
+{
+  "schema": "genrec.motifgraphsid.hyperbolic_view_fusion_v105_attention_weighted_detached_live_teacher_reverse_consensus_dual_geometry_target_stats/1",
+  "target_path": "results/research/motifgraphsid/motifgraphsid_target_v105_hyperbolic.npz",
+  "target_sha256": "c42bafaffce2d0365fbc7d321a8bae8cd25adbd91db79525f2f3cee8ba210ac1",
+  "content_digest": "3419694addbb036a6d1c9fd9b201f6f85a0bd08ed14fb6ca99e014a46f632d86",
+  "base_target": {
+    "path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+    "sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+    "content_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+  },
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "heldout_events": 24772,
+  "second_order": 0.5,
+  "views": {
+    "P4": {
+      "operator_nnz": 10057200,
+      "nonempty_rows": 9885,
+      "edge_weight_sum": 1529579286.0,
+      "view_norm_mean": 0.02008403092622757
+    },
+    "K1,3": {
+      "operator_nnz": 10057192,
+      "nonempty_rows": 9883,
+      "edge_weight_sum": 2134409304.0,
+      "view_norm_mean": 0.022484101355075836
+    },
+    "C4": {
+      "operator_nnz": 9846200,
+      "nonempty_rows": 9416,
+      "edge_weight_sum": 12422336.0,
+      "view_norm_mean": 0.01475976500660181
+    }
+  },
+  "context_items": 9885,
+  "target_space": "hyperbolic_tangent",
+  "curvature": 1.0,
+  "fusion": {
+    "events": 24734,
+    "dropped_events": 38,
+    "catalog": 9913,
+    "prototype_catalog": 9885,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "candidate_table": true,
+    "stop_gradient_prototypes": true,
+    "reverse_consensus_consistency": true,
+    "reverse_consensus_consistency_weight": 1.0,
+    "reverse_consensus_consistency_space": "full_catalog_euclidean_logits",
+    "reverse_consensus_consistency_teacher_aggregation": "equal_unit_budget_detached_and_live_attention_probability_mixture",
+    "attention_weighted_reverse_consensus_consistency_dual_geometry": true,
+    "attention_weighted_teacher": true,
+    "detached_teacher_mixture": true,
+    "live_teacher_mixture": true,
+    "detached_teacher_mixture_weight": 0.5,
+    "live_teacher_mixture_weight": 0.5,
+    "teacher_attention_detached": false,
+    "live_attention_teacher_gradient": true,
+    "logit_consensus_teacher": false,
+    "reverse_consensus_self_exclusion": false,
+    "consistency_budget_weight": 1.0,
+    "confidence_weighted_reverse_consensus_consistency": false,
+    "v3_base_without_attention_reverse_consensus": true,
+    "cross_geometry_consistency": false,
+    "self_exclusion_euclidean": false,
+    "self_exclusion_prototype": true,
+    "prototype_weight": 1.0,
+    "hyperbolic_model": "lorentz_hyperboloid_view_fusion_attention_weighted_detached_live_teacher_reverse_consensus_dual_geometry",
+    "curvature": 1.0,
+    "initial_loss": 18.21621396975166,
+    "final_loss": 15.54656738975057,
+    "training_top1": 0.053125252688606774,
+    "training_top5": 0.14607422980512655,
+    "training_top10": 0.20198916471254144,
+    "validation_events": 24717,
+    "outer_validation_top1": 0.03078852611562892,
+    "outer_validation_top5": 0.07509001901525265,
+    "outer_validation_top10": 0.09701824655095684
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.06511792540550232,
+    "effective_rank": 18.800948649754815,
+    "top1_variance_fraction": 0.1233124303403963
+  },
+  "device": "cuda:0"
+}
