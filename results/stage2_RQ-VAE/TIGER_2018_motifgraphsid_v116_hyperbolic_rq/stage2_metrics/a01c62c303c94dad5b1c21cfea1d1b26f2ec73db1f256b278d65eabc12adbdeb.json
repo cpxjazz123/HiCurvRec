@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.motifgraphsid.stage2_metrics_v116/1",
+  "arm": "TIGER_2018_motifgraphsid_v116_hyperbolic_rq",
+  "label": "MotifGraphSID_v116_hyperbolic_symmetric_unit_budget_dual_geometry_reverse_consensus_v3_target_pure_huber_RQVae_readout_1000ep_4card_baseline_recipe",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v116_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_view_fusion_attention_weighted_symmetric_dual_geometry_reverse_consensus",
+    "source_digest": "9fe61708813a383c03bb38990d619d45bbdd70b336af3f9bfeaf95fefedf3071",
+    "git_commit": "b419fb3b71fd07c7b3053e09ffda978d22c899aa"
+  },
+  "run_id": "stage2_5f5f2c42809e45a5b7c7d1c33a2a1bab",
+  "stage2_run_id": "stage2_5f5f2c42809e45a5b7c7d1c33a2a1bab",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5f5f2c42809e45a5b7c7d1c33a2a1bab/TIGER_2018_motifgraphsid_v116_hyperbolic_rq/result/item_sids.json",
+    "sha256": "a01c62c303c94dad5b1c21cfea1d1b26f2ec73db1f256b278d65eabc12adbdeb"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_5f5f2c42809e45a5b7c7d1c33a2a1bab/TIGER_2018_motifgraphsid_v116_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "a01c62c303c94dad5b1c21cfea1d1b26f2ec73db1f256b278d65eabc12adbdeb",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 6.586222960920185,
+    "L2": 12.254770155297548,
+    "L3": 13.178181438053402
+  },
+  "conditional_g3_bits": 0.923411282755854,
+  "l3_refinement_gain_bits": 0.923411282755854,
+  "l1_hard_er": 0.8634748910059745,
+  "l1_positive_hit_rate": 0.1365251089940255,
+  "l1_negative_hit_probability": 0.013344625779755263,
+  "l1_distinct": 130,
+  "distinct_l2_prefixes": 6404,
+  "distinct_l3_triples": 9532,
+  "distinct_full": 9922,
+  "l1_collision": 0.9868978028623261,
+  "l2_collision": 0.3545656117718202,
+  "l3_collision": 0.03930659141302162,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    130,
+    6404,
+    9532
+  ],
+  "max_bucket": [
+    480,
+    80,
+    11
+  ],
+  "max_bucket_by_level": [
+    480,
+    80,
+    11
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      3382,
+      649,
+      325
+    ],
+    "expected_negative_mass_by_level": [
+      330.57306981609736,
+      8.305635507233033,
+      0.4995596234668341
+    ],
+    "positive_hit_rates_by_level": [
+      0.1365251089940255,
+      0.026198934280639432,
+      0.01311965121911836
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.013344625779755263,
+      0.000335283203101608,
+      2.016630160935064e-05
+    ],
+    "l1_positive_hit_rate": 0.1365251089940255,
+    "l1_negative_hit_probability": 0.013344625779755263,
+    "l1_hard_er": 0.8634748910059745,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.03930659141302162,
+    "raw_unique": 9532,
+    "raw_total": 9922,
+    "structure_loss": 0.00038907304406166077,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.007778503000736237,
+    "audit_swap_delta": 5.416758358478546e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "64afe70dbe2750df4f78f018b4b228b21325fca8e98d6d449c639d886fc2185c",
+    "head_sha256": "76c44920e27f25829cb92e00701d2a0654a1823507dee213a400907a80474b71",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v116_hyperbolic.npz",
+    "target_sha256": "0fe5720311a75345be6d27279257fa964c09125917ebc9df883cff73b26e7483",
+    "target_digest": "7d0b69e00336c021ca7e8dd86231ad062142ab4ca01587c90002e6005d8354fb",
+    "target_coverage": 0.9962709131223544
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "9fe61708813a383c03bb38990d619d45bbdd70b336af3f9bfeaf95fefedf3071",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; l1_negative_hit_probability uses raw L1 bucket counts; max_bucket_by_level over SID prefixes.",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. v116 mechanism: v3 full-catalog Euclidean CE plus v3 stop-gradient fused-prototype Lorentz CE unchanged; combines v41 detached-view/detached-attention full-catalog Euclidean reverse consensus and v111 live-view/detached-attention/detached-prototype hyperbolic reverse consensus at fixed symmetric 0.5/0.5 branch weights totaling consistency weight 1.0, consistency gradients to live fused anchor rows from both branches and live view projections from the hyperbolic branch only, attention/candidate-table/prototypes detached. Frozen v116 unit fused target; Stage2 readout is exact v3 pure Huber structure_distillation_loss (no residual/prototype/target-consensus term), w=0.05.",
+  "read_stage3_scores": false
+}
