@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.motifgraphsid.stage2_metrics_v105/1",
+  "arm": "TIGER_2018_motifgraphsid_v105_hyperbolic_rq",
+  "label": "MotifGraphSID_v105_hyperbolic_attention_weighted_detached_live_teacher_mixture_reverse_consensus_v3_target_pure_huber_RQVae_readout_1000ep_4card_baseline_recipe",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v105_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_view_fusion_attention_weighted_detached_live_teacher_reverse_consensus_dual_geometry",
+    "source_digest": "a7a9d8e03fa30489221e87138e8bb1309f823642c1711dbb2e8375d39943f8f3",
+    "git_commit": "17c29cc3dd95037c5782f38f674e9cffd88ee83d"
+  },
+  "run_id": "stage2_0e7b04bb209a44e6b5ab52c9966c3476",
+  "stage2_run_id": "stage2_0e7b04bb209a44e6b5ab52c9966c3476",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_0e7b04bb209a44e6b5ab52c9966c3476/TIGER_2018_motifgraphsid_v105_hyperbolic_rq/result/item_sids.json",
+    "sha256": "fccaa99aa7ed618a7fb146a0996ff146f5f09703c4a52032eb5683e68baabc92"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_0e7b04bb209a44e6b5ab52c9966c3476/TIGER_2018_motifgraphsid_v105_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "fccaa99aa7ed618a7fb146a0996ff146f5f09703c4a52032eb5683e68baabc92",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 6.544619791826534,
+    "L2": 12.14650155588139,
+    "L3": 13.174017113687832
+  },
+  "conditional_g3_bits": 1.027515557806442,
+  "l3_refinement_gain_bits": 1.027515557806442,
+  "l1_hard_er": 0.8685612788632326,
+  "l1_positive_hit_rate": 0.13143872113676733,
+  "l1_negative_hit_probability": 0.012988968986887003,
+  "l1_distinct": 122,
+  "distinct_l2_prefixes": 6107,
+  "distinct_l3_triples": 9528,
+  "distinct_full": 9922,
+  "l1_collision": 0.9877040919169522,
+  "l2_collision": 0.38449909292481355,
+  "l3_collision": 0.039709735940334556,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    122,
+    6107,
+    9528
+  ],
+  "max_bucket": [
+    447,
+    66,
+    20
+  ],
+  "max_bucket_by_level": [
+    447,
+    66,
+    20
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      3256,
+      860,
+      162
+    ],
+    "expected_negative_mass_by_level": [
+      321.76273974316484,
+      8.690676039395965,
+      0.4419610677665016
+    ],
+    "positive_hit_rates_by_level": [
+      0.13143872113676733,
+      0.03471661553366704,
+      0.006539641530760536
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.012988968986887003,
+      0.0003508265799853046,
+      1.7841154035463493e-05
+    ],
+    "l1_positive_hit_rate": 0.13143872113676733,
+    "l1_negative_hit_probability": 0.012988968986887003,
+    "l1_hard_er": 0.8685612788632326,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.039709735940334556,
+    "raw_unique": 9528,
+    "raw_total": 9922,
+    "structure_loss": 0.0003660587753984146,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.007318355143070221,
+    "audit_swap_delta": 5.2451156079769135e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "b545cd6e23996740bc564b2fd3525b2443e9d94ca426d931d3306ee1d6c50a2a",
+    "head_sha256": "0f06b25a6be0f80cf6e23cb32a1d343dbdef281d8d86b5e6b565b944a4244c40",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v105_hyperbolic.npz",
+    "target_sha256": "c42bafaffce2d0365fbc7d321a8bae8cd25adbd91db79525f2f3cee8ba210ac1",
+    "target_digest": "3419694addbb036a6d1c9fd9b201f6f85a0bd08ed14fb6ca99e014a46f632d86",
+    "target_coverage": 0.9962709131223544
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "a7a9d8e03fa30489221e87138e8bb1309f823642c1711dbb2e8375d39943f8f3",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; l1_negative_hit_probability uses raw L1 bucket counts; max_bucket_by_level over SID prefixes.",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. v105 mechanism: v3 full-catalog Euclidean CE plus v3 stop-gradient fused-prototype Lorentz CE unchanged, plus equal unit-budget 0.5/0.5 mixture of detached-attention and live-attention v41 full-catalog Euclidean probability-space teachers scored as KL against the live fused-anchor full-catalog Euclidean candidate-table student at total consistency weight 1.0; per-view directions/probabilities and candidate-table probe detached; detached term has no attention gradient while live term reaches attention through teacher mixture and fused student; frozen v105 unit fused target; Stage2 readout is exact v3 pure Huber structure_distillation_loss (no residual/prototype/target-consensus term), w=0.05.",
+  "read_stage3_scores": false
+}
