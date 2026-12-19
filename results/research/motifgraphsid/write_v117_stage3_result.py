@@ -12,10 +12,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ARM = "TIGER_2018_motifgraphsid_v117_hyperbolic_rq"
-RUN_ID = "PENDING"
+RUN_ID = "stage2_25b012bb37784368b52f784b1aa3a06a"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM
 SID = RUN / "result/item_sids.json"
-SID_SHA = "PENDING"
+SID_SHA = "98b6e7de4957980d15310d6380e2e5dd448de4f1fe73f8d4911423a766271ca5"
 METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
