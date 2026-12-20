@@ -12,15 +12,15 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ARM = "TIGER_2018_motifgraphsid_v121_hyperbolic_rq"
-RUN_ID = "PENDING_STAGE2_RUN_ID"
+RUN_ID = "stage2_0afae807c202475d9c1fe51058046e05"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM
 SID = RUN / "result/item_sids.json"
-SID_SHA = "PENDING_SID_SHA"
+SID_SHA = "0651d0f613bcf9f5349a54a2d1cda406540830c2f4d0abe9c8001f894576692d"
 METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
 STAGE3_DIR = REPO / "results/stage3_T5Train" / ARM
-TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/PENDING_STAGE3_RUN/test_final.json"
+TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/Dec-20-2026_15-27-04/test_final.json"
 HG_LOG = TEST_FINAL.with_name("HG_Rec.log")
 METRICS_STREAM = TEST_FINAL.with_name("training_metrics.jsonl")
 STAGE3_STATUS = HERE / "v121_stage3_status.json"
@@ -346,14 +346,63 @@ def main() -> None:
         "best_NDCG@5_arm": best_ndcg5,
     }
     sid_quality = {
-        "collision": 0.04202781697238456,
-        "quant_error": 0.08130739562287011,
-        "effective_rank": 9.890443366203682,
+        "collision": 0.047772626486595415,
+        "quant_error": 0.08150780525353618,
+        "effective_rank": 10.110760453461628,
         "warnings": [
-            "effective rank 9.89 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+            "effective rank 10.11 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
         ],
         "limits": {"collision": 0.4, "quant_error": [0.035, 0.1], "effective_rank": 8.0},
     }
+
+    def _stage4_level_text(block: dict, key: str) -> str:
+        level = block["validation_paired"][key]
+        ci = level["bootstrap_ci95_pp"]
+        return (
+            f"{level['candidate_hits']} vs {level['baseline_hits']} hits, "
+            f"{level['delta_pp']:+.3f}pp (p={level['mcnemar_p']:.3g}, "
+            f"CI95 [{ci[0]:.3f}, {ci[1]:.3f}]pp)"
+        )
+
+    stage4_v3_text = (
+        f"top1 {_stage4_level_text(stage4_v3, 'top1')}; "
+        f"top5 {_stage4_level_text(stage4_v3, 'top5')}; "
+        f"top10 {_stage4_level_text(stage4_v3, 'top10')}"
+    )
+    stage4_v41_text = (
+        f"top1 {_stage4_level_text(stage4_v41, 'top1')}; "
+        f"top5 {_stage4_level_text(stage4_v41, 'top5')}; "
+        f"top10 {_stage4_level_text(stage4_v41, 'top10')}"
+    )
+    ranked_arms = sorted(
+        arm_metrics.items(), key=lambda item: (-item[1]["R@10"], item[0])
+    )
+    rank_index = [
+        index
+        for index, (arm_key, _) in enumerate(ranked_arms, 1)
+        if arm_key == ARM
+    ][0]
+    rank_total = len(ranked_arms)
+
+    def _cmp_line(label: str, key: str) -> str:
+        row = comparisons.get(key)
+        if not row:
+            return f"{label}=NA"
+        return (
+            f"{label} R@10={row['R@10']:.6f} "
+            f"(candidate delta {row['delta_R@10_pp']:+.3f}pp)"
+        )
+
+    comparison_line = "; ".join(
+        [
+            _cmp_line("v3", V3_KEY),
+            _cmp_line("v41", V41_KEY),
+            _cmp_line("v111", "TIGER_2018_motifgraphsid_v111_hyperbolic_rq"),
+            _cmp_line("beh_rq", BEH_KEY),
+            _cmp_line("base_rq", BASE_KEY),
+        ]
+    )
+    verdict_word = "accepted" if not verdict["rejected"] else "rejected"
     payload = {
         "schema": "genrec.motifgraphsid.stage3_result/121",
         "status": "finished",
@@ -435,30 +484,31 @@ def main() -> None:
                 "coordinates": builder_stats["coordinates"],
                 "transform": "raw unit fused tangent coordinates; no exp/log/tangent target projection",
                 "hypothesis_check": (
-                    "v120 kept the v111 live-view teacher directions, detached fused "
-                    "prototypes, self-excluded P=9885 support, directed forward KL, fixed unit "
-                    "weight 1.0 and v3 main objective unchanged, changing only teacher view "
-                    "weights from detached attention weights to uniform weights over available "
-                    "views detected from detached positive attention support. Target geometry "
-                    "effrank 17.214, mean pairwise cos 0.133845, top1 variance 0.123455 (v3 "
-                    "25.314/0.114722, v41 24.600/0.036604); outer-validation top1/top5/top10 "
-                    "0.030910/0.078124/0.099527; neighbor overlap@10 0.404253 vs v3 and "
-                    "0.538480 vs v41. Stage4 validation vs v3 was strongly positive: top1 483 "
-                    "vs 270 hits, +0.861pp (McNemar p=4.36e-22, bootstrap CI95 [0.687, "
-                    "1.035]pp), top5 1282 vs 612, +2.709pp (p=1.20e-131, CI95 [2.486, "
-                    "2.952]pp), top10 1478 vs 806, +2.717pp (p=8.12e-113, CI95 [2.474, "
-                    "2.960]pp); versus v41, top1 -0.121pp (p=0.00893, CI95 [-0.214, -0.028]pp), "
-                    "top5 -0.222pp (p=2.81e-05, CI95 [-0.323, -0.125]pp) and top10 -0.028pp "
-                    "(p=0.680, CI95 [-0.142, 0.093]pp). Formal Stage3 R@10 reached 0.100194 "
-                    "(full hits 2482), R@5 0.080615, NDCG@5 0.068064, NDCG@10 0.074351, tied "
-                    "with v86 and v119 at 0.100194 (rank 71 of 109 deterministic ordering) and "
-                    "falling below v3 0.104109 (2579), v41 0.106168 (2630), v54 0.105482, v111 "
-                    "0.104917, v38 0.104796, v118 0.101243, v110 0.100436, v100 0.100396, "
-                    "v112 0.100355, v114 0.100275 and v51 0.100234; standing above v106 "
-                    "0.100032, v4 0.099952, v117 0.099629, v96 0.099144 and base_rq 0.094663. "
-                    "Uniform view weights did not improve over attention-weighted v111, "
-                    "logit-space v118 or per-view-KL v119, so learned attention weighting or "
-                    "teacher aggregation remains important and the mechanism is rejected."
+                    "v121 kept the v111 live-view teacher directions, detached fused "
+                    "prototypes, self-excluded P=9885 support, detached normalized attention "
+                    "probability-space aggregation, fixed unit weight 1.0 and v3 main "
+                    "objective unchanged, changing only the consistency divergence from "
+                    "directed forward KL(p||q) to reverse KL(q||p). Target geometry effrank "
+                    f"{builder_stats['coordinates']['effective_rank']:.3f}, mean pairwise cos "
+                    f"{builder_stats['coordinates']['mean_pairwise_cos']:.6f}, top1 variance "
+                    f"{builder_stats['coordinates']['top1_variance_fraction']:.6f} (v3 "
+                    f"{stage4_v3['target_geometry']['baseline_geometry']['effective_rank']:.3f}/"
+                    f"{stage4_v3['target_geometry']['baseline_geometry']['mean_pairwise_cos']:.6f}, "
+                    f"v41 {stage4_v41['target_geometry']['baseline_geometry']['effective_rank']:.3f}/"
+                    f"{stage4_v41['target_geometry']['baseline_geometry']['mean_pairwise_cos']:.6f}); "
+                    "outer-validation top1/top5/top10 "
+                    f"{builder_stats['fusion']['outer_validation_top1']:.6f}/"
+                    f"{builder_stats['fusion']['outer_validation_top5']:.6f}/"
+                    f"{builder_stats['fusion']['outer_validation_top10']:.6f}; neighbor "
+                    f"overlap@10 {stage4_v3['target_geometry']['neighbor_overlap_at_10_vs_baseline']:.6f} "
+                    f"vs v3 and {stage4_v41['target_geometry']['neighbor_overlap_at_10_vs_baseline']:.6f} "
+                    f"vs v41. Stage4 validation vs v3: {stage4_v3_text}; versus v41: "
+                    f"{stage4_v41_text}. Formal Stage3 R@10 reached {metrics['test_R@10']:.6f} "
+                    f"(full hits {layer['full']}), R@5 {metrics['test_R@5']:.6f}, NDCG@5 "
+                    f"{metrics['test_NDCG@5']:.6f}, NDCG@10 {metrics['test_NDCG@10']:.6f}, "
+                    f"rank {rank_index} of {rank_total} deterministic ordering; "
+                    f"{comparison_line}. The reverse-KL mechanism is {verdict_word} relative "
+                    "to the v3 acceptance baseline."
                 ),
             },
             "stage2": {
@@ -532,21 +582,22 @@ def main() -> None:
         "comparisons": comparisons,
         "verdict": verdict,
         "notes": (
-            "v120 uniform-view probability-mean hyperbolic reverse consensus completed formal "
-            "Stage2/Stage3 and is rejected: "
+            f"v121 reverse-KL attention-weighted probability-mean hyperbolic reverse "
+            f"consensus completed formal Stage2/Stage3 and is {verdict_word}: "
             f"Stage3 R@10={metrics['test_R@10']:.6f}, R@5={metrics['test_R@5']:.6f}, "
             f"NDCG@5={metrics['test_NDCG@5']:.6f}, NDCG@10={metrics['test_NDCG@10']:.6f}, "
-            f"full hits {layer['full']} tying v86 and v119 at 0.100194 (rank 71 of 109 "
-            "deterministic ordering), below v3 R@10 0.104109 (2579), v41 0.106168 (2630), "
-            "v54 0.105482 (2613), v111 0.104917 (2599), v38 0.104796 (2596), v118 0.101243, "
-            "v110 0.100436, v100 0.100396, v112 0.100355, v114 0.100275 and v51 0.100234; "
-            "above v106 0.100032, v4 0.099952, v117 0.099629, v96 0.099144 and base_rq "
-            "0.094663. Target geometry effective rank 17.214 (v41 24.600 / v3 25.314), mean "
-            "cosine 0.133845 (0.036604 / 0.114722), top1 variance 0.123455, neighbor "
-            "overlap@10 0.538480 vs v41 and 0.404253 vs v3; validation paired vs v3 "
-            "+0.861/+2.709/+2.717pp at top1/top5/top10 and vs v41 -0.121/-0.222/-0.028pp. "
-            "Stage2 SID sha256 4675109a...; verdict and comparisons recorded from persisted "
-            "artifacts."
+            f"full hits {layer['full']}, rank {rank_index} of {rank_total} deterministic "
+            f"ordering; {comparison_line}. Target geometry effective rank "
+            f"{builder_stats['coordinates']['effective_rank']:.3f} (v41 "
+            f"{stage4_v41['target_geometry']['baseline_geometry']['effective_rank']:.3f} / "
+            f"v3 {stage4_v3['target_geometry']['baseline_geometry']['effective_rank']:.3f}), "
+            f"mean cosine {builder_stats['coordinates']['mean_pairwise_cos']:.6f}, top1 "
+            f"variance {builder_stats['coordinates']['top1_variance_fraction']:.6f}, neighbor "
+            f"overlap@10 {stage4_v41['target_geometry']['neighbor_overlap_at_10_vs_baseline']:.6f} "
+            f"vs v41 and {stage4_v3['target_geometry']['neighbor_overlap_at_10_vs_baseline']:.6f} "
+            f"vs v3; validation paired vs v3: {stage4_v3_text}; vs v41: {stage4_v41_text}. "
+            f"Stage2 SID sha256 {SID_SHA[:8]}...; verdict and comparisons recorded from "
+            "persisted artifacts."
         ),
         "read_stage3_scores": True,
         "recorded_at": "2026-12-20",
