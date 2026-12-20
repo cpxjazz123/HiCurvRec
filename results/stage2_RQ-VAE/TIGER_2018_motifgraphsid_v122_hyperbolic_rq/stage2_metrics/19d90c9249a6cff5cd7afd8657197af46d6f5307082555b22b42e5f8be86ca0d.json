@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.motifgraphsid.stage2_metrics_v122/1",
+  "arm": "TIGER_2018_motifgraphsid_v122_hyperbolic_rq",
+  "label": "MotifGraphSID_v122_hyperbolic_attention_weighted_live_view_geometric_mean_log_opinion_pool_reverse_consensus_v3_target_pure_huber_RQVae_readout_1000ep_4card_baseline_recipe",
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_v122_hyperbolic_rq",
+    "mechanism": "motifgraphsid_hyperbolic_view_fusion_attention_weighted_live_view_geometric_mean_hyperbolic_reverse_consensus_dual_geometry",
+    "source_digest": "9243e917d730a1372f78a73f04cb18aa5c8753daf091bc06effd2cdde8d3510f",
+    "git_commit": "5d3435a5a64012432cde843319d7105f273a5013"
+  },
+  "run_id": "stage2_8198810f6a0540a2ac797b68c9658d14",
+  "stage2_run_id": "stage2_8198810f6a0540a2ac797b68c9658d14",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8198810f6a0540a2ac797b68c9658d14/TIGER_2018_motifgraphsid_v122_hyperbolic_rq/result/item_sids.json",
+    "sha256": "19d90c9249a6cff5cd7afd8657197af46d6f5307082555b22b42e5f8be86ca0d"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_8198810f6a0540a2ac797b68c9658d14/TIGER_2018_motifgraphsid_v122_hyperbolic_rq/result/item_sids.json",
+  "sid_sha256": "19d90c9249a6cff5cd7afd8657197af46d6f5307082555b22b42e5f8be86ca0d",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 5.754177727225924,
+    "L2": 11.887464013123997,
+    "L3": 13.171645050943093
+  },
+  "conditional_g3_bits": 1.2841810378190956,
+  "l3_refinement_gain_bits": 1.2841810378190956,
+  "l1_hard_er": 0.8310592604553528,
+  "l1_positive_hit_rate": 0.1689407395446472,
+  "l1_negative_hit_probability": 0.02262364719926491,
+  "l1_distinct": 69,
+  "distinct_l2_prefixes": 5226,
+  "distinct_l3_triples": 9494,
+  "distinct_full": 9922,
+  "l1_collision": 0.99304575690385,
+  "l2_collision": 0.47329167506551095,
+  "l3_collision": 0.04313646442249541,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    69,
+    5226,
+    9494
+  ],
+  "max_bucket": [
+    515,
+    70,
+    12
+  ],
+  "max_bucket_by_level": [
+    515,
+    70,
+    12
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      4185,
+      659,
+      331
+    ],
+    "expected_negative_mass_by_level": [
+      560.4329884201903,
+      9.855190238769325,
+      0.6406304761637757
+    ],
+    "positive_hit_rates_by_level": [
+      0.1689407395446472,
+      0.026602615856612305,
+      0.013361860164702083
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.02262364719926491,
+      0.00039783587270988713,
+      2.5861072023404475e-05
+    ],
+    "l1_positive_hit_rate": 0.1689407395446472,
+    "l1_negative_hit_probability": 0.02262364719926491,
+    "l1_hard_er": 0.8310592604553528,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.04313646442249541,
+    "raw_unique": 9494,
+    "raw_total": 9922,
+    "structure_loss": 0.00033357868960592896,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.00666761863976717,
+    "audit_swap_delta": 5.440274253487587e-05,
+    "checkpoint_selection": "final_epoch",
+    "target_space": "hyperbolic_tangent",
+    "target_curvature": 1.0,
+    "base_target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "bdbe388d4faa785ef773fb0a7953f85c98c966ff96f0000bb19ff5bc3bfe7a80",
+    "head_sha256": "f724f0452548baf191f66ec5a150d461b2f023d5458c4d94d5ddfe32f61e317a",
+    "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/motifgraphsid_target_v122_hyperbolic.npz",
+    "target_sha256": "f6499bae3a5cf868d0ac113cd38d08e08cb7b7f48ded670e4fd6bb716820d26d",
+    "target_digest": "0c593b41fa56f29f7bf092bd596bb75bcd45f1a42851f9bda032184d135b0043",
+    "target_coverage": 0.9962709131223544
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "9243e917d730a1372f78a73f04cb18aa5c8753daf091bc06effd2cdde8d3510f",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); conditional_g3_bits uses same prefix conditional entropy; l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; l1_negative_hit_probability uses raw L1 bucket counts; max_bucket_by_level over SID prefixes.",
+  "notes": "Manual section 63 record written from immutable run item_sids.json + valid.parquet before reading any Stage3 score. v122 mechanism: v3 full-catalog Euclidean CE plus v3 stop-gradient fused-prototype Lorentz CE unchanged; removes the Euclidean reverse-consensus branch; uses attention-weighted geometric-mean (log-opinion-pool) live-view hyperbolic reverse consensus over self-excluded valid prototype support P=9885 with forward KL(p_teacher||p_student) at fixed unit weight 1.0, live per-view teacher view directions against detached fused prototypes with anchor self column masked, detached normalized attention weights w_{i,v} aggregating log per-view probabilities as sum_v w_{i,v} log p_{i,v} followed by self-excluded normalization, detached fused prototypes, and live fused-anchor Lorentz student reusing the live stop-gradient prototype CE logits; gradients reach live view projections and live fused anchor rows only; attention weights and prototype rows receive zero consistency gradient. No labels, confidence weighting, extra support/cross terms, or tunable hyperparameter; hyperbolic geometry enters only next-item ranking and never RQ-VAE readout/quantization/SID targets.",
+  "read_stage3_scores": false
+}
