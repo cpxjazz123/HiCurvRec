@@ -1,0 +1,210 @@
+{
+  "schema": "genrec.rq2.hit_compensation/1",
+  "n_events": 24772,
+  "definition": "cell(row,column) = |H_column \\ H_row| = hits by column model missed by row model; diagonal dash",
+  "models": [
+    "full_graph",
+    "p4",
+    "k13",
+    "c4",
+    "uniform_fusion",
+    "task_fusion"
+  ],
+  "labels": {
+    "full_graph": "Full Graph",
+    "p4": "P4",
+    "k13": "K1,3",
+    "c4": "C4",
+    "uniform_fusion": "Uniform",
+    "task_fusion": "Task-guided"
+  },
+  "matrix": {
+    "full_graph": {
+      "full_graph": null,
+      "p4": 535,
+      "k13": 358,
+      "c4": 447,
+      "uniform_fusion": 420,
+      "task_fusion": 536
+    },
+    "p4": {
+      "full_graph": 446,
+      "p4": null,
+      "k13": 381,
+      "c4": 445,
+      "uniform_fusion": 442,
+      "task_fusion": 542
+    },
+    "k13": {
+      "full_graph": 622,
+      "p4": 734,
+      "k13": null,
+      "c4": 604,
+      "uniform_fusion": 602,
+      "task_fusion": 701
+    },
+    "c4": {
+      "full_graph": 466,
+      "p4": 553,
+      "k13": 359,
+      "c4": null,
+      "uniform_fusion": 471,
+      "task_fusion": 534
+    },
+    "uniform_fusion": {
+      "full_graph": 430,
+      "p4": 541,
+      "k13": 348,
+      "c4": 462,
+      "uniform_fusion": null,
+      "task_fusion": 507
+    },
+    "task_fusion": {
+      "full_graph": 426,
+      "p4": 521,
+      "k13": 327,
+      "c4": 405,
+      "uniform_fusion": 387,
+      "task_fusion": null
+    }
+  },
+  "pairwise": {
+    "full_graph_vs_p4": {
+      "intersection": 2023,
+      "union": 3004,
+      "row_only": 446,
+      "col_only": 535,
+      "symmetric_difference": 981
+    },
+    "full_graph_vs_k13": {
+      "intersection": 1847,
+      "union": 2827,
+      "row_only": 622,
+      "col_only": 358,
+      "symmetric_difference": 980
+    },
+    "full_graph_vs_uniform_fusion": {
+      "intersection": 2039,
+      "union": 2889,
+      "row_only": 430,
+      "col_only": 420,
+      "symmetric_difference": 850
+    },
+    "full_graph_vs_task_fusion": {
+      "intersection": 2043,
+      "union": 3005,
+      "row_only": 426,
+      "col_only": 536,
+      "symmetric_difference": 962
+    },
+    "p4_vs_uniform_fusion": {
+      "intersection": 2017,
+      "union": 3000,
+      "row_only": 541,
+      "col_only": 442,
+      "symmetric_difference": 983
+    },
+    "p4_vs_task_fusion": {
+      "intersection": 2037,
+      "union": 3100,
+      "row_only": 521,
+      "col_only": 542,
+      "symmetric_difference": 1063
+    },
+    "k13_vs_p4": {
+      "intersection": 1824,
+      "union": 2939,
+      "row_only": 381,
+      "col_only": 734,
+      "symmetric_difference": 1115
+    },
+    "k13_vs_uniform_fusion": {
+      "intersection": 1857,
+      "union": 2807,
+      "row_only": 348,
+      "col_only": 602,
+      "symmetric_difference": 950
+    },
+    "k13_vs_task_fusion": {
+      "intersection": 1878,
+      "union": 2906,
+      "row_only": 327,
+      "col_only": 701,
+      "symmetric_difference": 1028
+    },
+    "c4_vs_full_graph": {
+      "intersection": 2003,
+      "union": 2916,
+      "row_only": 447,
+      "col_only": 466,
+      "symmetric_difference": 913
+    },
+    "c4_vs_p4": {
+      "intersection": 2005,
+      "union": 3003,
+      "row_only": 445,
+      "col_only": 553,
+      "symmetric_difference": 998
+    },
+    "c4_vs_k13": {
+      "intersection": 1846,
+      "union": 2809,
+      "row_only": 604,
+      "col_only": 359,
+      "symmetric_difference": 963
+    },
+    "c4_vs_uniform_fusion": {
+      "intersection": 1988,
+      "union": 2921,
+      "row_only": 462,
+      "col_only": 471,
+      "symmetric_difference": 933
+    },
+    "c4_vs_task_fusion": {
+      "intersection": 2045,
+      "union": 2984,
+      "row_only": 405,
+      "col_only": 534,
+      "symmetric_difference": 939
+    },
+    "task_fusion_vs_uniform_fusion": {
+      "intersection": 2072,
+      "union": 2966,
+      "row_only": 507,
+      "col_only": 387,
+      "symmetric_difference": 894
+    }
+  },
+  "source_files": {
+    "full_graph": {
+      "path": "results/research/rq2_full_pipeline/per_sample/full_graph_top10_hits.npz",
+      "hits_top10": 2469,
+      "sha256": "287595434d545643d4dedc6e5b1281d57f018d8c11994a1bfa5f54f1b415cccc"
+    },
+    "p4": {
+      "path": "results/research/rq2_full_pipeline/per_sample/p4_top10_hits.npz",
+      "hits_top10": 2558,
+      "sha256": "3fdec2aecf98480e3f5e5f2d2b77c6ca1318c7ee21bbbbb54f79dc61b383a835"
+    },
+    "k13": {
+      "path": "results/research/rq2_full_pipeline/per_sample/k13_top10_hits.npz",
+      "hits_top10": 2205,
+      "sha256": "eaf11f01fd05c0c8e37a8dad8fcd88e3de110cfef0c050314b8af89842d63950"
+    },
+    "c4": {
+      "path": "results/research/rq2_full_pipeline/per_sample/c4_top10_hits.npz",
+      "hits_top10": 2450,
+      "sha256": "60632074a645eb00cc07fef524aca15df9b6217e10649c3087af1f8a94c9eb69"
+    },
+    "uniform_fusion": {
+      "path": "results/research/rq2_full_pipeline/per_sample/uniform_fusion_top10_hits.npz",
+      "hits_top10": 2459,
+      "sha256": "360f6bbfda89fdb6fe1cde38c9e3b10292c20b758d1a0c01368f38b787489237"
+    },
+    "task_fusion": {
+      "path": "results/research/rq2_full_pipeline/per_sample/task_fusion_top10_hits.npz",
+      "hits_top10": 2579,
+      "sha256": "d0d2f5dc5b3845e6899d167d567e03553a09fc0d566b76aeec7f39990f28db52"
+    }
+  }
+}

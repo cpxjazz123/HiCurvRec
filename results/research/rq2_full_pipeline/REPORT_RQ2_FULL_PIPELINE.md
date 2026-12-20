@@ -86,3 +86,19 @@
 - 七组定义：在 `{tiger, full_graph, p4, k13, c4, uniform_fusion, task_fusion}` 七组中仅本模型命中。
 - 逐样本 NPZ：`results/research/rq2_full_pipeline/per_sample/<group>_top10_hits.npz`（7 个文件已入库）。
 - 结构化重算 JSON：`results/research/rq2_full_pipeline/unified_unique_hits.json`；脚本 `tools/research/rq2_unified_unique_hits.py`。
+
+## 表 3：不同结构监督方式之间的 Top-10 命中补偿
+
+单元格 `(row, column) = |H_column \ H_row|`：对照方式命中、原监督方式未命中的样本数；对角线为 —。
+
+| 原监督方式 \ 对照方式 | Full Graph | P4 | K1,3 | C4 | Uniform | Task-guided |
+|---|---:|---:|---:|---:|---:|---:|
+| Full Graph | — | 535 | 358 | 447 | 420 | 536 |
+| P4 | 446 | — | 381 | 445 | 442 | 542 |
+| K1,3 | 622 | 734 | — | 604 | 602 | 701 |
+| C4 | 466 | 553 | 359 | — | 471 | 534 |
+| Uniform | 430 | 541 | 348 | 462 | — | 507 |
+| Task-guided | 426 | 521 | 327 | 405 | 387 | — |
+
+- 逐样本输入：`results/research/rq2_full_pipeline/per_sample/<group>_top10_hits.npz`。
+- 结构化输出：`results/research/rq2_full_pipeline/hit_compensation.json`；脚本 `tools/research/rq2_hit_compensation.py`。
