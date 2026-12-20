@@ -32,6 +32,8 @@ def child_run(variant: str, sid: str, ckpt: str, out_root: str) -> None:
     import importlib.util
 
     trainer_path = REPO / "stage3_T5Train" / "train_HG-Rec.py"
+    if str(trainer_path.parent) not in sys.path:
+        sys.path.insert(0, str(trainer_path.parent))
     spec = importlib.util.spec_from_file_location("rq2_stage3_trainer", trainer_path)
     if spec is None or spec.loader is None:
         raise RuntimeError("could not load Stage3 trainer")
