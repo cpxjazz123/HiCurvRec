@@ -1,0 +1,1383 @@
+{
+  "schema": "genrec.rq3rev2.p2_geometry/1",
+  "dataset": "Amazon_2018_Instruments",
+  "reference_items": 3087,
+  "results": {
+    "R_E": {
+      "tag": "R_E",
+      "geometry": "euclidean",
+      "radial_mode": "bounded",
+      "radial_scale": null,
+      "r_min": 0.25,
+      "r_max": 2.0,
+      "temperature": 1.0,
+      "fusion": {
+        "events": 24772,
+        "dropped_events": 0,
+        "catalog": 9913,
+        "epochs": 500,
+        "batch_size": 2048,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "candidate_weight_decay": 0.1,
+        "initial_loss": 9.096863233126127,
+        "final_loss": 7.8107715753408575,
+        "training_loss": 7.811290857384976,
+        "training_top1": 0.1318424027127402,
+        "training_top5": 0.22226707573066365,
+        "training_top10": 0.2617875020184079,
+        "validation_events": 24717,
+        "validation_loss": 8.50086849345529,
+        "validation_top1": 0.03956790872678723,
+        "validation_top5": 0.06384269935671805,
+        "validation_top10": 0.07800299389084436
+      },
+      "radial": {
+        "norm_mean": 1.9975639535265792,
+        "norm_std": 0.005340502948072459,
+        "norm_min": 1.832578061523719,
+        "norm_max": 1.9999547188870517,
+        "fraction_within_5pct_of_bounds": 0.9943348507840162,
+        "radius_vs_train_support_spearman": 0.3694277591830943,
+        "radius_vs_train_popularity_spearman": 0.3404839017300961
+      },
+      "effective_rank": 9.802915909514658,
+      "geometry_metrics": {
+        "global_pair_mean_distance": 2.230442222863856,
+        "levels": [
+          {
+            "level": 1,
+            "coarse_threshold": 0.83,
+            "fine_threshold": 0.828,
+            "distance_means_raw": {
+              "fine_same": 1.8986048144189998,
+              "coarse_same_cross_fine": 2.242749445814887,
+              "inter_coarse": 2.582395230862866
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.8512234905512228,
+              "coarse_same_cross_fine": 1.0055178398368145,
+              "inter_coarse": 1.1577951692230377
+            },
+            "pair_counts": {
+              "fine_same": 1598802,
+              "coarse_same_cross_fine": 1717058,
+              "inter_coarse": 1447381
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6628208549,
+              "coarse_lt_inter": 0.7002884202,
+              "fine_lt_inter": 0.811094798,
+              "joint_triple_order": 0.41171
+            },
+            "coarse_neighbor_purity_at_10": 0.8494655004859086,
+            "fine_neighbor_purity_at_10": 0.5795594428247489
+          },
+          {
+            "level": 2,
+            "coarse_threshold": 0.828,
+            "fine_threshold": 0.825,
+            "distance_means_raw": {
+              "fine_same": 1.726553436640921,
+              "coarse_same_cross_fine": 1.9690652762274297,
+              "inter_coarse": 2.398099843154993
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7740857032485922,
+              "coarse_same_cross_fine": 0.8828138456324496,
+              "inter_coarse": 1.0751678831096854
+            },
+            "pair_counts": {
+              "fine_same": 464523,
+              "coarse_same_cross_fine": 1134279,
+              "inter_coarse": 3164439
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6076994665,
+              "coarse_lt_inter": 0.7110316358,
+              "fine_lt_inter": 0.7773647476,
+              "joint_triple_order": 0.37513
+            },
+            "coarse_neighbor_purity_at_10": 0.5795594428247489,
+            "fine_neighbor_purity_at_10": 0.2995788791707159
+          },
+          {
+            "level": 3,
+            "coarse_threshold": 0.825,
+            "fine_threshold": 0.82,
+            "distance_means_raw": {
+              "fine_same": 1.5394409138159184,
+              "coarse_same_cross_fine": 1.8274751341816975,
+              "inter_coarse": 2.2848928592262903
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.690195378313498,
+              "coarse_same_cross_fine": 0.8193330970193191,
+              "inter_coarse": 1.0244124845756015
+            },
+            "pair_counts": {
+              "fine_same": 162760,
+              "coarse_same_cross_fine": 301763,
+              "inter_coarse": 4298718
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6237487821,
+              "coarse_lt_inter": 0.7019026238,
+              "fine_lt_inter": 0.7914239853,
+              "joint_triple_order": 0.37672
+            },
+            "coarse_neighbor_purity_at_10": 0.2995788791707159,
+            "fine_neighbor_purity_at_10": 0.1774862325882734
+          },
+          {
+            "level": 4,
+            "coarse_threshold": 0.82,
+            "fine_threshold": 0.81,
+            "distance_means_raw": {
+              "fine_same": 1.4114231057655233,
+              "coarse_same_cross_fine": 1.5928423223007062,
+              "inter_coarse": 2.2548890954975342
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.6327996714271649,
+              "coarse_same_cross_fine": 0.7141374504000912,
+              "inter_coarse": 1.0109605496089868
+            },
+            "pair_counts": {
+              "fine_same": 47909,
+              "coarse_same_cross_fine": 114851,
+              "inter_coarse": 4600481
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5752283886117431,
+              "coarse_lt_inter": 0.7629998356,
+              "fine_lt_inter": 0.8215586123692834,
+              "joint_triple_order": 0.3783840197040222
+            },
+            "coarse_neighbor_purity_at_10": 0.1774862325882734,
+            "fine_neighbor_purity_at_10": 0.08875931324910917
+          },
+          {
+            "level": 5,
+            "coarse_threshold": 0.81,
+            "fine_threshold": 0.8,
+            "distance_means_raw": {
+              "fine_same": 1.249853424879137,
+              "coarse_same_cross_fine": 1.5437609254139695,
+              "inter_coarse": 2.2387636701937756
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.5603612647156326,
+              "coarse_same_cross_fine": 0.6921322191577788,
+              "inter_coarse": 1.0037308508799816
+            },
+            "pair_counts": {
+              "fine_same": 21572,
+              "coarse_same_cross_fine": 26337,
+              "inter_coarse": 4715332
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6370446690132782,
+              "coarse_lt_inter": 0.7791875912214755,
+              "fine_lt_inter": 0.8594897334507695,
+              "joint_triple_order": 0.4433061375857593
+            },
+            "coarse_neighbor_purity_at_10": 0.08875931324910917,
+            "fine_neighbor_purity_at_10": 0.05617103984450923
+          }
+        ]
+      },
+      "tangent_geometry_metrics": {
+        "global_pair_mean_distance": 2.230442222863856,
+        "levels": [
+          {
+            "level": 1,
+            "coarse_threshold": 0.83,
+            "fine_threshold": 0.828,
+            "distance_means_raw": {
+              "fine_same": 1.8986048144189998,
+              "coarse_same_cross_fine": 2.242749445814887,
+              "inter_coarse": 2.582395230862866
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.8512234905512228,
+              "coarse_same_cross_fine": 1.0055178398368145,
+              "inter_coarse": 1.1577951692230377
+            },
+            "pair_counts": {
+              "fine_same": 1598802,
+              "coarse_same_cross_fine": 1717058,
+              "inter_coarse": 1447381
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6628208549,
+              "coarse_lt_inter": 0.7002884202,
+              "fine_lt_inter": 0.811094798,
+              "joint_triple_order": 0.41171
+            },
+            "coarse_neighbor_purity_at_10": 0.8494655004859086,
+            "fine_neighbor_purity_at_10": 0.5795594428247489
+          },
+          {
+            "level": 2,
+            "coarse_threshold": 0.828,
+            "fine_threshold": 0.825,
+            "distance_means_raw": {
+              "fine_same": 1.726553436640921,
+              "coarse_same_cross_fine": 1.9690652762274297,
+              "inter_coarse": 2.398099843154993
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7740857032485922,
+              "coarse_same_cross_fine": 0.8828138456324496,
+              "inter_coarse": 1.0751678831096854
+            },
+            "pair_counts": {
+              "fine_same": 464523,
+              "coarse_same_cross_fine": 1134279,
+              "inter_coarse": 3164439
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6076994665,
+              "coarse_lt_inter": 0.7110316358,
+              "fine_lt_inter": 0.7773647476,
+              "joint_triple_order": 0.37513
+            },
+            "coarse_neighbor_purity_at_10": 0.5795594428247489,
+            "fine_neighbor_purity_at_10": 0.2995788791707159
+          },
+          {
+            "level": 3,
+            "coarse_threshold": 0.825,
+            "fine_threshold": 0.82,
+            "distance_means_raw": {
+              "fine_same": 1.5394409138159184,
+              "coarse_same_cross_fine": 1.8274751341816975,
+              "inter_coarse": 2.2848928592262903
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.690195378313498,
+              "coarse_same_cross_fine": 0.8193330970193191,
+              "inter_coarse": 1.0244124845756015
+            },
+            "pair_counts": {
+              "fine_same": 162760,
+              "coarse_same_cross_fine": 301763,
+              "inter_coarse": 4298718
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6237487821,
+              "coarse_lt_inter": 0.7019026238,
+              "fine_lt_inter": 0.7914239853,
+              "joint_triple_order": 0.37672
+            },
+            "coarse_neighbor_purity_at_10": 0.2995788791707159,
+            "fine_neighbor_purity_at_10": 0.1774862325882734
+          },
+          {
+            "level": 4,
+            "coarse_threshold": 0.82,
+            "fine_threshold": 0.81,
+            "distance_means_raw": {
+              "fine_same": 1.4114231057655233,
+              "coarse_same_cross_fine": 1.5928423223007062,
+              "inter_coarse": 2.2548890954975342
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.6327996714271649,
+              "coarse_same_cross_fine": 0.7141374504000912,
+              "inter_coarse": 1.0109605496089868
+            },
+            "pair_counts": {
+              "fine_same": 47909,
+              "coarse_same_cross_fine": 114851,
+              "inter_coarse": 4600481
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5752283886117431,
+              "coarse_lt_inter": 0.7629998356,
+              "fine_lt_inter": 0.8215586123692834,
+              "joint_triple_order": 0.3783840197040222
+            },
+            "coarse_neighbor_purity_at_10": 0.1774862325882734,
+            "fine_neighbor_purity_at_10": 0.08875931324910917
+          },
+          {
+            "level": 5,
+            "coarse_threshold": 0.81,
+            "fine_threshold": 0.8,
+            "distance_means_raw": {
+              "fine_same": 1.249853424879137,
+              "coarse_same_cross_fine": 1.5437609254139695,
+              "inter_coarse": 2.2387636701937756
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.5603612647156326,
+              "coarse_same_cross_fine": 0.6921322191577788,
+              "inter_coarse": 1.0037308508799816
+            },
+            "pair_counts": {
+              "fine_same": 21572,
+              "coarse_same_cross_fine": 26337,
+              "inter_coarse": 4715332
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6370446690132782,
+              "coarse_lt_inter": 0.7791875912214755,
+              "fine_lt_inter": 0.8594897334507695,
+              "joint_triple_order": 0.4433061375857593
+            },
+            "coarse_neighbor_purity_at_10": 0.08875931324910917,
+            "fine_neighbor_purity_at_10": 0.05617103984450923
+          }
+        ]
+      },
+      "tangent_preservation": {
+        "spearman_space_vs_tangent_euclidean": 1.0,
+        "top10_neighbor_overlap_space_vs_tangent": 1.0
+      }
+    },
+    "R_H": {
+      "tag": "R_H",
+      "geometry": "hyperbolic",
+      "radial_mode": "bounded",
+      "radial_scale": null,
+      "r_min": 0.25,
+      "r_max": 2.0,
+      "temperature": 1.1303044531684403,
+      "fusion": {
+        "events": 24772,
+        "dropped_events": 0,
+        "catalog": 9913,
+        "epochs": 500,
+        "batch_size": 2048,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "candidate_weight_decay": 0.1,
+        "initial_loss": 9.09547468332144,
+        "final_loss": 7.498319699214055,
+        "training_loss": 7.494587306153999,
+        "training_top1": 0.19098175359276603,
+        "training_top5": 0.3384466332956564,
+        "training_top10": 0.3728806717261424,
+        "validation_events": 24717,
+        "validation_loss": 8.531011617921116,
+        "validation_top1": 0.026014483958409194,
+        "validation_top5": 0.05829995549621718,
+        "validation_top10": 0.06748391795120767
+      },
+      "radial": {
+        "norm_mean": 1.9955927679728631,
+        "norm_std": 0.004340839450373148,
+        "norm_min": 1.8980689145356746,
+        "norm_max": 1.9998415964321765,
+        "fraction_within_5pct_of_bounds": 0.9980778958017198,
+        "radius_vs_train_support_spearman": 0.42496507408730827,
+        "radius_vs_train_popularity_spearman": 0.3971864275961136
+      },
+      "effective_rank": 13.004571992815741,
+      "geometry_metrics": {
+        "global_pair_mean_distance": 3.1693363978724487,
+        "levels": [
+          {
+            "level": 1,
+            "coarse_threshold": 0.83,
+            "fine_threshold": 0.828,
+            "distance_means_raw": {
+              "fine_same": 3.034900125114366,
+              "coarse_same_cross_fine": 3.207518304289044,
+              "inter_coarse": 3.2725410370727
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.9575822014828312,
+              "coarse_same_cross_fine": 1.012047287388687,
+              "inter_coarse": 1.0325634852991723
+            },
+            "pair_counts": {
+              "fine_same": 1598802,
+              "coarse_same_cross_fine": 1717058,
+              "inter_coarse": 1447381
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6397755491,
+              "coarse_lt_inter": 0.5629866965,
+              "fine_lt_inter": 0.7027434128,
+              "joint_triple_order": 0.28369
+            },
+            "coarse_neighbor_purity_at_10": 0.83488824101069,
+            "fine_neighbor_purity_at_10": 0.5661159701976028
+          },
+          {
+            "level": 2,
+            "coarse_threshold": 0.828,
+            "fine_threshold": 0.825,
+            "distance_means_raw": {
+              "fine_same": 2.9169893273725647,
+              "coarse_same_cross_fine": 3.083188313028817,
+              "inter_coarse": 3.2372590159915426
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.9203785780931041,
+              "coarse_same_cross_fine": 0.9728182578215862,
+              "inter_coarse": 1.0214311797777889
+            },
+            "pair_counts": {
+              "fine_same": 464523,
+              "coarse_same_cross_fine": 1134279,
+              "inter_coarse": 3164439
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.600475379,
+              "coarse_lt_inter": 0.6452988784,
+              "fine_lt_inter": 0.7252060526,
+              "joint_triple_order": 0.31902
+            },
+            "coarse_neighbor_purity_at_10": 0.5661159701976028,
+            "fine_neighbor_purity_at_10": 0.29177194687398766
+          },
+          {
+            "level": 3,
+            "coarse_threshold": 0.825,
+            "fine_threshold": 0.82,
+            "distance_means_raw": {
+              "fine_same": 2.7914468965889534,
+              "coarse_same_cross_fine": 2.9847023539342716,
+              "inter_coarse": 3.196605229703198
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.88076699540725,
+              "coarse_same_cross_fine": 0.9417436268166041,
+              "inter_coarse": 1.0086039562884694
+            },
+            "pair_counts": {
+              "fine_same": 162760,
+              "coarse_same_cross_fine": 301763,
+              "inter_coarse": 4298718
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6073560557,
+              "coarse_lt_inter": 0.6621548152,
+              "fine_lt_inter": 0.7506648492,
+              "joint_triple_order": 0.33455
+            },
+            "coarse_neighbor_purity_at_10": 0.29177194687398766,
+            "fine_neighbor_purity_at_10": 0.1750242954324587
+          },
+          {
+            "level": 4,
+            "coarse_threshold": 0.82,
+            "fine_threshold": 0.81,
+            "distance_means_raw": {
+              "fine_same": 2.6949652722877313,
+              "coarse_same_cross_fine": 2.8316932865955473,
+              "inter_coarse": 3.1827057162608727
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.8503247790600079,
+              "coarse_same_cross_fine": 0.8934656758103814,
+              "inter_coarse": 1.0042183336541362
+            },
+            "pair_counts": {
+              "fine_same": 47909,
+              "coarse_same_cross_fine": 114851,
+              "inter_coarse": 4600481
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5759294666972803,
+              "coarse_lt_inter": 0.7212949322,
+              "fine_lt_inter": 0.7867306366235989,
+              "joint_triple_order": 0.34772172243211086
+            },
+            "coarse_neighbor_purity_at_10": 0.1750242954324587,
+            "fine_neighbor_purity_at_10": 0.09028182701652089
+          },
+          {
+            "level": 5,
+            "coarse_threshold": 0.81,
+            "fine_threshold": 0.8,
+            "distance_means_raw": {
+              "fine_same": 2.576442893390557,
+              "coarse_same_cross_fine": 2.7920440875502845,
+              "inter_coarse": 3.174156131934788
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.8129281874653961,
+              "coarse_same_cross_fine": 0.8809554231682577,
+              "inter_coarse": 1.0015207391886751
+            },
+            "pair_counts": {
+              "fine_same": 21572,
+              "coarse_same_cross_fine": 26337,
+              "inter_coarse": 4715332
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6194573032655983,
+              "coarse_lt_inter": 0.7429756737669438,
+              "fine_lt_inter": 0.8289887251993324,
+              "joint_triple_order": 0.402188021509364
+            },
+            "coarse_neighbor_purity_at_10": 0.09028182701652089,
+            "fine_neighbor_purity_at_10": 0.057434402332361516
+          }
+        ]
+      },
+      "tangent_geometry_metrics": {
+        "global_pair_mean_distance": 2.6223241849836216,
+        "levels": [
+          {
+            "level": 1,
+            "coarse_threshold": 0.83,
+            "fine_threshold": 0.828,
+            "distance_means_raw": {
+              "fine_same": 2.4457198214980624,
+              "coarse_same_cross_fine": 2.6698557396300115,
+              "inter_coarse": 2.761016743053269
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.9326534970401983,
+              "coarse_same_cross_fine": 1.0181257355282665,
+              "inter_coarse": 1.052889173224215
+            },
+            "pair_counts": {
+              "fine_same": 1598802,
+              "coarse_same_cross_fine": 1717058,
+              "inter_coarse": 1447381
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6395254362,
+              "coarse_lt_inter": 0.5639519307,
+              "fine_lt_inter": 0.7031558379,
+              "joint_triple_order": 0.28429
+            },
+            "coarse_neighbor_purity_at_10": 0.8350502105604146,
+            "fine_neighbor_purity_at_10": 0.5662779397473275
+          },
+          {
+            "level": 2,
+            "coarse_threshold": 0.828,
+            "fine_threshold": 0.825,
+            "distance_means_raw": {
+              "fine_same": 2.30699660001461,
+              "coarse_same_cross_fine": 2.502531352887744,
+              "inter_coarse": 2.711551820450578
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.8797526305959074,
+              "coarse_same_cross_fine": 0.9543180691457392,
+              "inter_coarse": 1.0340261650248685
+            },
+            "pair_counts": {
+              "fine_same": 464523,
+              "coarse_same_cross_fine": 1134279,
+              "inter_coarse": 3164439
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6009002647,
+              "coarse_lt_inter": 0.6452359193,
+              "fine_lt_inter": 0.7255526903,
+              "joint_triple_order": 0.31904
+            },
+            "coarse_neighbor_purity_at_10": 0.5662779397473275,
+            "fine_neighbor_purity_at_10": 0.2919015225137674
+          },
+          {
+            "level": 3,
+            "coarse_threshold": 0.825,
+            "fine_threshold": 0.82,
+            "distance_means_raw": {
+              "fine_same": 2.1640292604678697,
+              "coarse_same_cross_fine": 2.3841079893652837,
+              "inter_coarse": 2.6563987429687077
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.8252333074834475,
+              "coarse_same_cross_fine": 0.9091583729492905,
+              "inter_coarse": 1.012994029563625
+            },
+            "pair_counts": {
+              "fine_same": 162760,
+              "coarse_same_cross_fine": 301763,
+              "inter_coarse": 4298718
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6074951122,
+              "coarse_lt_inter": 0.6625030431,
+              "fine_lt_inter": 0.7510448448,
+              "joint_triple_order": 0.33487
+            },
+            "coarse_neighbor_purity_at_10": 0.2919015225137674,
+            "fine_neighbor_purity_at_10": 0.17489471979267898
+          },
+          {
+            "level": 4,
+            "coarse_threshold": 0.82,
+            "fine_threshold": 0.81,
+            "distance_means_raw": {
+              "fine_same": 2.053705175609801,
+              "coarse_same_cross_fine": 2.210049900962642,
+              "inter_coarse": 2.638538159547188
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7831621991552611,
+              "coarse_same_cross_fine": 0.8427828693409413,
+              "inter_coarse": 1.0061830549618591
+            },
+            "pair_counts": {
+              "fine_same": 47909,
+              "coarse_same_cross_fine": 114851,
+              "inter_coarse": 4600481
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5761336686217621,
+              "coarse_lt_inter": 0.7216190048,
+              "fine_lt_inter": 0.7871701463190632,
+              "joint_triple_order": 0.3483896553883404
+            },
+            "coarse_neighbor_purity_at_10": 0.17489471979267898,
+            "fine_neighbor_purity_at_10": 0.09024943310657596
+          },
+          {
+            "level": 5,
+            "coarse_threshold": 0.81,
+            "fine_threshold": 0.8,
+            "distance_means_raw": {
+              "fine_same": 1.9222686687762924,
+              "coarse_same_cross_fine": 2.161361640864478,
+              "inter_coarse": 2.6281015020675693
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7330400565208144,
+              "coarse_same_cross_fine": 0.8242160344785812,
+              "inter_coarse": 1.0022031284755069
+            },
+            "pair_counts": {
+              "fine_same": 21572,
+              "coarse_same_cross_fine": 26337,
+              "inter_coarse": 4715332
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6195828141935363,
+              "coarse_lt_inter": 0.7434286961309184,
+              "fine_lt_inter": 0.8293972682180605,
+              "joint_triple_order": 0.4031151492675691
+            },
+            "coarse_neighbor_purity_at_10": 0.09024943310657596,
+            "fine_neighbor_purity_at_10": 0.057434402332361516
+          }
+        ]
+      },
+      "tangent_preservation": {
+        "spearman_space_vs_tangent_euclidean": 0.9999276649666166,
+        "top10_neighbor_overlap_space_vs_tangent": 0.995821185617104
+      }
+    },
+    "R_E_rms": {
+      "tag": "R_E_rms",
+      "geometry": "euclidean",
+      "radial_mode": "rms_normalized",
+      "radial_scale": 0.3,
+      "r_min": 0.25,
+      "r_max": 2.0,
+      "temperature": 1.0,
+      "fusion": {
+        "events": 24772,
+        "dropped_events": 0,
+        "catalog": 9913,
+        "epochs": 500,
+        "batch_size": 2048,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "candidate_weight_decay": 0.1,
+        "initial_loss": 9.10765867966872,
+        "final_loss": 8.362360954284668,
+        "training_loss": 8.36264757537965,
+        "training_top1": 0.06366058453092201,
+        "training_top5": 0.11997416437913773,
+        "training_top10": 0.1447602131438721,
+        "validation_events": 24717,
+        "validation_loss": 8.656817201976372,
+        "validation_top1": 0.028846542865234453,
+        "validation_top5": 0.058340413480600394,
+        "validation_top10": 0.06983048104543432
+      },
+      "radial": {
+        "norm_mean": 1.1401121502157212,
+        "norm_std": 0.21551196710044174,
+        "norm_min": 0.8319656834005746,
+        "norm_max": 1.5124109143113087,
+        "fraction_within_5pct_of_bounds": 0.0,
+        "radius_vs_train_support_spearman": 0.6008435616614438,
+        "radius_vs_train_popularity_spearman": 0.5805359200497026
+      },
+      "effective_rank": 3.9433954900404484,
+      "geometry_metrics": {
+        "global_pair_mean_distance": 0.9009894613835436,
+        "levels": [
+          {
+            "level": 1,
+            "coarse_threshold": 0.83,
+            "fine_threshold": 0.828,
+            "distance_means_raw": {
+              "fine_same": 0.6628492348548585,
+              "coarse_same_cross_fine": 0.8760196718747056,
+              "inter_coarse": 1.1936654377083518
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7356903307581409,
+              "coarse_same_cross_fine": 0.9722862579652211,
+              "inter_coarse": 1.32483840141191
+            },
+            "pair_counts": {
+              "fine_same": 1598802,
+              "coarse_same_cross_fine": 1717058,
+              "inter_coarse": 1447381
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6714729121,
+              "coarse_lt_inter": 0.7201090276,
+              "fine_lt_inter": 0.830082088,
+              "joint_triple_order": 0.43549
+            },
+            "coarse_neighbor_purity_at_10": 0.8406219630709426,
+            "fine_neighbor_purity_at_10": 0.5490119857466796
+          },
+          {
+            "level": 2,
+            "coarse_threshold": 0.828,
+            "fine_threshold": 0.825,
+            "distance_means_raw": {
+              "fine_same": 0.6359976675450307,
+              "coarse_same_cross_fine": 0.6738457979592297,
+              "inter_coarse": 1.0213074926221017
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7058880206749631,
+              "coarse_same_cross_fine": 0.7478953160278744,
+              "inter_coarse": 1.1335398874186606
+            },
+            "pair_counts": {
+              "fine_same": 464523,
+              "coarse_same_cross_fine": 1134279,
+              "inter_coarse": 3164439
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5447557728,
+              "coarse_lt_inter": 0.7366712732,
+              "fine_lt_inter": 0.7580072715,
+              "joint_triple_order": 0.34629
+            },
+            "coarse_neighbor_purity_at_10": 0.5490119857466796,
+            "fine_neighbor_purity_at_10": 0.2629089731130547
+          },
+          {
+            "level": 3,
+            "coarse_threshold": 0.825,
+            "fine_threshold": 0.82,
+            "distance_means_raw": {
+              "fine_same": 0.5656921392661987,
+              "coarse_same_cross_fine": 0.6739179154967766,
+              "inter_coarse": 0.9296246924103866
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.6278565549451952,
+              "coarse_same_cross_fine": 0.7479753586261931,
+              "inter_coarse": 1.0317819822030674
+            },
+            "pair_counts": {
+              "fine_same": 162760,
+              "coarse_same_cross_fine": 301763,
+              "inter_coarse": 4298718
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6045064739,
+              "coarse_lt_inter": 0.6767295521,
+              "fine_lt_inter": 0.7499994123,
+              "joint_triple_order": 0.35015
+            },
+            "coarse_neighbor_purity_at_10": 0.2629089731130547,
+            "fine_neighbor_purity_at_10": 0.1502753482345319
+          },
+          {
+            "level": 4,
+            "coarse_threshold": 0.82,
+            "fine_threshold": 0.81,
+            "distance_means_raw": {
+              "fine_same": 0.4838169167688039,
+              "coarse_same_cross_fine": 0.5998456079745922,
+              "inter_coarse": 0.9128519149286868
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.5369839909402082,
+              "coarse_same_cross_fine": 0.6657631789094178,
+              "inter_coarse": 1.0131660291863207
+            },
+            "pair_counts": {
+              "fine_same": 47909,
+              "coarse_same_cross_fine": 114851,
+              "inter_coarse": 4600481
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6024992899037759,
+              "coarse_lt_inter": 0.7178761828,
+              "fine_lt_inter": 0.7955459443945814,
+              "joint_triple_order": 0.3702018409902106
+            },
+            "coarse_neighbor_purity_at_10": 0.1502753482345319,
+            "fine_neighbor_purity_at_10": 0.06828636216391318
+          },
+          {
+            "level": 5,
+            "coarse_threshold": 0.81,
+            "fine_threshold": 0.8,
+            "distance_means_raw": {
+              "fine_same": 0.4232865626297253,
+              "coarse_same_cross_fine": 0.5333958665158595,
+              "inter_coarse": 0.905228042980756
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.46980190198865796,
+              "coarse_same_cross_fine": 0.5920112158657063,
+              "inter_coarse": 1.0047043631239634
+            },
+            "pair_counts": {
+              "fine_same": 21572,
+              "coarse_same_cross_fine": 26337,
+              "inter_coarse": 4715332
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6173613316693262,
+              "coarse_lt_inter": 0.7569531043778714,
+              "fine_lt_inter": 0.8323704788614871,
+              "joint_triple_order": 0.41006860745410717
+            },
+            "coarse_neighbor_purity_at_10": 0.06828636216391318,
+            "fine_neighbor_purity_at_10": 0.040006478781988986
+          }
+        ]
+      },
+      "tangent_geometry_metrics": {
+        "global_pair_mean_distance": 0.9009894613835436,
+        "levels": [
+          {
+            "level": 1,
+            "coarse_threshold": 0.83,
+            "fine_threshold": 0.828,
+            "distance_means_raw": {
+              "fine_same": 0.6628492348548585,
+              "coarse_same_cross_fine": 0.8760196718747056,
+              "inter_coarse": 1.1936654377083518
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7356903307581409,
+              "coarse_same_cross_fine": 0.9722862579652211,
+              "inter_coarse": 1.32483840141191
+            },
+            "pair_counts": {
+              "fine_same": 1598802,
+              "coarse_same_cross_fine": 1717058,
+              "inter_coarse": 1447381
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6714729121,
+              "coarse_lt_inter": 0.7201090276,
+              "fine_lt_inter": 0.830082088,
+              "joint_triple_order": 0.43549
+            },
+            "coarse_neighbor_purity_at_10": 0.8406219630709426,
+            "fine_neighbor_purity_at_10": 0.5490119857466796
+          },
+          {
+            "level": 2,
+            "coarse_threshold": 0.828,
+            "fine_threshold": 0.825,
+            "distance_means_raw": {
+              "fine_same": 0.6359976675450307,
+              "coarse_same_cross_fine": 0.6738457979592297,
+              "inter_coarse": 1.0213074926221017
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7058880206749631,
+              "coarse_same_cross_fine": 0.7478953160278744,
+              "inter_coarse": 1.1335398874186606
+            },
+            "pair_counts": {
+              "fine_same": 464523,
+              "coarse_same_cross_fine": 1134279,
+              "inter_coarse": 3164439
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5447557728,
+              "coarse_lt_inter": 0.7366712732,
+              "fine_lt_inter": 0.7580072715,
+              "joint_triple_order": 0.34629
+            },
+            "coarse_neighbor_purity_at_10": 0.5490119857466796,
+            "fine_neighbor_purity_at_10": 0.2629089731130547
+          },
+          {
+            "level": 3,
+            "coarse_threshold": 0.825,
+            "fine_threshold": 0.82,
+            "distance_means_raw": {
+              "fine_same": 0.5656921392661987,
+              "coarse_same_cross_fine": 0.6739179154967766,
+              "inter_coarse": 0.9296246924103866
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.6278565549451952,
+              "coarse_same_cross_fine": 0.7479753586261931,
+              "inter_coarse": 1.0317819822030674
+            },
+            "pair_counts": {
+              "fine_same": 162760,
+              "coarse_same_cross_fine": 301763,
+              "inter_coarse": 4298718
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6045064739,
+              "coarse_lt_inter": 0.6767295521,
+              "fine_lt_inter": 0.7499994123,
+              "joint_triple_order": 0.35015
+            },
+            "coarse_neighbor_purity_at_10": 0.2629089731130547,
+            "fine_neighbor_purity_at_10": 0.1502753482345319
+          },
+          {
+            "level": 4,
+            "coarse_threshold": 0.82,
+            "fine_threshold": 0.81,
+            "distance_means_raw": {
+              "fine_same": 0.4838169167688039,
+              "coarse_same_cross_fine": 0.5998456079745922,
+              "inter_coarse": 0.9128519149286868
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.5369839909402082,
+              "coarse_same_cross_fine": 0.6657631789094178,
+              "inter_coarse": 1.0131660291863207
+            },
+            "pair_counts": {
+              "fine_same": 47909,
+              "coarse_same_cross_fine": 114851,
+              "inter_coarse": 4600481
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6024992899037759,
+              "coarse_lt_inter": 0.7178761828,
+              "fine_lt_inter": 0.7955459443945814,
+              "joint_triple_order": 0.3702018409902106
+            },
+            "coarse_neighbor_purity_at_10": 0.1502753482345319,
+            "fine_neighbor_purity_at_10": 0.06828636216391318
+          },
+          {
+            "level": 5,
+            "coarse_threshold": 0.81,
+            "fine_threshold": 0.8,
+            "distance_means_raw": {
+              "fine_same": 0.4232865626297253,
+              "coarse_same_cross_fine": 0.5333958665158595,
+              "inter_coarse": 0.905228042980756
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.46980190198865796,
+              "coarse_same_cross_fine": 0.5920112158657063,
+              "inter_coarse": 1.0047043631239634
+            },
+            "pair_counts": {
+              "fine_same": 21572,
+              "coarse_same_cross_fine": 26337,
+              "inter_coarse": 4715332
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6173613316693262,
+              "coarse_lt_inter": 0.7569531043778714,
+              "fine_lt_inter": 0.8323704788614871,
+              "joint_triple_order": 0.41006860745410717
+            },
+            "coarse_neighbor_purity_at_10": 0.06828636216391318,
+            "fine_neighbor_purity_at_10": 0.040006478781988986
+          }
+        ]
+      },
+      "tangent_preservation": {
+        "spearman_space_vs_tangent_euclidean": 1.0,
+        "top10_neighbor_overlap_space_vs_tangent": 1.0
+      }
+    },
+    "R_H_rms": {
+      "tag": "R_H_rms",
+      "geometry": "hyperbolic",
+      "radial_mode": "rms_normalized",
+      "radial_scale": 0.3,
+      "r_min": 0.25,
+      "r_max": 2.0,
+      "temperature": 1.0990003428153052,
+      "fusion": {
+        "events": 24772,
+        "dropped_events": 0,
+        "catalog": 9913,
+        "epochs": 500,
+        "batch_size": 2048,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "candidate_weight_decay": 0.1,
+        "initial_loss": 9.106718356792744,
+        "final_loss": 8.286153206458458,
+        "training_loss": 8.286013866383291,
+        "training_top1": 0.09619731955433554,
+        "training_top5": 0.1663571774584208,
+        "training_top10": 0.1923542709510738,
+        "validation_events": 24717,
+        "validation_loss": 8.646750562065709,
+        "validation_top1": 0.03244730347534086,
+        "validation_top5": 0.05817858154306752,
+        "validation_top10": 0.06744345996682445
+      },
+      "radial": {
+        "norm_mean": 1.0948751408315558,
+        "norm_std": 0.19632158906551886,
+        "norm_min": 0.8318259469092422,
+        "norm_max": 1.512699892397118,
+        "fraction_within_5pct_of_bounds": 0.0,
+        "radius_vs_train_support_spearman": 0.4686670251453269,
+        "radius_vs_train_popularity_spearman": 0.4535662973528638
+      },
+      "effective_rank": 4.352124120504602,
+      "geometry_metrics": {
+        "global_pair_mean_distance": 1.0780255362090279,
+        "levels": [
+          {
+            "level": 1,
+            "coarse_threshold": 0.83,
+            "fine_threshold": 0.828,
+            "distance_means_raw": {
+              "fine_same": 0.7926213177243207,
+              "coarse_same_cross_fine": 1.0447073624938361,
+              "inter_coarse": 1.43281399346032
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7352528220357781,
+              "coarse_same_cross_fine": 0.9690933353653587,
+              "inter_coarse": 1.3291095111707065
+            },
+            "pair_counts": {
+              "fine_same": 1598802,
+              "coarse_same_cross_fine": 1717058,
+              "inter_coarse": 1447381
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6648660941,
+              "coarse_lt_inter": 0.7316033227,
+              "fine_lt_inter": 0.8326006038,
+              "joint_triple_order": 0.43841
+            },
+            "coarse_neighbor_purity_at_10": 0.8408487204405571,
+            "fine_neighbor_purity_at_10": 0.5532879818594104
+          },
+          {
+            "level": 2,
+            "coarse_threshold": 0.828,
+            "fine_threshold": 0.825,
+            "distance_means_raw": {
+              "fine_same": 0.7816181467456937,
+              "coarse_same_cross_fine": 0.7971274630311681,
+              "inter_coarse": 1.2222232392842884
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7250460406479081,
+              "coarse_same_cross_fine": 0.7394328207050989,
+              "inter_coarse": 1.1337609344416317
+            },
+            "pair_counts": {
+              "fine_same": 464523,
+              "coarse_same_cross_fine": 1134279,
+              "inter_coarse": 3164439
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5253561253,
+              "coarse_lt_inter": 0.7390935013,
+              "fine_lt_inter": 0.7443077559,
+              "joint_triple_order": 0.33084
+            },
+            "coarse_neighbor_purity_at_10": 0.5532879818594104,
+            "fine_neighbor_purity_at_10": 0.26737933268545516
+          },
+          {
+            "level": 3,
+            "coarse_threshold": 0.825,
+            "fine_threshold": 0.82,
+            "distance_means_raw": {
+              "fine_same": 0.7093000008930691,
+              "coarse_same_cross_fine": 0.8206239275040147,
+              "inter_coarse": 1.1100555623181299
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.6579621512375164,
+              "coarse_same_cross_fine": 0.761228653627085,
+              "inter_coarse": 1.029711750819687
+            },
+            "pair_counts": {
+              "fine_same": 162760,
+              "coarse_same_cross_fine": 301763,
+              "inter_coarse": 4298718
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5870440953,
+              "coarse_lt_inter": 0.6658796743,
+              "fine_lt_inter": 0.7282743881,
+              "joint_triple_order": 0.32689
+            },
+            "coarse_neighbor_purity_at_10": 0.26737933268545516,
+            "fine_neighbor_purity_at_10": 0.15568513119533528
+          },
+          {
+            "level": 4,
+            "coarse_threshold": 0.82,
+            "fine_threshold": 0.81,
+            "distance_means_raw": {
+              "fine_same": 0.6072481615380602,
+              "coarse_same_cross_fine": 0.7518699530193818,
+              "inter_coarse": 1.0910706434767263
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.5632966392183083,
+              "coarse_same_cross_fine": 0.6974509673151148,
+              "inter_coarse": 1.0121009260259017
+            },
+            "pair_counts": {
+              "fine_same": 47909,
+              "coarse_same_cross_fine": 114851,
+              "inter_coarse": 4600481
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5975481583836022,
+              "coarse_lt_inter": 0.6954228466,
+              "fine_lt_inter": 0.7747850570873949,
+              "joint_triple_order": 0.34849401991275125
+            },
+            "coarse_neighbor_purity_at_10": 0.15568513119533528,
+            "fine_neighbor_purity_at_10": 0.0741820537738905
+          },
+          {
+            "level": 5,
+            "coarse_threshold": 0.81,
+            "fine_threshold": 0.8,
+            "distance_means_raw": {
+              "fine_same": 0.532005438346293,
+              "coarse_same_cross_fine": 0.6688776571029613,
+              "inter_coarse": 1.0828087568270244
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.49349984808072095,
+              "coarse_same_cross_fine": 0.6204655034936638,
+              "inter_coarse": 1.00443701977118
+            },
+            "pair_counts": {
+              "fine_same": 21572,
+              "coarse_same_cross_fine": 26337,
+              "inter_coarse": 4715332
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.610876842702942,
+              "coarse_lt_inter": 0.7357398033185253,
+              "fine_lt_inter": 0.8135770902095308,
+              "joint_triple_order": 0.3854533654737623
+            },
+            "coarse_neighbor_purity_at_10": 0.0741820537738905,
+            "fine_neighbor_purity_at_10": 0.04467120181405896
+          }
+        ]
+      },
+      "tangent_geometry_metrics": {
+        "global_pair_mean_distance": 0.9709711790298841,
+        "levels": [
+          {
+            "level": 1,
+            "coarse_threshold": 0.83,
+            "fine_threshold": 0.828,
+            "distance_means_raw": {
+              "fine_same": 0.6996437413752113,
+              "coarse_same_cross_fine": 0.9343909241065881,
+              "inter_coarse": 1.3140800559152717
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7205607709944993,
+              "coarse_same_cross_fine": 0.9623261166620373,
+              "inter_coarse": 1.353366695423642
+            },
+            "pair_counts": {
+              "fine_same": 1598802,
+              "coarse_same_cross_fine": 1717058,
+              "inter_coarse": 1447381
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6680511639,
+              "coarse_lt_inter": 0.7404631265,
+              "fine_lt_inter": 0.8386878571,
+              "joint_triple_order": 0.44869
+            },
+            "coarse_neighbor_purity_at_10": 0.8431486880466472,
+            "fine_neighbor_purity_at_10": 0.5563330093942339
+          },
+          {
+            "level": 2,
+            "coarse_threshold": 0.828,
+            "fine_threshold": 0.825,
+            "distance_means_raw": {
+              "fine_same": 0.6829487537503598,
+              "coarse_same_cross_fine": 0.7064808649898234,
+              "inter_coarse": 1.1080567256235045
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.7033666585579883,
+              "coarse_same_cross_fine": 0.7276023019505914,
+              "inter_coarse": 1.141183950208064
+            },
+            "pair_counts": {
+              "fine_same": 464523,
+              "coarse_same_cross_fine": 1134279,
+              "inter_coarse": 3164439
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.5334861786,
+              "coarse_lt_inter": 0.7419544643,
+              "fine_lt_inter": 0.7528635157,
+              "joint_triple_order": 0.33925
+            },
+            "coarse_neighbor_purity_at_10": 0.5563330093942339,
+            "fine_neighbor_purity_at_10": 0.26997084548104955
+          },
+          {
+            "level": 3,
+            "coarse_threshold": 0.825,
+            "fine_threshold": 0.82,
+            "distance_means_raw": {
+              "fine_same": 0.6119318538299674,
+              "coarse_same_cross_fine": 0.7212526897234353,
+              "inter_coarse": 1.0020951190180665
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.6302265886422708,
+              "coarse_same_cross_fine": 0.7428157552977552,
+              "inter_coarse": 1.0320544426656195
+            },
+            "pair_counts": {
+              "fine_same": 162760,
+              "coarse_same_cross_fine": 301763,
+              "inter_coarse": 4298718
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.594441528,
+              "coarse_lt_inter": 0.6726047052,
+              "fine_lt_inter": 0.7396212791,
+              "joint_triple_order": 0.33693
+            },
+            "coarse_neighbor_purity_at_10": 0.26997084548104955,
+            "fine_neighbor_purity_at_10": 0.15743440233236153
+          },
+          {
+            "level": 4,
+            "coarse_threshold": 0.82,
+            "fine_threshold": 0.81,
+            "distance_means_raw": {
+              "fine_same": 0.5173927076703754,
+              "coarse_same_cross_fine": 0.6513679575936253,
+              "inter_coarse": 0.9836735987485052
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.5328610352650347,
+              "coarse_same_cross_fine": 0.6708417012381558,
+              "inter_coarse": 1.0130821799791343
+            },
+            "pair_counts": {
+              "fine_same": 47909,
+              "coarse_same_cross_fine": 114851,
+              "inter_coarse": 4600481
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6025874992172661,
+              "coarse_lt_inter": 0.7063121629,
+              "fine_lt_inter": 0.7862045035379573,
+              "joint_triple_order": 0.36114300027134777
+            },
+            "coarse_neighbor_purity_at_10": 0.15743440233236153,
+            "fine_neighbor_purity_at_10": 0.07486232588273405
+          },
+          {
+            "level": 5,
+            "coarse_threshold": 0.81,
+            "fine_threshold": 0.8,
+            "distance_means_raw": {
+              "fine_same": 0.4496130319356019,
+              "coarse_same_cross_fine": 0.5729094014832825,
+              "inter_coarse": 0.9755796543152639
+            },
+            "distance_means_normalized": {
+              "fine_same": 0.46305497181164423,
+              "coarse_same_cross_fine": 0.5900374942701052,
+              "inter_coarse": 1.004746253426373
+            },
+            "pair_counts": {
+              "fine_same": 21572,
+              "coarse_same_cross_fine": 26337,
+              "inter_coarse": 4715332
+            },
+            "ideally_ordered": true,
+            "order_probabilities": {
+              "fine_lt_coarse": 0.6154526073531182,
+              "coarse_lt_inter": 0.7473338425029427,
+              "fine_lt_inter": 0.8245058371963656,
+              "joint_triple_order": 0.399082143519377
+            },
+            "coarse_neighbor_purity_at_10": 0.07486232588273405,
+            "fine_neighbor_purity_at_10": 0.0452542921930677
+          }
+        ]
+      },
+      "tangent_preservation": {
+        "spearman_space_vs_tangent_euclidean": 0.9972172117854852,
+        "top10_neighbor_overlap_space_vs_tangent": 0.9254616132167153
+      }
+    }
+  }
+}
