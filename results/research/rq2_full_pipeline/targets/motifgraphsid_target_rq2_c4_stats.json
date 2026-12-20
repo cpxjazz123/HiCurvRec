@@ -1,0 +1,56 @@
+{
+  "schema": "genrec.rq2_full_pipeline.target_stats/1",
+  "group": "c4",
+  "label": "无弦四环 C4",
+  "target_path": "results/research/rq2_full_pipeline/targets/motifgraphsid_target_rq2_c4.npz",
+  "target_sha256": "f13aad22b8e0bf204a774722c7e053fd7705505b2b86acfe923a2bdc21ff17ea",
+  "content_digest": "47ddc4f2e2af80ecc76d20e39e14142bcc98d74e2ce19c83153a882fd3d364a9",
+  "inputs": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+  },
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "heldout_events": 24772,
+  "second_order": 0.5,
+  "views": {
+    "C4": {
+      "nonempty_rows": 9416,
+      "view_norm_mean": 0.01475976500660181,
+      "source": "shared_rq2_view_cache"
+    }
+  },
+  "context_items": 9416,
+  "coverage": 0.9490022172949002,
+  "fusion": {
+    "events": 24465,
+    "dropped_events": 307,
+    "catalog": 9913,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "candidate_weight_decay": 0.1,
+    "uniform_attention": false,
+    "attention_scorers_frozen": false,
+    "initial_loss": 9.189547618230185,
+    "final_loss": 6.537230928738912,
+    "training_top1": 0.055385244226445945,
+    "training_top5": 0.12703862660944207,
+    "training_top10": 0.17457592479051706
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998211860657,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.08366567532280911,
+    "effective_rank": 15.77034578202708,
+    "top1_variance_fraction": 0.10613455252918182
+  },
+  "device": "cuda:0"
+}
