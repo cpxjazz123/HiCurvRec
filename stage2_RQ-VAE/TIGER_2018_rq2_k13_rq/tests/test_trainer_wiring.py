@@ -13,7 +13,7 @@ import train_rqvae as T  # noqa: E402
 
 
 def test_frozen_contract_constants_and_config_identity():
-    assert T.ARM_NAME == "TIGER_2018_motifgraphsid_v3_rq"
+    assert T.ARM_NAME == "TIGER_2018_rq2_k13_rq"
     assert T.EPOCHS == 1000
     assert T.BATCH_SIZE_PER_RANK == 4096
     assert T.GLOBAL_BATCH_SIZE == 16384
@@ -55,7 +55,7 @@ def test_fixed_structure_weight_and_switch_gate():
 
 def test_frozen_v3_target_loads_and_is_unit_norm():
     target = T.MotifTarget()
-    assert target.coverage == 9885 / 9922
+    assert target.coverage == 9883 / 9922
     assert np.allclose(np.linalg.norm(target.coords[target.valid], axis=1), 1.0,
                        atol=1e-5, rtol=0.0)
     assert np.any(target.coords[~target.valid] == 0.0)
@@ -81,6 +81,6 @@ def test_kmeans_seed_and_candidate_mechanism_identity():
     trainer = (TREE / "train_rqvae.py").read_text()
     assert "MotifTarget(" in trainer
     assert "structure_distillation_loss(" in trainer
-    assert "TIGER_2018_motifgraphsid_v3_rq" in trainer
+    assert "TIGER_2018_rq2_k13_rq" in trainer
     assert "graphcoord" not in trainer
     assert "checkpoint_selection" in trainer

@@ -54,10 +54,10 @@ from motifgraphsid import (
 
 
 # === Paths (CLAUDE.md 19b0): derived from the repo marker, never absolute ===
-ARM_NAME = "TIGER_2018_motifgraphsid_v3_rq"
-if ARM_NAME != "TIGER_2018_motifgraphsid_v3_rq":
+ARM_NAME = "TIGER_2018_rq2_fullgraph_rq"
+if ARM_NAME != "TIGER_2018_rq2_fullgraph_rq":
     raise RuntimeError(
-        f"only the 'TIGER_2018_motifgraphsid_v3_rq' mechanism may run in this tree; got {ARM_NAME!r}"
+        f"only the 'TIGER_2018_rq2_fullgraph_rq' mechanism may run in this tree; got {ARM_NAME!r}"
     )
 ARM_VARIANT = "R48C0A"
 

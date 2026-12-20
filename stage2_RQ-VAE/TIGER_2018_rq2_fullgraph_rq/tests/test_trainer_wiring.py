@@ -13,7 +13,7 @@ import train_rqvae as T  # noqa: E402
 
 
 def test_frozen_contract_constants_and_config_identity():
-    assert T.ARM_NAME == "TIGER_2018_motifgraphsid_v3_rq"
+    assert T.ARM_NAME == "TIGER_2018_rq2_fullgraph_rq"
     assert T.EPOCHS == 1000
     assert T.BATCH_SIZE_PER_RANK == 4096
     assert T.GLOBAL_BATCH_SIZE == 16384
@@ -81,6 +81,6 @@ def test_kmeans_seed_and_candidate_mechanism_identity():
     trainer = (TREE / "train_rqvae.py").read_text()
     assert "MotifTarget(" in trainer
     assert "structure_distillation_loss(" in trainer
-    assert "TIGER_2018_motifgraphsid_v3_rq" in trainer
+    assert "TIGER_2018_rq2_fullgraph_rq" in trainer
     assert "graphcoord" not in trainer
     assert "checkpoint_selection" in trainer

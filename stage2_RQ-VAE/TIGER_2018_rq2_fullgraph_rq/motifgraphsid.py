@@ -43,9 +43,9 @@ TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790
 GRAPH_SHA256 = "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b"
 EMBEDDING_SHA256 = "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
 
-TARGET_REL = ("results", "research", "motifgraphsid", "motifgraphsid_target_v3.npz")
-TARGET_SHA256 = "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3"
-TARGET_DIGEST = "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1"
+TARGET_REL = ("results", "research", "rq2_full_pipeline", "targets", "motifgraphsid_target_rq2_full_graph.npz")
+TARGET_SHA256 = "bf8a9fad73dbc48060b30c7734aa99f9a9528fd2e6f68442249ce0fdc9e174ba"
+TARGET_DIGEST = "dd7c6225fc0a020ce024351351bf1e3cdbe8aecd630a19120d1207091dd19d0e"
 
 
 def repo_root() -> Path:
