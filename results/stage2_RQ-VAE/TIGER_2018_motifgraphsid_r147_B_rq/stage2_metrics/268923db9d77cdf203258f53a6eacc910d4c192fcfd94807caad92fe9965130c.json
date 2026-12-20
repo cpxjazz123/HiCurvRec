@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.rq3.round147_stage2_metrics/1",
+  "group": "B",
+  "group_label": "B: Hyperbolic + next-item ranking",
+  "space": "hyperbolic",
+  "relation_supervision": false,
+  "target_path": "results/research/rq3_round147_geometry/targets/rq3r147_B_target.npz",
+  "target_sha256": "9400fc632b0d91ea4863f68393fedbe7c4fd8790cae00247379ed2bcf17b0f35",
+  "target_digest": "d792f818fad142b5dd5f99c39a456614065dc76d1aa1230edacb989c24f9c5e7",
+  "target": {
+    "path": "results/research/rq3_round147_geometry/targets/rq3r147_B_target.npz",
+    "stats_path": "results/research/rq3_round147_geometry/targets/rq3r147_B_stats.json",
+    "sha256": "9400fc632b0d91ea4863f68393fedbe7c4fd8790cae00247379ed2bcf17b0f35",
+    "digest": "d792f818fad142b5dd5f99c39a456614065dc76d1aa1230edacb989c24f9c5e7",
+    "space": "hyperbolic",
+    "relation_supervision": false,
+    "relation_loss_weight": 1.0,
+    "isotropy_loss_weight": 1.0
+  },
+  "arm": "TIGER_2018_motifgraphsid_r147_B_rq",
+  "run_id": "stage2_0f4fddf533364f8c94dda6c031b20e2e",
+  "stage2_run_id": "stage2_0f4fddf533364f8c94dda6c031b20e2e",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_0f4fddf533364f8c94dda6c031b20e2e/TIGER_2018_motifgraphsid_r147_B_rq/result/item_sids.json",
+  "sid_sha256": "268923db9d77cdf203258f53a6eacc910d4c192fcfd94807caad92fe9965130c",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 7.60383941067719,
+    "L2": 12.729503981406781,
+    "L3": 13.241987911209455
+  },
+  "conditional_g3_bits": 0.5124839298026735,
+  "l3_refinement_gain_bits": 0.5124839298026735,
+  "l1_hard_er": 0.9401743904408203,
+  "l1_positive_hit_rate": 0.05982560955917972,
+  "l1_negative_hit_probability": 0.005881535246980127,
+  "l1_distinct": 244,
+  "distinct_l2_prefixes": 7618,
+  "distinct_l3_triples": 9770,
+  "distinct_full": 9922,
+  "l1_collision": 0.9754081838339045,
+  "l2_collision": 0.23221124773231205,
+  "l3_collision": 0.015319492037895621,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    244,
+    256,
+    256
+  ],
+  "max_bucket": [
+    192,
+    23,
+    12
+  ],
+  "max_bucket_by_level": [
+    192,
+    23,
+    12
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      1482,
+      281,
+      163
+    ],
+    "expected_negative_mass_by_level": [
+      145.6973911381917,
+      2.020660587748851,
+      0.13515342238860117
+    ],
+    "positive_hit_rates_by_level": [
+      0.05982560955917972,
+      0.01134345228483772,
+      0.006580009688357823
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.005881535246980127,
+      8.157034505687272e-05,
+      5.455894654795785e-06
+    ],
+    "l1_positive_hit_rate": 0.05982560955917972,
+    "l1_negative_hit_probability": 0.005881535246980127,
+    "l1_hard_er": 0.9401743904408203,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.015319492037895621,
+    "raw_unique": 9770,
+    "raw_total": 9922,
+    "structure_loss": 0.0018784452404361218,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.03754721209406853,
+    "audit_swap_delta": 4.721805453300476e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "506de960a5f2dbc2582ed1cfbb554744b2ca3d1e6b84113789889cec9b615f46",
+    "head_sha256": "8e4dc35f9885f0c8676973af2f626c25d287917ebf0a272c2bc82d41ea2667bf"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "0a0b1198abcf4c93a6d579660a81824b05cb5a870b2f783146ee17ae8d2189f4",
+    "recipe_matches_baseline": true,
+    "git_commit": "be94b7a30a7b0a1b89456c0169e2a3bd80fc8092"
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; max_bucket_by_level over SID prefixes.",
+  "notes": "Round 147 group B (B: Hyperbolic + next-item ranking) Stage2 record written before reading any Stage3 score: decoupled direction-radius tangent target from rq3_round147_geometry/rq3r147_B_target.npz (hyperbolic, relation_supervision=False); v3 unit-normalized angular direction u_i multiplied by independently learned positive bounded radial scalar r_i=4*sigmoid(s_i) initialized at r_i=1 (s_i=log(1/3)); angular isotropic second-moment penalty enabled on unit directions (weight 1.0); relation groups C/D use scale-free log-ratio multigranularity distance-order supervision with eps=1e-6, weight 1.0, 512 train-only pairs/class/level; unchanged v3 RQ-VAE architecture, codebook (256,256,256), seed 42, 1000 epochs, 4-card baseline recipe, fixed structure weight 0.05 with Huber delta 1.0.",
+  "read_stage3_scores": false
+}
