@@ -1,0 +1,108 @@
+{
+  "schema": "genrec.rq2.stage2_metrics/1",
+  "arm": "TIGER_2018_rq2_uniformfusion_rq",
+  "run_id": "stage2_79e8e879d2e24eb7ae879674550c1fdd",
+  "stage2_run_id": "stage2_79e8e879d2e24eb7ae879674550c1fdd",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_79e8e879d2e24eb7ae879674550c1fdd/TIGER_2018_rq2_uniformfusion_rq/result/item_sids.json",
+  "sid_sha256": "abd2c0f0ed8498c3671d381a14095783a62d7c71300b6632182720aee2ebe6cc",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 5.83225451909232,
+    "L2": 11.967075783553144,
+    "L3": 13.193523653153001
+  },
+  "conditional_g3_bits": 1.2264478695998573,
+  "l3_refinement_gain_bits": 1.2264478695998573,
+  "l1_hard_er": 0.8481753592766026,
+  "l1_positive_hit_rate": 0.15182464072339738,
+  "l1_negative_hit_probability": 0.02250461255098851,
+  "l1_distinct": 79,
+  "distinct_l2_prefixes": 5317,
+  "distinct_l3_triples": 9578,
+  "distinct_full": 9922,
+  "l1_collision": 0.9920378955855674,
+  "l2_collision": 0.46412013706913924,
+  "l3_collision": 0.034670429348921616,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    79,
+    255,
+    256
+  ],
+  "max_bucket": [
+    431,
+    31,
+    24
+  ],
+  "max_bucket_by_level": [
+    431,
+    31,
+    24
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      3761,
+      520,
+      181
+    ],
+    "expected_negative_mass_by_level": [
+      557.4842621130873,
+      7.7457926273116655,
+      0.4882671474843758
+    ],
+    "positive_hit_rates_by_level": [
+      0.15182464072339738,
+      0.020991441950589374,
+      0.007306636525108994
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.02250461255098851,
+      0.00031268337749522303,
+      1.971044515922718e-05
+    ],
+    "l1_positive_hit_rate": 0.15182464072339738,
+    "l1_negative_hit_probability": 0.02250461255098851,
+    "l1_hard_er": 0.8481753592766026,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.034670429348921616,
+    "raw_unique": 9578,
+    "raw_total": 9922,
+    "structure_loss": 0.0004506951227085665,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.009010850451886654,
+    "audit_swap_delta": 5.286559462547302e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "d210e9273720cf56b60e10363c28318f34c8baf0cf20530f2e67db2d0a21da71",
+    "head_sha256": "43aaa85dd7f27927a233fe1e14fa757afa63c3d09913f836257f94a511f6bcb0"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "84d5c6d37dc4dd9442e1c5e32442e623aebe5344aa5e78fb393c06a27f7c604d",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; max_bucket_by_level over SID prefixes.",
+  "notes": "RQ2 full-pipeline structural-supervision Stage2 record written before Stage3; Euclidean full-catalog next-item ranking structural target only, no hyperbolic mechanism.",
+  "read_stage3_scores": false
+}
