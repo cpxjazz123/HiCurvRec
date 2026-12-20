@@ -69,3 +69,20 @@
 - 逐样本 Top-10 命中 NPZ：`results/research/rq2_full_pipeline/per_sample/`
 - 诊断预测目录：`results/research/rq2_full_pipeline/stage3_predictions/`
 - Stage2 SID 源文件路径与 SHA-256 已写入汇总 JSON。
+
+## 七组统一独有命中数（每模型命中且其余模型均未命中）
+
+| 模型 | Top-10 总命中 | 五组统一独有命中 | 七组统一独有命中 |
+|---|---:|---:|---:|
+| TIGER | 2345 | — | 113 |
+| 完整共购图 | 2469 | — | 86 |
+| 四节点链 P4 | 2558 | 236 | 171 |
+| 三叶星形 K1,3 | 2205 | 117 | 77 |
+| 无弦四环 C4 | 2450 | 148 | 95 |
+| 多模体均匀融合 | 2459 | 127 | 82 |
+| 多模体任务导向融合 | 2579 | 186 | 126 |
+
+- 五组定义：在 `{p4, k13, c4, uniform_fusion, task_fusion}` 中仅本模型命中；TIGER/完整共购图不属于该五组，故不填。
+- 七组定义：在 `{tiger, full_graph, p4, k13, c4, uniform_fusion, task_fusion}` 七组中仅本模型命中。
+- 逐样本 NPZ：`results/research/rq2_full_pipeline/per_sample/<group>_top10_hits.npz`（7 个文件已入库）。
+- 结构化重算 JSON：`results/research/rq2_full_pipeline/unified_unique_hits.json`；脚本 `tools/research/rq2_unified_unique_hits.py`。
