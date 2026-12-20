@@ -1,0 +1,67 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_v119_per_view_kl_formula_and_stop_gradient ________________
+
+    def test_v119_per_view_kl_formula_and_stop_gradient():
+        torch.manual_seed(1190)
+        n = 9
+        fused = torch.nn.functional.normalize(
+            torch.randn(n, M.COORD_DIM), dim=-1
+        ).requires_grad_(True)
+        views = [
+            torch.nn.functional.normalize(
+                torch.randn(n, M.COORD_DIM), dim=-1
+            ).requires_grad_(True)
+            for _ in range(3)
+        ]
+        attention = torch.softmax(torch.randn(n, 3), dim=1).requires_grad_(True)
+        anchors = torch.tensor([3, 4, 5])
+        prototype_ids = torch.tensor([0, 1, 2, 3, 4, 5, 6])
+        prototype_logits = M.stop_gradient_prototype_hyperbolic_logits(
+            fused, anchors, prototype_ids, self_logit=M.NO_SELF_LOGIT
+        )
+        loss = (
+>           M.attention_weighted_live_view_per_view_kl_reverse_consensus_lorentz_consistency_loss(
+                fused,
+                views,
+                attention,
+                anchors,
+                prototype_ids,
+                prototype_logits=prototype_logits,
+            )
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'attention_weighted_live_view_per_view_kl_reverse_consensus_lorentz_consistency_loss'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v119_hyperbolic_rq/tests/test_v119_live_view_per_view_kl_hyperbolic_reverse_consensus.py:38: AttributeError
+________ test_v119_training_reduces_loss_and_reports_per_view_kl_flags _________
+
+    def test_v119_training_reduces_loss_and_reports_per_view_kl_flags():
+        rng = np.random.default_rng(1190)
+        n = 24
+        views = [rng.normal(size=(n, M.VIEW_DIM)).astype(np.float32) for _ in range(3)]
+        valid = [np.ones(n, dtype=bool) for _ in range(3)]
+        anchors = np.arange(16, 24, dtype=np.int64)
+        targets = np.arange(8, 16, dtype=np.int64)
+        fusion, candidates, stats = (
+>           M.train_attention_weighted_live_view_per_view_kl_hyperbolic_reverse_consensus_dual_geometry_view_fusion(
+                views,
+                valid,
+                anchor_ids=anchors,
+                target_ids=targets,
+                full_catalog_ids=np.arange(n, dtype=np.int64),
+                prototype_catalog_ids=np.arange(20, dtype=np.int64),
+                epochs=25,
+                batch_size=8,
+                lr=5e-3,
+                weight_decay=0.0,
+                seed=1190,
+                device="cpu",
+            )
+        )
+E       AttributeError: module 'motifgraphsid' has no attribute 'train_attention_weighted_live_view_per_view_kl_hyperbolic_reverse_consensus_dual_geometry_view_fusion'
+
+stage2_RQ-VAE/TIGER_2018_motifgraphsid_v119_hyperbolic_rq/tests/test_v119_live_view_per_view_kl_hyperbolic_reverse_consensus.py:112: AttributeError
+=========================== short test summary info ============================
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v119_hyperbolic_rq/tests/test_v119_live_view_per_view_kl_hyperbolic_reverse_consensus.py::test_v119_per_view_kl_formula_and_stop_gradient - AttributeError: module 'motifgraphsid' has no attribute 'attention_weighted_live_view_per_view_kl_reverse_consensus_lorentz_consistency_loss'
+FAILED stage2_RQ-VAE/TIGER_2018_motifgraphsid_v119_hyperbolic_rq/tests/test_v119_live_view_per_view_kl_hyperbolic_reverse_consensus.py::test_v119_training_reduces_loss_and_reports_per_view_kl_flags - AttributeError: module 'motifgraphsid' has no attribute 'train_attention_weighted_live_view_per_view_kl_hyperbolic_reverse_consensus_dual_geometry_view_fusion'
+2 failed, 1 passed in 13.10s
