@@ -1,0 +1,478 @@
+{
+  "schema": "genrec.rq3.multigranularity_exp3.stage3_results/1",
+  "dataset": "Amazon_2018_Instruments",
+  "manifest": {
+    "schema": "genrec.rq3.multigranularity_exp3.manifest/1",
+    "dataset": "Amazon_2018_Instruments",
+    "source_structure_experiment": "results/research/rq2_multigranularity_geometry/geometry_results.json",
+    "groups": {
+      "A": {
+        "label": "Euclidean + next-item ranking",
+        "space": "euclidean",
+        "relation_supervision": false,
+        "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz",
+        "target_sha256": "4114764c67a2235db8676f4392e2868620e230b4f5dd889d017a42f4a71a94ef",
+        "target_digest": "73083f636983daab5a411a5f780a20f23de969347d0b3b90639216e3fb339587",
+        "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_A_rq",
+        "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+        "readout_target_space": "fused tangent coordinates (unit-norm 32-d)"
+      },
+      "B": {
+        "label": "Hyperbolic + next-item ranking",
+        "space": "hyperbolic",
+        "relation_supervision": false,
+        "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_B_target.npz",
+        "target_sha256": "9728089dd720263e579a82fe26b9e5aec91d9263ed8514e5295695a8e07131fc",
+        "target_digest": "68ae86851dcd4bd73c3edb42a1edb5c9b3b5d73ce34cc7f670e75e2ada68bd4a",
+        "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_B_rq",
+        "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_B_rq",
+        "readout_target_space": "origin log-map tangent coordinates (unit-norm 32-d)"
+      },
+      "C": {
+        "label": "Euclidean + next-item ranking + multigranularity relation supervision",
+        "space": "euclidean",
+        "relation_supervision": true,
+        "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_C_target.npz",
+        "target_sha256": "95498e3347276c281c5abc908b229fc1b8a2c3c61c5f2e8273a035eafbbfcf7c",
+        "target_digest": "83733e84a63bc5f8d8f968738cdba693fd8ca128c5ed24182e1bc18a66404ff7",
+        "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_C_rq",
+        "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_C_rq",
+        "readout_target_space": "fused tangent coordinates (unit-norm 32-d)"
+      },
+      "D": {
+        "label": "Hyperbolic + next-item ranking + multigranularity relation supervision",
+        "space": "hyperbolic",
+        "relation_supervision": true,
+        "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_D_target.npz",
+        "target_sha256": "b9c5dd45cf9d16131b9c1ce917bc25b0c25d829051d5a694db63471936601a5e",
+        "target_digest": "bed5f5acfe370151a5c9cb772d9111cce8b2fcf1c0cfddc9483a7735a33b4787",
+        "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_D_rq",
+        "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_D_rq",
+        "readout_target_space": "origin log-map tangent coordinates (unit-norm 32-d)"
+      }
+    },
+    "reference_consistency_audit": {
+      "reference_euclidean": {
+        "variant": "TIGER_2018_motifgraphsid_v3_rq",
+        "target_path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+        "target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+        "target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1",
+        "new_group": "A",
+        "max_abs_coordinate_delta_vs_new_A": 1.646578311920166e-06,
+        "valid_mask_equal": true,
+        "target_digest_equal": false,
+        "reuse_directly": false,
+        "reason": "Target file SHA/digest differ (max_abs coordinate delta 1.65e-6), so strict target-identical reuse is not met; retrained A under the same frozen protocol."
+      },
+      "reference_hyperbolic": {
+        "variant": "TIGER_2018_motifgraphsid_rq3_hyperbolic_rq",
+        "target_path": "results/research/rq3_hyperbolic/rq3_hyperbolic_target.npz",
+        "target_sha256": "520f29042bc4909752dc76b760d3f87f6cf431c0601d0a3c2deff41c25c05c56",
+        "target_digest": "b17ec72db76375b4db0f729dcfe1611308b90de8eae4bb50d6a8cb67ec1ba36b",
+        "new_group": "B",
+        "max_abs_coordinate_delta_vs_new_B": 0.017641380429267883,
+        "valid_mask_equal": true,
+        "target_digest_equal": false,
+        "reuse_directly": false,
+        "reason": "Target file SHA/digest differ (max_abs coordinate delta 1.76e-2; new B adds calibrated logit temperature and shared controlled-protocol setup), so B was retrained rather than reused."
+      }
+    },
+    "stage2_results": {
+      "A": {
+        "arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+        "run_id": "stage2_56d6cc2e81b9478e8c6f2a591f14d5ff",
+        "sid_path": "results/stage2_RQ-VAE/_runs/stage2_56d6cc2e81b9478e8c6f2a591f14d5ff/TIGER_2018_motifgraphsid_rq3mg_A_rq/result/item_sids.json",
+        "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+        "l1_distinct": 49,
+        "distinct_l2_prefixes": 4331,
+        "distinct_l3_triples": 9451,
+        "l3_collision": 0.04747026809111066,
+        "l1_hard_er": 0.7996528338446633,
+        "conditional_g3_bits": 1.6283701378581128
+      },
+      "B": {
+        "arm": "TIGER_2018_motifgraphsid_rq3mg_B_rq",
+        "run_id": "stage2_aa1c67db1e7c43589ed68419a491d1ba",
+        "sid_path": "results/stage2_RQ-VAE/_runs/stage2_aa1c67db1e7c43589ed68419a491d1ba/TIGER_2018_motifgraphsid_rq3mg_B_rq/result/item_sids.json",
+        "sid_sha256": "c7bee80c27131c4c71af3e30d6d070fead62289fa37523f68b4f85624af7a006",
+        "l1_distinct": 201,
+        "distinct_l2_prefixes": 6936,
+        "distinct_l3_triples": 9740,
+        "l3_collision": 0.01834307599274343,
+        "l1_hard_er": 0.9090101727757145,
+        "conditional_g3_bits": 0.7401835234125986
+      },
+      "C": {
+        "arm": "TIGER_2018_motifgraphsid_rq3mg_C_rq",
+        "run_id": "stage2_f9a21acd69ad4047aaa188604bdcc2ac",
+        "sid_path": "results/stage2_RQ-VAE/_runs/stage2_f9a21acd69ad4047aaa188604bdcc2ac/TIGER_2018_motifgraphsid_rq3mg_C_rq/result/item_sids.json",
+        "sid_sha256": "3ec2a89e30ae08b747738a3f89a010f492e5dec3537bf704d2a6fd898acd928b",
+        "l1_distinct": 64,
+        "distinct_l2_prefixes": 4832,
+        "distinct_l3_triples": 9562,
+        "l3_collision": 0.03628300745817381,
+        "l1_hard_er": 0.8339657678023575,
+        "conditional_g3_bits": 1.4250484600213813
+      },
+      "D": {
+        "arm": "TIGER_2018_motifgraphsid_rq3mg_D_rq",
+        "run_id": "stage2_be69dfe9f3ad495185761a4d8e46794b",
+        "sid_path": "results/stage2_RQ-VAE/_runs/stage2_be69dfe9f3ad495185761a4d8e46794b/TIGER_2018_motifgraphsid_rq3mg_D_rq/result/item_sids.json",
+        "sid_sha256": "b29b8a22af9c6a4cf30b19ba8e5f58c910724f70ae9a6881e189f395b4e9bd4f",
+        "l1_distinct": 200,
+        "distinct_l2_prefixes": 6663,
+        "distinct_l3_triples": 9685,
+        "l3_collision": 0.023886313243297708,
+        "l1_hard_er": 0.9125222024866785,
+        "conditional_g3_bits": 0.830858608465098
+      }
+    },
+    "analysis_tdd": {
+      "red": "ModuleNotFoundError for tools.research.rq3_multigranularity_exp3",
+      "green": "3 passed in 0.05s"
+    },
+    "stage2_protocol": {
+      "base_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq",
+      "per_tree_changes": [
+        "ARM_NAME and guard string",
+        "TARGET_REL/TARGET_SHA256/TARGET_DIGEST binding the group's frozen rq2mg target",
+        "test_trainer_wiring ARM_NAME/target test name"
+      ],
+      "unchanged": [
+        "RQ-VAE architecture/codebook sizes (256,256,256)/dim 32/seed 42/epochs 1000/4-card launcher recipe",
+        "structure distillation loss weight 0.05, Huber delta 1.0, coordinate dim 32",
+        "linear readout on cumulative hard-quantized RQ-VAE vectors",
+        "export/collision protocol"
+      ],
+      "candidate_tree_tests": {
+        "A": "18 passed",
+        "B": "18 passed",
+        "C": "18 passed",
+        "D": "18 passed"
+      }
+    },
+    "stage3_protocol": {
+      "entry": "mcp__stage3_start with frozen stage3_T5Train/train_HG-Rec.py",
+      "epochs": 150,
+      "seed": 42,
+      "beam_size": 20,
+      "all_groups_identical": true,
+      "only_variable": "Stage2 structure-supervision target / derived SID"
+    }
+  },
+  "groups": {
+    "A": {
+      "group": "A",
+      "label": "Euclidean + next-item ranking",
+      "space": "euclidean",
+      "relation_supervision": false,
+      "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz",
+      "target_sha256": "4114764c67a2235db8676f4392e2868620e230b4f5dd889d017a42f4a71a94ef",
+      "target_digest": "73083f636983daab5a411a5f780a20f23de969347d0b3b90639216e3fb339587",
+      "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+      "stage2_run_id": "stage2_56d6cc2e81b9478e8c6f2a591f14d5ff",
+      "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+      "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_56d6cc2e81b9478e8c6f2a591f14d5ff/TIGER_2018_motifgraphsid_rq3mg_A_rq/result/item_sids.json",
+      "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_A_rq/stage2_metrics/6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c.json",
+      "stage2_metrics_sha256": "2ee81f268543b934cb9a18fd75e68363cfa5b7e4628ed2ff5da6689b82fbde67",
+      "formal": {
+        "R@5": 0.07996932020022607,
+        "R@10": 0.09962861295010496,
+        "NDCG@5": 0.066939568257732,
+        "NDCG@10": 0.0732016657969051,
+        "n_eval": 24772,
+        "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_A_rq/logs/Amazon_2018_Instruments/Dec-20-2026_22-59-35/test_final.json",
+        "test_final_sha256": "ed99194a0f3e4974a90aab1ea6a5277d35f5239c04e97f7d371d08a4e1557b0f",
+        "stage3_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_A_rq/ckpt/Amazon_2018_Instruments/Dec-20-2026_22-59-35/HG_Rec_best.pth",
+        "stage3_checkpoint_sha256": "b1f487473455a345e7cb49819cb44a2601eb31094e1369c482c0651e82d7f1a0",
+        "stage3_count_only": true,
+        "layer_hits": {
+          "L1": 21624,
+          "L2": 4985,
+          "L3": 3198,
+          "full": 2468,
+          "L1_first_loss": 3148,
+          "L2_first_loss": 19787,
+          "L3_first_loss": 21574,
+          "L2_given_L1": 0.23053089160192378,
+          "L3_given_L2": 0.6415245737211634
+        }
+      }
+    },
+    "B": {
+      "group": "B",
+      "label": "Hyperbolic + next-item ranking",
+      "space": "hyperbolic",
+      "relation_supervision": false,
+      "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_B_target.npz",
+      "target_sha256": "9728089dd720263e579a82fe26b9e5aec91d9263ed8514e5295695a8e07131fc",
+      "target_digest": "68ae86851dcd4bd73c3edb42a1edb5c9b3b5d73ce34cc7f670e75e2ada68bd4a",
+      "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_B_rq",
+      "stage2_run_id": "stage2_aa1c67db1e7c43589ed68419a491d1ba",
+      "sid_sha256": "c7bee80c27131c4c71af3e30d6d070fead62289fa37523f68b4f85624af7a006",
+      "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_aa1c67db1e7c43589ed68419a491d1ba/TIGER_2018_motifgraphsid_rq3mg_B_rq/result/item_sids.json",
+      "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_B_rq/stage2_metrics/c7bee80c27131c4c71af3e30d6d070fead62289fa37523f68b4f85624af7a006.json",
+      "stage2_metrics_sha256": "512041235ff357c85192e3e4dce456e3abf17049b154556bd60d85a9ad053f2b",
+      "formal": {
+        "R@5": 0.0776279670595834,
+        "R@10": 0.09676247376069756,
+        "NDCG@5": 0.06538360749685146,
+        "NDCG@10": 0.07151681931996408,
+        "n_eval": 24772,
+        "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_B_rq/logs/Amazon_2018_Instruments/Dec-20-2026_23-18-17/test_final.json",
+        "test_final_sha256": "9e5899f837edbbe4cdfb646b5b1453149f4870feb1ad176fd7723909313df7aa",
+        "stage3_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_B_rq/ckpt/Amazon_2018_Instruments/Dec-20-2026_23-18-17/HG_Rec_best.pth",
+        "stage3_checkpoint_sha256": "b9cbb57bcea540d412fe74bcc778dc1fd9515dce0700f83c9298573653029ae9",
+        "stage3_count_only": true,
+        "layer_hits": {
+          "L1": 13965,
+          "L2": 3767,
+          "L3": 2972,
+          "full": 2397,
+          "L1_first_loss": 10807,
+          "L2_first_loss": 21005,
+          "L3_first_loss": 21800,
+          "L2_given_L1": 0.2697457930540637,
+          "L3_given_L2": 0.7889567294929652
+        }
+      }
+    },
+    "C": {
+      "group": "C",
+      "label": "Euclidean + next-item ranking + multigranularity relation supervision",
+      "space": "euclidean",
+      "relation_supervision": true,
+      "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_C_target.npz",
+      "target_sha256": "95498e3347276c281c5abc908b229fc1b8a2c3c61c5f2e8273a035eafbbfcf7c",
+      "target_digest": "83733e84a63bc5f8d8f968738cdba693fd8ca128c5ed24182e1bc18a66404ff7",
+      "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_C_rq",
+      "stage2_run_id": "stage2_f9a21acd69ad4047aaa188604bdcc2ac",
+      "sid_sha256": "3ec2a89e30ae08b747738a3f89a010f492e5dec3537bf704d2a6fd898acd928b",
+      "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f9a21acd69ad4047aaa188604bdcc2ac/TIGER_2018_motifgraphsid_rq3mg_C_rq/result/item_sids.json",
+      "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_C_rq/stage2_metrics/3ec2a89e30ae08b747738a3f89a010f492e5dec3537bf704d2a6fd898acd928b.json",
+      "stage2_metrics_sha256": "b50480f729776e13f8023ef91e865d1b2def61ae19885225bff8265eb0f832e6",
+      "formal": {
+        "R@5": 0.08037300177619894,
+        "R@10": 0.09902309058614565,
+        "NDCG@5": 0.06779725365967057,
+        "NDCG@10": 0.07378354869371963,
+        "n_eval": 24772,
+        "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_C_rq/logs/Amazon_2018_Instruments/Dec-21-2026_00-44-15/test_final.json",
+        "test_final_sha256": "0325d5554b17ab0699c8214a21d1558296df1365d8cc9e7d0ec5b00a01fa25d5",
+        "stage3_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_C_rq/ckpt/Amazon_2018_Instruments/Dec-21-2026_00-44-15/HG_Rec_best.pth",
+        "stage3_checkpoint_sha256": "f88986e04f9b7163ab52f713eb0c042dfb37975053e2cda3d4dfb6aa0560a00c",
+        "stage3_count_only": true,
+        "layer_hits": {
+          "L1": 19744,
+          "L2": 4620,
+          "L3": 3141,
+          "full": 2453,
+          "L1_first_loss": 5028,
+          "L2_first_loss": 20152,
+          "L3_first_loss": 21631,
+          "L2_given_L1": 0.23399513776337116,
+          "L3_given_L2": 0.6798701298701298
+        }
+      }
+    },
+    "D": {
+      "group": "D",
+      "label": "Hyperbolic + next-item ranking + multigranularity relation supervision",
+      "space": "hyperbolic",
+      "relation_supervision": true,
+      "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_D_target.npz",
+      "target_sha256": "b9c5dd45cf9d16131b9c1ce917bc25b0c25d829051d5a694db63471936601a5e",
+      "target_digest": "bed5f5acfe370151a5c9cb772d9111cce8b2fcf1c0cfddc9483a7735a33b4787",
+      "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_D_rq",
+      "stage2_run_id": "stage2_be69dfe9f3ad495185761a4d8e46794b",
+      "sid_sha256": "b29b8a22af9c6a4cf30b19ba8e5f58c910724f70ae9a6881e189f395b4e9bd4f",
+      "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_be69dfe9f3ad495185761a4d8e46794b/TIGER_2018_motifgraphsid_rq3mg_D_rq/result/item_sids.json",
+      "stage2_metrics_record": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_D_rq/stage2_metrics/b29b8a22af9c6a4cf30b19ba8e5f58c910724f70ae9a6881e189f395b4e9bd4f.json",
+      "stage2_metrics_sha256": "df55737165e1623196aa9b641586a09d05030be378f02f4d027515af04ac9ea6",
+      "formal": {
+        "R@5": 0.07742612627159697,
+        "R@10": 0.09559179719037623,
+        "NDCG@5": 0.06619898378232475,
+        "NDCG@10": 0.07205361060148101,
+        "n_eval": 24772,
+        "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_D_rq/logs/Amazon_2018_Instruments/Dec-21-2026_01-02-28/test_final.json",
+        "test_final_sha256": "7138f8b8a5d3b5b456a9ce5aacd0a6ccb8de3675511ab5202fbefc502885db70",
+        "stage3_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_D_rq/ckpt/Amazon_2018_Instruments/Dec-21-2026_01-02-28/HG_Rec_best.pth",
+        "stage3_checkpoint_sha256": "f66030642a5307aa7ade96d87bb16cc99df367264c45c58c66c0ef0af0a61bef",
+        "stage3_count_only": true,
+        "layer_hits": {
+          "L1": 14952,
+          "L2": 3971,
+          "L3": 3056,
+          "full": 2368,
+          "L1_first_loss": 9820,
+          "L2_first_loss": 20801,
+          "L3_first_loss": 21716,
+          "L2_given_L1": 0.26558319957196364,
+          "L3_given_L2": 0.7695794510198942
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "C_vs_A": {
+      "name": "C > A: 多粒度关系监督是否改善欧氏表示的推荐价值",
+      "direction": "C > A: 多粒度关系监督是否改善欧氏表示的推荐价值",
+      "candidate": "C",
+      "baseline": "A",
+      "n_eval_equal": true,
+      "metrics": {
+        "R@5": {
+          "baseline": 0.07996932020022607,
+          "candidate": 0.08037300177619894,
+          "delta_pp": 0.04036815759728696,
+          "expected_direction_met": true
+        },
+        "R@10": {
+          "baseline": 0.09962861295010496,
+          "candidate": 0.09902309058614565,
+          "delta_pp": -0.06055223639593044,
+          "expected_direction_met": false
+        },
+        "NDCG@5": {
+          "baseline": 0.066939568257732,
+          "candidate": 0.06779725365967057,
+          "delta_pp": 0.08576854019385766,
+          "expected_direction_met": true
+        },
+        "NDCG@10": {
+          "baseline": 0.0732016657969051,
+          "candidate": 0.07378354869371963,
+          "delta_pp": 0.05818828968145312,
+          "expected_direction_met": true
+        }
+      }
+    },
+    "D_vs_B": {
+      "name": "D > B: 多粒度关系监督是否改善双曲表示的推荐价值",
+      "direction": "D > B: 多粒度关系监督是否改善双曲表示的推荐价值",
+      "candidate": "D",
+      "baseline": "B",
+      "n_eval_equal": true,
+      "metrics": {
+        "R@5": {
+          "baseline": 0.0776279670595834,
+          "candidate": 0.07742612627159697,
+          "delta_pp": -0.02018407879864348,
+          "expected_direction_met": false
+        },
+        "R@10": {
+          "baseline": 0.09676247376069756,
+          "candidate": 0.09559179719037623,
+          "delta_pp": -0.11706765703213273,
+          "expected_direction_met": false
+        },
+        "NDCG@5": {
+          "baseline": 0.06538360749685146,
+          "candidate": 0.06619898378232475,
+          "delta_pp": 0.08153762854732904,
+          "expected_direction_met": true
+        },
+        "NDCG@10": {
+          "baseline": 0.07151681931996408,
+          "candidate": 0.07205361060148101,
+          "delta_pp": 0.053679128151692956,
+          "expected_direction_met": true
+        }
+      }
+    },
+    "D_vs_C": {
+      "name": "D > C: 相同监督下双曲空间是否具有额外推荐价值",
+      "direction": "D > C: 相同监督下双曲空间是否具有额外推荐价值",
+      "candidate": "D",
+      "baseline": "C",
+      "n_eval_equal": true,
+      "metrics": {
+        "R@5": {
+          "baseline": 0.08037300177619894,
+          "candidate": 0.07742612627159697,
+          "delta_pp": -0.2946875504601973,
+          "expected_direction_met": false
+        },
+        "R@10": {
+          "baseline": 0.09902309058614565,
+          "candidate": 0.09559179719037623,
+          "delta_pp": -0.3431293395769419,
+          "expected_direction_met": false
+        },
+        "NDCG@5": {
+          "baseline": 0.06779725365967057,
+          "candidate": 0.06619898378232475,
+          "delta_pp": -0.15982698773458204,
+          "expected_direction_met": false
+        },
+        "NDCG@10": {
+          "baseline": 0.07378354869371963,
+          "candidate": 0.07205361060148101,
+          "delta_pp": -0.17299380922386198,
+          "expected_direction_met": false
+        }
+      }
+    },
+    "D_vs_A": {
+      "name": "D > A: 完整多模体双曲+关系监督是否优于原始欧氏方案",
+      "direction": "D > A: 完整多模体双曲+关系监督是否优于原始欧氏方案",
+      "candidate": "D",
+      "baseline": "A",
+      "n_eval_equal": true,
+      "metrics": {
+        "R@5": {
+          "baseline": 0.07996932020022607,
+          "candidate": 0.07742612627159697,
+          "delta_pp": -0.25431939286291033,
+          "expected_direction_met": false
+        },
+        "R@10": {
+          "baseline": 0.09962861295010496,
+          "candidate": 0.09559179719037623,
+          "delta_pp": -0.40368157597287235,
+          "expected_direction_met": false
+        },
+        "NDCG@5": {
+          "baseline": 0.066939568257732,
+          "candidate": 0.06619898378232475,
+          "delta_pp": -0.07405844754072438,
+          "expected_direction_met": false
+        },
+        "NDCG@10": {
+          "baseline": 0.0732016657969051,
+          "candidate": 0.07205361060148101,
+          "delta_pp": -0.11480551954240886,
+          "expected_direction_met": false
+        }
+      }
+    }
+  },
+  "reference_consistency_audit": {
+    "reference_euclidean": {
+      "variant": "TIGER_2018_motifgraphsid_v3_rq",
+      "target_path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+      "target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1",
+      "new_group": "A",
+      "max_abs_coordinate_delta_vs_new_A": 1.646578311920166e-06,
+      "valid_mask_equal": true,
+      "target_digest_equal": false,
+      "reuse_directly": false,
+      "reason": "Target file SHA/digest differ (max_abs coordinate delta 1.65e-6), so strict target-identical reuse is not met; retrained A under the same frozen protocol."
+    },
+    "reference_hyperbolic": {
+      "variant": "TIGER_2018_motifgraphsid_rq3_hyperbolic_rq",
+      "target_path": "results/research/rq3_hyperbolic/rq3_hyperbolic_target.npz",
+      "target_sha256": "520f29042bc4909752dc76b760d3f87f6cf431c0601d0a3c2deff41c25c05c56",
+      "target_digest": "b17ec72db76375b4db0f729dcfe1611308b90de8eae4bb50d6a8cb67ec1ba36b",
+      "new_group": "B",
+      "max_abs_coordinate_delta_vs_new_B": 0.017641380429267883,
+      "valid_mask_equal": true,
+      "target_digest_equal": false,
+      "reuse_directly": false,
+      "reason": "Target file SHA/digest differ (max_abs coordinate delta 1.76e-2; new B adds calibrated logit temperature and shared controlled-protocol setup), so B was retrained rather than reused."
+    }
+  },
+  "report_markdown": "# RQ3 实验三报告：多粒度结构监督的生成式推荐价值（Instruments）\n\n数据：Amazon-2018 Instruments；四组 A–D 均使用实验二重新训练得到的固定结构表示目标，经相同 RQ-VAE 生成 SID、再由冻结 T5 协议完成最终推荐评估。唯一变量为几何空间（欧氏/双曲）与多粒度关系监督（无/有），RQ-VAE 架构、码本大小、量化层数、结构监督损失权重、训练配置及 T5 训练配置全部一致。\n\n## 表 5：不同几何空间与多粒度关系监督下的生成式推荐性能\n\n| 组 | 结构监督方式 | R@5 | R@10 | N@5 | N@10 |\n|---|---|---:|---:|---:|---:|\n| A | Euclidean + next-item ranking | 0.0800 | 0.0996 | 0.0669 | 0.0732 |\n| B | Hyperbolic + next-item ranking | 0.0776 | 0.0968 | 0.0654 | 0.0715 |\n| C | Euclidean + next-item ranking + multigranularity relation supervision | 0.0804 | 0.0990 | 0.0678 | 0.0738 |\n| D | Hyperbolic + next-item ranking + multigranularity relation supervision | 0.0774 | 0.0956 | 0.0662 | 0.0721 |\n\n**分析（表 5）：**\n- C vs. A：多粒度关系监督使欧氏表示的 R@10 变化 -0.0606pp，R@5 +0.0404pp；预期方向 C > A 未成立。\n- D vs. B：多粒度关系监督使双曲表示的 R@10 变化 -0.1171pp，R@5 -0.0202pp；预期方向 D > B 未成立。\n- D vs. C（相同监督下双曲相对欧氏的额外价值）：R@10 差值 -0.3431pp，R@5 差值 -0.2947pp；预期方向 D > C 未成立。\n- D vs. A：完整多模体双曲+多粒度关系监督相对原始欧氏的 R@10 差值 -0.4037pp，R@5 差值 -0.2543pp；预期方向 D > A 未成立。\n\n## 对照关系与指标差值\n\n| 对照 | 假设/问题 | R@5 Δ(pp) | R@10 Δ(pp) | N@5 Δ(pp) | N@10 Δ(pp) | 方向是否满足 |\n|---|---|---:|---:|---:|---:|---|\n| C_vs_A | C > A: 多粒度关系监督是否改善欧氏表示的推荐价值 | +0.0404 | -0.0606 | +0.0858 | +0.0582 | 未满足（保留负向/不一致结果） |\n| D_vs_B | D > B: 多粒度关系监督是否改善双曲表示的推荐价值 | -0.0202 | -0.1171 | +0.0815 | +0.0537 | 未满足（保留负向/不一致结果） |\n| D_vs_C | D > C: 相同监督下双曲空间是否具有额外推荐价值 | -0.2947 | -0.3431 | -0.1598 | -0.1730 | 未满足（保留负向/不一致结果） |\n| D_vs_A | D > A: 完整多模体双曲+关系监督是否优于原始欧氏方案 | -0.2543 | -0.4037 | -0.0741 | -0.1148 | 未满足（保留负向/不一致结果） |\n\n**分析（对照）：**\n本表保留所有真实结果，不因预期方向调整结论。重点看 D vs. C：在相同多粒度关系监督下，它独立检验双曲几何是否带来额外推荐收益；同时核对 C vs. A 与 D vs. B 是否说明关系监督本身的推荐价值，以及 D vs. A 是否说明完整方案相对原始欧氏方案的价值。\n\n## 参考结果一致性核查\n\n按要求先核查 A/B 已有参考结果是否可直接复用：只有结构监督目标与训练配置完全一致（目标文件 SHA/digest 一致）时才复用，否则重新训练。核查结果如下：\n\n| 参考组 | 参考 variant | 是否直接复用 | 核查结论 |\n|---|---|---|---|\n| reference_euclidean | TIGER_2018_motifgraphsid_v3_rq | 否 | Target file SHA/digest differ (max_abs coordinate delta 1.65e-6), so strict target-identical reuse is not met; retrained A under the same frozen protocol. |\n| reference_hyperbolic | TIGER_2018_motifgraphsid_rq3_hyperbolic_rq | 否 | Target file SHA/digest differ (max_abs coordinate delta 1.76e-2; new B adds calibrated logit temperature and shared controlled-protocol setup), so B was retrained rather than reused. |\n\n结论：A/B 参考结果绑定的目标文件与新实验 A/B 目标并非逐字节一致，因此四组 A–D 全部按相同冻结协议重新训练 RQ-VAE 与 T5，避免把目标微小差异或旧双曲配置差异混入对照。\n\n## 配置一致性\n\n- Stage2 源码树：四组均从冻结 MotifGraphSID v3 RQ-VAE 树克隆，只改 ARM_NAME、目标绑定常量及接线测试身份；RQ-VAE 架构、码本 `(256,256,256)`、坐标维度 32、seed 42、1000 epochs、4 卡配方、结构监督权重 0.05 与 Huber delta 1.0 完全一致。\n- 双曲组 B/D 使用实验二训练得到的原点对数映射切空间向量作为固定结构监督目标；Stage2 只做固定 readout 目标监督，不在 RQ-VAE 中再次引入双曲几何。\n- Stage3 四组均经 `mcp__stage3_start` 走冻结 `stage3_T5Train/train_HG-Rec.py`（150 epochs、seed 42、beam size 20、严格确定性），仅 SID 输入不同。\n- 本报告只关注最终生成式推荐性能；SID 前缀共享率、码本利用率与量化前后关系保留情况留待 RQ4 分析。\n\n## 复算与证据\n\n- 聚合脚本：`tools/research/rq3_multigranularity_exp3.py`\n- 结果 JSON：`results/research/rq3_multigranularity_exp3/STAGE3_RESULTS.json`\n- 实验 manifest：`results/research/rq3_multigranularity_exp3/manifest.json`\n- 各组 Stage2 metrics 记录位于 `results/stage2_RQ-VAE/<arm>/stage2_metrics/<sid_sha256>.json`（写出于读取 Stage3 成绩之前）\n- 本轮所有判断只基于上述持久化 artifact，未修改冻结 Stage3 协议。\n"
+}
