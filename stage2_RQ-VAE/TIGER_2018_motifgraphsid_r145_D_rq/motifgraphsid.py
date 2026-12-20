@@ -1,0 +1,548 @@
+"""MotifGraphSID: motif diffusion views, next-purchase fusion and RQ readout.
+
+Matches the Chinese MotifGraphSID method:
+  * three induced four-node motif graphs (P4, K1,3, C4) on the prefix graph;
+  * H_m = OffDiag(S_m + 0.5 S_m^2) and its rank-32 truncated SVD view coordinates;
+  * per-view projections and per-item attention fusion trained with a full
+    candidate-catalog next-purchase ranking loss;
+  * fixed fused 32-d coordinates supervising a linear readout on the cumulative
+    hard-quantized RQ-VAE vector via Huber loss.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Iterable, Sequence
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from scipy import sparse
+from scipy.sparse.linalg import svds
+
+SEED = 42
+MOTIF_NAMES = ("P4", "K1,3", "C4")
+COORD_DIM = 32
+VIEW_DIM = 32
+FUSION_DIM = 32
+SECOND_ORDER = 0.5
+HUBER_DELTA = 1.0
+FUSION_EPOCHS = 500
+FUSION_BATCH_SIZE = 2048
+FUSION_LR = 1e-3
+FUSION_WEIGHT_DECAY = 1e-4
+CANDIDATE_WEIGHT_DECAY = 0.1
+VIEW_NORMALIZE = True
+FUSE_NORMALIZE = True
+NO_VIEW_LOGIT = -1.0e9
+
+ITEMS_SHA256 = "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d"
+TRAIN_SHA256 = "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+GRAPH_SHA256 = "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b"
+EMBEDDING_SHA256 = "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+
+TARGET_REL = ("results", "research", "rq3_round145_geometry", "targets", "rq3r145_D_target.npz")
+TARGET_SHA256 = "24c4f5cfc2fc5c054b5fb61a9b4e74847c3e5a2738606123fc49fc1b5e0ed29c"
+TARGET_DIGEST = "64743214756ad7340ae72e3dd34c1ef1d78292a13b3063413b2304de6e3559fe"
+TARGET_MAX_NORM = 4.0
+
+
+def repo_root() -> Path:
+    here = Path(__file__).resolve()
+    for candidate in (here, *here.parents):
+        if all((candidate / marker).is_dir() for marker in
+               ("stage2_RQ-VAE", "results", "stage1_GeneEmbedding")):
+            return candidate
+    raise FileNotFoundError("repository root not found above " + str(here))
+
+
+def _sha256(path: Path | str) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify_file_sha256(path: Path | str, expected: str, label: str) -> str:
+    actual = _sha256(path)
+    if actual != expected:
+        raise ValueError(f"{label} sha256 mismatch: {actual} != {expected}")
+    return actual
+
+
+def _as_binary_csr(adjacency) -> sparse.csr_matrix:
+    matrix = adjacency if sparse.issparse(adjacency) else sparse.csr_matrix(np.asarray(adjacency))
+    matrix = matrix.tocsr()
+    if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
+        raise ValueError("adjacency must be square")
+    if (matrix - matrix.T).nnz != 0:
+        raise ValueError("adjacency must be symmetric")
+    data = np.asarray(matrix.data)
+    if data.size and not np.all((data == 0) | (data == 1)):
+        raise ValueError("adjacency must be binary")
+    matrix = matrix.astype(np.int8)
+    if matrix.diagonal().any():
+        raise ValueError("adjacency must have no self loops")
+    matrix.eliminate_zeros()
+    return matrix.tocsr()
+
+
+def motif_edge_weights(adjacency) -> dict[str, sparse.csr_matrix]:
+    """Count induced 4-node motifs containing each undirected edge."""
+    binary = _as_binary_csr(adjacency)
+    n = binary.shape[0]
+    indptr = binary.indptr
+    indices = binary.indices
+    neighbours = [set(int(x) for x in indices[indptr[i]:indptr[i + 1]]) for i in range(n)]
+    rows: dict[str, list[int]] = {name: [] for name in MOTIF_NAMES}
+    cols: dict[str, list[int]] = {name: [] for name in MOTIF_NAMES}
+    values: dict[str, list[int]] = {name: [] for name in MOTIF_NAMES}
+    for u in range(n):
+        nu = neighbours[u]
+        for v in sorted(nu):
+            if v <= u:
+                continue
+            nv = neighbours[v]
+            xset = nu - nv - {v}
+            yset = nv - nu - {u}
+            edges_xy = sum(len(neighbours[x] & yset) for x in xset)
+            edges_x = sum(len(neighbours[x] & xset) for x in xset) // 2
+            edges_y = sum(len(neighbours[y] & yset) for y in yset) // 2
+            k13 = (len(xset) * (len(xset) - 1) // 2 - edges_x
+                   + len(yset) * (len(yset) - 1) // 2 - edges_y)
+            c4 = edges_xy
+            p4_middle = len(xset) * len(yset) - edges_xy
+            forbidden = nu | nv | {u, v}
+            p4_end = sum(len(neighbours[x] - forbidden) for x in xset)
+            p4_end += sum(len(neighbours[y] - forbidden) for y in yset)
+            counts = {"P4": p4_middle + p4_end, "K1,3": k13, "C4": c4}
+            for name, count in counts.items():
+                if count:
+                    rows[name].append(u)
+                    cols[name].append(v)
+                    rows[name].append(v)
+                    cols[name].append(u)
+                    values[name].append(count)
+                    values[name].append(count)
+    output: dict[str, sparse.csr_matrix] = {}
+    for name in MOTIF_NAMES:
+        if rows[name]:
+            data = np.asarray(values[name], dtype=np.float64)
+            output[name] = sparse.csr_matrix((data, (rows[name], cols[name])), shape=(n, n))
+        else:
+            output[name] = sparse.csr_matrix((n, n), dtype=np.float64)
+        output[name].eliminate_zeros()
+    return output
+
+
+def motif_diffusion(weighted_adjacency, second_order: float = SECOND_ORDER) -> sparse.csr_matrix:
+    """Return ``H_m = OffDiag(S + second_order * S^2)`` without row normalisation."""
+    a = weighted_adjacency if sparse.issparse(weighted_adjacency) else sparse.csr_matrix(np.asarray(weighted_adjacency))
+    a = a.tocsr().astype(np.float64)
+    if a.ndim != 2 or a.shape[0] != a.shape[1]:
+        raise ValueError("weighted adjacency must be square")
+    if (a - a.T).nnz != 0:
+        raise ValueError("weighted adjacency must be symmetric")
+    if np.any(a.data < 0):
+        raise ValueError("weighted adjacency must be non-negative")
+    if a.diagonal().any():
+        raise ValueError("weighted adjacency must have no self loops")
+    degree = np.asarray(a.sum(axis=1)).ravel()
+    inv = np.zeros_like(degree)
+    positive = degree > 0
+    inv[positive] = 1.0 / np.sqrt(degree[positive])
+    scale = sparse.diags(inv, format="csr")
+    s = (scale @ a @ scale).tocsr()
+    s.sum_duplicates()
+    s.sort_indices()
+    s2 = (s @ s).tocsr()
+    s2.sum_duplicates()
+    s2.sort_indices()
+    h = (s + float(second_order) * s2).tocsr()
+    h.sum_duplicates()
+    h.sort_indices()
+    # Mirror the upper triangle so the result is bitwise symmetric without
+    # relying on floating summation order in sparse addition.
+    upper = sparse.triu(h, k=1, format="csr")
+    upper.sum_duplicates()
+    h = (upper + upper.T).tocsr()
+    h.sort_indices()
+    h.eliminate_zeros()
+    return h
+
+
+def motif_diffusion_operators(adjacency, *, second_order: float = SECOND_ORDER) -> dict[str, sparse.csr_matrix]:
+    weights = motif_edge_weights(adjacency)
+    return {name: motif_diffusion(weights[name], second_order=second_order) for name in MOTIF_NAMES}
+
+
+def nonempty_row_mask(operators_or_matrix) -> np.ndarray:
+    if isinstance(operators_or_matrix, dict):
+        matrices = list(operators_or_matrix.values())
+    else:
+        matrices = list(operators_or_matrix)
+    if not matrices:
+        raise ValueError("at least one operator is required")
+    return np.logical_or.reduce([np.diff(m.tocsr().indptr) > 0 for m in matrices])
+
+
+def truncated_view_coordinates(operator, *, rank: int = VIEW_DIM, seed: int = SEED):
+    """Truncated SVD coordinates ``(U_m Sigma_m)`` for one diffusion operator.
+
+    Returns a ``(n, rank)`` float32 array and the row-validity mask (rows of H_m
+    with at least one nonzero entry).  Empty diffusion rows keep zero coordinates
+    and are marked invalid.
+    """
+    h = sparse.csr_matrix(operator).astype(np.float64)
+    if h.ndim != 2 or h.shape[0] != h.shape[1]:
+        raise ValueError("operator must be square")
+    asymmetry = h - h.T
+    if asymmetry.nnz and float(np.max(np.abs(asymmetry.data))) > 1e-8:
+        raise ValueError("diffusion operator must be symmetric")
+    h = ((h + h.T) * 0.5).tocsr()
+    valid = np.diff(h.tocsr().indptr) > 0
+    n = h.shape[0]
+    if n <= int(rank) + 1:
+        u, s, _ = np.linalg.svd(h.toarray(), full_matrices=False)
+        k = min(int(rank), len(s))
+        coords = u[:, :k] * s[:k]
+    else:
+        rng = np.random.default_rng(int(seed))
+        v0 = rng.normal(size=h.shape[1])
+        u, s, _ = svds(h.tocsr(), k=int(rank), which="LM", v0=v0)
+        order = np.argsort(-s)
+        coords = u[:, order] * s[order]
+    # Canonical sign per column so a decomposition is reproducible.
+    for column in range(coords.shape[1]):
+        pivot = int(np.argmax(np.abs(coords[:, column])))
+        if coords[pivot, column] < 0:
+            coords[:, column] *= -1.0
+    coords = coords.astype(np.float32)
+    coords[~valid] = 0.0
+    if np.any(~np.isfinite(coords)):
+        raise ValueError("non-finite SVD view coordinates")
+    return coords, valid
+
+
+def motif_view_coordinates(operators: dict[str, sparse.csr_matrix], *, rank: int = VIEW_DIM,
+                           seed: int = SEED):
+    views = []
+    valid = []
+    for index, name in enumerate(MOTIF_NAMES):
+        coords, mask = truncated_view_coordinates(operators[name], rank=rank, seed=int(seed) + index)
+        views.append(coords)
+        valid.append(mask)
+    return views, valid
+
+
+class ViewFusion(nn.Module):
+    """Project three motif views and fuse them with masked per-item attention."""
+
+    def __init__(self, *, num_views: int = len(MOTIF_NAMES), view_dim: int = VIEW_DIM,
+                 fusion_dim: int = FUSION_DIM) -> None:
+        super().__init__()
+        self.num_views = int(num_views)
+        self.view_dim = int(view_dim)
+        self.fusion_dim = int(fusion_dim)
+        self.projections = nn.ModuleList(
+            [nn.Linear(self.view_dim, self.fusion_dim, bias=False) for _ in range(self.num_views)]
+        )
+        self.scorers = nn.ModuleList(
+            [nn.Linear(self.fusion_dim, 1, bias=True) for _ in range(self.num_views)]
+        )
+        for projection in self.projections:
+            nn.init.xavier_normal_(projection.weight)
+        for scorer in self.scorers:
+            nn.init.xavier_normal_(scorer.weight)
+            nn.init.zeros_(scorer.bias)
+
+    def forward(self, views: Sequence[torch.Tensor], valid: Sequence[torch.Tensor]):
+        if len(views) != self.num_views or len(valid) != self.num_views:
+            raise ValueError("view count mismatch")
+        masks = [item.to(dtype=torch.bool) for item in valid]
+        projected = []
+        for projection, view, item_mask in zip(self.projections, views, masks):
+            normalized = view
+            if VIEW_NORMALIZE:
+                norm = view.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+                normalized = torch.where(
+                    item_mask.unsqueeze(-1), view / norm, torch.zeros_like(view)
+                )
+            projected.append(projection(normalized))
+        scores = torch.stack(
+            [scorer(hidden).squeeze(-1) for scorer, hidden in zip(self.scorers, projected)], dim=1
+        )
+        mask = torch.stack(masks, dim=1)
+        masked_scores = scores.masked_fill(~mask, NO_VIEW_LOGIT)
+        attention = torch.softmax(masked_scores, dim=1) * mask.to(scores.dtype)
+        denominator = attention.sum(dim=1, keepdim=True).clamp_min(1e-12)
+        has_any = mask.any(dim=1)
+        attention = torch.where(
+            has_any.unsqueeze(-1), attention / denominator, torch.zeros_like(attention)
+        )
+        fused = (attention.unsqueeze(-1) * torch.stack(projected, dim=1)).sum(dim=1)
+        if FUSE_NORMALIZE:
+            norm = fused.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+            fused = torch.where(has_any.unsqueeze(-1), fused / norm, torch.zeros_like(fused))
+        return fused, has_any
+
+
+def ranking_accuracy(logits: torch.Tensor, target: torch.Tensor, k: int = 10) -> float:
+    if logits.ndim != 2 or logits.shape[0] == 0:
+        return 0.0
+    kk = min(int(k), logits.shape[1])
+    top = torch.topk(logits, k=kk, dim=1).indices
+    return float((top == target.unsqueeze(1)).any(dim=1).to(torch.float32).mean().item())
+
+
+def train_view_fusion(
+    views: Sequence[np.ndarray],
+    valid: Sequence[np.ndarray],
+    *,
+    anchor_ids: np.ndarray,
+    target_ids: np.ndarray,
+    catalog_ids: np.ndarray,
+    epochs: int = FUSION_EPOCHS,
+    batch_size: int = FUSION_BATCH_SIZE,
+    lr: float = FUSION_LR,
+    weight_decay: float = FUSION_WEIGHT_DECAY,
+    seed: int = SEED,
+    device: str | torch.device = "cpu",
+    log_every: int = 0,
+):
+    """Train per-view projections/attention with full-catalog next-item CE."""
+    seed = int(seed)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    device_obj = torch.device(device)
+    if device_obj.type == "cuda":
+        torch.cuda.manual_seed_all(seed)
+    views_t = [torch.as_tensor(np.asarray(v, dtype=np.float32), device=device_obj) for v in views]
+    valid_t = [torch.as_tensor(np.asarray(v, dtype=bool), device=device_obj) for v in valid]
+    fusion = ViewFusion().to(device_obj)
+    catalog_ids = np.asarray(catalog_ids, dtype=np.int64)
+    if len(np.unique(catalog_ids)) != len(catalog_ids):
+        raise ValueError("candidate catalog ids must be unique")
+    catalog_index = {int(item): index for index, item in enumerate(catalog_ids)}
+    anchor_ids = np.asarray(anchor_ids, dtype=np.int64)
+    target_ids = np.asarray(target_ids, dtype=np.int64)
+    if anchor_ids.shape != target_ids.shape:
+        raise ValueError("anchor/target event arrays must align")
+    with torch.no_grad():
+        _, item_valid = fusion(views_t, valid_t)
+        valid_cpu = item_valid.detach().cpu().numpy()
+    keep = np.asarray([bool(valid_cpu[int(a)]) and int(t) in catalog_index
+                       for a, t in zip(anchor_ids, target_ids)])
+    anchor_ids = anchor_ids[keep]
+    target_ids = target_ids[keep]
+    if len(anchor_ids) == 0:
+        raise ValueError("no held-out event has a valid fusion view")
+    target_index = np.asarray([catalog_index[int(t)] for t in target_ids], dtype=np.int64)
+    anchor_t = torch.as_tensor(anchor_ids, dtype=torch.long, device=device_obj)
+    target_t = torch.as_tensor(target_index, dtype=torch.long, device=device_obj)
+    candidates = nn.Embedding(len(catalog_ids), fusion.fusion_dim).to(device_obj)
+    nn.init.xavier_normal_(candidates.weight)
+    fusion_parameters = list(fusion.parameters())
+    candidate_parameters = list(candidates.parameters())
+    parameters = fusion_parameters + candidate_parameters
+    # The larger candidate table overfits held-out next-purchase events; keep
+    # the fusion weight decay unchanged and regularize candidate vectors
+    # separately so full-catalog ranking still learns item directions.
+    optimizer = torch.optim.AdamW(
+        [
+            {"params": fusion_parameters, "weight_decay": float(weight_decay)},
+            {"params": candidate_parameters, "weight_decay": float(CANDIDATE_WEIGHT_DECAY)},
+        ],
+        lr=float(lr),
+    )
+    generator = torch.Generator(device="cpu").manual_seed(seed)
+    event_count = len(anchor_ids)
+    first_loss = None
+    last_loss = None
+    for epoch in range(1, int(epochs) + 1):
+        fusion.train()
+        candidates.train()
+        permutation = torch.randperm(event_count, generator=generator)
+        losses = []
+        for start in range(0, event_count, int(batch_size)):
+            batch_indices = permutation[start:start + int(batch_size)].to(device_obj)
+            batch_anchor = anchor_t[batch_indices]
+            batch_target = target_t[batch_indices]
+            optimizer.zero_grad(set_to_none=True)
+            fused_all, _ = fusion(views_t, valid_t)
+            query = fused_all[batch_anchor]
+            logits = query @ candidates.weight.t()
+            loss = F.cross_entropy(logits, batch_target)
+            if not bool(torch.isfinite(loss)):
+                raise RuntimeError(f"non-finite fusion ranking loss at epoch {epoch}")
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(parameters, 1.0)
+            optimizer.step()
+            losses.append(float(loss.detach().cpu()))
+        mean_loss = float(np.mean(losses)) if losses else 0.0
+        if first_loss is None:
+            first_loss = mean_loss
+        last_loss = mean_loss
+        if log_every and (epoch == 1 or epoch % int(log_every) == 0 or epoch == int(epochs)):
+            print(f"[fusion] epoch={epoch} loss={mean_loss:.6f}", flush=True)
+    fusion.eval()
+    candidates.eval()
+    with torch.no_grad():
+        fused_all, item_valid = fusion(views_t, valid_t)
+        accuracies = {}
+        for k in (1, 5, 10):
+            total_hits = 0
+            for start in range(0, event_count, int(batch_size)):
+                chunk = slice(start, min(start + int(batch_size), event_count))
+                query = fused_all[anchor_t[chunk]]
+                logits = query @ candidates.weight.t()
+                hits = (torch.topk(logits, k=min(k, logits.shape[1]), dim=1).indices
+                        == target_t[chunk].unsqueeze(1)).any(dim=1)
+                total_hits += int(hits.sum().item())
+            accuracies[f"top{k}"] = total_hits / float(event_count)
+    stats = {
+        "events": int(event_count),
+        "dropped_events": int(len(keep) - event_count),
+        "catalog": int(len(catalog_ids)),
+        "epochs": int(epochs),
+        "batch_size": int(batch_size),
+        "lr": float(lr),
+        "weight_decay": float(weight_decay),
+        "view_normalize": bool(VIEW_NORMALIZE),
+        "fuse_normalize": bool(FUSE_NORMALIZE),
+        "candidate_weight_decay": float(CANDIDATE_WEIGHT_DECAY),
+        "initial_loss": float(first_loss),
+        "final_loss": float(last_loss),
+        "training_top1": accuracies["top1"],
+        "training_top5": accuracies["top5"],
+        "training_top10": accuracies["top10"],
+    }
+    return fusion, candidates, stats
+
+
+def compute_target_digest(coords: np.ndarray, valid: np.ndarray, item_ids: np.ndarray,
+                          header: dict) -> str:
+    digest = hashlib.sha256()
+    for name, array in (("coords", np.asarray(coords, dtype=np.float32)),
+                        ("valid", np.asarray(valid, dtype=np.uint8)),
+                        ("item_ids", np.asarray(item_ids, dtype=np.int64))):
+        digest.update(name.encode("utf-8"))
+        digest.update(np.ascontiguousarray(array).tobytes())
+    canonical = json.dumps(header, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    digest.update(canonical.encode("utf-8"))
+    return digest.hexdigest()
+
+
+class MotifTarget:
+    """Hash-bound frozen 32-d fused-coordinate target for the Stage2 trainer."""
+
+    REQUIRED = {"coords", "valid", "item_ids", "content_digest", "graph_sha256",
+                "train_sha256", "items_sha256", "embedding_sha256", "seed",
+                "coord_dim", "second_order", "fusion_epochs", "fusion_batch_size",
+                "event_count", "catalog_size"}
+    HASH_KEYS = ("graph_sha256", "train_sha256", "items_sha256", "embedding_sha256")
+
+    def __init__(self, path_map: str | Path | None = None, *, verify_sha: bool = True,
+                 verify_digest: bool = True) -> None:
+        if path_map is None:
+            self.path = repo_root().joinpath(*TARGET_REL)
+        else:
+            self.path = Path(path_map)
+        if not self.path.is_file():
+            raise FileNotFoundError("missing MotifGraphSID target: " + str(self.path))
+        if verify_sha:
+            if TARGET_SHA256 == "PENDING":
+                raise ValueError("MotifGraphSID target sha256 constant is unset")
+            verify_file_sha256(self.path, TARGET_SHA256, "motif target")
+        with np.load(self.path, allow_pickle=False) as data:
+            missing = self.REQUIRED.difference(data.files)
+            if missing:
+                raise ValueError("motif target lacks " + ", ".join(sorted(missing)))
+            self.coords = np.asarray(data["coords"], dtype=np.float32)
+            self.valid = np.asarray(data["valid"], dtype=np.uint8).astype(bool)
+            self.item_ids = np.asarray(data["item_ids"], dtype=np.int64)
+            self.digest = str(data["content_digest"].item())
+            self.hashes = {key: str(data[key].item()) for key in self.HASH_KEYS}
+            self.seed = int(data["seed"].item())
+            self.coord_dim = int(data["coord_dim"].item())
+            self.second_order = float(data["second_order"].item())
+            self.fusion_epochs = int(data["fusion_epochs"].item())
+            self.fusion_batch_size = int(data["fusion_batch_size"].item())
+            self.event_count = int(data["event_count"].item())
+            self.catalog_size = int(data["catalog_size"].item())
+        if self.coords.ndim != 2 or self.coords.shape[1] != self.coord_dim:
+            raise ValueError("motif coordinate shape mismatch")
+        if self.coord_dim != COORD_DIM:
+            raise ValueError("unexpected MotifGraphSID coordinate dimension")
+        if self.valid.shape != (self.coords.shape[0],) or self.item_ids.shape != (self.coords.shape[0],):
+            raise ValueError("motif target mask/item mapping shape mismatch")
+        if not np.array_equal(np.sort(self.item_ids), np.arange(len(self.item_ids), dtype=np.int64)):
+            raise ValueError("motif target item mapping is not contiguous")
+        expected = {"graph_sha256": GRAPH_SHA256, "train_sha256": TRAIN_SHA256,
+                    "items_sha256": ITEMS_SHA256, "embedding_sha256": EMBEDDING_SHA256}
+        if self.hashes != expected:
+            raise ValueError("motif target input hashes disagree with frozen identities")
+        if np.any(~np.isfinite(self.coords)):
+            raise ValueError("motif target contains non-finite coordinates")
+        if np.any(self.coords[~self.valid] != 0.0):
+            raise ValueError("invalid motif target rows must be zero")
+        if self.valid.any():
+            norm = np.linalg.norm(self.coords[self.valid], axis=1)
+            if (
+                np.any(~np.isfinite(norm))
+                or np.any(norm <= 0.0)
+                or np.any(norm > TARGET_MAX_NORM + 1e-5)
+            ):
+                raise ValueError(
+                    "valid motif target rows must have bounded positive radial norm"
+                )
+        if verify_digest:
+            header = {
+                "seed": self.seed, "coord_dim": self.coord_dim,
+                "second_order": self.second_order,
+                "fusion_epochs": self.fusion_epochs,
+                "fusion_batch_size": self.fusion_batch_size,
+                "event_count": self.event_count,
+                "catalog_size": self.catalog_size,
+                **self.hashes,
+            }
+            actual = compute_target_digest(self.coords, self.valid.astype(np.uint8),
+                                           self.item_ids, header)
+            if actual != self.digest:
+                raise ValueError("motif target content digest mismatch")
+            if TARGET_DIGEST != "PENDING" and self.digest != TARGET_DIGEST:
+                raise ValueError("motif target digest disagrees with frozen identity")
+
+    @property
+    def coverage(self) -> float:
+        return float(self.valid.mean())
+
+    def tensors(self, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
+        return (torch.from_numpy(self.coords).to(device),
+                torch.from_numpy(self.valid.astype(np.bool_)).to(device))
+
+
+def build_readout(input_dim: int, output_dim: int = COORD_DIM) -> nn.Linear:
+    head = nn.Linear(int(input_dim), int(output_dim), bias=True)
+    nn.init.xavier_normal_(head.weight)
+    nn.init.zeros_(head.bias)
+    return head
+
+
+def structure_distillation_loss(head: nn.Module, quantized: torch.Tensor,
+                                target: torch.Tensor, valid: torch.Tensor, *,
+                                weight: float = 1.0, delta: float = HUBER_DELTA) -> torch.Tensor:
+    """Mean Huber loss over valid rows/components, multiplied by ``weight``."""
+    if float(weight) == 0.0:
+        return quantized.sum() * 0.0
+    prediction = head(quantized)
+    mask = valid.to(dtype=torch.bool)
+    if not bool(mask.any()):
+        return prediction.sum() * 0.0
+    diff = prediction[mask] - target[mask]
+    absolute = diff.abs()
+    huber = torch.where(absolute <= delta, 0.5 * diff * diff, absolute - 0.5 * delta)
+    return float(weight) * huber.mean()

@@ -1,0 +1,143 @@
+{
+  "schema": "genrec.rq3.round145_geometry.manifest/1",
+  "dataset": "Amazon_2018_Instruments",
+  "mechanism": "radial_free_bounded_tangent_target_without_global_isotropy",
+  "mechanism_definition": "Remove the round-143/144 global isotropic second-moment penalty (ISOTROPY_WEIGHT=0.0) and replace unit-norm fused directions with radial-free bounded tangent coordinates using the existing smooth norm control apply_norm_control(fuse_normalize=False, max_norm=4.0): norm -> 4.0*tanh(norm/4.0), direction preserved. Apply the same radial freedom to B (hyperbolic), C (Euclidean control), and D (hyperbolic), keep the train-only scale-free log-ratio multigranularity relation order loss for C/D at fixed weight 1.0, 512 pairs/class/level, eps=1e-6, and use deterministic target generation environment OMP_NUM_THREADS=1, MKL_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, CUBLAS_WORKSPACE_CONFIG=:4096:8, PYTHONHASHSEED=42. Hyperbolic B/D still use tangent coordinates around the origin as the frozen RQ-VAE structure target.",
+  "mechanism_script": "tools/research/rq3_round145_geometry.py",
+  "mechanism_tests": "tools/research/tests/test_rq3_round145_geometry.py",
+  "fixed_reference_group_A": {
+    "arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+    "stage2_run_id": "stage2_56d6cc2e81b9478e8c6f2a591f14d5ff",
+    "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+    "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz",
+    "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_A_rq/logs/Amazon_2018_Instruments/Dec-20-2026_22-59-35/test_final.json",
+    "R@5": 0.07996932020022607,
+    "R@10": 0.09962861295010496,
+    "NDCG@5": 0.066939568257732,
+    "NDCG@10": 0.0732016657969051,
+    "full_hits": 2468,
+    "evidence": "results/research/rq3_multigranularity_exp3/STAGE3_RESULTS.json",
+    "reused_fixed_baseline": true
+  },
+  "groups": {
+    "B": {
+      "space": "hyperbolic",
+      "relation_supervision": false,
+      "fuse_normalize": false,
+      "label": "B: Hyperbolic + next-item ranking",
+      "target_path": "results/research/rq3_round145_geometry/targets/rq3r145_B_target.npz",
+      "target_stats_path": "results/research/rq3_round145_geometry/targets/rq3r145_B_stats.json",
+      "target_sha256": "c58d46f09c408d309afa608c3aa019560dd665dde797d3394e455e058967c7df",
+      "target_digest": "97ee032aa5588b2d6f05c41d1d667b42302f5511d42e29e38d1ff38124ccc1af",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r145_B_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r145_B_rq",
+      "target_test_top10": 0.05004660209912064,
+      "target_effective_rank": 1.2096490543141674,
+      "target_mean_pairwise_cos": 0.9327534577413917,
+      "target_norm_min": 0.08004933595657349,
+      "target_norm_max": 3.999152183532715,
+      "target_wall_time_s": 118.47271990776062
+    },
+    "C": {
+      "space": "euclidean",
+      "relation_supervision": true,
+      "fuse_normalize": false,
+      "label": "C: Euclidean + next-item ranking + multigranularity relation",
+      "target_path": "results/research/rq3_round145_geometry/targets/rq3r145_C_target.npz",
+      "target_stats_path": "results/research/rq3_round145_geometry/targets/rq3r145_C_stats.json",
+      "target_sha256": "f8a57346df998e6c992ec024a9de7ce0dd8c67fdc2d0c839b3fa93bdca2c5d8f",
+      "target_digest": "6755f47f01fa6fdd7fe5b2a5b256cffda74571a98afdfeec981e6e24f818a8ea",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r145_C_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r145_C_rq",
+      "target_test_top10": 0.06893058313409248,
+      "target_effective_rank": 22.629135507585996,
+      "target_mean_pairwise_cos": 0.08623385109335682,
+      "target_norm_min": 3.0265023708343506,
+      "target_norm_max": 3.996177911758423,
+      "target_wall_time_s": 55.91275596618652,
+      "relation_loss_initial": 1.2874148350495558,
+      "relation_loss_final": 1.3141009257389948
+    },
+    "D": {
+      "space": "hyperbolic",
+      "relation_supervision": true,
+      "fuse_normalize": false,
+      "label": "D: Hyperbolic + next-item ranking + multigranularity relation",
+      "target_path": "results/research/rq3_round145_geometry/targets/rq3r145_D_target.npz",
+      "target_stats_path": "results/research/rq3_round145_geometry/targets/rq3r145_D_stats.json",
+      "target_sha256": "24c4f5cfc2fc5c054b5fb61a9b4e74847c3e5a2738606123fc49fc1b5e0ed29c",
+      "target_digest": "64743214756ad7340ae72e3dd34c1ef1d78292a13b3063413b2304de6e3559fe",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r145_D_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r145_D_rq",
+      "target_test_top10": 0.05531466547797544,
+      "target_effective_rank": 1.4431544273810342,
+      "target_mean_pairwise_cos": 0.7585902273105795,
+      "target_norm_min": 0.32483845949172974,
+      "target_norm_max": 3.9442780017852783,
+      "target_wall_time_s": 211.36019682884216,
+      "relation_loss_initial": 1.290947675704956,
+      "relation_loss_final": 1.0745590925216675
+    }
+  },
+  "state_fields": {
+    "full_result_definition": "The precomputed 1000-epoch Stage2 model state (rqvae_best.pth and motifgraphsid_head.pth) plus frozen item SIDs and exported head summary are the state carried into Stage3; no test-time state update is allowed.",
+    "quantizer": "Frozen RQ-VAE codebooks and learned readout head from the single deterministic Stage2 run; Stage3 consumes only exported item_sids.json/SIDs.",
+    "candidate_representation": "Frozen radial-free bounded 32-dimensional fused motif directions (fuse_normalize=false, max_norm=4.0) and candidate weight matrix learned in the single deterministic Stage2 run; Stage3 does not update item coordinates.",
+    "state_dict_boundary": "Only the current run workspace source snapshot and target binding are used; Stage2 checkpoints are immutable after Stage2 completion and Stage3 reads them read-only."
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "epochs": 1000,
+    "seed": 42,
+    "base_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq",
+    "per_tree_changes": [
+      "ARM_NAME and guard string",
+      "TARGET_REL/TARGET_SHA256/TARGET_DIGEST binding the group frozen rq3r145 target",
+      "test_trainer_wiring ARM_NAME identity and radial-bounded target norm contract"
+    ]
+  },
+  "stage3_protocol": {
+    "entry": "mcp__stage3_start with frozen stage3_T5Train/train_HG-Rec.py",
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "all_groups_identical": true
+  },
+  "relation_loss_contract": {
+    "weight": 1.0,
+    "pair_samples_per_class_per_level": 512,
+    "rng_seed": 42,
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "log_ratio_eps": 1e-06,
+    "source_split": "train",
+    "loss_definition": "mean over levels 1..5 of softplus(log((d_fine+eps)/(d_coarse+eps))) + softplus(log((d_coarse+eps)/(d_inter+eps))) with eps=1e-6 on independently sampled class pairs; all labels from training interactions only"
+  },
+  "radial_control_contract": {
+    "fuse_normalize": false,
+    "max_norm": 4.0,
+    "isotropy_weight": 0.0,
+    "formula": "norm -> max_norm*tanh(norm/max_norm), direction preserved",
+    "deterministic_target_env": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "PYTHONHASHSEED": "42"
+    }
+  },
+  "candidate_tree_tests": {
+    "B": "18 passed in 10.61s",
+    "C": "18 passed in 10.28s",
+    "D": "18 passed in 10.45s"
+  },
+  "mechanism_tdd": {
+    "red": "ImportError: rq3_round145_geometry missing (round145_tdd_red.txt)",
+    "green": "4 passed in 5.07s"
+  }
+}
