@@ -1,0 +1,234 @@
+{
+  "schema": "genrec.rq2.multigranularity_geometry.manifest/1",
+  "dataset": "Amazon_2018_Instruments",
+  "groups": {
+    "A": {
+      "space": "euclidean",
+      "relation_supervision": false,
+      "fuse_normalize": true,
+      "label": "A: Euclidean + next-item ranking"
+    },
+    "B": {
+      "space": "hyperbolic",
+      "relation_supervision": false,
+      "fuse_normalize": true,
+      "label": "B: Hyperbolic + next-item ranking"
+    },
+    "C": {
+      "space": "euclidean",
+      "relation_supervision": true,
+      "fuse_normalize": true,
+      "label": "C: Euclidean + next-item ranking + multigranularity relation"
+    },
+    "D": {
+      "space": "hyperbolic",
+      "relation_supervision": true,
+      "fuse_normalize": true,
+      "label": "D: Hyperbolic + next-item ranking + multigranularity relation"
+    }
+  },
+  "config": {
+    "dim": 32,
+    "curvature": 1.0,
+    "fuse_normalize": true,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "candidate_weight_decay": 0.1,
+    "seed": 42,
+    "relation_loss_weight": 1.0,
+    "relation_pair_samples_per_class_per_level": 512,
+    "relation_supervision_pool_size": 32768,
+    "relation_rng_seed": 42,
+    "support_min": 10,
+    "distance_thresholds": [
+      0.83,
+      0.828,
+      0.825,
+      0.82,
+      0.81,
+      0.8
+    ]
+  },
+  "inputs": {
+    "train_parquet_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "valid_parquet_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+    "test_parquet_sha256": "d878decb22c1d289a197575f0c87c0ace11ba4dbcd90a5128a4c177e32c3d557",
+    "views_cache_path": "results/research/rq2_motif_predictive_value/rq2_dataset_cache.npz",
+    "views_cache_sha256": "932adddcffbfa2b3b35573078a811a2bfc79f87b25af7af26427216f20310a87"
+  },
+  "hierarchies": {
+    "train": {
+      "path": "results/research/rq2_multigranularity_geometry/relation_train_hierarchy.npz",
+      "sha256": "4c6532838ddf2fb65eeeea93e7d71a63f2619fd66685e5b4b99976c3ff8c72a8",
+      "source_split": "train",
+      "source_path": "results/stage0_build_parquet_2018/train.parquet",
+      "source_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+      "support_min": 10,
+      "n_reference_items": 3087,
+      "n_transition_edges": 131837,
+      "jsd_thresholds": [
+        0.83,
+        0.828,
+        0.825,
+        0.82,
+        0.81,
+        0.8
+      ],
+      "similarity_thresholds": [
+        0.17000000000000004,
+        0.17200000000000004,
+        0.17500000000000004,
+        0.18000000000000005,
+        0.18999999999999995,
+        0.19999999999999996
+      ],
+      "n_clusters_by_level": [
+        13,
+        49,
+        104,
+        202,
+        411,
+        768
+      ],
+      "nested": true,
+      "matches_p0_clusters": true
+    },
+    "valid": {
+      "path": "results/research/rq2_multigranularity_geometry/relation_valid_hierarchy.npz",
+      "sha256": "3fe22750e48dd1087dbcb37c122f56976dd5d128ed4026d04f1cc447bcf67569",
+      "source_split": "valid",
+      "source_path": "results/stage0_build_parquet_2018/valid.parquet",
+      "source_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+      "support_min": 10,
+      "n_reference_items": 3687,
+      "n_transition_edges": 156609,
+      "jsd_thresholds": [
+        0.83,
+        0.828,
+        0.825,
+        0.82,
+        0.81,
+        0.8
+      ],
+      "similarity_thresholds": [
+        0.17000000000000004,
+        0.17200000000000004,
+        0.17500000000000004,
+        0.18000000000000005,
+        0.18999999999999995,
+        0.19999999999999996
+      ],
+      "n_clusters_by_level": [
+        15,
+        49,
+        117,
+        227,
+        475,
+        896
+      ],
+      "nested": true
+    },
+    "test": {
+      "path": "results/research/rq2_multigranularity_geometry/relation_test_hierarchy.npz",
+      "sha256": "fc985654738e2edd3b8003389d9ead12fd5ffb811d9fe5d0643abb2a1288fad2",
+      "source_split": "test",
+      "source_path": "results/stage0_build_parquet_2018/test.parquet",
+      "source_sha256": "d878decb22c1d289a197575f0c87c0ace11ba4dbcd90a5128a4c177e32c3d557",
+      "support_min": 10,
+      "n_reference_items": 4307,
+      "n_transition_edges": 181381,
+      "jsd_thresholds": [
+        0.83,
+        0.828,
+        0.825,
+        0.82,
+        0.81,
+        0.8
+      ],
+      "similarity_thresholds": [
+        0.17000000000000004,
+        0.17200000000000004,
+        0.17500000000000004,
+        0.18000000000000005,
+        0.18999999999999995,
+        0.19999999999999996
+      ],
+      "n_clusters_by_level": [
+        18,
+        49,
+        130,
+        251,
+        548,
+        1051
+      ],
+      "nested": true
+    }
+  },
+  "supervision_pools": {
+    "path": "results/research/rq2_multigranularity_geometry/relation_supervision_pools.npz",
+    "sha256": "412744d477d577b8a18c12d28111220e1957e7790553ea03112ea1a1df209e40",
+    "metadata_path": "results/research/rq2_multigranularity_geometry/relation_supervision_pools_metadata.json",
+    "metadata_sha256": "4bdb711a2a16fe7a7817b58a9d7d3594dd933c116d1ba6802142b158cad8d167",
+    "schema": "genrec.rq2.multigranularity_geometry.supervision/1",
+    "source_split": "train",
+    "source_path": "results/stage0_build_parquet_2018/train.parquet",
+    "source_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "uses_only_training_interactions": true,
+    "support_min": 10,
+    "thresholds": [
+      0.83,
+      0.828,
+      0.825,
+      0.82,
+      0.81,
+      0.8
+    ],
+    "pool_size": 32768,
+    "seed": 42,
+    "levels": [
+      {
+        "level": 1,
+        "pool_counts": {
+          "fine": 32768,
+          "coarse": 32768,
+          "inter": 32768
+        }
+      },
+      {
+        "level": 2,
+        "pool_counts": {
+          "fine": 32768,
+          "coarse": 32768,
+          "inter": 32768
+        }
+      },
+      {
+        "level": 3,
+        "pool_counts": {
+          "fine": 32768,
+          "coarse": 32768,
+          "inter": 32768
+        }
+      },
+      {
+        "level": 4,
+        "pool_counts": {
+          "fine": 32768,
+          "coarse": 32768,
+          "inter": 32768
+        }
+      },
+      {
+        "level": 5,
+        "pool_counts": {
+          "fine": 21572,
+          "coarse": 26337,
+          "inter": 32768
+        }
+      }
+    ]
+  },
+  "elapsed_s": 10.135273218154907
+}

@@ -1,0 +1,133 @@
+{
+  "schema": "genrec.rq2.multigranularity_geometry.target_stats/1",
+  "group": "C",
+  "label": "C: Euclidean + next-item ranking + multigranularity relation",
+  "space": "euclidean",
+  "relation_supervision": true,
+  "fuse_normalize": true,
+  "dim": 32,
+  "curvature": 1.0,
+  "temperature": 1.0,
+  "temperature_reference_std": 0.014161317609250546,
+  "unscaled_initial_logit_std": 0.014161317609250546,
+  "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_C_target.npz",
+  "target_sha256": "95498e3347276c281c5abc908b229fc1b8a2c3c61c5f2e8273a035eafbbfcf7c",
+  "content_digest": "83733e84a63bc5f8d8f968738cdba693fd8ca128c5ed24182e1bc18a66404ff7",
+  "header": {
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b",
+    "seed": 42,
+    "coord_dim": 32,
+    "second_order": 0.5,
+    "fusion_epochs": 500,
+    "fusion_batch_size": 2048,
+    "event_count": 24772,
+    "catalog_size": 9913
+  },
+  "relation_supervision_config": {
+    "enabled": true,
+    "source_split": "train",
+    "source_path": "results/stage0_build_parquet_2018/train.parquet",
+    "source_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "loss_weight": 1.0,
+    "pair_samples_per_class_per_level": 512,
+    "rng_seed": 42,
+    "loss_definition": "mean over levels 1..5 of softplus(d_fine - d_coarse) + softplus(d_coarse - d_inter) on independently sampled class pairs; all labels from training interactions only"
+  },
+  "training": {
+    "events": 24772,
+    "dropped_events": 0,
+    "catalog": 9913,
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "candidate_weight_decay": 0.1,
+    "initial_total_loss": 10.474639599139874,
+    "final_total_loss": 7.58238961146428,
+    "initial_ranking_loss": 9.189409769498385,
+    "final_ranking_loss": 6.313338683201716,
+    "initial_relation_loss": 1.2852298938311064,
+    "final_relation_loss": 1.2690509007527278,
+    "wall_time_s": 51.47927284240723
+  },
+  "ranking": {
+    "train": {
+      "events": 24772,
+      "loss": 6.319122417935951,
+      "top1": 0.06818181818181818,
+      "top5": 0.15553851122234783,
+      "top10": 0.21467786210237363
+    },
+    "valid": {
+      "events": 24717,
+      "loss": 8.404811993247941,
+      "top1": 0.04029615244568516,
+      "top5": 0.07715337621879678,
+      "top10": 0.09802969616053728
+    },
+    "test": {
+      "events": 24677,
+      "loss": 8.65213853020082,
+      "top1": 0.030514244032905133,
+      "top5": 0.060785346679093896,
+      "top10": 0.07808890870040928
+    }
+  },
+  "coordinates": {
+    "norm_mean": 1.0,
+    "norm_std": 3.811918602991682e-08,
+    "norm_min": 0.9999998211860657,
+    "norm_max": 1.0000001192092896,
+    "mean_pairwise_cos": 0.11913670599460602,
+    "effective_rank": 20.720468118714994,
+    "top1_variance_fraction": 0.12220224727445199,
+    "dimension_variance": [
+      0.12220224727445199,
+      0.07178228698466042,
+      0.061298808407504894,
+      0.05410471053089575,
+      0.04702950795199584,
+      0.04480737527444572,
+      0.043156980834543765,
+      0.03991974551751418,
+      0.03923279517823316,
+      0.03784912417905542,
+      0.03632192317070477,
+      0.03579128087903708,
+      0.03286281166974313,
+      0.032080483252328484,
+      0.03013012847131018,
+      0.028519920623197345,
+      0.02801633345714954,
+      0.02485699688082058,
+      0.02314153561449274,
+      0.02146970041811764,
+      0.0199062672177638,
+      0.01812005534896343,
+      0.016250301803197757,
+      0.01518712005327712,
+      0.014453670081192246,
+      0.012909355678596154,
+      0.011011992865934395,
+      0.010101688855726902,
+      0.008838284104554497,
+      0.007036086794482575,
+      0.005964666660099189,
+      0.005645813966009254
+    ]
+  },
+  "coverage": 0.9962709131223544,
+  "protocol": {
+    "three_motif_views": [
+      "P4",
+      "K1,3",
+      "C4"
+    ],
+    "shared_architecture": "v3 ViewFusion masked attention + unit-norm 32-d fused directions shared by all four groups; geometry only changes distance/ranking logits for A-D",
+    "ranking_logits": "Euclidean dot-product candidate logits; Hyperbolic negative curvature-1 Lorentz distance candidate logits with temperature calibrated to initial Euclidean non-self logit std",
+    "evaluation_supervision_data": "relation supervision pools built from train.parquet only; independent valid.parquet and test.parquet hierarchies are used only for evaluation"
+  }
+}
