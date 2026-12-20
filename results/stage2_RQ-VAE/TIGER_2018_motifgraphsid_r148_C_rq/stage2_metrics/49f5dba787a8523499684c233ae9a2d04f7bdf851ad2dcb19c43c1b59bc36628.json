@@ -1,0 +1,126 @@
+{
+  "schema": "genrec.rq3.round148_stage2_metrics/1",
+  "group": "C",
+  "group_label": "C: Euclidean + next-item ranking + multigranularity relation",
+  "space": "euclidean",
+  "relation_supervision": true,
+  "target_path": "results/research/rq3_round148_geometry/targets/rq3r148_C_target.npz",
+  "target_sha256": "4442fbe92d4afaae9a26411d520cb16b87bbd097c6f08a4dbf2c9daf59560607",
+  "target_digest": "14bd5950e51e2401a1c344f3ee53967da2bc2dcb3df1c8b92c631003fb105718",
+  "target": {
+    "path": "results/research/rq3_round148_geometry/targets/rq3r148_C_target.npz",
+    "stats_path": "results/research/rq3_round148_geometry/targets/rq3r148_C_stats.json",
+    "sha256": "4442fbe92d4afaae9a26411d520cb16b87bbd097c6f08a4dbf2c9daf59560607",
+    "digest": "14bd5950e51e2401a1c344f3ee53967da2bc2dcb3df1c8b92c631003fb105718",
+    "space": "euclidean",
+    "relation_supervision": true,
+    "relation_loss_weight": 1.0,
+    "isotropy_loss_weight": 1.0
+  },
+  "arm": "TIGER_2018_motifgraphsid_r148_C_rq",
+  "run_id": "stage2_f5146a62eefa4984b220897981d47d61",
+  "stage2_run_id": "stage2_f5146a62eefa4984b220897981d47d61",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f5146a62eefa4984b220897981d47d61/TIGER_2018_motifgraphsid_r148_C_rq/result/item_sids.json",
+  "sid_sha256": "49f5dba787a8523499684c233ae9a2d04f7bdf851ad2dcb19c43c1b59bc36628",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 7.580386181261397,
+    "L2": 12.732786243157213,
+    "L3": 13.241154030453421
+  },
+  "conditional_g3_bits": 0.5083677872962085,
+  "l3_refinement_gain_bits": 0.5083677872962085,
+  "l1_hard_er": 0.9229371871467786,
+  "l1_positive_hit_rate": 0.07706281285322138,
+  "l1_negative_hit_probability": 0.0056017624409181906,
+  "l1_distinct": 231,
+  "distinct_l2_prefixes": 7617,
+  "distinct_l3_triples": 9772,
+  "distinct_full": 9922,
+  "l1_collision": 0.9767184035476718,
+  "l2_collision": 0.23231203386414034,
+  "l3_collision": 0.015117919774239041,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    231,
+    256,
+    256
+  ],
+  "max_bucket": [
+    141,
+    20,
+    15
+  ],
+  "max_bucket_by_level": [
+    141,
+    20,
+    15
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      1909,
+      419,
+      87
+    ],
+    "expected_negative_mass_by_level": [
+      138.76685918642542,
+      1.7140441291865833,
+      0.17721354335198736
+    ],
+    "positive_hit_rates_by_level": [
+      0.07706281285322138,
+      0.016914258033263362,
+      0.0035120297109639915
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.0056017624409181906,
+      6.9192803535709e-05,
+      7.153784246406724e-06
+    ],
+    "l1_positive_hit_rate": 0.07706281285322138,
+    "l1_negative_hit_probability": 0.0056017624409181906,
+    "l1_hard_er": 0.9229371871467786,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.015117919774239041,
+    "raw_unique": 9772,
+    "raw_total": 9922,
+    "structure_loss": 0.0016174032061826438,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.03231579437851906,
+    "audit_swap_delta": 4.836916923522949e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "c89633aa4de34c6dc3a7bccf72b86677f495fb67192d35ab4da3a9d9610bff6b",
+    "head_sha256": "2754d75b160d8049a2d2cd0c230e948b5ceaa27198bc0d799fe3933306771a03"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "1aab2a3da0bffe1a80f5022aa2277063c3c75e0336e0d65ab4a5460f10b2343c",
+    "recipe_matches_baseline": true,
+    "git_commit": "4be859459f602830932eb95dc71251dff84da2b7"
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; max_bucket_by_level over SID prefixes.",
+  "notes": "Round 148 group C (C: Euclidean + next-item ranking + multigranularity relation) Stage2 record written before reading any Stage3 score: radially anchored decoupled direction-radius tangent target from rq3_round148_geometry/rq3r148_C_target.npz (euclidean, relation_supervision=True); v3 unit-normalized angular direction u_i multiplied by independently learned positive bounded radial scalar r_i=4*sigmoid(s_i) initialized at r_i=1 (s_i=log(1/3)); angular isotropic second-moment penalty enabled on unit directions (weight 1.0); radial anchor penalty toward unit radius on valid items (mean (log r_i)^2, weight 1.0); relation groups C/D use scale-free log-ratio multigranularity distance-order supervision with eps=1e-6, weight 1.0, 512 train-only pairs/class/level; unchanged v3 RQ-VAE architecture, codebook (256,256,256), seed 42, 1000 epochs, 4-card baseline recipe, fixed structure weight 0.05 with Huber delta 1.0.",
+  "read_stage3_scores": false
+}
