@@ -1,0 +1,143 @@
+{
+  "schema": "genrec.rq3.round147_geometry.manifest/1",
+  "dataset": "Amazon_2018_Instruments",
+  "mechanism": "angular_isotropy_plus_decoupled_bounded_radius",
+  "mechanism_definition": "Use v3 unit-normalized angular directions u_i from ControlledViewFusion(fuse_normalize=True) and restore the round-143 isotropic second-moment penalty D*||U^T U/N - I/D||_F^2 at fixed weight 1.0 on valid unit directions U to prevent angular collapse. Keep a separate positive bounded per-item radial scalar r_i=4*sigmoid(s_i) initialized at r_i=1 (s_i=log(1/3)) trained with zero weight decay and construct z_i=r_i*u_i (invalid rows zeroed) as the fixed tangent target. Apply the same parameterization to B (hyperbolic), C (Euclidean geometry control), and D (hyperbolic); C/D retain the train-only scale-free log-ratio multigranularity relation order loss (weight 1.0, 512 pairs/class/level, eps=1e-6); B has no relation supervision. Deterministic target environment: OMP_NUM_THREADS=1, MKL_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, CUBLAS_WORKSPACE_CONFIG=:4096:8, PYTHONHASHSEED=42.",
+  "mechanism_script": "tools/research/rq3_round147_geometry.py",
+  "mechanism_tests": "tools/research/tests/test_rq3_round147_geometry.py",
+  "fixed_reference_group_A": {
+    "arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+    "stage2_run_id": "stage2_56d6cc2e81b9478e8c6f2a591f14d5ff",
+    "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+    "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz",
+    "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_A_rq/logs/Amazon_2018_Instruments/Dec-20-2026_22-59-35/test_final.json",
+    "R@5": 0.07996932020022607,
+    "R@10": 0.09962861295010496,
+    "NDCG@5": 0.066939568257732,
+    "NDCG@10": 0.0732016657969051,
+    "full_hits": 2468,
+    "evidence": "results/research/rq3_multigranularity_exp3/STAGE3_RESULTS.json",
+    "reused_fixed_baseline": true
+  },
+  "groups": {
+    "B": {
+      "space": "hyperbolic",
+      "relation_supervision": false,
+      "fuse_normalize": true,
+      "label": "B: Hyperbolic + next-item ranking",
+      "target_path": "results/research/rq3_round147_geometry/targets/rq3r147_B_target.npz",
+      "target_stats_path": "results/research/rq3_round147_geometry/targets/rq3r147_B_stats.json",
+      "target_sha256": "9400fc632b0d91ea4863f68393fedbe7c4fd8790cae00247379ed2bcf17b0f35",
+      "target_digest": "d792f818fad142b5dd5f99c39a456614065dc76d1aa1230edacb989c24f9c5e7",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r147_B_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r147_B_rq",
+      "target_test_top10": 0.06739068768488876,
+      "target_effective_rank": 31.340485866297396,
+      "target_mean_pairwise_cos": 0.0034888169106652416,
+      "target_norm_min": 0.11456102132797241,
+      "target_norm_mean": 1.7816957235336304,
+      "target_norm_max": 3.9228086471557617,
+      "target_wall_time_s": 121.54074668884277
+    },
+    "C": {
+      "space": "euclidean",
+      "relation_supervision": true,
+      "fuse_normalize": true,
+      "label": "C: Euclidean + next-item ranking + multigranularity relation",
+      "target_path": "results/research/rq3_round147_geometry/targets/rq3r147_C_target.npz",
+      "target_stats_path": "results/research/rq3_round147_geometry/targets/rq3r147_C_stats.json",
+      "target_sha256": "d4850c76fe3945a7a3e9605bbdb7f2ea01c065545fadad5dc5d2b88a8c95073e",
+      "target_digest": "52f0ada69277eb238c88df827ebf9ea9027b68ecfa9711bbbc99b39b7dd0a6fa",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r147_C_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r147_C_rq",
+      "target_test_top10": 0.06645864570247599,
+      "target_effective_rank": 31.374585530391208,
+      "target_mean_pairwise_cos": 0.03837366825429794,
+      "target_norm_min": 0.20223236083984375,
+      "target_norm_mean": 2.2691452503204346,
+      "target_norm_max": 3.7982337474823,
+      "target_wall_time_s": 59.60110282897949,
+      "relation_loss_initial": 1.289799717756418,
+      "relation_loss_final": 1.2197139813349798
+    },
+    "D": {
+      "space": "hyperbolic",
+      "relation_supervision": true,
+      "fuse_normalize": true,
+      "label": "D: Hyperbolic + next-item ranking + multigranularity relation",
+      "target_path": "results/research/rq3_round147_geometry/targets/rq3r147_D_target.npz",
+      "target_stats_path": "results/research/rq3_round147_geometry/targets/rq3r147_D_stats.json",
+      "target_sha256": "a01deab661effc832c9ed18428f8632994de1bb2f0f55678fa71cedc7582ca97",
+      "target_digest": "e652987ea973c27e4f8271b9db5d3b770cbfa1d6853493d9cc7f36d3bce65d33",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r147_D_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r147_D_rq",
+      "target_test_top10": 0.07225351541921628,
+      "target_effective_rank": 30.22800489485334,
+      "target_mean_pairwise_cos": 0.0044900582933543555,
+      "target_norm_min": 0.02185768447816372,
+      "target_norm_mean": 1.691933035850525,
+      "target_norm_max": 3.744357109069824,
+      "target_wall_time_s": 212.3591959476471,
+      "relation_loss_initial": 1.2954734105330248,
+      "relation_loss_final": 0.956148454776177
+    }
+  },
+  "state_fields": {
+    "full_result_definition": "Precomputed 1000-epoch Stage2 model state (rqvae_best.pth and motifgraphsid_head.pth) plus frozen item SIDs and exported head summary are the state carried into Stage3; no test-time state update is allowed.",
+    "quantizer": "Frozen RQ-VAE codebooks and learned readout head from the single deterministic Stage2 run; Stage3 consumes only exported item_sids.json/SIDs.",
+    "candidate_representation": "Frozen angular-isotropic decoupled-radius 32-dimensional coordinates z_i=r_i*u_i and candidate weight matrix learned in the single deterministic Stage2 run; Stage3 does not update item coordinates.",
+    "state_dict_boundary": "Only the current run workspace source snapshot and target binding are used; Stage2 checkpoints are immutable after Stage2 completion and Stage3 reads them read-only."
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "epochs": 1000,
+    "seed": 42,
+    "base_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq",
+    "per_tree_changes": [
+      "ARM_NAME and guard string",
+      "TARGET_REL/TARGET_SHA256/TARGET_DIGEST binding the group frozen rq3r147 target",
+      "MotifTarget bounded positive radial norm validation (unit-norm freeze replaced)",
+      "test_trainer_wiring ARM_NAME identity and radial-bounded target norm test"
+    ]
+  },
+  "stage3_protocol": {
+    "entry": "mcp__stage3_start with frozen stage3_T5Train/train_HG-Rec.py",
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "all_groups_identical": true
+  },
+  "relation_loss_contract": {
+    "weight": 1.0,
+    "pair_samples_per_class_per_level": 512,
+    "rng_seed": 42,
+    "levels": [1, 2, 3, 4, 5],
+    "log_ratio_eps": 1e-6,
+    "source_split": "train",
+    "loss_definition": "mean over levels 1..5 of softplus(log((d_fine+eps)/(d_coarse+eps))) + softplus(log((d_coarse+eps)/(d_inter+eps))) with eps=1e-6 on independently sampled class pairs; all labels from training interactions only"
+  },
+  "radial_control_contract": {
+    "fuse_normalize": true,
+    "angular_isotropy_weight": 1.0,
+    "radial_max_norm": 4.0,
+    "radial_init_radius": 1.0,
+    "radial_init_param": -1.0986122886681098,
+    "formula": "u_i unit-normalized v3 ViewFusion direction with angular isotropic penalty D*||U^T U/N - I/D||_F^2 weight 1.0; r_i=4*sigmoid(s_i), z_i=r_i*u_i; invalid rows zeroed",
+    "deterministic_target_env": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "PYTHONHASHSEED": "42"
+    }
+  },
+  "candidate_tree_tests": {
+    "B": "18 passed in 60.12s",
+    "C": "18 passed in 60.12s",
+    "D": "18 passed in 60.13s"
+  },
+  "mechanism_tdd": {
+    "red": "ImportError: rq3_round147_geometry missing (round147_tdd_red.txt)",
+    "green": "5 passed in 6.89s"
+  }
+}
