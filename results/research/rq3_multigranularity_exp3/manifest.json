@@ -1,0 +1,105 @@
+{
+  "schema": "genrec.rq3.multigranularity_exp3.manifest/1",
+  "dataset": "Amazon_2018_Instruments",
+  "source_structure_experiment": "results/research/rq2_multigranularity_geometry/geometry_results.json",
+  "groups": {
+    "A": {
+      "label": "Euclidean + next-item ranking",
+      "space": "euclidean",
+      "relation_supervision": false,
+      "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz",
+      "target_sha256": "4114764c67a2235db8676f4392e2868620e230b4f5dd889d017a42f4a71a94ef",
+      "target_digest": "73083f636983daab5a411a5f780a20f23de969347d0b3b90639216e3fb339587",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_A_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+      "readout_target_space": "fused tangent coordinates (unit-norm 32-d)"
+    },
+    "B": {
+      "label": "Hyperbolic + next-item ranking",
+      "space": "hyperbolic",
+      "relation_supervision": false,
+      "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_B_target.npz",
+      "target_sha256": "9728089dd720263e579a82fe26b9e5aec91d9263ed8514e5295695a8e07131fc",
+      "target_digest": "68ae86851dcd4bd73c3edb42a1edb5c9b3b5d73ce34cc7f670e75e2ada68bd4a",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_B_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_B_rq",
+      "readout_target_space": "origin log-map tangent coordinates (unit-norm 32-d)"
+    },
+    "C": {
+      "label": "Euclidean + next-item ranking + multigranularity relation supervision",
+      "space": "euclidean",
+      "relation_supervision": true,
+      "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_C_target.npz",
+      "target_sha256": "95498e3347276c281c5abc908b229fc1b8a2c3c61c5f2e8273a035eafbbfcf7c",
+      "target_digest": "83733e84a63bc5f8d8f968738cdba693fd8ca128c5ed24182e1bc18a66404ff7",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_C_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_C_rq",
+      "readout_target_space": "fused tangent coordinates (unit-norm 32-d)"
+    },
+    "D": {
+      "label": "Hyperbolic + next-item ranking + multigranularity relation supervision",
+      "space": "hyperbolic",
+      "relation_supervision": true,
+      "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_D_target.npz",
+      "target_sha256": "b9c5dd45cf9d16131b9c1ce917bc25b0c25d829051d5a694db63471936601a5e",
+      "target_digest": "bed5f5acfe370151a5c9cb772d9111cce8b2fcf1c0cfddc9483a7735a33b4787",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_D_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_rq3mg_D_rq",
+      "readout_target_space": "origin log-map tangent coordinates (unit-norm 32-d)"
+    }
+  },
+  "reference_consistency_audit": {
+    "reference_euclidean": {
+      "variant": "TIGER_2018_motifgraphsid_v3_rq",
+      "target_path": "results/research/motifgraphsid/motifgraphsid_target_v3.npz",
+      "target_sha256": "5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3",
+      "target_digest": "7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1",
+      "new_group": "A",
+      "max_abs_coordinate_delta_vs_new_A": 1.646578311920166e-06,
+      "valid_mask_equal": true,
+      "target_digest_equal": false,
+      "reuse_directly": false,
+      "reason": "Target file SHA/digest differ (max_abs coordinate delta 1.65e-6), so strict target-identical reuse is not met; retrained A under the same frozen protocol."
+    },
+    "reference_hyperbolic": {
+      "variant": "TIGER_2018_motifgraphsid_rq3_hyperbolic_rq",
+      "target_path": "results/research/rq3_hyperbolic/rq3_hyperbolic_target.npz",
+      "target_sha256": "520f29042bc4909752dc76b760d3f87f6cf431c0601d0a3c2deff41c25c05c56",
+      "target_digest": "b17ec72db76375b4db0f729dcfe1611308b90de8eae4bb50d6a8cb67ec1ba36b",
+      "new_group": "B",
+      "max_abs_coordinate_delta_vs_new_B": 0.017641380429267883,
+      "valid_mask_equal": true,
+      "target_digest_equal": false,
+      "reuse_directly": false,
+      "reason": "Target file SHA/digest differ (max_abs coordinate delta 1.76e-2; new B adds calibrated logit temperature and shared controlled-protocol setup), so B was retrained rather than reused."
+    }
+  },
+  "stage2_protocol": {
+    "base_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq",
+    "per_tree_changes": [
+      "ARM_NAME and guard string",
+      "TARGET_REL/TARGET_SHA256/TARGET_DIGEST binding the group's frozen rq2mg target",
+      "test_trainer_wiring ARM_NAME/target test name"
+    ],
+    "unchanged": [
+      "RQ-VAE architecture/codebook sizes (256,256,256)/dim 32/seed 42/epochs 1000/4-card launcher recipe",
+      "structure distillation loss weight 0.05, Huber delta 1.0, coordinate dim 32",
+      "linear readout on cumulative hard-quantized RQ-VAE vectors",
+      "export/collision protocol"
+    ],
+    "candidate_tree_tests": {
+      "A": "18 passed",
+      "B": "18 passed",
+      "C": "18 passed",
+      "D": "18 passed"
+    }
+  },
+  "stage3_protocol": {
+    "entry": "mcp__stage3_start with frozen stage3_T5Train/train_HG-Rec.py",
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "all_groups_identical": true,
+    "only_variable": "Stage2 structure-supervision target / derived SID"
+  }
+}
