@@ -1,0 +1,24 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_isotropic_second_moment_loss_zero_for_orthonormal_frame _________
+
+    def test_isotropic_second_moment_loss_zero_for_orthonormal_frame():
+        coords = torch.eye(4, dtype=torch.float64)
+>       loss = G.isotropic_second_moment_loss(coords)
+E       AttributeError: module 'tools.research.rq3_round143_geometry' has no attribute 'isotropic_second_moment_loss'
+
+tools/research/tests/test_rq3_round143_geometry.py:11: AttributeError
+__ test_isotropic_second_moment_loss_collapsed_value_and_rotation_invariance ___
+
+    def test_isotropic_second_moment_loss_collapsed_value_and_rotation_invariance():
+        collapsed = torch.tensor(
+            [[1.0, 0.0, 0.0, 0.0]] * 4, dtype=torch.float64
+        )
+>       loss = G.isotropic_second_moment_loss(collapsed)
+E       AttributeError: module 'tools.research.rq3_round143_geometry' has no attribute 'isotropic_second_moment_loss'
+
+tools/research/tests/test_rq3_round143_geometry.py:19: AttributeError
+=========================== short test summary info ============================
+FAILED tools/research/tests/test_rq3_round143_geometry.py::test_isotropic_second_moment_loss_zero_for_orthonormal_frame - AttributeError: module 'tools.research.rq3_round143_geometry' has no attribute 'isotropic_second_moment_loss'
+FAILED tools/research/tests/test_rq3_round143_geometry.py::test_isotropic_second_moment_loss_collapsed_value_and_rotation_invariance - AttributeError: module 'tools.research.rq3_round143_geometry' has no attribute 'isotropic_second_moment_loss'
+2 failed, 1 passed in 2.21s

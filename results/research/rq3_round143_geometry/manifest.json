@@ -1,0 +1,77 @@
+{
+  "schema": "genrec.rq3.round143_geometry.manifest/1",
+  "dataset": "Amazon_2018_Instruments",
+  "mechanism": "isotropic_second_moment_tangent_regularization",
+  "mechanism_definition": "Add D*||Z^T Z/N - I/D||_F^2 on valid unit-norm fused tangent coordinates with fixed unit weight 1.0 to the group objective; C/D additionally retain the train-only multigranularity distance-order loss (weight 1.0, 512 pairs per class per level) from RQ3 Experiment 3.",
+  "mechanism_script": "tools/research/rq3_round143_geometry.py",
+  "mechanism_tests": "tools/research/tests/test_rq3_round143_geometry.py",
+  "fixed_reference_group_A": {
+    "arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+    "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz",
+    "stage2_run_id": "stage2_56d6cc2e81b9478e8c6f2a591f14d5ff",
+    "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+    "stage3_test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_A_rq/logs/Amazon_2018_Instruments/Dec-20-2026_22-59-35/test_final.json",
+    "stage3_test_recall_at_10": 0.09962861295010496,
+    "evidence": "results/research/rq3_multigranularity_exp3/STAGE3_RESULTS.json",
+    "reused_fixed_baseline": true
+  },
+  "groups": {
+    "B": {
+      "space": "hyperbolic",
+      "relation_supervision": false,
+      "label": "B: Hyperbolic + next-item ranking + isotropic tangent regularization",
+      "target_path": "results/research/rq3_round143_geometry/targets/rq3r143_B_target.npz",
+      "target_sha256": "b671591fef7890d5bdd48dd2ee714ad34b7a8dda134817b278cf7211e14af0e6",
+      "target_digest": "6bfc511336b74416a238b4bad3218b61a835b20532de5d091e79c26f8c741eef",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r143_B_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r143_B_rq"
+    },
+    "C": {
+      "space": "euclidean",
+      "relation_supervision": true,
+      "label": "C: Euclidean + next-item ranking + multigranularity relation + isotropic tangent regularization",
+      "target_path": "results/research/rq3_round143_geometry/targets/rq3r143_C_target.npz",
+      "target_sha256": "4d9c5f5c3cbc0cce5a27f24d5824792176d5e4568cd151c9101ee3ced7ea9e7b",
+      "target_digest": "c6552e1eb643738090925f23bc29ebdbbab61c282e702b03c97080c75fd3fb61",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r143_C_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r143_C_rq"
+    },
+    "D": {
+      "space": "hyperbolic",
+      "relation_supervision": true,
+      "label": "D: Hyperbolic + next-item ranking + multigranularity relation + isotropic tangent regularization",
+      "target_path": "results/research/rq3_round143_geometry/targets/rq3r143_D_target.npz",
+      "target_sha256": "0fedac5c700cd5951b1b07ea501606c8b94a76850e4f991b3365423709b83344",
+      "target_digest": "de5103c66a01c14c14d14b124180625b431e1dc9c1dd096469a4f0339cfe2d6e",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r143_D_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r143_D_rq"
+    }
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "epochs": 1000,
+    "seed": 42,
+    "base_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq",
+    "per_tree_changes": [
+      "ARM_NAME and guard string",
+      "TARGET_REL/TARGET_SHA256/TARGET_DIGEST binding the group frozen rq3r143 target",
+      "test_trainer_wiring ARM_NAME identity"
+    ]
+  },
+  "stage3_protocol": {
+    "entry": "mcp__stage3_start with frozen stage3_T5Train/train_HG-Rec.py",
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "all_groups_identical": true
+  },
+  "candidate_tree_tests": {
+    "B": "18 passed in 98.56s",
+    "C": "18 passed in 101.92s",
+    "D": "18 passed in 101.12s"
+  },
+  "mechanism_tdd": {
+    "red": "2 failed, 1 passed (isotropic_second_moment_loss missing)",
+    "green": "3 passed in 3.33s"
+  }
+}
