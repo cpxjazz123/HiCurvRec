@@ -1,0 +1,24 @@
+{
+  "issue": 1205,
+  "commit": "c839865f487876d32b5e682839e6129a3fc3b30a",
+  "state": "WORKING",
+  "infra_mode": "FROZEN",
+  "done": ["read_issue", "freeze_contract", "write_diagnosis", "write_hypotheses"],
+  "reused": [
+    "results/research/rq2_full_pipeline/per_sample/*_top10_hits.npz",
+    "results/research/rq2_full_pipeline/rq2_full_results.json",
+    "tools/research/rq2_relation_preference.py feature functions"
+  ],
+  "not_run": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"],
+  "failed": [],
+  "infra_faults": [],
+  "running": [],
+  "next_commands": [
+    "write tools/research/tests/test_rq2_relation_feature_interaction.py and run TDD red",
+    "implement tools/research/rq2_relation_feature_interaction.py and run TDD green",
+    "run formal analysis with persisted log/command/exit code",
+    "write report, supplement JSON/tables/figure, VERDICT.md; commit/push; comment and close issue 1205"
+  ],
+  "blocked_by": null,
+  "updated_at": "2026-12-20T00:00:00Z"
+}
