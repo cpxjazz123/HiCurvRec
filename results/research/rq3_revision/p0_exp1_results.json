@@ -1,0 +1,2992 @@
+{
+  "schema": "genrec.rq3rev.p0_multigranularity/1",
+  "dataset": "Amazon_2018_Instruments",
+  "protocol": {
+    "n_items_catalog": 9922,
+    "n_transitions": 131837,
+    "n_users": 24772,
+    "min_source_support": 10,
+    "reference_items": 3087,
+    "reference_coverage": 0.31112678895383994,
+    "distance": "sqrt(Jensen-Shannon divergence, natural log)",
+    "clustering": "average linkage on exact JSD distances",
+    "jsd_thresholds": [
+      0.83,
+      0.828,
+      0.825,
+      0.82,
+      0.81,
+      0.8
+    ],
+    "global_reference_pair_mean_similarity": 0.17225158214569092,
+    "null_control": {
+      "n_surrogates": 19,
+      "method": "permutation of observed transition targets across all training transitions followed by self-loop swap repair; exactly preserves each source item's outgoing transition support and each target item's global popularity count",
+      "resolution_matching": "surrogate dendrograms cut at the same cluster count k as the real level because random marginals change absolute JSD scale by construction",
+      "margin_checks": [
+        {
+          "null_index": 0,
+          "seed": 20261220,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 1,
+          "seed": 20261221,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 2,
+          "seed": 20261222,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            767
+          ]
+        },
+        {
+          "null_index": 3,
+          "seed": 20261223,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 4,
+          "seed": 20261224,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 5,
+          "seed": 20261225,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 6,
+          "seed": 20261226,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 7,
+          "seed": 20261227,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 8,
+          "seed": 20261228,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 9,
+          "seed": 20261229,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 10,
+          "seed": 20261230,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            766
+          ]
+        },
+        {
+          "null_index": 11,
+          "seed": 20261231,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 12,
+          "seed": 20261232,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 13,
+          "seed": 20261233,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 14,
+          "seed": 20261234,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 15,
+          "seed": 20261235,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 16,
+          "seed": 20261236,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 17,
+          "seed": 20261237,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            768
+          ]
+        },
+        {
+          "null_index": 18,
+          "seed": 20261238,
+          "max_source_support_diff": 0,
+          "max_global_target_count_diff": 0,
+          "self_transitions": 0,
+          "actual_k_by_level": [
+            13,
+            49,
+            104,
+            202,
+            411,
+            767
+          ]
+        }
+      ]
+    },
+    "independent_user_half": {
+      "split_seed": 42,
+      "min_support_each_half": 3,
+      "n_common_items": 3024
+    }
+  },
+  "levels_real": [
+    {
+      "level": 0,
+      "js_distance_threshold": 0.83,
+      "similarity_threshold": 0.17000000000000004,
+      "n_clusters": 13,
+      "mean_cluster_size_all": 237.46153846153845,
+      "max_cluster_size": 2564,
+      "n_nonsingleton_clusters": 13,
+      "mean_intra_similarity": 0.18886511381125995,
+      "pair_weighted_intra_similarity": 0.17346871619044996,
+      "within_cluster_pairs": 6631720,
+      "intra_similarity_gain_over_global_mean": 0.01661353166556903,
+      "mean_branching_all_parents": null,
+      "mean_branching_split_parents_only": null,
+      "fraction_parents_that_split": null
+    },
+    {
+      "level": 1,
+      "js_distance_threshold": 0.828,
+      "similarity_threshold": 0.17200000000000004,
+      "n_clusters": 49,
+      "mean_cluster_size_all": 63.0,
+      "max_cluster_size": 1733,
+      "n_nonsingleton_clusters": 49,
+      "mean_intra_similarity": 0.19076993128594202,
+      "pair_weighted_intra_similarity": 0.1757909245343685,
+      "within_cluster_pairs": 3197604,
+      "intra_similarity_gain_over_global_mean": 0.018518349140251106,
+      "mean_branching_all_parents": 3.769230769230769,
+      "mean_branching_split_parents_only": 7.0,
+      "fraction_parents_that_split": 0.46153846153846156
+    },
+    {
+      "level": 2,
+      "js_distance_threshold": 0.825,
+      "similarity_threshold": 0.17500000000000004,
+      "n_clusters": 104,
+      "mean_cluster_size_all": 29.682692307692307,
+      "max_cluster_size": 870,
+      "n_nonsingleton_clusters": 104,
+      "mean_intra_similarity": 0.19355512880851797,
+      "pair_weighted_intra_similarity": 0.1809553507439244,
+      "within_cluster_pairs": 929046,
+      "intra_similarity_gain_over_global_mean": 0.02130354666282705,
+      "mean_branching_all_parents": 2.122448979591837,
+      "mean_branching_split_parents_only": 3.619047619047619,
+      "fraction_parents_that_split": 0.42857142857142855
+    },
+    {
+      "level": 3,
+      "js_distance_threshold": 0.82,
+      "similarity_threshold": 0.18000000000000005,
+      "n_clusters": 202,
+      "mean_cluster_size_all": 15.282178217821782,
+      "max_cluster_size": 484,
+      "n_nonsingleton_clusters": 202,
+      "mean_intra_similarity": 0.20132284585805188,
+      "pair_weighted_intra_similarity": 0.18890273333635868,
+      "within_cluster_pairs": 325520,
+      "intra_similarity_gain_over_global_mean": 0.029071263712360962,
+      "mean_branching_all_parents": 1.9423076923076923,
+      "mean_branching_split_parents_only": 2.814814814814815,
+      "fraction_parents_that_split": 0.5192307692307693
+    },
+    {
+      "level": 4,
+      "js_distance_threshold": 0.81,
+      "similarity_threshold": 0.18999999999999995,
+      "n_clusters": 411,
+      "mean_cluster_size_all": 7.510948905109489,
+      "max_cluster_size": 212,
+      "n_nonsingleton_clusters": 402,
+      "mean_intra_similarity": 0.21208637027949032,
+      "pair_weighted_intra_similarity": 0.20309949708484065,
+      "within_cluster_pairs": 95818,
+      "intra_similarity_gain_over_global_mean": 0.0398347881337994,
+      "mean_branching_all_parents": 2.0346534653465347,
+      "mean_branching_split_parents_only": 2.7563025210084033,
+      "fraction_parents_that_split": 0.5891089108910891
+    },
+    {
+      "level": 5,
+      "js_distance_threshold": 0.8,
+      "similarity_threshold": 0.19999999999999996,
+      "n_clusters": 768,
+      "mean_cluster_size_all": 4.01953125,
+      "max_cluster_size": 154,
+      "n_nonsingleton_clusters": 694,
+      "mean_intra_similarity": 0.2201666516172483,
+      "pair_weighted_intra_similarity": 0.21347757839889092,
+      "within_cluster_pairs": 43144,
+      "intra_similarity_gain_over_global_mean": 0.04791506947155738,
+      "mean_branching_all_parents": 1.8686131386861313,
+      "mean_branching_split_parents_only": 2.767326732673267,
+      "fraction_parents_that_split": 0.49148418491484186
+    }
+  ],
+  "real_heldout": {
+    "validation": [
+      {
+        "events": 13198,
+        "same_cluster_rate": 0.8889983330807698,
+        "chance_rate": 0.8339732693568007,
+        "lift_over_chance": 1.0659794093477444
+      },
+      {
+        "events": 13198,
+        "same_cluster_rate": 0.6468404303682376,
+        "chance_rate": 0.5002875010267688,
+        "lift_over_chance": 1.292937419065417
+      },
+      {
+        "events": 13198,
+        "same_cluster_rate": 0.41968480072738296,
+        "chance_rate": 0.263579493474159,
+        "lift_over_chance": 1.5922513363829964
+      },
+      {
+        "events": 13198,
+        "same_cluster_rate": 0.2985300803151993,
+        "chance_rate": 0.17055727583755234,
+        "lift_over_chance": 1.7503215787729567
+      },
+      {
+        "events": 13198,
+        "same_cluster_rate": 0.22253371722988333,
+        "chance_rate": 0.11760378793381399,
+        "lift_over_chance": 1.892232564440209
+      },
+      {
+        "events": 13198,
+        "same_cluster_rate": 0.18510380360660705,
+        "chance_rate": 0.09403123549764313,
+        "lift_over_chance": 1.9685352705085604
+      }
+    ],
+    "test": [
+      {
+        "events": 12262,
+        "same_cluster_rate": 0.8864785516229,
+        "chance_rate": 0.8359612562248995,
+        "lift_over_chance": 1.0604301874301336
+      },
+      {
+        "events": 12262,
+        "same_cluster_rate": 0.6357038003588321,
+        "chance_rate": 0.49535237697909773,
+        "lift_over_chance": 1.2833365295139318
+      },
+      {
+        "events": 12262,
+        "same_cluster_rate": 0.3956940140270755,
+        "chance_rate": 0.25269654196325375,
+        "lift_over_chance": 1.5658861453063173
+      },
+      {
+        "events": 12262,
+        "same_cluster_rate": 0.27442505300929704,
+        "chance_rate": 0.15953781862808802,
+        "lift_over_chance": 1.720125393271374
+      },
+      {
+        "events": 12262,
+        "same_cluster_rate": 0.19507421301582123,
+        "chance_rate": 0.10430196220660526,
+        "lift_over_chance": 1.8702832515212982
+      },
+      {
+        "events": 12262,
+        "same_cluster_rate": 0.15649975534170607,
+        "chance_rate": 0.08173805076415513,
+        "lift_over_chance": 1.914649956521063
+      }
+    ]
+  },
+  "independent_half_b_similarity_real": [
+    {
+      "level": 1,
+      "independent_half_b_class_similarity": {
+        "fine_same": 0.17197644710540771,
+        "coarse_same_cross_fine": 0.1695651113986969,
+        "inter_coarse": 0.16852769255638123
+      },
+      "ordered_fine_gt_coarse_gt_inter": true,
+      "pair_counts": {
+        "fine_same": 1530958,
+        "coarse_same_cross_fine": 1646917,
+        "inter_coarse": 1392901
+      }
+    },
+    {
+      "level": 2,
+      "independent_half_b_class_similarity": {
+        "fine_same": 0.17493951320648193,
+        "coarse_same_cross_fine": 0.17077133059501648,
+        "inter_coarse": 0.1690898835659027
+      },
+      "ordered_fine_gt_coarse_gt_inter": true,
+      "pair_counts": {
+        "fine_same": 442642,
+        "coarse_same_cross_fine": 1088316,
+        "inter_coarse": 3039818
+      }
+    },
+    {
+      "level": 3,
+      "independent_half_b_class_similarity": {
+        "fine_same": 0.17939555644989014,
+        "coarse_same_cross_fine": 0.17247048020362854,
+        "inter_coarse": 0.1695331186056137
+      },
+      "ordered_fine_gt_coarse_gt_inter": true,
+      "pair_counts": {
+        "fine_same": 157818,
+        "coarse_same_cross_fine": 284824,
+        "inter_coarse": 4128134
+      }
+    },
+    {
+      "level": 4,
+      "independent_half_b_class_similarity": {
+        "fine_same": 0.18773183226585388,
+        "coarse_same_cross_fine": 0.17588813602924347,
+        "inter_coarse": 0.16972263157367706
+      },
+      "ordered_fine_gt_coarse_gt_inter": true,
+      "pair_counts": {
+        "fine_same": 46737,
+        "coarse_same_cross_fine": 111081,
+        "inter_coarse": 4412958
+      }
+    },
+    {
+      "level": 5,
+      "independent_half_b_class_similarity": {
+        "fine_same": 0.1942649632692337,
+        "coarse_same_cross_fine": 0.18238958716392517,
+        "inter_coarse": 0.16987404227256775
+      },
+      "ordered_fine_gt_coarse_gt_inter": true,
+      "pair_counts": {
+        "fine_same": 21025,
+        "coarse_same_cross_fine": 25712,
+        "inter_coarse": 4524039
+      }
+    }
+  ],
+  "user_half_stability": [
+    {
+      "level": 0,
+      "k_main_subset": 13,
+      "ari_a_b": 0.00517399259582458,
+      "nmi_a_b": -0.0015401420280317809,
+      "ari_a_main": 0.048756415166132626,
+      "ari_b_main": 0.17719252315012646
+    },
+    {
+      "level": 1,
+      "k_main_subset": 49,
+      "ari_a_b": 0.1456181350298575,
+      "nmi_a_b": 0.07189387387649766,
+      "ari_a_main": 0.28002020993433874,
+      "ari_b_main": 0.27407332423634617
+    },
+    {
+      "level": 2,
+      "k_main_subset": 104,
+      "ari_a_b": 0.061280838239242096,
+      "nmi_a_b": 0.06290684923901381,
+      "ari_a_main": 0.1851444085311995,
+      "ari_b_main": 0.1535922704056429
+    },
+    {
+      "level": 3,
+      "k_main_subset": 202,
+      "ari_a_b": 0.06318288657523889,
+      "nmi_a_b": 0.060712434978497785,
+      "ari_a_main": 0.17119300982115096,
+      "ari_b_main": 0.13945335048158042
+    },
+    {
+      "level": 4,
+      "k_main_subset": 411,
+      "ari_a_b": 0.04724738670915433,
+      "nmi_a_b": 0.047556824581610764,
+      "ari_a_main": 0.12952092903739212,
+      "ari_b_main": 0.12830664873820366
+    },
+    {
+      "level": 5,
+      "k_main_subset": 768,
+      "ari_a_b": 0.028759699412277986,
+      "nmi_a_b": 0.031080507371279622,
+      "ari_a_main": 0.10536496053352216,
+      "ari_b_main": 0.10239566513151553
+    }
+  ],
+  "null_comparison": {
+    "levels": [
+      {
+        "level": {
+          "real": 0.0,
+          "null_mean": 0.0,
+          "null_std": 0.0,
+          "null_min": 0.0,
+          "null_max": 0.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "js_distance_threshold": {
+          "real": 0.83,
+          "null_mean": 0.83,
+          "null_std": 0.0,
+          "null_min": 0.83,
+          "null_max": 0.83,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "similarity_threshold": {
+          "real": 0.17000000000000004,
+          "null_mean": 0.17,
+          "null_std": 2.7755575615628914e-17,
+          "null_min": 0.17000000000000004,
+          "null_max": 0.17000000000000004,
+          "z_vs_null": 1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "n_clusters": {
+          "real": 13.0,
+          "null_mean": 13.0,
+          "null_std": 0.0,
+          "null_min": 13.0,
+          "null_max": 13.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_cluster_size_all": {
+          "real": 237.46153846153845,
+          "null_mean": 237.46153846153845,
+          "null_std": 0.0,
+          "null_min": 237.46153846153845,
+          "null_max": 237.46153846153845,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "max_cluster_size": {
+          "real": 2564.0,
+          "null_mean": 2971.8947368421054,
+          "null_std": 25.792481027662443,
+          "null_min": 2918.0,
+          "null_max": 3039.0,
+          "z_vs_null": -15.814482383631036,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "n_nonsingleton_clusters": {
+          "real": 13.0,
+          "null_mean": 12.789473684210526,
+          "null_std": 0.5210260492953509,
+          "null_min": 11.0,
+          "null_max": 13.0,
+          "z_vs_null": 0.4040610178208855,
+          "empirical_p_greater": 0.85,
+          "empirical_p_less": 1.0
+        },
+        "mean_intra_similarity": {
+          "real": 0.18886511381125995,
+          "null_mean": 0.18779198020200946,
+          "null_std": 0.0015514299853059334,
+          "null_min": 0.18569870854637677,
+          "null_max": 0.19178256566423615,
+          "z_vs_null": 0.691706115915293,
+          "empirical_p_greater": 0.3,
+          "empirical_p_less": 0.75
+        },
+        "pair_weighted_intra_similarity": {
+          "real": 0.17346871619044996,
+          "null_mean": 0.1767270451627533,
+          "null_std": 0.00011955068632417061,
+          "null_min": 0.1765085232510132,
+          "null_max": 0.17695634215972494,
+          "z_vs_null": -27.254791022011798,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "within_cluster_pairs": {
+          "real": 6631720.0,
+          "null_mean": 8831336.0,
+          "null_std": 152623.68625444328,
+          "null_min": 8515202.0,
+          "null_max": 9232684.0,
+          "z_vs_null": -14.412022497824864,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "intra_similarity_gain_over_global_mean": {
+          "real": 0.01661353166556903,
+          "null_mean": 0.011533296997358606,
+          "null_std": 0.0015633814872631996,
+          "null_min": 0.00935854579231793,
+          "null_max": 0.015495927881185617,
+          "z_vs_null": 3.249516966651374,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "validation_lift": {
+          "real": 1.0659794093477444,
+          "null_mean": 1.0000972484749249,
+          "null_std": 0.0002643193278018532,
+          "null_min": 0.9996621433698559,
+          "null_max": 1.0008502447908714,
+          "z_vs_null": 249.25215049808244,
+          "empirical_p_greater": 0.05
+        },
+        "test_lift": {
+          "real": 1.0604301874301336,
+          "null_mean": 1.0001059790133204,
+          "null_std": 0.00028110514061768235,
+          "null_min": 0.9998190993242234,
+          "null_max": 1.0009117872972273,
+          "z_vs_null": 214.5966035493362,
+          "empirical_p_greater": 0.05
+        }
+      },
+      {
+        "level": {
+          "real": 1.0,
+          "null_mean": 1.0,
+          "null_std": 0.0,
+          "null_min": 1.0,
+          "null_max": 1.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "js_distance_threshold": {
+          "real": 0.828,
+          "null_mean": 0.8279999999999998,
+          "null_std": 1.1102230246251565e-16,
+          "null_min": 0.828,
+          "null_max": 0.828,
+          "z_vs_null": 1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "similarity_threshold": {
+          "real": 0.17200000000000004,
+          "null_mean": 0.17200000000000007,
+          "null_std": 2.7755575615628914e-17,
+          "null_min": 0.17200000000000004,
+          "null_max": 0.17200000000000004,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "n_clusters": {
+          "real": 49.0,
+          "null_mean": 49.0,
+          "null_std": 0.0,
+          "null_min": 49.0,
+          "null_max": 49.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_cluster_size_all": {
+          "real": 63.0,
+          "null_mean": 63.0,
+          "null_std": 0.0,
+          "null_min": 63.0,
+          "null_max": 63.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "max_cluster_size": {
+          "real": 1733.0,
+          "null_mean": 2358.315789473684,
+          "null_std": 86.89440211609475,
+          "null_min": 2244.0,
+          "null_max": 2569.0,
+          "z_vs_null": -7.196272420842884,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "n_nonsingleton_clusters": {
+          "real": 49.0,
+          "null_mean": 48.473684210526315,
+          "null_std": 0.8806947647727111,
+          "null_min": 46.0,
+          "null_max": 49.0,
+          "z_vs_null": 0.5976143046671977,
+          "empirical_p_greater": 0.7,
+          "empirical_p_less": 1.0
+        },
+        "mean_intra_similarity": {
+          "real": 0.19076993128594202,
+          "null_mean": 0.1920632927770891,
+          "null_std": 0.0007610021465267499,
+          "null_min": 0.19053637319319006,
+          "null_max": 0.1931303059364281,
+          "z_vs_null": -1.6995503850416869,
+          "empirical_p_greater": 0.95,
+          "empirical_p_less": 0.1
+        },
+        "pair_weighted_intra_similarity": {
+          "real": 0.1757909245343685,
+          "null_mean": 0.17911898797645215,
+          "null_std": 0.0003606562693105028,
+          "null_min": 0.17814488739957698,
+          "null_max": 0.17961158723026355,
+          "z_vs_null": -9.227798669481556,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "within_cluster_pairs": {
+          "real": 3197604.0,
+          "null_mean": 5586701.157894737,
+          "null_std": 413573.7156828416,
+          "null_min": 5060398.0,
+          "null_max": 6606100.0,
+          "z_vs_null": -5.77671420426261,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "intra_similarity_gain_over_global_mean": {
+          "real": 0.018518349140251106,
+          "null_mean": 0.015804609572438205,
+          "null_std": 0.0007396997364249491,
+          "null_min": 0.014299803311750847,
+          "null_max": 0.016905239751430545,
+          "z_vs_null": 3.6687042514422203,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "mean_branching_all_parents": {
+          "real": 3.769230769230769,
+          "null_mean": 3.76923076923077,
+          "null_std": 8.881784197001252e-16,
+          "null_min": 3.769230769230769,
+          "null_max": 3.769230769230769,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_branching_split_parents_only": {
+          "real": 7.0,
+          "null_mean": 7.009774436090225,
+          "null_std": 1.7050632416529505,
+          "null_min": 4.6,
+          "null_max": 10.0,
+          "z_vs_null": -0.00573259445834381,
+          "empirical_p_greater": 0.55,
+          "empirical_p_less": 0.65
+        },
+        "fraction_parents_that_split": {
+          "real": 0.46153846153846156,
+          "null_mean": 0.4979757085020243,
+          "null_std": 0.1352493367489074,
+          "null_min": 0.3076923076923077,
+          "null_max": 0.7692307692307693,
+          "z_vs_null": -0.269407953040162,
+          "empirical_p_greater": 0.65,
+          "empirical_p_less": 0.55
+        },
+        "validation_lift": {
+          "real": 1.292937419065417,
+          "null_mean": 1.003454758601288,
+          "null_std": 0.0012188336347034362,
+          "null_min": 1.0001777475374787,
+          "null_max": 1.005606537892411,
+          "z_vs_null": 237.50793563763543,
+          "empirical_p_greater": 0.05
+        },
+        "test_lift": {
+          "real": 1.2833365295139318,
+          "null_mean": 1.002949107266925,
+          "null_std": 0.0011551580638854096,
+          "null_min": 1.0013631865043366,
+          "null_max": 1.0062135988884664,
+          "z_vs_null": 242.72645537695087,
+          "empirical_p_greater": 0.05
+        },
+        "independent_half_b_class_similarity": {
+          "fine_same": {
+            "real": 0.17197644710540771,
+            "null_mean": 0.17039463551420914,
+            "null_std": 5.2227742032211385e-05,
+            "null_min": 0.17028546333312988,
+            "null_max": 0.1704956591129303
+          },
+          "coarse_same_cross_fine": {
+            "real": 0.1695651113986969,
+            "null_mean": 0.1696249411294335,
+            "null_std": 7.615647526236777e-05,
+            "null_min": 0.16944806277751923,
+            "null_max": 0.16976629197597504
+          },
+          "inter_coarse": {
+            "real": 0.16852769255638123,
+            "null_mean": 0.16931662434025815,
+            "null_std": 0.00010693112760016773,
+            "null_min": 0.16912847757339478,
+            "null_max": 0.16955383121967316
+          }
+        }
+      },
+      {
+        "level": {
+          "real": 2.0,
+          "null_mean": 2.0,
+          "null_std": 0.0,
+          "null_min": 2.0,
+          "null_max": 2.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "js_distance_threshold": {
+          "real": 0.825,
+          "null_mean": 0.8249999999999998,
+          "null_std": 1.1102230246251565e-16,
+          "null_min": 0.825,
+          "null_max": 0.825,
+          "z_vs_null": 1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "similarity_threshold": {
+          "real": 0.17500000000000004,
+          "null_mean": 0.17500000000000002,
+          "null_std": 2.7755575615628914e-17,
+          "null_min": 0.17500000000000004,
+          "null_max": 0.17500000000000004,
+          "z_vs_null": 1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "n_clusters": {
+          "real": 104.0,
+          "null_mean": 104.0,
+          "null_std": 0.0,
+          "null_min": 104.0,
+          "null_max": 104.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_cluster_size_all": {
+          "real": 29.682692307692307,
+          "null_mean": 29.682692307692307,
+          "null_std": 0.0,
+          "null_min": 29.682692307692307,
+          "null_max": 29.682692307692307,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "max_cluster_size": {
+          "real": 870.0,
+          "null_mean": 1349.8947368421052,
+          "null_std": 134.16403735602023,
+          "null_min": 1115.0,
+          "null_max": 1627.0,
+          "z_vs_null": -3.576925279675711,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "n_nonsingleton_clusters": {
+          "real": 104.0,
+          "null_mean": 103.15789473684211,
+          "null_std": 0.8743814592545343,
+          "null_min": 101.0,
+          "null_max": 104.0,
+          "z_vs_null": 0.9630868246861484,
+          "empirical_p_greater": 0.45,
+          "empirical_p_less": 1.0
+        },
+        "mean_intra_similarity": {
+          "real": 0.19355512880851797,
+          "null_mean": 0.19852013309389738,
+          "null_std": 0.0005495319724125829,
+          "null_min": 0.19734840414414834,
+          "null_max": 0.19963895915462435,
+          "z_vs_null": -9.03496890923707,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "pair_weighted_intra_similarity": {
+          "real": 0.1809553507439244,
+          "null_mean": 0.1845555318088587,
+          "null_std": 0.0010386628238070105,
+          "null_min": 0.18269686029055424,
+          "null_max": 0.18633785574126258,
+          "z_vs_null": -3.46616917676763,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "within_cluster_pairs": {
+          "real": 929046.0,
+          "null_mean": 1943258.6315789474,
+          "null_std": 351075.56017835886,
+          "null_min": 1375210.0,
+          "null_max": 2695334.0,
+          "z_vs_null": -2.8888727858575267,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "intra_similarity_gain_over_global_mean": {
+          "real": 0.02130354666282705,
+          "null_mean": 0.02226144988924652,
+          "null_std": 0.0005345162023677875,
+          "null_min": 0.021186757301191794,
+          "null_max": 0.023413892969626787,
+          "z_vs_null": -1.7920939013189345,
+          "empirical_p_greater": 0.9,
+          "empirical_p_less": 0.15
+        },
+        "mean_branching_all_parents": {
+          "real": 2.122448979591837,
+          "null_mean": 2.122448979591837,
+          "null_std": 0.0,
+          "null_min": 2.122448979591837,
+          "null_max": 2.122448979591837,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_branching_split_parents_only": {
+          "real": 3.619047619047619,
+          "null_mean": 3.2385914695387386,
+          "null_std": 0.23986132453617562,
+          "null_min": 2.8333333333333335,
+          "null_max": 3.8947368421052633,
+          "z_vs_null": 1.5861504569132843,
+          "empirical_p_greater": 0.1,
+          "empirical_p_less": 0.95
+        },
+        "fraction_parents_that_split": {
+          "real": 0.42857142857142855,
+          "null_mean": 0.5069817400644469,
+          "null_std": 0.052664449719146134,
+          "null_min": 0.3877551020408163,
+          "null_max": 0.6122448979591837,
+          "z_vs_null": -1.4888660550176085,
+          "empirical_p_greater": 0.95,
+          "empirical_p_less": 0.1
+        },
+        "validation_lift": {
+          "real": 1.5922513363829964,
+          "null_mean": 1.039170961883384,
+          "null_std": 0.010923542026689893,
+          "null_min": 1.022329926933516,
+          "null_max": 1.0647480433675116,
+          "z_vs_null": 50.63196288788479,
+          "empirical_p_greater": 0.05
+        },
+        "test_lift": {
+          "real": 1.5658861453063173,
+          "null_mean": 1.0350132403473975,
+          "null_std": 0.011573143141219234,
+          "null_min": 1.0142363666631593,
+          "null_max": 1.0560811360719091,
+          "z_vs_null": 45.871108520912344,
+          "empirical_p_greater": 0.05
+        },
+        "independent_half_b_class_similarity": {
+          "fine_same": {
+            "real": 0.17493951320648193,
+            "null_mean": 0.17115871608257294,
+            "null_std": 0.0001473561204105528,
+            "null_min": 0.17089183628559113,
+            "null_max": 0.17154499888420105
+          },
+          "coarse_same_cross_fine": {
+            "real": 0.17077133059501648,
+            "null_mean": 0.16998561981477237,
+            "null_std": 7.031296386565755e-05,
+            "null_min": 0.16986066102981567,
+            "null_max": 0.1701120138168335
+          },
+          "inter_coarse": {
+            "real": 0.1690898835659027,
+            "null_mean": 0.16957034954899236,
+            "null_std": 6.70056557867083e-05,
+            "null_min": 0.1693951040506363,
+            "null_max": 0.16967365145683289
+          }
+        }
+      },
+      {
+        "level": {
+          "real": 3.0,
+          "null_mean": 3.0,
+          "null_std": 0.0,
+          "null_min": 3.0,
+          "null_max": 3.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "js_distance_threshold": {
+          "real": 0.82,
+          "null_mean": 0.82,
+          "null_std": 0.0,
+          "null_min": 0.82,
+          "null_max": 0.82,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "similarity_threshold": {
+          "real": 0.18000000000000005,
+          "null_mean": 0.18000000000000008,
+          "null_std": 2.7755575615628914e-17,
+          "null_min": 0.18000000000000005,
+          "null_max": 0.18000000000000005,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "n_clusters": {
+          "real": 202.0,
+          "null_mean": 202.0,
+          "null_std": 0.0,
+          "null_min": 202.0,
+          "null_max": 202.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_cluster_size_all": {
+          "real": 15.282178217821782,
+          "null_mean": 15.282178217821786,
+          "null_std": 3.552713678800501e-15,
+          "null_min": 15.282178217821782,
+          "null_max": 15.282178217821782,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "max_cluster_size": {
+          "real": 484.0,
+          "null_mean": 361.0,
+          "null_std": 102.8872658480349,
+          "null_min": 264.0,
+          "null_max": 561.0,
+          "z_vs_null": 1.195483221234314,
+          "empirical_p_greater": 0.3,
+          "empirical_p_less": 0.75
+        },
+        "n_nonsingleton_clusters": {
+          "real": 202.0,
+          "null_mean": 197.6315789473684,
+          "null_std": 1.7832709837997278,
+          "null_min": 195.0,
+          "null_max": 201.0,
+          "z_vs_null": 2.4496675448189706,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "mean_intra_similarity": {
+          "real": 0.20132284585805188,
+          "null_mean": 0.2068689717721399,
+          "null_std": 0.0005372173737695514,
+          "null_min": 0.2056928152482731,
+          "null_max": 0.20807963950782016,
+          "z_vs_null": -10.323802216543946,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "pair_weighted_intra_similarity": {
+          "real": 0.18890273333635868,
+          "null_mean": 0.1977215408476681,
+          "null_std": 0.0013435340761561107,
+          "null_min": 0.195051294293204,
+          "null_max": 0.19934739854624325,
+          "z_vs_null": -6.563888231655637,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "within_cluster_pairs": {
+          "real": 325520.0,
+          "null_mean": 379600.2105263158,
+          "null_std": 54825.27764259163,
+          "null_min": 318388.0,
+          "null_max": 500118.0,
+          "z_vs_null": -0.9864101533396151,
+          "empirical_p_greater": 0.95,
+          "empirical_p_less": 0.1
+        },
+        "intra_similarity_gain_over_global_mean": {
+          "real": 0.029071263712360962,
+          "null_mean": 0.030610288567489017,
+          "null_std": 0.0005428005403956746,
+          "null_min": 0.02940617746522256,
+          "null_max": 0.0318545733228226,
+          "z_vs_null": -2.835341420268636,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "mean_branching_all_parents": {
+          "real": 1.9423076923076923,
+          "null_mean": 1.9423076923076923,
+          "null_std": 0.0,
+          "null_min": 1.9423076923076923,
+          "null_max": 1.9423076923076923,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_branching_split_parents_only": {
+          "real": 2.814814814814815,
+          "null_mean": 2.7654821441111643,
+          "null_std": 0.11142903296785443,
+          "null_min": 2.5076923076923077,
+          "null_max": 2.96,
+          "z_vs_null": 0.44272726227357884,
+          "empirical_p_greater": 0.4,
+          "empirical_p_less": 0.7
+        },
+        "fraction_parents_that_split": {
+          "real": 0.5192307692307693,
+          "null_mean": 0.5359311740890689,
+          "null_std": 0.03485663027879062,
+          "null_min": 0.4807692307692308,
+          "null_max": 0.625,
+          "z_vs_null": -0.47911702091470887,
+          "empirical_p_greater": 0.7,
+          "empirical_p_less": 0.4
+        },
+        "validation_lift": {
+          "real": 1.7503215787729567,
+          "null_mean": 1.224322660663985,
+          "null_std": 0.038102540250565683,
+          "null_min": 1.1543997997455158,
+          "null_max": 1.2816347801627206,
+          "z_vs_null": 13.804825469639457,
+          "empirical_p_greater": 0.05
+        },
+        "test_lift": {
+          "real": 1.720125393271374,
+          "null_mean": 1.2115777825565455,
+          "null_std": 0.03877320971101114,
+          "null_min": 1.1390704133607132,
+          "null_max": 1.2680919767458556,
+          "z_vs_null": 13.115953373610102,
+          "empirical_p_greater": 0.05
+        },
+        "independent_half_b_class_similarity": {
+          "fine_same": {
+            "real": 0.17939555644989014,
+            "null_mean": 0.1726341835762325,
+            "null_std": 0.00020818919837150394,
+            "null_min": 0.17223285138607025,
+            "null_max": 0.17297591269016266
+          },
+          "coarse_same_cross_fine": {
+            "real": 0.17247048020362854,
+            "null_mean": 0.17077928859936564,
+            "null_std": 0.00010484362810161224,
+            "null_min": 0.17052410542964935,
+            "null_max": 0.1710135042667389
+          },
+          "inter_coarse": {
+            "real": 0.1695331186056137,
+            "null_mean": 0.1697743629154406,
+            "null_std": 3.946117257435287e-05,
+            "null_min": 0.16964691877365112,
+            "null_max": 0.16982030868530273
+          }
+        }
+      },
+      {
+        "level": {
+          "real": 4.0,
+          "null_mean": 4.0,
+          "null_std": 0.0,
+          "null_min": 4.0,
+          "null_max": 4.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "js_distance_threshold": {
+          "real": 0.81,
+          "null_mean": 0.8100000000000002,
+          "null_std": 1.1102230246251565e-16,
+          "null_min": 0.81,
+          "null_max": 0.81,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "similarity_threshold": {
+          "real": 0.18999999999999995,
+          "null_mean": 0.18999999999999995,
+          "null_std": 0.0,
+          "null_min": 0.18999999999999995,
+          "null_max": 0.18999999999999995,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "n_clusters": {
+          "real": 411.0,
+          "null_mean": 411.0,
+          "null_std": 0.0,
+          "null_min": 411.0,
+          "null_max": 411.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_cluster_size_all": {
+          "real": 7.510948905109489,
+          "null_mean": 7.5109489051094895,
+          "null_std": 8.881784197001252e-16,
+          "null_min": 7.510948905109489,
+          "null_max": 7.510948905109489,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "max_cluster_size": {
+          "real": 212.0,
+          "null_mean": 219.94736842105263,
+          "null_std": 15.958741818928372,
+          "null_min": 185.0,
+          "null_max": 243.0,
+          "z_vs_null": -0.49799467346645093,
+          "empirical_p_greater": 0.75,
+          "empirical_p_less": 0.3
+        },
+        "n_nonsingleton_clusters": {
+          "real": 402.0,
+          "null_mean": 379.2631578947368,
+          "null_std": 4.643525263181638,
+          "null_min": 369.0,
+          "null_max": 387.0,
+          "z_vs_null": 4.896461377209007,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "mean_intra_similarity": {
+          "real": 0.21208637027949032,
+          "null_mean": 0.21366981869165402,
+          "null_std": 0.0003327230788960077,
+          "null_min": 0.21298574077599997,
+          "null_max": 0.21433137769470934,
+          "z_vs_null": -4.759057945176723,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "pair_weighted_intra_similarity": {
+          "real": 0.20309949708484065,
+          "null_mean": 0.2037531505125358,
+          "null_std": 0.00038348671659830635,
+          "null_min": 0.20265601173983042,
+          "null_max": 0.2043836708768994,
+          "z_vs_null": -1.7045008325017115,
+          "empirical_p_greater": 0.95,
+          "empirical_p_less": 0.1
+        },
+        "within_cluster_pairs": {
+          "real": 95818.0,
+          "null_mean": 181298.84210526315,
+          "null_std": 13292.296674006568,
+          "null_min": 159602.0,
+          "null_max": 209868.0,
+          "z_vs_null": -6.430855720548516,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "intra_similarity_gain_over_global_mean": {
+          "real": 0.0398347881337994,
+          "null_mean": 0.03741113548700315,
+          "null_std": 0.00035473000629118815,
+          "null_min": 0.03675554859155172,
+          "null_max": 0.038103629300696884,
+          "z_vs_null": 6.83238689654784,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "mean_branching_all_parents": {
+          "real": 2.0346534653465347,
+          "null_mean": 2.034653465346535,
+          "null_std": 4.440892098500626e-16,
+          "null_min": 2.0346534653465347,
+          "null_max": 2.0346534653465347,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "mean_branching_split_parents_only": {
+          "real": 2.7563025210084033,
+          "null_mean": 3.1664305631452554,
+          "null_std": 0.11365323514662107,
+          "null_min": 2.9716981132075473,
+          "null_max": 3.4022988505747125,
+          "z_vs_null": -3.6085910058588,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "fraction_parents_that_split": {
+          "real": 0.5891089108910891,
+          "null_mean": 0.47889525794684723,
+          "null_std": 0.025029306844237268,
+          "null_min": 0.4306930693069307,
+          "null_max": 0.5247524752475248,
+          "z_vs_null": 4.403384146038282,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "validation_lift": {
+          "real": 1.892232564440209,
+          "null_mean": 1.331258108316789,
+          "null_std": 0.023683684978630427,
+          "null_min": 1.2907057359532292,
+          "null_max": 1.3796683446100941,
+          "z_vs_null": 23.686113737350507,
+          "empirical_p_greater": 0.05
+        },
+        "test_lift": {
+          "real": 1.8702832515212982,
+          "null_mean": 1.3207188202467894,
+          "null_std": 0.021478998893351017,
+          "null_min": 1.2764568599198707,
+          "null_max": 1.3636279216861915,
+          "z_vs_null": 25.586128757827275,
+          "empirical_p_greater": 0.05
+        },
+        "independent_half_b_class_similarity": {
+          "fine_same": {
+            "real": 0.18773183226585388,
+            "null_mean": 0.17350908643320986,
+            "null_std": 0.0003611160413416011,
+            "null_min": 0.1725764125585556,
+            "null_max": 0.17418436706066132
+          },
+          "coarse_same_cross_fine": {
+            "real": 0.17588813602924347,
+            "null_mean": 0.1718108881460993,
+            "null_std": 0.0004214720600440503,
+            "null_min": 0.17121070623397827,
+            "null_max": 0.1726396530866623
+          },
+          "inter_coarse": {
+            "real": 0.16972263157367706,
+            "null_mean": 0.16994784615541758,
+            "null_std": 2.060853015031943e-05,
+            "null_min": 0.16990236937999725,
+            "null_max": 0.16997097432613373
+          }
+        }
+      },
+      {
+        "level": {
+          "real": 5.0,
+          "null_mean": 5.0,
+          "null_std": 0.0,
+          "null_min": 5.0,
+          "null_max": 5.0,
+          "z_vs_null": null,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "js_distance_threshold": {
+          "real": 0.8,
+          "null_mean": 0.8000000000000002,
+          "null_std": 1.1102230246251565e-16,
+          "null_min": 0.8,
+          "null_max": 0.8,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "similarity_threshold": {
+          "real": 0.19999999999999996,
+          "null_mean": 0.19999999999999998,
+          "null_std": 2.7755575615628914e-17,
+          "null_min": 0.19999999999999996,
+          "null_max": 0.19999999999999996,
+          "z_vs_null": -1.0,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 1.0
+        },
+        "n_clusters": {
+          "real": 768.0,
+          "null_mean": 767.7894736842105,
+          "null_std": 0.5210260492953508,
+          "null_min": 766.0,
+          "null_max": 768.0,
+          "z_vs_null": 0.4040610178208958,
+          "empirical_p_greater": 0.85,
+          "empirical_p_less": 1.0
+        },
+        "mean_cluster_size_all": {
+          "real": 4.01953125,
+          "null_mean": 4.020635251911731,
+          "null_std": 0.0027329570182411363,
+          "null_min": 4.01953125,
+          "null_max": 4.030026109660574,
+          "z_vs_null": -0.4039587539658776,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.85
+        },
+        "max_cluster_size": {
+          "real": 154.0,
+          "null_mean": 147.3684210526316,
+          "null_std": 9.884653316689247,
+          "null_min": 131.0,
+          "null_max": 168.0,
+          "z_vs_null": 0.6708964629211278,
+          "empirical_p_greater": 0.3,
+          "empirical_p_less": 0.75
+        },
+        "n_nonsingleton_clusters": {
+          "real": 694.0,
+          "null_mean": 634.7368421052631,
+          "null_std": 10.077813595706466,
+          "null_min": 612.0,
+          "null_max": 657.0,
+          "z_vs_null": 5.880557060510154,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "mean_intra_similarity": {
+          "real": 0.2201666516172483,
+          "null_mean": 0.2217802349414842,
+          "null_std": 0.0003302435389321364,
+          "null_min": 0.22106083618365543,
+          "null_max": 0.22254448619299416,
+          "z_vs_null": -4.886040554959878,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "pair_weighted_intra_similarity": {
+          "real": 0.21347757839889092,
+          "null_mean": 0.21563972654711064,
+          "null_std": 0.0005869741828765482,
+          "null_min": 0.21407897061204076,
+          "null_max": 0.21651024623563978,
+          "z_vs_null": -3.68354897250133,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "within_cluster_pairs": {
+          "real": 43144.0,
+          "null_mean": 50324.21052631579,
+          "null_std": 2701.952580108014,
+          "null_min": 46594.0,
+          "null_max": 58512.0,
+          "z_vs_null": -2.657415448064136,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "intra_similarity_gain_over_global_mean": {
+          "real": 0.04791506947155738,
+          "null_mean": 0.04552155173683332,
+          "null_std": 0.00031824883154928145,
+          "null_min": 0.044859194624054605,
+          "null_max": 0.04625826564245705,
+          "z_vs_null": 7.520900306442832,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "mean_branching_all_parents": {
+          "real": 1.8686131386861313,
+          "null_mean": 1.8681009092073253,
+          "null_std": 0.0012677032829570387,
+          "null_min": 1.8637469586374695,
+          "null_max": 1.8686131386861313,
+          "z_vs_null": 0.40406101782051196,
+          "empirical_p_greater": 0.85,
+          "empirical_p_less": 1.0
+        },
+        "mean_branching_split_parents_only": {
+          "real": 2.767326732673267,
+          "null_mean": 2.927521518219885,
+          "null_std": 0.046758009342839524,
+          "null_min": 2.859375,
+          "null_max": 3.04,
+          "z_vs_null": -3.4260394699876113,
+          "empirical_p_greater": 1.0,
+          "empirical_p_less": 0.05
+        },
+        "fraction_parents_that_split": {
+          "real": 0.49148418491484186,
+          "null_mean": 0.45063388398002296,
+          "null_std": 0.01084034187991717,
+          "null_min": 0.4257907542579075,
+          "null_max": 0.46715328467153283,
+          "z_vs_null": 3.7683590967272176,
+          "empirical_p_greater": 0.05,
+          "empirical_p_less": 1.0
+        },
+        "validation_lift": {
+          "real": 1.9685352705085604,
+          "null_mean": 1.4681262505635497,
+          "null_std": 0.02627111800242717,
+          "null_min": 1.4223314046485238,
+          "null_max": 1.5172122463468767,
+          "z_vs_null": 19.047876831841652,
+          "empirical_p_greater": 0.05
+        },
+        "test_lift": {
+          "real": 1.914649956521063,
+          "null_mean": 1.4539184383395831,
+          "null_std": 0.0248723117748915,
+          "null_min": 1.411985152159524,
+          "null_max": 1.5063130137341054,
+          "z_vs_null": 18.523871940467817,
+          "empirical_p_greater": 0.05
+        },
+        "independent_half_b_class_similarity": {
+          "fine_same": {
+            "real": 0.1942649632692337,
+            "null_mean": 0.17848478022374606,
+            "null_std": 0.0006149006212269143,
+            "null_min": 0.17761501669883728,
+            "null_max": 0.179810032248497
+          },
+          "coarse_same_cross_fine": {
+            "real": 0.18238958716392517,
+            "null_mean": 0.17155641709503375,
+            "null_std": 0.0004999473463576652,
+            "null_min": 0.17066381871700287,
+            "null_max": 0.1725185662508011
+          },
+          "inter_coarse": {
+            "real": 0.16987404227256775,
+            "null_mean": 0.16998934902642904,
+            "null_std": 7.143457128661824e-06,
+            "null_min": 0.16997624933719635,
+            "null_max": 0.17000634968280792
+          }
+        }
+      }
+    ],
+    "null_diagnostics": [
+      {
+        "null_index": 0,
+        "seed": 20261220,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 1,
+        "seed": 20261221,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 2,
+        "seed": 20261222,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          767
+        ]
+      },
+      {
+        "null_index": 3,
+        "seed": 20261223,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 4,
+        "seed": 20261224,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 5,
+        "seed": 20261225,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 6,
+        "seed": 20261226,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 7,
+        "seed": 20261227,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 8,
+        "seed": 20261228,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 9,
+        "seed": 20261229,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 10,
+        "seed": 20261230,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          766
+        ]
+      },
+      {
+        "null_index": 11,
+        "seed": 20261231,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 12,
+        "seed": 20261232,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 13,
+        "seed": 20261233,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 14,
+        "seed": 20261234,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 15,
+        "seed": 20261235,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 16,
+        "seed": 20261236,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 17,
+        "seed": 20261237,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          768
+        ]
+      },
+      {
+        "null_index": 18,
+        "seed": 20261238,
+        "max_source_support_diff": 0,
+        "max_global_target_count_diff": 0,
+        "self_transitions": 0,
+        "actual_k_by_level": [
+          13,
+          49,
+          104,
+          202,
+          411,
+          767
+        ]
+      }
+    ]
+  },
+  "support_strata": [
+    {
+      "range": [
+        10,
+        19
+      ],
+      "n_items": 1731,
+      "share_of_reference": 0.5607385811467445,
+      "support_median": 13.0,
+      "distinct_successors_mean": 12.995378393991912,
+      "levels": [
+        {
+          "level": 0,
+          "js_distance_threshold": 0.83,
+          "mean_same_cluster_peer_similarity": 0.1732275603755508,
+          "valid_events": 2575,
+          "valid_same_rate": 0.7860194174757281,
+          "valid_lift": 1.1186595145835911,
+          "test_events": 2533,
+          "test_same_rate": 0.7781287011448875,
+          "test_lift": 1.0846660072185883
+        },
+        {
+          "level": 5,
+          "js_distance_threshold": 0.8,
+          "mean_same_cluster_peer_similarity": 0.218888687452621,
+          "valid_events": 2575,
+          "valid_same_rate": 0.014368932038834952,
+          "valid_lift": 6.557123193392979,
+          "test_events": 2533,
+          "test_same_rate": 0.007500986971969996,
+          "test_lift": 2.718578771959555
+        }
+      ]
+    },
+    {
+      "range": [
+        20,
+        49
+      ],
+      "n_items": 994,
+      "share_of_reference": 0.3219954648526077,
+      "support_median": 28.0,
+      "distinct_successors_mean": 28.477867203219315,
+      "levels": [
+        {
+          "level": 0,
+          "js_distance_threshold": 0.83,
+          "mean_same_cluster_peer_similarity": 0.17496235066016674,
+          "valid_events": 3652,
+          "valid_same_rate": 0.8581599123767798,
+          "valid_lift": 1.1222450847588918,
+          "test_events": 3602,
+          "test_same_rate": 0.8575791227096058,
+          "test_lift": 1.104024987016523
+        },
+        {
+          "level": 5,
+          "js_distance_threshold": 0.8,
+          "mean_same_cluster_peer_similarity": 0.21495505178110305,
+          "valid_events": 3652,
+          "valid_same_rate": 0.03450164293537788,
+          "valid_lift": 3.0480303642517894,
+          "test_events": 3602,
+          "test_same_rate": 0.031371460299833426,
+          "test_lift": 2.925823958595407
+        }
+      ]
+    },
+    {
+      "range": [
+        50,
+        99
+      ],
+      "n_items": 239,
+      "share_of_reference": 0.07742144476838354,
+      "support_median": 66.0,
+      "distinct_successors_mean": 62.51464435146443,
+      "levels": [
+        {
+          "level": 0,
+          "js_distance_threshold": 0.83,
+          "mean_same_cluster_peer_similarity": 0.17781311323453192,
+          "valid_events": 2187,
+          "valid_same_rate": 0.9122085048010974,
+          "valid_lift": 1.0570661871538933,
+          "test_events": 1950,
+          "test_same_rate": 0.9215384615384615,
+          "test_lift": 1.06860198140334
+        },
+        {
+          "level": 5,
+          "js_distance_threshold": 0.8,
+          "mean_same_cluster_peer_similarity": 0.21327483449371076,
+          "valid_events": 2187,
+          "valid_same_rate": 0.11065386374028349,
+          "valid_lift": 2.0626768412929777,
+          "test_events": 1950,
+          "test_same_rate": 0.1082051282051282,
+          "test_lift": 2.0733286637876733
+        }
+      ]
+    },
+    {
+      "range": [
+        100,
+        null
+      ],
+      "n_items": 123,
+      "share_of_reference": 0.03984450923226433,
+      "support_median": 157.0,
+      "distinct_successors_mean": 165.8780487804878,
+      "levels": [
+        {
+          "level": 0,
+          "js_distance_threshold": 0.83,
+          "mean_same_cluster_peer_similarity": 0.182381748183956,
+          "valid_events": 4784,
+          "valid_same_rate": 0.9573578595317725,
+          "valid_lift": 1.0039203381712059,
+          "test_events": 4177,
+          "test_same_rate": 0.9607373713191285,
+          "test_lift": 1.0061392479637332
+        },
+        {
+          "level": 5,
+          "js_distance_threshold": 0.8,
+          "mean_same_cluster_peer_similarity": 0.22221857018587066,
+          "valid_events": 4784,
+          "valid_same_rate": 0.4260033444816054,
+          "valid_lift": 1.2691551490006918,
+          "test_events": 4177,
+          "test_same_rate": 0.3773042853722767,
+          "test_lift": 1.2451800700884683
+        }
+      ]
+    }
+  ],
+  "case_examples": [
+    {
+      "coarse_cluster_id": 44,
+      "coarse_size": 1733,
+      "n_fine_children": 358,
+      "fine_subgroups": [
+        {
+          "fine_cluster_id": 656,
+          "size": 154,
+          "top_next_items": [
+            {
+              "target_item": 161,
+              "count": 924,
+              "prob": 0.03589325253466962,
+              "title": "D'Addario EXL150H Nickel Wound Electric Guitar Strings, High-Strung/Nashville Tuning, 10-26. D'Addario. Musica",
+              "categories": "None"
+            },
+            {
+              "target_item": 165,
+              "count": 920,
+              "prob": 0.03573787048906499,
+              "title": "D'Addario EXL120-7 Nickel Wound 7-String Electric Guitar Strings, Super Light, 9-54. D'Addario. Musical Instru",
+              "categories": "None"
+            },
+            {
+              "target_item": 164,
+              "count": 908,
+              "prob": 0.0352717243522511,
+              "title": "D'Addario EJ21 Nickel Wound Electric Guitar Strings, Jazz Light, 12-52. D'Addario. Musical Instruments,Instrum",
+              "categories": "None"
+            },
+            {
+              "target_item": 163,
+              "count": 857,
+              "prob": 0.03329060327079206,
+              "title": "D'Addario EXL120+ Nickel Wound Electric Guitar Strings, Super Light Plus, 9.5-44. D'Addario. Musical Instrumen",
+              "categories": "None"
+            },
+            {
+              "target_item": 104,
+              "count": 632,
+              "prob": 0.0245503632055316,
+              "title": "Elixir Strings 80/20 Bronze Acoustic Guitar Strings w POLYWEB Coating, Extra Light (.010-.047). Elixir. Musica",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 11,
+              "support": 183,
+              "title": "Fender 250L Nickel Plated Steel Electric Guitar Strings - Light. Fender. Musical Instruments,Instrument Access",
+              "categories": "None"
+            },
+            {
+              "item_id": 36,
+              "support": 198,
+              "title": "Fender Clip-On Tuner FT-004 for Guitar, Ukulele, Bass, Violin, Mandolin, and Banjo. Fender. Musical Instrument",
+              "categories": "None"
+            },
+            {
+              "item_id": 38,
+              "support": 327,
+              "title": "Dunlop Tortex Standard .50mm Red Guitar Pick - 12 Pack. JIM DUNLOP. Musical Instruments,Instrument Accessories",
+              "categories": "None"
+            },
+            {
+              "item_id": 40,
+              "support": 139,
+              "title": "VOX AP2MT amPlug 2 Metal Guitar/Bass Headphone. Vox. Musical Instruments,Amplifiers & Effects,Guitar & Bass Am",
+              "categories": "None"
+            },
+            {
+              "item_id": 45,
+              "support": 604,
+              "title": "Snark SN1 Guitar Tuner (Blue). Snark. Musical Instruments,Instrument Accessories,Guitar & Bass Accessories,Tun",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 628,
+          "size": 44,
+          "top_next_items": [
+            {
+              "target_item": 68,
+              "count": 54,
+              "prob": 0.06428571428571428,
+              "title": "DAddario Accessories Pro-Winder Guitar String Winder and Cutter All-In-1 Restringing Tool Includes Clippers, B",
+              "categories": "None"
+            },
+            {
+              "target_item": 711,
+              "count": 10,
+              "prob": 0.011904761904761904,
+              "title": "D'Addario Assorted Pearl Celluloid Guitar Picks, 10 Pack, Medium. D'Addario Accessories. Musical Instruments,I",
+              "categories": "None"
+            },
+            {
+              "target_item": 107,
+              "count": 10,
+              "prob": 0.011904761904761904,
+              "title": "Elixir Strings 80/20 Bronze Acoustic Guitar Strings w POLYWEB Coating, Light/Medium (.012-.056). Elixir. Music",
+              "categories": "None"
+            },
+            {
+              "target_item": 160,
+              "count": 8,
+              "prob": 0.009523809523809525,
+              "title": "D'Addario EJ17-B25 Phosphor Bronze Acoustic Guitar Strings, Medium, 13-56, 25 Bulk Sets. D'Addario. Musical In",
+              "categories": "None"
+            },
+            {
+              "target_item": 242,
+              "count": 6,
+              "prob": 0.007142857142857143,
+              "title": "Meinl Cajon Box Drum with Internal Metal Strings for Adjustable Snare Effect-NOT Made in China-Hardwood Full S",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 140,
+              "support": 24,
+              "title": "Vibe Phosphor Bronze Acoustic Guitar Strings, Anti-Corrosion Vacuum Pack - Lasting Sustain with Bright and Bal",
+              "categories": "None"
+            },
+            {
+              "item_id": 499,
+              "support": 61,
+              "title": "Meinl Percussion Artist Series Shaker, Luis Conte Signature-NOT Made in China-Soft Volume for Recording Sessio",
+              "categories": "None"
+            },
+            {
+              "item_id": 567,
+              "support": 28,
+              "title": "midiplus Midi Controller, 32-Key (AKM320). Midiplus. Musical Instruments,Studio Recording Equipment,Computer R",
+              "categories": "None"
+            },
+            {
+              "item_id": 673,
+              "support": 12,
+              "title": "String Swing Hardwood Home & Studio Banjo Hanger. String Swing. Musical Instruments,Instrument Accessories,Fol",
+              "categories": "None"
+            },
+            {
+              "item_id": 805,
+              "support": 16,
+              "title": "WD Music BPCDLX Deluxe Bridge Pins White/Dot Bag Of 12. WD Music. Musical Instruments,Instrument Accessories,G",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 522,
+          "size": 30,
+          "top_next_items": [
+            {
+              "target_item": 61,
+              "count": 50,
+              "prob": 0.08620689655172414,
+              "title": "JOYO JF-37 Bundle Acoustic Guitar Knob. JOYO. Musical Instruments,Amplifiers & Effects,Guitar Effects,Electric",
+              "categories": "None"
+            },
+            {
+              "target_item": 3840,
+              "count": 5,
+              "prob": 0.008620689655172414,
+              "title": "Behringer Super Fuzz SF300 3-Mode Fuzz Distortion Instrument Effects Pedal. Behringer. Musical Instruments,Amp",
+              "categories": "None"
+            },
+            {
+              "target_item": 3823,
+              "count": 5,
+              "prob": 0.008620689655172414,
+              "title": "JOYO Power Supply 2 JP-02 Isolated Effect Pedal Multi Brick jp02. JOYO. Musical Instruments,Amplifiers & Effec",
+              "categories": "None"
+            },
+            {
+              "target_item": 2406,
+              "count": 4,
+              "prob": 0.006896551724137931,
+              "title": "Boss SD-1 Super Overdrive. BOSS. Musical Instruments,Amplifiers & Effects,Guitar Effects,Electric Guitar Effec",
+              "categories": "None"
+            },
+            {
+              "target_item": 62,
+              "count": 4,
+              "prob": 0.006896551724137931,
+              "title": "Fender Performance Series Microphone Cable for pro audio, and live sound. Fender. Musical Instruments,Live Sou",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 358,
+              "support": 17,
+              "title": "Vox AC1RV 1-Watt 2x3 Guitar Combo Amplifier. Vox. Musical Instruments,Amplifiers & Effects,Guitar & Bass Ampli",
+              "categories": "None"
+            },
+            {
+              "item_id": 582,
+              "support": 46,
+              "title": "Joyo Audio Sweet Baby. JOYO. Musical Instruments,Amplifiers & Effects,Guitar Effects,Electric Guitar Effects,S",
+              "categories": "None"
+            },
+            {
+              "item_id": 596,
+              "support": 30,
+              "title": "Joyo JF-15 California Sound Effects Pedal with Modern Ultra-High Gain Amp Simulator and Unique Voice Control. ",
+              "categories": "None"
+            },
+            {
+              "item_id": 597,
+              "support": 66,
+              "title": "Joyo JF-14 American Sound Effects Pedal Amplifier Simulation with Voice Control. JOYO. Musical Instruments,Amp",
+              "categories": "None"
+            },
+            {
+              "item_id": 727,
+              "support": 16,
+              "title": "Vibramate Accordion Accessory (V5). Vibramate. Musical Instruments,Instrument Accessories,Guitar & Bass Access",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 576,
+          "size": 25,
+          "top_next_items": [
+            {
+              "target_item": 203,
+              "count": 31,
+              "prob": 0.07061503416856492,
+              "title": "Planet Waves PW-CT-12 D'Addario NS Micro Clip-On Tuner. D'Addario Accessories. Musical Instruments,Instrument ",
+              "categories": "None"
+            },
+            {
+              "target_item": 68,
+              "count": 11,
+              "prob": 0.025056947608200455,
+              "title": "DAddario Accessories Pro-Winder Guitar String Winder and Cutter All-In-1 Restringing Tool Includes Clippers, B",
+              "categories": "None"
+            },
+            {
+              "target_item": 481,
+              "count": 7,
+              "prob": 0.015945330296127564,
+              "title": "Kyser Quick-Change Capo for 6-string acoustic guitars - Black. Kyser. Musical Instruments,Instrument Accessori",
+              "categories": "None"
+            },
+            {
+              "target_item": 116,
+              "count": 5,
+              "prob": 0.011389521640091117,
+              "title": "Snark SN-5 Tuner for Guitar, Bass and Violin (Black). Snark. Musical Instruments,Instrument Accessories,Guitar",
+              "categories": "None"
+            },
+            {
+              "target_item": 45,
+              "count": 5,
+              "prob": 0.011389521640091117,
+              "title": "Snark SN1 Guitar Tuner (Blue). Snark. Musical Instruments,Instrument Accessories,Guitar & Bass Accessories,Tun",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 84,
+              "support": 43,
+              "title": "JOYO JA-03 Tube Drive Sound Effect Mini Guitar Pocket Amplifier with Headphone Output. JOYO. Musical Instrumen",
+              "categories": "None"
+            },
+            {
+              "item_id": 100,
+              "support": 13,
+              "title": "Elixir Strings 80/20 Bronze 12-String Acoustic Guitar Strings w POLYWEB Coating, Light (.010-.047). Elixir. Mu",
+              "categories": "None"
+            },
+            {
+              "item_id": 202,
+              "support": 13,
+              "title": "Kala KA-T Mahogany Tenor Ukulele Bundle with Hard Case, Clip-On Tuner, Austin Bazaar Instructional DVD, and Po",
+              "categories": "None"
+            },
+            {
+              "item_id": 1383,
+              "support": 19,
+              "title": "D'Addario EXP110 Coated Electric Guitar Strings, Light, 10-46. D'Addario. Musical Instruments,Instrument Acces",
+              "categories": "None"
+            },
+            {
+              "item_id": 1528,
+              "support": 20,
+              "title": "Stage Mate SAF-EA Banjo Stand. Stage Mate. Musical Instruments,Instrument Accessories,Guitar & Bass Accessorie",
+              "categories": "None"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "coarse_cluster_id": 40,
+      "coarse_size": 377,
+      "n_fine_children": 98,
+      "fine_subgroups": [
+        {
+          "fine_cluster_id": 320,
+          "size": 32,
+          "top_next_items": [
+            {
+              "target_item": 29,
+              "count": 64,
+              "prob": 0.01982651796778191,
+              "title": "CBI MLC LowZ XLR Male to XLR Female Microphone Cable, 20 Feet. CBI Cables. Musical Instruments,Live Sound & St",
+              "categories": "None"
+            },
+            {
+              "target_item": 179,
+              "count": 63,
+              "prob": 0.019516728624535316,
+              "title": "On-Stage Foam Ball-Type Microphone Windscreen, Black. OnStage. Musical Instruments,Microphones & Accessories,A",
+              "categories": "None"
+            },
+            {
+              "target_item": 943,
+              "count": 54,
+              "prob": 0.016728624535315983,
+              "title": "Dragonpad USA 6 Microphone Studio Pop Filter with Clamp - Pink/White. DragonPad USA. Musical Instruments,Micro",
+              "categories": "None"
+            },
+            {
+              "target_item": 1767,
+              "count": 39,
+              "prob": 0.012081784386617101,
+              "title": "NEEWER Adjustable Microphone Suspension Boom Scissor Arm Stand, Max Load 1 KG Compact Mic Stand Made of Durabl",
+              "categories": "None"
+            },
+            {
+              "target_item": 458,
+              "count": 31,
+              "prob": 0.009603469640644362,
+              "title": "On-Stage MS7701B Tripod Microphone Boom Stand. OnStage. Musical Instruments,Microphones & Accessories,Accessor",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 19,
+              "support": 145,
+              "title": "Your Cable Store XLR 3 Pin Microphone Cable (6 feet). Your Cable Store. Musical Instruments,Live Sound & Stage",
+              "categories": "None"
+            },
+            {
+              "item_id": 26,
+              "support": 85,
+              "title": "Neewer NW(B-3) 6 inch Studio Microphone Mic Round Shape Wind Pop Filter Mask Shield with Stand Clip (Black Fil",
+              "categories": "None"
+            },
+            {
+              "item_id": 29,
+              "support": 300,
+              "title": "CBI MLC LowZ XLR Male to XLR Female Microphone Cable, 20 Feet. CBI Cables. Musical Instruments,Live Sound & St",
+              "categories": "None"
+            },
+            {
+              "item_id": 33,
+              "support": 123,
+              "title": "LyxPro Balanced XLR Cable 3 ft Premium Series Professional Microphone Cable, Powered Speakers and Other Pro De",
+              "categories": "None"
+            },
+            {
+              "item_id": 174,
+              "support": 56,
+              "title": "MXL 770 Cardioid Condenser Microphone. MXL Mics. Musical Instruments,Microphones & Accessories,Microphones,Con",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 305,
+          "size": 18,
+          "top_next_items": [
+            {
+              "target_item": 1767,
+              "count": 29,
+              "prob": 0.08734939759036145,
+              "title": "NEEWER Adjustable Microphone Suspension Boom Scissor Arm Stand, Max Load 1 KG Compact Mic Stand Made of Durabl",
+              "categories": "None"
+            },
+            {
+              "target_item": 943,
+              "count": 9,
+              "prob": 0.02710843373493976,
+              "title": "Dragonpad USA 6 Microphone Studio Pop Filter with Clamp - Pink/White. DragonPad USA. Musical Instruments,Micro",
+              "categories": "None"
+            },
+            {
+              "target_item": 317,
+              "count": 4,
+              "prob": 0.012048192771084338,
+              "title": "Audio-Technica AT2020 Cardioid Condenser Studio XLR Microphone, Black. Audio-Technica. Musical Instruments,Mic",
+              "categories": "None"
+            },
+            {
+              "target_item": 5830,
+              "count": 3,
+              "prob": 0.009036144578313253,
+              "title": "Neewer NW-35 Metal Suspension Boom Scissor Arm Stand with Built-in XLR Male to Female Cable, Shock Mount and T",
+              "categories": "None"
+            },
+            {
+              "target_item": 179,
+              "count": 3,
+              "prob": 0.009036144578313253,
+              "title": "On-Stage Foam Ball-Type Microphone Windscreen, Black. OnStage. Musical Instruments,Microphones & Accessories,A",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 18,
+              "support": 29,
+              "title": "Neewer NW-800 Professional Studio Broadcasting & Recording Microphone Set Including (1)NW-800 Professional Con",
+              "categories": "None"
+            },
+            {
+              "item_id": 319,
+              "support": 15,
+              "title": "Koolertron Universal 50MM Microphone Shock Mount For 48MM-54mm Diameter Condenser Mic (Silver). Koolertron. Mu",
+              "categories": "None"
+            },
+            {
+              "item_id": 564,
+              "support": 42,
+              "title": "CAD Audio U37 USB Studio Condenser Recording Microphone. CAD Audio. Musical Instruments,Microphones & Accessor",
+              "categories": "None"
+            },
+            {
+              "item_id": 849,
+              "support": 11,
+              "title": "Blue Radius II Microphone Shock Mount for Yeti and Yeti Pro with Improved Hinge Design. Blue. Musical Instrume",
+              "categories": "None"
+            },
+            {
+              "item_id": 1681,
+              "support": 20,
+              "title": "Native Instruments Komplete Audio 6 USB Audio Interface with Recording, DJ, Synth, and Production Software. Na",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 259,
+          "size": 16,
+          "top_next_items": [
+            {
+              "target_item": 460,
+              "count": 23,
+              "prob": 0.025871766029246346,
+              "title": "M-Audio SP-2 | Universal Sustain Pedal with Piano Style Action for Electronic Keyboards. M-Audio. Musical Inst",
+              "categories": "None"
+            },
+            {
+              "target_item": 2333,
+              "count": 14,
+              "prob": 0.015748031496062992,
+              "title": "Yamaha PKBB1 Adjustable Padded Keyboard X-Style Bench, black. Yamaha. Musical Instruments,Instrument Accessori",
+              "categories": "None"
+            },
+            {
+              "target_item": 1912,
+              "count": 12,
+              "prob": 0.013498312710911136,
+              "title": "Yamaha YPG-235 76-Key Portable Grand Piano Premium Pack. Yamaha. Musical Instruments,Keyboards & MIDI,Electron",
+              "categories": "None"
+            },
+            {
+              "target_item": 1396,
+              "count": 11,
+              "prob": 0.012373453318335208,
+              "title": "Yamaha FC5 Compact Sustain Pedal for Portable Keyboards, black. Yamaha. Musical Instruments,Instrument Accesso",
+              "categories": "None"
+            },
+            {
+              "target_item": 247,
+              "count": 11,
+              "prob": 0.012373453318335208,
+              "title": "Yamaha FC4 Piano Style Sustain Pedal. Yamaha. Musical Instruments,Instrument Accessories,Keyboard Accessories,",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 129,
+              "support": 21,
+              "title": "On-Stage KSP100 Universal Sustain Keyboard Pedal. OnStage. Musical Instruments,Instrument Accessories,Keyboard",
+              "categories": "None"
+            },
+            {
+              "item_id": 244,
+              "support": 48,
+              "title": "Yamaha PA130 120 Volt Keyboard AC Power Adaptor. Yamaha. Musical Instruments,Instrument Accessories,Keyboard A",
+              "categories": "None"
+            },
+            {
+              "item_id": 247,
+              "support": 45,
+              "title": "Yamaha FC4 Piano Style Sustain Pedal. Yamaha. Musical Instruments,Instrument Accessories,Keyboard Accessories,",
+              "categories": "None"
+            },
+            {
+              "item_id": 460,
+              "support": 254,
+              "title": "M-Audio SP-2 | Universal Sustain Pedal with Piano Style Action for Electronic Keyboards. M-Audio. Musical Inst",
+              "categories": "None"
+            },
+            {
+              "item_id": 703,
+              "support": 30,
+              "title": "World Tour Deluxe Padded Keyboard Bench. World Tour. Musical Instruments,Instrument Accessories,Keyboard Acces",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 293,
+          "size": 15,
+          "top_next_items": [
+            {
+              "target_item": 943,
+              "count": 24,
+              "prob": 0.07228915662650602,
+              "title": "Dragonpad USA 6 Microphone Studio Pop Filter with Clamp - Pink/White. DragonPad USA. Musical Instruments,Micro",
+              "categories": "None"
+            },
+            {
+              "target_item": 163,
+              "count": 6,
+              "prob": 0.018072289156626505,
+              "title": "D'Addario EXL120+ Nickel Wound Electric Guitar Strings, Super Light Plus, 9.5-44. D'Addario. Musical Instrumen",
+              "categories": "None"
+            },
+            {
+              "target_item": 26,
+              "count": 5,
+              "prob": 0.015060240963855422,
+              "title": "Neewer NW(B-3) 6 inch Studio Microphone Mic Round Shape Wind Pop Filter Mask Shield with Stand Clip (Black Fil",
+              "categories": "None"
+            },
+            {
+              "target_item": 116,
+              "count": 3,
+              "prob": 0.009036144578313253,
+              "title": "Snark SN-5 Tuner for Guitar, Bass and Violin (Black). Snark. Musical Instruments,Instrument Accessories,Guitar",
+              "categories": "None"
+            },
+            {
+              "target_item": 1170,
+              "count": 3,
+              "prob": 0.009036144578313253,
+              "title": "Focusrite Scarlett 2i2 (1st GENERATION) USB Recording Audio Interface. Focusrite. Musical Instruments,Studio R",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 25,
+              "support": 11,
+              "title": "PYLE-PRO Instrument Dynamic Microphone, 2 Mic System (PDWM3400). Pyle. Musical Instruments,Microphones & Acces",
+              "categories": "None"
+            },
+            {
+              "item_id": 230,
+              "support": 27,
+              "title": "Ultimate Support JS-MS70 JamStands Series Studio Monitor Stands (Pair). Ultimate Support. Musical Instruments,",
+              "categories": "None"
+            },
+            {
+              "item_id": 1922,
+              "support": 11,
+              "title": "Weymic Large Size Black Foam Windscreen for Blue Yeti, Mxl, Audio Technica, and Suitable for Most Large Conden",
+              "categories": "None"
+            },
+            {
+              "item_id": 2416,
+              "support": 24,
+              "title": "PreSonus AudioBox USB 2x2 Audio Interface - Includes Studio One. PreSonus. Musical Instruments,Studio Recordin",
+              "categories": "None"
+            },
+            {
+              "item_id": 2865,
+              "support": 27,
+              "title": "AmazonBasics Tripod Boom Microphone Stand. AmazonBasics. Musical Instruments,Microphones & Accessories,Accesso",
+              "categories": "None"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "coarse_cluster_id": 47,
+      "coarse_size": 174,
+      "n_fine_children": 50,
+      "fine_subgroups": [
+        {
+          "fine_cluster_id": 736,
+          "size": 11,
+          "top_next_items": [
+            {
+              "target_item": 1432,
+              "count": 18,
+              "prob": 0.057692307692307696,
+              "title": "Gator Cases Protechtor Series 5 piece Padded Drum Bag Set For Fusion Kits; 22 Kick, 10 Tom, 12 Tom, 14 Tom, 14",
+              "categories": "None"
+            },
+            {
+              "target_item": 304,
+              "count": 14,
+              "prob": 0.04487179487179487,
+              "title": "Evans G2 Tompack, Clear, Fusion (10 inch, 12 inch, 14 inch). Evans. Musical Instruments,Instrument Accessories",
+              "categories": "None"
+            },
+            {
+              "target_item": 3313,
+              "count": 11,
+              "prob": 0.035256410256410256,
+              "title": "Evans EQ Double Pedal Patch, Black Nylon. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion ",
+              "categories": "None"
+            },
+            {
+              "target_item": 2309,
+              "count": 6,
+              "prob": 0.019230769230769232,
+              "title": "Evans Genera HD Dry Drum Head, 13 Inch. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion Ac",
+              "categories": "None"
+            },
+            {
+              "target_item": 2304,
+              "count": 5,
+              "prob": 0.016025641025641024,
+              "title": "Pacific Drums by DW 700 Series Hi-Hat Cymbal Stand. PDP By DW. Musical Instruments,Instrument Accessories,Drum",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 298,
+              "support": 38,
+              "title": "Evans G2 Clear Drum Head, 13 Inch. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion Accesso",
+              "categories": "None"
+            },
+            {
+              "item_id": 303,
+              "support": 65,
+              "title": "Evans EMAD2 Clear Bass Drum Head, 20 Inch. Evans. Musical Instruments,Drums & Percussion,Drum Sets & Set Compo",
+              "categories": "None"
+            },
+            {
+              "item_id": 1072,
+              "support": 62,
+              "title": "Promark T-RODS Thunder Rods. Promark. Musical Instruments,Instrument Accessories,Drum & Percussion Accessories",
+              "categories": "None"
+            },
+            {
+              "item_id": 1428,
+              "support": 19,
+              "title": "Gator Cases Drum Set Hardware Carry Bag with Removable Shoulder Strap; Dimensions 14 X 36 (GP-HDWE-1436). Gato",
+              "categories": "None"
+            },
+            {
+              "item_id": 1429,
+              "support": 33,
+              "title": "Gator Cases Protechtor Series 5 piece Padded Drum Bag Set for Standard Kits; 22 Kick, 12  Tom, 13  Tom, 16  To",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 742,
+          "size": 10,
+          "top_next_items": [
+            {
+              "target_item": 1071,
+              "count": 15,
+              "prob": 0.09146341463414634,
+              "title": "Remo Ambassador Coated Drum Head - 16 Inch. Remo. Musical Instruments,Instrument Accessories,Drum & Percussion",
+              "categories": "None"
+            },
+            {
+              "target_item": 3313,
+              "count": 5,
+              "prob": 0.03048780487804878,
+              "title": "Evans EQ Double Pedal Patch, Black Nylon. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion ",
+              "categories": "None"
+            },
+            {
+              "target_item": 3460,
+              "count": 3,
+              "prob": 0.018292682926829267,
+              "title": "PDP By DW 700 Series Boom Cymbal Stand. PDP By DW. Musical Instruments,Instrument Accessories,Drum & Percussio",
+              "categories": "None"
+            },
+            {
+              "target_item": 3465,
+              "count": 3,
+              "prob": 0.018292682926829267,
+              "title": "Zildjian 5A Nylon Black Dip Drumsticks. Avedis Zildjian Company. Musical Instruments,Instrument Accessories,Dr",
+              "categories": "None"
+            },
+            {
+              "target_item": 6002,
+              "count": 3,
+              "prob": 0.018292682926829267,
+              "title": "Remo Batter, CONTROLLED SOUND, Coated, 13 Diameter, BLACK DOT(TM) On Bottom. Remo. Musical Instruments,Instrum",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 296,
+              "support": 18,
+              "title": "Vic Firth Steve Smith Tala Wand -- Birch. Vic Firth. Musical Instruments,Instrument Accessories,Drum & Percuss",
+              "categories": "None"
+            },
+            {
+              "item_id": 2472,
+              "support": 35,
+              "title": "WUHAN WU104-12 China Cymbal. WUHAN. Musical Instruments,Drums & Percussion,Drum Sets & Set Components,Cymbals,",
+              "categories": "None"
+            },
+            {
+              "item_id": 2745,
+              "support": 12,
+              "title": "Fender Seaside Soprano Ukulele - Natural. Fender. Musical Instruments,Ukuleles, Mandolins & Banjos,Ukuleles. W",
+              "categories": "None"
+            },
+            {
+              "item_id": 3979,
+              "support": 11,
+              "title": "Remo P30114-C2 Coated Powerstroke 3 Drum Head (14-Inch) - Clear Dot on Top. Remo. Musical Instruments,Instrume",
+              "categories": "None"
+            },
+            {
+              "item_id": 4257,
+              "support": 13,
+              "title": "Kaces KPHD46W 46- Inch Hardware Bag with wheels. Kaces. Musical Instruments,Live Sound & Stage,Bags & Cases. T",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 744,
+          "size": 10,
+          "top_next_items": [
+            {
+              "target_item": 1794,
+              "count": 16,
+              "prob": 0.04984423676012461,
+              "title": "Evans G1 Clear Drum Head, 18 Inch. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion Accesso",
+              "categories": "None"
+            },
+            {
+              "target_item": 303,
+              "count": 14,
+              "prob": 0.04361370716510903,
+              "title": "Evans EMAD2 Clear Bass Drum Head, 20 Inch. Evans. Musical Instruments,Drums & Percussion,Drum Sets & Set Compo",
+              "categories": "None"
+            },
+            {
+              "target_item": 298,
+              "count": 6,
+              "prob": 0.018691588785046728,
+              "title": "Evans G2 Clear Drum Head, 13 Inch. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion Accesso",
+              "categories": "None"
+            },
+            {
+              "target_item": 306,
+              "count": 6,
+              "prob": 0.018691588785046728,
+              "title": "RTOM MG4 Acoustic Guitar Case. RTOM. Musical Instruments,Instrument Accessories,Drum & Percussion Accessories,",
+              "categories": "None"
+            },
+            {
+              "target_item": 3313,
+              "count": 6,
+              "prob": 0.018691588785046728,
+              "title": "Evans EQ Double Pedal Patch, Black Nylon. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion ",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 304,
+              "support": 49,
+              "title": "Evans G2 Tompack, Clear, Fusion (10 inch, 12 inch, 14 inch). Evans. Musical Instruments,Instrument Accessories",
+              "categories": "None"
+            },
+            {
+              "item_id": 1071,
+              "support": 63,
+              "title": "Remo Ambassador Coated Drum Head - 16 Inch. Remo. Musical Instruments,Instrument Accessories,Drum & Percussion",
+              "categories": "None"
+            },
+            {
+              "item_id": 1791,
+              "support": 22,
+              "title": "Evans G1 Clear Drum Head, 13 Inch. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion Accesso",
+              "categories": "None"
+            },
+            {
+              "item_id": 2309,
+              "support": 42,
+              "title": "Evans Genera HD Dry Drum Head, 13 Inch. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion Ac",
+              "categories": "None"
+            },
+            {
+              "item_id": 2324,
+              "support": 11,
+              "title": "WUHAN WUCRR18 Crash Ride 18-Inch. WUHAN. Musical Instruments,Drums & Percussion,Drum Sets & Set Components,Cym",
+              "categories": "None"
+            }
+          ]
+        },
+        {
+          "fine_cluster_id": 732,
+          "size": 7,
+          "top_next_items": [
+            {
+              "target_item": 1429,
+              "count": 11,
+              "prob": 0.09166666666666666,
+              "title": "Gator Cases Protechtor Series 5 piece Padded Drum Bag Set for Standard Kits; 22 Kick, 12  Tom, 13  Tom, 16  To",
+              "categories": "None"
+            },
+            {
+              "target_item": 2322,
+              "count": 6,
+              "prob": 0.05,
+              "title": "Vater VSHS Single Pair Clamp On Drum Stick Holder. Vater. Musical Instruments,Instrument Accessories,Drum & Pe",
+              "categories": "None"
+            },
+            {
+              "target_item": 5675,
+              "count": 2,
+              "prob": 0.016666666666666666,
+              "title": "Gibraltar SC-CFL/4 Cymbal Felts Tall 4/Pack. Gibraltar. Musical Instruments,Instrument Accessories,Drum & Perc",
+              "categories": "None"
+            },
+            {
+              "target_item": 9560,
+              "count": 2,
+              "prob": 0.016666666666666666,
+              "title": "Zildjian Session Drumstick Bag. Avedis Zildjian Company. Musical Instruments,Instrument Accessories,Drum & Per",
+              "categories": "None"
+            },
+            {
+              "target_item": 298,
+              "count": 2,
+              "prob": 0.016666666666666666,
+              "title": "Evans G2 Clear Drum Head, 13 Inch. Evans. Musical Instruments,Instrument Accessories,Drum & Percussion Accesso",
+              "categories": "None"
+            }
+          ],
+          "representative_items": [
+            {
+              "item_id": 1432,
+              "support": 32,
+              "title": "Gator Cases Protechtor Series 5 piece Padded Drum Bag Set For Fusion Kits; 22 Kick, 10 Tom, 12 Tom, 14 Tom, 14",
+              "categories": "None"
+            },
+            {
+              "item_id": 2323,
+              "support": 16,
+              "title": "Vater VSHM Multi Pair Drum Stick Holder. Vater. Musical Instruments,Instrument Accessories,Drum & Percussion A",
+              "categories": "None"
+            },
+            {
+              "item_id": 3013,
+              "support": 24,
+              "title": "Gibraltar SC-19B Short Flanged Cymbal Sleeve4/Pack. Gibraltar. 4-Pack of short cymbal sleeves - 8mm diameter..",
+              "categories": "None"
+            },
+            {
+              "item_id": 3309,
+              "support": 14,
+              "title": "Promark MT3 Multi-Purpose Felt Mallet. Promark. Musical Instruments,Instrument Accessories,Drum & Percussion A",
+              "categories": "None"
+            },
+            {
+              "item_id": 4294,
+              "support": 12,
+              "title": "On-Stage DrumFire Drum Set Dust Cover, 80 x 108. OnStage. Musical Instruments,Instrument Accessories,Drum & Pe",
+              "categories": "None"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "elapsed_s": 50.38543343544006
+}
