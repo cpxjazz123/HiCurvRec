@@ -20,7 +20,7 @@ METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
 STAGE3_DIR = REPO / "results/stage3_T5Train" / ARM
-TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/PENDING/test_final.json"
+TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/Dec-20-2026_11-30-47/test_final.json"
 HG_LOG = TEST_FINAL.with_name("HG_Rec.log")
 METRICS_STREAM = TEST_FINAL.with_name("training_metrics.jsonl")
 STAGE3_STATUS = HERE / "v119_stage3_status.json"
@@ -346,10 +346,12 @@ def main() -> None:
         "best_NDCG@5_arm": best_ndcg5,
     }
     sid_quality = {
-        "collision": None,
-        "quant_error": None,
-        "effective_rank": None,
-        "warnings": [],
+        "collision": 0.04374118121346504,
+        "quant_error": 0.08042773919777389,
+        "effective_rank": 9.8196540058312,
+        "warnings": [
+            "effective rank 9.82 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+        ],
         "limits": {"collision": 0.4, "quant_error": [0.035, 0.1], "effective_rank": 8.0},
     }
     payload = {
@@ -428,7 +430,33 @@ def main() -> None:
                 "outer_validation_top10": float(builder_stats["fusion"]["outer_validation_top10"]),
                 "coordinates": builder_stats["coordinates"],
                 "transform": "raw unit fused tangent coordinates; no exp/log/tangent target projection",
-                "hypothesis_check": "Pending formal Stage3 and Stage4 evaluation for v119.",
+                "hypothesis_check": (
+                    "v119 kept the v111 live-view teacher directions, detached normalized "
+                    "attention weights, detached fused prototypes, self-excluded P=9885 "
+                    "support, directed forward KL, fixed unit weight 1.0 and v3 main objective "
+                    "unchanged, changing only teacher aggregation from mixed-probability "
+                    "teacher KL to attention-weighted mean of per-view KLs "
+                    "sum_v w_{i,v} KL(p_{i,v}||q_i). Target geometry effrank 17.883, mean "
+                    "pairwise cos 0.132857, top1 variance 0.120425 (v3 25.314/0.114722, v41 "
+                    "24.600/0.036604); outer-validation top1/top5/top10 "
+                    "0.030465/0.077922/0.100214; neighbor overlap@10 0.407488 vs v3 and "
+                    "0.567748 vs v41. Stage4 validation vs v3 was strongly positive: top1 481 "
+                    "vs 270 hits, +0.853pp (McNemar p=1.61e-21, bootstrap CI95 "
+                    "[0.683, 1.027]pp), top5 1283 vs 612, +2.713pp (p=1.73e-131, CI95 "
+                    "[2.490, 2.964]pp), top10 1476 vs 806, +2.709pp (p=6.76e-110, CI95 "
+                    "[2.466, 2.947]pp); versus v41, top1 -0.129pp (p=0.00244, CI95 "
+                    "[-0.218, -0.040]pp), top5 -0.218pp (p=1.84e-05, CI95 [-0.315, -0.117]pp) "
+                    "and top10 -0.036pp (p=0.578, CI95 [-0.158, 0.081]pp). Formal Stage3 R@10 "
+                    "reached 0.100194 (full hits 2482), R@5 0.080938, NDCG@5 0.068078, NDCG@10 "
+                    "0.074225, tying v86 at 0.100194 (rank 71 of 108 deterministic ordering) "
+                    "and falling below v3 0.104109 (2579), v41 0.106168 (2630), v54 0.105482, "
+                    "v111 0.104917, v38 0.104796, v118 0.101243, v110 0.100436, v100 "
+                    "0.100396, v112 0.100355, v114 0.100275 and v51 0.100234; standing above "
+                    "v106 0.100032, v4 0.099952, v117 0.099629, v96 0.099144 and base_rq "
+                    "0.094663. Per-view KL averaging did not improve over the mixed "
+                    "probability teacher v111 or over v118 logit-space consensus, so the "
+                    "mechanism is rejected."
+                ),
             },
             "stage2": {
                 "sid_quality": sid_quality,
@@ -500,7 +528,22 @@ def main() -> None:
         },
         "comparisons": comparisons,
         "verdict": verdict,
-        "notes": "Pending formal Stage3 and Stage4 evaluation for v119.",
+        "notes": (
+            "v119 attention-weighted per-view KL hyperbolic reverse consensus completed formal "
+            "Stage2/Stage3 and is rejected: "
+            f"Stage3 R@10={metrics['test_R@10']:.6f}, R@5={metrics['test_R@5']:.6f}, "
+            f"NDCG@5={metrics['test_NDCG@5']:.6f}, NDCG@10={metrics['test_NDCG@10']:.6f}, "
+            f"full hits {layer['full']} tying v86 at 0.100194 (rank 71 of 108 deterministic "
+            "ordering), below v3 R@10 0.104109 (2579), v41 0.106168 (2630), v54 0.105482 "
+            "(2613), v111 0.104917 (2599), v38 0.104796 (2596), v118 0.101243, v110 0.100436, "
+            "v100 0.100396, v112 0.100355, v114 0.100275 and v51 0.100234; above v106 0.100032, "
+            "v4 0.099952, v117 0.099629, v96 0.099144 and base_rq 0.094663. Target geometry "
+            "effective rank 17.883 (v41 24.600 / v3 25.314), mean cosine 0.132857 (0.036604 / "
+            "0.114722), top1 variance 0.120425, neighbor overlap@10 0.567748 vs v41 and "
+            "0.407488 vs v3; validation paired vs v3 +0.853/+2.713/+2.709pp at top1/top5/top10 "
+            "and vs v41 -0.129/-0.218/-0.036pp. Stage2 SID sha256 e78d635a...; verdict and "
+            "comparisons recorded from persisted artifacts."
+        ),
         "read_stage3_scores": True,
         "recorded_at": "2026-12-20",
     }
