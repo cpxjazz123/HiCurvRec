@@ -140,6 +140,9 @@ def fit_feature_thresholds(train_raw: np.ndarray) -> dict:
             continue
         finite_vals = vals[finite]
         has_zero = bool(np.any(finite_vals == 0.0))
+        # Exact zero is a structural group for every continuous feature,
+        # including features whose training transitions never hit exact zero
+        # (notably copurchase_lift).  Thresholds still use train values only.
         if has_zero:
             zero_mask = finite_vals == 0.0
             nonzero_vals = finite_vals[~zero_mask]
@@ -161,6 +164,7 @@ def fit_feature_thresholds(train_raw: np.ndarray) -> dict:
         specs[name] = {
             "kind": "continuous",
             "transform": "log1p" if name in LOG1P_FEATURES else "identity",
+            "zero_isolated": True,
             "has_zero": has_zero,
             "zero_train_count": zero_train_count,
             "nonzero_train_count": int(transformed_nonzero.size),
@@ -200,7 +204,7 @@ def assign_feature_groups(
         return labels
 
     finite_idx = np.flatnonzero(finite)
-    if spec["has_zero"]:
+    if spec.get("zero_isolated", spec["has_zero"]):
         zero_mask = values[finite_idx] == 0.0
         labels[finite_idx[zero_mask]] = "zero"
         nonzero_idx = finite_idx[~zero_mask]
@@ -221,11 +225,15 @@ def assign_feature_groups(
 
 
 def group_order_for_feature(spec: dict, labels: np.ndarray) -> list[str]:
+    observed = set(str(x) for x in np.unique(labels))
     if spec["kind"] == "categorical":
         order = [_format_category_value(x) for x in spec["categories"]]
     else:
         order = []
-        if spec["has_zero"]:
+        include_zero = bool(spec.get("zero_isolated", spec["has_zero"])) and (
+            "zero" in observed or spec.get("zero_train_count", 0) > 0
+        )
+        if include_zero:
             order.append("zero")
         if spec["thresholds"]:
             order.extend(
@@ -233,7 +241,6 @@ def group_order_for_feature(spec: dict, labels: np.ndarray) -> list[str]:
             )
         else:
             order.append("nonzero")
-    observed = set(str(x) for x in np.unique(labels))
     if "missing" in observed or spec.get("missing_train", 0) > 0:
         if "missing" not in order:
             order.append("missing")

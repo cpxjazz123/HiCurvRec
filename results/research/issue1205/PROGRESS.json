@@ -1,24 +1,41 @@
 {
   "issue": 1205,
-  "commit": "c839865f487876d32b5e682839e6129a3fc3b30a",
+  "commit": "699e3ecd34543e2a97b4e5751e2292f705f24be9",
   "state": "WORKING",
   "infra_mode": "FROZEN",
-  "done": ["read_issue", "freeze_contract", "write_diagnosis", "write_hypotheses"],
+  "done": [
+    "read_issue",
+    "freeze_contract",
+    "write_diagnosis",
+    "write_hypotheses",
+    "tdd_red",
+    "implementation",
+    "tdd_green_8_passed",
+    "formal_analysis_exit_0",
+    "report_and_supplement",
+    "figure_svg_valid",
+    "independent_verification_all_passed",
+    "update_hypotheses",
+    "write_check_and_verdict"
+  ],
   "reused": [
     "results/research/rq2_full_pipeline/per_sample/*_top10_hits.npz",
     "results/research/rq2_full_pipeline/rq2_full_results.json",
-    "tools/research/rq2_relation_preference.py feature functions"
+    "tools/research/rq2_relation_preference.py feature functions",
+    "results/stage0_build_parquet_2018/{train,test}.parquet"
   ],
-  "not_run": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"],
+  "not_run": [
+    "model_training (not required by issue: no retraining, no LLM)"
+  ],
   "failed": [],
   "infra_faults": [],
   "running": [],
   "next_commands": [
-    "write tools/research/tests/test_rq2_relation_feature_interaction.py and run TDD red",
-    "implement tools/research/rq2_relation_feature_interaction.py and run TDD green",
-    "run formal analysis with persisted log/command/exit code",
-    "write report, supplement JSON/tables/figure, VERDICT.md; commit/push; comment and close issue 1205"
+    "commit and push final issue1205 analysis/report/verdict evidence",
+    "compute INFRA_END.sha256 and diff against INFRA_START.sha256",
+    "gh issue comment 1205 --body-file ...",
+    "gh issue close 1205 --comment ... and verify CLOSED"
   ],
   "blocked_by": null,
-  "updated_at": "2026-12-20T00:00:00Z"
+  "updated_at": "2026-12-21T00:20:00Z"
 }

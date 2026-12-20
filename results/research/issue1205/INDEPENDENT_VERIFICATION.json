@@ -1,0 +1,91 @@
+{
+  "alignment_hit_counts_equal_official": true,
+  "overall_recall_equals_raw_npz_by_model": {
+    "tiger": {
+      "ok": true,
+      "expected": 0.09466332956563862,
+      "observed": 0.09466332956563862
+    },
+    "full_graph": {
+      "ok": true,
+      "expected": 0.09966898110770224,
+      "observed": 0.09966898110770224
+    },
+    "p4": {
+      "ok": true,
+      "expected": 0.10326174713386081,
+      "observed": 0.10326174713386081
+    },
+    "k13": {
+      "ok": true,
+      "expected": 0.08901178750201841,
+      "observed": 0.08901178750201841
+    },
+    "c4": {
+      "ok": true,
+      "expected": 0.09890198611335378,
+      "observed": 0.09890198611335378
+    },
+    "uniform_fusion": {
+      "ok": true,
+      "expected": 0.09926529953172937,
+      "observed": 0.09926529953172937
+    },
+    "task_fusion": {
+      "ok": true,
+      "expected": 0.10410947844340385,
+      "observed": 0.10410947844340385
+    }
+  },
+  "thresholds_recompute_equal_saved": true,
+  "group_counts_and_all_group_recalls_equal_saved": true,
+  "main_interaction_all_24_recompute_equal_saved": true,
+  "fixed_target_all_24_recompute_equal_saved": true,
+  "robust_main_plus_fixed_pairs": [
+    {
+      "feature": "copurchase_lift",
+      "pair_name": "p4_vs_k13",
+      "main_range_pp": 4.867229667629671,
+      "main_ci_pp": [
+        2.701230969475971,
+        7.690466279601308
+      ],
+      "main_raw_p": 0.000272659197242323,
+      "main_holm_p": 0.005725843142088784,
+      "fixed_beta_pp": 1.1133019879263706,
+      "fixed_ci_pp": [
+        0.5462600718645151,
+        1.680343903988226
+      ],
+      "fixed_raw_p": 0.00011903934694093281,
+      "fixed_holm_p": 0.0027379049796414545,
+      "fixed_events": 14895,
+      "fixed_targets": 1881,
+      "fixed_coverage": 0.6012837074115938
+    },
+    {
+      "feature": "copurchase_lift",
+      "pair_name": "k13_vs_c4",
+      "main_range_pp": 4.916381691427699,
+      "main_ci_pp": [
+        3.2207813896263744,
+        7.527206569232758
+      ],
+      "main_raw_p": 4.245481226998212e-05,
+      "main_holm_p": 0.0009843080100836123,
+      "fixed_beta_pp": -1.0427753166616034,
+      "fixed_ci_pp": [
+        -1.5522276478905392,
+        -0.5333229854326673
+      ],
+      "fixed_raw_p": 6.0266961012217804e-05,
+      "fixed_holm_p": 0.0014464070642932272,
+      "fixed_events": 14895,
+      "fixed_targets": 1881,
+      "fixed_coverage": 0.6012837074115938
+    }
+  ],
+  "n_main_holm_significant": 6,
+  "n_fixed_holm_significant": 3,
+  "all_passed": true
+}

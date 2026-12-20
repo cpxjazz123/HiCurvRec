@@ -91,6 +91,7 @@ def test_feature_schema_and_train_only_thresholds():
     assert specs["brand_same"]["kind"] == "categorical"
     assert specs["brand_same"]["categories"] == [0.0, 1.0]
     assert specs["semantic_cosine"]["has_zero"] is False
+    assert specs["semantic_cosine"]["zero_isolated"] is True
     assert len(specs["semantic_cosine"]["thresholds"]) == 3
     # missing count is train-derived
     assert specs["brand_same"]["missing_train"] == 10
@@ -102,6 +103,7 @@ def test_feature_schema_and_train_only_thresholds():
     test_b[0, 0] = 0.99
     labels_a = [assign_feature_groups(test_a[:, i], specs[name], name)[0] for i, name in enumerate(FEATURE_NAMES)]
     labels_b = [assign_feature_groups(test_b[:, i], specs[name], name)[0] for i, name in enumerate(FEATURE_NAMES)]
+    assert labels_a[0] == "zero"
     assert labels_a[1] == "zero"
     assert labels_a[2] == "missing"
     assert labels_a[4] == "zero"

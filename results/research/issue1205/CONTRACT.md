@@ -43,7 +43,7 @@
 - 有效训练对：沿用现有实现，`train.parquet` 全部 131,837 行的 `(history[-1], target)`；阈值只看训练特征的非缺失值。
 - 连续变量（`semantic_cosine`, `category_distance`, `price_log_ratio`, `copurchase_lift`, `neighbor_jaccard`, `next_dist_similarity`, `transition_directionality`）：
   - `copurchase_lift` 的正值先做 `log1p` 变换；其余连续变量保持原值；
-  - 若训练非缺失集合中存在精确零值，统一独立划出 `zero` 组；对剩余非零值使用训练集 `np.quantile(..., [0.25, 0.5, 0.75], method="linear")` 得到固定阈值；
+  - 对**所有连续特征**统一按精确值 `0` 独立划出 `zero` 组（即使训练转移中恰好没有零值，如共购 Lift；这只固定零值边界，不使用测试分布）；阈值只对训练集严格非零值使用 `np.quantile(..., [0.25, 0.5, 0.75], method="linear")` 计算；
   - 对阈值去重并按 `<=` 划成最多 4 个非零分位组（`Q1..Q4`；若去重后边界不足，则自动合并为对应数量的组；若所有非零值相同则只有一个 `nonzero` 组），绝不使用测试分位数；
   - 缺失值若存在则单独成 `missing` 组，并在所有表中报告缺失率。
 - 类别变量 `brand_same`：按原始取值 `0` / `1` 分组，缺失为 `missing`。
