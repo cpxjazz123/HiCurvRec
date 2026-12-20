@@ -12,15 +12,15 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ARM = "TIGER_2018_motifgraphsid_v122_hyperbolic_rq"
-RUN_ID = "PENDING_STAGE2_RUN_ID"
+RUN_ID = "stage2_8198810f6a0540a2ac797b68c9658d14"
 RUN = REPO / "results/stage2_RQ-VAE/_runs" / RUN_ID / ARM
 SID = RUN / "result/item_sids.json"
-SID_SHA = "PENDING_SID_SHA"
+SID_SHA = "19d90c9249a6cff5cd7afd8657197af46d6f5307082555b22b42e5f8be86ca0d"
 METRICS_RECORD = (
     REPO / "results/stage2_RQ-VAE" / ARM / "stage2_metrics" / (SID_SHA + ".json")
 )
 STAGE3_DIR = REPO / "results/stage3_T5Train" / ARM
-TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/PENDING_STAGE3_RUN/test_final.json"
+TEST_FINAL = STAGE3_DIR / "logs/Amazon_2018_Instruments/Dec-20-2026_16-31-35/test_final.json"
 HG_LOG = TEST_FINAL.with_name("HG_Rec.log")
 METRICS_STREAM = TEST_FINAL.with_name("training_metrics.jsonl")
 STAGE3_STATUS = HERE / "v122_stage3_status.json"
@@ -346,11 +346,11 @@ def main() -> None:
         "best_NDCG@5_arm": best_ndcg5,
     }
     sid_quality = {
-        "collision": 0.047772626486595415,
-        "quant_error": 0.08150780525353618,
-        "effective_rank": 10.110760453461628,
+        "collision": 0.04313646442249541,
+        "quant_error": 0.08104859444192042,
+        "effective_rank": 9.972082942851179,
         "warnings": [
-            "effective rank 10.11 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+            "effective rank 9.97 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
         ],
         "limits": {"collision": 0.4, "quant_error": [0.035, 0.1], "effective_rank": 8.0},
     }
