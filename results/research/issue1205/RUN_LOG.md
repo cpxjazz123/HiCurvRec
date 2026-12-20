@@ -14,7 +14,7 @@
 - [x] C4 任务三固定目标分析：目标固定效应/去均值、来源流行度/历史长度/训练支持控制、覆盖率/可识别目标数、固定目标斜率与校正 p；3/24 Holm 显著；仅 copurchase_lift 两对同时通过主+固定目标。
 - [x] C5 报告与图：表 1 完整分组、表 2A/2B 主/固定目标交互结果、表后紧跟分析、相对完整共购图差值 CI 图（组大小可见、百分点标注）、补充统计 JSON 与案例规则；`REPORT_RQ2_RELATION_FEATURE_INTERACTION.md`、`SUPPLEMENT_TABLES.md`、`figure_motif_relative_to_fullgraph.svg`、`cases.json` 等生成并校验。
 - [x] C6 合约测试：TDD 红→绿（最终 `8 passed in 1.40s`），含输入对齐、无测试泄漏阈值、覆盖/命中守恒、配对差、共同难度 vs 相对优势合成对照、固定目标 FE 正确性；独立原始产物复核 `INDEPENDENT_VERIFICATION.json` 全部通过。
-- [ ] C7 证据与交付：脚本/测试/报告/JSON/图已提交并推送；公共 Infra SHA 前后一致；Issue 评论并关闭为 CLOSED（提交与关闭步骤执行后回填）。
+- [x] C7 证据与交付：脚本/测试/报告/JSON/图已提交 `6d23c2baa01f32bcefce22d56dc9691cb06f3376` 并推送；公共 Infra SHA 前后一致（`INFRA_DIFF.txt` 为空）；Issue 评论与关闭见 `COMMENT_RESULT.md` / GitHub issue #1205。
 
 ## 时间线
 
@@ -24,4 +24,5 @@
 - 2026-12-20T13:10:38Z–13:11:05Z（UTC）：正式最终分析运行 exit 0，耗时 24.6s；生成 `results.json`、`thresholds.json`、`alignment_audit.json`、`feature_audit.json`、`cases.json`、`figure_data.json`、`figure_motif_relative_to_fullgraph.svg`；主分析 6/24 Holm 显著、固定目标 3/24 Holm 显著、cases 26 事件。
 - 2026-12-20：渲染 `REPORT_RQ2_RELATION_FEATURE_INTERACTION.md` 与 `SUPPLEMENT_TABLES.md`（report renderer exit 0）；SVG XML 校验通过。
 - 2026-12-20：独立从原始 NPZ/parquet 重算全部 40 组、24 主交互、24 固定目标斜率，`INDEPENDENT_VERIFICATION.json` 全部通过（exit 0，21.2s）。
-- 下一步：提交/推送最终证据与报告；计算并核对 `INFRA_END.sha256`；更新 VERDICT C7；GitHub 评论并关闭 Issue #1205，确认 CLOSED。
+- 2026-12-21：最终证据提交 `6d23c2baa01f32bcefce22d56dc9691cb06f3376` 已推送（local/remote main 同 SHA）；`INFRA_END.sha256` 与 `INFRA_START.sha256` 无差异；准备 GitHub 结果评论并关闭 Issue #1205。
+---
