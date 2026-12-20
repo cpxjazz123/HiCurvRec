@@ -395,7 +395,8 @@ def build_targets(device_name: str) -> dict:
         digest = M.compute_target_digest(
             coords, valid.astype(np.uint8), np.arange(n, dtype=np.int64), header
         )
-        target_path = TARGET_DIR / f"motifgraphsid_target_rq2_{group}.npz"
+        target_slug = "full" if group == "full_graph" else group
+        target_path = TARGET_DIR / f"motifgraphsid_target_rq2_{target_slug}.npz"
         np.savez(
             target_path,
             coords=coords.astype(np.float32),
