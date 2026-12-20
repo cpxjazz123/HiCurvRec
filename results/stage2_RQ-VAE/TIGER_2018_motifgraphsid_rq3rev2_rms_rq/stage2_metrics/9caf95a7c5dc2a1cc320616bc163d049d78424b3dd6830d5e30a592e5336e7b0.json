@@ -1,0 +1,108 @@
+{
+  "schema": "genrec.rq3.hyperbolic_stage2_metrics/1",
+  "arm": "TIGER_2018_motifgraphsid_rq3rev2_rms_rq",
+  "run_id": "stage2_52bfe52ecff5430b818fb512d055c2fd",
+  "stage2_run_id": "stage2_52bfe52ecff5430b818fb512d055c2fd",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_52bfe52ecff5430b818fb512d055c2fd/TIGER_2018_motifgraphsid_rq3rev2_rms_rq/result/item_sids.json",
+  "sid_sha256": "9caf95a7c5dc2a1cc320616bc163d049d78424b3dd6830d5e30a592e5336e7b0",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 5.074156797069919,
+    "L2": 11.182465957921897,
+    "L3": 13.160618242849331
+  },
+  "conditional_g3_bits": 1.9781522849274342,
+  "l3_refinement_gain_bits": 1.9781522849274342,
+  "l1_hard_er": 0.7386565477151623,
+  "l1_positive_hit_rate": 0.26134345228483774,
+  "l1_negative_hit_probability": 0.038481806378631335,
+  "l1_distinct": 46,
+  "distinct_l2_prefixes": 3611,
+  "distinct_l3_triples": 9396,
+  "distinct_full": 9922,
+  "l1_collision": 0.9953638379359,
+  "l2_collision": 0.6360612779681516,
+  "l3_collision": 0.053013505341664935,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    46,
+    245,
+    256
+  ],
+  "max_bucket": [
+    761,
+    51,
+    8
+  ],
+  "max_bucket_by_level": [
+    761,
+    51,
+    8
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      6474,
+      533,
+      308
+    ],
+    "expected_negative_mass_by_level": [
+      953.2713076114554,
+      16.593306285839706,
+      0.5173018971095229
+    ],
+    "positive_hit_rates_by_level": [
+      0.26134345228483774,
+      0.02151622799935411,
+      0.012433392539964476
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.038481806378631335,
+      0.0006698412032068345,
+      2.08825245078929e-05
+    ],
+    "l1_positive_hit_rate": 0.26134345228483774,
+    "l1_negative_hit_probability": 0.038481806378631335,
+    "l1_hard_er": 0.7386565477151623,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.053013505341664935,
+    "raw_unique": 9396,
+    "raw_total": 9922,
+    "structure_loss": 8.447982145298738e-05,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.001690019154921174,
+    "audit_swap_delta": 5.1617505960166454e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "f974f37cfc1f7c8e992a28820208bca2cec24b552a4af138c78b76bf97c2476a",
+    "head_sha256": "90a546394c4a62d6aec36c26c620942a239e6b9e9168f671496957dd5ef1c19b"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "428c2d323165468c373a9fe21cf2b9e571b31db60da8d17e764d368a8f702f86",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; max_bucket_by_level over SID prefixes.",
+  "notes": "RQ3 Experiment 3 Stage2 record written before Stage3: frozen 32-d hyperbolic next-item-ranking tangent target (curvature -1 Lorentz hyperboloid, 24772 events, seed 42) supervising the unchanged v3 RQ-VAE structure readout; internal RQ-VAE/T5 configuration identical to the Euclidean v3 task-fusion arm.",
+  "read_stage3_scores": false
+}
