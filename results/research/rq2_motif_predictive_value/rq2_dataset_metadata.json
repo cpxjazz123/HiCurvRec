@@ -1,0 +1,36 @@
+{
+  "schema": "genrec.rq2_motif_predictive_value.dataset/1",
+  "train_path": "results/stage0_build_parquet_2018/train.parquet",
+  "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_path": "results/stage0_build_parquet_2018/valid.parquet",
+  "valid_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "test_path": "results/stage0_build_parquet_2018/test.parquet",
+  "test_sha256": "d878decb22c1d289a197575f0c87c0ace11ba4dbcd90a5128a4c177e32c3d557",
+  "second_order": 0.5,
+  "view_dim": 32,
+  "seed": 42,
+  "nodes": 9922,
+  "prefix_edges": 95175,
+  "catalog_size": 9913,
+  "common_valid_items": 9416,
+  "motif_valid_items": {
+    "P4": 9885,
+    "K1,3": 9883,
+    "C4": 9416
+  },
+  "full_valid_items": 9885,
+  "train_events": 24465,
+  "valid_events": 24195,
+  "test_events": 24106,
+  "protocol": {
+    "epochs": 500,
+    "batch_size": 2048,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "candidate_weight_decay": 0.1,
+    "view_normalize": true,
+    "fuse_normalize": true,
+    "seed": 42,
+    "loss": "full_catalog_euclidean_cross_entropy"
+  }
+}

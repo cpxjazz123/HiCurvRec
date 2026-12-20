@@ -1,0 +1,47 @@
+{
+  "schema": "genrec.rq2_motif_predictive_value.arm/1",
+  "arm": "full_graph",
+  "label": "完整共购图",
+  "views": [
+    "full_graph"
+  ],
+  "uniform_attention": false,
+  "device": "cuda:1",
+  "epochs": 500,
+  "batch_size": 2048,
+  "lr": 0.001,
+  "seed": 42,
+  "initial_loss": 9.190886656443277,
+  "final_loss": 6.287563443183899,
+  "wall_time_s": 12.054198265075684,
+  "parameter_count": 318273,
+  "splits": {
+    "train": {
+      "n_events": 24465,
+      "recall_at_1": 0.07361536889433885,
+      "recall_at_5": 0.16398937257306356,
+      "recall_at_10": 0.22767218475372983,
+      "hits_at_1": 1801,
+      "hits_at_5": 4012,
+      "hits_at_10": 5570
+    },
+    "valid": {
+      "n_events": 24195,
+      "recall_at_1": 0.041909485430874145,
+      "recall_at_5": 0.07472618309568092,
+      "recall_at_10": 0.09497830130192189,
+      "hits_at_1": 1014,
+      "hits_at_5": 1808,
+      "hits_at_10": 2298
+    },
+    "test": {
+      "n_events": 24106,
+      "recall_at_1": 0.03268895710611466,
+      "recall_at_5": 0.05886501285986891,
+      "recall_at_10": 0.07566580934207251,
+      "hits_at_1": 788,
+      "hits_at_5": 1419,
+      "hits_at_10": 1824
+    }
+  }
+}

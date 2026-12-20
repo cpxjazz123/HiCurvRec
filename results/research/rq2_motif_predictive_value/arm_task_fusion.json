@@ -1,0 +1,49 @@
+{
+  "schema": "genrec.rq2_motif_predictive_value.arm/1",
+  "arm": "task_fusion",
+  "label": "多模体任务导向融合",
+  "views": [
+    "P4",
+    "K1,3",
+    "C4"
+  ],
+  "uniform_attention": false,
+  "device": "cuda:3",
+  "epochs": 500,
+  "batch_size": 2048,
+  "lr": 0.001,
+  "seed": 42,
+  "initial_loss": 9.190245707829794,
+  "final_loss": 5.935698429743449,
+  "wall_time_s": 14.599023818969727,
+  "parameter_count": 320387,
+  "splits": {
+    "train": {
+      "n_events": 24465,
+      "recall_at_1": 0.08199468628653178,
+      "recall_at_5": 0.19615777641528714,
+      "recall_at_10": 0.2773758430410791,
+      "hits_at_1": 2006,
+      "hits_at_5": 4799,
+      "hits_at_10": 6786
+    },
+    "valid": {
+      "n_events": 24195,
+      "recall_at_1": 0.04314941103533788,
+      "recall_at_5": 0.07910725356478611,
+      "recall_at_10": 0.0992353792105807,
+      "hits_at_1": 1044,
+      "hits_at_5": 1914,
+      "hits_at_10": 2401
+    },
+    "test": {
+      "n_events": 24106,
+      "recall_at_1": 0.03443126192649133,
+      "recall_at_5": 0.06293039077408114,
+      "recall_at_10": 0.0795237700157637,
+      "hits_at_1": 830,
+      "hits_at_5": 1517,
+      "hits_at_10": 1917
+    }
+  }
+}

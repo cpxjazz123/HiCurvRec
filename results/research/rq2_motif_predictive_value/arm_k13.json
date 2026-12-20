@@ -1,0 +1,47 @@
+{
+  "schema": "genrec.rq2_motif_predictive_value.arm/1",
+  "arm": "k13",
+  "label": "三叶星形 K1,3",
+  "views": [
+    "K1,3"
+  ],
+  "uniform_attention": false,
+  "device": "cuda:3",
+  "epochs": 500,
+  "batch_size": 2048,
+  "lr": 0.001,
+  "seed": 42,
+  "initial_loss": 9.19458556175232,
+  "final_loss": 6.423188289006551,
+  "wall_time_s": 12.17343282699585,
+  "parameter_count": 318273,
+  "splits": {
+    "train": {
+      "n_events": 24465,
+      "recall_at_1": 0.05853259758839158,
+      "recall_at_5": 0.13635806253832006,
+      "recall_at_10": 0.18757408542816267,
+      "hits_at_1": 1432,
+      "hits_at_5": 3336,
+      "hits_at_10": 4589
+    },
+    "valid": {
+      "n_events": 24195,
+      "recall_at_1": 0.03893366398016119,
+      "recall_at_5": 0.069105187022112,
+      "recall_at_10": 0.0833230006199628,
+      "hits_at_1": 942,
+      "hits_at_5": 1672,
+      "hits_at_10": 2016
+    },
+    "test": {
+      "n_events": 24106,
+      "recall_at_1": 0.029992532979341242,
+      "recall_at_5": 0.05413589977598938,
+      "recall_at_10": 0.06682983489587654,
+      "hits_at_1": 723,
+      "hits_at_5": 1305,
+      "hits_at_10": 1611
+    }
+  }
+}
