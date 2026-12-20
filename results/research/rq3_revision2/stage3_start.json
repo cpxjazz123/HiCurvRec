@@ -1,0 +1,88 @@
+{
+  "started": true,
+  "pid": 2255979,
+  "launched_at": 1797761643.5319502,
+  "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_motifgraphsid_rq3rev2_rms_rq.py",
+  "cwd": "/fs04/ar57/wenyu/GeneRec/stage3_T5Train",
+  "variant": "TIGER_2018_motifgraphsid_rq3rev2_rms_rq",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_52bfe52ecff5430b818fb512d055c2fd/TIGER_2018_motifgraphsid_rq3rev2_rms_rq/result/item_sids.json",
+  "stage2_run_id": "stage2_52bfe52ecff5430b818fb512d055c2fd",
+  "archive_binding": {
+    "allow": true,
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_52bfe52ecff5430b818fb512d055c2fd/TIGER_2018_motifgraphsid_rq3rev2_rms_rq/result/archive_binding.json",
+    "sha256": "485b143a3950896723ef39d5652ab8db9188d0b96f7ff11dabdfc62f3763987c"
+  },
+  "layer_record": {
+    "passed": false,
+    "report": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3rev2_rms_rq/stage2_metrics/9caf95a7c5dc2a1cc320616bc163d049d78424b3dd6830d5e30a592e5336e7b0.json",
+    "reason": "manual layer record belongs to another SID"
+  },
+  "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3rev2_rms_rq/logs/_stage3_run.log",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3rev2_rms_rq/logs/_stage3_launcher.log",
+  "harness": "/fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_motifgraphsid_rq3rev2_rms_rq.py",
+  "mode": "ddp",
+  "gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "visible_count": 4,
+    "required": 4,
+    "mode": "ddp",
+    "entrypoint_supports_single_gpu": true
+  },
+  "collision": 0.053013505341664935,
+  "collision_gate_waived": false,
+  "sid_quality": {
+    "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_52bfe52ecff5430b818fb512d055c2fd/TIGER_2018_motifgraphsid_rq3rev2_rms_rq/result/item_sids.json",
+    "allow": true,
+    "reason": "collision 0.0530 < 0.40; measured quantisation error 0.047 (band 0.035-0.100) and effective rank 4.80 (limit 8.0)",
+    "collision": 0.053013505341664935,
+    "quant_error": 0.04707406091488218,
+    "effective_rank": 4.804424638574527,
+    "warnings": [],
+    "limits": {
+      "collision": 0.4,
+      "quant_error": [
+        0.035,
+        0.1
+      ],
+      "effective_rank": 8.0
+    }
+  },
+  "protocol": {
+    "trainer": "/fs04/ar57/wenyu/GeneRec/stage3_T5Train/train_HG-Rec.py",
+    "expected": {
+      "NUM_EPOCHS": "150",
+      "NO_EVAL": "True",
+      "SKIP_TEST": "False",
+      "SEED": "42",
+      "BEAM_SIZE": "20"
+    },
+    "found": {
+      "NUM_EPOCHS": "150",
+      "NO_EVAL": "True",
+      "SKIP_TEST": "False",
+      "SEED": "42",
+      "BEAM_SIZE": "20"
+    },
+    "mismatched": {},
+    "early_stop_present": false,
+    "ok": true
+  },
+  "deterministic": true,
+  "nondeterministic_opt_out": false,
+  "bootstrap_version": "issue987.v1",
+  "bootstrap_env_sha256": "e176678eab4ca140d89fbf7891a1ed2c20e8341ea04b3021337cdea780b5d032"
+}
