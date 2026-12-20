@@ -1,0 +1,31 @@
+{
+  "schema": "genrec.rq3.round147_geometry.verdict/1",
+  "round": 147,
+  "mechanism": "angular_isotropy_plus_decoupled_bounded_radius",
+  "required_orderings": ["D > C > B > A", "D > B > C > A"],
+  "observed_ordering_descending": ["A", "D", "C", "B"],
+  "required_orderings_satisfied": false,
+  "group_r10": {
+    "A": 0.09962861295010496,
+    "B": 0.09321007589213628,
+    "C": 0.09656063297271113,
+    "D": 0.09700468270628129
+  },
+  "group_stage2_sid_sha256": {
+    "B": "268923db9d77cdf203258f53a6eacc910d4c192fcfd94807caad92fe9965130c",
+    "C": "c7463a646f77f40bdfb45cf64859d44f58152bbd06f1553c896e308a053b84e7",
+    "D": "8b8e3bc7cad1a02ba863cf06e452be0d8665147d92482a01262b6093ae252dc9"
+  },
+  "group_stage2_run_ids": {
+    "B": "stage2_0f4fddf533364f8c94dda6c031b20e2e",
+    "C": "stage2_d14c7bb392ac43fba9a8df23af1ec7db",
+    "D": "stage2_2578d0d7cdac40dda7755eea6c532186"
+  },
+  "stage4_root_relative": {
+    "B": "results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_r147_B_rq/TIGER_2018_motifgraphsid_v3_rq/9400fc632b0d_5ac79efa7647",
+    "C": "results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_r147_C_rq/TIGER_2018_motifgraphsid_v3_rq/d4850c76fe39_5ac79efa7647",
+    "D": "results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_r147_D_rq/TIGER_2018_motifgraphsid_v3_rq/a01deab661ef_5ac79efa7647"
+  },
+  "diagnosis": "Angular isotropy prevented direction collapse (effrank 30.2-31.4, mean cos 0.0044-0.0430, overlap@10 0.36-0.43) and restored the internal ordering D > C > B. D (0.0970047) remains 0.2624pp below fixed A (0.0996286). Fixed A retains much stronger coarse L1 prefix sharing (49 L1 codes, L1 Hard ER 0.7997) while B-D disperse to 213-244 L1 codes and show large negative validation L1 prefix deltas (-11.3 to -13.2pp); full radial freedom also hurt B/C ranking relative to Round 143 unit-norm angular-isotropic targets.",
+  "next_hypothesis": "Round 148 should add an explicit radial anchor regularization toward unit radius on top of angular isotropy and decoupled bounded radius, so radial deviations are admitted only when driven by the multigranularity relation signal; B/C should recover unit-norm quality while D retains relation-driven radial structure, aiming for D > C > B > A or D > B > C > A."
+}
