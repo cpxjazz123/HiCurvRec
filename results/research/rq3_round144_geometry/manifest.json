@@ -1,0 +1,112 @@
+{
+  "schema": "genrec.rq3.round144_geometry.manifest/1",
+  "dataset": "Amazon_2018_Instruments",
+  "mechanism": "scale_free_log_ratio_multigranularity_relation_order",
+  "mechanism_definition": "Keep round-143 fixed-weight isotropic tangent second-moment regularization L_iso = D*||Z^T Z/N - I_D||_F^2 (weight 1.0) for B-D. Replace the C/D raw-distance relation loss with a scale-free log-ratio ordering loss mean over levels 1..5 of softplus(log((d_fine+eps)/(d_coarse+eps))) + softplus(log((d_coarse+eps)/(d_inter+eps))), eps=1e-6, over the same train-only 512 pairs per class per level at fixed weight 1.0. B has no relation supervision; A fixed baseline is reused.",
+  "mechanism_script": "tools/research/rq3_round144_geometry.py",
+  "mechanism_tests": "tools/research/tests/test_rq3_round144_geometry.py",
+  "fixed_reference_group_A": {
+    "arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+    "stage2_run_id": "stage2_56d6cc2e81b9478e8c6f2a591f14d5ff",
+    "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+    "target_path": "results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz",
+    "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_A_rq/logs/Amazon_2018_Instruments/Dec-20-2026_22-59-35/test_final.json",
+    "R@5": 0.07996932020022607,
+    "R@10": 0.09962861295010496,
+    "NDCG@5": 0.066939568257732,
+    "NDCG@10": 0.0732016657969051,
+    "full_hits": 2468,
+    "evidence": "results/research/rq3_multigranularity_exp3/STAGE3_RESULTS.json",
+    "reused_fixed_baseline": true
+  },
+  "groups": {
+    "B": {
+      "space": "hyperbolic",
+      "relation_supervision": false,
+      "label": "B: Hyperbolic + next-item ranking",
+      "target_path": "results/research/rq3_round144_geometry/targets/rq3r144_B_target.npz",
+      "target_stats_path": "results/research/rq3_round144_geometry/targets/rq3r144_B_stats.json",
+      "target_sha256": "3a6c5ecc52dfcec4d30b6191e38d989290808e809ae2a7f81494a5baa2280b55",
+      "target_digest": "cf2ff5af91b957ffbbba5552f6de5c4b2cf5ccd6566f73a7c4160efb7937c415",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r144_B_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r144_B_rq",
+      "target_test_top10": 0.07877780929610569,
+      "target_effective_rank": 31.954822572645117,
+      "target_wall_time_s": 120.04835629463196
+    },
+    "C": {
+      "space": "euclidean",
+      "relation_supervision": true,
+      "label": "C: Euclidean + next-item ranking + multigranularity relation",
+      "target_path": "results/research/rq3_round144_geometry/targets/rq3r144_C_target.npz",
+      "target_stats_path": "results/research/rq3_round144_geometry/targets/rq3r144_C_stats.json",
+      "target_sha256": "582d290d25074aa9814a7aea8005936065e39b724e741031a8e10720a405d58f",
+      "target_digest": "748eadd93ff395ffd4da68f5a4304e9b21180bc9957a3411ce72ad8a4a41e9ec",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r144_C_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r144_C_rq",
+      "target_test_top10": 0.0763058718644892,
+      "target_effective_rank": 31.140848829534658,
+      "target_wall_time_s": 62.255211353302,
+      "relation_loss_initial": 1.2913137857730572,
+      "relation_loss_final": 1.335232477921706
+    },
+    "D": {
+      "space": "hyperbolic",
+      "relation_supervision": true,
+      "label": "D: Hyperbolic + next-item ranking + multigranularity relation",
+      "target_path": "results/research/rq3_round144_geometry/targets/rq3r144_D_target.npz",
+      "target_stats_path": "results/research/rq3_round144_geometry/targets/rq3r144_D_stats.json",
+      "target_sha256": "97171b482ec9351d9e67092fe03f147534ae7ac5dc6a384cf876b3755ece5d85",
+      "target_digest": "288098a631c6a5a5bd273b54bfb103b271e27579625dca74e533550f837730d6",
+      "stage2_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_r144_D_rq",
+      "stage2_arm": "TIGER_2018_motifgraphsid_r144_D_rq",
+      "target_test_top10": 0.07857519147384204,
+      "target_effective_rank": 31.76734393527727,
+      "target_wall_time_s": 217.17694926261902,
+      "relation_loss_initial": 1.297294176541842,
+      "relation_loss_final": 1.3228379212892973
+    }
+  },
+  "relation_loss_contract": {
+    "weight": 1.0,
+    "pair_samples_per_class_per_level": 512,
+    "rng_seed": 42,
+    "levels": [1, 2, 3, 4, 5],
+    "log_ratio_eps": 1e-6,
+    "source_split": "train",
+    "loss_definition": "mean over levels 1..5 of softplus(log((d_fine+eps)/(d_coarse+eps))) + softplus(log((d_coarse+eps)/(d_inter+eps))) with eps=1e-6 on independently sampled class pairs; all labels from training interactions only"
+  },
+  "state_fields": {
+    "full_result_definition": "The precomputed 1000-epoch Stage2 model state (rqvae_best.pth and motifgraphsid_head.pth) plus frozen item SIDs and exported head summary are the state carried into Stage3; no test-time state update is allowed.",
+    "quantizer": "Frozen RQ-VAE codebooks and learned readout head from the single deterministic Stage2 run; Stage3 consumes only exported item_sids.json/SIDs.",
+    "candidate_representation": "Frozen 32-dimensional unit-norm fused motif directions and candidate weight matrix learned in the single deterministic Stage2 run; Stage3 does not update item coordinates.",
+    "state_dict_boundary": "Only the current run workspace source snapshot and target binding are used; Stage2 checkpoints are immutable after Stage2 completion and Stage3 reads them read-only."
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "epochs": 1000,
+    "seed": 42,
+    "base_tree": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq",
+    "per_tree_changes": [
+      "ARM_NAME and guard string",
+      "TARGET_REL/TARGET_SHA256/TARGET_DIGEST binding the group frozen rq3r144 target",
+      "test_trainer_wiring ARM_NAME identity"
+    ]
+  },
+  "stage3_protocol": {
+    "entry": "mcp__stage3_start with frozen stage3_T5Train/train_HG-Rec.py",
+    "epochs": 150,
+    "seed": 42,
+    "beam_size": 20,
+    "all_groups_identical": true
+  },
+  "candidate_tree_tests": {
+    "B": "18 passed in 156.21s",
+    "C": "18 passed in 156.17s",
+    "D": "18 passed in 156.11s"
+  },
+  "mechanism_tdd": {
+    "red": "ImportError: rq3_round144_geometry missing (round144_tdd_red.txt)",
+    "green": "4 passed in 1.92s"
+  }
+}
