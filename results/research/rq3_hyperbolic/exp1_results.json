@@ -1,0 +1,386 @@
+{
+  "schema": "genrec.rq3.experiment1_multigranularity/1",
+  "dataset": "Amazon_2018_Instruments",
+  "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "test_sha256": "d878decb22c1d289a197575f0c87c0ace11ba4dbcd90a5128a4c177e32c3d557",
+  "protocol": {
+    "n_items_catalog": 9922,
+    "min_source_support": 10,
+    "transition_counting": "each user's last training row history + target, consecutive ordered pairs counted once",
+    "n_transitions": 131837,
+    "n_users": 24772,
+    "next_item_distribution": "P(j|i)=N(i->j)/sum_k N(i->k)",
+    "distance": "D_pred(i,j)=sqrt(JS(P_i,P_j)), natural log base",
+    "clustering": "scipy average-linkage hierarchical clustering on exact JSD distance; fcluster distance cuts",
+    "distance_thresholds": [
+      0.83,
+      0.828,
+      0.825,
+      0.82,
+      0.81,
+      0.8
+    ],
+    "similarity_thresholds": [
+      0.17000000000000004,
+      0.17200000000000004,
+      0.17500000000000004,
+      0.18000000000000005,
+      0.18999999999999995,
+      0.19999999999999996
+    ],
+    "reference_items": 3087,
+    "reference_coverage_of_catalog": 0.31112678895383994,
+    "reference_items_with_target_support": 3087,
+    "support_quantiles": {
+      "min": 1,
+      "p50": 6.0,
+      "p90": 25.0,
+      "max": 1210
+    }
+  },
+  "levels": [
+    {
+      "level": 0,
+      "js_distance_threshold": 0.83,
+      "similarity_threshold": 0.17000000000000004,
+      "n_clusters": 13,
+      "n_nonsingleton_clusters": 13,
+      "mean_cluster_size_all": 237.46153846153845,
+      "mean_cluster_size_nonsingleton": 237.46153846153845,
+      "max_cluster_size": 2564,
+      "n_within_cluster_pairs": 6631720,
+      "mean_intra_similarity": 0.18886511381125995,
+      "pair_weighted_intra_similarity": 0.17346871619044996,
+      "mean_branching_all_parents": null,
+      "mean_branching_split_parents_only": null,
+      "n_parent_clusters": null,
+      "fraction_parents_that_split": null
+    },
+    {
+      "level": 1,
+      "js_distance_threshold": 0.828,
+      "similarity_threshold": 0.17200000000000004,
+      "n_clusters": 49,
+      "n_nonsingleton_clusters": 49,
+      "mean_cluster_size_all": 63.0,
+      "mean_cluster_size_nonsingleton": 63.0,
+      "max_cluster_size": 1733,
+      "n_within_cluster_pairs": 3197604,
+      "mean_intra_similarity": 0.19076993128594202,
+      "pair_weighted_intra_similarity": 0.1757909245343685,
+      "mean_branching_all_parents": 3.769230769230769,
+      "mean_branching_split_parents_only": 7.0,
+      "n_parent_clusters": 13,
+      "fraction_parents_that_split": 0.46153846153846156
+    },
+    {
+      "level": 2,
+      "js_distance_threshold": 0.825,
+      "similarity_threshold": 0.17500000000000004,
+      "n_clusters": 104,
+      "n_nonsingleton_clusters": 104,
+      "mean_cluster_size_all": 29.682692307692307,
+      "mean_cluster_size_nonsingleton": 29.682692307692307,
+      "max_cluster_size": 870,
+      "n_within_cluster_pairs": 929046,
+      "mean_intra_similarity": 0.19355512880851797,
+      "pair_weighted_intra_similarity": 0.1809553507439244,
+      "mean_branching_all_parents": 2.122448979591837,
+      "mean_branching_split_parents_only": 3.619047619047619,
+      "n_parent_clusters": 49,
+      "fraction_parents_that_split": 0.42857142857142855
+    },
+    {
+      "level": 3,
+      "js_distance_threshold": 0.82,
+      "similarity_threshold": 0.18000000000000005,
+      "n_clusters": 202,
+      "n_nonsingleton_clusters": 202,
+      "mean_cluster_size_all": 15.282178217821782,
+      "mean_cluster_size_nonsingleton": 15.282178217821782,
+      "max_cluster_size": 484,
+      "n_within_cluster_pairs": 325520,
+      "mean_intra_similarity": 0.20132284585805188,
+      "pair_weighted_intra_similarity": 0.18890273333635868,
+      "mean_branching_all_parents": 1.9423076923076923,
+      "mean_branching_split_parents_only": 2.814814814814815,
+      "n_parent_clusters": 104,
+      "fraction_parents_that_split": 0.5192307692307693
+    },
+    {
+      "level": 4,
+      "js_distance_threshold": 0.81,
+      "similarity_threshold": 0.18999999999999995,
+      "n_clusters": 411,
+      "n_nonsingleton_clusters": 402,
+      "mean_cluster_size_all": 7.510948905109489,
+      "mean_cluster_size_nonsingleton": 7.656716417910448,
+      "max_cluster_size": 212,
+      "n_within_cluster_pairs": 95818,
+      "mean_intra_similarity": 0.21208637027949032,
+      "pair_weighted_intra_similarity": 0.20309949708484065,
+      "mean_branching_all_parents": 2.0346534653465347,
+      "mean_branching_split_parents_only": 2.7563025210084033,
+      "n_parent_clusters": 202,
+      "fraction_parents_that_split": 0.5891089108910891
+    },
+    {
+      "level": 5,
+      "js_distance_threshold": 0.8,
+      "similarity_threshold": 0.19999999999999996,
+      "n_clusters": 768,
+      "n_nonsingleton_clusters": 694,
+      "mean_cluster_size_all": 4.01953125,
+      "mean_cluster_size_nonsingleton": 4.3414985590778095,
+      "max_cluster_size": 154,
+      "n_within_cluster_pairs": 43144,
+      "mean_intra_similarity": 0.2201666516172483,
+      "pair_weighted_intra_similarity": 0.21347757839889092,
+      "mean_branching_all_parents": 1.8686131386861313,
+      "mean_branching_split_parents_only": 2.767326732673267,
+      "n_parent_clusters": 411,
+      "fraction_parents_that_split": 0.49148418491484186
+    }
+  ],
+  "user_half_stability": {
+    "split": "deterministic 50/50 split of users (seed 42)",
+    "min_support_each_half": 3,
+    "n_common_items": 3024,
+    "pair_distance_spearman_halves": 0.0935510056545651,
+    "pair_distance_sample_size": 300000,
+    "levels": [
+      {
+        "level": 0,
+        "js_distance_threshold": 0.83,
+        "k_level_main_subset": 13,
+        "k_level_half_a_actual": 13,
+        "k_level_half_b_actual": 13,
+        "ari_half_a_vs_half_b": 0.00517399259582458,
+        "nmi_half_a_vs_half_b": -0.0015401420280317809,
+        "ari_half_a_vs_main_subset": 0.048756415166132626,
+        "nmi_half_a_vs_main_subset": 0.019485300606876615,
+        "ari_half_b_vs_main_subset": 0.17719252315012646,
+        "nmi_half_b_vs_main_subset": 0.13373487069872994
+      },
+      {
+        "level": 1,
+        "js_distance_threshold": 0.828,
+        "k_level_main_subset": 49,
+        "k_level_half_a_actual": 49,
+        "k_level_half_b_actual": 49,
+        "ari_half_a_vs_half_b": 0.1456181350298575,
+        "nmi_half_a_vs_half_b": 0.07189387387649766,
+        "ari_half_a_vs_main_subset": 0.28002020993433874,
+        "nmi_half_a_vs_main_subset": 0.18207859806360466,
+        "ari_half_b_vs_main_subset": 0.27407332423634617,
+        "nmi_half_b_vs_main_subset": 0.18618726765691865
+      },
+      {
+        "level": 2,
+        "js_distance_threshold": 0.825,
+        "k_level_main_subset": 104,
+        "k_level_half_a_actual": 104,
+        "k_level_half_b_actual": 104,
+        "ari_half_a_vs_half_b": 0.061280838239242096,
+        "nmi_half_a_vs_half_b": 0.06290684923901381,
+        "ari_half_a_vs_main_subset": 0.1851444085311995,
+        "nmi_half_a_vs_main_subset": 0.2021726634924489,
+        "ari_half_b_vs_main_subset": 0.1535922704056429,
+        "nmi_half_b_vs_main_subset": 0.20678981063293142
+      },
+      {
+        "level": 3,
+        "js_distance_threshold": 0.82,
+        "k_level_main_subset": 202,
+        "k_level_half_a_actual": 202,
+        "k_level_half_b_actual": 202,
+        "ari_half_a_vs_half_b": 0.06318288657523889,
+        "nmi_half_a_vs_half_b": 0.060712434978497785,
+        "ari_half_a_vs_main_subset": 0.17119300982115096,
+        "nmi_half_a_vs_main_subset": 0.23196972787980452,
+        "ari_half_b_vs_main_subset": 0.13945335048158042,
+        "nmi_half_b_vs_main_subset": 0.2206803638617256
+      },
+      {
+        "level": 4,
+        "js_distance_threshold": 0.81,
+        "k_level_main_subset": 411,
+        "k_level_half_a_actual": 411,
+        "k_level_half_b_actual": 411,
+        "ari_half_a_vs_half_b": 0.04724738670915433,
+        "nmi_half_a_vs_half_b": 0.047556824581610764,
+        "ari_half_a_vs_main_subset": 0.12952092903739212,
+        "nmi_half_a_vs_main_subset": 0.22038077022997613,
+        "ari_half_b_vs_main_subset": 0.12830664873820366,
+        "nmi_half_b_vs_main_subset": 0.2117276144192767
+      },
+      {
+        "level": 5,
+        "js_distance_threshold": 0.8,
+        "k_level_main_subset": 768,
+        "k_level_half_a_actual": 768,
+        "k_level_half_b_actual": 768,
+        "ari_half_a_vs_half_b": 0.028759699412277986,
+        "nmi_half_a_vs_half_b": 0.031080507371279622,
+        "ari_half_a_vs_main_subset": 0.10536496053352216,
+        "nmi_half_a_vs_main_subset": 0.1850987396388082,
+        "ari_half_b_vs_main_subset": 0.10239566513151553,
+        "nmi_half_b_vs_main_subset": 0.17733325605399256
+      }
+    ]
+  },
+  "heldout_consistency": {
+    "validation": {
+      "n_events_in_reference": 13198,
+      "levels": [
+        {
+          "level": 0,
+          "js_distance_threshold": 0.83,
+          "same_cluster_rate": 0.8889983330807698,
+          "chance_rate": 0.8339732693568007,
+          "lift_over_chance": 1.0659794093477444,
+          "n_same_cluster_events": 11733
+        },
+        {
+          "level": 1,
+          "js_distance_threshold": 0.828,
+          "same_cluster_rate": 0.6468404303682376,
+          "chance_rate": 0.5002875010267688,
+          "lift_over_chance": 1.292937419065417,
+          "n_same_cluster_events": 8537
+        },
+        {
+          "level": 2,
+          "js_distance_threshold": 0.825,
+          "same_cluster_rate": 0.41968480072738296,
+          "chance_rate": 0.263579493474159,
+          "lift_over_chance": 1.5922513363829964,
+          "n_same_cluster_events": 5539
+        },
+        {
+          "level": 3,
+          "js_distance_threshold": 0.82,
+          "same_cluster_rate": 0.2985300803151993,
+          "chance_rate": 0.17055727583755234,
+          "lift_over_chance": 1.7503215787729567,
+          "n_same_cluster_events": 3940
+        },
+        {
+          "level": 4,
+          "js_distance_threshold": 0.81,
+          "same_cluster_rate": 0.22253371722988333,
+          "chance_rate": 0.11760378793381399,
+          "lift_over_chance": 1.892232564440209,
+          "n_same_cluster_events": 2937
+        },
+        {
+          "level": 5,
+          "js_distance_threshold": 0.8,
+          "same_cluster_rate": 0.18510380360660705,
+          "chance_rate": 0.09403123549764313,
+          "lift_over_chance": 1.9685352705085604,
+          "n_same_cluster_events": 2443
+        }
+      ]
+    },
+    "test": {
+      "n_events_in_reference": 12262,
+      "levels": [
+        {
+          "level": 0,
+          "js_distance_threshold": 0.83,
+          "same_cluster_rate": 0.8864785516229,
+          "chance_rate": 0.8359612562248995,
+          "lift_over_chance": 1.0604301874301336,
+          "n_same_cluster_events": 10870
+        },
+        {
+          "level": 1,
+          "js_distance_threshold": 0.828,
+          "same_cluster_rate": 0.6357038003588321,
+          "chance_rate": 0.49535237697909773,
+          "lift_over_chance": 1.2833365295139318,
+          "n_same_cluster_events": 7795
+        },
+        {
+          "level": 2,
+          "js_distance_threshold": 0.825,
+          "same_cluster_rate": 0.3956940140270755,
+          "chance_rate": 0.25269654196325375,
+          "lift_over_chance": 1.5658861453063173,
+          "n_same_cluster_events": 4852
+        },
+        {
+          "level": 3,
+          "js_distance_threshold": 0.82,
+          "same_cluster_rate": 0.27442505300929704,
+          "chance_rate": 0.15953781862808802,
+          "lift_over_chance": 1.720125393271374,
+          "n_same_cluster_events": 3365
+        },
+        {
+          "level": 4,
+          "js_distance_threshold": 0.81,
+          "same_cluster_rate": 0.19507421301582123,
+          "chance_rate": 0.10430196220660526,
+          "lift_over_chance": 1.8702832515212982,
+          "n_same_cluster_events": 2392
+        },
+        {
+          "level": 5,
+          "js_distance_threshold": 0.8,
+          "same_cluster_rate": 0.15649975534170607,
+          "chance_rate": 0.08173805076415513,
+          "lift_over_chance": 1.914649956521063,
+          "n_same_cluster_events": 1919
+        }
+      ]
+    },
+    "training_reference_events": {
+      "levels": [
+        {
+          "level": 0,
+          "js_distance_threshold": 0.83,
+          "same_cluster_rate_weighted": 0.8910786880500994,
+          "n_weighted_events": 76009
+        },
+        {
+          "level": 1,
+          "js_distance_threshold": 0.828,
+          "same_cluster_rate_weighted": 0.6508966043494849,
+          "n_weighted_events": 76009
+        },
+        {
+          "level": 2,
+          "js_distance_threshold": 0.825,
+          "same_cluster_rate_weighted": 0.3997816048099567,
+          "n_weighted_events": 76009
+        },
+        {
+          "level": 3,
+          "js_distance_threshold": 0.82,
+          "same_cluster_rate_weighted": 0.2796774066228999,
+          "n_weighted_events": 76009
+        },
+        {
+          "level": 4,
+          "js_distance_threshold": 0.81,
+          "same_cluster_rate_weighted": 0.20241024089252588,
+          "n_weighted_events": 76009
+        },
+        {
+          "level": 5,
+          "js_distance_threshold": 0.8,
+          "same_cluster_rate_weighted": 0.16741438513860202,
+          "n_weighted_events": 76009
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "cluster_npz": "results/research/rq3_hyperbolic/exp1_clusters.npz",
+    "cluster_npz_sha256": "4c6532838ddf2fb65eeeea93e7d71a63f2619fd66685e5b4b99976c3ff8c72a8",
+    "distance_matrix_note": "exact JSD distance matrix is recomputable from the script; not stored in git"
+  }
+}
