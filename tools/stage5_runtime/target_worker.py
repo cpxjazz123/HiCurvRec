@@ -33,6 +33,7 @@ pin_deterministic_environment()
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
 
 _V3_TREE = _REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_motifgraphsid_v3_det_rq"
 if str(_V3_TREE) not in sys.path:
@@ -40,7 +41,7 @@ if str(_V3_TREE) not in sys.path:
 import motifgraphsid as M  # noqa: E402
 
 VIEW_DIM = int(M.VIEW_DIM)
-SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E", "F": "F"}
+SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E", "F": "F", "G": "G"}
 
 RELATION_POOLS_REL = Path(
     "results/research/rq2_multigranularity_geometry/relation_supervision_pools.npz"
@@ -66,6 +67,33 @@ RELATION_RNG_SEED = 42
 RELATION_GRAD_CLIP_NORM = 1.0
 RELATION_LOSS_WEIGHT = 1.0
 RELATION_GEOMETRY = "euclidean"
+
+CONTINUOUS_SUPERVISION_REL = Path(
+    "results/research/motifgraphsid/continuous_relation_supervision"
+    "/relation_continuous_similarity.npz"
+)
+CONTINUOUS_METADATA_REL = Path(
+    "results/research/motifgraphsid/continuous_relation_supervision"
+    "/metadata.json"
+)
+CONTINUOUS_MANIFEST_REL = Path(
+    "results/research/motifgraphsid/continuous_relation_supervision"
+    "/manifest.json"
+)
+CONTINUOUS_FILE_SHA256 = (
+    "13bf2cb4cfdf458913ab42b210ecdefea89f37cf86d9d1b1477bfdb6b551dfc2"
+)
+CONTINUOUS_SIMILARITY_SHA256 = (
+    "e40487da4ad9e32f1d44680821650d19f8dd228c41ade27ef45fcf59f0a995fd"
+)
+CONTINUOUS_METADATA_SHA256 = (
+    "be02de99ab1fb406a27d25f6a5698167e565974a6c13b99003143ee275db5bb3"
+)
+CONTINUOUS_MANIFEST_SHA256 = (
+    "56f83fbdc40d73b591ed3a03d1c0d3e6678a07a3cde02efd2e911b5ea5f9b313"
+)
+CONTINUOUS_PAIR_SAMPLES = 512 * 3 * 5
+CONTINUOUS_GEOMETRY = "euclidean"
 
 
 def relation_update_schedule(
@@ -150,6 +178,280 @@ def load_relation_supervision_pools(repo: Path) -> dict:
         "manifest_sha256": sha256_file(manifest_path),
         "metadata": metadata,
         "manifest": manifest,
+    }
+
+
+def load_continuous_relation_supervision(repo: Path) -> dict:
+    """Load and exact-verify the frozen continuous JS similarity artifact."""
+    from tools.research.continuous_relation_supervision import (
+        SCHEMA,
+        load_continuous_supervision,
+    )
+    from tools.research.rq2_multigranularity_geometry import load_hierarchy
+
+    repo = Path(repo)
+    path = repo / CONTINUOUS_SUPERVISION_REL
+    metadata_path = repo / CONTINUOUS_METADATA_REL
+    manifest_path = repo / CONTINUOUS_MANIFEST_REL
+    for label, item in (
+        ("continuous similarity", path),
+        ("continuous metadata", metadata_path),
+        ("continuous manifest", manifest_path),
+    ):
+        if not item.is_file():
+            raise FileNotFoundError(f"Stage5: {label} missing: {item}")
+    file_sha = sha256_file(path)
+    metadata_sha = sha256_file(metadata_path)
+    manifest_sha = sha256_file(manifest_path)
+    if file_sha != CONTINUOUS_FILE_SHA256:
+        raise RuntimeError(
+            "Stage5: continuous similarity file sha256 mismatch: "
+            f"{file_sha} != {CONTINUOUS_FILE_SHA256}"
+        )
+    if metadata_sha != CONTINUOUS_METADATA_SHA256:
+        raise RuntimeError(
+            "Stage5: continuous metadata sha256 mismatch: "
+            f"{metadata_sha} != {CONTINUOUS_METADATA_SHA256}"
+        )
+    if manifest_sha != CONTINUOUS_MANIFEST_SHA256:
+        raise RuntimeError(
+            "Stage5: continuous manifest sha256 mismatch: "
+            f"{manifest_sha} != {CONTINUOUS_MANIFEST_SHA256}"
+        )
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(metadata, dict) or not isinstance(manifest, dict):
+        raise RuntimeError("Stage5: continuous metadata/manifest must be objects")
+    if metadata.get("schema") != SCHEMA:
+        raise RuntimeError("Stage5: continuous metadata schema mismatch")
+    if metadata.get("source_split") != "train":
+        raise RuntimeError("Stage5: continuous supervision must use train only")
+    if metadata.get("source_sha256") != M.TRAIN_SHA256:
+        raise RuntimeError("Stage5: continuous supervision train hash mismatch")
+    if int(metadata.get("support_min", -1)) != int(RELATION_SUPPORT_MIN):
+        raise RuntimeError("Stage5: continuous supervision support_min mismatch")
+    manifest_files = manifest.get("files") or {}
+    if (manifest_files.get("relation_continuous_similarity.npz") or {}).get(
+        "sha256"
+    ) != file_sha:
+        raise RuntimeError("Stage5: continuous manifest file hash mismatch")
+    if (manifest_files.get("metadata.json") or {}).get("sha256") != metadata_sha:
+        raise RuntimeError("Stage5: continuous manifest metadata hash mismatch")
+    item_ids, similarity = load_continuous_supervision(path)
+    array_fp = array_fingerprint(similarity)
+    if array_fp != metadata.get("similarity_array"):
+        raise RuntimeError("Stage5: continuous similarity array fingerprint mismatch")
+    if array_fp["sha256"] != CONTINUOUS_SIMILARITY_SHA256:
+        raise RuntimeError("Stage5: continuous similarity array sha256 mismatch")
+    if array_fingerprint(item_ids) != metadata.get("item_ids_array"):
+        raise RuntimeError("Stage5: continuous item_ids fingerprint mismatch")
+    if similarity.shape != (item_ids.size, item_ids.size):
+        raise RuntimeError("Stage5: continuous similarity shape mismatch")
+    if not np.allclose(similarity, similarity.T, atol=1e-6, rtol=0.0):
+        raise RuntimeError("Stage5: continuous similarity not symmetric")
+    if float(similarity.min()) < 0.0 or float(similarity.max()) > 1.0:
+        raise RuntimeError("Stage5: continuous similarity outside [0,1]")
+    if not np.allclose(np.diag(similarity), 1.0, atol=1e-6, rtol=0.0):
+        raise RuntimeError("Stage5: continuous similarity diagonal must be one")
+    hierarchy = load_hierarchy(
+        repo / "results/research/rq2_multigranularity_geometry"
+        / "relation_train_hierarchy.npz"
+    )
+    if not np.array_equal(item_ids, hierarchy["item_ids"]):
+        raise RuntimeError(
+            "Stage5: continuous support items disagree with train hierarchy"
+        )
+    return {
+        "item_ids": item_ids,
+        "similarity": similarity,
+        "hierarchy_item_ids": np.asarray(hierarchy["item_ids"], dtype=np.int64),
+        "metadata": metadata,
+        "manifest": manifest,
+        "file_sha256": file_sha,
+        "similarity_sha256": array_fp["sha256"],
+        "metadata_sha256": metadata_sha,
+        "manifest_sha256": manifest_sha,
+    }
+
+
+def continuous_pair_cosine_loss(
+    coords_ref: torch.Tensor,
+    left: torch.Tensor,
+    right: torch.Tensor,
+    target_similarity: torch.Tensor,
+) -> torch.Tensor:
+    """MSE between unit-vector cosine similarity and continuous target s_ij."""
+    if coords_ref.ndim != 2:
+        raise ValueError("reference coordinates must be 2-D")
+    cosine = (coords_ref[left] * coords_ref[right]).sum(dim=-1)
+    return F.mse_loss(cosine, target_similarity.to(dtype=cosine.dtype))
+
+
+def sample_continuous_pair_indices(
+    n_items: int, rng: np.random.Generator, count: int
+) -> tuple[np.ndarray, np.ndarray]:
+    n_items = int(n_items)
+    count = int(count)
+    if n_items < 2 or count <= 0:
+        raise ValueError("Stage5: continuous pair sampling needs n>=2 and count>0")
+    left = rng.integers(0, n_items, size=count, dtype=np.int64)
+    right = rng.integers(0, n_items - 1, size=count, dtype=np.int64)
+    right = right + (right >= left).astype(np.int64)
+    return left, right
+
+
+def train_continuous_relation_fusion(
+    views,
+    valid,
+    relation_item_ids: np.ndarray,
+    similarity: np.ndarray,
+    *,
+    epochs: int,
+    batch_size: int,
+    event_count: int,
+    lr: float,
+    weight_decay: float,
+    seed: int,
+    relation_seed: int,
+    device: str | torch.device = "cpu",
+    log_every: int = 0,
+    pair_samples: int = CONTINUOUS_PAIR_SAMPLES,
+) -> dict:
+    seed = int(seed)
+    device_obj = torch.device(device)
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    if device_obj.type == "cuda" and torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    views_t = [
+        torch.as_tensor(np.asarray(view, dtype=np.float32), device=device_obj)
+        for view in views
+    ]
+    valid_t = [
+        torch.as_tensor(np.asarray(mask, dtype=bool), device=device_obj)
+        for mask in valid
+    ]
+    relation_ids = np.asarray(relation_item_ids, dtype=np.int64)
+    sim = np.asarray(similarity, dtype=np.float32)
+    item_count = int(views_t[0].shape[0])
+    if relation_ids.ndim != 1 or relation_ids.size < 2:
+        raise ValueError("Stage5: continuous item_ids must be non-empty 1-D")
+    if relation_ids.min() < 0 or relation_ids.max() >= item_count:
+        raise ValueError("Stage5: continuous item id outside item range")
+    if sim.shape != (relation_ids.size, relation_ids.size):
+        raise ValueError("Stage5: continuous similarity shape mismatch")
+    if sim.ndim != 2 or not np.allclose(sim, sim.T, atol=1e-6, rtol=0.0):
+        raise ValueError("Stage5: continuous similarity must be symmetric 2-D")
+    if float(sim.min()) < 0.0 or float(sim.max()) > 1.0:
+        raise ValueError("Stage5: continuous similarity outside [0,1]")
+    if not np.allclose(np.diag(sim), 1.0, atol=1e-6, rtol=0.0):
+        raise ValueError("Stage5: continuous similarity diagonal must be one")
+    relation_ids_t = torch.as_tensor(
+        relation_ids, dtype=torch.long, device=device_obj
+    )
+    similarity_t = torch.as_tensor(sim, dtype=torch.float32, device=device_obj)
+    fusion = M.ViewFusion().to(device_obj)
+    optimizer = torch.optim.AdamW(
+        fusion.parameters(), lr=float(lr), weight_decay=float(weight_decay)
+    )
+    relation_rng = np.random.default_rng(int(relation_seed))
+    schedule = relation_update_schedule(event_count, batch_size, epochs)
+    first_loss = None
+    last_loss = None
+    for epoch in range(1, int(epochs) + 1):
+        fusion.train()
+        epoch_losses = []
+        for _step in range(schedule["updates_per_epoch"]):
+            optimizer.zero_grad(set_to_none=True)
+            fused_all, _ = fusion(views_t, valid_t)
+            rel_coords = fused_all[relation_ids_t]
+            left, right = sample_continuous_pair_indices(
+                int(relation_ids.size), relation_rng, int(pair_samples)
+            )
+            left_t = torch.as_tensor(left, dtype=torch.long, device=device_obj)
+            right_t = torch.as_tensor(right, dtype=torch.long, device=device_obj)
+            target_t = similarity_t[left_t, right_t]
+            loss = continuous_pair_cosine_loss(
+                rel_coords, left_t, right_t, target_t
+            )
+            if not bool(torch.isfinite(loss)):
+                raise RuntimeError(
+                    f"Stage5: non-finite continuous relation loss at epoch {epoch}"
+                )
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(
+                fusion.parameters(), RELATION_GRAD_CLIP_NORM
+            )
+            optimizer.step()
+            epoch_losses.append(float(loss.detach().cpu().item()))
+        mean_loss = float(np.mean(epoch_losses)) if epoch_losses else 0.0
+        if first_loss is None:
+            first_loss = mean_loss
+        last_loss = mean_loss
+        if log_every and (
+            epoch == 1 or epoch % int(log_every) == 0 or epoch == int(epochs)
+        ):
+            print(
+                f"[continuous-relation-fusion] epoch={epoch} loss={mean_loss:.6f}",
+                flush=True,
+            )
+    fusion.eval()
+    with torch.no_grad():
+        fused_all, item_valid = fusion(views_t, valid_t)
+        coords = fused_all.detach().cpu().numpy().astype(np.float32)
+        valid_mask = item_valid.detach().cpu().numpy().astype(bool)
+        coords[~valid_mask] = 0.0
+    attention = attention_diagnostics(
+        fusion, views_t, valid_t, support_item_ids=relation_ids
+    )
+    continuous_summary = {
+        "definition": (
+            "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
+            "MSE(h_i.h_j, s_ij) over uniformly sampled eligible pairs"
+        ),
+        "item_count": int(relation_ids.size),
+        "pair_samples_per_update": int(pair_samples),
+        "total_pair_terms": int(pair_samples * schedule["total_updates"]),
+        "rng_seed": int(relation_seed),
+        "initial_loss": float(first_loss),
+        "final_loss": float(last_loss),
+        "positive_pair_fraction": float(
+            (sim > 1e-6)[np.triu_indices(int(relation_ids.size), 1)].mean()
+        ),
+    }
+    fusion_stats = {
+        "events": int(event_count),
+        "dropped_events": 0,
+        "catalog": None,
+        "epochs": int(epochs),
+        "batch_size": int(batch_size),
+        "lr": float(lr),
+        "weight_decay": float(weight_decay),
+        "view_normalize": bool(M.VIEW_NORMALIZE),
+        "fuse_normalize": bool(M.FUSE_NORMALIZE),
+        "updates_per_epoch": int(schedule["updates_per_epoch"]),
+        "total_updates": int(schedule["total_updates"]),
+        "initial_loss": float(first_loss),
+        "final_loss": float(last_loss),
+        "ranking_loss": False,
+        "relation_supervision": True,
+        "relation_loss_only": True,
+        "relation_loss_weight": float(RELATION_LOSS_WEIGHT),
+        "relation_pair_samples_per_update": int(pair_samples),
+        "relation_rng_seed": int(relation_seed),
+        "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
+        "candidate_weight_used": False,
+        "candidate_weight_decay": 0.0,
+        "relation_sampling_mode": "continuous_pair_cosine",
+        "continuous_supervision": continuous_summary,
+    }
+    return {
+        "coords": coords,
+        "valid": valid_mask,
+        "fusion_stats": fusion_stats,
+        "attention": attention,
+        "continuous_supervision": continuous_summary,
     }
 
 
@@ -722,7 +1024,78 @@ def generate_target_from_repo(
     }
     candidate_weight = None
     candidate_weight_decay_value = float(M.CANDIDATE_WEIGHT_DECAY)
-    if canonical_spec in ("E", "F"):
+    if canonical_spec == "G":
+        continuous_data = load_continuous_relation_supervision(repo)
+        relation_ids = np.asarray(
+            continuous_data["item_ids"], dtype=np.int64
+        )
+        if relation_ids.ndim != 1 or relation_ids.size < 2:
+            raise RuntimeError(
+                "Stage5: continuous supervision item_ids must be non-empty"
+            )
+        if int(relation_ids.min()) < 0 or int(relation_ids.max()) >= item_count:
+            raise RuntimeError(
+                "Stage5: continuous supervision item id outside view item range"
+            )
+        relation_result = train_continuous_relation_fusion(
+            view_list,
+            mask_list,
+            relation_ids,
+            continuous_data["similarity"],
+            epochs=epochs_value,
+            batch_size=batch_value,
+            event_count=int(len(anchor_ids)),
+            lr=lr_value,
+            weight_decay=weight_decay_value,
+            seed=int(M.SEED),
+            relation_seed=int(RELATION_RNG_SEED),
+            device=device_value,
+            log_every=0,
+        )
+        coords = relation_result["coords"]
+        valid = relation_result["valid"]
+        fusion_stats = dict(relation_result["fusion_stats"])
+        fusion_stats.update({
+            "events": int(len(anchor_ids)),
+            "dropped_events": 0,
+            "catalog": int(len(catalog_ids)),
+            "candidate_weight_used": False,
+            "candidate_weight_decay": 0.0,
+        })
+        attention_value = relation_result["attention"]
+        covered = int(relation_ids.size)
+        covered_valid = int(valid[relation_ids].sum())
+        relation_supervision_value = {
+            "enabled": True,
+            "geometry": CONTINUOUS_GEOMETRY,
+            "ranking_loss": False,
+            "relation_loss_only": True,
+            "sampling_mode": "continuous_pair_cosine",
+            "definition": continuous_data["metadata"].get("definition"),
+            "relation_loss_weight": 1.0,
+            "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
+            "support_min": int(RELATION_SUPPORT_MIN),
+            "pair_samples_per_update": int(CONTINUOUS_PAIR_SAMPLES),
+            "rng_seed": int(RELATION_RNG_SEED),
+            "source_split": continuous_data["metadata"].get("source_split"),
+            "source_sha256": continuous_data["metadata"].get("source_sha256"),
+            "similarity_path": str(CONTINUOUS_SUPERVISION_REL),
+            "similarity_file_sha256": continuous_data["file_sha256"],
+            "similarity_array_sha256": continuous_data["similarity_sha256"],
+            "metadata_path": str(CONTINUOUS_METADATA_REL),
+            "metadata_sha256": continuous_data["metadata_sha256"],
+            "manifest_path": str(CONTINUOUS_MANIFEST_REL),
+            "manifest_sha256": continuous_data["manifest_sha256"],
+            "covered_items": covered,
+            "total_items": int(item_count),
+            "item_coverage": float(covered / max(item_count, 1)),
+            "covered_valid_items": covered_valid,
+            "total_valid_items": int(valid.sum()),
+            "valid_coverage": float(covered_valid / max(int(valid.sum()), 1)),
+            "continuous_supervision": relation_result["continuous_supervision"],
+        }
+        candidate_weight_decay_value = 0.0
+    elif canonical_spec in ("E", "F"):
         relation_data = load_relation_supervision_pools(repo)
         relation_ids = np.asarray(relation_data["item_ids"], dtype=np.int64)
         if relation_ids.ndim != 1 or relation_ids.size == 0:
@@ -874,8 +1247,18 @@ def generate_target_from_repo(
         "catalog_size": np.array(int(len(catalog_ids)), dtype=np.int64),
         "curvature": np.array(1.0, dtype=np.float64),
         "temperature": np.array(1.0, dtype=np.float64),
-        "geometry": np.array(RELATION_GEOMETRY if canonical_spec in ("E", "F") else "euclidean"),
-        "relation_supervision": np.array(bool(canonical_spec in ("E", "F"))),
+        "geometry": np.array(
+            RELATION_GEOMETRY
+            if canonical_spec in ("E", "F")
+            else (
+                CONTINUOUS_GEOMETRY
+                if canonical_spec == "G"
+                else "euclidean"
+            )
+        ),
+        "relation_supervision": np.array(
+            bool(canonical_spec in ("E", "F", "G"))
+        ),
     }
     save_npz_deterministic(target_path, arrays_out)
     valid_coords = coords[valid]
@@ -914,7 +1297,15 @@ def generate_target_from_repo(
         "weight_decay": weight_decay_value,
         "candidate_weight_decay": candidate_weight_decay_value,
         "candidate_weight_used": candidate_weight is not None,
-        "geometry": RELATION_GEOMETRY if canonical_spec in ("E", "F") else "euclidean",
+        "geometry": (
+            RELATION_GEOMETRY
+            if canonical_spec in ("E", "F")
+            else (
+                CONTINUOUS_GEOMETRY
+                if canonical_spec == "G"
+                else "euclidean"
+            )
+        ),
         "attention": attention_value,
         "relation_supervision": relation_supervision_value,
         "canonical_views_contract": {
@@ -947,7 +1338,15 @@ def generate_target_from_repo(
         "device": device_value,
         "candidate_weight_used": candidate_weight is not None,
         "candidate_weight_decay": candidate_weight_decay_value,
-        "geometry": RELATION_GEOMETRY if canonical_spec in ("E", "F") else "euclidean",
+        "geometry": (
+            RELATION_GEOMETRY
+            if canonical_spec in ("E", "F")
+            else (
+                CONTINUOUS_GEOMETRY
+                if canonical_spec == "G"
+                else "euclidean"
+            )
+        ),
         "attention": attention_value,
         "relation_supervision": relation_supervision_value,
         "deterministic_env": dict(DETERMINISTIC_ENV),

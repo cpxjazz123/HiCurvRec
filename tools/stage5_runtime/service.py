@@ -25,7 +25,7 @@ CANONICAL_CACHE_REL = Path(
 CANONICAL_METADATA_REL = Path(
     "results/research/rq2_motif_predictive_value/rq2_dataset_metadata.json"
 )
-SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E", "F": "F"}
+SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E", "F": "F", "G": "G"}
 WORKER = Path(__file__).with_name("target_worker.py")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
@@ -437,7 +437,8 @@ TOOLS = {
         "description": "Generate deterministic MotifGraphSID target coordinates from "
         "the exact-hash canonical motif-view cache in a pinned single-thread "
         "environment. Supported specs: A (alias v3), E (Euclidean relation-only "
-        "independent pairs), F (Euclidean relation-only same-anchor triplets). "
+        "independent pairs), F (Euclidean relation-only same-anchor triplets), "
+        "G (Euclidean continuous JS-similarity pair cosine supervision). "
         "Optional verify_repeat runs "
         "two independent worker processes and requires bitwise-identical targets.",
     },
