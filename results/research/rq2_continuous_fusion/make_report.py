@@ -69,6 +69,7 @@ def main() -> None:
         "targets": targets,
         "structure_sid_fusion": diag,
         "stage4": stage4,
+        "stage3_sid": sid_summary,
         "stage5": {
             key: {
                 "bundle": str(path),
@@ -129,8 +130,17 @@ def main() -> None:
         eff = f["attention"]["effective_valid"] or att
         ent = f["attention"]["effective_weight_entropy"] or f["attention"].get("effective_weight_entropy")
         mx = f["attention"]["effective_max_weight"]
-        att_s = "/".join(f3(att[k]["mean"]) for k in ("P4", "K1,3", "C4")) if att else "N/A"
-        eff_s = "/".join(f3(eff[k]["mean"]) for k in ("P4", "K1,3", "C4")) if eff else "N/A"
+        def _mean_triplet(d):
+            if not d:
+                return "N/A"
+            keys = [k for k in ("P4", "K1,3", "C4") if k in d]
+            if not keys and "full_graph" in d:
+                keys = ["full_graph"]
+            if not keys:
+                return "N/A"
+            return "/".join(f3(d[k].get("mean")) if isinstance(d[k], dict) else f3(d[k]) for k in keys)
+        att_s = _mean_triplet(att)
+        eff_s = _mean_triplet(eff)
         ent_s = f4(ent["valid"]["mean"]) if ent else "N/A"
         mx_s = f4(mx["valid"]["mean"]) if mx else "N/A"
         loss = f.get("continuous_supervision", {}).get("final_loss")
@@ -274,7 +284,7 @@ def main() -> None:
         direction = "提升" if item["delta_pp"] > 0 else ("下降" if item["delta_pp"] < 0 else "持平")
         sig = "显著" if item["mcnemar_exact_p"] < 0.05 else "不显著"
         lines.append(
-            f"- {label}：`{key}` ΔR@10={item['delta_pp']:+.4f} pp（McNemar p={pval(item['mcnemar_exact_p'])}，{sig}），相对 G_uniform 为{direction}。"
+            f"- {label}：`{key}` ΔR@10={item['delta_pp']:+.4f} pp（McNemar p={pval(item['mcnemar_exact_p'])}，{sig}），方向为{direction}。"
         )
     lines.append("### 四组新机制的结构保真与推荐表现\n")
     for name in ("G1_uniform", "G1", "G2", "G1_G2"):
@@ -299,6 +309,30 @@ def main() -> None:
         f"{100*(best_r10-gu_r10):+.4f} pp；各机制是否有效以对应配对检验与上表结构保真度为准。"
     )
     lines.append("- 投影归一化（机制 A）效果看 `G1_uniform vs G_uniform` 和 `G1 vs G1_uniform`；残差式自适应（机制 B）效果看 `G2 vs G_uniform` 与 `G1_G2 vs G1/G2`；负向或不显著结果保留，不据此调参重训。")
+    lines.append("### 结构层验证配对信号与最终 T5 的差异\n")
+    for key, cmp_key in (
+        ("G1_uniform_vs_G_uniform", "G1_uniform_vs_G_uniform"),
+        ("G1_vs_G_uniform", "G1_vs_G_uniform"),
+        ("G2_vs_G_uniform", "G2_vs_G_uniform"),
+    ):
+        s5 = stage5.get(key)
+        s4 = stage4["comparisons"].get(cmp_key)
+        if s5 is None or s4 is None:
+            continue
+        vp = s5["validation_paired"]["levels"]["top10"]
+        lines.append(
+            f"- `{key}`: Stage5 validation top10 Δ={vp['delta_pp']:+.4f} pp（McNemar p={pval(vp['mcnemar_p'])}），"
+            f"而最终 T5 R@10 Δ={s4['delta_pp']:+.4f} pp（p={pval(s4['mcnemar_exact_p'])}）；"
+            "结构/验证配对信号未转化为最终推荐提升。"
+        )
+    s5 = stage5.get("G1_G2_vs_G_continuous")
+    s4 = stage4["cross_protocol_fixed_ref_comparisons"].get("G1_G2_vs_G_fixed791")
+    if s5 is not None and s4 is not None:
+        vp = s5["validation_paired"]["levels"]["top10"]
+        lines.append(
+            f"- `G1_G2_vs_G_continuous`: Stage5 validation top10 Δ={vp['delta_pp']:+.4f} pp（p={pval(vp['mcnemar_p'])}）；"
+            f"对照固定 791 参考 G 的跨协议最终 T5 Δ={s4['delta_pp']:+.4f} pp（p={pval(s4['mcnemar_exact_p'])}）。"
+        )
     lines.append("- 跨固定 791/790 参考的配对比较单独列出，仅作参考，不与动态词表主表混作同协议结论。")
     lines.append("- 固定词表差异会改变 T5 embedding 表形状与初始化参数数；动态词表是各 SID 碰撞消歧的自然结果，不能声称 T5 参数形状完全相同。")
     lines.append("- 研究期望 `Adaptive > Uniform > Full` 不是验收硬性条件；负面结果与未达预期均如实保留。")

@@ -65,11 +65,7 @@ def main() -> None:
             raise FileNotFoundError(f"missing existing control per-sample array: {src}")
         with np.load(src, allow_pickle=False) as z:
             payload = {k: np.asarray(z[k]) for k in z.files}
-        targets = pd.read_parquet(
-            ROOT / "results/stage0_build_parquet_2018/test.parquet",
-            columns=["target"],
-        )["target"].astype(np.int64).to_numpy()
-        if "target_item" in payload and not np.array_equal(payload["target_item"], targets):
+        if "target_item" in payload and not np.array_equal(payload["target_item"], test_targets):
             raise ValueError(f"target order mismatch for existing control {name}")
         npz = OUT / f"{name}_top10_hits.npz"
         np.savez_compressed(npz, **payload)
