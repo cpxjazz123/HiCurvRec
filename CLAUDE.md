@@ -6,7 +6,7 @@
 >
 > 目录:§0 现状 · §1 仓库边界 · §2 解释器 · §3 数据与产物 · §3a 基础设施资产位置 · §4 训练预算与机制范围 ·
 > §5 准入与验证 · §6 Stage3 结果留档 · §7 Git 与交付 · §8 MCP 运维 · §9 GPU 授权 · §10 指标与配对 · §11 工程不变量 ·
-> §12 临时文件 · §13 提交预检 · §14–§17 Stage3/归档 · §18 确定性门禁与轻量 test · 附录 A 已废止条款
+> §12 临时文件 · §13 提交预检 · §14–§17 Stage3/归档 · §18 确定性门禁与轻量 test · §19 MCP 阶段入口 · 附录 A 已废止条款
 
 ## 0. 现状一览(2026-12-11)
 
@@ -377,6 +377,15 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
     8% test-only wall,只能作为可选,默认仍 512。`FAST=True + compile` 的 6.65 s/epoch 不与确定性基线
     可比。诊断性 test-only 可用 `NUM_EPOCHS=0 + TEST_ONLY_CKPT`(现有 SID/checkpoint),但必须走
     COUNT_ONLY 或显式关 trace,不得作为归档证据,也不得为诊断重跑 150 epoch。
+
+## 19. MCP 阶段入口(2026-12-21)
+
+105. **强制 MCP 阶段入口(owner 指令)。** 所有新生成、重跑与正式证据必须使用对应编号的 MCP 入口，禁止绕过 MCP 直接调用底层脚本或 trainer：
+    - **target 坐标**：必须通过 `stage2` MCP 的 `stage2_generate_target` 生成，并使用其返回的 target 文件 sha256、content digest 与 manifest 作为下游绑定凭证；禁止直接运行本地 target builder 脚本替代。
+    - **SID**：必须通过 `stage3` MCP 的 `stage3_start` 启动正式 SID/RQ-VAE 训练，并用 `stage3_status` 监控到完成；禁止直接调用底层 Stage2 trainer 或绕过 MCP。
+    - **T5**：必须通过 `stage4` MCP 的 `stage4_start` 启动正式 T5 训练，并用 `stage4_status` 监控到完成；禁止直接调用冻结 T5 trainer 或绕过 MCP。
+    - **数据收集/诊断**：使用 `stage5` MCP（`stage5_collect` 等）。
+    上述 MCP 编号与仓库历史目录名（`stage2_RQ-VAE`、`stage3_T5Train` 等）解耦；任何绕过对应 MCP 直接生成或启动的结果不得作为正式证据。MCP 未加载时先执行 `/mcp reload` 或重启 omp，不得以未加载为由绕过 MCP。
 
 ## 附录 A:已废止条款
 
