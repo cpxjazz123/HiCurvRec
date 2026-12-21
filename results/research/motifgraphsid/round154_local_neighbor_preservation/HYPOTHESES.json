@@ -5,16 +5,24 @@
     {
       "id": "H154-1",
       "statement": "Replacing global full-pair JSD correlation with train-only local top-10 JSD neighbor contrastive supervision on uniform-initialized frozen projections recovers coarse SID sharing and improves test R@10 relative to G3, toward or beyond G_uniform.",
-      "status": "UNTESTED",
-      "evidence": ["results/research/motifgraphsid/round154_local_neighbor_preservation/DIAGNOSIS.md"],
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/motifgraphsid/round154_local_neighbor_preservation/REPORT.md",
+        "results/research/motifgraphsid/round154_local_neighbor_preservation/stage4_round154_results.json",
+        "results/research/motifgraphsid/round154_local_neighbor_preservation/round154_diagnostics.json"
+      ],
       "last_update": "2026-12-22",
       "reopen_reason": null
     },
     {
       "id": "H154-2",
       "statement": "If G6 still loses to G_uniform, frozen uniform projection attention adaptation under local neighbor supervision is insufficient; issue lies elsewhere in SID quantization/T5 transfer.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/motifgraphsid/round154_local_neighbor_preservation/REPORT.md",
+        "results/research/motifgraphsid/round154_local_neighbor_preservation/stage4_round154_results.json",
+        "results/research/motifgraphsid/round154_local_neighbor_preservation/stage5_collect.log"
+      ],
       "last_update": "2026-12-22",
       "reopen_reason": null
     }

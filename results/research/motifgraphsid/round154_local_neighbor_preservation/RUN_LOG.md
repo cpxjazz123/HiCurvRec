@@ -7,3 +7,8 @@
   - uniform reference exact equal `true` (max_abs_diff 0.0), adaptive init exact equal `true` (max_abs_diff 0.0), projection weights unchanged `true`.
   - uniform replay final loss 0.5582904632; G6 local initial loss 5.5234950873; final loss 5.4123148918; effective attention means C4 0.745692 / K1,3 0.053938 / P4 0.200370.
 - Candidate tree `stage2_RQ-VAE/TIGER_2018_motifgraphsid_G6_local_top10_neighbor_rq` copied from `baseline/TIGER_2018_motifgraphsid_dynamicvocab_G_rq`; only ARM_NAME/guard/test assertions and motif target binding changed; tree tests 18 passed (`tree_tests.log`).
+
+- Stage3 RQ-VAE via MCP `stage3_start` completed: run_id `stage2_cbc5dbd0f73142e1a2fd659cce02aa13`, 4-card 1000 epochs seed 42, SID sha256 `548fd384121be0d8a93117d4b995b5cd6deec9404964b5ffaf9671eaf7c1a26c`; L1 distinct 109, L2 prefixes 6005, L3 triples 9603, L3 collision 0.032151, L1 hard ER 0.875464, conditional G3 bits 1.045084. Section-63 metrics written before Stage4 (`metrics_G6.log`).
+- Stage4 T5 via MCP `stage4_start` completed: 4-card 150 epochs, count-only result, R@5 0.078920, R@10 0.096964, NDCG@5 0.066808, NDCG@10 0.072604, checkpoint sha256 `c6c455d2455e8f2442b0864f4316bbbc929f60d35224cf03bffb765ae923ed14`.
+- Stage5 collect via MCP completed for G6 vs G_uniform; validation paired target top-10 delta +1.8840 pp (p=4.69e-38), target neighbor overlap at 10 vs baseline 0.137311; test R@10 -0.4158 pp vs uniform and -0.1009 pp vs G3.
+- Decision: G6 rejected; pure local contrastive collapsed target geometry (effrank 8.53) despite positive validation target hits; next G7 should combine normalized global and local objectives.
