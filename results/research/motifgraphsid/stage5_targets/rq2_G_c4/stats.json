@@ -1,0 +1,170 @@
+{
+  "attention": {
+    "projection_weight_norms": {
+      "C4": 16.893625259399414
+    },
+    "relation_support": {
+      "C4": {
+        "max": 1.0,
+        "mean": 1.0,
+        "min": 1.0,
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 1.0,
+        "std": 0.0
+      }
+    },
+    "relation_support_valid_rows": 3087,
+    "scorer_weight_norms": {
+      "C4": 1.3046213388442993
+    },
+    "valid": {
+      "C4": {
+        "max": 1.0,
+        "mean": 1.0,
+        "min": 1.0,
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 1.0,
+        "std": 0.0
+      }
+    },
+    "valid_rows": 9416
+  },
+  "candidate_weight_decay": 0.0,
+  "candidate_weight_used": false,
+  "canonical_spec": "G_c4",
+  "canonical_views_contract": {
+    "cache_file_sha256": "932adddcffbfa2b3b35573078a811a2bfc79f87b25af7af26427216f20310a87",
+    "cache_path": "results/research/rq2_motif_predictive_value/rq2_dataset_cache.npz",
+    "schema": "genrec.motif_view_contract/1",
+    "view_sha256": {
+      "view_c4": "37c9bb05f0f60a556fdd61ca876bc4db99ff63e0c3103e9585ea7fd2ee7d98ff"
+    }
+  },
+  "content_digest": "b338a917582b9412d3570e3a1a634e151628476f057ab523731aa48908969a3d",
+  "coordinates": {
+    "effective_rank": 17.146552878987833,
+    "mean_pairwise_cos": 0.23122332990169525,
+    "norm_max": 1.0000001192092896,
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998807907104,
+    "norm_std": 3.833545392240012e-08,
+    "top1_variance_fraction": 0.120538434441946
+  },
+  "coverage": 0.9490022172949002,
+  "device": "cuda:0",
+  "fusion": {
+    "attention_scorers_frozen": false,
+    "batch_size": 2048,
+    "candidate_weight_decay": 0.0,
+    "candidate_weight_used": false,
+    "catalog": 9913,
+    "continuous_supervision": {
+      "definition": "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); 1 - Pearson corr(h_i.h_j, s_ij) over all off-diagonal pairs of the 3087 train-support items",
+      "final_loss": 0.6759604628269489,
+      "initial_loss": 0.7365975013146033,
+      "item_count": 3087,
+      "offdiagonal_pairs": 4763241,
+      "positive_pair_fraction": 0.23309801036731084,
+      "rng_seed": null,
+      "sampling_mode": "continuous_full_similarity_correlation",
+      "target_mean": 0.011356792026711282,
+      "target_variance": 0.0005984320517050854,
+      "total_pair_terms": 30961066500,
+      "uses_all_pairs": true
+    },
+    "dropped_events": 0,
+    "epochs": 500,
+    "events": 24772,
+    "final_loss": 0.6759604628269489,
+    "fuse_normalize": true,
+    "grad_clip_norm": 1.0,
+    "initial_loss": 0.7365975013146033,
+    "lr": 0.001,
+    "ranking_loss": false,
+    "relation_loss_only": true,
+    "relation_loss_weight": 1.0,
+    "relation_pair_samples_per_class_per_level": null,
+    "relation_pair_samples_per_update": null,
+    "relation_rng_seed": null,
+    "relation_sampling_mode": "continuous_full_similarity_correlation",
+    "relation_supervision": true,
+    "total_updates": 6500,
+    "uniform_attention": false,
+    "updates_per_epoch": 13,
+    "view_names": [
+      "C4"
+    ],
+    "view_normalize": true,
+    "weight_decay": 0.0001
+  },
+  "geometry": "euclidean",
+  "header": {
+    "catalog_size": 9913,
+    "coord_dim": 32,
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b",
+    "event_count": 24772,
+    "fusion_batch_size": 2048,
+    "fusion_epochs": 500,
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "second_order": 0.5,
+    "seed": 42,
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+  },
+  "lr": 0.001,
+  "relation_supervision": {
+    "continuous_supervision": {
+      "definition": "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); 1 - Pearson corr(h_i.h_j, s_ij) over all off-diagonal pairs of the 3087 train-support items",
+      "final_loss": 0.6759604628269489,
+      "initial_loss": 0.7365975013146033,
+      "item_count": 3087,
+      "offdiagonal_pairs": 4763241,
+      "positive_pair_fraction": 0.23309801036731084,
+      "rng_seed": null,
+      "sampling_mode": "continuous_full_similarity_correlation",
+      "target_mean": 0.011356792026711282,
+      "target_variance": 0.0005984320517050854,
+      "total_pair_terms": 30961066500,
+      "uses_all_pairs": true
+    },
+    "covered_items": 3087,
+    "covered_valid_items": 3087,
+    "definition": "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1) with log base 2 over empirical training next-item distributions P_i",
+    "enabled": true,
+    "geometry": "euclidean",
+    "grad_clip_norm": 1.0,
+    "item_coverage": 0.31112678895383994,
+    "manifest_path": "results/research/motifgraphsid/continuous_relation_supervision/manifest.json",
+    "manifest_sha256": "56f83fbdc40d73b591ed3a03d1c0d3e6678a07a3cde02efd2e911b5ea5f9b313",
+    "metadata_path": "results/research/motifgraphsid/continuous_relation_supervision/metadata.json",
+    "metadata_sha256": "be02de99ab1fb406a27d25f6a5698167e565974a6c13b99003143ee275db5bb3",
+    "ranking_loss": false,
+    "relation_loss_only": true,
+    "relation_loss_weight": 1.0,
+    "rng_seed": null,
+    "sampling_mode": "continuous_full_similarity_correlation",
+    "similarity_array_sha256": "e40487da4ad9e32f1d44680821650d19f8dd228c41ade27ef45fcf59f0a995fd",
+    "similarity_file_sha256": "13bf2cb4cfdf458913ab42b210ecdefea89f37cf86d9d1b1477bfdb6b551dfc2",
+    "similarity_path": "results/research/motifgraphsid/continuous_relation_supervision/relation_continuous_similarity.npz",
+    "source_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "source_split": "train",
+    "structural_input": {
+      "attention_scorers_frozen": false,
+      "uniform_attention": false,
+      "view_names": [
+        "C4"
+      ]
+    },
+    "support_min": 10,
+    "total_items": 9922,
+    "total_valid_items": 9416,
+    "uses_all_pairs": true,
+    "valid_coverage": 0.32784621920135937
+  },
+  "schema": "genrec.stage5.target_stats/1",
+  "spec": "G_c4",
+  "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage5_targets/rq2_G_c4/target.npz",
+  "weight_decay": 0.0001
+}
