@@ -15,13 +15,15 @@ BASE = ROOT / "results/research/rq2_continuous_fusion"
 PRED_ROOT = BASE / "stage3_predictions"
 OUT = BASE / "per_sample"
 ARMS = {
-    "G_full": "TIGER_2018_motifgraphsid_G_full_rq",
-    "G_uniform": "TIGER_2018_motifgraphsid_G_uniform_rq",
-    "G": "TIGER_2018_motifgraphsid_G_continuous_rq",
     "G1_uniform": "TIGER_2018_motifgraphsid_G1_uniform_rq",
     "G1": "TIGER_2018_motifgraphsid_G1_rq",
     "G2": "TIGER_2018_motifgraphsid_G2_rq",
     "G1_G2": "TIGER_2018_motifgraphsid_G1_G2_rq",
+}
+CONTROL_SOURCES = {
+    "G_full": ROOT / "results/research/rq2_continuous/per_sample/full_graph_top10_hits.npz",
+    "G_uniform": ROOT / "results/research/rq2_continuous/per_sample/uniform_fusion_top10_hits.npz",
+    "G": ROOT / "results/research/rq2_continuous/per_sample/task_fusion_top10_hits.npz",
 }
 
 
@@ -56,6 +58,27 @@ def main() -> None:
             "npz_path": str(npz.relative_to(ROOT)),
             "hit_top10": int(hit10.sum()),
             "n": int(len(hit10)),
+        }
+        print(name, summary[name])
+    for name, src in CONTROL_SOURCES.items():
+        if not src.is_file():
+            raise FileNotFoundError(f"missing existing control per-sample array: {src}")
+        with np.load(src, allow_pickle=False) as z:
+            payload = {k: np.asarray(z[k]) for k in z.files}
+        targets = pd.read_parquet(
+            ROOT / "results/stage0_build_parquet_2018/test.parquet",
+            columns=["target"],
+        )["target"].astype(np.int64).to_numpy()
+        if "target_item" in payload and not np.array_equal(payload["target_item"], targets):
+            raise ValueError(f"target order mismatch for existing control {name}")
+        npz = OUT / f"{name}_top10_hits.npz"
+        np.savez_compressed(npz, **payload)
+        summary[name] = {
+            "prediction_path": str(src.relative_to(ROOT)),
+            "npz_path": str(npz.relative_to(ROOT)),
+            "hit_top10": int(np.asarray(payload["hit_top10"]).sum()),
+            "n": int(len(payload["hit_top10"])),
+            "source": "existing_rq2_continuous_per_sample_reused_no_retraining",
         }
         print(name, summary[name])
     (BASE / "per_sample_summary.json").write_text(

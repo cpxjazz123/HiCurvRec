@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / "results/research/rq2_continuous_fusion"
 ORDER = ["G_full", "G_uniform", "G", "G1_uniform", "G1", "G2", "G1_G2"]
+DYNAMIC_ORDER = ["G_uniform", "G1_uniform", "G1", "G2", "G1_G2"]
 ARMS = {
     "G_full": "TIGER_2018_motifgraphsid_G_full_rq",
     "G_uniform": "TIGER_2018_motifgraphsid_G_uniform_rq",
@@ -46,16 +47,18 @@ def pval(x):
 def main() -> None:
     stage4 = load("stage4_results.json")
     diag = load("structure_sid_fusion_diagnostics.json")
-    targets = load("target_generation_summary.json")
-    sid_summary = {}
-    try:
-        sid_summary = load("stage3_sid_summary.json")
-    except FileNotFoundError:
-        pass
+    issue_dir = ROOT / "results/research/issue1206"
+    targets = json.loads((issue_dir / "target_generation_summary.json").read_text(encoding="utf-8"))
+    sid_summary = json.loads((issue_dir / "stage3_sid_summary.json").read_text(encoding="utf-8"))
     equiv = load("../issue1206/full_view_equivalence.json")
     stage5 = {}
     stage4_root = ROOT / "results/research/motifgraphsid/stage4"
-    for path in sorted(stage4_root.glob("TIGER_2018_motifgraphsid_G1*_rq/**/collect.json")):
+    new_arms = ("G1_uniform", "G1", "G2", "G1_G2")
+    for path in sorted(
+        p
+        for arm in new_arms
+        for p in stage4_root.glob(f"TIGER_2018_motifgraphsid_{arm}_rq/**/collect.json")
+    ):
         d = json.loads(path.read_text(encoding="utf-8"))
         key = f"{d['arm'].replace('TIGER_2018_motifgraphsid_', '').replace('_rq', '')}_vs_{d['baseline'].replace('TIGER_2018_motifgraphsid_', '').replace('_rq', '')}"
         stage5[key] = d
@@ -94,7 +97,11 @@ def main() -> None:
             }.items()
         },
         "layout": "dynamic_per_arm_from_sid (owner rule 2026-12-21; §19a/106)",
-        "arm_layouts": {name: stage4["arms"][name].get("layout") for name in ORDER},
+        "arm_layouts": {name: stage4["arms"][name].get("layout") for name in stage4["arms"]},
+        "fixed_reference_layouts": {
+            name: rec.get("layout") for name, rec in stage4.get("fixed_reference_controls", {}).items()
+        },
+        "missing_native_dynamic": stage4.get("missing_native_dynamic", {}),
         "full_view_equivalence": equiv,
     }
     (BASE / "RESULTS.json").write_text(
@@ -106,7 +113,8 @@ def main() -> None:
     lines.append("## 实验设置\n")
     lines.append("- 基线：`stage2_RQ-VAE/baseline/TIGER_2018_motifgraphsid_G_continuous_rq`；仅改变 target generator 的融合机制并新建独立候选树。")
     lines.append("- 四组新机制：`G1_uniform`（投影后逐视图 L2 归一化 + 等权）、`G1`（投影后归一化 + 自适应）、`G2`（无投影归一化 + 残差式 alpha=0.5）、`G1_G2`（两者同时启用）。")
-    lines.append("- 对照复用：`G_uniform` 已有 791/790 正式 Stage4 结果恰等于其原生动态词表，直接复用；`G_full`（原生 790/789）与 `G`（原生 784/783）在动态规则下重跑 Stage4；`G1_uniform`（793/792）、`G1`（782/781）、`G2`（791/790）、`G1_G2`（786/785）新跑 Stage4。")
+    lines.append("- 本轮训练范围：按最新 issue 要求，仅训练四个新增组 `G1_uniform`（原生 793/792）、`G1`（782/781）、`G2`（791/790）、`G1_G2`（786/785）的 Stage4 T5；旧对照 `G_full`、`G_uniform`、`G` 只读取已有结果，不重跑任何训练阶段。")
+    lines.append("- 对照协议：`G_uniform` 已有 791/790 结果恰等于其原生动态词表，可作为同协议对照复用；`G_full`（原生应为 790/789）和 `G`（原生应为 784/783）缺少原生动态词表结果，主动态表标记缺失，仅在单独的固定 791/790 参考表列出，不与动态词表主表混为同协议。")
     lines.append("- Stage4 词表：按 owner 2026-12-21 新规则恢复动态词表，每组由自身 SID 自动确定 `semantic_vocab_size=max(raw+1)`、`base_user=semantic+1`、`EOS=base_user+1`、`vocab=EOS+1`（各 arm 的 vocab/EOS 见 Stage4 结果表）。")
     lines.append("- 共用监督与预算：canonical P4/K1,3/C4 views，32 维，相同全对连续 JSD Pearson 监督，500 epochs × 13 updates = 6500 updates，AdamW lr=1e-3 wd=1e-4，seed=42，clip=1.0；Stage3 4 卡 1000 epochs seed=42；Stage4 150 epochs beam=20 确定性。\n")
 
@@ -186,7 +194,9 @@ def main() -> None:
     lines.append("## 4. Stage4 T5 最终推荐结果（动态词表：各 SID 自动派生）\n")
     lines.append("| 组 | vocab / EOS | R@5 | R@10 | NDCG@5 | NDCG@10 | full hits | test_final sha256(prefix) |")
     lines.append("|---|---|---:|---:|---:|---:|---:|---|")
-    for name in ORDER:
+    for name in DYNAMIC_ORDER:
+        if name not in stage4["arms"]:
+            continue
         a = stage4["arms"][name]
         m = a["metrics"]
         layout = a.get("layout") or {}
@@ -195,12 +205,37 @@ def main() -> None:
             f"{f4(m['test_ndcg@5'])} | {f4(m['test_ndcg@10'])} | {(a.get('layer_hits') or {}).get('full', 'N/A')} | {a['test_final_sha256'][:8]} |"
         )
     lines.append("")
-    lines.append("### 配对 R@10 检验（exact McNemar + paired bootstrap 95% CI）\n")
+    lines.append("注：`G_uniform` 的既有 791/790 结果与原生动态词表严格一致；`G_full`、`G` 缺少原生动态词表结果，主动态表不填充。\n")
+    lines.append("### 固定 791/790 词表旧对照参考（非同一词表协议，不参与动态主表结论）\n")
+    lines.append("| 组 | 预期原生动态 vocab/EOS | 已有固定参考 vocab/EOS | R@5 | R@10 | NDCG@5 | NDCG@10 | test_final sha256(prefix) |")
+    lines.append("|---|---|---|---:|---:|---:|---:|---|")
+    for name in ("G_full", "G"):
+        rec = (stage4.get("fixed_reference_controls") or {}).get(name)
+        miss = (stage4.get("missing_native_dynamic") or {}).get(name, {})
+        nat = miss.get("expected_native_layout") or {}
+        if rec is None:
+            lines.append(f"| {name} | {nat.get('vocab_size')}/{nat.get('eos_token_id')} | missing | N/A | N/A | N/A | N/A | N/A |")
+            continue
+        m = rec["metrics"]
+        layout = rec.get("layout") or {}
+        lines.append(
+            f"| {name} | {nat.get('vocab_size')}/{nat.get('eos_token_id')} | {layout.get('vocab_size')}/{layout.get('eos_token_id')} | "
+            f"{f4(m['test_recall@5'])} | {f4(m['test_recall@10'])} | {f4(m['test_ndcg@5'])} | {f4(m['test_ndcg@10'])} | {rec['test_final_sha256'][:8]} |"
+        )
+    lines.append("")
+    lines.append("### 配对 R@10 检验（动态词表同协议；exact McNemar + paired bootstrap 95% CI）\n")
     lines.append("| 对比 | ΔR@10 (pp) | McNemar p | bootstrap 95% CI (pp) |")
     lines.append("|---|---:|---:|---|")
     for key, item in sorted(stage4["comparisons"].items()):
         lines.append(f"| {key} | {item['delta_pp']:+.4f} | {pval(item['mcnemar_exact_p'])} | [{item['bootstrap_ci95_pp'][0]:+.4f}, {item['bootstrap_ci95_pp'][1]:+.4f}] |")
     lines.append("")
+    if stage4.get("cross_protocol_fixed_ref_comparisons"):
+        lines.append("### 对照固定 791/790 参考的跨协议配对 R@10（仅参考，不用于同协议结论）\n")
+        lines.append("| 对比 | ΔR@10 (pp) | McNemar p | bootstrap 95% CI (pp) |")
+        lines.append("|---|---:|---:|---|")
+        for key, item in sorted(stage4["cross_protocol_fixed_ref_comparisons"].items()):
+            lines.append(f"| {key} | {item['delta_pp']:+.4f} | {pval(item['mcnemar_exact_p'])} | [{item['bootstrap_ci95_pp'][0]:+.4f}, {item['bootstrap_ci95_pp'][1]:+.4f}] |")
+        lines.append("")
 
     lines.append("## 5. Stage5 诊断（validation paired / SID 分层 / target geometry）\n")
     lines.append("| 对比 | val top1 Δpp (p) | val top5 Δpp (p) | val top10 Δpp (p) | overlap@10 | valid mask | L1/L2/L3 same fraction |")
@@ -222,7 +257,30 @@ def main() -> None:
     lines.append("- 四组 target 均通过 Stage2 MCP `verify_repeat=true`，两独立进程 target/digest/arrays 逐位相同。")
     lines.append("- 推荐结果排序与验收判断见本报告末尾结论；所有负向结果保留。")
     lines.append("")
-    lines.append("## 7. 证据路径\n")
+    lines.append("## 7. 结论与限制\n")
+    lines.append("- 同协议动态词表主表包含 `G_uniform`（既有 791/790 恰等于其原生动态词表）和四个新组；`G_full`、`G` 缺少原生动态词表结果，已在固定 791/790 参考表单列，未重训。")
+    key_labels = [
+        ("G1_uniform_vs_G_uniform", "投影归一化 + 等权 vs 原等权"),
+        ("G1_vs_G1_uniform", "归一化下自适应 vs 等权（机制 A/B 同条件自适应贡献）"),
+        ("G2_vs_G_uniform", "残差自适应 vs 原等权"),
+        ("G1_G2_vs_G1", "归一化 + 残差 vs 仅归一化"),
+        ("G1_G2_vs_G2", "归一化 + 残差 vs 仅残差"),
+        ("G1_G2_vs_G_uniform", "完整组合 vs 原等权"),
+    ]
+    for key, label in key_labels:
+        item = stage4["comparisons"].get(key)
+        if item is None:
+            continue
+        direction = "提升" if item["delta_pp"] > 0 else ("下降" if item["delta_pp"] < 0 else "持平")
+        sig = "显著" if item["mcnemar_exact_p"] < 0.05 else "不显著"
+        lines.append(
+            f"- {label}：`{key}` ΔR@10={item['delta_pp']:+.4f} pp（McNemar p={pval(item['mcnemar_exact_p'])}，{sig}），相对 G_uniform 为{direction}。"
+        )
+    lines.append("- 跨固定 791/790 参考的配对比较单独列出，仅作参考，不与动态词表主表混作同协议结论。")
+    lines.append("- 固定词表差异会改变 T5 embedding 表形状与初始化参数数；动态词表是各 SID 碰撞消歧的自然结果，不能声称 T5 参数形状完全相同。")
+    lines.append("- 研究期望 `Adaptive > Uniform > Full` 不是验收硬性条件；负面结果与未达预期均如实保留。")
+    lines.append("")
+    lines.append("## 8. 证据路径\n")
     lines.append("- `results/research/rq2_continuous_fusion/RESULTS.json`（机器可读）")
     lines.append("- `results/research/rq2_continuous_fusion/structure_sid_fusion_diagnostics.json`")
     lines.append("- `results/research/rq2_continuous_fusion/stage4_results.json`")
