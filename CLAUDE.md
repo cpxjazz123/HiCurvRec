@@ -24,7 +24,7 @@
 | 活跃臂 | `stage2_RQ-VAE/TIGER_2018_rq`(2018 SID 构建源:r48k2 转录 + 单卡四卡梯度累积 + 行为对比监督;EPOCHS=1000,RAMP_START_EPOCH=500;三码碰撞率 0.0432) |
 | Stage3 模型 | 自定义轻量 T5(`T5Config` 随机初始化,**6 层 encoder / 4 层 decoder**,d=128、FFN=1024、6 头,5.48M 参数;非预训练权重) |
 | Stage3 推理栈 | 向量化 SID beam search(`stage3_T5Train/sid_beam_search.py`,与 `generate()` 逐 token 一致,实测 0.1–0.15 s/批 vs 7.5–7.9 s);GPU 商品映射/过滤(`gpu_selection.py`,与旧逐用户循环 200 组随机用例一致);warm-fork daemon(`tools/stage3_runtime/warm_daemon.py`,冷启动 42 s vs ~5 min)。确定性基线 `compile=False`、infer batch 512;严格模式训练 compile 约 18.6 冷 / 15.6 暖 s/epoch,且数值路径与 eager 不同,不作默认(§104) |
-|冻结基线|**`stage2_RQ-VAE/baseline/TIGER_2018_base_rq`(只读,通用新臂复制来源;2018 纯基线参照,R@10 0.0845)**+ `baseline/TIGER_2018_beh_rq`(2018 欧氏行为对比臂,R@10 0.1036,只读参照)+ **`baseline/TIGER_2018_motifgraphsid_G_continuous_rq`(只读,后续双曲迭代唯一复制基线,2026-12-21 owner 指令)** |
+|冻结基线|**`stage2_RQ-VAE/baseline/TIGER_2018_base_rq`(只读,通用新臂复制来源;2018 纯基线参照,R@10 0.0845)**+ `baseline/TIGER_2018_beh_rq`(2018 欧氏行为对比臂,R@10 0.1036,只读参照)+ **`baseline/TIGER_2018_motifgraphsid_dynamicvocab_G_rq`(只读,后续双曲迭代唯一复制基线,2026-12-22 owner 指令;由 G_continuous_rq 复制重命名)** |
 | **Infra 资产** | **`assets/`**(仓库根):全量截面曲率 `v4-full-sectional-248` = 28,391,948 行三元组表(13 shard)+ 逐商品曲率分布 + 逐节点精确距离直方图 + 节点矩 + 查询索引 + `manifest.json`(62 项)+ `coverage.json`。详见 §3a |
 
 ## 1. 仓库边界
@@ -97,14 +97,15 @@
 19b. **基线固定为冻结树**:每次新机制的**唯一**起点是 `stage2_RQ-VAE/baseline/TIGER_2018_base_rq`,不继承上一轮实现;
     每个候选新建独立副本,只允许改写 `ARM_NAME` 一个常量,其余源码逐文件一致;副本的输出目录不得与基线或
     其他候选冲突。解析实现见 `tools/stage2_runtime/baseline.py::baseline_path`(源缺失即失败关闭)。
-19b1. **双曲迭代复制基线(2026-12-21 owner 指令)**:今后进行双曲方向的迭代/新候选时,新候选树**唯一复制起点**固定为
-    `stage2_RQ-VAE/baseline/TIGER_2018_motifgraphsid_G_continuous_rq`(只读),不得从
-    `baseline/TIGER_2018_base_rq`、`baseline/TIGER_2018_beh_rq` 或其他候选树复制;其他非双曲迭代仍按 §19b。
+19b1. **双曲迭代复制基线(2026-12-22 owner 指令)**:今后进行双曲方向的迭代/新候选时,新候选树**唯一复制起点**固定为
+    `stage2_RQ-VAE/baseline/TIGER_2018_motifgraphsid_dynamicvocab_G_rq`(只读,由 G_continuous_rq 复制重命名),不得从
+    `baseline/TIGER_2018_base_rq`、`baseline/TIGER_2018_beh_rq`、`baseline/TIGER_2018_motifgraphsid_G_continuous_rq` 或其他候选树复制;其他非双曲迭代仍按 §19b。
 19b2. **分析数据基线(2026-12-21 owner 指令)**:后续**任何分析**——包括机制诊断、对照分析、Stage4/Stage5 汇总、决策与报告——默认必须使用
     `stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_continuous_rq` 的实验数据作为分析来源/参照,即该臂的正式 Stage2/Stage3/Stage4
     产物(对应 `results/stage2_RQ-VAE/...`、`results/stage3_T5Train/TIGER_2018_motifgraphsid_G_continuous_rq/` 与
     `results/research/motifgraphsid/` 中登记的 G 结果);不得默认改用旧 v3/A 或其他历史臂数据替代。若任务需要历史或额外对照,
-    可同时列出历史结果,但必须明确标注其仅作补充对照,主分析仍以 G continuous 实验数据为准。
+    可同时列出历史结果,但必须明确标注其仅作补充对照,主分析仍以 G continuous 实验数据为准(该臂原生动态词表 vocab/EOS=784/783,
+    Stage4 R@10=0.096359;分析数据路径仍为 `TIGER_2018_motifgraphsid_G_continuous_rq`,复制基线 `baseline/TIGER_2018_motifgraphsid_dynamicvocab_G_rq` 仅为代码副本)。
 19d0. **Stage2 派发用冻结配方**:一个候选独占 4 张卡(`world_size=4`、全局 batch 4096、seed 42、1000 epoch);
     禁止为了并发把候选钉在单卡上改变全局 batch。并发只在显式标注"不可比"时作为诊断使用。
 19d0b. **Stage2 可并行**:多个 Stage2 候选不必串行,按显存与主机 GPU 数决定并发度;该规则只覆盖 Stage2——
@@ -305,8 +306,9 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 90. **`stage2_RQ-VAE/` 顶层只允许保留一个活跃 Stage2 目录**,外加三个容器目录:
     - `stage2_RQ-VAE/baseline/`:冻结基线。通用新臂复制来源是 `baseline/TIGER_2018_base_rq`
       (2026-12-16 owner 指令;2018 纯基线);`baseline/TIGER_2018_beh_rq` 保留为 2018 欧氏行为对比臂参照。
-      `baseline/TIGER_2018_motifgraphsid_G_continuous_rq` 为 2026-12-21 owner 指令指定的后续双曲迭代唯一复制基线
-      (§19b1)。以上均只读。
+      `baseline/TIGER_2018_motifgraphsid_dynamicvocab_G_rq` 为 2026-12-22 owner 指令指定的后续双曲迭代唯一复制基线
+      (§19b1;由 `TIGER_2018_motifgraphsid_G_continuous_rq` 复制重命名);旧 `baseline/TIGER_2018_motifgraphsid_G_continuous_rq`
+      保留只读历史,不作复制来源。以上均只读。
     - `stage2_RQ-VAE/_archive/`:历史树归档,不参与训练或准入。
     - `stage2_RQ-VAE/reproduce/`:**十机制复现(#354)的 Stage2 代码放在这里,每个机制恰好一棵树**,
       保持该机制「符合论文实现且结果最好」的版本(2026-12-02 owner 指令):`reproduce/TIGER_2018_letter5_rq`、
