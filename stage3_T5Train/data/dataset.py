@@ -18,6 +18,16 @@ import numpy as np
 import pandas as pd
 from torch.utils.data import Dataset
 
+# Unified Stage4 token namespace for the MotifGraphSID comparison set.
+# Every arm uses the Control layout: semantic tokens 0..786, user bucket 787,
+# EOS 788, vocabulary 789.  The SID width and semantic token ids are unchanged;
+# only the user/EOS positions and embedding-table size are aligned so that
+# downstream T5 runs differ solely in the SID token assignments.
+FIXED_SEMANTIC_VOCAB_SIZE = 786
+FIXED_BASE_USER_TOKEN = 787
+FIXED_EOS_TOKEN = 788
+FIXED_VOCAB_SIZE = 789
+
 
 def _as_int_list(value):
     """Convert parquet/JSON/numpy list-like values to Python ints."""
@@ -201,6 +211,24 @@ class GenRecDataset(Dataset):
         self.user_token_max = self.base_user_token + self.n_user_tokens - 1
         self.eos_token = self.base_user_token + self.n_user_tokens
         self.vocab_size = self.eos_token + 1
+        if self.n_user_tokens != (
+            FIXED_BASE_USER_TOKEN - FIXED_SEMANTIC_VOCAB_SIZE
+        ):
+            raise ValueError(
+                "fixed unified token layout requires n_user_tokens="
+                f"{FIXED_BASE_USER_TOKEN - FIXED_SEMANTIC_VOCAB_SIZE}"
+            )
+        if self.max_sid_token > FIXED_SEMANTIC_VOCAB_SIZE:
+            raise ValueError(
+                "SID max token "
+                f"{self.max_sid_token} exceeds fixed unified semantic "
+                f"vocabulary {FIXED_SEMANTIC_VOCAB_SIZE}"
+            )
+        self.semantic_vocab_size = FIXED_SEMANTIC_VOCAB_SIZE
+        self.base_user_token = FIXED_BASE_USER_TOKEN
+        self.user_token_max = self.base_user_token + self.n_user_tokens - 1
+        self.eos_token = FIXED_EOS_TOKEN
+        self.vocab_size = FIXED_VOCAB_SIZE
         self.max_token_seq_len = self.max_len * self.n_digit + 2
 
         self.data = self._prepare_data()
