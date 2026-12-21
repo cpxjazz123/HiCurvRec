@@ -1,0 +1,69 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_stage5_service_supports_same_anchor_relation_spec ____________
+
+    def test_stage5_service_supports_same_anchor_relation_spec() -> None:
+>       assert service.SUPPORTED_SPECS.get("F") == "F"
+E       AssertionError: assert None == 'F'
+E        +  where None = <built-in method get of dict object at 0x7f2bba72b200>('F')
+E        +    where <built-in method get of dict object at 0x7f2bba72b200> = {'A': 'A', 'E': 'E', 'v3': 'A'}.get
+E        +      where {'A': 'A', 'E': 'E', 'v3': 'A'} = service.SUPPORTED_SPECS
+
+tools/stage5_runtime/tests/test_stage5_relation_target.py:96: AssertionError
+_______ test_same_anchor_pools_share_anchor_and_respect_relation_classes _______
+
+    def test_same_anchor_pools_share_anchor_and_respect_relation_classes() -> None:
+        labels = np.array(
+            [
+                [0, 0, 0, 0, 1, 1, 1, 1],
+                [0, 0, 1, 1, 2, 2, 3, 3],
+            ],
+            dtype=np.int32,
+        )
+>       pools = target_worker.build_same_anchor_relation_pools(
+            labels, pool_size=16, seed=7
+        )
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'build_same_anchor_relation_pools'
+
+tools/stage5_runtime/tests/test_stage5_relation_target.py:108: AttributeError
+_ test_same_anchor_relation_training_is_deterministic_and_carries_anchor_mode __
+
+    def test_same_anchor_relation_training_is_deterministic_and_carries_anchor_mode() -> None:
+        labels = np.array(
+            [
+                [0, 0, 0, 0, 1, 1, 1, 1],
+                [0, 0, 1, 1, 2, 2, 3, 3],
+            ],
+            dtype=np.int32,
+        )
+        rng = np.random.default_rng(0)
+        views = [
+            rng.normal(size=(8, 32)).astype(np.float32)
+            for _ in range(3)
+        ]
+        valids = [np.ones(8, dtype=bool) for _ in range(3)]
+        kwargs = dict(
+            relation_item_ids=np.arange(8, dtype=np.int64),
+            pools=None,
+            anchor_labels=labels,
+            epochs=1,
+            batch_size=2,
+            event_count=4,
+            lr=1e-3,
+            weight_decay=1e-4,
+            seed=42,
+            relation_seed=42,
+            device="cpu",
+        )
+>       first = target_worker.train_relation_fusion(views, valids, **kwargs)
+E       TypeError: train_relation_fusion() got an unexpected keyword argument 'anchor_labels'
+
+tools/stage5_runtime/tests/test_stage5_relation_target.py:161: TypeError
+=========================== short test summary info ============================
+FAILED tools/stage5_runtime/tests/test_stage5_relation_target.py::test_stage5_service_supports_same_anchor_relation_spec - AssertionError: assert None == 'F'
+ +  where None = <built-in method get of dict object at 0x7f2bba72b200>('F')
+ +    where <built-in method get of dict object at 0x7f2bba72b200> = {'A': 'A', 'E': 'E', 'v3': 'A'}.get
+ +      where {'A': 'A', 'E': 'E', 'v3': 'A'} = service.SUPPORTED_SPECS
+FAILED tools/stage5_runtime/tests/test_stage5_relation_target.py::test_same_anchor_pools_share_anchor_and_respect_relation_classes - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'build_same_anchor_relation_pools'
+FAILED tools/stage5_runtime/tests/test_stage5_relation_target.py::test_same_anchor_relation_training_is_deterministic_and_carries_anchor_mode - TypeError: train_relation_fusion() got an unexpected keyword argument 'anchor_labels'
+3 failed, 4 deselected in 2.32s

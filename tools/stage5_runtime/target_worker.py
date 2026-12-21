@@ -40,7 +40,7 @@ if str(_V3_TREE) not in sys.path:
 import motifgraphsid as M  # noqa: E402
 
 VIEW_DIM = int(M.VIEW_DIM)
-SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E"}
+SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E", "F": "F"}
 
 RELATION_POOLS_REL = Path(
     "results/research/rq2_multigranularity_geometry/relation_supervision_pools.npz"
@@ -150,6 +150,95 @@ def load_relation_supervision_pools(repo: Path) -> dict:
         "manifest_sha256": sha256_file(manifest_path),
         "metadata": metadata,
         "manifest": manifest,
+    }
+
+
+def same_anchor_pair_distance_diagnostics(
+    coords: np.ndarray,
+    relation_item_ids: np.ndarray,
+    pools: dict,
+    *,
+    seed: int = RELATION_RNG_SEED,
+    per_class: int = RELATION_PAIR_SAMPLES,
+) -> dict:
+    """Distance/order diagnostics for same-anchor relation triplets."""
+    from tools.research.rq2_multigranularity_geometry import (
+        sample_same_anchor_relation_pairs,
+    )
+
+    relation_ids = np.asarray(relation_item_ids, dtype=np.int64)
+    ref = torch.from_numpy(
+        np.asarray(coords, dtype=np.float32)[relation_ids]
+    )
+    sampled = sample_same_anchor_relation_pairs(
+        pools, np.random.default_rng(int(seed)), per_class=int(per_class)
+    )
+    all_distances: dict[str, list[torch.Tensor]] = {
+        "fine": [], "coarse": [], "inter": []
+    }
+    levels = {}
+    for level in sorted(sampled):
+        triplet = sampled[level]
+        anchor = torch.from_numpy(
+            np.asarray(triplet["anchor"], dtype=np.int64)
+        )
+        class_distances = {}
+        for name, key in (("fine", "fine"), ("coarse", "coarse"), ("inter", "inter")):
+            neighbor = torch.from_numpy(
+                np.asarray(triplet[key], dtype=np.int64)
+            )
+            distance = torch.linalg.vector_norm(
+                ref[anchor] - ref[neighbor], ord=2, dim=-1
+            ).to(torch.float64)
+            class_distances[name] = distance
+            all_distances[name].append(distance)
+        count = min(int(value.numel()) for value in class_distances.values())
+        fine, coarse, inter = (
+            class_distances[name][:count]
+            for name in ("fine", "coarse", "inter")
+        )
+        levels[str(level)] = {
+            "distances": {
+                name: {
+                    "mean": float(class_distances[name].mean()),
+                    "std": float(class_distances[name].std(unbiased=False)),
+                    "n": int(class_distances[name].numel()),
+                }
+                for name in ("fine", "coarse", "inter")
+            },
+            "ordering_probabilities": {
+                "fine_lt_coarse": float(
+                    (fine < coarse).to(torch.float64).mean()
+                ),
+                "coarse_lt_inter": float(
+                    (coarse < inter).to(torch.float64).mean()
+                ),
+                "fine_lt_inter": float(
+                    (fine < inter).to(torch.float64).mean()
+                ),
+            },
+        }
+    overall_distances = {}
+    for name in ("fine", "coarse", "inter"):
+        values = torch.cat(all_distances[name]) if all_distances[name] else torch.zeros(0)
+        overall_distances[name] = {
+            "mean": float(values.mean()) if values.numel() else None,
+            "std": float(values.std(unbiased=False)) if values.numel() else None,
+            "n": int(values.numel()),
+        }
+    overall_ordering = {
+        key: float(np.mean([
+            levels[level]["ordering_probabilities"][key] for level in levels
+        ])) if levels else None
+        for key in ("fine_lt_coarse", "coarse_lt_inter", "fine_lt_inter")
+    }
+    return {
+        "sampling_mode": "same_anchor",
+        "sample_seed": int(seed),
+        "sample_per_class_per_level": int(per_class),
+        "levels": levels,
+        "overall_distances": overall_distances,
+        "overall_ordering_probabilities": overall_ordering,
     }
 
 
@@ -307,7 +396,7 @@ def train_relation_fusion(
     views,
     valid,
     relation_item_ids: np.ndarray,
-    pools: dict,
+    pools: dict | None,
     *,
     epochs: int,
     batch_size: int,
@@ -318,10 +407,14 @@ def train_relation_fusion(
     relation_seed: int,
     device: str | torch.device = "cpu",
     log_every: int = 0,
+    anchor_labels: np.ndarray | None = None,
 ) -> dict:
     from tools.research.rq2_multigranularity_geometry import (
+        build_same_anchor_relation_pools,
         relation_order_loss,
+        same_anchor_relation_order_loss,
         sample_relation_pairs,
+        sample_same_anchor_relation_pairs,
     )
 
     seed = int(seed)
@@ -346,6 +439,20 @@ def train_relation_fusion(
     if relation_ids.min() < 0 or relation_ids.max() >= item_count:
         raise ValueError("Stage5: relation item id outside item range")
     relation_ids_t = torch.as_tensor(relation_ids, dtype=torch.long, device=device_obj)
+    same_anchor_pools = None
+    if anchor_labels is not None:
+        anchor_labels = np.asarray(anchor_labels, dtype=np.int32)
+        if anchor_labels.ndim != 2 or anchor_labels.shape[1] != relation_ids.size:
+            raise ValueError(
+                "Stage5: anchor_labels must be [n_levels, len(relation_item_ids)]"
+            )
+        same_anchor_pools = build_same_anchor_relation_pools(
+            anchor_labels,
+            pool_size=int(RELATION_POOL_SIZE),
+            seed=int(relation_seed),
+        )
+    elif pools is None:
+        raise ValueError("Stage5: relation pools required without anchor_labels")
     fusion = M.ViewFusion().to(device_obj)
     optimizer = torch.optim.AdamW(
         fusion.parameters(), lr=float(lr), weight_decay=float(weight_decay)
@@ -360,14 +467,26 @@ def train_relation_fusion(
         for _step in range(schedule["updates_per_epoch"]):
             optimizer.zero_grad(set_to_none=True)
             fused_all, _ = fusion(views_t, valid_t)
-            sampled = sample_relation_pairs(
-                pools, relation_rng, per_class=RELATION_PAIR_SAMPLES
-            )
-            loss = relation_order_loss(
-                fused_all[relation_ids_t],
-                sampled,
-                space=RELATION_GEOMETRY,
-            )
+            if same_anchor_pools is not None:
+                sampled = sample_same_anchor_relation_pairs(
+                    same_anchor_pools,
+                    relation_rng,
+                    per_class=RELATION_PAIR_SAMPLES,
+                )
+                loss = same_anchor_relation_order_loss(
+                    fused_all[relation_ids_t],
+                    sampled,
+                    space=RELATION_GEOMETRY,
+                )
+            else:
+                sampled = sample_relation_pairs(
+                    pools, relation_rng, per_class=RELATION_PAIR_SAMPLES
+                )
+                loss = relation_order_loss(
+                    fused_all[relation_ids_t],
+                    sampled,
+                    space=RELATION_GEOMETRY,
+                )
             if not bool(torch.isfinite(loss)):
                 raise RuntimeError(
                     f"Stage5: non-finite relation loss at epoch {epoch}"
@@ -398,9 +517,25 @@ def train_relation_fusion(
     attention = attention_diagnostics(
         fusion, views_t, valid_t, support_item_ids=relation_ids
     )
-    pair_distances = relation_pair_distance_diagnostics(
-        coords, relation_ids, pools
-    )
+    if same_anchor_pools is not None:
+        pair_distances = same_anchor_pair_distance_diagnostics(
+            coords, relation_ids, same_anchor_pools
+        )
+        sampling_mode = "same_anchor"
+        anchor_stats = {
+            "shared_anchor": True,
+            "pool_size": int(RELATION_POOL_SIZE),
+            "eligible_anchors_by_level": {
+                str(level): int(np.unique(pool["anchor"]).size)
+                for level, pool in sorted(same_anchor_pools.items())
+            },
+        }
+    else:
+        pair_distances = relation_pair_distance_diagnostics(
+            coords, relation_ids, pools
+        )
+        sampling_mode = "independent"
+        anchor_stats = None
     fusion_stats = {
         "events": int(event_count),
         "dropped_events": 0,
@@ -424,6 +559,8 @@ def train_relation_fusion(
         "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
         "candidate_weight_used": False,
         "candidate_weight_decay": 0.0,
+        "relation_sampling_mode": sampling_mode,
+        "relation_anchor_sampling": anchor_stats,
     }
     return {
         "coords": coords,
@@ -585,7 +722,7 @@ def generate_target_from_repo(
     }
     candidate_weight = None
     candidate_weight_decay_value = float(M.CANDIDATE_WEIGHT_DECAY)
-    if canonical_spec == "E":
+    if canonical_spec in ("E", "F"):
         relation_data = load_relation_supervision_pools(repo)
         relation_ids = np.asarray(relation_data["item_ids"], dtype=np.int64)
         if relation_ids.ndim != 1 or relation_ids.size == 0:
@@ -606,6 +743,9 @@ def generate_target_from_repo(
             relation_seed=int(RELATION_RNG_SEED),
             device=device_value,
             log_every=0,
+            anchor_labels=(
+                relation_data["labels"] if canonical_spec == "F" else None
+            ),
         )
         coords = relation_result["coords"]
         valid = relation_result["valid"]
@@ -625,6 +765,10 @@ def generate_target_from_repo(
             "geometry": RELATION_GEOMETRY,
             "ranking_loss": False,
             "relation_loss_only": True,
+            "sampling_mode": (
+                "same_anchor" if canonical_spec == "F" else "independent"
+            ),
+            "anchor_sampling": fusion_stats.get("relation_anchor_sampling"),
             "relation_loss_weight": float(RELATION_LOSS_WEIGHT),
             "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
             "support_min": int(RELATION_SUPPORT_MIN),
@@ -730,8 +874,8 @@ def generate_target_from_repo(
         "catalog_size": np.array(int(len(catalog_ids)), dtype=np.int64),
         "curvature": np.array(1.0, dtype=np.float64),
         "temperature": np.array(1.0, dtype=np.float64),
-        "geometry": np.array(RELATION_GEOMETRY if canonical_spec == "E" else "euclidean"),
-        "relation_supervision": np.array(bool(canonical_spec == "E")),
+        "geometry": np.array(RELATION_GEOMETRY if canonical_spec in ("E", "F") else "euclidean"),
+        "relation_supervision": np.array(bool(canonical_spec in ("E", "F"))),
     }
     save_npz_deterministic(target_path, arrays_out)
     valid_coords = coords[valid]
@@ -770,7 +914,7 @@ def generate_target_from_repo(
         "weight_decay": weight_decay_value,
         "candidate_weight_decay": candidate_weight_decay_value,
         "candidate_weight_used": candidate_weight is not None,
-        "geometry": RELATION_GEOMETRY if canonical_spec == "E" else "euclidean",
+        "geometry": RELATION_GEOMETRY if canonical_spec in ("E", "F") else "euclidean",
         "attention": attention_value,
         "relation_supervision": relation_supervision_value,
         "canonical_views_contract": {
@@ -803,7 +947,7 @@ def generate_target_from_repo(
         "device": device_value,
         "candidate_weight_used": candidate_weight is not None,
         "candidate_weight_decay": candidate_weight_decay_value,
-        "geometry": RELATION_GEOMETRY if canonical_spec == "E" else "euclidean",
+        "geometry": RELATION_GEOMETRY if canonical_spec in ("E", "F") else "euclidean",
         "attention": attention_value,
         "relation_supervision": relation_supervision_value,
         "deterministic_env": dict(DETERMINISTIC_ENV),

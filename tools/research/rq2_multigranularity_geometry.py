@@ -255,6 +255,218 @@ def sample_relation_pairs(
     return sampled
 
 
+def build_same_anchor_relation_pools(
+    labels: np.ndarray,
+    *,
+    pool_size: int = SUPERVISION_POOL_SIZE,
+    seed: int = SEED,
+) -> dict[int, dict[str, np.ndarray]]:
+    """Build deterministic same-anchor triplet pools from nested labels.
+
+    Each pool entry ``(anchor, fine, coarse, inter)`` shares one anchor item:
+    ``fine`` is in the same fine cluster, ``coarse`` is in the same coarse
+    cluster but a different fine cluster, and ``inter`` is in a different
+    coarse cluster. All labels come from training interactions only.
+    """
+    labels = np.asarray(labels, dtype=np.int32)
+    if labels.ndim != 2:
+        raise ValueError("labels must be [n_levels, n_items]")
+    if labels.shape[1] < 2:
+        raise ValueError("need at least two items")
+    if int(pool_size) <= 0:
+        raise ValueError("pool_size must be positive")
+    rng = np.random.default_rng(int(seed))
+    n_items = int(labels.shape[1])
+    pools: dict[int, dict[str, np.ndarray]] = {}
+    for level in range(1, labels.shape[0]):
+        coarse = labels[level - 1]
+        fine = labels[level]
+        fine_groups: dict[int, list[int]] = defaultdict(list)
+        coarse_groups: dict[int, list[int]] = defaultdict(list)
+        coarse_to_fines: dict[int, list[int]] = defaultdict(list)
+        coarse_seen: dict[int, set[int]] = defaultdict(set)
+        for index in range(n_items):
+            coarse_label = int(coarse[index])
+            fine_label = int(fine[index])
+            fine_groups[fine_label].append(index)
+            coarse_groups[coarse_label].append(index)
+            if fine_label not in coarse_seen[coarse_label]:
+                coarse_seen[coarse_label].add(fine_label)
+                coarse_to_fines[coarse_label].append(fine_label)
+        fine_arrays = {
+            key: np.asarray(value, dtype=np.int64)
+            for key, value in fine_groups.items()
+        }
+        coarse_arrays = {
+            key: np.asarray(value, dtype=np.int64)
+            for key, value in coarse_groups.items()
+        }
+        coarse_label_values = np.asarray(sorted(coarse_arrays), dtype=np.int64)
+        eligible: list[int] = []
+        for index in range(n_items):
+            coarse_label = int(coarse[index])
+            fine_label = int(fine[index])
+            if len(fine_groups[fine_label]) <= 1:
+                continue
+            if len(coarse_to_fines[coarse_label]) <= 1:
+                continue
+            if len(coarse_groups[coarse_label]) >= n_items:
+                continue
+            eligible.append(index)
+        if not eligible:
+            raise RuntimeError(
+                f"level {level} has no same-anchor candidate with all three classes"
+            )
+        eligible_arr = np.asarray(eligible, dtype=np.int64)
+        other_fine_by_anchor = {
+            index: np.asarray(
+                [
+                    value
+                    for value in coarse_to_fines[int(coarse[index])]
+                    if value != int(fine[index])
+                ],
+                dtype=np.int64,
+            )
+            for index in eligible
+        }
+        count = int(pool_size)
+        anchors = np.empty(count, dtype=np.int64)
+        fine_neighbors = np.empty(count, dtype=np.int64)
+        coarse_neighbors = np.empty(count, dtype=np.int64)
+        inter_neighbors = np.empty(count, dtype=np.int64)
+        perm = eligible_arr.copy()
+        rng.shuffle(perm)
+        cursor = 0
+        for slot in range(count):
+            if cursor >= perm.size:
+                perm = eligible_arr.copy()
+                rng.shuffle(perm)
+                cursor = 0
+            anchor = int(perm[cursor])
+            cursor += 1
+            coarse_label = int(coarse[anchor])
+            fine_label = int(fine[anchor])
+            fine_group = fine_arrays[fine_label]
+            fine_neighbor = int(fine_group[int(rng.integers(fine_group.size))])
+            while fine_neighbor == anchor:
+                fine_neighbor = int(
+                    fine_group[int(rng.integers(fine_group.size))]
+                )
+            other_fines = other_fine_by_anchor[anchor]
+            other_fine = int(
+                other_fines[int(rng.integers(other_fines.size))]
+            )
+            coarse_group = fine_arrays[other_fine]
+            coarse_neighbor = int(
+                coarse_group[int(rng.integers(coarse_group.size))]
+            )
+            while True:
+                other_coarse = int(
+                    coarse_label_values[
+                        int(rng.integers(coarse_label_values.size))
+                    ]
+                )
+                if other_coarse != coarse_label:
+                    break
+            inter_group = coarse_arrays[other_coarse]
+            inter_neighbor = int(
+                inter_group[int(rng.integers(inter_group.size))]
+            )
+            anchors[slot] = anchor
+            fine_neighbors[slot] = fine_neighbor
+            coarse_neighbors[slot] = coarse_neighbor
+            inter_neighbors[slot] = inter_neighbor
+        pools[level] = {
+            "anchor": anchors,
+            "fine": fine_neighbors,
+            "coarse": coarse_neighbors,
+            "inter": inter_neighbors,
+        }
+    return pools
+
+
+def sample_same_anchor_relation_pairs(
+    pools: dict[int, dict[str, np.ndarray]],
+    rng: np.random.Generator,
+    *,
+    per_class: int = RELATION_PAIR_SAMPLES,
+) -> dict[int, dict[str, np.ndarray]]:
+    """Sample a deterministic anchored batch of relation triplets."""
+    sampled: dict[int, dict[str, np.ndarray]] = {}
+    for level in sorted(pools):
+        pool = pools[level]
+        size = int(pool["anchor"].size)
+        if size == 0:
+            raise RuntimeError(f"empty same-anchor pool level={level}")
+        count = min(int(per_class), size)
+        if count == 0:
+            raise RuntimeError(f"empty same-anchor sample level={level}")
+        if count < size:
+            indices = rng.choice(size, size=count, replace=False)
+        else:
+            indices = np.arange(size)
+        sampled[level] = {
+            key: pool[key][indices].copy()
+            for key in ("anchor", "fine", "coarse", "inter")
+        }
+    return sampled
+
+
+def same_anchor_relation_order_loss(
+    coords_ref: torch.Tensor,
+    sampled_triplets: dict[int, dict[str, np.ndarray]],
+    *,
+    space: str,
+    curvature: float = CURVATURE,
+) -> torch.Tensor:
+    """Smooth ordering loss on same-anchor fine/coarse/inter triplets."""
+    if coords_ref.ndim != 2:
+        raise ValueError("reference coordinates must be 2-D")
+    level_losses = []
+    for level in sorted(sampled_triplets):
+        triplet = sampled_triplets[level]
+        anchors = torch.as_tensor(
+            triplet["anchor"], dtype=torch.long, device=coords_ref.device
+        )
+        fine = torch.as_tensor(
+            triplet["fine"], dtype=torch.long, device=coords_ref.device
+        )
+        coarse = torch.as_tensor(
+            triplet["coarse"], dtype=torch.long, device=coords_ref.device
+        )
+        inter = torch.as_tensor(
+            triplet["inter"], dtype=torch.long, device=coords_ref.device
+        )
+        d_fine = paired_geometry_distance(
+            coords_ref[anchors],
+            coords_ref[fine],
+            space=space,
+            curvature=curvature,
+        )
+        d_coarse = paired_geometry_distance(
+            coords_ref[anchors],
+            coords_ref[coarse],
+            space=space,
+            curvature=curvature,
+        )
+        d_inter = paired_geometry_distance(
+            coords_ref[anchors],
+            coords_ref[inter],
+            space=space,
+            curvature=curvature,
+        )
+        count = min(int(d_fine.numel()), int(d_coarse.numel()), int(d_inter.numel()))
+        if count == 0:
+            raise RuntimeError(f"empty same-anchor sample level={level}")
+        level_losses.append(
+            F.softplus(d_fine[:count] - d_coarse[:count]).mean()
+            + F.softplus(d_coarse[:count] - d_inter[:count]).mean()
+        )
+    if not level_losses:
+        raise ValueError("no sampled relation levels")
+    return torch.stack(level_losses).mean()
+
+
 def relation_order_loss(
     coords_ref: torch.Tensor,
     sampled_pairs: dict[int, dict[str, tuple[np.ndarray, np.ndarray]]],
