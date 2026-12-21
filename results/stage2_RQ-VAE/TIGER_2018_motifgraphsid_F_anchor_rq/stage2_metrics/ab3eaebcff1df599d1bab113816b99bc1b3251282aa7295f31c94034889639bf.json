@@ -1,0 +1,964 @@
+{
+  "schema": "genrec.motifgraphsid.F_same_anchor.stage2_metrics/1",
+  "arm": "TIGER_2018_motifgraphsid_F_anchor_rq",
+  "run_id": "stage2_883a6e16bb074f268dfb84db14f72b5e",
+  "stage2_run_id": "stage2_883a6e16bb074f268dfb84db14f72b5e",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_883a6e16bb074f268dfb84db14f72b5e/TIGER_2018_motifgraphsid_F_anchor_rq/result/item_sids.json",
+  "sid_sha256": "ab3eaebcff1df599d1bab113816b99bc1b3251282aa7295f31c94034889639bf",
+  "target": {
+    "path": "results/research/motifgraphsid/stage5_targets/v3_F_same_anchor/target.npz",
+    "sha256": "0c94a383a4a283d67f3626ed5f05d3e2bcb8df48849bb1ee3636c8c9679f67db",
+    "digest": "cdf27b4f06d17e63e4871c9bef1c47976907a5cf201e841bdbdfcd12f57884aa",
+    "geometry": "euclidean",
+    "relation_supervision": true,
+    "sampling_mode": "same_anchor",
+    "manifest_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage5_targets/v3_F_same_anchor/manifest.json"
+  },
+  "control": {
+    "arm": "TIGER_2018_motifgraphsid_v3_det_rq",
+    "run_id": "stage2_fd3ef02ba4b44e74ac766d425fecc659",
+    "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+    "target_path": "results/research/motifgraphsid/stage5_targets/v3_repeat_1/target.npz",
+    "target_sha256": "7300088a497177b7372c241983ca4099f9af5ac4c932922b6ec40edf7164cc39",
+    "target_digest": "73083f636983daab5a411a5f780a20f23de969347d0b3b90639216e3fb339587",
+    "catalogue_l1_distinct": 49,
+    "catalogue_distinct_l2": 4331,
+    "catalogue_distinct_l3": 9451,
+    "catalogue_l3_collision": 0.04747026809111066
+  },
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 6.6380609118762415,
+    "L2": 12.260672477864258,
+    "L3": 13.232135930769571
+  },
+  "conditional_g3_bits": 0.9714634529053132,
+  "l3_refinement_gain_bits": 0.9714634529053132,
+  "l1_hard_er": 0.9053366704343614,
+  "l1_positive_hit_rate": 0.09466332956563862,
+  "l1_negative_hit_probability": 0.015741946949649706,
+  "l1_distinct": 141,
+  "distinct_l2_prefixes": 6203,
+  "distinct_l3_triples": 9717,
+  "distinct_full": 9922,
+  "l1_collision": 0.9857891554122152,
+  "l2_collision": 0.3748236242693005,
+  "l3_collision": 0.02066115702479343,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    141,
+    251,
+    256
+  ],
+  "max_bucket": [
+    314,
+    27,
+    7
+  ],
+  "max_bucket_by_level": [
+    314,
+    27,
+    7
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      2345,
+      336,
+      279
+    ],
+    "expected_negative_mass_by_level": [
+      389.95950983672253,
+      6.591085689401375,
+      0.245891062332747
+    ],
+    "positive_hit_rates_by_level": [
+      0.09466332956563862,
+      0.01356370095268852,
+      0.011262715969643145
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.015741946949649706,
+      0.0002660699858469794,
+      9.926169156012715e-06
+    ],
+    "l1_positive_hit_rate": 0.09466332956563862,
+    "l1_negative_hit_probability": 0.015741946949649706,
+    "l1_hard_er": 0.9053366704343614,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.02066115702479343,
+    "raw_unique": 9717,
+    "raw_total": 9922,
+    "structure_loss": 9.522814434603788e-05,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.0019057110184803605,
+    "audit_swap_delta": 5.1089911721646786e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "relation_supervision": {
+    "anchor_sampling": {
+      "eligible_anchors_by_level": {
+        "1": 2953,
+        "2": 2830,
+        "3": 2565,
+        "4": 2571,
+        "5": 2366
+      },
+      "pool_size": 32768,
+      "shared_anchor": true
+    },
+    "covered_items": 3087,
+    "covered_valid_items": 3087,
+    "enabled": true,
+    "geometry": "euclidean",
+    "grad_clip_norm": 1.0,
+    "item_coverage": 0.31112678895383994,
+    "levels": [
+      {
+        "level": 1,
+        "pool_counts": {
+          "coarse": 32768,
+          "fine": 32768,
+          "inter": 32768
+        }
+      },
+      {
+        "level": 2,
+        "pool_counts": {
+          "coarse": 32768,
+          "fine": 32768,
+          "inter": 32768
+        }
+      },
+      {
+        "level": 3,
+        "pool_counts": {
+          "coarse": 32768,
+          "fine": 32768,
+          "inter": 32768
+        }
+      },
+      {
+        "level": 4,
+        "pool_counts": {
+          "coarse": 32768,
+          "fine": 32768,
+          "inter": 32768
+        }
+      },
+      {
+        "level": 5,
+        "pool_counts": {
+          "coarse": 26337,
+          "fine": 21572,
+          "inter": 32768
+        }
+      }
+    ],
+    "manifest_path": "results/research/rq2_multigranularity_geometry/manifest.json",
+    "manifest_sha256": "33c8edfa3013605358384a1a6a802eb412c179804e1d7bde873a05cdf16dad4a",
+    "metadata_path": "results/research/rq2_multigranularity_geometry/relation_supervision_pools_metadata.json",
+    "metadata_sha256": "4bdb711a2a16fe7a7817b58a9d7d3594dd933c116d1ba6802142b158cad8d167",
+    "pair_distance_diagnostics": {
+      "levels": {
+        "1": {
+          "distances": {
+            "coarse": {
+              "mean": 0.9354959159099963,
+              "n": 512,
+              "std": 0.4975582033467068
+            },
+            "fine": {
+              "mean": 0.6252748799306573,
+              "n": 512,
+              "std": 0.4278451352662942
+            },
+            "inter": {
+              "mean": 1.4926580126630142,
+              "n": 512,
+              "std": 0.4519688906524613
+            }
+          },
+          "ordering_probabilities": {
+            "coarse_lt_inter": 0.779296875,
+            "fine_lt_coarse": 0.6796875,
+            "fine_lt_inter": 0.869140625
+          }
+        },
+        "2": {
+          "distances": {
+            "coarse": {
+              "mean": 0.6901241858067806,
+              "n": 512,
+              "std": 0.4474003346739493
+            },
+            "fine": {
+              "mean": 0.5611424063608865,
+              "n": 512,
+              "std": 0.4195348516387311
+            },
+            "inter": {
+              "mean": 1.2230861689458834,
+              "n": 512,
+              "std": 0.5324129967615568
+            }
+          },
+          "ordering_probabilities": {
+            "coarse_lt_inter": 0.7734375,
+            "fine_lt_coarse": 0.640625,
+            "fine_lt_inter": 0.85546875
+          }
+        },
+        "3": {
+          "distances": {
+            "coarse": {
+              "mean": 0.6407328490167856,
+              "n": 512,
+              "std": 0.45046480798632926
+            },
+            "fine": {
+              "mean": 0.5431469354443834,
+              "n": 512,
+              "std": 0.4037623894382652
+            },
+            "inter": {
+              "mean": 1.13398875069106,
+              "n": 512,
+              "std": 0.5451541172428186
+            }
+          },
+          "ordering_probabilities": {
+            "coarse_lt_inter": 0.73828125,
+            "fine_lt_coarse": 0.576171875,
+            "fine_lt_inter": 0.8125
+          }
+        },
+        "4": {
+          "distances": {
+            "coarse": {
+              "mean": 0.6324532006838126,
+              "n": 512,
+              "std": 0.457482821133528
+            },
+            "fine": {
+              "mean": 0.548265760022332,
+              "n": 512,
+              "std": 0.4172328319422581
+            },
+            "inter": {
+              "mean": 1.066381127544446,
+              "n": 512,
+              "std": 0.5328659018390438
+            }
+          },
+          "ordering_probabilities": {
+            "coarse_lt_inter": 0.755859375,
+            "fine_lt_coarse": 0.580078125,
+            "fine_lt_inter": 0.791015625
+          }
+        },
+        "5": {
+          "distances": {
+            "coarse": {
+              "mean": 0.5509814420365728,
+              "n": 512,
+              "std": 0.406355364951812
+            },
+            "fine": {
+              "mean": 0.4775999088960816,
+              "n": 512,
+              "std": 0.3788098666364345
+            },
+            "inter": {
+              "mean": 1.0017958983662538,
+              "n": 512,
+              "std": 0.5412160871136222
+            }
+          },
+          "ordering_probabilities": {
+            "coarse_lt_inter": 0.7734375,
+            "fine_lt_coarse": 0.57421875,
+            "fine_lt_inter": 0.830078125
+          }
+        }
+      },
+      "overall_distances": {
+        "coarse": {
+          "mean": 0.6899575186907896,
+          "n": 2560,
+          "std": 0.47125328211877837
+        },
+        "fine": {
+          "mean": 0.5510859781308681,
+          "n": 2560,
+          "std": 0.4124903584440912
+        },
+        "inter": {
+          "mean": 1.1835819916421315,
+          "n": 2560,
+          "std": 0.5492037315377026
+        }
+      },
+      "overall_ordering_probabilities": {
+        "coarse_lt_inter": 0.7640625,
+        "fine_lt_coarse": 0.61015625,
+        "fine_lt_inter": 0.831640625
+      },
+      "sample_per_class_per_level": 512,
+      "sample_seed": 42,
+      "sampling_mode": "same_anchor"
+    },
+    "pair_samples_per_class_per_level": 512,
+    "pool_size": 32768,
+    "pools_path": "results/research/rq2_multigranularity_geometry/relation_supervision_pools.npz",
+    "pools_sha256": "412744d477d577b8a18c12d28111220e1957e7790553ea03112ea1a1df209e40",
+    "ranking_loss": false,
+    "relation_loss_only": true,
+    "relation_loss_weight": 1.0,
+    "rng_seed": 42,
+    "sampling_mode": "same_anchor",
+    "source_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+    "source_split": "train",
+    "support_min": 10,
+    "thresholds": [
+      0.83,
+      0.828,
+      0.825,
+      0.82,
+      0.81,
+      0.8
+    ],
+    "total_items": 9922,
+    "total_valid_items": 9885,
+    "valid_coverage": 0.31229135053110774,
+    "target_pair_distance_comparison": {
+      "F_same_anchor": {
+        "sampling_mode": "same_anchor",
+        "sample_seed": 42,
+        "sample_per_class_per_level": 512,
+        "levels": {
+          "1": {
+            "distances": {
+              "fine": {
+                "mean": 0.6252748799306573,
+                "std": 0.4278451352662942,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 0.9354959159099963,
+                "std": 0.4975582033467068,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.4926580126630142,
+                "std": 0.4519688906524613,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.6796875,
+              "coarse_lt_inter": 0.779296875,
+              "fine_lt_inter": 0.869140625
+            }
+          },
+          "2": {
+            "distances": {
+              "fine": {
+                "mean": 0.5611424063608865,
+                "std": 0.4195348516387311,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 0.6901241858067806,
+                "std": 0.4474003346739493,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.2230861689458834,
+                "std": 0.5324129967615568,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.640625,
+              "coarse_lt_inter": 0.7734375,
+              "fine_lt_inter": 0.85546875
+            }
+          },
+          "3": {
+            "distances": {
+              "fine": {
+                "mean": 0.5431469354443834,
+                "std": 0.4037623894382652,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 0.6407328490167856,
+                "std": 0.45046480798632926,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.13398875069106,
+                "std": 0.5451541172428186,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.576171875,
+              "coarse_lt_inter": 0.73828125,
+              "fine_lt_inter": 0.8125
+            }
+          },
+          "4": {
+            "distances": {
+              "fine": {
+                "mean": 0.548265760022332,
+                "std": 0.4172328319422581,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 0.6324532006838126,
+                "std": 0.457482821133528,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.066381127544446,
+                "std": 0.5328659018390438,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.580078125,
+              "coarse_lt_inter": 0.755859375,
+              "fine_lt_inter": 0.791015625
+            }
+          },
+          "5": {
+            "distances": {
+              "fine": {
+                "mean": 0.4775999088960816,
+                "std": 0.3788098666364345,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 0.5509814420365728,
+                "std": 0.406355364951812,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.0017958983662538,
+                "std": 0.5412160871136222,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.57421875,
+              "coarse_lt_inter": 0.7734375,
+              "fine_lt_inter": 0.830078125
+            }
+          }
+        },
+        "overall_distances": {
+          "fine": {
+            "mean": 0.5510859781308681,
+            "std": 0.4124903584440912,
+            "n": 2560
+          },
+          "coarse": {
+            "mean": 0.6899575186907896,
+            "std": 0.47125328211877837,
+            "n": 2560
+          },
+          "inter": {
+            "mean": 1.1835819916421315,
+            "std": 0.5492037315377026,
+            "n": 2560
+          }
+        },
+        "overall_ordering_probabilities": {
+          "fine_lt_coarse": 0.61015625,
+          "coarse_lt_inter": 0.7640625,
+          "fine_lt_inter": 0.831640625
+        }
+      },
+      "control_same_anchor_pairs": {
+        "sampling_mode": "same_anchor",
+        "sample_seed": 42,
+        "sample_per_class_per_level": 512,
+        "levels": {
+          "1": {
+            "distances": {
+              "fine": {
+                "mean": 1.2109970039164182,
+                "std": 0.23737894476039756,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 1.2963916453300044,
+                "std": 0.15562355459928642,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.3215411471901461,
+                "std": 0.14138557962520762,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.5859375,
+              "coarse_lt_inter": 0.55859375,
+              "fine_lt_inter": 0.66015625
+            }
+          },
+          "2": {
+            "distances": {
+              "fine": {
+                "mean": 1.1545127833378501,
+                "std": 0.23867514367737167,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 1.2301900633028708,
+                "std": 0.2224318577455142,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.3120786538347602,
+                "std": 0.1461849713256786,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.62109375,
+              "coarse_lt_inter": 0.595703125,
+              "fine_lt_inter": 0.689453125
+            }
+          },
+          "3": {
+            "distances": {
+              "fine": {
+                "mean": 1.1450916438479908,
+                "std": 0.2076005199052004,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 1.1982625928358175,
+                "std": 0.21631066899822976,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.3190917724277824,
+                "std": 0.13348700278499787,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.595703125,
+              "coarse_lt_inter": 0.669921875,
+              "fine_lt_inter": 0.751953125
+            }
+          },
+          "4": {
+            "distances": {
+              "fine": {
+                "mean": 1.1231820328976028,
+                "std": 0.24297991938109265,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 1.1852492568432353,
+                "std": 0.21834638713779675,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.3058295156806707,
+                "std": 0.154360650926054,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.603515625,
+              "coarse_lt_inter": 0.67578125,
+              "fine_lt_inter": 0.744140625
+            }
+          },
+          "5": {
+            "distances": {
+              "fine": {
+                "mean": 1.0826721311896108,
+                "std": 0.24534919461422872,
+                "n": 512
+              },
+              "coarse": {
+                "mean": 1.1404855816508643,
+                "std": 0.2367199466326601,
+                "n": 512
+              },
+              "inter": {
+                "mean": 1.3039519841549918,
+                "std": 0.1527983811144509,
+                "n": 512
+              }
+            },
+            "ordering_probabilities": {
+              "fine_lt_coarse": 0.59765625,
+              "coarse_lt_inter": 0.71875,
+              "fine_lt_inter": 0.78125
+            }
+          }
+        },
+        "overall_distances": {
+          "fine": {
+            "mean": 1.1432911190378945,
+            "std": 0.2385121898477145,
+            "n": 2560
+          },
+          "coarse": {
+            "mean": 1.2101158279925586,
+            "std": 0.21801381325464034,
+            "n": 2560
+          },
+          "inter": {
+            "mean": 1.3124986146576703,
+            "std": 0.14601109476383578,
+            "n": 2560
+          }
+        },
+        "overall_ordering_probabilities": {
+          "fine_lt_coarse": 0.60078125,
+          "coarse_lt_inter": 0.64375,
+          "fine_lt_inter": 0.725390625
+        }
+      }
+    },
+    "target_coordinate_stats": {
+      "F_valid_rows": 9885,
+      "control_valid_rows": 9885
+    },
+    "eligible_anchors_by_level": {
+      "1": 2953,
+      "2": 2830,
+      "3": 2565,
+      "4": 2571,
+      "5": 2366
+    }
+  },
+  "sid_prefix_sharing": {
+    "F_same_anchor": {
+      "sampling_mode": "same_anchor",
+      "sample_seed": 42,
+      "sample_per_class_per_level": 512,
+      "levels": {
+        "1": {
+          "fine": {
+            "same_l1": 0.04296875,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.021484375,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.005859375,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        },
+        "2": {
+          "fine": {
+            "same_l1": 0.087890625,
+            "same_l2": 0.00390625,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.041015625,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.01171875,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        },
+        "3": {
+          "fine": {
+            "same_l1": 0.087890625,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.06640625,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.021484375,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        },
+        "4": {
+          "fine": {
+            "same_l1": 0.091796875,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.078125,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.02734375,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        },
+        "5": {
+          "fine": {
+            "same_l1": 0.10546875,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.068359375,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.0234375,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        }
+      },
+      "overall_prefix_sharing": {
+        "fine": {
+          "same_l1": 0.083203125,
+          "same_l2": 0.0015625,
+          "same_l3": 0.0,
+          "same_full": 0.0
+        },
+        "coarse": {
+          "same_l1": 0.055078125,
+          "same_l2": 0.00078125,
+          "same_l3": 0.0,
+          "same_full": 0.0
+        },
+        "inter": {
+          "same_l1": 0.01796875,
+          "same_l2": 0.000390625,
+          "same_l3": 0.0,
+          "same_full": 0.0
+        }
+      }
+    },
+    "control_next_item": {
+      "sampling_mode": "same_anchor",
+      "sample_seed": 42,
+      "sample_per_class_per_level": 512,
+      "levels": {
+        "1": {
+          "fine": {
+            "same_l1": 0.14453125,
+            "same_l2": 0.005859375,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.0546875,
+            "same_l2": 0.00390625,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.037109375,
+            "same_l2": 0.005859375,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        },
+        "2": {
+          "fine": {
+            "same_l1": 0.16015625,
+            "same_l2": 0.0078125,
+            "same_l3": 0.001953125,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.091796875,
+            "same_l2": 0.001953125,
+            "same_l3": 0.001953125,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.0234375,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        },
+        "3": {
+          "fine": {
+            "same_l1": 0.166015625,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.140625,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.04296875,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        },
+        "4": {
+          "fine": {
+            "same_l1": 0.171875,
+            "same_l2": 0.0078125,
+            "same_l3": 0.001953125,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.154296875,
+            "same_l2": 0.001953125,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.033203125,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        },
+        "5": {
+          "fine": {
+            "same_l1": 0.20703125,
+            "same_l2": 0.0078125,
+            "same_l3": 0.001953125,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "coarse": {
+            "same_l1": 0.1640625,
+            "same_l2": 0.009765625,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          },
+          "inter": {
+            "same_l1": 0.037109375,
+            "same_l2": 0.0,
+            "same_l3": 0.0,
+            "same_full": 0.0,
+            "n": 512
+          }
+        }
+      },
+      "overall_prefix_sharing": {
+        "fine": {
+          "same_l1": 0.169921875,
+          "same_l2": 0.00625,
+          "same_l3": 0.001171875,
+          "same_full": 0.0
+        },
+        "coarse": {
+          "same_l1": 0.12109375,
+          "same_l2": 0.00390625,
+          "same_l3": 0.000390625,
+          "same_full": 0.0
+        },
+        "inter": {
+          "same_l1": 0.034765625,
+          "same_l2": 0.0015625,
+          "same_l3": 0.0,
+          "same_full": 0.0
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "f2d608c5b44f506dc46d687a610f67fe4e4b593cda677e80a6cc5f63ee20455e",
+    "head_sha256": "df17b519aadf79d372064276ecc0503df0c866291fc443ac55ac1fa16198a5e5"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "15a690928e455594e9d9e32b0f200790e6ab4501bbe7dede5a72da6e52eba0f2",
+    "git_commit": "41207478332e313f9c0dd79b63ee1e1225da3784",
+    "recipe_matches_baseline": true
+  },
+  "read_stage3_scores": false,
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs.",
+  "notes": "F arm Stage3 SID record written before reading any Stage4/T5 score. Target generated via Stage2 MCP spec=F from frozen canonical motif views with Euclidean same-anchor relation-only supervision (3087-item train-only support, 6500 updates); RQ-VAE training unchanged from v3 (4-card, 1000 epochs, seed 42)."
+}
