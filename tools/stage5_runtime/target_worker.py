@@ -73,6 +73,8 @@ SUPPORTED_SPECS = {
     "g5": "G5",
     "G6": "G6",
     "g6": "G6",
+    "G7": "G7",
+    "g7": "G7",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -154,6 +156,15 @@ CONTINUOUS_SPEC_VIEWS = {
         "local_neighbor_k": 10,
         "local_neighbor_temperature": 1.0,
     },
+    "G7": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+        "local_neighbor_k": 10,
+        "local_neighbor_temperature": 1.0,
+        "combine_global_correlation": True,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -183,6 +194,9 @@ def continuous_spec_view_config(spec: str) -> dict:
         "local_neighbor_k": config.get("local_neighbor_k"),
         "local_neighbor_temperature": float(
             config.get("local_neighbor_temperature", 1.0)
+        ),
+        "combine_global_correlation": bool(
+            config.get("combine_global_correlation", False)
         ),
     }
 
@@ -742,6 +756,35 @@ def local_neighbor_contrastive_loss(
     return (log_den - log_num).mean()
 
 
+def continuous_combined_relation_loss(
+    coords_ref: torch.Tensor,
+    target_similarity: torch.Tensor,
+    target_mean: float,
+    target_variance: float,
+    positive_mask: torch.Tensor,
+    *,
+    temperature: float = 1.0,
+    eps: float = 1e-8,
+) -> torch.Tensor:
+    """Global Pearson loss plus log(N-1)-normalized local neighbor contrastive loss."""
+    n = int(coords_ref.shape[0])
+    if n < 3:
+        raise ValueError("combined relation loss requires at least three items")
+    global_loss = continuous_similarity_correlation_loss(
+        coords_ref,
+        target_similarity,
+        target_mean,
+        target_variance,
+        eps=eps,
+    )
+    local_loss = local_neighbor_contrastive_loss(
+        coords_ref,
+        positive_mask,
+        temperature=temperature,
+    )
+    return global_loss + local_loss / float(np.log(n - 1))
+
+
 def _run_continuous_fusion_updates(
     fusion,
     optimizer,
@@ -755,6 +798,7 @@ def _run_continuous_fusion_updates(
     *,
     local_positive_mask: torch.Tensor | None = None,
     local_neighbor_temperature: float = 1.0,
+    combine_global_correlation: bool = False,
     epochs: int,
     log_every: int = 0,
     log_tag: str = "continuous-relation-fusion",
@@ -769,11 +813,21 @@ def _run_continuous_fusion_updates(
             fused_all, _ = fusion(views_t, valid_t)
             rel_coords = fused_all[relation_ids_t]
             if local_positive_mask is not None:
-                loss = local_neighbor_contrastive_loss(
-                    rel_coords,
-                    local_positive_mask,
-                    temperature=float(local_neighbor_temperature),
-                )
+                if bool(combine_global_correlation):
+                    loss = continuous_combined_relation_loss(
+                        rel_coords,
+                        similarity_t,
+                        target_mean,
+                        target_variance,
+                        local_positive_mask,
+                        temperature=float(local_neighbor_temperature),
+                    )
+                else:
+                    loss = local_neighbor_contrastive_loss(
+                        rel_coords,
+                        local_positive_mask,
+                        temperature=float(local_neighbor_temperature),
+                    )
             else:
                 loss = continuous_similarity_correlation_loss(
                     rel_coords,
@@ -824,6 +878,7 @@ def train_continuous_relation_fusion(
     uniform_reference_sha256: str | None = None,
     local_neighbor_k: int | None = None,
     local_neighbor_temperature: float = 1.0,
+    combine_global_correlation: bool = False,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -871,6 +926,8 @@ def train_continuous_relation_fusion(
     target_mean, target_variance = continuous_similarity_statistics(sim)
     if not np.isfinite(local_neighbor_temperature) or float(local_neighbor_temperature) <= 0.0:
         raise ValueError("Stage5: local_neighbor_temperature must be positive")
+    if bool(combine_global_correlation) and local_neighbor_k is None:
+        raise ValueError("Stage5: combine_global_correlation requires local_neighbor_k")
     local_positive_mask_np = None
     local_positive_mask_t = None
     if local_neighbor_k is not None:
@@ -1013,6 +1070,7 @@ def train_continuous_relation_fusion(
             similarity_t, target_mean, target_variance,
             local_positive_mask=local_positive_mask_t,
             local_neighbor_temperature=float(local_neighbor_temperature),
+            combine_global_correlation=bool(combine_global_correlation),
             epochs=epochs,
             log_every=log_every, log_tag="continuous-relation-fusion",
         )
@@ -1036,6 +1094,7 @@ def train_continuous_relation_fusion(
             similarity_t, target_mean, target_variance,
             local_positive_mask=local_positive_mask_t,
             local_neighbor_temperature=float(local_neighbor_temperature),
+            combine_global_correlation=bool(combine_global_correlation),
             epochs=epochs,
             log_every=log_every, log_tag="continuous-relation-fusion",
         )
@@ -1060,7 +1119,19 @@ def train_continuous_relation_fusion(
         similarity=sim,
         view_names=names,
     )
-    if local_positive_mask_np is not None:
+    if local_positive_mask_np is not None and bool(combine_global_correlation):
+        sampling_mode = "global_plus_local_topk_neighbor_contrastive"
+        definition = (
+            "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
+            "global full-pair (1 - Pearson corr(h_i.h_j, s_ij) over all "
+            "off-diagonal pairs) + normalized "
+            f"(1 / log(N-1)) * train-only local top-{int(local_neighbor_k)} "
+            "JSD neighbor listwise contrastive loss over unit-cosine logits; "
+            "positives = deterministic row top-k target JSD neighbors; "
+            "denominator = all other train-support items; temperature="
+            f"{float(local_neighbor_temperature)}"
+        )
+    elif local_positive_mask_np is not None:
         sampling_mode = "local_topk_neighbor_contrastive"
         definition = (
             f"s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
@@ -1081,7 +1152,9 @@ def train_continuous_relation_fusion(
         "definition": definition,
         "item_count": int(relation_ids.size),
         "sampling_mode": sampling_mode,
-        "uses_all_pairs": local_positive_mask_np is None,
+        "uses_all_pairs": (
+            local_positive_mask_np is None or bool(combine_global_correlation)
+        ),
         "local_neighbor_k": (
             None if local_neighbor_k is None else int(local_neighbor_k)
         ),
@@ -1089,6 +1162,11 @@ def train_continuous_relation_fusion(
             None
             if local_positive_mask_np is None
             else float(local_neighbor_temperature)
+        ),
+        "local_neighbor_combine_global": (
+            bool(combine_global_correlation)
+            if local_positive_mask_np is not None
+            else False
         ),
         "offdiagonal_pairs": int(
             relation_ids.size * (relation_ids.size - 1) // 2
@@ -1145,9 +1223,14 @@ def train_continuous_relation_fusion(
         "candidate_weight_decay": 0.0,
         "relation_sampling_mode": sampling_mode,
         "relation_loss_objective": (
-            "local_topk_neighbor_contrastive"
+            "global_plus_normalized_local_neighbor_contrastive"
             if local_positive_mask_np is not None
-            else "global_pearson_correlation"
+            and bool(combine_global_correlation)
+            else (
+                "local_topk_neighbor_contrastive"
+                if local_positive_mask_np is not None
+                else "global_pearson_correlation"
+            )
         ),
         "local_neighbor_k": (
             None if local_neighbor_k is None else int(local_neighbor_k)
@@ -1156,6 +1239,11 @@ def train_continuous_relation_fusion(
             None
             if local_positive_mask_np is None
             else float(local_neighbor_temperature)
+        ),
+        "local_neighbor_combine_global": (
+            bool(combine_global_correlation)
+            if local_positive_mask_np is not None
+            else False
         ),
         "view_names": list(names),
         "uniform_attention": bool(uniform_attention),
@@ -2017,6 +2105,9 @@ def generate_target_from_repo(
         local_neighbor_temperature_value = float(
             spec_view_config.get("local_neighbor_temperature", 1.0)
         )
+        combine_global_correlation_value = bool(
+            spec_view_config.get("combine_global_correlation", False)
+        )
         uniform_reference_coords = None
         uniform_reference_valid = None
         uniform_reference_path = None
@@ -2062,6 +2153,7 @@ def generate_target_from_repo(
             uniform_reference_sha256=uniform_reference_sha256,
             local_neighbor_k=local_neighbor_k_value,
             local_neighbor_temperature=local_neighbor_temperature_value,
+            combine_global_correlation=combine_global_correlation_value,
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -2128,6 +2220,7 @@ def generate_target_from_repo(
                     if local_neighbor_k_value is None
                     else local_neighbor_temperature_value
                 ),
+                "combine_global_correlation": combine_global_correlation_value,
                 "uniform_reference_target_path": uniform_reference_path,
                 "uniform_reference_target_sha256": uniform_reference_sha256,
                 "attention_scorers_frozen": bool(
