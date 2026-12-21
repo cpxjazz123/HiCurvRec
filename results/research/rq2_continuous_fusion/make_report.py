@@ -276,6 +276,29 @@ def main() -> None:
         lines.append(
             f"- {label}：`{key}` ΔR@10={item['delta_pp']:+.4f} pp（McNemar p={pval(item['mcnemar_exact_p'])}，{sig}），相对 G_uniform 为{direction}。"
         )
+    lines.append("### 四组新机制的结构保真与推荐表现\n")
+    for name in ("G1_uniform", "G1", "G2", "G1_G2"):
+        if name not in stage4["arms"]:
+            continue
+        s = diag["structure"][name]
+        a = stage4["arms"][name]
+        m = a["metrics"]
+        lines.append(
+            f"- {name}: target effrank={f3(s['effective_rank_recomputed']['effective_rank'])}, "
+            f"valid Pearson={f3(s['valid_relation']['pearson_target_vs_jsd'])}, "
+            f"valid JSD top10 overlap={f3(s['valid_relation']['mean_neighbor_overlap_at_10_vs_jsd'])}, "
+            f"readout valid Pearson={f3(s['readout']['valid_relation']['pearson_target_vs_jsd'])}, "
+            f"R@5={f4(m['test_recall@5'])}, R@10={f4(m['test_recall@10'])}, "
+            f"NDCG@5={f4(m['test_ndcg@5'])}, NDCG@10={f4(m['test_ndcg@10'])}, full hits={((a.get('layer_hits') or {}).get('full', 'N/A'))}。"
+        )
+    best_new = max(("G1_uniform", "G1", "G2", "G1_G2"), key=lambda n: stage4["arms"][n]["metrics"]["test_recall@10"])
+    gu_r10 = stage4["arms"]["G_uniform"]["metrics"]["test_recall@10"]
+    best_r10 = stage4["arms"][best_new]["metrics"]["test_recall@10"]
+    lines.append(
+        f"- 四个新组中 R@10 最高为 `{best_new}` ({f4(best_r10)})，与同协议 `G_uniform` ({f4(gu_r10)}) 差值为 "
+        f"{100*(best_r10-gu_r10):+.4f} pp；各机制是否有效以对应配对检验与上表结构保真度为准。"
+    )
+    lines.append("- 投影归一化（机制 A）效果看 `G1_uniform vs G_uniform` 和 `G1 vs G1_uniform`；残差式自适应（机制 B）效果看 `G2 vs G_uniform` 与 `G1_G2 vs G1/G2`；负向或不显著结果保留，不据此调参重训。")
     lines.append("- 跨固定 791/790 参考的配对比较单独列出，仅作参考，不与动态词表主表混作同协议结论。")
     lines.append("- 固定词表差异会改变 T5 embedding 表形状与初始化参数数；动态词表是各 SID 碰撞消歧的自然结果，不能声称 T5 参数形状完全相同。")
     lines.append("- 研究期望 `Adaptive > Uniform > Full` 不是验收硬性条件；负面结果与未达预期均如实保留。")
