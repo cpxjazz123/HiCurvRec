@@ -1,0 +1,121 @@
+{
+  "schema": "genrec.motifgraphsid.v3_det.stage2_metrics/1",
+  "arm": "TIGER_2018_motifgraphsid_v3_det_rq",
+  "run_id": "stage2_fd3ef02ba4b44e74ac766d425fecc659",
+  "stage2_run_id": "stage2_fd3ef02ba4b44e74ac766d425fecc659",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fd3ef02ba4b44e74ac766d425fecc659/TIGER_2018_motifgraphsid_v3_det_rq/result/item_sids.json",
+  "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+  "target": {
+    "path": "results/research/motifgraphsid/stage5_targets/v3_repeat_1/target.npz",
+    "sha256": "7300088a497177b7372c241983ca4099f9af5ac4c932922b6ec40edf7164cc39",
+    "digest": "73083f636983daab5a411a5f780a20f23de969347d0b3b90639216e3fb339587",
+    "source": "deterministic Stage2 MCP target generation (v3, canonical A)"
+  },
+  "sid_matches_fixed_A": true,
+  "fixed_A": {
+    "arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+    "run_id": "stage2_56d6cc2e81b9478e8c6f2a591f14d5ff",
+    "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c"
+  },
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 5.177197926588928,
+    "L2": 11.539227345218961,
+    "L3": 13.167597483077074
+  },
+  "conditional_g3_bits": 1.6283701378581128,
+  "l3_refinement_gain_bits": 1.6283701378581128,
+  "l1_hard_er": 0.7996528338446633,
+  "l1_positive_hit_rate": 0.20034716615533668,
+  "l1_negative_hit_probability": 0.03607757220214492,
+  "l1_distinct": 49,
+  "distinct_l2_prefixes": 4331,
+  "distinct_l3_triples": 9451,
+  "distinct_full": 9922,
+  "l1_collision": 0.9950614795404152,
+  "l2_collision": 0.5634952630518041,
+  "l3_collision": 0.04747026809111066,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    49,
+    256,
+    256
+  ],
+  "max_bucket": [
+    605,
+    43,
+    18
+  ],
+  "max_bucket_by_level": [
+    605,
+    43,
+    18
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      4963,
+      873,
+      248
+    ],
+    "expected_negative_mass_by_level": [
+      893.713618591534,
+      12.027857384764541,
+      0.4338980363527452
+    ],
+    "positive_hit_rates_by_level": [
+      0.20034716615533668,
+      0.035241401582431775,
+      0.01001130308412724
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.03607757220214492,
+      0.00048554244246587036,
+      1.7515664312641095e-05
+    ],
+    "l1_positive_hit_rate": 0.20034716615533668,
+    "l1_negative_hit_probability": 0.03607757220214492,
+    "l1_hard_er": 0.7996528338446633,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.04747026809111066,
+    "raw_unique": 9451,
+    "raw_total": 9922,
+    "structure_loss": 0.00044235614041099325,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.008849970065057278,
+    "audit_swap_delta": 5.378201603889465e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "30ecc8cb9b12023a92603229097c3aa0c6034726de924698c7468fd362847bac",
+    "head_sha256": "8d87b1c89bb0eaed0a9d2c37eae496b464b51f2441a733337721036a02a4ad02"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "1441ad7fcb6bf11efc22bd2189223e23455a68fb0cdbe64c69be7ab258028ad9",
+    "git_commit": "fdf28072a5a6809873c0793a0b4f9540534c1c4f",
+    "recipe_matches_baseline": true
+  },
+  "read_stage3_scores": false,
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs.",
+  "notes": "Stage3 SID record for the deterministic v3 target produced by Stage2 MCP. One 4-card 1000-epoch seed-42 RQ-VAE run; RQ-VAE mechanism and v3 tree unchanged except ARM_NAME and frozen target binding. SID was written before reading any Stage4/T5 score."
+}
