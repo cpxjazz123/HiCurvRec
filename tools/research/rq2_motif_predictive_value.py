@@ -21,9 +21,21 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
+
+for _key, _value in {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "42",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+}.items():
+    os.environ[_key] = _value
 
 import numpy as np
 import pandas as pd
@@ -44,6 +56,9 @@ def repo_root() -> Path:
 REPO = repo_root()
 V3_TREE = REPO / "stage2_RQ-VAE" / "TIGER_2018_motifgraphsid_v3_rq"
 sys.path.insert(0, str(V3_TREE))
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+from tools.research.motif_view_contract import build_views_contract  # noqa: E402
 import motifgraphsid as M  # noqa: E402
 
 OUT_DIR = REPO / "results" / "research" / "rq2_motif_predictive_value"
@@ -240,6 +255,7 @@ def prepare_dataset() -> dict:
             "loss": "full_catalog_euclidean_cross_entropy",
         },
     }
+    metadata["canonical_views"] = build_views_contract(CACHE_PATH)
     METADATA_PATH.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(metadata, indent=2, ensure_ascii=False))
     return metadata

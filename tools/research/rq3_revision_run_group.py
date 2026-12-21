@@ -22,9 +22,13 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.research.motif_view_contract import (  # noqa: E402
+    load_canonical_motif_views,
+    pin_deterministic_environment,
+)
+
+pin_deterministic_environment()
 
 import numpy as np
 import pandas as pd
@@ -47,6 +51,7 @@ TARGET_DIR = OUT_DIR / "targets"
 CACHE_PATH = (
     REPO / "results/research/rq2_motif_predictive_value/rq2_dataset_cache.npz"
 )
+METADATA_PATH = CACHE_PATH.with_name("rq2_dataset_metadata.json")
 TRAIN_PATH = REPO / "results/stage0_build_parquet_2018/train.parquet"
 VALID_PATH = REPO / "results/stage0_build_parquet_2018/valid.parquet"
 NO_SELF_LOGIT = -1.0e9
@@ -71,29 +76,12 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def load_views():
-    with np.load(CACHE_PATH, allow_pickle=False) as cached:
-        views = {
-            "P4": np.asarray(cached["view_p4"], dtype=np.float32),
-            "K1,3": np.asarray(cached["view_k13"], dtype=np.float32),
-            "C4": np.asarray(cached["view_c4"], dtype=np.float32),
-        }
-        valids = {
-            "P4": np.asarray(cached["valid_p4"], dtype=bool),
-            "K1,3": np.asarray(cached["valid_k13"], dtype=bool),
-            "C4": np.asarray(cached["valid_c4"], dtype=bool),
-        }
-    # Verify cached views retain the frozen v3 view means and coverage.
-    v3_stats = json.loads(
-        (REPO / "results/research/motifgraphsid/motifgraphsid_target_v3_stats.json")
-        .read_text(encoding="utf-8")
+def load_views(cache_path=None, metadata_path=None):
+    """Load the exact-hash canonical motif views (no tolerance fallback)."""
+    return load_canonical_motif_views(
+        cache_path if cache_path is not None else CACHE_PATH,
+        metadata_path if metadata_path is not None else METADATA_PATH,
     )
-    for name in M.MOTIF_NAMES:
-        expected = float(v3_stats["views"][name]["view_norm_mean"])
-        actual = float(np.linalg.norm(views[name][valids[name]], axis=1).mean())
-        if not np.isclose(actual, expected, atol=1e-9, rtol=0.0):
-            raise RuntimeError(f"cached view {name} differs from v3 stats")
-    return views, valids
 
 
 def train_and_valid_events():

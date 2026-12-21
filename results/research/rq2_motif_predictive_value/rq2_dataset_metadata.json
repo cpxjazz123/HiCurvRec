@@ -32,5 +32,132 @@
     "fuse_normalize": true,
     "seed": 42,
     "loss": "full_catalog_euclidean_cross_entropy"
+  },
+  "canonical_views": {
+    "schema": "genrec.motif_view_contract/1",
+    "cache_path": "results/research/rq2_motif_predictive_value/rq2_dataset_cache.npz",
+    "cache_file_sha256": "932adddcffbfa2b3b35573078a811a2bfc79f87b25af7af26427216f20310a87",
+    "arrays": {
+      "catalog_ids": {
+        "shape": [
+          9913
+        ],
+        "dtype": "<i8",
+        "sha256": "1f8723563856cdba6f1bc149b10ac3f332936ebc5444dd82a59abddd5b7c7a0d"
+      },
+      "test_anchors": {
+        "shape": [
+          24106
+        ],
+        "dtype": "<i8",
+        "sha256": "51e2c2b5b69342e3ee12276437db0186c1c529a07dd5b89b85fcf01200025c07"
+      },
+      "test_targets": {
+        "shape": [
+          24106
+        ],
+        "dtype": "<i8",
+        "sha256": "a570019d5f997c32c4cce724605aa46be3cc4d1cbe750bc9fc139558077da3d2"
+      },
+      "train_anchors": {
+        "shape": [
+          24465
+        ],
+        "dtype": "<i8",
+        "sha256": "a12e8b709f7138ef79156173179289a69670ff4bcc1b6070b47bc6925303dca3"
+      },
+      "train_targets": {
+        "shape": [
+          24465
+        ],
+        "dtype": "<i8",
+        "sha256": "2428a6feca44813c67710c059d12756cc93fbeb18eb865327d9c08da551380ce"
+      },
+      "valid_anchors": {
+        "shape": [
+          24195
+        ],
+        "dtype": "<i8",
+        "sha256": "0202776946e557e1b4948baf87c1a601c194fea671ce1a8f2f98424055cff1d5"
+      },
+      "valid_c4": {
+        "shape": [
+          9922
+        ],
+        "dtype": "|u1",
+        "sha256": "f8725543bd1f54c4b95046f2eb1632dd2c394805e117b7b88403eccdb040804e"
+      },
+      "valid_full": {
+        "shape": [
+          9922
+        ],
+        "dtype": "|u1",
+        "sha256": "f265f3b17cd60d9714f5f7311a37432c2ad0b0291684d3118b9b56798ab28058"
+      },
+      "valid_k13": {
+        "shape": [
+          9922
+        ],
+        "dtype": "|u1",
+        "sha256": "7e18896ed27ab8a6d101bd35e505967cdf423cda285557c60a31a86ef237017f"
+      },
+      "valid_p4": {
+        "shape": [
+          9922
+        ],
+        "dtype": "|u1",
+        "sha256": "f265f3b17cd60d9714f5f7311a37432c2ad0b0291684d3118b9b56798ab28058"
+      },
+      "valid_targets": {
+        "shape": [
+          24195
+        ],
+        "dtype": "<i8",
+        "sha256": "b6806661d9237ad6b0f9b7ff957555d1394831a382d1a48c4727ea06b4a86e4c"
+      },
+      "view_c4": {
+        "shape": [
+          9922,
+          32
+        ],
+        "dtype": "<f4",
+        "sha256": "37c9bb05f0f60a556fdd61ca876bc4db99ff63e0c3103e9585ea7fd2ee7d98ff"
+      },
+      "view_full": {
+        "shape": [
+          9922,
+          32
+        ],
+        "dtype": "<f4",
+        "sha256": "37d55746f5b16395d4de965236f4eccbe94e44f6d53676a3c61f7be03c2e8360"
+      },
+      "view_k13": {
+        "shape": [
+          9922,
+          32
+        ],
+        "dtype": "<f4",
+        "sha256": "d188c36962665cf90250ac6ff9cb461d9e35eb7c2ef22845f749e8e3c915fad5"
+      },
+      "view_p4": {
+        "shape": [
+          9922,
+          32
+        ],
+        "dtype": "<f4",
+        "sha256": "629e73aa17bdad4bdd561046c0045061b46f5e17988175e3192605dae90d9228"
+      }
+    },
+    "deterministic_env": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "42",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+    },
+    "exact_bitwise_required": true,
+    "tolerance": null
   }
 }

@@ -10,7 +10,16 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+for _key, _value in {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "42",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+}.items():
+    os.environ[_key] = _value
 
 import numpy as np
 import pandas as pd
@@ -258,68 +267,32 @@ def build_targets(device_name: str) -> dict:
         flush=True,
     )
     t0 = time.time()
-    views = {}
-    valids = {}
-    view_stats = {}
-    lightweight_cache = (
-        REPO / "results" / "research" / "rq2_motif_predictive_value" / "rq2_dataset_cache.npz"
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from tools.research.motif_view_contract import load_canonical_motif_views
+    cache_path = (
+        REPO / "results" / "research" / "rq2_motif_predictive_value"
+        / "rq2_dataset_cache.npz"
     )
-    if lightweight_cache.is_file():
-        cached = dict(np.load(lightweight_cache, allow_pickle=False))
-        names = {"P4": "p4", "K1,3": "k13", "C4": "c4", "full_graph": "full"}
-        for name, key in names.items():
-            coords = np.asarray(cached[f"view_{key}"], dtype=np.float32)
-            valid = np.asarray(cached[f"valid_{key}"], dtype=bool)
-            if coords.shape != (n, M.VIEW_DIM) or valid.shape != (n,):
-                raise ValueError(f"cached RQ2 view shape mismatch for {name}")
-            views[name] = coords
-            valids[name] = valid
-            view_stats[name] = {
-                "nonempty_rows": int(valid.sum()),
-                "view_norm_mean": float(np.linalg.norm(coords[valid], axis=1).mean()),
-                "source": "shared_rq2_view_cache",
-            }
-        print(f"[rq2-targets] loaded shared view cache in {time.time() - t0:.2f}s", flush=True)
-    else:
-        weights = M.motif_edge_weights(prefix_graph)
-        print(f"[rq2-targets] motif weights {time.time() - t0:.2f}s", flush=True)
-        for index, name in enumerate(M.MOTIF_NAMES):
-            t1 = time.time()
-            operator = M.motif_diffusion(weights[name], second_order=M.SECOND_ORDER)
-            coords, valid = M.truncated_view_coordinates(
-                operator, rank=M.VIEW_DIM, seed=M.SEED + index
-            )
-            print(
-                f"[rq2-targets] motif={name} op_nnz={operator.nnz} valid={int(valid.sum())} "
-                f"svd={time.time() - t1:.1f}s",
-                flush=True,
-            )
-            views[name] = coords
-            valids[name] = valid
-            view_stats[name] = {
-                "operator_nnz": int(operator.nnz),
-                "nonempty_rows": int(valid.sum()),
-                "edge_weight_sum": float(weights[name].sum() / 2.0),
-                "view_norm_mean": float(np.linalg.norm(coords[valid], axis=1).mean()),
-            }
-        t1 = time.time()
-        full_operator = M.motif_diffusion(prefix_graph, second_order=M.SECOND_ORDER)
-        full_coords, full_valid = M.truncated_view_coordinates(
-            full_operator, rank=M.VIEW_DIM, seed=M.SEED
-        )
-        print(
-            f"[rq2-targets] full_graph op_nnz={full_operator.nnz} valid={int(full_valid.sum())} "
-            f"svd={time.time() - t1:.1f}s",
-            flush=True,
-        )
-        views["full_graph"] = full_coords
-        valids["full_graph"] = full_valid
-        view_stats["full_graph"] = {
-            "operator_nnz": int(full_operator.nnz),
-            "nonempty_rows": int(full_valid.sum()),
-            "view_norm_mean": float(np.linalg.norm(full_coords[full_valid], axis=1).mean()),
-            "source": "prefix_graph binary co-purchase adjacency",
+    metadata_path = cache_path.with_name("rq2_dataset_metadata.json")
+    views, valids = load_canonical_motif_views(cache_path, metadata_path)
+    view_stats = {}
+    for name in ("P4", "K1,3", "C4", "full_graph"):
+        coords = views[name]
+        valid = valids[name]
+        if coords.shape != (n, M.VIEW_DIM) or valid.shape != (n,):
+            raise ValueError(f"cached RQ2 view shape mismatch for {name}")
+        view_stats[name] = {
+            "nonempty_rows": int(valid.sum()),
+            "view_norm_mean": float(
+                np.linalg.norm(coords[valid], axis=1).mean()
+            ),
+            "source": "canonical_exact_hash_view_cache",
         }
+    print(
+        f"[rq2-targets] loaded canonical view cache in {time.time() - t0:.2f}s",
+        flush=True,
+    )
 
     records = {}
     for group in TARGET_GROUPS:

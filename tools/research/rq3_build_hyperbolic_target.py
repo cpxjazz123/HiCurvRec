@@ -20,7 +20,16 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+for _key, _value in {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "42",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+}.items():
+    os.environ[_key] = _value
 
 import numpy as np
 import pandas as pd
@@ -72,29 +81,12 @@ def sha256(path: Path) -> str:
 
 
 def load_cached_views():
-    with np.load(CACHE_PATH, allow_pickle=False) as cached:
-        views = {
-            "P4": np.asarray(cached["view_p4"], dtype=np.float32),
-            "K1,3": np.asarray(cached["view_k13"], dtype=np.float32),
-            "C4": np.asarray(cached["view_c4"], dtype=np.float32),
-        }
-        valids = {
-            "P4": np.asarray(cached["valid_p4"], dtype=bool),
-            "K1,3": np.asarray(cached["valid_k13"], dtype=bool),
-            "C4": np.asarray(cached["valid_c4"], dtype=bool),
-        }
-    v3_stats = json.loads(
-        (REPO / "results/research/motifgraphsid/motifgraphsid_target_v3_stats.json")
-        .read_text(encoding="utf-8")
+    """Load the exact-hash canonical motif views (no tolerance fallback)."""
+    from tools.research.motif_view_contract import load_canonical_motif_views
+
+    return load_canonical_motif_views(
+        CACHE_PATH, CACHE_PATH.with_name("rq2_dataset_metadata.json")
     )
-    for name in M.MOTIF_NAMES:
-        expected = float(v3_stats["views"][name]["view_norm_mean"])
-        actual = float(np.linalg.norm(views[name][valids[name]], axis=1).mean())
-        if not np.isclose(actual, expected, atol=1e-9, rtol=0.0):
-            raise RuntimeError(f"cached view {name} disagrees with frozen v3 target stats")
-        if int(valids[name].sum()) != int(v3_stats["views"][name]["nonempty_rows"]):
-            raise RuntimeError(f"cached view {name} validity count disagrees with v3")
-    return views, valids
 
 
 def train_events():
