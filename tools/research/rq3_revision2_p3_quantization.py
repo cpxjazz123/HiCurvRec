@@ -16,7 +16,7 @@ from scipy.stats import spearmanr
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "results/research/rq3_revision2"
 CLUSTER_PATH = REPO / "results/research/rq3_revision/p0_clusters.npz"
-RADIAL_TREE = REPO / "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3rev2_rms_rq"
+RADIAL_TREE = REPO / "stage2_RQ-VAE/_archive/TIGER_2018_motifgraphsid_rq3rev2_rms_rq"
 RADIAL_RUN_ID = "stage2_52bfe52ecff5430b818fb512d055c2fd"
 RADIAL_SID = (
     REPO / "results/stage2_RQ-VAE/_runs" / RADIAL_RUN_ID

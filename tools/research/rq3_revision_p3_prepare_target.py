@@ -17,7 +17,7 @@ SOURCE_STATS = TARGET_DIR / "rq3rev_D_k05_stats.json"
 SOURCE_TARGET = TARGET_DIR / "rq3rev_D_k05_target.npz"
 ALIGNED_TARGET = TARGET_DIR / "rq3rev_D_k05_aligned_rms1_target.npz"
 ALIGNED_STATS = TARGET_DIR / "rq3rev_D_k05_aligned_stats.json"
-V3_TREE = REPO / "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq"
+V3_TREE = REPO / "stage2_RQ-VAE/_archive/TIGER_2018_motifgraphsid_v3_rq"
 sys.path.insert(0, str(V3_TREE))
 import motifgraphsid as M  # noqa: E402
 
