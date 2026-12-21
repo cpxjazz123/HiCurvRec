@@ -1317,7 +1317,9 @@ def train_continuous_relation_fusion(
                 projection_normalize=bool(projection_normalize),
                 residual_alpha=residual_alpha,
                 center_logits_per_view=bool(center_logits_per_view),
-                support_rows=support_rows,
+                support_rows=(
+                    support_rows if bool(support_gated_attention) else None
+                ),
             ).to(device_obj)
             adaptive_fusion.load_state_dict(fusion.state_dict())
             fusion = adaptive_fusion

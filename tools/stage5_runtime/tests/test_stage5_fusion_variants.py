@@ -848,6 +848,11 @@ def test_g12_training_metadata_support_only_kl_and_deterministic() -> None:
     assert fs["projection_weights_unchanged"] is True
     assert fs["attention_kl_initial"] == pytest.approx(0.0, abs=1e-9)
     assert fs["attention_kl_final"] >= 0.0
+    non_support = first["attention"]["relation_non_support"]
+    assert max(
+        float(non_support[name]["std"])
+        for name in ("P4", "K1,3", "C4")
+    ) > 0.0
     assert np.array_equal(first["coords"].view(np.uint32), second["coords"].view(np.uint32))
     assert not np.array_equal(first["coords"].view(np.uint32), g9_like["coords"].view(np.uint32))
 
