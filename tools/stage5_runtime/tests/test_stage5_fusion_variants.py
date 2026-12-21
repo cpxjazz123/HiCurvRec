@@ -31,7 +31,7 @@ def _tensors(raw, masks):
 
 
 def test_new_specs_are_registered_with_expected_mechanisms() -> None:
-    for spec in ("G1_uniform", "G1", "G2", "G1_G2", "G3"):
+    for spec in ("G1_uniform", "G1", "G2", "G1_G2", "G3", "G4"):
         assert service.SUPPORTED_SPECS[spec] == spec
         assert target_worker.SUPPORTED_SPECS[spec] == spec
         assert service._normalize_spec(spec) == (spec, spec)
@@ -41,6 +41,7 @@ def test_new_specs_are_registered_with_expected_mechanisms() -> None:
         "G2": (False, False, 0.5, False, False),
         "G1_G2": (True, False, 0.5, False, False),
         "G3": (False, False, None, True, True),
+        "G4": (False, False, 0.5, True, True),
     }
     for spec, (projection_normalize, uniform, alpha, uniform_init, freeze_projections) in expected.items():
         cfg = target_worker.continuous_spec_view_config(spec)
@@ -258,6 +259,45 @@ def test_stage5_view_fusion_default_matches_original_viewfusion_and_deterministi
         assert first["fusion_stats"]["residual_alpha"] == residual_alpha
 
 
+
+
+def test_g4_residual_uniform_warm_start_preserves_init_and_freezes_projections() -> None:
+    rng = np.random.default_rng(37)
+    views = [rng.normal(size=(6, 32)).astype(np.float32) for _ in range(3)]
+    valid = [np.ones(6, dtype=bool) for _ in range(3)]
+    base = rng.normal(size=(6, 6)).astype(np.float32)
+    similarity = 0.5 * (base + base.T)
+    similarity = np.clip(similarity, 0.0, 1.0).astype(np.float32)
+    np.fill_diagonal(similarity, 1.0)
+    kwargs = dict(
+        relation_item_ids=np.arange(6, dtype=np.int64),
+        similarity=similarity,
+        epochs=2, batch_size=2, event_count=6,
+        lr=1e-3, weight_decay=1e-4, seed=42, relation_seed=42, device="cpu",
+    )
+    uniform = target_worker.train_continuous_relation_fusion(
+        views, valid, uniform_attention=True, **kwargs
+    )
+    g4 = target_worker.train_continuous_relation_fusion(
+        views,
+        valid,
+        uniform_init=True,
+        freeze_projections=True,
+        residual_alpha=0.5,
+        uniform_reference_coords=uniform["coords"],
+        uniform_reference_valid=uniform["valid"],
+        uniform_reference_path="synthetic_uniform_target.npz",
+        uniform_reference_sha256="0" * 64,
+        **kwargs,
+    )
+    fs = g4["fusion_stats"]
+    assert fs["uniform_init"] is True
+    assert fs["freeze_projections"] is True
+    assert fs["residual_alpha"] == 0.5
+    assert fs["uniform_reference_exact_equal"] is True
+    assert fs["adaptive_init_exact_equal"] is True
+    assert fs["projection_weights_unchanged"] is True
+    assert fs["attention_mode"] == "uniform_init_frozen_projection_adaptive"
 
 
 def test_g3_uniform_init_reconstructs_uniform_and_freezes_projections() -> None:

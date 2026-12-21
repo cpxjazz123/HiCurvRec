@@ -67,6 +67,8 @@ SUPPORTED_SPECS = {
     "g1_g2": "G1_G2",
     "G3": "G3",
     "g3": "G3",
+    "G4": "G4",
+    "g4": "G4",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -124,6 +126,13 @@ CONTINUOUS_SPEC_VIEWS = {
     "G3": {
         **_CONTINUOUS_COMMON,
         "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+    },
+    "G4": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "residual_alpha": 0.5,
         "uniform_init": True,
         "freeze_projections": True,
     },
@@ -789,11 +798,13 @@ def train_continuous_relation_fusion(
     if bool(freeze_projections) and not bool(uniform_init):
         raise ValueError("Stage5: freeze_projections requires uniform_init")
     if bool(uniform_init):
-        if bool(uniform_attention) or bool(projection_normalize) or residual_alpha is not None:
-            raise ValueError("Stage5: uniform_init requires plain adaptive fusion")
+        if bool(uniform_attention) or bool(projection_normalize):
+            raise ValueError("Stage5: uniform_init requires unnormalized projections")
         if uniform_reference_coords is None or uniform_reference_valid is None:
             raise ValueError("Stage5: uniform_init requires uniform_reference_coords and uniform_reference_valid")
-    if bool(projection_normalize) or residual_alpha is not None:
+    if not bool(uniform_init) and (
+        bool(projection_normalize) or residual_alpha is not None
+    ):
         fusion = Stage5ViewFusion(
             num_views=len(views),
             projection_normalize=bool(projection_normalize),
@@ -853,6 +864,14 @@ def train_continuous_relation_fusion(
                 "Stage5: uniform reference structure mismatch "
                 f"(max_abs_diff={uniform_reference_max_abs_diff:.3e})"
             )
+        if residual_alpha is not None:
+            adaptive_fusion = Stage5ViewFusion(
+                num_views=len(views),
+                projection_normalize=bool(projection_normalize),
+                residual_alpha=residual_alpha,
+            ).to(device_obj)
+            adaptive_fusion.load_state_dict(fusion.state_dict())
+            fusion = adaptive_fusion
         # Initial adaptive forward with zero attention scorers must be identical.
         fusion.eval()
         with torch.no_grad():
