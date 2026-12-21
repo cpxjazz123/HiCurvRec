@@ -112,3 +112,55 @@ def test_continuous_relation_training_is_deterministic_and_has_no_ranking_loss()
     assert "continuous_supervision" in first
     norms = np.linalg.norm(first["coords"][first["valid"]], axis=1)
     assert np.allclose(norms, 1.0, atol=1e-5, rtol=0.0)
+
+
+def test_continuous_relation_training_uses_balanced_relation_pools_when_given() -> None:
+    rng = np.random.default_rng(3)
+    views = [
+        rng.normal(size=(8, 32)).astype(np.float32) for _ in range(3)
+    ]
+    valids = [np.ones(8, dtype=bool) for _ in range(3)]
+    item_ids = np.arange(8, dtype=np.int64)
+    similarity = np.eye(8, dtype=np.float32)
+    pools = {
+        level: {
+            name: (
+                np.asarray([0, 1, 2, 3], dtype=np.int64),
+                np.asarray([1, 2, 3, 4], dtype=np.int64),
+            )
+            for name in ("fine", "coarse", "inter")
+        }
+        for level in (1, 2)
+    }
+    kwargs = dict(
+        relation_item_ids=item_ids,
+        similarity=similarity,
+        pools=pools,
+        epochs=1,
+        batch_size=2,
+        event_count=4,
+        lr=1e-3,
+        weight_decay=1e-4,
+        seed=42,
+        relation_seed=42,
+        device="cpu",
+    )
+    first = target_worker.train_continuous_relation_fusion(
+        views, valids, **kwargs
+    )
+    second = target_worker.train_continuous_relation_fusion(
+        views, valids, **kwargs
+    )
+    assert np.array_equal(
+        first["coords"].view(np.uint32), second["coords"].view(np.uint32)
+    )
+    assert first["fusion_stats"]["relation_sampling_mode"] == (
+        "continuous_pair_cosine_pools"
+    )
+    assert first["fusion_stats"]["relation_pair_samples_per_class_per_level"] == 512
+    assert first["continuous_supervision"]["sampling_mode"] == (
+        "continuous_pair_cosine_pools"
+    )
+    assert first["continuous_supervision"]["sampled_pairs_per_update"] == (
+        2 * 3 * min(512, 4)
+    )

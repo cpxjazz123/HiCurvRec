@@ -306,6 +306,7 @@ def train_continuous_relation_fusion(
     relation_item_ids: np.ndarray,
     similarity: np.ndarray,
     *,
+    pools: dict | None = None,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -317,6 +318,11 @@ def train_continuous_relation_fusion(
     log_every: int = 0,
     pair_samples: int = CONTINUOUS_PAIR_SAMPLES,
 ) -> dict:
+    sample_relation_pairs = None
+    if pools is not None:
+        from tools.research.rq2_multigranularity_geometry import (
+            sample_relation_pairs,
+        )
     seed = int(seed)
     device_obj = torch.device(device)
     torch.use_deterministic_algorithms(True, warn_only=True)
@@ -359,6 +365,7 @@ def train_continuous_relation_fusion(
     schedule = relation_update_schedule(event_count, batch_size, epochs)
     first_loss = None
     last_loss = None
+    sampled_pairs_per_update = None
     for epoch in range(1, int(epochs) + 1):
         fusion.train()
         epoch_losses = []
@@ -366,9 +373,31 @@ def train_continuous_relation_fusion(
             optimizer.zero_grad(set_to_none=True)
             fused_all, _ = fusion(views_t, valid_t)
             rel_coords = fused_all[relation_ids_t]
-            left, right = sample_continuous_pair_indices(
-                int(relation_ids.size), relation_rng, int(pair_samples)
-            )
+            if sample_relation_pairs is not None:
+                sampled = sample_relation_pairs(
+                    pools,
+                    relation_rng,
+                    per_class=int(RELATION_PAIR_SAMPLES),
+                )
+                left_parts: list[np.ndarray] = []
+                right_parts: list[np.ndarray] = []
+                for level in sorted(sampled):
+                    for name in ("fine", "coarse", "inter"):
+                        pair_left, pair_right = sampled[level][name]
+                        left_parts.append(
+                            np.asarray(pair_left, dtype=np.int64)
+                        )
+                        right_parts.append(
+                            np.asarray(pair_right, dtype=np.int64)
+                        )
+                left = np.concatenate(left_parts)
+                right = np.concatenate(right_parts)
+                sampled_pairs_per_update = int(left.size)
+            else:
+                left, right = sample_continuous_pair_indices(
+                    int(relation_ids.size), relation_rng, int(pair_samples)
+                )
+                sampled_pairs_per_update = int(pair_samples)
             left_t = torch.as_tensor(left, dtype=torch.long, device=device_obj)
             right_t = torch.as_tensor(right, dtype=torch.long, device=device_obj)
             target_t = similarity_t[left_t, right_t]
@@ -405,14 +434,33 @@ def train_continuous_relation_fusion(
     attention = attention_diagnostics(
         fusion, views_t, valid_t, support_item_ids=relation_ids
     )
+    sampling_mode = (
+        "continuous_pair_cosine_pools"
+        if sample_relation_pairs is not None
+        else "continuous_pair_cosine"
+    )
+    sampled_pairs_value = int(sampled_pairs_per_update or pair_samples)
+    definition = (
+        "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
+        "MSE(h_i.h_j, s_ij) over balanced fine/coarse/inter relation pools"
+        if sample_relation_pairs is not None
+        else "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
+        "MSE(h_i.h_j, s_ij) over uniformly sampled eligible pairs"
+    )
     continuous_summary = {
-        "definition": (
-            "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
-            "MSE(h_i.h_j, s_ij) over uniformly sampled eligible pairs"
-        ),
+        "definition": definition,
         "item_count": int(relation_ids.size),
-        "pair_samples_per_update": int(pair_samples),
-        "total_pair_terms": int(pair_samples * schedule["total_updates"]),
+        "sampling_mode": sampling_mode,
+        "sampled_pairs_per_update": int(sampled_pairs_value),
+        "pair_samples_per_update": int(sampled_pairs_value),
+        "pair_samples_per_class_per_level": (
+            int(RELATION_PAIR_SAMPLES)
+            if sample_relation_pairs is not None
+            else None
+        ),
+        "total_pair_terms": int(
+            sampled_pairs_value * schedule["total_updates"]
+        ),
         "rng_seed": int(relation_seed),
         "initial_loss": float(first_loss),
         "final_loss": float(last_loss),
@@ -438,12 +486,17 @@ def train_continuous_relation_fusion(
         "relation_supervision": True,
         "relation_loss_only": True,
         "relation_loss_weight": float(RELATION_LOSS_WEIGHT),
-        "relation_pair_samples_per_update": int(pair_samples),
+        "relation_pair_samples_per_update": int(sampled_pairs_value),
+        "relation_pair_samples_per_class_per_level": (
+            int(RELATION_PAIR_SAMPLES)
+            if sample_relation_pairs is not None
+            else None
+        ),
         "relation_rng_seed": int(relation_seed),
         "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
         "candidate_weight_used": False,
         "candidate_weight_decay": 0.0,
-        "relation_sampling_mode": "continuous_pair_cosine",
+        "relation_sampling_mode": sampling_mode,
         "continuous_supervision": continuous_summary,
     }
     return {
@@ -1026,6 +1079,13 @@ def generate_target_from_repo(
     candidate_weight_decay_value = float(M.CANDIDATE_WEIGHT_DECAY)
     if canonical_spec == "G":
         continuous_data = load_continuous_relation_supervision(repo)
+        relation_data = load_relation_supervision_pools(repo)
+        if not np.array_equal(
+            relation_data["item_ids"], continuous_data["item_ids"]
+        ):
+            raise RuntimeError(
+                "Stage5: continuous and discrete relation item ids disagree"
+            )
         relation_ids = np.asarray(
             continuous_data["item_ids"], dtype=np.int64
         )
@@ -1042,6 +1102,7 @@ def generate_target_from_repo(
             mask_list,
             relation_ids,
             continuous_data["similarity"],
+            pools=relation_data["pools"],
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -1070,13 +1131,22 @@ def generate_target_from_repo(
             "geometry": CONTINUOUS_GEOMETRY,
             "ranking_loss": False,
             "relation_loss_only": True,
-            "sampling_mode": "continuous_pair_cosine",
+            "sampling_mode": "continuous_pair_cosine_pools",
             "definition": continuous_data["metadata"].get("definition"),
             "relation_loss_weight": 1.0,
             "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
             "support_min": int(RELATION_SUPPORT_MIN),
-            "pair_samples_per_update": int(CONTINUOUS_PAIR_SAMPLES),
+            "thresholds": [float(x) for x in RELATION_THRESHOLDS],
+            "pool_size": int(RELATION_POOL_SIZE),
+            "pair_samples_per_class_per_level": int(RELATION_PAIR_SAMPLES),
             "rng_seed": int(RELATION_RNG_SEED),
+            "pools_path": str(RELATION_POOLS_REL),
+            "pools_sha256": relation_data["pools_sha256"],
+            "relation_metadata_path": str(RELATION_METADATA_REL),
+            "relation_metadata_sha256": relation_data["metadata_sha256"],
+            "relation_manifest_path": str(RELATION_MANIFEST_REL),
+            "relation_manifest_sha256": relation_data["manifest_sha256"],
+            "levels": relation_data["metadata"].get("levels"),
             "source_split": continuous_data["metadata"].get("source_split"),
             "source_sha256": continuous_data["metadata"].get("source_sha256"),
             "similarity_path": str(CONTINUOUS_SUPERVISION_REL),
@@ -1092,6 +1162,11 @@ def generate_target_from_repo(
             "covered_valid_items": covered_valid,
             "total_valid_items": int(valid.sum()),
             "valid_coverage": float(covered_valid / max(int(valid.sum()), 1)),
+            "sampled_pairs_per_update": int(
+                relation_result["continuous_supervision"][
+                    "sampled_pairs_per_update"
+                ]
+            ),
             "continuous_supervision": relation_result["continuous_supervision"],
         }
         candidate_weight_decay_value = 0.0

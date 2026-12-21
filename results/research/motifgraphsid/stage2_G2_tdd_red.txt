@@ -1,0 +1,44 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_continuous_relation_training_uses_balanced_relation_pools_when_given ___
+
+    def test_continuous_relation_training_uses_balanced_relation_pools_when_given() -> None:
+        rng = np.random.default_rng(3)
+        views = [
+            rng.normal(size=(8, 32)).astype(np.float32) for _ in range(3)
+        ]
+        valids = [np.ones(8, dtype=bool) for _ in range(3)]
+        item_ids = np.arange(8, dtype=np.int64)
+        similarity = np.eye(8, dtype=np.float32)
+        pools = {
+            level: {
+                name: (
+                    np.asarray([0, 1, 2, 3], dtype=np.int64),
+                    np.asarray([1, 2, 3, 4], dtype=np.int64),
+                )
+                for name in ("fine", "coarse", "inter")
+            }
+            for level in (1, 2)
+        }
+        kwargs = dict(
+            relation_item_ids=item_ids,
+            similarity=similarity,
+            pools=pools,
+            epochs=1,
+            batch_size=2,
+            event_count=4,
+            lr=1e-3,
+            weight_decay=1e-4,
+            seed=42,
+            relation_seed=42,
+            device="cpu",
+        )
+>       first = target_worker.train_continuous_relation_fusion(
+            views, valids, **kwargs
+        )
+E       TypeError: train_continuous_relation_fusion() got an unexpected keyword argument 'pools'
+
+tools/stage5_runtime/tests/test_stage5_continuous_target.py:148: TypeError
+=========================== short test summary info ============================
+FAILED tools/stage5_runtime/tests/test_stage5_continuous_target.py::test_continuous_relation_training_uses_balanced_relation_pools_when_given - TypeError: train_continuous_relation_fusion() got an unexpected keyword argument 'pools'
+1 failed in 2.31s
