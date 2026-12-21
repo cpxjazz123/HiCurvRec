@@ -29,9 +29,9 @@ EXPECTED_LAYOUT = {
     "G2": (791, 790),
     "G1_G2": (786, 785),
 }
-DYNAMIC_ARMS = ["G_uniform", "G1_uniform", "G1", "G2", "G1_G2"]
+DYNAMIC_ARMS = ["G_full", "G_uniform", "G", "G1_uniform", "G1", "G2", "G1_G2"]
 NEW_ARMS = ["G1_uniform", "G1", "G2", "G1_G2"]
-MISSING_NATIVE_DYNAMIC = ["G_full", "G"]
+MISSING_NATIVE_DYNAMIC = []
 FIXED_REFERENCE_LAYOUT = {"G_full": (791, 790), "G": (791, 790)}
 # Existing per-sample arrays from rq2_continuous (same 24,772 test events).
 CONTROL_PER_SAMPLE = {
@@ -182,26 +182,27 @@ def main() -> None:
                 results["all_pairwise_dynamic"][f"{a}_vs_{b}"] = mcnemar_and_bootstrap(hits[a], hits[b])
 
     pairs = [
+        ("G_uniform", "G_full"),
+        ("G", "G_full"),
+        ("G_uniform", "G"),
         ("G1_uniform", "G_uniform"),
         ("G1", "G1_uniform"),
         ("G1", "G_uniform"),
         ("G2", "G_uniform"),
-        ("G2", "G1_uniform"),
+        ("G2", "G"),
         ("G1_G2", "G1"),
         ("G1_G2", "G2"),
-        ("G1_G2", "G1_uniform"),
         ("G1_G2", "G_uniform"),
+        ("G1_G2", "G"),
     ]
+    for new in NEW_ARMS:
+        for ref in ("G_full", "G"):
+            pair = (new, ref)
+            if pair not in pairs:
+                pairs.append(pair)
     for a, b in pairs:
         if a in hits and b in hits:
             results["comparisons"][f"{a}_vs_{b}"] = mcnemar_and_bootstrap(hits[a], hits[b])
-
-    for new in NEW_ARMS:
-        for ref in MISSING_NATIVE_DYNAMIC:
-            if new in hits and ref in hits:
-                results["cross_protocol_fixed_ref_comparisons"][f"{new}_vs_{ref}_fixed791"] = mcnemar_and_bootstrap(
-                    hits[new], hits[ref]
-                )
 
     (OUT / "stage4_results.json").write_text(
         json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8"

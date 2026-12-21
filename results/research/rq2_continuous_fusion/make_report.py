@@ -114,8 +114,8 @@ def main() -> None:
     lines.append("## 实验设置\n")
     lines.append("- 基线：`stage2_RQ-VAE/baseline/TIGER_2018_motifgraphsid_G_continuous_rq`；仅改变 target generator 的融合机制并新建独立候选树。")
     lines.append("- 四组新机制：`G1_uniform`（投影后逐视图 L2 归一化 + 等权）、`G1`（投影后归一化 + 自适应）、`G2`（无投影归一化 + 残差式 alpha=0.5）、`G1_G2`（两者同时启用）。")
-    lines.append("- 本轮训练范围：按最新 issue 要求，仅训练四个新增组 `G1_uniform`（原生 793/792）、`G1`（782/781）、`G2`（791/790）、`G1_G2`（786/785）的 Stage4 T5；旧对照 `G_full`、`G_uniform`、`G` 只读取已有结果，不重跑任何训练阶段。")
-    lines.append("- 对照协议：`G_uniform` 已有 791/790 结果恰等于其原生动态词表，可作为同协议对照复用；`G_full`（原生应为 790/789）和 `G`（原生应为 784/783）缺少原生动态词表结果，主动态表标记缺失，仅在单独的固定 791/790 参考表列出，不与动态词表主表混为同协议。")
+    lines.append("- 本轮训练范围：四个新增组 `G1_uniform`（原生 793/792）、`G1`（782/781）、`G2`（791/790）、`G1_G2`（786/785）完成 Stage4 T5；按 owner 追加要求，`G_full`（原生 790/789）与 `G`（原生 784/783）也补跑原生动态词表 Stage4 T5；`G_uniform` 复用既有 791/790 结果。所有 Stage2 target 与 Stage3 SID 均复用，未重训。")
+    lines.append("- 对照协议：主表 7 组均使用各 SID 原生的动态词表；此前固定 791/793 词表结果仅保留为历史，不进入动态主表。")
     lines.append("- Stage4 词表：按 owner 2026-12-21 新规则恢复动态词表，每组由自身 SID 自动确定 `semantic_vocab_size=max(raw+1)`、`base_user=semantic+1`、`EOS=base_user+1`、`vocab=EOS+1`（各 arm 的 vocab/EOS 见 Stage4 结果表）。")
     lines.append("- 共用监督与预算：canonical P4/K1,3/C4 views，32 维，相同全对连续 JSD Pearson 监督，500 epochs × 13 updates = 6500 updates，AdamW lr=1e-3 wd=1e-4，seed=42，clip=1.0；Stage3 4 卡 1000 epochs seed=42；Stage4 150 epochs beam=20 确定性。\n")
 
@@ -204,7 +204,7 @@ def main() -> None:
     lines.append("## 4. Stage4 T5 最终推荐结果（动态词表：各 SID 自动派生）\n")
     lines.append("| 组 | vocab / EOS | R@5 | R@10 | NDCG@5 | NDCG@10 | full hits | test_final sha256(prefix) |")
     lines.append("|---|---|---:|---:|---:|---:|---:|---|")
-    for name in DYNAMIC_ORDER:
+    for name in ORDER:
         if name not in stage4["arms"]:
             continue
         a = stage4["arms"][name]
@@ -215,24 +215,7 @@ def main() -> None:
             f"{f4(m['test_ndcg@5'])} | {f4(m['test_ndcg@10'])} | {(a.get('layer_hits') or {}).get('full', 'N/A')} | {a['test_final_sha256'][:8]} |"
         )
     lines.append("")
-    lines.append("注：`G_uniform` 的既有 791/790 结果与原生动态词表严格一致；`G_full`、`G` 缺少原生动态词表结果，主动态表不填充。\n")
-    lines.append("### 固定 791/790 词表旧对照参考（非同一词表协议，不参与动态主表结论）\n")
-    lines.append("| 组 | 预期原生动态 vocab/EOS | 已有固定参考 vocab/EOS | R@5 | R@10 | NDCG@5 | NDCG@10 | test_final sha256(prefix) |")
-    lines.append("|---|---|---|---:|---:|---:|---:|---|")
-    for name in ("G_full", "G"):
-        rec = (stage4.get("fixed_reference_controls") or {}).get(name)
-        miss = (stage4.get("missing_native_dynamic") or {}).get(name, {})
-        nat = miss.get("expected_native_layout") or {}
-        if rec is None:
-            lines.append(f"| {name} | {nat.get('vocab_size')}/{nat.get('eos_token_id')} | missing | N/A | N/A | N/A | N/A | N/A |")
-            continue
-        m = rec["metrics"]
-        layout = rec.get("layout") or {}
-        lines.append(
-            f"| {name} | {nat.get('vocab_size')}/{nat.get('eos_token_id')} | {layout.get('vocab_size')}/{layout.get('eos_token_id')} | "
-            f"{f4(m['test_recall@5'])} | {f4(m['test_recall@10'])} | {f4(m['test_ndcg@5'])} | {f4(m['test_ndcg@10'])} | {rec['test_final_sha256'][:8]} |"
-        )
-    lines.append("")
+    lines.append("注：全部 7 组使用各自原生动态词表；`G_uniform` 复用既有 791/790 原生结果；`G_full`/`G` 为 owner 追加的原生动态词表 Stage4 结果，未重训 Stage2/Stage3；旧固定 791/793 词表结果不进入主表。\n")
     lines.append("### 配对 R@10 检验（动态词表同协议；exact McNemar + paired bootstrap 95% CI）\n")
     lines.append("| 对比 | ΔR@10 (pp) | McNemar p | bootstrap 95% CI (pp) |")
     lines.append("|---|---:|---:|---|")
@@ -268,8 +251,11 @@ def main() -> None:
     lines.append("- 推荐结果排序与验收判断见本报告末尾结论；所有负向结果保留。")
     lines.append("")
     lines.append("## 7. 结论与限制\n")
-    lines.append("- 同协议动态词表主表包含 `G_uniform`（既有 791/790 恰等于其原生动态词表）和四个新组；`G_full`、`G` 缺少原生动态词表结果，已在固定 791/790 参考表单列，未重训。")
+    lines.append("- 同协议动态词表主表包含全部 7 组（`G_full`、`G_uniform`、`G`、四个新组）；`G_uniform` 复用既有 791/790 原生结果，`G_full` 与 `G` 为 owner 追加的原生动态词表 Stage4 结果，未重训 Stage2/Stage3。")
     key_labels = [
+        ("G_uniform_vs_G_full", "等权融合 vs 完整共购图（均动态词表）"),
+        ("G_vs_G_full", "原自适应融合 vs 完整共购图（均动态词表）"),
+        ("G_uniform_vs_G", "等权融合 vs 原自适应融合（均动态词表）"),
         ("G1_uniform_vs_G_uniform", "投影归一化 + 等权 vs 原等权"),
         ("G1_vs_G1_uniform", "归一化下自适应 vs 等权（机制 A/B 同条件自适应贡献）"),
         ("G2_vs_G_uniform", "残差自适应 vs 原等权"),
@@ -326,14 +312,14 @@ def main() -> None:
             "结构/验证配对信号未转化为最终推荐提升。"
         )
     s5 = stage5.get("G1_G2_vs_G_continuous")
-    s4 = stage4["cross_protocol_fixed_ref_comparisons"].get("G1_G2_vs_G_fixed791")
+    s4 = stage4["comparisons"].get("G1_G2_vs_G")
     if s5 is not None and s4 is not None:
         vp = s5["validation_paired"]["levels"]["top10"]
         lines.append(
             f"- `G1_G2_vs_G_continuous`: Stage5 validation top10 Δ={vp['delta_pp']:+.4f} pp（p={pval(vp['mcnemar_p'])}）；"
-            f"对照固定 791 参考 G 的跨协议最终 T5 Δ={s4['delta_pp']:+.4f} pp（p={pval(s4['mcnemar_exact_p'])}）。"
+            f"最终同协议动态词表 T5 R@10 Δ={s4['delta_pp']:+.4f} pp（p={pval(s4['mcnemar_exact_p'])}）。"
         )
-    lines.append("- 跨固定 791/790 参考的配对比较单独列出，仅作参考，不与动态词表主表混作同协议结论。")
+    lines.append("- 此前固定 791/793 词表结果仅保留为历史参考，不与当前原生动态词表主表混作同协议结论。")
     lines.append("- 固定词表差异会改变 T5 embedding 表形状与初始化参数数；动态词表是各 SID 碰撞消歧的自然结果，不能声称 T5 参数形状完全相同。")
     lines.append("- 研究期望 `Adaptive > Uniform > Full` 不是验收硬性条件；负面结果与未达预期均如实保留。")
     lines.append("")

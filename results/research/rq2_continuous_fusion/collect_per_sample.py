@@ -15,15 +15,15 @@ BASE = ROOT / "results/research/rq2_continuous_fusion"
 PRED_ROOT = BASE / "stage3_predictions"
 OUT = BASE / "per_sample"
 ARMS = {
+    "G_full": "TIGER_2018_motifgraphsid_G_full_rq",
     "G1_uniform": "TIGER_2018_motifgraphsid_G1_uniform_rq",
     "G1": "TIGER_2018_motifgraphsid_G1_rq",
     "G2": "TIGER_2018_motifgraphsid_G2_rq",
     "G1_G2": "TIGER_2018_motifgraphsid_G1_G2_rq",
+    "G": "TIGER_2018_motifgraphsid_G_continuous_rq",
 }
 CONTROL_SOURCES = {
-    "G_full": ROOT / "results/research/rq2_continuous/per_sample/full_graph_top10_hits.npz",
     "G_uniform": ROOT / "results/research/rq2_continuous/per_sample/uniform_fusion_top10_hits.npz",
-    "G": ROOT / "results/research/rq2_continuous/per_sample/task_fusion_top10_hits.npz",
 }
 
 
