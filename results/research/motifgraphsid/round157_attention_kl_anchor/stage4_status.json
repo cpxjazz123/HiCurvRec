@@ -1,0 +1,254 @@
+{
+  "status": "running",
+  "test_result_scope": "this launch",
+  "variant": "TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/item_sids.json",
+  "result_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq",
+  "gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "visible_count": 4,
+    "required": 4,
+    "mode": "ddp",
+    "entrypoint_supports_single_gpu": true
+  },
+  "current_gpu_probe": {
+    "physical": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "probe_source": "nvidia-smi",
+    "cuda_visible_devices": null,
+    "requested": null,
+    "visible": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "visible_count": 4,
+    "required": 4,
+    "mode": "ddp"
+  },
+  "pid": 3137046,
+  "launched_at": 1797880828.4369307,
+  "live_processes": [
+    {
+      "pid": 3137046,
+      "role": "launcher",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq.py"
+    },
+    {
+      "pid": 3163908,
+      "role": "torchrun",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 /home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/torchrun --standalone --nproc_per_node=4 --master_port=50201 /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq.py"
+    },
+    {
+      "pid": 3163931,
+      "role": "rank",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 -u /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq.py"
+    },
+    {
+      "pid": 3163932,
+      "role": "rank",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 -u /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq.py"
+    },
+    {
+      "pid": 3163933,
+      "role": "rank",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 -u /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq.py"
+    },
+    {
+      "pid": 3163934,
+      "role": "rank",
+      "cmd": "/home/wlia0047/ar57_scratch/wenyu/genrec_env/bin/python3.10 -u /fs04/ar57/wenyu/GeneRec/results/research/_mcp_runtime/run_stage3_param_TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq.py"
+    }
+  ],
+  "gpu_processes": [
+    {
+      "pid": 3163931,
+      "used_memory_mib": "31110"
+    },
+    {
+      "pid": 3163932,
+      "used_memory_mib": "31110"
+    },
+    {
+      "pid": 3163933,
+      "used_memory_mib": "31110"
+    },
+    {
+      "pid": 3163934,
+      "used_memory_mib": "31110"
+    }
+  ],
+  "launch": {
+    "dispatch_mode": "ddp",
+    "reported_mode": "ddp4",
+    "world_size": 4,
+    "train_batch_per_process": 1024,
+    "global_train_batch": 4096,
+    "infer_batch_per_process": 1024,
+    "cuda_visible_devices": "0,1,2,3",
+    "deterministic": true,
+    "fast": false,
+    "compile": true
+  },
+  "latest_train": {
+    "event": "train",
+    "timestamp": 1797881871.4037125,
+    "wall_time_s": 859.551,
+    "epoch": 150,
+    "loss": 1.5855209935795178,
+    "lr": 0.0006000000000000001,
+    "best_recall_at_10": -1.0,
+    "best_train_loss": 1.5827557534882517,
+    "epoch_train_time_s": 5.624,
+    "cumulative_time_s": 859.551
+  },
+  "progress": "150/150",
+  "total_epochs": "150",
+  "protocol_ok": true,
+  "metrics": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/Amazon_2018_Instruments/Dec-22-2026_06-23-28/training_metrics.jsonl",
+  "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/Amazon_2018_Instruments/Dec-22-2026_06-23-28/test_final.json",
+  "test_final_stale": null,
+  "test_result": {
+    "best_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/ckpt/Amazon_2018_Instruments/Dec-22-2026_06-23-28/HG_Rec_best.pth",
+    "predictions": null,
+    "n_eval": 24772,
+    "test_recall@5": 0.08118036492814468,
+    "test_recall@10": 0.10031487162925884,
+    "test_ndcg@5": 0.06782620107636302,
+    "test_ndcg@10": 0.07398706076602922,
+    "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/item_sids.json",
+    "sid_sha256": "72e633b5d959e906c9ac56d8c8f245c8f0e1e2d5bbadfd48aedfa36db61c286b",
+    "stage2_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/rqvae_best.pth",
+    "stage2_checkpoint_sha256": "a593c1c3f8b7295001b6268330c1787fafc2f5e596be1c2bc2c6c28656ce8f10",
+    "stage2_export_manifest": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/export_manifest.json",
+    "stage2_export_manifest_sha256": "66834af4ed2845227ed4553c3aea74f99c00e8a031dd02960738b3bf99216eb2",
+    "archive_binding": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/archive_binding.json",
+    "archive_binding_sha256": "2df2f47c62832b9001d4eea923d3c45b51541089547e6b3a0139f8380920c9e7",
+    "stage2_run_id": "stage2_ff98359c1e784ff588aa14a668e42387",
+    "stage2_source_tree": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/src",
+    "stage3_run_id": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/Amazon_2018_Instruments/Dec-22-2026_06-23-28",
+    "stage3_input_config": {
+      "batch_size": 1024,
+      "infer_size": 1024,
+      "num_epochs": 150,
+      "eval_interval": 5,
+      "eval_start_epoch": 75,
+      "early_eval_epochs": [
+        25,
+        50,
+        75,
+        100,
+        125
+      ],
+      "fast": false,
+      "bf16": true,
+      "use_lr_scheduler": true,
+      "lr_warmup_pct": 0.1,
+      "lr_min_factor": 0.2,
+      "compile": false,
+      "compile_mode": "default",
+      "num_layers": 6,
+      "num_decoder_layers": 4,
+      "d_model": 128,
+      "d_ff": 1024,
+      "num_heads": 6,
+      "d_kv": 64,
+      "dropout_rate": 0.1,
+      "activation_function": "relu",
+      "feed_forward_proj": "relu",
+      "device": "cuda",
+      "lr": 0.003,
+      "weight_decay": 0.05,
+      "vocab_size": 789,
+      "eos_token_id": 788,
+      "pad_token_id": 0,
+      "n_user_tokens": 1,
+      "max_len": 20,
+      "dataset_name": "Amazon_2018_Instruments",
+      "dataset_path": "/home/wlia0047/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/",
+      "codebook_size": [
+        256,
+        256,
+        256,
+        1
+      ],
+      "code_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/item_sids.json",
+      "train_file": "train.parquet",
+      "valid_file": "valid.parquet",
+      "test_file": "test.parquet",
+      "log_path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/",
+      "save_path": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/ckpt/",
+      "seed": 42,
+      "topk_list": [
+        5,
+        10
+      ],
+      "beam_size": 20,
+      "no_eval": true,
+      "skip_test": false,
+      "screen_baseline_log": "",
+      "screen_start_epoch": 40,
+      "screen_window": 5,
+      "screen_min_ndcg_gain": 0.001,
+      "screen_min_recall_gain": 0.001,
+      "num_workers": 4,
+      "prefetch_factor": 8,
+      "exclude_history": true,
+      "no_exclude_history": false,
+      "pin_memory": true,
+      "no_pin_memory": false,
+      "deterministic": true,
+      "sid_length": 4,
+      "max_token_seq_len": 82,
+      "decoder_start_token_id": 0
+    },
+    "stage3_world_size": 4,
+    "stage3_completed_epochs": 150,
+    "stage3_trainer_sha256": "c7b4e0d3cb170d9322a680d2874ea1f382a6e031dad724626cb3f651b5d32eca",
+    "stage3_checkpoint_sha256": "a924d5ed2e649e0e850899000515ddb58874d903b691c491de608bf6e6e71344",
+    "stage3_count_only": true,
+    "layer_hits": {
+      "L1": 21293,
+      "L2": 5155,
+      "L3": 3202,
+      "full": 2485,
+      "L1_first_loss": 3479,
+      "L2_first_loss": 19617,
+      "L3_first_loss": 21570,
+      "L2_given_L1": 0.24209834217818063,
+      "L3_given_L2": 0.6211445198836082
+    }
+  },
+  "ckpt_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/ckpt",
+  "ckpt_files": [
+    "HG_Rec_best.pth"
+  ],
+  "run_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/_stage3_run.log",
+  "native_log": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/_stage3_launcher.log",
+  "run_log_tail": "",
+  "native_log_tail": "359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/item_sids.json', 'sid_sha256': '72e633b5d959e906c9ac56d8c8f245c8f0e1e2d5bbadfd48aedfa36db61c286b', 'stage2_checkpoint': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/rqvae_best.pth', 'stage2_checkpoint_sha256': 'a593c1c3f8b7295001b6268330c1787fafc2f5e596be1c2bc2c6c28656ce8f10', 'stage2_export_manifest': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/export_manifest.json', 'stage2_export_manifest_sha256': '66834af4ed2845227ed4553c3aea74f99c00e8a031dd02960738b3bf99216eb2', 'archive_binding': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/archive_binding.json', 'archive_binding_sha256': '2df2f47c62832b9001d4eea923d3c45b51541089547e6b3a0139f8380920c9e7', 'stage2_run_id': 'stage2_ff98359c1e784ff588aa14a668e42387', 'stage2_source_tree': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/src', 'stage3_run_id': '/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/Amazon_2018_Instruments/Dec-22-2026_06-23-28', 'stage3_input_config': {'batch_size': 1024, 'infer_size': 1024, 'num_epochs': 150, 'eval_interval': 5, 'eval_start_epoch': 75, 'early_eval_epochs': (25, 50, 75, 100, 125), 'fast': False, 'bf16': True, 'use_lr_scheduler': True, 'lr_warmup_pct': 0.1, 'lr_min_factor': 0.2, 'compile': False, 'compile_mode': 'default', 'num_layers': 6, 'num_decoder_layers': 4, 'd_model': 128, 'd_ff': 1024, 'num_heads': 6, 'd_kv': 64, 'dropout_rate': 0.1, 'activation_function': 'relu', 'feed_forward_proj': 'relu', 'device': 'cuda', 'lr': 0.003, 'weight_decay': 0.05, 'vocab_size': 789, 'eos_token_id': 788, 'pad_token_id': 0, 'n_user_tokens': 1, 'max_len': 20, 'dataset_name': 'Amazon_2018_Instruments', 'dataset_path': '/home/wlia0047/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/', 'codebook_size': [256, 256, 256, 1], 'code_path': '/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_ff98359c1e784ff588aa14a668e42387/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/result/item_sids.json', 'train_file': 'train.parquet', 'valid_file': 'valid.parquet', 'test_file': 'test.parquet', 'log_path': '/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/', 'save_path': '/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/ckpt/', 'seed': 42, 'topk_list': [5, 10], 'beam_size': 20, 'no_eval': True, 'skip_test': False, 'screen_baseline_log': '', 'screen_start_epoch': 40, 'screen_window': 5, 'screen_min_ndcg_gain': 0.001, 'screen_min_recall_gain': 0.001, 'num_workers': 4, 'prefetch_factor': 8, 'exclude_history': True, 'no_exclude_history': False, 'pin_memory': True, 'no_pin_memory': False, 'deterministic': True, 'sid_length': 4, 'max_token_seq_len': 82, 'decoder_start_token_id': 0}, 'stage3_world_size': 4, 'stage3_completed_epochs': 150, 'stage3_trainer_sha256': 'c7b4e0d3cb170d9322a680d2874ea1f382a6e031dad724626cb3f651b5d32eca', 'stage3_checkpoint_sha256': 'a924d5ed2e649e0e850899000515ddb58874d903b691c491de608bf6e6e71344', 'stage3_count_only': True, 'layer_hits': {'L1': 21293, 'L2': 5155, 'L3': 3202, 'full': 2485, 'L1_first_loss': 3479, 'L2_first_loss': 19617, 'L3_first_loss': 21570, 'L2_given_L1': 0.24209834217818063, 'L3_given_L2': 0.6211445198836082}}\n[rank0]:[W1222 06:37:59.942091344 ProcessGroupNCCL.cpp:1624] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())\n",
+  "error_markers": [],
+  "deterministic": true,
+  "nondeterministic_opt_out": false,
+  "bootstrap_version": "issue987.v1",
+  "bootstrap_env_sha256": "e176678eab4ca140d89fbf7891a1ed2c20e8341ea04b3021337cdea780b5d032"
+}
