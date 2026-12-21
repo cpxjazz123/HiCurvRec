@@ -75,6 +75,8 @@ SUPPORTED_SPECS = {
     "g6": "G6",
     "G7": "G7",
     "g7": "G7",
+    "G8": "G8",
+    "g8": "G8",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -165,6 +167,16 @@ CONTINUOUS_SPEC_VIEWS = {
         "local_neighbor_temperature": 1.0,
         "combine_global_correlation": True,
     },
+    "G8": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+        "local_neighbor_k": 10,
+        "local_neighbor_temperature": 1.0,
+        "combine_global_correlation": True,
+        "global_attention": True,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -198,6 +210,7 @@ def continuous_spec_view_config(spec: str) -> dict:
         "combine_global_correlation": bool(
             config.get("combine_global_correlation", False)
         ),
+        "global_attention": bool(config.get("global_attention", False)),
     }
 
 
@@ -569,6 +582,85 @@ class Stage5ViewFusion(M.ViewFusion):
         return details["fused"], details["has_any"]
 
 
+class GlobalViewFusion(M.ViewFusion):
+    """Masked fusion with one shared view-logit vector for every item."""
+
+    def __init__(
+        self,
+        *,
+        num_views: int = len(M.MOTIF_NAMES),
+        view_dim: int = VIEW_DIM,
+        fusion_dim: int = int(M.FUSION_DIM),
+    ) -> None:
+        super().__init__(
+            num_views=num_views, view_dim=view_dim, fusion_dim=fusion_dim
+        )
+        self.global_logits = nn.Parameter(torch.zeros(self.num_views))
+
+    def decompose(self, views, valid):
+        if len(views) != self.num_views or len(valid) != self.num_views:
+            raise ValueError("view count mismatch")
+        masks = [item.to(dtype=torch.bool) for item in valid]
+        normalized_inputs = []
+        projected_raws = []
+        projected_list = []
+        for projection, view, item_mask in zip(
+            self.projections, views, masks
+        ):
+            normalized = view
+            if bool(M.VIEW_NORMALIZE):
+                norm = view.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+                normalized = torch.where(
+                    item_mask.unsqueeze(-1), view / norm, torch.zeros_like(view)
+                )
+            normalized_inputs.append(normalized)
+            projected = projection(normalized)
+            projected_raws.append(projected)
+            projected_list.append(projected)
+        mask = torch.stack(masks, dim=1)
+        n_items = int(projected_list[0].shape[0])
+        scores = self.global_logits.unsqueeze(0).expand(n_items, -1)
+        masked_scores = scores.masked_fill(~mask, float(M.NO_VIEW_LOGIT))
+        attention = torch.softmax(masked_scores, dim=1) * mask.to(scores.dtype)
+        denominator = attention.sum(dim=1, keepdim=True).clamp_min(1e-12)
+        has_any = mask.any(dim=1)
+        attention = torch.where(
+            has_any.unsqueeze(-1),
+            attention / denominator,
+            torch.zeros_like(attention),
+        )
+        weights = attention
+        weighted = [
+            weights[:, index:index + 1] * projected
+            for index, projected in enumerate(projected_list)
+        ]
+        pre_fused = torch.stack(weighted, dim=1).sum(dim=1)
+        fused = pre_fused
+        if bool(M.FUSE_NORMALIZE):
+            norm = fused.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+            fused = torch.where(
+                has_any.unsqueeze(-1),
+                fused / norm,
+                torch.zeros_like(fused),
+            )
+        return {
+            "normalized_inputs": normalized_inputs,
+            "projected_raw": projected_raws,
+            "projected": projected_list,
+            "weighted": weighted,
+            "pre_fused": pre_fused,
+            "fused": fused,
+            "attention": attention,
+            "weights": weights,
+            "masks": mask,
+            "has_any": has_any,
+        }
+
+    def forward(self, views, valid):
+        details = self.decompose(views, valid)
+        return details["fused"], details["has_any"]
+
+
 def freeze_attention_scorers(fusion) -> None:
     """Freeze all attention scorers at zero (uniform masked fusion)."""
     for scorer in fusion.scorers:
@@ -879,6 +971,7 @@ def train_continuous_relation_fusion(
     local_neighbor_k: int | None = None,
     local_neighbor_temperature: float = 1.0,
     combine_global_correlation: bool = False,
+    global_attention: bool = False,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -928,6 +1021,15 @@ def train_continuous_relation_fusion(
         raise ValueError("Stage5: local_neighbor_temperature must be positive")
     if bool(combine_global_correlation) and local_neighbor_k is None:
         raise ValueError("Stage5: combine_global_correlation requires local_neighbor_k")
+    if bool(global_attention):
+        if not bool(uniform_init) or not bool(freeze_projections):
+            raise ValueError(
+                "Stage5: global_attention requires uniform_init and freeze_projections"
+            )
+        if bool(projection_normalize) or residual_alpha is not None:
+            raise ValueError(
+                "Stage5: global_attention requires unnormalized plain projections"
+            )
     local_positive_mask_np = None
     local_positive_mask_t = None
     if local_neighbor_k is not None:
@@ -1015,7 +1117,23 @@ def train_continuous_relation_fusion(
                 "Stage5: uniform reference structure mismatch "
                 f"(max_abs_diff={uniform_reference_max_abs_diff:.3e})"
             )
-        if residual_alpha is not None:
+        if bool(global_attention):
+            adaptive_fusion = GlobalViewFusion(
+                num_views=len(views)
+            ).to(device_obj)
+            load_result = adaptive_fusion.load_state_dict(
+                fusion.state_dict(), strict=False
+            )
+            if load_result.unexpected_keys or any(
+                key != "global_logits" for key in load_result.missing_keys
+            ):
+                raise RuntimeError(
+                    "Stage5: unexpected GlobalViewFusion state transfer "
+                    f"missing={load_result.missing_keys} "
+                    f"unexpected={load_result.unexpected_keys}"
+                )
+            fusion = adaptive_fusion
+        elif residual_alpha is not None:
             adaptive_fusion = Stage5ViewFusion(
                 num_views=len(views),
                 projection_normalize=bool(projection_normalize),
@@ -1055,11 +1173,17 @@ def train_continuous_relation_fusion(
         for parameter in fusion.projections.parameters():
             parameter.requires_grad_(not bool(freeze_projections))
         for scorer in fusion.scorers:
+            if bool(global_attention):
+                for parameter in scorer.parameters():
+                    parameter.requires_grad_(False)
+                continue
             with torch.no_grad():
                 scorer.weight.zero_()
                 scorer.bias.zero_()
             for parameter in scorer.parameters():
                 parameter.requires_grad_(True)
+        if bool(global_attention):
+            fusion.global_logits.requires_grad_(True)
         optimizer = torch.optim.AdamW(
             [p for p in fusion.parameters() if p.requires_grad],
             lr=float(lr),
@@ -1119,6 +1243,15 @@ def train_continuous_relation_fusion(
         similarity=sim,
         view_names=names,
     )
+    global_logits_summary = None
+    if bool(global_attention) and hasattr(fusion, "global_logits"):
+        logits_values = (
+            fusion.global_logits.detach().cpu().numpy().astype(np.float64)
+        )
+        global_logits_summary = {
+            name: float(logits_values[index])
+            for index, name in enumerate(names)
+        }
     if local_positive_mask_np is not None and bool(combine_global_correlation):
         sampling_mode = "global_plus_local_topk_neighbor_contrastive"
         definition = (
@@ -1246,6 +1379,9 @@ def train_continuous_relation_fusion(
             else False
         ),
         "view_names": list(names),
+        "global_attention": bool(global_attention),
+        "attention_scope": "global_views" if bool(global_attention) else "per_item",
+        "global_logits": global_logits_summary,
         "uniform_attention": bool(uniform_attention),
         "attention_scorers_frozen": bool(uniform_attention),
         "projection_normalize": bool(projection_normalize),
@@ -1253,7 +1389,11 @@ def train_continuous_relation_fusion(
             None if residual_alpha is None else float(residual_alpha)
         ),
         "attention_mode": (
-            "uniform_init_frozen_projection_adaptive"
+            (
+                "uniform_init_frozen_projection_global_attention"
+                if bool(global_attention)
+                else "uniform_init_frozen_projection_adaptive"
+            )
             if bool(uniform_init) and bool(freeze_projections)
             else (
                 "uniform_init_joint_adaptive"
@@ -1539,6 +1679,28 @@ def attention_diagnostics(
     vector_diag = {
         key: vector_norm_summary(rows) for key, rows in strata.items()
     }
+    if hasattr(fusion, "global_logits"):
+        logits_values = (
+            fusion.global_logits.detach().cpu().numpy().astype(np.float64)
+        )
+        global_logits_summary = {
+            name: float(logits_values[index])
+            for index, name in enumerate(names)
+        }
+        scorer_weight_norms = {
+            name: float(abs(logits_values[index]))
+            for index, name in enumerate(names)
+        }
+        global_attention = True
+        attention_scope = "global_views"
+    else:
+        global_logits_summary = None
+        scorer_weight_norms = {
+            name: float(scorer.weight.detach().norm().item())
+            for name, scorer in zip(names, fusion.scorers)
+        }
+        global_attention = False
+        attention_scope = "per_item"
     return {
         "valid": attention_summary["valid"],
         "relation_support": attention_summary["relation_support"],
@@ -1567,10 +1729,10 @@ def attention_diagnostics(
             name: float(projection.weight.detach().norm().item())
             for name, projection in zip(names, fusion.projections)
         },
-        "scorer_weight_norms": {
-            name: float(scorer.weight.detach().norm().item())
-            for name, scorer in zip(names, fusion.scorers)
-        },
+        "scorer_weight_norms": scorer_weight_norms,
+        "global_attention": global_attention,
+        "attention_scope": attention_scope,
+        "global_logits": global_logits_summary,
     }
 
 
@@ -2108,6 +2270,9 @@ def generate_target_from_repo(
         combine_global_correlation_value = bool(
             spec_view_config.get("combine_global_correlation", False)
         )
+        global_attention_value = bool(
+            spec_view_config.get("global_attention", False)
+        )
         uniform_reference_coords = None
         uniform_reference_valid = None
         uniform_reference_path = None
@@ -2154,6 +2319,7 @@ def generate_target_from_repo(
             local_neighbor_k=local_neighbor_k_value,
             local_neighbor_temperature=local_neighbor_temperature_value,
             combine_global_correlation=combine_global_correlation_value,
+            global_attention=global_attention_value,
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -2221,6 +2387,7 @@ def generate_target_from_repo(
                     else local_neighbor_temperature_value
                 ),
                 "combine_global_correlation": combine_global_correlation_value,
+                "global_attention": global_attention_value,
                 "uniform_reference_target_path": uniform_reference_path,
                 "uniform_reference_target_sha256": uniform_reference_sha256,
                 "attention_scorers_frozen": bool(
