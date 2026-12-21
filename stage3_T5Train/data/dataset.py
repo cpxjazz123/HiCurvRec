@@ -19,14 +19,15 @@ import pandas as pd
 from torch.utils.data import Dataset
 
 # Unified Stage4 token namespace for the MotifGraphSID comparison set.
-# Every arm uses the Control layout: semantic tokens 0..786, user bucket 787,
-# EOS 788, vocabulary 789.  The SID width and semantic token ids are unchanged;
-# only the user/EOS positions and embedding-table size are aligned so that
-# downstream T5 runs differ solely in the SID token assignments.
-FIXED_SEMANTIC_VOCAB_SIZE = 786
-FIXED_BASE_USER_TOKEN = 787
-FIXED_EOS_TOKEN = 788
-FIXED_VOCAB_SIZE = 789
+# Every arm uses the same fixed layout: semantic tokens 0..788 (raw SID max
+# 787 after the +1 shift), user bucket 789, EOS 790, vocabulary 791.  The SID
+# width and semantic token ids are unchanged; only the user/EOS positions and
+# embedding-table size are aligned so that downstream T5 runs differ solely in
+# the SID token assignments.
+FIXED_SEMANTIC_VOCAB_SIZE = 788
+FIXED_BASE_USER_TOKEN = 789
+FIXED_EOS_TOKEN = 790
+FIXED_VOCAB_SIZE = 791
 
 
 def _as_int_list(value):

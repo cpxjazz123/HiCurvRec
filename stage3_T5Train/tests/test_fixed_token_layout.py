@@ -17,7 +17,9 @@ def _write_sid(path: Path, rows: list[list[int]]) -> None:
 
 def test_fixed_token_layout_is_shared_by_smaller_sid(tmp_path, monkeypatch) -> None:
     sid_path = tmp_path / "item_sids.json"
-    _write_sid(sid_path, [[1, 0, 0, 768], [2, 1, 1, 772]])
+    # RQ2 continuous arms reach raw fourth-level collision codes 786/787;
+    # the unified layout must include them without colliding with user/EOS.
+    _write_sid(sid_path, [[1, 0, 0, 768], [255, 255, 255, 787]])
     monkeypatch.setattr(D.GenRecDataset, "_prepare_data", lambda self: [])
     dataset = D.GenRecDataset(
         str(tmp_path / "train.parquet"),
@@ -32,6 +34,9 @@ def test_fixed_token_layout_is_shared_by_smaller_sid(tmp_path, monkeypatch) -> N
     assert dataset.eos_token == D.FIXED_EOS_TOKEN
     assert dataset.vocab_size == D.FIXED_VOCAB_SIZE
     assert dataset.max_sid_token <= dataset.semantic_vocab_size
+    assert dataset.max_sid_token == 788
+    assert dataset.base_user_token > dataset.semantic_vocab_size
+    assert dataset.eos_token > dataset.semantic_vocab_size
 
 
 def test_fixed_token_layout_rejects_sid_above_semantic_bound(tmp_path, monkeypatch) -> None:

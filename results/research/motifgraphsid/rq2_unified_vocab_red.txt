@@ -1,0 +1,91 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_fixed_token_layout_is_shared_by_smaller_sid _______________
+
+tmp_path = PosixPath('/fs04/scratch2/ar57/wenyu/tmp/pytest-of-wlia0047/pytest-3072/test_fixed_token_layout_is_sha0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f77b2121540>
+
+    def test_fixed_token_layout_is_shared_by_smaller_sid(tmp_path, monkeypatch) -> None:
+        sid_path = tmp_path / "item_sids.json"
+        # RQ2 continuous arms reach raw fourth-level collision codes 786/787;
+        # the unified layout must include them without colliding with user/EOS.
+        _write_sid(sid_path, [[1, 0, 0, 768], [255, 255, 255, 787]])
+        monkeypatch.setattr(D.GenRecDataset, "_prepare_data", lambda self: [])
+>       dataset = D.GenRecDataset(
+            str(tmp_path / "train.parquet"),
+            str(sid_path),
+            "train",
+            [256, 256, 256, 1],
+            20,
+        )
+
+stage3_T5Train/tests/test_fixed_token_layout.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <data.dataset.GenRecDataset object at 0x7f77b2120160>
+dataset_path = '/fs04/scratch2/ar57/wenyu/tmp/pytest-of-wlia0047/pytest-3072/test_fixed_token_layout_is_sha0/train.parquet'
+code_path = '/fs04/scratch2/ar57/wenyu/tmp/pytest-of-wlia0047/pytest-3072/test_fixed_token_layout_is_sha0/item_sids.json'
+mode = 'train', codebook_size = [256, 256, 256, 1], max_len = 20, PAD_TOKEN = 0
+n_user_tokens = 1
+
+    def __init__(
+        self,
+        dataset_path,
+        code_path,
+        mode,
+        codebook_size,
+        max_len,
+        PAD_TOKEN=0,
+        n_user_tokens=1,
+    ):
+        self.dataset_path = str(dataset_path)
+        self.code_path = str(code_path)
+        self.mode = mode
+        self.max_len = int(max_len)
+        self.PAD_TOKEN = int(PAD_TOKEN)
+        self.codebook_size = codebook_size
+        self.n_user_tokens = int(n_user_tokens)
+        if self.n_user_tokens <= 0:
+            raise ValueError("Vanilla RecBole TIGER requires n_user_tokens > 0")
+    
+        self.pad_token_id = 0
+        self.eos_token = 1
+        self.item_to_code, self.code_to_item, self.max_sid_token, self.n_digit = item2code(
+            self.code_path, self.codebook_size
+        )
+        self.num_items = len(self.item_to_code)
+        # RecBole's TIGER codec exposes a deterministic item-id fallback
+        # order for short/invalid beam outputs.  The evaluator uses the same
+        # order after filtering duplicates and seen-history items.
+        self.fallback_item_ids = tuple(sorted(self.item_to_code))
+        # ``max_sid_token`` is max(raw_sid + 1), which equals RecBole's
+        # ``max_sid + 1``.  Do not add another one here: the highest semantic
+        # token itself is already included in this vocabulary size.
+        self.semantic_vocab_size = self.max_sid_token
+    
+        # Exactly RecBole TIGER's layout:
+        #   PAD/decoder-start=0, EOS=1, user buckets=2..1+n,
+        #   semantic SID tokens start at semantic_vocab_size+1.
+        self.base_user_token = self.semantic_vocab_size + 1
+        self.user_token_max = self.base_user_token + self.n_user_tokens - 1
+        self.eos_token = self.base_user_token + self.n_user_tokens
+        self.vocab_size = self.eos_token + 1
+        if self.n_user_tokens != (
+            FIXED_BASE_USER_TOKEN - FIXED_SEMANTIC_VOCAB_SIZE
+        ):
+            raise ValueError(
+                "fixed unified token layout requires n_user_tokens="
+                f"{FIXED_BASE_USER_TOKEN - FIXED_SEMANTIC_VOCAB_SIZE}"
+            )
+        if self.max_sid_token > FIXED_SEMANTIC_VOCAB_SIZE:
+>           raise ValueError(
+                "SID max token "
+                f"{self.max_sid_token} exceeds fixed unified semantic "
+                f"vocabulary {FIXED_SEMANTIC_VOCAB_SIZE}"
+            )
+E           ValueError: SID max token 788 exceeds fixed unified semantic vocabulary 786
+
+stage3_T5Train/data/dataset.py:222: ValueError
+=========================== short test summary info ============================
+FAILED stage3_T5Train/tests/test_fixed_token_layout.py::test_fixed_token_layout_is_shared_by_smaller_sid - ValueError: SID max token 788 exceeds fixed unified semantic vocabulary 786
+1 failed, 1 passed in 3.65s
