@@ -77,6 +77,8 @@ SUPPORTED_SPECS = {
     "g7": "G7",
     "G8": "G8",
     "g8": "G8",
+    "G9": "G9",
+    "g9": "G9",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -177,6 +179,16 @@ CONTINUOUS_SPEC_VIEWS = {
         "combine_global_correlation": True,
         "global_attention": True,
     },
+    "G9": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+        "local_neighbor_k": 10,
+        "local_neighbor_temperature": 1.0,
+        "combine_global_correlation": True,
+        "attention_kl_weight": 1.0,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -211,6 +223,9 @@ def continuous_spec_view_config(spec: str) -> dict:
             config.get("combine_global_correlation", False)
         ),
         "global_attention": bool(config.get("global_attention", False)),
+        "attention_kl_weight": float(
+            config.get("attention_kl_weight", 0.0)
+        ),
     }
 
 
@@ -848,6 +863,31 @@ def local_neighbor_contrastive_loss(
     return (log_den - log_num).mean()
 
 
+def attention_uniform_kl_penalty(fusion, views, valid) -> torch.Tensor:
+    """Mean KL(uniform_available || attention) over items with any view."""
+    details = fusion.decompose(views, valid)
+    attention = details["attention"]
+    mask = details["masks"]
+    mask_float = mask.to(attention.dtype)
+    has_any = details["has_any"]
+    count = mask_float.sum(dim=1, keepdim=True).clamp_min(1.0)
+    uniform = mask_float / count
+    log_uniform = torch.where(
+        mask,
+        torch.log(uniform.clamp_min(1e-12)),
+        torch.zeros_like(uniform),
+    )
+    log_attention = torch.where(
+        mask,
+        torch.log(attention.clamp_min(1e-12)),
+        torch.zeros_like(attention),
+    )
+    row_kl = (uniform * (log_uniform - log_attention)).sum(dim=1)
+    row_kl = torch.where(has_any, row_kl, torch.zeros_like(row_kl))
+    denominator = has_any.to(attention.dtype).sum().clamp_min(1.0)
+    return row_kl.sum() / denominator
+
+
 def continuous_combined_relation_loss(
     coords_ref: torch.Tensor,
     target_similarity: torch.Tensor,
@@ -891,15 +931,19 @@ def _run_continuous_fusion_updates(
     local_positive_mask: torch.Tensor | None = None,
     local_neighbor_temperature: float = 1.0,
     combine_global_correlation: bool = False,
+    attention_kl_weight: float = 0.0,
     epochs: int,
     log_every: int = 0,
     log_tag: str = "continuous-relation-fusion",
 ):
     first_loss = None
     last_loss = None
+    first_kl = None
+    last_kl = None
     for epoch in range(1, int(epochs) + 1):
         fusion.train()
         epoch_losses = []
+        epoch_kls = []
         for _step in range(schedule["updates_per_epoch"]):
             optimizer.zero_grad(set_to_none=True)
             fused_all, _ = fusion(views_t, valid_t)
@@ -927,6 +971,14 @@ def _run_continuous_fusion_updates(
                     target_mean,
                     target_variance,
                 )
+            if float(attention_kl_weight) > 0.0:
+                kl_penalty = attention_uniform_kl_penalty(
+                    fusion, views_t, valid_t
+                )
+                loss = loss + float(attention_kl_weight) * kl_penalty
+                epoch_kls.append(
+                    float(kl_penalty.detach().cpu().item())
+                )
             if not bool(torch.isfinite(loss)):
                 raise RuntimeError(
                     f"Stage5: non-finite continuous relation loss at epoch {epoch}"
@@ -939,9 +991,12 @@ def _run_continuous_fusion_updates(
             optimizer.step()
             epoch_losses.append(float(loss.detach().cpu().item()))
         mean_loss = float(np.mean(epoch_losses)) if epoch_losses else 0.0
+        mean_kl = float(np.mean(epoch_kls)) if epoch_kls else None
         if first_loss is None:
             first_loss = mean_loss
+            first_kl = mean_kl
         last_loss = mean_loss
+        last_kl = mean_kl
         if log_every and (
             epoch == 1 or epoch % int(log_every) == 0 or epoch == int(epochs)
         ):
@@ -949,7 +1004,7 @@ def _run_continuous_fusion_updates(
                 f"[{log_tag}] epoch={epoch} loss={mean_loss:.6f}",
                 flush=True,
             )
-    return first_loss, last_loss
+    return first_loss, last_loss, first_kl, last_kl
 
 
 def train_continuous_relation_fusion(
@@ -972,6 +1027,7 @@ def train_continuous_relation_fusion(
     local_neighbor_temperature: float = 1.0,
     combine_global_correlation: bool = False,
     global_attention: bool = False,
+    attention_kl_weight: float = 0.0,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -1019,6 +1075,8 @@ def train_continuous_relation_fusion(
     target_mean, target_variance = continuous_similarity_statistics(sim)
     if not np.isfinite(local_neighbor_temperature) or float(local_neighbor_temperature) <= 0.0:
         raise ValueError("Stage5: local_neighbor_temperature must be positive")
+    if not np.isfinite(float(attention_kl_weight)) or float(attention_kl_weight) < 0.0:
+        raise ValueError("Stage5: attention_kl_weight must be finite and non-negative")
     if bool(combine_global_correlation) and local_neighbor_k is None:
         raise ValueError("Stage5: combine_global_correlation requires local_neighbor_k")
     if bool(global_attention):
@@ -1081,10 +1139,12 @@ def train_continuous_relation_fusion(
             lr=float(lr),
             weight_decay=float(weight_decay),
         )
-        _phase1_first, phase1_last = _run_continuous_fusion_updates(
-            fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
-            similarity_t, target_mean, target_variance, epochs=epochs,
-            log_every=0, log_tag="uniform-replay",
+        _phase1_first, phase1_last, _phase1_kl_first, _phase1_kl_last = (
+            _run_continuous_fusion_updates(
+                fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
+                similarity_t, target_mean, target_variance, epochs=epochs,
+                log_every=0, log_tag="uniform-replay",
+            )
         )
         uniform_metadata["uniform_reference_final_loss"] = float(phase1_last)
         fusion.eval()
@@ -1133,7 +1193,7 @@ def train_continuous_relation_fusion(
                     f"unexpected={load_result.unexpected_keys}"
                 )
             fusion = adaptive_fusion
-        elif residual_alpha is not None:
+        elif residual_alpha is not None or float(attention_kl_weight) > 0.0:
             adaptive_fusion = Stage5ViewFusion(
                 num_views=len(views),
                 projection_normalize=bool(projection_normalize),
@@ -1159,10 +1219,19 @@ def train_continuous_relation_fusion(
                 fused_init[relation_ids_t], similarity_t, target_mean, target_variance
             )
             adaptive_init_loss = float(init_loss.detach().cpu().item())
+            adaptive_init_attention_kl = None
+            if float(attention_kl_weight) > 0.0:
+                init_kl = attention_uniform_kl_penalty(
+                    fusion, views_t, valid_t
+                )
+                adaptive_init_attention_kl = float(
+                    init_kl.detach().cpu().item()
+                )
         uniform_metadata.update({
             "adaptive_init_exact_equal": adaptive_init_exact_equal,
             "adaptive_init_coords_max_abs_diff": adaptive_init_max_abs_diff,
             "adaptive_init_loss": adaptive_init_loss,
+            "adaptive_init_attention_kl": adaptive_init_attention_kl,
         })
         if not adaptive_init_exact_equal:
             raise RuntimeError(
@@ -1189,14 +1258,17 @@ def train_continuous_relation_fusion(
             lr=float(lr),
             weight_decay=float(weight_decay),
         )
-        first_loss, last_loss = _run_continuous_fusion_updates(
-            fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
-            similarity_t, target_mean, target_variance,
-            local_positive_mask=local_positive_mask_t,
-            local_neighbor_temperature=float(local_neighbor_temperature),
-            combine_global_correlation=bool(combine_global_correlation),
-            epochs=epochs,
-            log_every=log_every, log_tag="continuous-relation-fusion",
+        first_loss, last_loss, first_kl, last_kl = (
+            _run_continuous_fusion_updates(
+                fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
+                similarity_t, target_mean, target_variance,
+                local_positive_mask=local_positive_mask_t,
+                local_neighbor_temperature=float(local_neighbor_temperature),
+                combine_global_correlation=bool(combine_global_correlation),
+                attention_kl_weight=float(attention_kl_weight),
+                epochs=epochs,
+                log_every=log_every, log_tag="continuous-relation-fusion",
+            )
         )
         projection_weights_unchanged = bool(all(
             torch.equal(p.detach(), before)
@@ -1213,14 +1285,17 @@ def train_continuous_relation_fusion(
             lr=float(lr),
             weight_decay=float(weight_decay),
         )
-        first_loss, last_loss = _run_continuous_fusion_updates(
-            fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
-            similarity_t, target_mean, target_variance,
-            local_positive_mask=local_positive_mask_t,
-            local_neighbor_temperature=float(local_neighbor_temperature),
-            combine_global_correlation=bool(combine_global_correlation),
-            epochs=epochs,
-            log_every=log_every, log_tag="continuous-relation-fusion",
+        first_loss, last_loss, first_kl, last_kl = (
+            _run_continuous_fusion_updates(
+                fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
+                similarity_t, target_mean, target_variance,
+                local_positive_mask=local_positive_mask_t,
+                local_neighbor_temperature=float(local_neighbor_temperature),
+                combine_global_correlation=bool(combine_global_correlation),
+                attention_kl_weight=float(attention_kl_weight),
+                epochs=epochs,
+                log_every=log_every, log_tag="continuous-relation-fusion",
+            )
         )
     fusion.eval()
     with torch.no_grad():
@@ -1281,6 +1356,24 @@ def train_continuous_relation_fusion(
             "1 - Pearson corr(h_i.h_j, s_ij) over all off-diagonal pairs of "
             "the 3087 train-support items"
         )
+    if float(attention_kl_weight) > 0.0:
+        definition = (
+            definition
+            + f" + {float(attention_kl_weight):g} * mean_i "
+            "KL(uniform_available || softmax(attention_scores_i))"
+        )
+    objective = (
+        "global_plus_normalized_local_neighbor_contrastive"
+        if local_positive_mask_np is not None
+        and bool(combine_global_correlation)
+        else (
+            "local_topk_neighbor_contrastive"
+            if local_positive_mask_np is not None
+            else "global_pearson_correlation"
+        )
+    )
+    if float(attention_kl_weight) > 0.0:
+        objective = objective + "_plus_attention_kl"
     continuous_summary = {
         "definition": definition,
         "item_count": int(relation_ids.size),
@@ -1313,6 +1406,16 @@ def train_continuous_relation_fusion(
         "rng_seed": None,
         "initial_loss": float(first_loss),
         "final_loss": float(last_loss),
+        "attention_kl_weight": float(attention_kl_weight),
+        "attention_kl_initial": (
+            float(uniform_metadata.get("adaptive_init_attention_kl"))
+            if bool(uniform_init)
+            and uniform_metadata.get("adaptive_init_attention_kl") is not None
+            else (None if first_kl is None else float(first_kl))
+        ),
+        "attention_kl_final": (
+            None if last_kl is None else float(last_kl)
+        ),
         "positive_pair_fraction": float(
             (sim > 1e-6)[np.triu_indices(int(relation_ids.size), 1)].mean()
         ),
@@ -1355,15 +1458,16 @@ def train_continuous_relation_fusion(
         "candidate_weight_used": False,
         "candidate_weight_decay": 0.0,
         "relation_sampling_mode": sampling_mode,
-        "relation_loss_objective": (
-            "global_plus_normalized_local_neighbor_contrastive"
-            if local_positive_mask_np is not None
-            and bool(combine_global_correlation)
-            else (
-                "local_topk_neighbor_contrastive"
-                if local_positive_mask_np is not None
-                else "global_pearson_correlation"
-            )
+        "relation_loss_objective": objective,
+        "attention_kl_weight": float(attention_kl_weight),
+        "attention_kl_initial": (
+            float(uniform_metadata.get("adaptive_init_attention_kl"))
+            if bool(uniform_init)
+            and uniform_metadata.get("adaptive_init_attention_kl") is not None
+            else (None if first_kl is None else float(first_kl))
+        ),
+        "attention_kl_final": (
+            None if last_kl is None else float(last_kl)
         ),
         "local_neighbor_k": (
             None if local_neighbor_k is None else int(local_neighbor_k)
@@ -2273,6 +2377,9 @@ def generate_target_from_repo(
         global_attention_value = bool(
             spec_view_config.get("global_attention", False)
         )
+        attention_kl_weight_value = float(
+            spec_view_config.get("attention_kl_weight", 0.0)
+        )
         uniform_reference_coords = None
         uniform_reference_valid = None
         uniform_reference_path = None
@@ -2320,6 +2427,7 @@ def generate_target_from_repo(
             local_neighbor_temperature=local_neighbor_temperature_value,
             combine_global_correlation=combine_global_correlation_value,
             global_attention=global_attention_value,
+            attention_kl_weight=attention_kl_weight_value,
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -2388,6 +2496,7 @@ def generate_target_from_repo(
                 ),
                 "combine_global_correlation": combine_global_correlation_value,
                 "global_attention": global_attention_value,
+                "attention_kl_weight": attention_kl_weight_value,
                 "uniform_reference_target_path": uniform_reference_path,
                 "uniform_reference_target_sha256": uniform_reference_sha256,
                 "attention_scorers_frozen": bool(
