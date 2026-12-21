@@ -1,0 +1,86 @@
+{
+  "schema": "genrec.motifgraphsid.v3_det_pipeline_result/1",
+  "target": {
+    "name": "v3_repeat_1",
+    "spec": "v3",
+    "canonical_spec": "A",
+    "path": "results/research/motifgraphsid/stage5_targets/v3_repeat_1/target.npz",
+    "sha256": "7300088a497177b7372c241983ca4099f9af5ac4c932922b6ec40edf7164cc39",
+    "content_digest": "73083f636983daab5a411a5f780a20f23de969347d0b3b90639216e3fb339587"
+  },
+  "stage3_sid": {
+    "arm": "TIGER_2018_motifgraphsid_v3_det_rq",
+    "run_id": "stage2_fd3ef02ba4b44e74ac766d425fecc659",
+    "source_git_commit": "fdf28072a5a6809873c0793a0b4f9540534c1c4f",
+    "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_fd3ef02ba4b44e74ac766d425fecc659/TIGER_2018_motifgraphsid_v3_det_rq/result/item_sids.json",
+    "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+    "matches_fixed_A": true,
+    "metrics_path": "results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_det_rq/stage2_metrics/6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c.json",
+    "metrics_git_commit": "4c636667f3cab21f0993ea9a3bbcf1cc7aacb3a2",
+    "items": 9922,
+    "l1_distinct": 49,
+    "distinct_l2_prefixes": 4331,
+    "distinct_l3_triples": 9451,
+    "l3_collision": 0.04747026809111066,
+    "l1_hard_er": 0.7996528338446633,
+    "stage2_protocol": {
+      "world_size": 4,
+      "batch_size_per_rank": 4096,
+      "gradient_accumulation_steps": 1,
+      "global_batch_size": 16384,
+      "last_epoch": 1000,
+      "seed": 42
+    }
+  },
+  "stage4_t5": {
+    "variant": "TIGER_2018_motifgraphsid_v3_det_rq",
+    "status": "finished",
+    "progress": "150/150",
+    "test_final": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_motifgraphsid_v3_det_rq/logs/Amazon_2018_Instruments/Dec-21-2026_14-52-04/test_final.json",
+    "test_final_sha256": "0612cc4aba5d377e351a7b1a34bd7c81d9d3393f2af6652108f283bb34e290aa",
+    "stage3_checkpoint_sha256": "b1f487473455a345e7cb49819cb44a2601eb31094e1369c482c0651e82d7f1a0",
+    "stage3_trainer_sha256": "c7b4e0d3cb170d9322a680d2874ea1f382a6e031dad724626cb3f651b5d32eca",
+    "n_eval": 24772,
+    "metrics": {
+      "test_recall@5": 0.07996932020022607,
+      "test_recall@10": 0.09962861295010496,
+      "test_ndcg@5": 0.066939568257732,
+      "test_ndcg@10": 0.0732016657969051
+    },
+    "layer_hits": {
+      "L1": 21624,
+      "L2": 4985,
+      "L3": 3198,
+      "full": 2468,
+      "L1_first_loss": 3148,
+      "L2_first_loss": 19787,
+      "L3_first_loss": 21574,
+      "L2_given_L1": 0.23053089160192378,
+      "L3_given_L2": 0.6415245737211634
+    },
+    "protocol": {
+      "world_size": 4,
+      "completed_epochs": 150,
+      "beam_size": 20,
+      "seed": 42,
+      "deterministic": true,
+      "count_only": true,
+      "vocab_size": 789,
+      "eos_token_id": 788
+    },
+    "matches_fixed_A": {
+      "metrics_equal": true,
+      "layer_hits_equal": true,
+      "checkpoint_sha256_equal": true,
+      "sid_sha256_equal": true,
+      "test_final_config_diff_keys": ["code_path", "log_path", "save_path"]
+    }
+  },
+  "fixed_A_reference": {
+    "arm": "TIGER_2018_motifgraphsid_rq3mg_A_rq",
+    "run_id": "stage2_56d6cc2e81b9478e8c6f2a591f14d5ff",
+    "sid_sha256": "6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c",
+    "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_rq3mg_A_rq/logs/Amazon_2018_Instruments/Dec-20-2026_22-59-35/test_final.json",
+    "test_final_sha256": "ed99194a0f3e4974a90aab1ea6a5277d35f5239c04e97f7d371d08a4e1557b0f"
+  }
+}
