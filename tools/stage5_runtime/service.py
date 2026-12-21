@@ -25,7 +25,23 @@ CANONICAL_CACHE_REL = Path(
 CANONICAL_METADATA_REL = Path(
     "results/research/rq2_motif_predictive_value/rq2_dataset_metadata.json"
 )
-SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E", "F": "F", "G": "G"}
+SUPPORTED_SPECS = {
+    "A": "A",
+    "v3": "A",
+    "E": "E",
+    "F": "F",
+    "G": "G",
+    "G_full": "G_full",
+    "g_full": "G_full",
+    "G_p4": "G_p4",
+    "g_p4": "G_p4",
+    "G_k13": "G_k13",
+    "g_k13": "G_k13",
+    "G_c4": "G_c4",
+    "g_c4": "G_c4",
+    "G_uniform": "G_uniform",
+    "g_uniform": "G_uniform",
+}
 WORKER = Path(__file__).with_name("target_worker.py")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
@@ -438,7 +454,9 @@ TOOLS = {
         "the exact-hash canonical motif-view cache in a pinned single-thread "
         "environment. Supported specs: A (alias v3), E (Euclidean relation-only "
         "independent pairs), F (Euclidean relation-only same-anchor triplets), "
-        "G (Euclidean continuous JS-similarity pair cosine supervision). "
+        "G (Euclidean continuous JS-similarity pair cosine supervision), "
+        "G_full/G_p4/G_k13/G_c4/G_uniform (RQ2 continuous supervision on one "
+        "structural view or uniform three-view fusion). "
         "Optional verify_repeat runs "
         "two independent worker processes and requires bitwise-identical targets.",
     },

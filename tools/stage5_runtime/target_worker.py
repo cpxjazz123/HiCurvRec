@@ -33,6 +33,7 @@ pin_deterministic_environment()
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
+import torch.nn as nn  # noqa: E402
 
 _V3_TREE = _REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_motifgraphsid_v3_det_rq"
 if str(_V3_TREE) not in sys.path:
@@ -40,7 +41,66 @@ if str(_V3_TREE) not in sys.path:
 import motifgraphsid as M  # noqa: E402
 
 VIEW_DIM = int(M.VIEW_DIM)
-SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E", "F": "F", "G": "G"}
+SUPPORTED_SPECS = {
+    "A": "A",
+    "v3": "A",
+    "E": "E",
+    "F": "F",
+    "G": "G",
+    "G_full": "G_full",
+    "g_full": "G_full",
+    "G_p4": "G_p4",
+    "g_p4": "G_p4",
+    "G_k13": "G_k13",
+    "g_k13": "G_k13",
+    "G_c4": "G_c4",
+    "g_c4": "G_c4",
+    "G_uniform": "G_uniform",
+    "g_uniform": "G_uniform",
+}
+CONTINUOUS_SPEC_VIEWS = {
+    "G": {"view_names": ("P4", "K1,3", "C4"), "uniform_attention": False},
+    "G_full": {"view_names": ("full_graph",), "uniform_attention": False},
+    "G_p4": {"view_names": ("P4",), "uniform_attention": False},
+    "G_k13": {"view_names": ("K1,3",), "uniform_attention": False},
+    "G_c4": {"view_names": ("C4",), "uniform_attention": False},
+    "G_uniform": {
+        "view_names": ("P4", "K1,3", "C4"),
+        "uniform_attention": True,
+    },
+}
+CACHE_KEY_BY_VIEW = {
+    "P4": "view_p4",
+    "K1,3": "view_k13",
+    "C4": "view_c4",
+    "full_graph": "view_full",
+}
+
+
+def continuous_spec_view_config(spec: str) -> dict:
+    canonical = SUPPORTED_SPECS.get(str(spec), str(spec))
+    if canonical not in CONTINUOUS_SPEC_VIEWS:
+        raise ValueError(
+            f"Stage5: spec {spec!r} is not a continuous supervision spec; "
+            f"continuous={sorted(CONTINUOUS_SPEC_VIEWS)}"
+        )
+    config = CONTINUOUS_SPEC_VIEWS[canonical]
+    return {
+        "view_names": tuple(config["view_names"]),
+        "uniform_attention": bool(config["uniform_attention"]),
+    }
+
+
+def _geometry_for_spec(canonical_spec: str) -> str:
+    if canonical_spec in ("E", "F"):
+        return RELATION_GEOMETRY
+    if canonical_spec in CONTINUOUS_SPEC_VIEWS:
+        return CONTINUOUS_GEOMETRY
+    return "euclidean"
+
+
+def _has_relation_supervision(canonical_spec: str) -> bool:
+    return canonical_spec in ("E", "F") or canonical_spec in CONTINUOUS_SPEC_VIEWS
 
 RELATION_POOLS_REL = Path(
     "results/research/rq2_multigranularity_geometry/relation_supervision_pools.npz"
@@ -337,6 +397,8 @@ def train_continuous_relation_fusion(
     relation_item_ids: np.ndarray,
     similarity: np.ndarray,
     *,
+    view_names: tuple[str, ...] | None = None,
+    uniform_attention: bool = False,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -382,9 +444,28 @@ def train_continuous_relation_fusion(
     )
     similarity_t = torch.as_tensor(sim, dtype=torch.float32, device=device_obj)
     target_mean, target_variance = continuous_similarity_statistics(sim)
-    fusion = M.ViewFusion().to(device_obj)
+    names = (
+        tuple(view_names)
+        if view_names is not None
+        else (
+            tuple(M.MOTIF_NAMES)
+            if len(views) == len(M.MOTIF_NAMES)
+            else tuple(f"view_{i}" for i in range(len(views)))
+        )
+    )
+    if len(names) != len(views):
+        raise ValueError("Stage5: view_names length must match views")
+    fusion = M.ViewFusion(num_views=len(views)).to(device_obj)
+    if bool(uniform_attention):
+        for scorer in fusion.scorers:
+            nn.init.zeros_(scorer.weight)
+            nn.init.zeros_(scorer.bias)
+            for parameter in scorer.parameters():
+                parameter.requires_grad_(False)
     optimizer = torch.optim.AdamW(
-        fusion.parameters(), lr=float(lr), weight_decay=float(weight_decay)
+        [p for p in fusion.parameters() if p.requires_grad],
+        lr=float(lr),
+        weight_decay=float(weight_decay),
     )
     schedule = relation_update_schedule(event_count, batch_size, epochs)
     first_loss = None
@@ -408,7 +489,8 @@ def train_continuous_relation_fusion(
                 )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(
-                fusion.parameters(), RELATION_GRAD_CLIP_NORM
+                [p for p in fusion.parameters() if p.requires_grad],
+                RELATION_GRAD_CLIP_NORM,
             )
             optimizer.step()
             epoch_losses.append(float(loss.detach().cpu().item()))
@@ -430,7 +512,11 @@ def train_continuous_relation_fusion(
         valid_mask = item_valid.detach().cpu().numpy().astype(bool)
         coords[~valid_mask] = 0.0
     attention = attention_diagnostics(
-        fusion, views_t, valid_t, support_item_ids=relation_ids
+        fusion,
+        views_t,
+        valid_t,
+        support_item_ids=relation_ids,
+        view_names=names,
     )
     sampling_mode = "continuous_full_similarity_correlation"
     definition = (
@@ -484,6 +570,9 @@ def train_continuous_relation_fusion(
         "candidate_weight_used": False,
         "candidate_weight_decay": 0.0,
         "relation_sampling_mode": sampling_mode,
+        "view_names": list(names),
+        "uniform_attention": bool(uniform_attention),
+        "attention_scorers_frozen": bool(uniform_attention),
         "continuous_supervision": continuous_summary,
     }
     return {
@@ -611,14 +700,19 @@ def _fusion_attention_weights(fusion, views_t, valid_t):
     return attention, has_any
 
 
-def attention_diagnostics(fusion, views_t, valid_t, support_item_ids=None) -> dict:
+def attention_diagnostics(
+    fusion, views_t, valid_t, support_item_ids=None, view_names=None
+) -> dict:
     attention, has_any = _fusion_attention_weights(fusion, views_t, valid_t)
     values = attention.detach().cpu().numpy().astype(np.float64)
     valid_rows = has_any.detach().cpu().numpy().astype(bool)
+    names = tuple(M.MOTIF_NAMES) if view_names is None else tuple(view_names)
+    if len(names) != len(fusion.projections):
+        raise ValueError("Stage5: attention view_names length mismatch")
 
     def summarize(rows: np.ndarray) -> dict:
         result = {}
-        for index, name in enumerate(M.MOTIF_NAMES):
+        for index, name in enumerate(names):
             selected = values[rows, index]
             if selected.size == 0:
                 result[name] = {
@@ -651,11 +745,11 @@ def attention_diagnostics(fusion, views_t, valid_t, support_item_ids=None) -> di
         "relation_support_valid_rows": int((valid_rows & support_rows).sum()),
         "projection_weight_norms": {
             name: float(projection.weight.detach().norm().item())
-            for name, projection in zip(M.MOTIF_NAMES, fusion.projections)
+            for name, projection in zip(names, fusion.projections)
         },
         "scorer_weight_norms": {
             name: float(scorer.weight.detach().norm().item())
-            for name, scorer in zip(M.MOTIF_NAMES, fusion.scorers)
+            for name, scorer in zip(names, fusion.scorers)
         },
     }
 
@@ -949,10 +1043,13 @@ def _load_train_events(repo: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     )
 
 
-def _view_adapter(views: dict, valids: dict) -> tuple[list, list]:
+def _view_adapter(
+    views: dict, valids: dict, view_names: tuple[str, ...] | None = None
+) -> tuple[list, list]:
     ordered_views: list[np.ndarray] = []
     ordered_masks: list[np.ndarray] = []
-    for name in M.MOTIF_NAMES:
+    names = tuple(M.MOTIF_NAMES) if view_names is None else tuple(view_names)
+    for name in names:
         if name not in views or name not in valids:
             raise RuntimeError(f"Stage5: canonical views lack motif {name}")
         view = np.asarray(views[name], dtype=np.float32)
@@ -1017,13 +1114,23 @@ def generate_target_from_repo(
         "P4": np.asarray(arrays["view_p4"], dtype=np.float32),
         "K1,3": np.asarray(arrays["view_k13"], dtype=np.float32),
         "C4": np.asarray(arrays["view_c4"], dtype=np.float32),
+        "full_graph": np.asarray(arrays["view_full"], dtype=np.float32),
     }
     valids = {
         "P4": np.asarray(arrays["valid_p4"], dtype=bool),
         "K1,3": np.asarray(arrays["valid_k13"], dtype=bool),
         "C4": np.asarray(arrays["valid_c4"], dtype=bool),
+        "full_graph": np.asarray(arrays["valid_full"], dtype=bool),
     }
-    view_list, mask_list = _view_adapter(views, valids)
+    if canonical_spec in CONTINUOUS_SPEC_VIEWS:
+        spec_view_config = continuous_spec_view_config(canonical_spec)
+    else:
+        spec_view_config = {
+            "view_names": tuple(M.MOTIF_NAMES),
+            "uniform_attention": False,
+        }
+    view_names = tuple(spec_view_config["view_names"])
+    view_list, mask_list = _view_adapter(views, valids, view_names=view_names)
     anchor_ids, target_ids, catalog_ids = _load_train_events(repo)
     if int(anchor_ids.min(initial=0)) < 0:
         raise RuntimeError("Stage5: negative anchor id")
@@ -1064,7 +1171,7 @@ def generate_target_from_repo(
     }
     candidate_weight = None
     candidate_weight_decay_value = float(M.CANDIDATE_WEIGHT_DECAY)
-    if canonical_spec == "G":
+    if canonical_spec in CONTINUOUS_SPEC_VIEWS:
         continuous_data = load_continuous_relation_supervision(repo)
         relation_ids = np.asarray(
             continuous_data["item_ids"], dtype=np.int64
@@ -1077,11 +1184,20 @@ def generate_target_from_repo(
             raise RuntimeError(
                 "Stage5: continuous supervision item id outside view item range"
             )
+        union_valid = np.logical_or.reduce(
+            [np.asarray(mask, dtype=bool) for mask in mask_list]
+        )
+        if not bool(union_valid[relation_ids].all()):
+            raise RuntimeError(
+                "Stage5: continuous relation support item invalid for structural input"
+            )
         relation_result = train_continuous_relation_fusion(
             view_list,
             mask_list,
             relation_ids,
             continuous_data["similarity"],
+            view_names=view_names,
+            uniform_attention=bool(spec_view_config["uniform_attention"]),
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -1133,6 +1249,13 @@ def generate_target_from_repo(
             "valid_coverage": float(covered_valid / max(int(valid.sum()), 1)),
             "uses_all_pairs": True,
             "continuous_supervision": relation_result["continuous_supervision"],
+            "structural_input": {
+                "view_names": list(view_names),
+                "uniform_attention": bool(spec_view_config["uniform_attention"]),
+                "attention_scorers_frozen": bool(
+                    spec_view_config["uniform_attention"]
+                ),
+            },
         }
         candidate_weight_decay_value = 0.0
     elif canonical_spec in ("E", "F"):
@@ -1287,17 +1410,9 @@ def generate_target_from_repo(
         "catalog_size": np.array(int(len(catalog_ids)), dtype=np.int64),
         "curvature": np.array(1.0, dtype=np.float64),
         "temperature": np.array(1.0, dtype=np.float64),
-        "geometry": np.array(
-            RELATION_GEOMETRY
-            if canonical_spec in ("E", "F")
-            else (
-                CONTINUOUS_GEOMETRY
-                if canonical_spec == "G"
-                else "euclidean"
-            )
-        ),
+        "geometry": np.array(_geometry_for_spec(canonical_spec)),
         "relation_supervision": np.array(
-            bool(canonical_spec in ("E", "F", "G"))
+            bool(_has_relation_supervision(canonical_spec))
         ),
     }
     save_npz_deterministic(target_path, arrays_out)
@@ -1337,15 +1452,7 @@ def generate_target_from_repo(
         "weight_decay": weight_decay_value,
         "candidate_weight_decay": candidate_weight_decay_value,
         "candidate_weight_used": candidate_weight is not None,
-        "geometry": (
-            RELATION_GEOMETRY
-            if canonical_spec in ("E", "F")
-            else (
-                CONTINUOUS_GEOMETRY
-                if canonical_spec == "G"
-                else "euclidean"
-            )
-        ),
+        "geometry": _geometry_for_spec(canonical_spec),
         "attention": attention_value,
         "relation_supervision": relation_supervision_value,
         "canonical_views_contract": {
@@ -1353,8 +1460,10 @@ def generate_target_from_repo(
             "cache_path": contract.get("cache_path"),
             "cache_file_sha256": contract.get("cache_file_sha256"),
             "view_sha256": {
-                key: contract["arrays"][key]["sha256"]
-                for key in ("view_p4", "view_k13", "view_c4")
+                CACHE_KEY_BY_VIEW[name]: contract["arrays"][
+                    CACHE_KEY_BY_VIEW[name]
+                ]["sha256"]
+                for name in view_names
             },
         },
     }
@@ -1378,15 +1487,7 @@ def generate_target_from_repo(
         "device": device_value,
         "candidate_weight_used": candidate_weight is not None,
         "candidate_weight_decay": candidate_weight_decay_value,
-        "geometry": (
-            RELATION_GEOMETRY
-            if canonical_spec in ("E", "F")
-            else (
-                CONTINUOUS_GEOMETRY
-                if canonical_spec == "G"
-                else "euclidean"
-            )
-        ),
+        "geometry": _geometry_for_spec(canonical_spec),
         "attention": attention_value,
         "relation_supervision": relation_supervision_value,
         "deterministic_env": dict(DETERMINISTIC_ENV),

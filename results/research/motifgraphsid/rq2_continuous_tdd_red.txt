@@ -1,0 +1,45 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_stage5_supports_rq2_continuous_structural_input_specs __________
+
+    def test_stage5_supports_rq2_continuous_structural_input_specs() -> None:
+        for spec in RQ2_SPECS:
+>           assert service.SUPPORTED_SPECS.get(spec) == spec
+E           AssertionError: assert None == 'G_full'
+E            +  where None = <built-in method get of dict object at 0x7f49eafb1f00>('G_full')
+E            +    where <built-in method get of dict object at 0x7f49eafb1f00> = {'A': 'A', 'E': 'E', 'F': 'F', 'G': 'G', ...}.get
+E            +      where {'A': 'A', 'E': 'E', 'F': 'F', 'G': 'G', ...} = service.SUPPORTED_SPECS
+
+tools/stage5_runtime/tests/test_stage5_rq2_views.py:27: AssertionError
+___ test_continuous_relation_fusion_supports_single_view_and_uniform_fusion ____
+
+    def test_continuous_relation_fusion_supports_single_view_and_uniform_fusion() -> None:
+        views, masks, ids, sim = _small_inputs()
+        common = dict(
+            relation_item_ids=ids,
+            similarity=sim,
+            epochs=2,
+            batch_size=2,
+            event_count=4,
+            lr=1e-3,
+            weight_decay=1e-4,
+            seed=42,
+            relation_seed=42,
+            device="cpu",
+        )
+>       single = target_worker.train_continuous_relation_fusion(
+            views[:1],
+            masks[:1],
+            view_names=("full_graph",),
+            **common,
+        )
+E       TypeError: train_continuous_relation_fusion() got an unexpected keyword argument 'view_names'
+
+tools/stage5_runtime/tests/test_stage5_rq2_views.py:49: TypeError
+=========================== short test summary info ============================
+FAILED tools/stage5_runtime/tests/test_stage5_rq2_views.py::test_stage5_supports_rq2_continuous_structural_input_specs - AssertionError: assert None == 'G_full'
+ +  where None = <built-in method get of dict object at 0x7f49eafb1f00>('G_full')
+ +    where <built-in method get of dict object at 0x7f49eafb1f00> = {'A': 'A', 'E': 'E', 'F': 'F', 'G': 'G', ...}.get
+ +      where {'A': 'A', 'E': 'E', 'F': 'F', 'G': 'G', ...} = service.SUPPORTED_SPECS
+FAILED tools/stage5_runtime/tests/test_stage5_rq2_views.py::test_continuous_relation_fusion_supports_single_view_and_uniform_fusion - TypeError: train_continuous_relation_fusion() got an unexpected keyword argument 'view_names'
+2 failed in 2.39s
