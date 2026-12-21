@@ -65,8 +65,8 @@ def dispatch_tool(name: str, arguments: dict) -> tuple[str, bool]:
     try:
         result = spec["fn"](**kwargs)
         if isinstance(result, dict) and name in (
-                "stage2_start", "stage2_status", "stage2_stop",
-                "stage3_start", "stage3_status"):
+                "stage3_start", "stage3_status", "stage3_stop",
+                "stage4_start", "stage4_status"):
             for key, value in deterministic_metadata().items():
                 result.setdefault(key, value)
         return json.dumps(result, indent=2, default=str), False

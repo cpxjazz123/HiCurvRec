@@ -927,17 +927,17 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
 
 
 TOOLS = {
-    "stage3_status": {
+    "stage4_status": {
         "fn": tool_stage3_status,
         "args": {"item_sids": "string, optional"},
-        "description": "Read-only status of one Stage3 run: process, metrics stream "
+        "description": "Read-only status of one Stage4 T5 run: process, metrics stream "
         "and final test result.",
     },
-    "stage3_start": {
+    "stage4_start": {
         "fn": tool_stage3_start,
         "args": {"item_sids": "string, optional", "waive_collision": "boolean, optional",
                  "allow_binding_drift": "boolean, optional", "expected_sha": "string"},
-        "description": "Start one formal Stage3 run for a Stage2 SID after the collision "
+        "description": "Start one formal Stage4 T5 run for a Stage3 SID after the collision "
         "gate and archive-binding check; the trainer starts immediately.",
     },
 }

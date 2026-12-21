@@ -174,8 +174,8 @@ def test_stage5_service_generate_verify_reuse_compare_and_views() -> None:
         shutil.rmtree(base, ignore_errors=True)
 
 
-def test_stage5_server_lists_all_tools() -> None:
-    server = ROOT / "tools/stage5/server.py"
+def test_stage2_server_lists_all_tools() -> None:
+    server = ROOT / "tools/stage2/server.py"
     messages = [
         {"jsonrpc": "2.0", "id": 1, "method": "initialize",
          "params": {"protocolVersion": "2024-11-05", "capabilities": {},
@@ -191,15 +191,15 @@ def test_stage5_server_lists_all_tools() -> None:
     replies = [json.loads(line) for line in completed.stdout.splitlines() if line.strip()]
     tools = {tool["name"] for tool in replies[1]["result"]["tools"]}
     assert tools == {
-        "stage5_generate_target", "stage5_verify_target",
-        "stage5_compare_targets", "stage5_canonical_views",
-        "stage5_target_status",
+        "stage2_generate_target", "stage2_verify_target",
+        "stage2_compare_targets", "stage2_canonical_views",
+        "stage2_target_status",
     }
 
 
-def test_mcp_config_registers_stage5_server() -> None:
+def test_mcp_config_registers_stage2_target_server() -> None:
     config = json.loads((ROOT / ".omp/mcp.json").read_text(encoding="utf-8"))
-    assert "stage5" in config["mcpServers"]
-    entry = config["mcpServers"]["stage5"]
-    assert entry["args"][0].endswith("tools/stage5/server.py")
+    assert "stage2" in config["mcpServers"]
+    entry = config["mcpServers"]["stage2"]
+    assert entry["args"][0].endswith("tools/stage2/server.py")
     assert entry["type"] == "stdio"

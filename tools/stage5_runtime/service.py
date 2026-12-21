@@ -416,7 +416,7 @@ def stage5_target_status(
 
 
 TOOLS = {
-    "stage5_generate_target": {
+    "stage2_generate_target": {
         "fn": stage5_generate_target,
         "args": {
             "spec": "string, optional",
@@ -429,28 +429,28 @@ TOOLS = {
         "environment. Supported specs: A (alias v3). Optional verify_repeat runs "
         "two independent worker processes and requires bitwise-identical targets.",
     },
-    "stage5_verify_target": {
+    "stage2_verify_target": {
         "fn": stage5_verify_target,
         "args": {"name": "string"},
-        "description": "Verify a generated Stage5 target artifact against its "
+        "description": "Verify a generated Stage2 target artifact against its "
         "manifest, content digest, array hashes, and canonical-view contract.",
     },
-    "stage5_compare_targets": {
+    "stage2_compare_targets": {
         "fn": stage5_compare_targets,
         "args": {"left": "string", "right": "string"},
         "description": "Bitwise compare two target-coordinate NPZ artifacts "
         "(coords, valid mask, item ids, content digest and sha256).",
     },
-    "stage5_canonical_views": {
+    "stage2_canonical_views": {
         "fn": stage5_canonical_views,
         "args": {},
         "description": "Verify the canonical motif-view cache against its exact "
         "bitwise metadata contract and return array fingerprints.",
     },
-    "stage5_target_status": {
+    "stage2_target_status": {
         "fn": stage5_target_status,
         "args": {"name": "string, optional"},
-        "description": "Inspect one generated Stage5 target manifest or list all "
+        "description": "Inspect one generated Stage2 target manifest or list all "
         "generated targets.",
     },
 }

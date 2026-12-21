@@ -163,9 +163,9 @@ def test_stage4_collect_combines_three_diagnostics_and_writes_bundle():
         shutil.rmtree(base, ignore_errors=True)
 
 
-def test_stage4_server_lists_all_tools():
+def test_stage5_server_lists_all_tools():
     root = Path(__file__).resolve().parents[3]
-    server = root / "tools/stage4/server.py"
+    server = root / "tools/stage5/server.py"
     messages = [
         {"jsonrpc": "2.0", "id": 1, "method": "initialize",
          "params": {"protocolVersion": "2024-11-05", "capabilities": {},
@@ -181,6 +181,6 @@ def test_stage4_server_lists_all_tools():
     replies = [json.loads(line) for line in completed.stdout.splitlines() if line.strip()]
     tools = {tool["name"] for tool in replies[1]["result"]["tools"]}
     assert tools == {
-        "stage4_collect", "stage4_validation_paired",
-        "stage4_sid_layers", "stage4_target_geometry",
+        "stage5_collect", "stage5_validation_paired",
+        "stage5_sid_layers", "stage5_target_geometry",
     }

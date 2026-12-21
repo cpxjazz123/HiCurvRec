@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Stage 2 MCP server: start, stop and inspect one Stage 2 training."""
+"""The Stage 2 MCP server: deterministic MotifGraphSID target generation."""
 from __future__ import annotations
 
 import sys
@@ -10,9 +10,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.mcp_shared import transport  # noqa: E402
-from tools.stage2_runtime.service import TOOLS  # noqa: E402
+from tools.stage5_runtime.service import TOOLS  # noqa: E402
 
-TOOL_NAMES = ("stage2_start", "stage2_status", "stage2_stop", "stage2_determinism_phase_a")
+TOOL_NAMES = (
+    "stage2_generate_target",
+    "stage2_verify_target",
+    "stage2_compare_targets",
+    "stage2_canonical_views",
+    "stage2_target_status",
+)
 SELECTED = {name: TOOLS[name] for name in TOOL_NAMES}
 
 

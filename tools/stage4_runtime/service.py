@@ -303,26 +303,26 @@ def stage4_collect(
 
 
 TOOLS = {
-    "stage4_collect": {
+    "stage5_collect": {
         "fn": stage4_collect,
         "args": {"arm": "string", "baseline": "string, optional"},
-        "description": "Collect read-only Stage4 diagnostics for one arm: validation paired "
-        "target hits, Stage2 SID layers/migration, and target geometry vs a baseline arm. "
+        "description": "Collect read-only Stage5 diagnostics for one arm: validation paired "
+        "target hits, SID layers/migration, and target geometry vs a baseline arm. "
         "Writes JSON/NPZ evidence under results/research/motifgraphsid/stage4/.",
     },
-    "stage4_validation_paired": {
+    "stage5_validation_paired": {
         "fn": stage4_validation_paired,
         "args": {"arm": "string", "baseline": "string, optional"},
         "description": "Paired validation-event top-k comparison of candidate vs baseline "
         "exported target coordinates, with McNemar p-values, bootstrap CIs and strata.",
     },
-    "stage4_sid_layers": {
+    "stage5_sid_layers": {
         "fn": stage4_sid_layers,
         "args": {"arm": "string", "baseline": "string, optional"},
-        "description": "Stage2 SID layer/diagnostics: global and stratified collisions, "
+        "description": "SID layer/diagnostics: global and stratified collisions, "
         "bucket migration vs baseline, and paired validation SID layer hits.",
     },
-    "stage4_target_geometry": {
+    "stage5_target_geometry": {
         "fn": stage4_target_geometry,
         "args": {"arm": "string", "baseline": "string, optional"},
         "description": "Target geometry diagnostics: effective rank, pairwise cosine, norms, "

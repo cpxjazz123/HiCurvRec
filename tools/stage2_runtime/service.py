@@ -718,7 +718,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "", expected_sha: 
         return {
             "started": False,
             "refused": (
-                "a stage2 worker for this tree is already live; poll stage2_status"
+                "a stage3 worker for this tree is already live; poll stage3_status"
                 if pending_worker and not existing
                 else "a stage2 process for this tree is already live"
             ),
@@ -779,7 +779,7 @@ def tool_stage2_start(source_dir: str, verification_id: str = "", expected_sha: 
         "started": False,
         **pending,
         **context,
-        "poll": {"tool": "stage2_status", "arguments": {"source_dir": str(tree)}},
+        "poll": {"tool": "stage3_status", "arguments": {"source_dir": str(tree)}},
     }
 
 
@@ -1416,28 +1416,28 @@ def tool_stage2_status(source_dir: str) -> dict:
 
 
 TOOLS = {
-    "stage2_start": {
+    "stage3_start": {
         "fn": tool_stage2_start,
         "args": {"source_dir": "string", "expected_sha": "string"},
-        "description": "Start one Stage2 candidate: resolve the tree, probe the GPU "
+        "description": "Start one Stage3 SID candidate: resolve the tree, probe the GPU "
         "layout, snapshot the source, and launch the contract-epoch training directly.",
     },
-    "stage2_determinism_phase_a": {
+    "stage3_determinism_phase_a": {
         "fn": tool_stage2_determinism_phase_a,
         "args": {"tree": "string", "seed": "integer", "epochs": "integer"},
-        "description": "Run two 10-epoch deterministic Stage2 probes of one tree and "
+        "description": "Run two 10-epoch deterministic Stage3 probes of one tree and "
         "compare first-batch/init/epoch-loss/SID hashes.",
     },
-    "stage2_stop": {
+    "stage3_stop": {
         "fn": tool_stage2_stop,
         "args": {"source_dir": "string"},
-        "description": "Stop the Stage2 run for one tree; logs, metrics and partial "
+        "description": "Stop the Stage3 SID run for one tree; logs, metrics and partial "
         "artifacts are kept.",
     },
-    "stage2_status": {
+    "stage3_status": {
         "fn": tool_stage2_status,
         "args": {"source_dir": "string"},
-        "description": "Read-only status of one Stage2 tree and its persisted run.",
+        "description": "Read-only status of one Stage3 SID tree and its persisted run.",
     },
 }
 

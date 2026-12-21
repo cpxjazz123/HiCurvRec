@@ -1,0 +1,118 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_mcp_config_maps_pipeline_stages_to_role_servers _____________
+
+    def test_mcp_config_maps_pipeline_stages_to_role_servers() -> None:
+        config = json.loads((ROOT / ".omp/mcp.json").read_text(encoding="utf-8"))
+        servers = config["mcpServers"]
+        assert set(servers) == set(EXPECTED_TOOLS)
+        for stage, expected in EXPECTED_TOOLS.items():
+            entry = servers[stage]
+            assert entry["type"] == "stdio"
+            assert entry["args"][0].endswith(f"tools/{stage}/server.py")
+            if stage == "stage2":
+>               assert int(entry["timeout"]) >= 900000
+E               assert 300000 >= 900000
+E                +  where 300000 = int(300000)
+
+tools/mcp_shared/tests/test_mcp_stage_numbering.py:73: AssertionError
+____________ test_each_server_lists_tools_for_its_new_stage_number _____________
+
+    def test_each_server_lists_tools_for_its_new_stage_number() -> None:
+        for stage, expected in EXPECTED_TOOLS.items():
+            info, result = _tools_list(ROOT / f"tools/{stage}/server.py")
+            assert info["name"] == f"genrec-{stage}"
+            actual = {tool["name"] for tool in result["tools"]}
+>           assert actual == expected, f"{stage}: {actual}"
+E           AssertionError: stage2: {'stage2_status', 'stage2_start', 'stage2_determinism_phase_a', 'stage2_stop'}
+E           assert {'stage2_dete...'stage2_stop'} == {'stage2_cano...erify_target'}
+E             
+E             Extra items in the left set:
+E             'stage2_status'
+E             'stage2_start'
+E             'stage2_determinism_phase_a'
+E             'stage2_stop'
+E             Extra items in the right set:
+E             'stage2_canonical_views'
+E             'stage2_generate_target'
+E             'stage2_verify_target'
+E             'stage2_compare_targets'
+E             'stage2_target_status'
+E             
+E             Full diff:
+E               {
+E             -     'stage2_canonical_views',
+E             +     'stage2_determinism_phase_a',
+E             -     'stage2_compare_targets',
+E             ?             ^^^^^^^^   -- -
+E             +     'stage2_start',
+E             ?             ^
+E             -     'stage2_generate_target',
+E             -     'stage2_target_status',
+E             ?            -------
+E             +     'stage2_status',
+E             -     'stage2_verify_target',
+E             +     'stage2_stop',
+E               }
+
+tools/mcp_shared/tests/test_mcp_stage_numbering.py:81: AssertionError
+______ test_transport_injects_deterministic_metadata_for_lifecycle_tools _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7eff7482cd90>
+
+    def test_transport_injects_deterministic_metadata_for_lifecycle_tools(monkeypatch) -> None:
+        for name in (
+            "stage3_start",
+            "stage3_status",
+            "stage3_stop",
+            "stage4_start",
+            "stage4_status",
+        ):
+            monkeypatch.setattr(
+                transport,
+                "TOOLS",
+                {name: {"fn": lambda: {"ok": True}, "args": {}}},
+            )
+            text, is_error = transport.dispatch_tool(name, {})
+            assert is_error is False
+            payload = json.loads(text)
+            assert payload["ok"] is True
+>           assert payload["bootstrap_version"] == "issue987.v1"
+E           KeyError: 'bootstrap_version'
+
+tools/mcp_shared/tests/test_mcp_stage_numbering.py:101: KeyError
+=========================== short test summary info ============================
+FAILED tools/mcp_shared/tests/test_mcp_stage_numbering.py::test_mcp_config_maps_pipeline_stages_to_role_servers - assert 300000 >= 900000
+ +  where 300000 = int(300000)
+FAILED tools/mcp_shared/tests/test_mcp_stage_numbering.py::test_each_server_lists_tools_for_its_new_stage_number - AssertionError: stage2: {'stage2_status', 'stage2_start', 'stage2_determinism_phase_a', 'stage2_stop'}
+assert {'stage2_dete...'stage2_stop'} == {'stage2_cano...erify_target'}
+  
+  Extra items in the left set:
+  'stage2_status'
+  'stage2_start'
+  'stage2_determinism_phase_a'
+  'stage2_stop'
+  Extra items in the right set:
+  'stage2_canonical_views'
+  'stage2_generate_target'
+  'stage2_verify_target'
+  'stage2_compare_targets'
+  'stage2_target_status'
+  
+  Full diff:
+    {
+  -     'stage2_canonical_views',
+  +     'stage2_determinism_phase_a',
+  -     'stage2_compare_targets',
+  ?             ^^^^^^^^   -- -
+  +     'stage2_start',
+  ?             ^
+  -     'stage2_generate_target',
+  -     'stage2_target_status',
+  ?            -------
+  +     'stage2_status',
+  -     'stage2_verify_target',
+  +     'stage2_stop',
+    }
+FAILED tools/mcp_shared/tests/test_mcp_stage_numbering.py::test_transport_injects_deterministic_metadata_for_lifecycle_tools - KeyError: 'bootstrap_version'
+3 failed in 0.35s
