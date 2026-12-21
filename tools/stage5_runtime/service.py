@@ -41,6 +41,14 @@ SUPPORTED_SPECS = {
     "g_c4": "G_c4",
     "G_uniform": "G_uniform",
     "g_uniform": "G_uniform",
+    "G1_uniform": "G1_uniform",
+    "g1_uniform": "G1_uniform",
+    "G1": "G1",
+    "g1": "G1",
+    "G2": "G2",
+    "g2": "G2",
+    "G1_G2": "G1_G2",
+    "g1_g2": "G1_G2",
 }
 WORKER = Path(__file__).with_name("target_worker.py")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")

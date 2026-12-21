@@ -1,0 +1,154 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+____________ test_new_specs_are_registered_with_expected_mechanisms ____________
+
+    def test_new_specs_are_registered_with_expected_mechanisms() -> None:
+        for spec in ("G1_uniform", "G1", "G2", "G1_G2"):
+>           assert service.SUPPORTED_SPECS[spec] == spec
+E           KeyError: 'G1_uniform'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:35: KeyError
+__________ test_stage5_view_fusion_projection_normalization_and_mask ___________
+
+    def test_stage5_view_fusion_projection_normalization_and_mask() -> None:
+        raw, masks = _views(seed=11)
+        masks[0][0] = False
+        masks[2][1] = False
+        views_t, valid_t = _tensors(raw, masks)
+>       fusion = target_worker.Stage5ViewFusion(
+            num_views=3, view_dim=4, fusion_dim=4, projection_normalize=True
+        )
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:61: AttributeError
+_________ test_stage5_view_fusion_weights_sum_missing_and_single_view __________
+
+    def test_stage5_view_fusion_weights_sum_missing_and_single_view() -> None:
+        raw, _ = _views(seed=3, n=5)
+        masks = [
+            np.asarray([True, True, False, False, False]),
+            np.asarray([True, False, True, False, False]),
+            np.asarray([True, False, True, False, False]),
+        ]
+        views_t, valid_t = _tensors(raw, masks)
+>       fusion = target_worker.Stage5ViewFusion(
+            num_views=3, view_dim=4, fusion_dim=4,
+            projection_normalize=True, residual_alpha=0.5,
+        )
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:93: AttributeError
+_______________ test_stage5_view_fusion_zero_vectors_are_finite ________________
+
+    def test_stage5_view_fusion_zero_vectors_are_finite() -> None:
+        raw, masks = _views(seed=5, n=4)
+        raw[0][0] = 0
+        raw[1][0] = 0
+        raw[2][0] = 0
+        raw[0][1] = 0
+        raw[1][1] = 0
+        raw[2][1] = 0
+        views_t, valid_t = _tensors(raw, masks)
+>       fusion = target_worker.Stage5ViewFusion(
+            num_views=3, view_dim=4, fusion_dim=4,
+            projection_normalize=True, residual_alpha=0.5,
+        )
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:122: AttributeError
+_________ test_stage5_view_fusion_alpha_endpoints_and_manual_residual __________
+
+    def test_stage5_view_fusion_alpha_endpoints_and_manual_residual() -> None:
+        raw, masks = _views(seed=17, n=6)
+        views_t, valid_t = _tensors(raw, masks)
+>       base = target_worker.Stage5ViewFusion(
+            num_views=3, view_dim=4, fusion_dim=4,
+            projection_normalize=True, residual_alpha=None,
+        )
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:137: AttributeError
+__ test_stage5_view_fusion_gradients_finite_and_frozen_uniform_scorer_no_grad __
+
+    def test_stage5_view_fusion_gradients_finite_and_frozen_uniform_scorer_no_grad() -> None:
+        raw, masks = _views(seed=19, n=5)
+        views_t, valid_t = _tensors(raw, masks)
+        for kwargs in (
+            dict(projection_normalize=True, residual_alpha=None),
+            dict(projection_normalize=False, residual_alpha=0.5),
+            dict(projection_normalize=True, residual_alpha=0.5),
+        ):
+>           fusion = target_worker.Stage5ViewFusion(
+                num_views=3, view_dim=4, fusion_dim=4, **kwargs
+            )
+E           AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:185: AttributeError
+_ test_stage5_view_fusion_default_matches_original_viewfusion_and_deterministic_training _
+
+    def test_stage5_view_fusion_default_matches_original_viewfusion_and_deterministic_training() -> None:
+        raw, masks = _views(seed=23, n=6, dim=32)
+        views_t, valid_t = _tensors(raw, masks)
+        original = T.VIEW_NORMALIZE, T.FUSE_NORMALIZE
+        try:
+            T.VIEW_NORMALIZE = True
+            T.FUSE_NORMALIZE = True
+            old = target_worker.M.ViewFusion(num_views=3)
+>           new = target_worker.Stage5ViewFusion(
+                num_views=3, projection_normalize=False, residual_alpha=None
+            )
+E           AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:217: AttributeError
+______ test_diagnostics_include_effective_weights_vector_norms_and_strata ______
+
+    def test_diagnostics_include_effective_weights_vector_norms_and_strata() -> None:
+        raw, masks = _views(seed=29, n=8)
+        masks[0][0] = False
+        masks[2][1] = False
+        views_t, valid_t = _tensors(raw, masks)
+>       fusion = target_worker.Stage5ViewFusion(
+            num_views=3, view_dim=4, fusion_dim=4,
+            projection_normalize=True, residual_alpha=0.5,
+        )
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:262: AttributeError
+_____________ test_full_view_projection_normalization_equivalence ______________
+
+    def test_full_view_projection_normalization_equivalence() -> None:
+        rng = np.random.default_rng(31)
+        raw = [rng.normal(size=(5, 4)).astype(np.float32)]
+        marks = [np.ones(5, dtype=bool)]
+        views_t, valid_t = _tensors(raw, marks)
+>       plain = target_worker.Stage5ViewFusion(
+            num_views=1, view_dim=4, fusion_dim=4,
+            projection_normalize=False, residual_alpha=None,
+        )
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:298: AttributeError
+____________ test_view_masking_diagnostics_reports_per_view_effect _____________
+
+    def test_view_masking_diagnostics_reports_per_view_effect() -> None:
+        raw, masks = _views(seed=37, n=8)
+        views_t, valid_t = _tensors(raw, masks)
+>       fusion = target_worker.Stage5ViewFusion(
+            num_views=3, view_dim=4, fusion_dim=4,
+            projection_normalize=True, residual_alpha=0.5,
+        )
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+
+tools/stage5_runtime/tests/test_stage5_fusion_variants.py:315: AttributeError
+=========================== short test summary info ============================
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_new_specs_are_registered_with_expected_mechanisms - KeyError: 'G1_uniform'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_stage5_view_fusion_projection_normalization_and_mask - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_stage5_view_fusion_weights_sum_missing_and_single_view - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_stage5_view_fusion_zero_vectors_are_finite - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_stage5_view_fusion_alpha_endpoints_and_manual_residual - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_stage5_view_fusion_gradients_finite_and_frozen_uniform_scorer_no_grad - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_stage5_view_fusion_default_matches_original_viewfusion_and_deterministic_training - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_diagnostics_include_effective_weights_vector_norms_and_strata - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_full_view_projection_normalization_equivalence - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+FAILED tools/stage5_runtime/tests/test_stage5_fusion_variants.py::test_view_masking_diagnostics_reports_per_view_effect - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'Stage5ViewFusion'
+10 failed in 2.43s

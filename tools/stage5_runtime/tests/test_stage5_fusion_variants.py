@@ -1,0 +1,338 @@
+from __future__ import annotations
+
+import copy
+
+import numpy as np
+import pytest
+import torch
+
+from tools.stage5_runtime import service, target_worker
+T = target_worker.M
+
+
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[3]
+
+
+def _views(seed: int = 7, n: int = 6, dim: int = 4, scale: float = 1.0):
+    rng = np.random.default_rng(seed)
+    raw = [
+        (rng.normal(size=(n, dim)) * (scale * (i + 1))).astype(np.float32)
+        for i in range(3)
+    ]
+    masks = [np.ones(n, dtype=bool) for _ in raw]
+    return raw, masks
+
+
+def _tensors(raw, masks):
+    return (
+        [torch.tensor(x, dtype=torch.float32) for x in raw],
+        [torch.tensor(m, dtype=torch.bool) for m in masks],
+    )
+
+
+def test_new_specs_are_registered_with_expected_mechanisms() -> None:
+    for spec in ("G1_uniform", "G1", "G2", "G1_G2"):
+        assert service.SUPPORTED_SPECS[spec] == spec
+        assert target_worker.SUPPORTED_SPECS[spec] == spec
+        assert service._normalize_spec(spec) == (spec, spec)
+    expected = {
+        "G1_uniform": (True, True, None),
+        "G1": (True, False, None),
+        "G2": (False, False, 0.5),
+        "G1_G2": (True, False, 0.5),
+    }
+    for spec, (projection_normalize, uniform, alpha) in expected.items():
+        cfg = target_worker.continuous_spec_view_config(spec)
+        assert cfg["view_names"] == ("P4", "K1,3", "C4")
+        assert cfg["projection_normalize"] is projection_normalize
+        assert cfg["uniform_attention"] is uniform
+        assert cfg["residual_alpha"] == alpha
+    for spec in ("G", "G_uniform", "G_full"):
+        cfg = target_worker.continuous_spec_view_config(spec)
+        assert cfg["projection_normalize"] is False
+        assert cfg.get("residual_alpha") is None
+
+
+def test_stage5_view_fusion_projection_normalization_and_mask() -> None:
+    raw, masks = _views(seed=11)
+    masks[0][0] = False
+    masks[2][1] = False
+    views_t, valid_t = _tensors(raw, masks)
+    fusion = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4, projection_normalize=True
+    )
+    details = fusion.decompose(views_t, valid_t)
+    projected = details["projected"]
+    masks_t = details["masks"]
+    for m, value in enumerate(projected):
+        norm = value.norm(dim=-1)
+        valid = masks_t[:, m]
+        assert torch.all(norm[valid] > 0)
+        assert torch.allclose(norm[valid], torch.ones_like(norm[valid]), atol=1e-5)
+        assert torch.all(value[~valid] == 0)
+    weights = details["weights"]
+    for m in range(3):
+        assert torch.allclose(
+            details["weighted"][m],
+            weights[:, m : m + 1] * projected[m],
+            atol=1e-7,
+        )
+    fused_norm = details["fused"].norm(dim=-1)
+    assert torch.allclose(fused_norm[details["has_any"]], torch.ones_like(fused_norm[details["has_any"]]), atol=1e-5)
+    assert torch.all(details["fused"][~details["has_any"]] == 0)
+
+
+def test_stage5_view_fusion_weights_sum_missing_and_single_view() -> None:
+    raw, _ = _views(seed=3, n=5)
+    masks = [
+        np.asarray([True, True, False, False, False]),
+        np.asarray([True, False, True, False, False]),
+        np.asarray([True, False, True, False, False]),
+    ]
+    views_t, valid_t = _tensors(raw, masks)
+    fusion = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=0.5,
+    )
+    details = fusion.decompose(views_t, valid_t)
+    weights = details["weights"]
+    masks_t = details["masks"]
+    assert torch.allclose(weights.sum(dim=1)[details["has_any"]], torch.ones(3), atol=1e-6)
+    assert torch.all(weights.sum(dim=1)[~details["has_any"]] == 0)
+    assert torch.all(weights[~masks_t] == 0)
+    # row 1 has only P4; row 2 has K1,3+C4; row 3/4 have no available views
+    assert torch.allclose(weights[1], torch.tensor([1.0, 0.0, 0.0]), atol=1e-6)
+    assert torch.allclose(weights[2, 1:].sum(), torch.tensor(1.0), atol=1e-6)
+    assert weights[2, 0] == 0
+    # masked view has zero weighted vector
+    assert torch.all(details["weighted"][2][~masks_t[:, 2]] == 0)
+    # no available view row
+    assert torch.all(weights[3] == 0)
+    assert torch.all(details["fused"][3] == 0)
+
+
+def test_stage5_view_fusion_zero_vectors_are_finite() -> None:
+    raw, masks = _views(seed=5, n=4)
+    raw[0][0] = 0
+    raw[1][0] = 0
+    raw[2][0] = 0
+    raw[0][1] = 0
+    raw[1][1] = 0
+    raw[2][1] = 0
+    views_t, valid_t = _tensors(raw, masks)
+    fusion = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=0.5,
+    )
+    fused, has_any = fusion(views_t, valid_t)
+    assert torch.isfinite(fused).all()
+    assert torch.isfinite(fusion.decompose(views_t, valid_t)["weights"]).all()
+    # row 0 has all-zero inputs but valid mask; stays finite and deterministic
+    assert has_any[0]
+    assert torch.isfinite(fused[0]).all()
+
+
+def test_stage5_view_fusion_alpha_endpoints_and_manual_residual() -> None:
+    raw, masks = _views(seed=17, n=6)
+    views_t, valid_t = _tensors(raw, masks)
+    base = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=None,
+    )
+    alpha_one = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=1.0,
+    )
+    alpha_zero = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=0.0,
+    )
+    half = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=0.5,
+    )
+    for target in (alpha_one, alpha_zero, half):
+        target.load_state_dict(base.state_dict())
+    y0, _ = base(views_t, valid_t)
+    y1, _ = alpha_one(views_t, valid_t)
+    assert torch.allclose(y0, y1, atol=1e-7, rtol=0.0)
+    details = half.decompose(views_t, valid_t)
+    expected = (1.0 - 0.5) / details["masks"].sum(dim=1, keepdim=True).clamp_min(1) + 0.5 * details["attention"]
+    expected = expected * details["masks"].to(expected.dtype)
+    assert torch.allclose(details["weights"], expected, atol=1e-7, rtol=0.0)
+    # alpha=0 matches an explicit uniform average of projected views, independent of scorer weights
+    d0 = alpha_zero.decompose(views_t, valid_t)
+    count = d0["masks"].sum(dim=1, keepdim=True).clamp_min(1).to(d0["projected"][0].dtype)
+    manual = sum(d0["projected"][m] / count for m in range(3))
+    manual_norm = manual.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+    manual = torch.where(d0["has_any"].unsqueeze(-1), manual / manual_norm, torch.zeros_like(manual))
+    assert torch.allclose(d0["fused"], manual, atol=1e-6, rtol=0.0)
+    # changing scorer weights must not change alpha=0 output
+    with torch.no_grad():
+        alpha_zero.scorers[0].weight.add_(10.0)
+        alpha_zero.scorers[1].bias.add_(-3.0)
+    d0_changed = alpha_zero.decompose(views_t, valid_t)
+    assert torch.allclose(d0["fused"], d0_changed["fused"], atol=1e-7, rtol=0.0)
+
+
+def test_stage5_view_fusion_gradients_finite_and_frozen_uniform_scorer_no_grad() -> None:
+    raw, masks = _views(seed=19, n=5)
+    views_t, valid_t = _tensors(raw, masks)
+    for kwargs in (
+        dict(projection_normalize=True, residual_alpha=None),
+        dict(projection_normalize=False, residual_alpha=0.5),
+        dict(projection_normalize=True, residual_alpha=0.5),
+    ):
+        fusion = target_worker.Stage5ViewFusion(
+            num_views=3, view_dim=4, fusion_dim=4, **kwargs
+        )
+        fused, _ = fusion(views_t, valid_t)
+        loss = (fused ** 2).mean()
+        loss.backward()
+        for parameter in fusion.parameters():
+            if parameter.grad is not None:
+                assert torch.isfinite(parameter.grad).all()
+    uniform = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=None,
+    )
+    target_worker.freeze_attention_scorers(uniform)
+    assert all(not p.requires_grad for s in uniform.scorers for p in s.parameters())
+    fused, _ = uniform(views_t, valid_t)
+    loss = (fused ** 2).mean()
+    loss.backward()
+    assert all(p.grad is None for s in uniform.scorers for p in s.parameters())
+    details = uniform.decompose(views_t, valid_t)
+    counts = details["masks"].sum(dim=1, keepdim=True).clamp_min(1).to(details["weights"].dtype)
+    assert torch.allclose(details["weights"], details["masks"].to(details["weights"].dtype) / counts, atol=1e-6)
+
+
+def test_stage5_view_fusion_default_matches_original_viewfusion_and_deterministic_training() -> None:
+    raw, masks = _views(seed=23, n=6, dim=32)
+    views_t, valid_t = _tensors(raw, masks)
+    original = T.VIEW_NORMALIZE, T.FUSE_NORMALIZE
+    try:
+        T.VIEW_NORMALIZE = True
+        T.FUSE_NORMALIZE = True
+        old = target_worker.M.ViewFusion(num_views=3)
+        new = target_worker.Stage5ViewFusion(
+            num_views=3, projection_normalize=False, residual_alpha=None
+        )
+        new.load_state_dict(old.state_dict())
+        y_old, m_old = old(views_t[:3], valid_t[:3])
+        y_new, m_new = new(views_t, valid_t)
+        assert torch.equal(m_old, m_new)
+        assert torch.allclose(y_old, y_new, atol=1e-7, rtol=0.0)
+    finally:
+        T.VIEW_NORMALIZE, T.FUSE_NORMALIZE = original
+
+    rng = np.random.default_rng(0)
+    views = [rng.normal(size=(4, 32)).astype(np.float32) for _ in range(3)]
+    valids = [np.ones(4, dtype=bool) for _ in range(3)]
+    base = rng.normal(size=(4, 4)).astype(np.float32)
+    similarity = 0.5 * (base + base.T)
+    np.fill_diagonal(similarity, 1.0)
+    similarity = np.clip(similarity, 0.0, 1.0).astype(np.float32)
+    kwargs = dict(
+        relation_item_ids=np.arange(4, dtype=np.int64),
+        similarity=similarity,
+        epochs=1, batch_size=2, event_count=4,
+        lr=1e-3, weight_decay=1e-4, seed=42, relation_seed=42, device="cpu",
+    )
+    for projection_normalize, residual_alpha in ((True, None), (False, 0.5), (True, 0.5)):
+        first = target_worker.train_continuous_relation_fusion(
+            views, valids,
+            projection_normalize=projection_normalize,
+            residual_alpha=residual_alpha, **kwargs,
+        )
+        second = target_worker.train_continuous_relation_fusion(
+            views, valids,
+            projection_normalize=projection_normalize,
+            residual_alpha=residual_alpha, **kwargs,
+        )
+        assert np.array_equal(first["coords"].view(np.uint32), second["coords"].view(np.uint32))
+        assert first["fusion_stats"]["projection_normalize"] is projection_normalize
+        assert first["fusion_stats"]["residual_alpha"] == residual_alpha
+
+
+def test_diagnostics_include_effective_weights_vector_norms_and_strata() -> None:
+    raw, masks = _views(seed=29, n=8)
+    masks[0][0] = False
+    masks[2][1] = False
+    views_t, valid_t = _tensors(raw, masks)
+    fusion = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=0.5,
+    )
+    diag = target_worker.attention_diagnostics(
+        fusion, views_t, valid_t,
+        support_item_ids=np.asarray([0, 2, 3], dtype=np.int64),
+        view_names=("P4", "K1,3", "C4"),
+    )
+    assert diag["valid_rows"] == 8
+    assert diag["relation_support_valid_rows"] == 3
+    assert "effective_valid" in diag
+    assert "effective_relation_support" in diag
+    assert "effective_relation_non_support" in diag
+    assert "by_available_views" in diag
+    assert "vector_norm_diagnostics" in diag
+    assert diag["attention_entropy"]["valid"]["mean"] >= 0.0
+    for summary in diag["effective_valid"].values():
+        assert summary["mean"] is not None
+        assert summary["std"] is not None
+        assert 0.0 <= summary["mean"] <= 1.0
+    vn = diag["vector_norm_diagnostics"]
+    for stratum in ("valid", "relation_support", "relation_non_support"):
+        assert stratum in vn
+        assert "weighted_vector_norm_share" in vn[stratum]
+        assert "cancellation_ratio" in vn[stratum]
+        assert "pre_fuse_norm" in vn[stratum]
+        assert "post_fuse_norm" in vn[stratum]
+    assert sum(entry["count"] for entry in diag["by_available_views"].values()) == 8
+
+
+def test_full_view_projection_normalization_equivalence() -> None:
+    rng = np.random.default_rng(31)
+    raw = [rng.normal(size=(5, 4)).astype(np.float32)]
+    marks = [np.ones(5, dtype=bool)]
+    views_t, valid_t = _tensors(raw, marks)
+    plain = target_worker.Stage5ViewFusion(
+        num_views=1, view_dim=4, fusion_dim=4,
+        projection_normalize=False, residual_alpha=None,
+    )
+    normalized = target_worker.Stage5ViewFusion(
+        num_views=1, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=None,
+    )
+    normalized.load_state_dict(plain.state_dict())
+    y_plain, _ = plain(views_t, valid_t)
+    y_norm, _ = normalized(views_t, valid_t)
+    assert torch.allclose(y_plain, y_norm, atol=1e-6, rtol=0.0)
+
+
+def test_view_masking_diagnostics_reports_per_view_effect() -> None:
+    raw, masks = _views(seed=37, n=8)
+    views_t, valid_t = _tensors(raw, masks)
+    fusion = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=True, residual_alpha=0.5,
+    )
+    base = np.random.default_rng(37).normal(size=(8, 8)).astype(np.float32)
+    sim = 0.5 * (base + base.T)
+    np.fill_diagonal(sim, 1.0)
+    sim = np.clip(sim, 0.0, 1.0).astype(np.float32)
+    out = target_worker.view_masking_diagnostics(
+        fusion, views_t, valid_t,
+        relation_item_ids=np.arange(8, dtype=np.int64),
+        similarity=sim,
+        view_names=("P4", "K1,3", "C4"),
+    )
+    assert set(out) >= {"P4", "K1,3", "C4"}
+    for name in ("P4", "K1,3", "C4"):
+        entry = out[name]
+        assert entry["affected_items"] == 8
+        assert entry["remaining_valid_items"] == 8
+        assert entry["mean_l2_shift"] >= 0.0
+        assert -1.0 <= entry["mean_cosine_with_full"] <= 1.0
+        assert entry["relation_loss_masked"] is not None
+        assert np.isfinite(entry["relation_loss_masked"])

@@ -57,16 +57,67 @@ SUPPORTED_SPECS = {
     "g_c4": "G_c4",
     "G_uniform": "G_uniform",
     "g_uniform": "G_uniform",
+    "G1_uniform": "G1_uniform",
+    "g1_uniform": "G1_uniform",
+    "G1": "G1",
+    "g1": "G1",
+    "G2": "G2",
+    "g2": "G2",
+    "G1_G2": "G1_G2",
+    "g1_g2": "G1_G2",
+}
+_CONTINUOUS_COMMON = {
+    "view_names": ("P4", "K1,3", "C4"),
+    "projection_normalize": False,
+    "residual_alpha": None,
 }
 CONTINUOUS_SPEC_VIEWS = {
-    "G": {"view_names": ("P4", "K1,3", "C4"), "uniform_attention": False},
-    "G_full": {"view_names": ("full_graph",), "uniform_attention": False},
-    "G_p4": {"view_names": ("P4",), "uniform_attention": False},
-    "G_k13": {"view_names": ("K1,3",), "uniform_attention": False},
-    "G_c4": {"view_names": ("C4",), "uniform_attention": False},
-    "G_uniform": {
-        "view_names": ("P4", "K1,3", "C4"),
+    "G": {**_CONTINUOUS_COMMON, "uniform_attention": False},
+    "G_full": {
+        "view_names": ("full_graph",),
+        "uniform_attention": False,
+        "projection_normalize": False,
+        "residual_alpha": None,
+    },
+    "G_p4": {
+        "view_names": ("P4",),
+        "uniform_attention": False,
+        "projection_normalize": False,
+        "residual_alpha": None,
+    },
+    "G_k13": {
+        "view_names": ("K1,3",),
+        "uniform_attention": False,
+        "projection_normalize": False,
+        "residual_alpha": None,
+    },
+    "G_c4": {
+        "view_names": ("C4",),
+        "uniform_attention": False,
+        "projection_normalize": False,
+        "residual_alpha": None,
+    },
+    "G_uniform": {**_CONTINUOUS_COMMON, "uniform_attention": True},
+    "G1_uniform": {
+        **_CONTINUOUS_COMMON,
         "uniform_attention": True,
+        "projection_normalize": True,
+    },
+    "G1": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "projection_normalize": True,
+    },
+    "G2": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "residual_alpha": 0.5,
+    },
+    "G1_G2": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "projection_normalize": True,
+        "residual_alpha": 0.5,
     },
 }
 CACHE_KEY_BY_VIEW = {
@@ -88,6 +139,10 @@ def continuous_spec_view_config(spec: str) -> dict:
     return {
         "view_names": tuple(config["view_names"]),
         "uniform_attention": bool(config["uniform_attention"]),
+        "projection_normalize": bool(
+            config.get("projection_normalize", False)
+        ),
+        "residual_alpha": config.get("residual_alpha"),
     }
 
 
@@ -332,6 +387,206 @@ def load_continuous_relation_supervision(repo: Path) -> dict:
     }
 
 
+class Stage5ViewFusion(M.ViewFusion):
+    """ViewFusion with optional projected-view normalization and residual weights."""
+
+    def __init__(
+        self,
+        *,
+        num_views: int = len(M.MOTIF_NAMES),
+        view_dim: int = VIEW_DIM,
+        fusion_dim: int = int(M.FUSION_DIM),
+        projection_normalize: bool = False,
+        residual_alpha: float | None = None,
+    ) -> None:
+        if residual_alpha is not None:
+            alpha = float(residual_alpha)
+            if not math.isfinite(alpha) or alpha < 0.0 or alpha > 1.0:
+                raise ValueError(
+                    f"Stage5: residual_alpha must be in [0,1], got {residual_alpha!r}"
+                )
+        else:
+            alpha = None
+        super().__init__(
+            num_views=int(num_views),
+            view_dim=int(view_dim),
+            fusion_dim=int(fusion_dim),
+        )
+        self.projection_normalize = bool(projection_normalize)
+        self.residual_alpha = alpha
+
+    def decompose(self, views, valid) -> dict:
+        if len(views) != self.num_views or len(valid) != self.num_views:
+            raise ValueError("view count mismatch")
+        masks = [item.to(dtype=torch.bool) for item in valid]
+        normalized_inputs = []
+        projected_raws = []
+        projected_list = []
+        for projection, view, item_mask in zip(
+            self.projections, views, masks
+        ):
+            if bool(M.VIEW_NORMALIZE):
+                norm = view.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+                normalized = torch.where(
+                    item_mask.unsqueeze(-1),
+                    view / norm,
+                    torch.zeros_like(view),
+                )
+            else:
+                normalized = view
+            normalized_inputs.append(normalized)
+            raw = projection(normalized)
+            projected_raws.append(raw)
+            if self.projection_normalize:
+                raw_norm = raw.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+                projected = torch.where(
+                    item_mask.unsqueeze(-1),
+                    raw / raw_norm,
+                    torch.zeros_like(raw),
+                )
+            else:
+                projected = raw
+            projected_list.append(projected)
+        scores = torch.stack(
+            [
+                scorer(hidden).squeeze(-1)
+                for scorer, hidden in zip(self.scorers, projected_list)
+            ],
+            dim=1,
+        )
+        mask = torch.stack(masks, dim=1)
+        masked_scores = scores.masked_fill(~mask, float(M.NO_VIEW_LOGIT))
+        attention = torch.softmax(masked_scores, dim=1) * mask.to(scores.dtype)
+        denominator = attention.sum(dim=1, keepdim=True).clamp_min(1e-12)
+        has_any = mask.any(dim=1)
+        attention = torch.where(
+            has_any.unsqueeze(-1),
+            attention / denominator,
+            torch.zeros_like(attention),
+        )
+        if self.residual_alpha is not None:
+            mask_float = mask.to(attention.dtype)
+            count = mask_float.sum(dim=1, keepdim=True).clamp_min(1.0)
+            uniform = mask_float / count
+            weights = (
+                (1.0 - float(self.residual_alpha)) * uniform
+                + float(self.residual_alpha) * attention
+            )
+            weights = weights * mask_float
+            weights = torch.where(
+                has_any.unsqueeze(-1),
+                weights,
+                torch.zeros_like(weights),
+            )
+        else:
+            weights = attention
+        weighted = [
+            weights[:, index:index + 1] * projected
+            for index, projected in enumerate(projected_list)
+        ]
+        pre_fused = torch.stack(weighted, dim=1).sum(dim=1)
+        fused = pre_fused
+        if bool(M.FUSE_NORMALIZE):
+            norm = fused.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+            fused = torch.where(
+                has_any.unsqueeze(-1),
+                fused / norm,
+                torch.zeros_like(fused),
+            )
+        return {
+            "normalized_inputs": normalized_inputs,
+            "projected_raw": projected_raws,
+            "projected": projected_list,
+            "weighted": weighted,
+            "pre_fused": pre_fused,
+            "fused": fused,
+            "attention": attention,
+            "weights": weights,
+            "masks": mask,
+            "has_any": has_any,
+        }
+
+    def forward(self, views, valid):
+        details = self.decompose(views, valid)
+        return details["fused"], details["has_any"]
+
+
+def freeze_attention_scorers(fusion) -> None:
+    """Freeze all attention scorers at zero (uniform masked fusion)."""
+    for scorer in fusion.scorers:
+        nn.init.zeros_(scorer.weight)
+        nn.init.zeros_(scorer.bias)
+        for parameter in scorer.parameters():
+            parameter.requires_grad_(False)
+
+
+def _fusion_decomposition(fusion, views_t, valid_t) -> dict:
+    if hasattr(fusion, "decompose"):
+        return fusion.decompose(views_t, valid_t)
+    masks = [item.to(dtype=torch.bool) for item in valid_t]
+    normalized_inputs = []
+    projected_raws = []
+    projected_list = []
+    for projection, view, item_mask in zip(
+        fusion.projections, views_t, masks
+    ):
+        if bool(M.VIEW_NORMALIZE):
+            norm = view.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+            normalized = torch.where(
+                item_mask.unsqueeze(-1),
+                view / norm,
+                torch.zeros_like(view),
+            )
+        else:
+            normalized = view
+        normalized_inputs.append(normalized)
+        projected = projection(normalized)
+        projected_raws.append(projected)
+        projected_list.append(projected)
+    scores = torch.stack(
+        [
+            scorer(hidden).squeeze(-1)
+            for scorer, hidden in zip(fusion.scorers, projected_list)
+        ],
+        dim=1,
+    )
+    mask = torch.stack(masks, dim=1)
+    masked_scores = scores.masked_fill(~mask, float(M.NO_VIEW_LOGIT))
+    attention = torch.softmax(masked_scores, dim=1) * mask.to(scores.dtype)
+    denominator = attention.sum(dim=1, keepdim=True).clamp_min(1e-12)
+    has_any = mask.any(dim=1)
+    attention = torch.where(
+        has_any.unsqueeze(-1),
+        attention / denominator,
+        torch.zeros_like(attention),
+    )
+    weighted = [
+        attention[:, index:index + 1] * projected
+        for index, projected in enumerate(projected_list)
+    ]
+    pre_fused = torch.stack(weighted, dim=1).sum(dim=1)
+    fused = pre_fused
+    if bool(M.FUSE_NORMALIZE):
+        norm = fused.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+        fused = torch.where(
+            has_any.unsqueeze(-1),
+            fused / norm,
+            torch.zeros_like(fused),
+        )
+    return {
+        "normalized_inputs": normalized_inputs,
+        "projected_raw": projected_raws,
+        "projected": projected_list,
+        "weighted": weighted,
+        "pre_fused": pre_fused,
+        "fused": fused,
+        "attention": attention,
+        "weights": attention,
+        "masks": mask,
+        "has_any": has_any,
+    }
+
+
 def continuous_similarity_statistics(
     similarity: np.ndarray,
 ) -> tuple[float, float]:
@@ -399,6 +654,8 @@ def train_continuous_relation_fusion(
     *,
     view_names: tuple[str, ...] | None = None,
     uniform_attention: bool = False,
+    projection_normalize: bool = False,
+    residual_alpha: float | None = None,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -455,13 +712,16 @@ def train_continuous_relation_fusion(
     )
     if len(names) != len(views):
         raise ValueError("Stage5: view_names length must match views")
-    fusion = M.ViewFusion(num_views=len(views)).to(device_obj)
+    if bool(projection_normalize) or residual_alpha is not None:
+        fusion = Stage5ViewFusion(
+            num_views=len(views),
+            projection_normalize=bool(projection_normalize),
+            residual_alpha=residual_alpha,
+        ).to(device_obj)
+    else:
+        fusion = M.ViewFusion(num_views=len(views)).to(device_obj)
     if bool(uniform_attention):
-        for scorer in fusion.scorers:
-            nn.init.zeros_(scorer.weight)
-            nn.init.zeros_(scorer.bias)
-            for parameter in scorer.parameters():
-                parameter.requires_grad_(False)
+        freeze_attention_scorers(fusion)
     optimizer = torch.optim.AdamW(
         [p for p in fusion.parameters() if p.requires_grad],
         lr=float(lr),
@@ -516,6 +776,14 @@ def train_continuous_relation_fusion(
         views_t,
         valid_t,
         support_item_ids=relation_ids,
+        view_names=names,
+    )
+    view_masking = view_masking_diagnostics(
+        fusion,
+        views_t,
+        valid_t,
+        relation_item_ids=relation_ids,
+        similarity=sim,
         view_names=names,
     )
     sampling_mode = "continuous_full_similarity_correlation"
@@ -573,6 +841,20 @@ def train_continuous_relation_fusion(
         "view_names": list(names),
         "uniform_attention": bool(uniform_attention),
         "attention_scorers_frozen": bool(uniform_attention),
+        "projection_normalize": bool(projection_normalize),
+        "residual_alpha": (
+            None if residual_alpha is None else float(residual_alpha)
+        ),
+        "attention_mode": (
+            "uniform"
+            if bool(uniform_attention)
+            else (
+                "residual_adaptive"
+                if residual_alpha is not None
+                else "adaptive"
+            )
+        ),
+        "view_masking": view_masking,
         "continuous_supervision": continuous_summary,
     }
     return {
@@ -580,6 +862,7 @@ def train_continuous_relation_fusion(
         "valid": valid_mask,
         "fusion_stats": fusion_stats,
         "attention": attention,
+        "view_masking": view_masking,
         "continuous_supervision": continuous_summary,
     }
 
@@ -675,74 +958,188 @@ def same_anchor_pair_distance_diagnostics(
 
 @torch.no_grad()
 def _fusion_attention_weights(fusion, views_t, valid_t):
-    masks = [item.to(dtype=torch.bool) for item in valid_t]
-    projected = []
-    for projection, view, item_mask in zip(fusion.projections, views_t, masks):
-        normalized = view
-        if bool(M.VIEW_NORMALIZE):
-            norm = view.norm(dim=-1, keepdim=True).clamp_min(1e-12)
-            normalized = torch.where(
-                item_mask.unsqueeze(-1), view / norm, torch.zeros_like(view)
-            )
-        projected.append(projection(normalized))
-    scores = torch.stack(
-        [scorer(hidden).squeeze(-1) for scorer, hidden in zip(fusion.scorers, projected)],
-        dim=1,
+    details = _fusion_decomposition(fusion, views_t, valid_t)
+    return details["weights"], details["has_any"]
+
+
+def _summary_values(values) -> dict:
+    arr = np.asarray(values, dtype=np.float64).reshape(-1)
+    if arr.size == 0:
+        return {
+            "mean": None, "std": None, "min": None, "max": None,
+            "p10": None, "p50": None, "p90": None,
+        }
+    return {
+        "mean": float(arr.mean()),
+        "std": float(arr.std()),
+        "min": float(arr.min()),
+        "max": float(arr.max()),
+        "p10": float(np.quantile(arr, 0.10)),
+        "p50": float(np.quantile(arr, 0.50)),
+        "p90": float(np.quantile(arr, 0.90)),
+    }
+
+
+def _summary_matrix(values: np.ndarray, rows: np.ndarray, names) -> dict:
+    return {
+        name: _summary_values(values[rows, index])
+        for index, name in enumerate(names)
+    }
+
+
+def _weights_entropy_and_max(weights: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    positive = weights > 0.0
+    safe_log = np.where(positive, np.log(np.where(positive, weights, 1.0)), 0.0)
+    entropy = -np.sum(weights * safe_log, axis=1)
+    maximum = np.max(weights, axis=1) if weights.shape[1] else np.zeros(weights.shape[0])
+    return entropy, maximum
+
+
+def _norm_rows(tensor: torch.Tensor) -> np.ndarray:
+    return np.linalg.norm(
+        tensor.detach().cpu().numpy().astype(np.float64), axis=1
     )
-    mask = torch.stack(masks, dim=1)
-    masked_scores = scores.masked_fill(~mask, float(M.NO_VIEW_LOGIT))
-    attention = torch.softmax(masked_scores, dim=1) * mask.to(scores.dtype)
-    denominator = attention.sum(dim=1, keepdim=True).clamp_min(1e-12)
-    has_any = mask.any(dim=1)
-    attention = torch.where(
-        has_any.unsqueeze(-1), attention / denominator, torch.zeros_like(attention)
-    )
-    return attention, has_any
 
 
 def attention_diagnostics(
     fusion, views_t, valid_t, support_item_ids=None, view_names=None
 ) -> dict:
-    attention, has_any = _fusion_attention_weights(fusion, views_t, valid_t)
-    values = attention.detach().cpu().numpy().astype(np.float64)
-    valid_rows = has_any.detach().cpu().numpy().astype(bool)
+    details = _fusion_decomposition(fusion, views_t, valid_t)
+    attention = details["attention"].detach().cpu().numpy().astype(np.float64)
+    weights = details["weights"].detach().cpu().numpy().astype(np.float64)
+    masks = details["masks"].detach().cpu().numpy().astype(bool)
+    valid_rows = details["has_any"].detach().cpu().numpy().astype(bool)
     names = tuple(M.MOTIF_NAMES) if view_names is None else tuple(view_names)
     if len(names) != len(fusion.projections):
         raise ValueError("Stage5: attention view_names length mismatch")
 
-    def summarize(rows: np.ndarray) -> dict:
-        result = {}
-        for index, name in enumerate(names):
-            selected = values[rows, index]
-            if selected.size == 0:
-                result[name] = {
-                    "mean": None, "std": None, "min": None, "max": None,
-                    "p10": None, "p50": None, "p90": None,
-                }
-                continue
-            result[name] = {
-                "mean": float(selected.mean()),
-                "std": float(selected.std()),
-                "min": float(selected.min()),
-                "max": float(selected.max()),
-                "p10": float(np.quantile(selected, 0.10)),
-                "p50": float(np.quantile(selected, 0.50)),
-                "p90": float(np.quantile(selected, 0.90)),
-            }
-        return result
-
-    support_rows = np.zeros(values.shape[0], dtype=bool)
+    support_rows = np.zeros(valid_rows.shape[0], dtype=bool)
     if support_item_ids is not None:
         ids = np.asarray(support_item_ids, dtype=np.int64)
         if ids.size:
-            if ids.min() < 0 or ids.max() >= values.shape[0]:
+            if ids.min() < 0 or ids.max() >= valid_rows.shape[0]:
                 raise RuntimeError("Stage5: attention support id outside item range")
             support_rows[ids] = True
+    strata = {
+        "valid": valid_rows,
+        "relation_support": valid_rows & support_rows,
+        "relation_non_support": valid_rows & ~support_rows,
+    }
+    attention_summary = {
+        key: _summary_matrix(attention, rows, names)
+        for key, rows in strata.items()
+    }
+    effective_summary = {
+        key: _summary_matrix(weights, rows, names)
+        for key, rows in strata.items()
+    }
+    attention_entropy, attention_max = _weights_entropy_and_max(attention)
+    effective_entropy, effective_max = _weights_entropy_and_max(weights)
+
+    def entropy_summaries(values: np.ndarray) -> dict:
+        return {
+            key: _summary_values(values[rows]) for key, rows in strata.items()
+        }
+
+    pattern_rows: dict[str, list[int]] = {}
+    for row in np.where(valid_rows)[0]:
+        available = tuple(
+            name for index, name in enumerate(names) if masks[row, index]
+        )
+        pattern_rows.setdefault("+".join(available), []).append(int(row))
+    by_pattern = {}
+    for pattern, row_ids in sorted(pattern_rows.items()):
+        rows = np.zeros(valid_rows.shape[0], dtype=bool)
+        rows[np.asarray(row_ids, dtype=np.int64)] = True
+        by_pattern[pattern] = {
+            "count": int(len(row_ids)),
+            "attention": _summary_matrix(attention, rows, names),
+            "effective_weights": _summary_matrix(weights, rows, names),
+            "attention_entropy": _summary_values(attention_entropy[rows]),
+            "effective_weight_entropy": _summary_values(effective_entropy[rows]),
+            "attention_max_weight": _summary_values(attention_max[rows]),
+            "effective_max_weight": _summary_values(effective_max[rows]),
+        }
+
+    normalized_norms = [
+        _norm_rows(item) for item in details["normalized_inputs"]
+    ]
+    projected_raw_norms = [
+        _norm_rows(item) for item in details["projected_raw"]
+    ]
+    projected_norms = [_norm_rows(item) for item in details["projected"]]
+    weighted_norms = [_norm_rows(item) for item in details["weighted"]]
+    sum_weighted = np.sum(np.stack(weighted_norms, axis=1), axis=1)
+    shares = np.stack(
+        [
+            norm / np.maximum(sum_weighted, 1e-12)
+            for norm in weighted_norms
+        ],
+        axis=1,
+    )
+    pre_fuse_norm = _norm_rows(details["pre_fused"])
+    post_fuse_norm = _norm_rows(details["fused"])
+    cancellation_ratio = np.where(
+        sum_weighted > 1e-12,
+        pre_fuse_norm / np.maximum(sum_weighted, 1e-12),
+        0.0,
+    )
+
+    def vector_norm_summary(rows: np.ndarray) -> dict:
+        return {
+            "normalized_input_norm": {
+                name: _summary_values(normalized_norms[index][rows])
+                for index, name in enumerate(names)
+            },
+            "projected_raw_norm": {
+                name: _summary_values(projected_raw_norms[index][rows])
+                for index, name in enumerate(names)
+            },
+            "projected_norm": {
+                name: _summary_values(projected_norms[index][rows])
+                for index, name in enumerate(names)
+            },
+            "weighted_vector_norm": {
+                name: _summary_values(weighted_norms[index][rows])
+                for index, name in enumerate(names)
+            },
+            "weighted_vector_norm_share": {
+                name: _summary_values(shares[rows, index])
+                for index, name in enumerate(names)
+            },
+            "sum_weighted_vector_norm": _summary_values(sum_weighted[rows]),
+            "pre_fuse_norm": _summary_values(pre_fuse_norm[rows]),
+            "post_fuse_norm": _summary_values(post_fuse_norm[rows]),
+            "cancellation_ratio": _summary_values(cancellation_ratio[rows]),
+        }
+
+    vector_diag = {
+        key: vector_norm_summary(rows) for key, rows in strata.items()
+    }
     return {
-        "valid": summarize(valid_rows),
-        "relation_support": summarize(valid_rows & support_rows),
+        "valid": attention_summary["valid"],
+        "relation_support": attention_summary["relation_support"],
+        "relation_non_support": attention_summary["relation_non_support"],
+        "effective_valid": effective_summary["valid"],
+        "effective_relation_support": effective_summary["relation_support"],
+        "effective_relation_non_support": effective_summary[
+            "relation_non_support"
+        ],
+        "by_available_views": by_pattern,
+        "attention_entropy": entropy_summaries(attention_entropy),
+        "effective_weight_entropy": entropy_summaries(effective_entropy),
+        "attention_max_weight": entropy_summaries(attention_max),
+        "effective_max_weight": entropy_summaries(effective_max),
+        "vector_norm_diagnostics": vector_diag,
         "valid_rows": int(valid_rows.sum()),
         "relation_support_valid_rows": int((valid_rows & support_rows).sum()),
+        "relation_non_support_valid_rows": int(
+            (valid_rows & ~support_rows).sum()
+        ),
+        "projection_normalize": bool(
+            getattr(fusion, "projection_normalize", False)
+        ),
+        "residual_alpha": getattr(fusion, "residual_alpha", None),
         "projection_weight_norms": {
             name: float(projection.weight.detach().norm().item())
             for name, projection in zip(names, fusion.projections)
@@ -752,6 +1149,92 @@ def attention_diagnostics(
             for name, scorer in zip(names, fusion.scorers)
         },
     }
+
+
+@torch.no_grad()
+def view_masking_diagnostics(
+    fusion,
+    views_t,
+    valid_t,
+    *,
+    relation_item_ids,
+    similarity,
+    view_names=None,
+) -> dict:
+    names = tuple(M.MOTIF_NAMES) if view_names is None else tuple(view_names)
+    if len(names) != len(fusion.projections):
+        raise ValueError("Stage5: view_masking view_names length mismatch")
+    sim = np.asarray(similarity, dtype=np.float32)
+    rel_ids = np.asarray(relation_item_ids, dtype=np.int64)
+    full = _fusion_decomposition(fusion, views_t, valid_t)
+    full_fused = full["fused"]
+    full_masks = full["masks"].detach().cpu().numpy().astype(bool)
+    full_has_any = full["has_any"].detach().cpu().numpy().astype(bool)
+    result = {}
+    for index, name in enumerate(names):
+        masked_valid = [item.to(dtype=torch.bool).clone() for item in valid_t]
+        masked_valid[index] = torch.zeros_like(masked_valid[index])
+        masked = _fusion_decomposition(fusion, views_t, masked_valid)
+        masked_fused = masked["fused"]
+        masked_has_any = masked["has_any"].detach().cpu().numpy().astype(bool)
+        affected = full_masks[:, index] & full_has_any
+        comparable = affected & masked_has_any
+        if comparable.any():
+            delta = full_fused[comparable] - masked_fused[comparable]
+            l2 = torch.linalg.vector_norm(delta, dim=-1)
+            dot = (full_fused[comparable] * masked_fused[comparable]).sum(dim=-1)
+            cosine = dot / (
+                torch.linalg.vector_norm(full_fused[comparable], dim=-1)
+                * torch.linalg.vector_norm(masked_fused[comparable], dim=-1)
+            ).clamp_min(1e-12)
+            mean_l2 = float(l2.double().mean().item())
+            mean_cos = float(cosine.double().clamp(-1.0, 1.0).mean().item())
+        else:
+            mean_l2 = None
+            mean_cos = None
+        rel_common = (
+            full_has_any[rel_ids] & masked_has_any[rel_ids]
+            if rel_ids.size
+            else np.zeros(0, dtype=bool)
+        )
+        relation_loss_full = None
+        relation_loss_masked = None
+        if int(np.sum(rel_common)) >= 2:
+            sub_ids_np = rel_ids[rel_common]
+            sub_sim = sim[np.ix_(rel_common, rel_common)]
+            sub_ids = torch.as_tensor(
+                sub_ids_np, dtype=torch.long, device=full_fused.device
+            )
+            sub_sim_t = torch.as_tensor(
+                sub_sim, dtype=torch.float32, device=full_fused.device
+            )
+            sub_mean, sub_variance = continuous_similarity_statistics(sub_sim)
+            relation_loss_full = float(
+                continuous_similarity_correlation_loss(
+                    full_fused[sub_ids], sub_sim_t, sub_mean, sub_variance
+                ).item()
+            )
+            relation_loss_masked = float(
+                continuous_similarity_correlation_loss(
+                    masked_fused[sub_ids], sub_sim_t, sub_mean, sub_variance
+                ).item()
+            )
+        result[name] = {
+            "affected_items": int(affected.sum()),
+            "compared_valid_items": int(comparable.sum()),
+            "remaining_valid_items": int(masked_has_any.sum()),
+            "mean_l2_shift": mean_l2,
+            "mean_cosine_with_full": mean_cos,
+            "relation_common_items": int(np.sum(rel_common)),
+            "relation_loss_full": relation_loss_full,
+            "relation_loss_masked": relation_loss_masked,
+            "delta_relation_loss": (
+                None
+                if relation_loss_full is None or relation_loss_masked is None
+                else float(relation_loss_masked - relation_loss_full)
+            ),
+        }
+    return result
 
 
 def relation_pair_distance_diagnostics(
@@ -1198,6 +1681,10 @@ def generate_target_from_repo(
             continuous_data["similarity"],
             view_names=view_names,
             uniform_attention=bool(spec_view_config["uniform_attention"]),
+            projection_normalize=bool(
+                spec_view_config.get("projection_normalize", False)
+            ),
+            residual_alpha=spec_view_config.get("residual_alpha"),
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -1252,10 +1739,15 @@ def generate_target_from_repo(
             "structural_input": {
                 "view_names": list(view_names),
                 "uniform_attention": bool(spec_view_config["uniform_attention"]),
+                "projection_normalize": bool(
+                    spec_view_config.get("projection_normalize", False)
+                ),
+                "residual_alpha": spec_view_config.get("residual_alpha"),
                 "attention_scorers_frozen": bool(
                     spec_view_config["uniform_attention"]
                 ),
             },
+            "view_masking": relation_result.get("view_masking"),
         }
         candidate_weight_decay_value = 0.0
     elif canonical_spec in ("E", "F"):

@@ -1,0 +1,47 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1206,
+  "inherited_from": null,
+  "hypotheses": [
+    {
+      "id": "H0",
+      "statement": "Neither post-projection normalization nor residual uniform anchoring materially changes fusion representation quality or final recommendation; the G vs G_uniform/G_full gap is unrelated to these fusion weighting mechanisms.",
+      "status": "UNTESTED",
+      "evidence": ["results/research/rq2_continuous/STRUCTURE_DIAGNOSTICS.md", "results/research/rq2_continuous/REPORT.md"],
+      "origin_issue": 1206,
+      "opened_round": "r01",
+      "last_update": "2026-12-21",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1",
+      "statement": "Per-view post-projection L2 normalization removes unequal projection-scale dominance and changes the effective per-view contribution of G, improving structure fidelity and/or Stage4 R@10.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/motifgraphsid/stage5_targets/v3_G_continuous/stats.json", "results/research/motifgraphsid/stage5_targets/rq2_G_uniform/stats.json", "results/research/rq2_continuous/STRUCTURE_DIAGNOSTICS.md"],
+      "origin_issue": 1206,
+      "opened_round": "r01",
+      "last_update": "2026-12-21",
+      "reopen_reason": null
+    },
+    {
+      "id": "H2",
+      "statement": "Residual adaptive fusion toward the equal-weight benchmark (alpha=0.5) regularizes learned adaptive weights and improves structure/recommendation over unconstrained adaptive fusion.",
+      "status": "SUPPORTED",
+      "evidence": ["results/research/rq2_continuous/REPORT.md", "results/research/motifgraphsid/stage5_targets/v3_G_continuous/stats.json"],
+      "origin_issue": 1206,
+      "opened_round": "r01",
+      "last_update": "2026-12-21",
+      "reopen_reason": null
+    },
+    {
+      "id": "H3",
+      "statement": "Projection normalization and residual anchoring address distinct causes; their combination G1_G2 produces an interaction beyond either mechanism alone.",
+      "status": "UNTESTED",
+      "evidence": [],
+      "origin_issue": 1206,
+      "opened_round": "r01",
+      "last_update": "2026-12-21",
+      "reopen_reason": null
+    }
+  ]
+}
