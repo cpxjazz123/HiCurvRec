@@ -1,0 +1,663 @@
+{
+  "schema": "genrec.rq2_relation_feature_interaction.cases/1",
+  "trigger": {
+    "rule": "main Holm p < 0.05 OR fixed-target Holm p < 0.05",
+    "main_significant_count": 1,
+    "fixed_target_significant_count": 1,
+    "trigger_met": true
+  },
+  "sampling_rule": "For each significant feature x motif pair, in the main-analyzable supported groups select the highest-mean-D group and take the first two m-only events by global_row; select the lowest-mean-D group and take the first two n-only events by global_row. Fewer are reported if unavailable. Cases are descriptive only and do not label purchase motivation.",
+  "selected_groups": [
+    {
+      "feature": "semantic_cosine",
+      "pair_name": "p4_vs_k13",
+      "model_m": "p4",
+      "model_n": "k13",
+      "main_holm_p": 1.0,
+      "fixed_target_holm_p": 0.02579703744235568,
+      "high_group": "Q3",
+      "low_group": "Q1",
+      "cases": [
+        {
+          "global_row": 59,
+          "user": 59,
+          "source_item": 571,
+          "target_item": 572,
+          "source_title": "RockJam 61-Key Electronic Keyboard Piano SuperKit with Stand, Stool, Headphones &amp; Power Supply, Black - RJ561",
+          "target_title": "Rode PSA1 Swivel Mount Studio Microphone Boom Arm",
+          "source_category": [
+            "Musical Instruments",
+            "Keyboards & MIDI",
+            "Electronic Keyboards",
+            "Portable Keyboards"
+          ],
+          "target_category": [
+            "Musical Instruments",
+            "Microphones & Accessories",
+            "Accessories",
+            "Stands"
+          ],
+          "source_brand": "rockjam",
+          "target_brand": "rode",
+          "source_price": 125.54,
+          "target_price": 14.99,
+          "history_length": 5,
+          "history": [
+            412,
+            570,
+            492,
+            33,
+            571
+          ],
+          "repeated_purchase": false,
+          "target_equals_anchor": false,
+          "feature_name": "semantic_cosine",
+          "feature_value_raw": 0.7241793274879456,
+          "all_feature_values_raw": {
+            "semantic_cosine": 0.7241793274879456,
+            "category_distance": 0.75,
+            "brand_same": 0.0,
+            "price_log_ratio": 2.1252411207748794,
+            "copurchase_lift": 0.0,
+            "neighbor_jaccard": 0.00967741935483871,
+            "next_dist_similarity": 0.0,
+            "transition_directionality": 0.0
+          },
+          "group_name": "Q3",
+          "group_by_feature": {
+            "semantic_cosine": "Q3",
+            "category_distance": "Q3",
+            "brand_same": "0",
+            "price_log_ratio": "Q4",
+            "copurchase_lift": "zero",
+            "neighbor_jaccard": "Q1",
+            "next_dist_similarity": "zero",
+            "transition_directionality": "zero"
+          },
+          "motif_pair": [
+            "p4",
+            "k13"
+          ],
+          "pair_name": "p4_vs_k13",
+          "case_type": "positive_m_only",
+          "group_mean_D": 0.010179350460494452,
+          "all_model_hits": {
+            "tiger": false,
+            "full_graph": false,
+            "p4": true,
+            "k13": false,
+            "c4": false,
+            "uniform_fusion": false,
+            "task_fusion": false
+          },
+          "model_hit_m": true,
+          "model_hit_n": false,
+          "target_event_count": 17,
+          "source_item_user_support": 10,
+          "source_transition_support": 9
+        },
+        {
+          "global_row": 98,
+          "user": 98,
+          "source_item": 956,
+          "target_item": 458,
+          "source_title": "Behringer Xenyx 302USB Premium 5-Input Mixer with Mic Preamp and USB/Audio Interface",
+          "target_title": "On-Stage MS7701B Tripod Microphone Boom Stand",
+          "source_category": [
+            "Musical Instruments",
+            "Studio Recording Equipment",
+            "Computer Recording",
+            "Audio Interfaces"
+          ],
+          "target_category": [
+            "Musical Instruments",
+            "Microphones & Accessories",
+            "Accessories",
+            "Stands"
+          ],
+          "source_brand": "behringer",
+          "target_brand": "onstage",
+          "source_price": 17.84,
+          "target_price": 24.95,
+          "history_length": 6,
+          "history": [
+            952,
+            599,
+            953,
+            954,
+            955,
+            956
+          ],
+          "repeated_purchase": false,
+          "target_equals_anchor": false,
+          "feature_name": "semantic_cosine",
+          "feature_value_raw": 0.7616930603981018,
+          "all_feature_values_raw": {
+            "semantic_cosine": 0.7616930603981018,
+            "category_distance": 0.75,
+            "brand_same": 0.0,
+            "price_log_ratio": 0.3354306950456643,
+            "copurchase_lift": 1.449163449163449,
+            "neighbor_jaccard": 0.11951983298538622,
+            "next_dist_similarity": 0.05361130118033042,
+            "transition_directionality": 0.017543859649122806
+          },
+          "group_name": "Q3",
+          "group_by_feature": {
+            "semantic_cosine": "Q3",
+            "category_distance": "Q3",
+            "brand_same": "0",
+            "price_log_ratio": "Q1",
+            "copurchase_lift": "Q1",
+            "neighbor_jaccard": "Q3",
+            "next_dist_similarity": "Q4",
+            "transition_directionality": "Q2"
+          },
+          "motif_pair": [
+            "p4",
+            "k13"
+          ],
+          "pair_name": "p4_vs_k13",
+          "case_type": "positive_m_only",
+          "group_mean_D": 0.010179350460494452,
+          "all_model_hits": {
+            "tiger": false,
+            "full_graph": true,
+            "p4": true,
+            "k13": false,
+            "c4": true,
+            "uniform_fusion": true,
+            "task_fusion": true
+          },
+          "model_hit_m": true,
+          "model_hit_n": false,
+          "target_event_count": 25,
+          "source_item_user_support": 66,
+          "source_transition_support": 57
+        },
+        {
+          "global_row": 28,
+          "user": 28,
+          "source_item": 316,
+          "target_item": 19,
+          "source_title": "Zoom H4N Handy Portable Digital Recorder - 2009 Version",
+          "target_title": "Your Cable Store XLR 3 Pin Microphone Cable (6 feet)",
+          "source_category": [
+            "Musical Instruments",
+            "Studio Recording Equipment",
+            "Portable Recorders"
+          ],
+          "target_category": [
+            "Musical Instruments",
+            "Live Sound & Stage",
+            "Stage & Studio Cables",
+            "Microphone Cables"
+          ],
+          "source_brand": "zoom",
+          "target_brand": "your cable store",
+          "source_price": 177.0,
+          "target_price": 7.29,
+          "history_length": 4,
+          "history": [
+            314,
+            179,
+            315,
+            316
+          ],
+          "repeated_purchase": false,
+          "target_equals_anchor": false,
+          "feature_name": "semantic_cosine",
+          "feature_value_raw": 0.4859352707862854,
+          "all_feature_values_raw": {
+            "semantic_cosine": 0.4859352707862854,
+            "category_distance": 0.7142857142857143,
+            "brand_same": 0.0,
+            "price_log_ratio": 3.1896461865532624,
+            "copurchase_lift": 1.6398781940950615,
+            "neighbor_jaccard": 0.11063569682151589,
+            "next_dist_similarity": 0.03638304815016047,
+            "transition_directionality": 0.0
+          },
+          "group_name": "Q1",
+          "group_by_feature": {
+            "semantic_cosine": "Q1",
+            "category_distance": "Q2",
+            "brand_same": "0",
+            "price_log_ratio": "Q4",
+            "copurchase_lift": "Q1",
+            "neighbor_jaccard": "Q3",
+            "next_dist_similarity": "Q3",
+            "transition_directionality": "zero"
+          },
+          "motif_pair": [
+            "p4",
+            "k13"
+          ],
+          "pair_name": "p4_vs_k13",
+          "case_type": "negative_n_only",
+          "group_mean_D": -0.0032325844512687894,
+          "all_model_hits": {
+            "tiger": true,
+            "full_graph": true,
+            "p4": false,
+            "k13": true,
+            "c4": true,
+            "uniform_fusion": true,
+            "task_fusion": true
+          },
+          "model_hit_m": false,
+          "model_hit_n": true,
+          "target_event_count": 27,
+          "source_item_user_support": 83,
+          "source_transition_support": 71
+        },
+        {
+          "global_row": 322,
+          "user": 322,
+          "source_item": 116,
+          "target_item": 655,
+          "source_title": "Snark SN-5 Tuner for Guitar, Bass and Violin (Black)",
+          "target_title": "Protec Guitar Strap with Leather Ends and Pick Pocket, Black",
+          "source_category": [
+            "Musical Instruments",
+            "Instrument Accessories",
+            "Guitar & Bass Accessories",
+            "Tuners"
+          ],
+          "target_category": [
+            "Musical Instruments",
+            "Instrument Accessories",
+            "Guitar & Bass Accessories",
+            "Straps & Strap Locks",
+            "Straps"
+          ],
+          "source_brand": "snark",
+          "target_brand": "protec",
+          "source_price": 12.2,
+          "target_price": 8.95,
+          "history_length": 6,
+          "history": [
+            839,
+            2505,
+            1326,
+            2095,
+            844,
+            116
+          ],
+          "repeated_purchase": false,
+          "target_equals_anchor": false,
+          "feature_name": "semantic_cosine",
+          "feature_value_raw": 0.5544942617416382,
+          "all_feature_values_raw": {
+            "semantic_cosine": 0.5544942617416382,
+            "category_distance": 0.3333333333333333,
+            "brand_same": 0.0,
+            "price_log_ratio": 0.30978241945244694,
+            "copurchase_lift": 4.002790301730933,
+            "neighbor_jaccard": 0.27313950386769803,
+            "next_dist_similarity": 0.16096941349577265,
+            "transition_directionality": 0.01133906855238267
+          },
+          "group_name": "Q1",
+          "group_by_feature": {
+            "semantic_cosine": "Q1",
+            "category_distance": "Q1",
+            "brand_same": "0",
+            "price_log_ratio": "Q1",
+            "copurchase_lift": "Q1",
+            "neighbor_jaccard": "Q4",
+            "next_dist_similarity": "Q4",
+            "transition_directionality": "Q1"
+          },
+          "motif_pair": [
+            "p4",
+            "k13"
+          ],
+          "pair_name": "p4_vs_k13",
+          "case_type": "negative_n_only",
+          "group_mean_D": -0.0032325844512687894,
+          "all_model_hits": {
+            "tiger": false,
+            "full_graph": false,
+            "p4": false,
+            "k13": true,
+            "c4": false,
+            "uniform_fusion": false,
+            "task_fusion": true
+          },
+          "model_hit_m": false,
+          "model_hit_n": true,
+          "target_event_count": 43,
+          "source_item_user_support": 788,
+          "source_transition_support": 653
+        }
+      ]
+    },
+    {
+      "feature": "copurchase_lift",
+      "pair_name": "p4_vs_k13",
+      "model_m": "p4",
+      "model_n": "k13",
+      "main_holm_p": 0.017442860231768352,
+      "fixed_target_holm_p": 0.07925724829822242,
+      "high_group": "Q4",
+      "low_group": "Q1",
+      "cases": [
+        {
+          "global_row": 848,
+          "user": 848,
+          "source_item": 470,
+          "target_item": 471,
+          "source_title": "Dunlop 421P1.0 Ultex Standard, 1.0mm, 6/Player's Pack",
+          "target_title": "Dunlop 421P.60 Ultex Standard, .60mm, 6/Player's Pack",
+          "source_category": [
+            "Musical Instruments",
+            "Instrument Accessories",
+            "Guitar & Bass Accessories",
+            "Picks & Pick Holders",
+            "Picks"
+          ],
+          "target_category": [
+            "Musical Instruments",
+            "Instrument Accessories",
+            "Guitar & Bass Accessories",
+            "Picks & Pick Holders",
+            "Picks"
+          ],
+          "source_brand": "jim dunlop",
+          "target_brand": "jim dunlop",
+          "source_price": 2.95,
+          "target_price": 0.91,
+          "history_length": 8,
+          "history": [
+            4861,
+            159,
+            4831,
+            4862,
+            2978,
+            608,
+            38,
+            470
+          ],
+          "repeated_purchase": false,
+          "target_equals_anchor": false,
+          "feature_name": "copurchase_lift",
+          "feature_value_raw": 240.5663174035267,
+          "all_feature_values_raw": {
+            "semantic_cosine": 0.9969925880432129,
+            "category_distance": 0.0,
+            "brand_same": 1.0,
+            "price_log_ratio": 1.1761158498229698,
+            "copurchase_lift": 240.5663174035267,
+            "neighbor_jaccard": 0.9010025062656641,
+            "next_dist_similarity": 0.020205114184122408,
+            "transition_directionality": 0.12339971550497869
+          },
+          "group_name": "Q4",
+          "group_by_feature": {
+            "semantic_cosine": "Q4",
+            "category_distance": "zero",
+            "brand_same": "1",
+            "price_log_ratio": "Q3",
+            "copurchase_lift": "Q4",
+            "neighbor_jaccard": "Q4",
+            "next_dist_similarity": "Q3",
+            "transition_directionality": "Q3"
+          },
+          "motif_pair": [
+            "p4",
+            "k13"
+          ],
+          "pair_name": "p4_vs_k13",
+          "case_type": "positive_m_only",
+          "group_mean_D": 0.04216073781291173,
+          "all_model_hits": {
+            "tiger": false,
+            "full_graph": false,
+            "p4": true,
+            "k13": false,
+            "c4": false,
+            "uniform_fusion": true,
+            "task_fusion": false
+          },
+          "model_hit_m": true,
+          "model_hit_n": false,
+          "target_event_count": 9,
+          "source_item_user_support": 86,
+          "source_transition_support": 74
+        },
+        {
+          "global_row": 1210,
+          "user": 1210,
+          "source_item": 175,
+          "target_item": 112,
+          "source_title": "Hosa Technology GXR134 Signal Converter",
+          "target_title": "Hosa Technology GXR134 Signal Converter",
+          "source_category": null,
+          "target_category": null,
+          "source_brand": "hosa",
+          "target_brand": "hosa",
+          "source_price": 0.91,
+          "target_price": 0.91,
+          "history_length": 6,
+          "history": [
+            160,
+            162,
+            2438,
+            1308,
+            1144,
+            175
+          ],
+          "repeated_purchase": false,
+          "target_equals_anchor": false,
+          "feature_name": "copurchase_lift",
+          "feature_value_raw": 150.40142857142857,
+          "all_feature_values_raw": {
+            "semantic_cosine": 1.0,
+            "category_distance": null,
+            "brand_same": 1.0,
+            "price_log_ratio": 0.0,
+            "copurchase_lift": 150.40142857142857,
+            "neighbor_jaccard": 0.7785910338517841,
+            "next_dist_similarity": 0.02197410824036894,
+            "transition_directionality": 0.2398854278553527
+          },
+          "group_name": "Q4",
+          "group_by_feature": {
+            "semantic_cosine": "Q4",
+            "category_distance": "missing",
+            "brand_same": "1",
+            "price_log_ratio": "zero",
+            "copurchase_lift": "Q4",
+            "neighbor_jaccard": "Q4",
+            "next_dist_similarity": "Q3",
+            "transition_directionality": "Q4"
+          },
+          "motif_pair": [
+            "p4",
+            "k13"
+          ],
+          "pair_name": "p4_vs_k13",
+          "case_type": "positive_m_only",
+          "group_mean_D": 0.04216073781291173,
+          "all_model_hits": {
+            "tiger": true,
+            "full_graph": false,
+            "p4": true,
+            "k13": false,
+            "c4": false,
+            "uniform_fusion": false,
+            "task_fusion": false
+          },
+          "model_hit_m": true,
+          "model_hit_n": false,
+          "target_event_count": 19,
+          "source_item_user_support": 120,
+          "source_transition_support": 98
+        },
+        {
+          "global_row": 7,
+          "user": 7,
+          "source_item": 86,
+          "target_item": 87,
+          "source_title": "Ernie Ball Coated Electric Titanium RPS Hybrid Slinky Set, .009 - .046",
+          "target_title": "Dunlop 449P.73 Max-Grip Nylon Standard, Gray, .73mm, 12/Player's Pack",
+          "source_category": [
+            "Musical Instruments",
+            "Instrument Accessories",
+            "Guitar &amp; Bass Accessories",
+            "Strings",
+            "Electric Guitar Strings"
+          ],
+          "target_category": [
+            "Musical Instruments",
+            "Instrument Accessories",
+            "Guitar & Bass Accessories",
+            "Picks & Pick Holders",
+            "Picks"
+          ],
+          "source_brand": "ernie ball",
+          "target_brand": "jim dunlop",
+          "source_price": 9.99,
+          "target_price": 3.89,
+          "history_length": 10,
+          "history": [
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86
+          ],
+          "repeated_purchase": false,
+          "target_equals_anchor": false,
+          "feature_name": "copurchase_lift",
+          "feature_value_raw": 8.279411764705882,
+          "all_feature_values_raw": {
+            "semantic_cosine": 0.8212142586708069,
+            "category_distance": 0.6,
+            "brand_same": 0.0,
+            "price_log_ratio": 0.9431754350301073,
+            "copurchase_lift": 8.279411764705882,
+            "neighbor_jaccard": 0.08614232209737828,
+            "next_dist_similarity": 0.00817114160786847,
+            "transition_directionality": 0.0
+          },
+          "group_name": "Q1",
+          "group_by_feature": {
+            "semantic_cosine": "Q4",
+            "category_distance": "Q2",
+            "brand_same": "0",
+            "price_log_ratio": "Q3",
+            "copurchase_lift": "Q1",
+            "neighbor_jaccard": "Q3",
+            "next_dist_similarity": "Q2",
+            "transition_directionality": "zero"
+          },
+          "motif_pair": [
+            "p4",
+            "k13"
+          ],
+          "pair_name": "p4_vs_k13",
+          "case_type": "negative_n_only",
+          "group_mean_D": -0.011395219566425807,
+          "all_model_hits": {
+            "tiger": false,
+            "full_graph": false,
+            "p4": false,
+            "k13": true,
+            "c4": false,
+            "uniform_fusion": false,
+            "task_fusion": false
+          },
+          "model_hit_m": false,
+          "model_hit_n": true,
+          "target_event_count": 39,
+          "source_item_user_support": 17,
+          "source_transition_support": 14
+        },
+        {
+          "global_row": 28,
+          "user": 28,
+          "source_item": 316,
+          "target_item": 19,
+          "source_title": "Zoom H4N Handy Portable Digital Recorder - 2009 Version",
+          "target_title": "Your Cable Store XLR 3 Pin Microphone Cable (6 feet)",
+          "source_category": [
+            "Musical Instruments",
+            "Studio Recording Equipment",
+            "Portable Recorders"
+          ],
+          "target_category": [
+            "Musical Instruments",
+            "Live Sound & Stage",
+            "Stage & Studio Cables",
+            "Microphone Cables"
+          ],
+          "source_brand": "zoom",
+          "target_brand": "your cable store",
+          "source_price": 177.0,
+          "target_price": 7.29,
+          "history_length": 4,
+          "history": [
+            314,
+            179,
+            315,
+            316
+          ],
+          "repeated_purchase": false,
+          "target_equals_anchor": false,
+          "feature_name": "copurchase_lift",
+          "feature_value_raw": 1.6398781940950615,
+          "all_feature_values_raw": {
+            "semantic_cosine": 0.4859352707862854,
+            "category_distance": 0.7142857142857143,
+            "brand_same": 0.0,
+            "price_log_ratio": 3.1896461865532624,
+            "copurchase_lift": 1.6398781940950615,
+            "neighbor_jaccard": 0.11063569682151589,
+            "next_dist_similarity": 0.03638304815016047,
+            "transition_directionality": 0.0
+          },
+          "group_name": "Q1",
+          "group_by_feature": {
+            "semantic_cosine": "Q1",
+            "category_distance": "Q2",
+            "brand_same": "0",
+            "price_log_ratio": "Q4",
+            "copurchase_lift": "Q1",
+            "neighbor_jaccard": "Q3",
+            "next_dist_similarity": "Q3",
+            "transition_directionality": "zero"
+          },
+          "motif_pair": [
+            "p4",
+            "k13"
+          ],
+          "pair_name": "p4_vs_k13",
+          "case_type": "negative_n_only",
+          "group_mean_D": -0.011395219566425807,
+          "all_model_hits": {
+            "tiger": true,
+            "full_graph": true,
+            "p4": false,
+            "k13": true,
+            "c4": true,
+            "uniform_fusion": true,
+            "task_fusion": true
+          },
+          "model_hit_m": false,
+          "model_hit_n": true,
+          "target_event_count": 27,
+          "source_item_user_support": 83,
+          "source_transition_support": 71
+        }
+      ]
+    }
+  ],
+  "n_selected_events": 8
+}

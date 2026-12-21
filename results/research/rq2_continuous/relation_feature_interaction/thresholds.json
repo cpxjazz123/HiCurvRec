@@ -1,0 +1,401 @@
+{
+  "schema": "genrec.rq2_relation_feature_interaction.thresholds/1",
+  "issue": 1205,
+  "train_only": true,
+  "threshold_source": "train.parquet all rows (history[-1], target), non-missing values",
+  "n_train_pairs": 131837,
+  "feature_specs": {
+    "semantic_cosine": {
+      "kind": "continuous",
+      "transform": "identity",
+      "zero_isolated": true,
+      "has_zero": false,
+      "zero_train_count": 0,
+      "nonzero_train_count": 131837,
+      "thresholds": [
+        0.6239600777626038,
+        0.7049781084060669,
+        0.7861785292625427
+      ],
+      "missing_train": 0,
+      "nonzero_train_min": 0.24680475890636444,
+      "nonzero_train_max": 1.000000238418579
+    },
+    "category_distance": {
+      "kind": "continuous",
+      "transform": "identity",
+      "zero_isolated": true,
+      "has_zero": true,
+      "zero_train_count": 9226,
+      "nonzero_train_count": 111485,
+      "thresholds": [
+        0.42857142857142855,
+        0.7142857142857143,
+        0.7777777777777778
+      ],
+      "missing_train": 11126,
+      "nonzero_train_min": 0.07692307692307693,
+      "nonzero_train_max": 0.875
+    },
+    "brand_same": {
+      "kind": "categorical",
+      "categories": [
+        0.0,
+        1.0
+      ],
+      "missing_train": 6768
+    },
+    "price_log_ratio": {
+      "kind": "continuous",
+      "transform": "identity",
+      "zero_isolated": true,
+      "has_zero": true,
+      "zero_train_count": 2990,
+      "nonzero_train_count": 89631,
+      "thresholds": [
+        0.4127216289259905,
+        0.941751796072428,
+        1.8063832761958567
+      ],
+      "missing_train": 39216,
+      "nonzero_train_min": 0.00013336000553182685,
+      "nonzero_train_max": 6.7913325813825045
+    },
+    "copurchase_lift": {
+      "kind": "continuous",
+      "transform": "log1p",
+      "zero_isolated": true,
+      "has_zero": false,
+      "zero_train_count": 0,
+      "nonzero_train_count": 131837,
+      "thresholds": [
+        2.255710334642439,
+        3.4539392600447436,
+        4.8255802454477505
+      ],
+      "missing_train": 0,
+      "nonzero_train_min": 0.15958594632739367,
+      "nonzero_train_max": 9.018978070530078
+    },
+    "neighbor_jaccard": {
+      "kind": "continuous",
+      "transform": "identity",
+      "zero_isolated": true,
+      "has_zero": false,
+      "zero_train_count": 0,
+      "nonzero_train_count": 131837,
+      "thresholds": [
+        0.04010462074978204,
+        0.07283464566929133,
+        0.12608695652173912
+      ],
+      "missing_train": 0,
+      "nonzero_train_min": 0.0006211180124223603,
+      "nonzero_train_max": 0.9761904761904762
+    },
+    "next_dist_similarity": {
+      "kind": "continuous",
+      "transform": "identity",
+      "zero_isolated": true,
+      "has_zero": true,
+      "zero_train_count": 41781,
+      "nonzero_train_count": 90018,
+      "thresholds": [
+        7.771561172376096e-16,
+        0.01924528108294049,
+        0.04472123549654394
+      ],
+      "missing_train": 38,
+      "nonzero_train_min": 1.1102230246251565e-16,
+      "nonzero_train_max": 0.3496944155063517
+    },
+    "transition_directionality": {
+      "kind": "continuous",
+      "transform": "identity",
+      "zero_isolated": true,
+      "has_zero": true,
+      "zero_train_count": 64,
+      "nonzero_train_count": 131773,
+      "thresholds": [
+        0.01694118169833958,
+        0.047619047619047616,
+        0.125
+      ],
+      "missing_train": 0,
+      "nonzero_train_min": 3.7842665334604855e-05,
+      "nonzero_train_max": 1.0
+    }
+  },
+  "group_orders": {
+    "semantic_cosine": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "category_distance": [
+      "zero",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "missing"
+    ],
+    "brand_same": [
+      "0",
+      "1",
+      "missing"
+    ],
+    "price_log_ratio": [
+      "zero",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "missing"
+    ],
+    "copurchase_lift": [
+      "zero",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "neighbor_jaccard": [
+      "zero",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "next_dist_similarity": [
+      "zero",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "missing"
+    ],
+    "transition_directionality": [
+      "zero",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ]
+  },
+  "feature_missing_audit": {
+    "semantic_cosine": {
+      "train_missing_count": 0,
+      "train_missing_rate": 0.0,
+      "test_missing_count": 0,
+      "test_missing_rate": 0.0,
+      "train_quantiles": {
+        "n": 131837,
+        "min": 0.24680475890636444,
+        "q25": 0.6239600777626038,
+        "median": 0.7049781084060669,
+        "q75": 0.7861785292625427,
+        "max": 1.000000238418579,
+        "mean": 0.7073663156907546,
+        "zeros": 0
+      },
+      "test_quantiles": {
+        "n": 24772,
+        "min": 0.26671385765075684,
+        "q25": 0.6240966022014618,
+        "median": 0.7057811915874481,
+        "q75": 0.786980465054512,
+        "max": 1.000000238418579,
+        "mean": 0.7071400509920737,
+        "zeros": 0
+      }
+    },
+    "category_distance": {
+      "train_missing_count": 11126,
+      "train_missing_rate": 0.08439209023263576,
+      "test_missing_count": 1978,
+      "test_missing_rate": 0.0798482157274342,
+      "train_quantiles": {
+        "n": 120711,
+        "min": 0.0,
+        "q25": 0.4,
+        "median": 0.6,
+        "q75": 0.7777777777777778,
+        "max": 0.875,
+        "mean": 0.5549675515229607,
+        "zeros": 9226
+      },
+      "test_quantiles": {
+        "n": 22794,
+        "min": 0.0,
+        "q25": 0.4,
+        "median": 0.6,
+        "q75": 0.7777777777777778,
+        "max": 0.8666666666666667,
+        "mean": 0.5550219768435088,
+        "zeros": 1738
+      }
+    },
+    "brand_same": {
+      "train_missing_count": 6768,
+      "train_missing_rate": 0.051336119602236094,
+      "test_missing_count": 1108,
+      "test_missing_rate": 0.044727918617794286,
+      "train_quantiles": {
+        "n": 125069,
+        "min": 0.0,
+        "q25": 0.0,
+        "median": 0.0,
+        "q75": 0.0,
+        "max": 1.0,
+        "mean": 0.11823073663337838,
+        "zeros": 110282
+      },
+      "test_quantiles": {
+        "n": 23664,
+        "min": 0.0,
+        "q25": 0.0,
+        "median": 0.0,
+        "q75": 0.0,
+        "max": 1.0,
+        "mean": 0.10649087221095335,
+        "zeros": 21144
+      }
+    },
+    "price_log_ratio": {
+      "train_missing_count": 39216,
+      "train_missing_rate": 0.2974582249292687,
+      "test_missing_count": 6660,
+      "test_missing_rate": 0.26885192959793314,
+      "train_quantiles": {
+        "n": 92621,
+        "min": 0.0,
+        "q25": 0.38000717541265244,
+        "median": 0.9089793001677827,
+        "q75": 1.7566582944328732,
+        "max": 6.7913325813825045,
+        "mean": 1.1769718775317624,
+        "zeros": 2990
+      },
+      "test_quantiles": {
+        "n": 18112,
+        "min": 0.0,
+        "q25": 0.3963697644642189,
+        "median": 0.9150383835576892,
+        "q75": 1.7602639145455932,
+        "max": 6.47102062042253,
+        "mean": 1.1818470115161084,
+        "zeros": 638
+      }
+    },
+    "copurchase_lift": {
+      "train_missing_count": 0,
+      "train_missing_rate": 0.0,
+      "test_missing_count": 0,
+      "test_missing_rate": 0.0,
+      "train_quantiles": {
+        "n": 131837,
+        "min": 0.1730250750855626,
+        "q25": 8.542068965517242,
+        "median": 30.624725274725275,
+        "q75": 123.65878009156698,
+        "max": 8257.333333333334,
+        "mean": 133.0391228194472,
+        "zeros": 0
+      },
+      "test_quantiles": {
+        "n": 24772,
+        "min": 0.0,
+        "q25": 0.0,
+        "median": 0.0,
+        "q75": 2.048737690630823,
+        "max": 8257.333333333334,
+        "mean": 25.525364518743295,
+        "zeros": 17403
+      }
+    },
+    "neighbor_jaccard": {
+      "train_missing_count": 0,
+      "train_missing_rate": 0.0,
+      "test_missing_count": 0,
+      "test_missing_rate": 0.0,
+      "train_quantiles": {
+        "n": 131837,
+        "min": 0.0006211180124223603,
+        "q25": 0.04010462074978204,
+        "median": 0.07283464566929133,
+        "q75": 0.12608695652173912,
+        "max": 0.9761904761904762,
+        "mean": 0.12529226355677756,
+        "zeros": 0
+      },
+      "test_quantiles": {
+        "n": 24772,
+        "min": 0.0,
+        "q25": 0.017241379310344827,
+        "median": 0.04135005262713784,
+        "q75": 0.08974358974358974,
+        "max": 0.9761904761904762,
+        "mean": 0.09334826294947605,
+        "zeros": 1442
+      }
+    },
+    "next_dist_similarity": {
+      "train_missing_count": 38,
+      "train_missing_rate": 0.0002882347140787488,
+      "test_missing_count": 176,
+      "test_missing_rate": 0.007104795737122558,
+      "train_quantiles": {
+        "n": 131799,
+        "min": 0.0,
+        "q25": 0.0,
+        "median": 1.1102230246251565e-15,
+        "q75": 0.029901127621469292,
+        "max": 0.3496944155063517,
+        "mean": 0.02534209277390278,
+        "zeros": 41781
+      },
+      "test_quantiles": {
+        "n": 24596,
+        "min": 0.0,
+        "q25": 0.0,
+        "median": 2.220446049250313e-16,
+        "q75": 0.024873050603803543,
+        "max": 0.30836083836436223,
+        "mean": 0.02139121648859558,
+        "zeros": 8985
+      }
+    },
+    "transition_directionality": {
+      "train_missing_count": 0,
+      "train_missing_rate": 0.0,
+      "test_missing_count": 0,
+      "test_missing_rate": 0.0,
+      "train_quantiles": {
+        "n": 131837,
+        "min": 0.0,
+        "q25": 0.016739193061725773,
+        "median": 0.047619047619047616,
+        "q75": 0.125,
+        "max": 1.0,
+        "mean": 0.08746707336973623,
+        "zeros": 64
+      },
+      "test_quantiles": {
+        "n": 24772,
+        "min": 0.0,
+        "q25": 0.0,
+        "median": 0.0,
+        "q75": 0.0,
+        "max": 1.0,
+        "mean": 0.014022451898662976,
+        "zeros": 20918
+      }
+    }
+  },
+  "low_support_rule": {
+    "min_group_events": 30,
+    "min_group_targets": 10
+  }
+}
