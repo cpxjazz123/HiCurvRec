@@ -44,7 +44,7 @@ for candidate in (HERE, *HERE.parents):
         break
 else:
     raise FileNotFoundError("repository root not found")
-V3_TREE = REPO / "stage2_RQ-VAE" / "TIGER_2018_motifgraphsid_v3_rq"
+V3_TREE = REPO / "stage2_RQ-VAE" / "_archive" / "TIGER_2018_motifgraphsid_v3_rq"
 sys.path.insert(0, str(V3_TREE))
 import motifgraphsid as M  # noqa: E402
 

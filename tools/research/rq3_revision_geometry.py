@@ -25,7 +25,7 @@ def repo_root() -> Path:
 
 
 REPO = repo_root()
-V3_TREE = REPO / "stage2_RQ-VAE" / "TIGER_2018_motifgraphsid_v3_rq"
+V3_TREE = REPO / "stage2_RQ-VAE" / "_archive" / "TIGER_2018_motifgraphsid_v3_rq"
 if str(V3_TREE) not in sys.path:
     sys.path.insert(0, str(V3_TREE))
 import motifgraphsid as M  # noqa: E402

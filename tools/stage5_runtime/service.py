@@ -25,7 +25,7 @@ CANONICAL_CACHE_REL = Path(
 CANONICAL_METADATA_REL = Path(
     "results/research/rq2_motif_predictive_value/rq2_dataset_metadata.json"
 )
-SUPPORTED_SPECS = {"A": "A", "v3": "A"}
+SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E"}
 WORKER = Path(__file__).with_name("target_worker.py")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
@@ -167,6 +167,11 @@ def _result_from_manifest(
         "fusion": manifest.get("fusion"),
         "coordinates": manifest.get("coordinates"),
         "coverage": manifest.get("coverage"),
+        "geometry": manifest.get("geometry"),
+        "attention": manifest.get("attention"),
+        "relation_supervision": manifest.get("relation_supervision"),
+        "candidate_weight_used": manifest.get("candidate_weight_used"),
+        "candidate_weight_decay": manifest.get("candidate_weight_decay"),
         "header": manifest["target"].get("header"),
         "device": manifest.get("device"),
         "deterministic_env": manifest.get("deterministic_env"),
@@ -278,6 +283,11 @@ def stage5_generate_target(
         "fusion": built.get("fusion"),
         "coordinates": built.get("coordinates"),
         "coverage": built.get("coverage"),
+        "geometry": built.get("geometry"),
+        "attention": built.get("attention"),
+        "relation_supervision": built.get("relation_supervision"),
+        "candidate_weight_used": built.get("candidate_weight_used"),
+        "candidate_weight_decay": built.get("candidate_weight_decay"),
         "device": built.get("device"),
         "deterministic_env": built.get("deterministic_env"),
         "repeat_verification": repeat_verification,
@@ -426,7 +436,8 @@ TOOLS = {
         },
         "description": "Generate deterministic MotifGraphSID target coordinates from "
         "the exact-hash canonical motif-view cache in a pinned single-thread "
-        "environment. Supported specs: A (alias v3). Optional verify_repeat runs "
+        "environment. Supported specs: A (alias v3), E (Euclidean relation-only). "
+        "Optional verify_repeat runs "
         "two independent worker processes and requires bitwise-identical targets.",
     },
     "stage2_verify_target": {

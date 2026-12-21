@@ -10,6 +10,7 @@ cache mismatch.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -33,13 +34,404 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
-_V3_TREE = _REPO / "stage2_RQ-VAE" / "TIGER_2018_motifgraphsid_v3_rq"
+_V3_TREE = _REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_motifgraphsid_v3_det_rq"
 if str(_V3_TREE) not in sys.path:
     sys.path.insert(0, str(_V3_TREE))
 import motifgraphsid as M  # noqa: E402
 
 VIEW_DIM = int(M.VIEW_DIM)
-SUPPORTED_SPECS = {"A": "A", "v3": "A"}
+SUPPORTED_SPECS = {"A": "A", "v3": "A", "E": "E"}
+
+RELATION_POOLS_REL = Path(
+    "results/research/rq2_multigranularity_geometry/relation_supervision_pools.npz"
+)
+RELATION_METADATA_REL = Path(
+    "results/research/rq2_multigranularity_geometry/"
+    "relation_supervision_pools_metadata.json"
+)
+RELATION_MANIFEST_REL = Path(
+    "results/research/rq2_multigranularity_geometry/manifest.json"
+)
+RELATION_POOLS_SHA256 = (
+    "412744d477d577b8a18c12d28111220e1957e7790553ea03112ea1a1df209e40"
+)
+RELATION_METADATA_SHA256 = (
+    "4bdb711a2a16fe7a7817b58a9d7d3594dd933c116d1ba6802142b158cad8d167"
+)
+RELATION_SUPPORT_MIN = 10
+RELATION_THRESHOLDS = (0.83, 0.828, 0.825, 0.82, 0.81, 0.80)
+RELATION_POOL_SIZE = 32768
+RELATION_PAIR_SAMPLES = 512
+RELATION_RNG_SEED = 42
+RELATION_GRAD_CLIP_NORM = 1.0
+RELATION_LOSS_WEIGHT = 1.0
+RELATION_GEOMETRY = "euclidean"
+
+
+def relation_update_schedule(
+    event_count: int, batch_size: int, epochs: int
+) -> dict:
+    if int(event_count) <= 0 or int(batch_size) <= 0 or int(epochs) <= 0:
+        raise ValueError("Stage5: event_count, batch_size and epochs must be positive")
+    updates_per_epoch = int(math.ceil(int(event_count) / int(batch_size)))
+    return {
+        "updates_per_epoch": updates_per_epoch,
+        "total_updates": updates_per_epoch * int(epochs),
+    }
+
+
+def load_relation_supervision_pools(repo: Path) -> dict:
+    repo = Path(repo)
+    pools_path = repo / RELATION_POOLS_REL
+    metadata_path = repo / RELATION_METADATA_REL
+    manifest_path = repo / RELATION_MANIFEST_REL
+    for label, path in (
+        ("relation pools", pools_path),
+        ("relation metadata", metadata_path),
+        ("relation manifest", manifest_path),
+    ):
+        if not path.is_file():
+            raise FileNotFoundError(f"Stage5: {label} missing: {path}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or not isinstance(metadata, dict):
+        raise RuntimeError("Stage5: relation manifest/metadata must be JSON objects")
+    manifest_section = manifest.get("supervision_pools") or {}
+    pools_sha = sha256_file(pools_path)
+    metadata_sha = sha256_file(metadata_path)
+    if pools_sha != RELATION_POOLS_SHA256:
+        raise RuntimeError(
+            f"Stage5: relation pools sha256 mismatch: {pools_sha} != {RELATION_POOLS_SHA256}"
+        )
+    if metadata_sha != RELATION_METADATA_SHA256:
+        raise RuntimeError(
+            "Stage5: relation metadata sha256 mismatch: "
+            f"{metadata_sha} != {RELATION_METADATA_SHA256}"
+        )
+    if manifest_section.get("sha256") != pools_sha:
+        raise RuntimeError("Stage5: relation pools sha256 disagrees with manifest")
+    if manifest_section.get("metadata_sha256") != metadata_sha:
+        raise RuntimeError("Stage5: relation metadata sha256 disagrees with manifest")
+    expected = {
+        "source_split": "train",
+        "source_sha256": M.TRAIN_SHA256,
+        "uses_only_training_interactions": True,
+        "support_min": RELATION_SUPPORT_MIN,
+        "thresholds": [float(x) for x in RELATION_THRESHOLDS],
+        "pool_size": RELATION_POOL_SIZE,
+        "seed": int(M.SEED),
+    }
+    for key, value in expected.items():
+        if metadata.get(key) != value:
+            raise RuntimeError(
+                f"Stage5: relation metadata {key} mismatch: "
+                f"{metadata.get(key)!r} != {value!r}"
+            )
+    from tools.research.rq2_multigranularity_geometry import load_supervision_pools
+
+    item_ids, labels, thresholds, pools = load_supervision_pools(pools_path)
+    item_ids = np.asarray(item_ids, dtype=np.int64)
+    labels = np.asarray(labels, dtype=np.int32)
+    thresholds = np.asarray(thresholds, dtype=np.float64)
+    if thresholds.shape != (len(RELATION_THRESHOLDS),) or not np.allclose(
+        thresholds, np.asarray(RELATION_THRESHOLDS, dtype=np.float64),
+        atol=1e-12, rtol=0.0,
+    ):
+        raise RuntimeError("Stage5: relation pool thresholds mismatch")
+    if labels.ndim != 2 or labels.shape[1] != item_ids.size:
+        raise RuntimeError("Stage5: relation pool label shape mismatch")
+    return {
+        "item_ids": item_ids,
+        "labels": labels,
+        "thresholds": thresholds,
+        "pools": pools,
+        "pools_sha256": pools_sha,
+        "metadata_sha256": metadata_sha,
+        "manifest_sha256": sha256_file(manifest_path),
+        "metadata": metadata,
+        "manifest": manifest,
+    }
+
+
+@torch.no_grad()
+def _fusion_attention_weights(fusion, views_t, valid_t):
+    masks = [item.to(dtype=torch.bool) for item in valid_t]
+    projected = []
+    for projection, view, item_mask in zip(fusion.projections, views_t, masks):
+        normalized = view
+        if bool(M.VIEW_NORMALIZE):
+            norm = view.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+            normalized = torch.where(
+                item_mask.unsqueeze(-1), view / norm, torch.zeros_like(view)
+            )
+        projected.append(projection(normalized))
+    scores = torch.stack(
+        [scorer(hidden).squeeze(-1) for scorer, hidden in zip(fusion.scorers, projected)],
+        dim=1,
+    )
+    mask = torch.stack(masks, dim=1)
+    masked_scores = scores.masked_fill(~mask, float(M.NO_VIEW_LOGIT))
+    attention = torch.softmax(masked_scores, dim=1) * mask.to(scores.dtype)
+    denominator = attention.sum(dim=1, keepdim=True).clamp_min(1e-12)
+    has_any = mask.any(dim=1)
+    attention = torch.where(
+        has_any.unsqueeze(-1), attention / denominator, torch.zeros_like(attention)
+    )
+    return attention, has_any
+
+
+def attention_diagnostics(fusion, views_t, valid_t, support_item_ids=None) -> dict:
+    attention, has_any = _fusion_attention_weights(fusion, views_t, valid_t)
+    values = attention.detach().cpu().numpy().astype(np.float64)
+    valid_rows = has_any.detach().cpu().numpy().astype(bool)
+
+    def summarize(rows: np.ndarray) -> dict:
+        result = {}
+        for index, name in enumerate(M.MOTIF_NAMES):
+            selected = values[rows, index]
+            if selected.size == 0:
+                result[name] = {
+                    "mean": None, "std": None, "min": None, "max": None,
+                    "p10": None, "p50": None, "p90": None,
+                }
+                continue
+            result[name] = {
+                "mean": float(selected.mean()),
+                "std": float(selected.std()),
+                "min": float(selected.min()),
+                "max": float(selected.max()),
+                "p10": float(np.quantile(selected, 0.10)),
+                "p50": float(np.quantile(selected, 0.50)),
+                "p90": float(np.quantile(selected, 0.90)),
+            }
+        return result
+
+    support_rows = np.zeros(values.shape[0], dtype=bool)
+    if support_item_ids is not None:
+        ids = np.asarray(support_item_ids, dtype=np.int64)
+        if ids.size:
+            if ids.min() < 0 or ids.max() >= values.shape[0]:
+                raise RuntimeError("Stage5: attention support id outside item range")
+            support_rows[ids] = True
+    return {
+        "valid": summarize(valid_rows),
+        "relation_support": summarize(valid_rows & support_rows),
+        "valid_rows": int(valid_rows.sum()),
+        "relation_support_valid_rows": int((valid_rows & support_rows).sum()),
+        "projection_weight_norms": {
+            name: float(projection.weight.detach().norm().item())
+            for name, projection in zip(M.MOTIF_NAMES, fusion.projections)
+        },
+        "scorer_weight_norms": {
+            name: float(scorer.weight.detach().norm().item())
+            for name, scorer in zip(M.MOTIF_NAMES, fusion.scorers)
+        },
+    }
+
+
+def relation_pair_distance_diagnostics(
+    coords: np.ndarray,
+    relation_item_ids: np.ndarray,
+    pools: dict,
+    *,
+    seed: int = RELATION_RNG_SEED,
+    per_class: int = RELATION_PAIR_SAMPLES,
+) -> dict:
+    from tools.research.rq2_multigranularity_geometry import sample_relation_pairs
+
+    relation_ids = np.asarray(relation_item_ids, dtype=np.int64)
+    ref = torch.from_numpy(
+        np.asarray(coords, dtype=np.float32)[relation_ids]
+    )
+    sampled = sample_relation_pairs(
+        pools, np.random.default_rng(int(seed)), per_class=int(per_class)
+    )
+    all_distances: dict[str, list[torch.Tensor]] = {
+        "fine": [], "coarse": [], "inter": []
+    }
+    levels = {}
+    for level in sorted(sampled):
+        class_distances = {}
+        for name in ("fine", "coarse", "inter"):
+            left_index, right_index = sampled[level][name]
+            left = torch.from_numpy(np.asarray(left_index, dtype=np.int64))
+            right = torch.from_numpy(np.asarray(right_index, dtype=np.int64))
+            distance = torch.linalg.vector_norm(
+                ref[left] - ref[right], ord=2, dim=-1
+            ).to(torch.float64)
+            class_distances[name] = distance
+            all_distances[name].append(distance)
+        count = min(int(value.numel()) for value in class_distances.values())
+        fine, coarse, inter = (
+            class_distances[name][:count] for name in ("fine", "coarse", "inter")
+        )
+        levels[str(level)] = {
+            "distances": {
+                name: {
+                    "mean": float(class_distances[name].mean()),
+                    "std": float(class_distances[name].std(unbiased=False)),
+                    "n": int(class_distances[name].numel()),
+                }
+                for name in ("fine", "coarse", "inter")
+            },
+            "ordering_probabilities": {
+                "fine_lt_coarse": float((fine < coarse).to(torch.float64).mean()),
+                "coarse_lt_inter": float((coarse < inter).to(torch.float64).mean()),
+                "fine_lt_inter": float((fine < inter).to(torch.float64).mean()),
+            },
+        }
+    overall_distances = {}
+    for name in ("fine", "coarse", "inter"):
+        values = torch.cat(all_distances[name]) if all_distances[name] else torch.zeros(0)
+        overall_distances[name] = {
+            "mean": float(values.mean()) if values.numel() else None,
+            "std": float(values.std(unbiased=False)) if values.numel() else None,
+            "n": int(values.numel()),
+        }
+    overall_ordering = {
+        key: float(np.mean([
+            levels[level]["ordering_probabilities"][key] for level in levels
+        ])) if levels else None
+        for key in ("fine_lt_coarse", "coarse_lt_inter", "fine_lt_inter")
+    }
+    return {
+        "sample_seed": int(seed),
+        "sample_per_class_per_level": int(per_class),
+        "levels": levels,
+        "overall_distances": overall_distances,
+        "overall_ordering_probabilities": overall_ordering,
+    }
+
+
+def train_relation_fusion(
+    views,
+    valid,
+    relation_item_ids: np.ndarray,
+    pools: dict,
+    *,
+    epochs: int,
+    batch_size: int,
+    event_count: int,
+    lr: float,
+    weight_decay: float,
+    seed: int,
+    relation_seed: int,
+    device: str | torch.device = "cpu",
+    log_every: int = 0,
+) -> dict:
+    from tools.research.rq2_multigranularity_geometry import (
+        relation_order_loss,
+        sample_relation_pairs,
+    )
+
+    seed = int(seed)
+    device_obj = torch.device(device)
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    if device_obj.type == "cuda" and torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    views_t = [
+        torch.as_tensor(np.asarray(view, dtype=np.float32), device=device_obj)
+        for view in views
+    ]
+    valid_t = [
+        torch.as_tensor(np.asarray(mask, dtype=bool), device=device_obj)
+        for mask in valid
+    ]
+    relation_ids = np.asarray(relation_item_ids, dtype=np.int64)
+    item_count = int(views_t[0].shape[0])
+    if relation_ids.ndim != 1 or relation_ids.size == 0:
+        raise ValueError("Stage5: relation_item_ids must be a non-empty 1-D array")
+    if relation_ids.min() < 0 or relation_ids.max() >= item_count:
+        raise ValueError("Stage5: relation item id outside item range")
+    relation_ids_t = torch.as_tensor(relation_ids, dtype=torch.long, device=device_obj)
+    fusion = M.ViewFusion().to(device_obj)
+    optimizer = torch.optim.AdamW(
+        fusion.parameters(), lr=float(lr), weight_decay=float(weight_decay)
+    )
+    relation_rng = np.random.default_rng(int(relation_seed))
+    schedule = relation_update_schedule(event_count, batch_size, epochs)
+    first_loss = None
+    last_loss = None
+    for epoch in range(1, int(epochs) + 1):
+        fusion.train()
+        epoch_losses = []
+        for _step in range(schedule["updates_per_epoch"]):
+            optimizer.zero_grad(set_to_none=True)
+            fused_all, _ = fusion(views_t, valid_t)
+            sampled = sample_relation_pairs(
+                pools, relation_rng, per_class=RELATION_PAIR_SAMPLES
+            )
+            loss = relation_order_loss(
+                fused_all[relation_ids_t],
+                sampled,
+                space=RELATION_GEOMETRY,
+            )
+            if not bool(torch.isfinite(loss)):
+                raise RuntimeError(
+                    f"Stage5: non-finite relation loss at epoch {epoch}"
+                )
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(
+                fusion.parameters(), RELATION_GRAD_CLIP_NORM
+            )
+            optimizer.step()
+            epoch_losses.append(float(loss.detach().cpu().item()))
+        mean_loss = float(np.mean(epoch_losses)) if epoch_losses else 0.0
+        if first_loss is None:
+            first_loss = mean_loss
+        last_loss = mean_loss
+        if log_every and (
+            epoch == 1 or epoch % int(log_every) == 0 or epoch == int(epochs)
+        ):
+            print(
+                f"[relation-fusion] epoch={epoch} loss={mean_loss:.6f}",
+                flush=True,
+            )
+    fusion.eval()
+    with torch.no_grad():
+        fused_all, item_valid = fusion(views_t, valid_t)
+        coords = fused_all.detach().cpu().numpy().astype(np.float32)
+        valid_mask = item_valid.detach().cpu().numpy().astype(bool)
+        coords[~valid_mask] = 0.0
+    attention = attention_diagnostics(
+        fusion, views_t, valid_t, support_item_ids=relation_ids
+    )
+    pair_distances = relation_pair_distance_diagnostics(
+        coords, relation_ids, pools
+    )
+    fusion_stats = {
+        "events": int(event_count),
+        "dropped_events": 0,
+        "catalog": None,
+        "epochs": int(epochs),
+        "batch_size": int(batch_size),
+        "lr": float(lr),
+        "weight_decay": float(weight_decay),
+        "view_normalize": bool(M.VIEW_NORMALIZE),
+        "fuse_normalize": bool(M.FUSE_NORMALIZE),
+        "updates_per_epoch": int(schedule["updates_per_epoch"]),
+        "total_updates": int(schedule["total_updates"]),
+        "initial_loss": float(first_loss),
+        "final_loss": float(last_loss),
+        "ranking_loss": False,
+        "relation_supervision": True,
+        "relation_loss_only": True,
+        "relation_loss_weight": float(RELATION_LOSS_WEIGHT),
+        "relation_pair_samples_per_class_per_level": int(RELATION_PAIR_SAMPLES),
+        "relation_rng_seed": int(relation_seed),
+        "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
+        "candidate_weight_used": False,
+        "candidate_weight_decay": 0.0,
+    }
+    return {
+        "coords": coords,
+        "valid": valid_mask,
+        "fusion_stats": fusion_stats,
+        "attention": attention,
+        "pair_distances": pair_distances,
+    }
 
 
 def _write_json(path: Path, payload: dict) -> None:
@@ -184,41 +576,115 @@ def generate_target_from_repo(
         raise ValueError("Stage5: epochs and batch_size must be positive")
 
     torch.use_deterministic_algorithms(True, warn_only=True)
-    torch.manual_seed(int(M.SEED))
-    np.random.seed(int(M.SEED))
-    if device_value.startswith("cuda") and torch.cuda.is_available():
-        torch.cuda.manual_seed_all(int(M.SEED))
-
-    fusion, candidates, fusion_stats = M.train_view_fusion(
-        view_list,
-        mask_list,
-        anchor_ids=anchor_ids,
-        target_ids=target_ids,
-        catalog_ids=catalog_ids,
-        epochs=epochs_value,
-        batch_size=batch_value,
-        lr=lr_value,
-        weight_decay=weight_decay_value,
-        seed=int(M.SEED),
-        device=device_value,
-        log_every=0,
-    )
-    with torch.no_grad():
-        views_t = [
-            torch.as_tensor(view, dtype=torch.float32, device=device_value)
-            for view in view_list
-        ]
-        masks_t = [
-            torch.as_tensor(mask, dtype=torch.bool, device=device_value)
-            for mask in mask_list
-        ]
-        fused, item_valid = fusion(views_t, masks_t)
-        coords = fused.detach().cpu().numpy().astype(np.float32)
-        valid = item_valid.detach().cpu().numpy().astype(bool)
-    coords[~valid] = 0.0
-    candidate_weight = candidates.weight.detach().cpu().numpy().astype(np.float32)
-    if not np.isfinite(coords).all() or not np.isfinite(candidate_weight).all():
-        raise RuntimeError("Stage5: non-finite target coordinates/candidates")
+    attention_value = None
+    relation_supervision_value = {
+        "enabled": False,
+        "geometry": "euclidean",
+        "ranking_loss": True,
+        "relation_loss_only": False,
+    }
+    candidate_weight = None
+    candidate_weight_decay_value = float(M.CANDIDATE_WEIGHT_DECAY)
+    if canonical_spec == "E":
+        relation_data = load_relation_supervision_pools(repo)
+        relation_ids = np.asarray(relation_data["item_ids"], dtype=np.int64)
+        if relation_ids.ndim != 1 or relation_ids.size == 0:
+            raise RuntimeError("Stage5: relation pool item_ids must be non-empty")
+        if int(relation_ids.min()) < 0 or int(relation_ids.max()) >= item_count:
+            raise RuntimeError("Stage5: relation pool item id outside view item range")
+        relation_result = train_relation_fusion(
+            view_list,
+            mask_list,
+            relation_ids,
+            relation_data["pools"],
+            epochs=epochs_value,
+            batch_size=batch_value,
+            event_count=int(len(anchor_ids)),
+            lr=lr_value,
+            weight_decay=weight_decay_value,
+            seed=int(M.SEED),
+            relation_seed=int(RELATION_RNG_SEED),
+            device=device_value,
+            log_every=0,
+        )
+        coords = relation_result["coords"]
+        valid = relation_result["valid"]
+        fusion_stats = dict(relation_result["fusion_stats"])
+        fusion_stats.update({
+            "events": int(len(anchor_ids)),
+            "dropped_events": 0,
+            "catalog": int(len(catalog_ids)),
+            "candidate_weight_used": False,
+            "candidate_weight_decay": 0.0,
+        })
+        attention_value = relation_result["attention"]
+        covered = int(relation_ids.size)
+        covered_valid = int(valid[relation_ids].sum())
+        relation_supervision_value = {
+            "enabled": True,
+            "geometry": RELATION_GEOMETRY,
+            "ranking_loss": False,
+            "relation_loss_only": True,
+            "relation_loss_weight": float(RELATION_LOSS_WEIGHT),
+            "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
+            "support_min": int(RELATION_SUPPORT_MIN),
+            "thresholds": [float(x) for x in RELATION_THRESHOLDS],
+            "pool_size": int(RELATION_POOL_SIZE),
+            "pair_samples_per_class_per_level": int(RELATION_PAIR_SAMPLES),
+            "rng_seed": int(RELATION_RNG_SEED),
+            "source_split": relation_data["metadata"].get("source_split"),
+            "source_sha256": relation_data["metadata"].get("source_sha256"),
+            "pools_path": str(RELATION_POOLS_REL),
+            "pools_sha256": relation_data["pools_sha256"],
+            "metadata_path": str(RELATION_METADATA_REL),
+            "metadata_sha256": relation_data["metadata_sha256"],
+            "manifest_path": str(RELATION_MANIFEST_REL),
+            "manifest_sha256": relation_data["manifest_sha256"],
+            "levels": relation_data["metadata"].get("levels"),
+            "covered_items": covered,
+            "total_items": int(item_count),
+            "item_coverage": float(covered / max(item_count, 1)),
+            "covered_valid_items": covered_valid,
+            "total_valid_items": int(valid.sum()),
+            "valid_coverage": float(covered_valid / max(int(valid.sum()), 1)),
+            "pair_distance_diagnostics": relation_result["pair_distances"],
+        }
+        candidate_weight_decay_value = 0.0
+    else:
+        torch.manual_seed(int(M.SEED))
+        np.random.seed(int(M.SEED))
+        if device_value.startswith("cuda") and torch.cuda.is_available():
+            torch.cuda.manual_seed_all(int(M.SEED))
+        fusion, candidates, fusion_stats = M.train_view_fusion(
+            view_list,
+            mask_list,
+            anchor_ids=anchor_ids,
+            target_ids=target_ids,
+            catalog_ids=catalog_ids,
+            epochs=epochs_value,
+            batch_size=batch_value,
+            lr=lr_value,
+            weight_decay=weight_decay_value,
+            seed=int(M.SEED),
+            device=device_value,
+            log_every=0,
+        )
+        with torch.no_grad():
+            views_t = [
+                torch.as_tensor(view, dtype=torch.float32, device=device_value)
+                for view in view_list
+            ]
+            masks_t = [
+                torch.as_tensor(mask, dtype=torch.bool, device=device_value)
+                for mask in mask_list
+            ]
+            fused, item_valid = fusion(views_t, masks_t)
+            coords = fused.detach().cpu().numpy().astype(np.float32)
+            valid = item_valid.detach().cpu().numpy().astype(bool)
+        coords[~valid] = 0.0
+        candidate_weight = candidates.weight.detach().cpu().numpy().astype(np.float32)
+        if not np.isfinite(coords).all() or not np.isfinite(candidate_weight).all():
+            raise RuntimeError("Stage5: non-finite target coordinates/candidates")
     if not valid.any():
         raise RuntimeError("Stage5: target has no valid item")
     valid_norms = np.linalg.norm(coords[valid], axis=1)
@@ -247,7 +713,10 @@ def generate_target_from_repo(
         "valid": valid.astype(np.uint8),
         "item_ids": item_ids,
         "content_digest": np.array(digest),
-        "candidate_weight": candidate_weight.astype(np.float32),
+        **(
+            {"candidate_weight": candidate_weight.astype(np.float32)}
+            if candidate_weight is not None else {}
+        ),
         "graph_sha256": np.array(M.GRAPH_SHA256),
         "train_sha256": np.array(M.TRAIN_SHA256),
         "items_sha256": np.array(M.ITEMS_SHA256),
@@ -261,8 +730,8 @@ def generate_target_from_repo(
         "catalog_size": np.array(int(len(catalog_ids)), dtype=np.int64),
         "curvature": np.array(1.0, dtype=np.float64),
         "temperature": np.array(1.0, dtype=np.float64),
-        "geometry": np.array("euclidean"),
-        "relation_supervision": np.array(False),
+        "geometry": np.array(RELATION_GEOMETRY if canonical_spec == "E" else "euclidean"),
+        "relation_supervision": np.array(bool(canonical_spec == "E")),
     }
     save_npz_deterministic(target_path, arrays_out)
     valid_coords = coords[valid]
@@ -299,7 +768,11 @@ def generate_target_from_repo(
         "device": device_value,
         "lr": lr_value,
         "weight_decay": weight_decay_value,
-        "candidate_weight_decay": float(M.CANDIDATE_WEIGHT_DECAY),
+        "candidate_weight_decay": candidate_weight_decay_value,
+        "candidate_weight_used": candidate_weight is not None,
+        "geometry": RELATION_GEOMETRY if canonical_spec == "E" else "euclidean",
+        "attention": attention_value,
+        "relation_supervision": relation_supervision_value,
         "canonical_views_contract": {
             "schema": contract["schema"],
             "cache_path": contract.get("cache_path"),
@@ -328,6 +801,11 @@ def generate_target_from_repo(
         "coordinates": coordinates,
         "coverage": float(valid.mean()),
         "device": device_value,
+        "candidate_weight_used": candidate_weight is not None,
+        "candidate_weight_decay": candidate_weight_decay_value,
+        "geometry": RELATION_GEOMETRY if canonical_spec == "E" else "euclidean",
+        "attention": attention_value,
+        "relation_supervision": relation_supervision_value,
         "deterministic_env": dict(DETERMINISTIC_ENV),
     }
 

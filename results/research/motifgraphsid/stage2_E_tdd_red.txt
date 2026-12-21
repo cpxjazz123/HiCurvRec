@@ -1,0 +1,71 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_stage5_service_supports_euclidean_relation_spec _____________
+
+    def test_stage5_service_supports_euclidean_relation_spec() -> None:
+>       assert service.SUPPORTED_SPECS.get("E") == "E"
+E       AssertionError: assert None == 'E'
+E        +  where None = <built-in method get of dict object at 0x7f59e82fef00>('E')
+E        +    where <built-in method get of dict object at 0x7f59e82fef00> = {'A': 'A', 'v3': 'A'}.get
+E        +      where {'A': 'A', 'v3': 'A'} = service.SUPPORTED_SPECS
+
+tools/stage5_runtime/tests/test_stage5_relation_target.py:13: AssertionError
+____________ test_relation_update_schedule_matches_v3_event_budget _____________
+
+    def test_relation_update_schedule_matches_v3_event_budget() -> None:
+>       assert target_worker.relation_update_schedule(24772, 2048, 500) == {
+            "updates_per_epoch": 13,
+            "total_updates": 6500,
+        }
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'relation_update_schedule'
+
+tools/stage5_runtime/tests/test_stage5_relation_target.py:18: AttributeError
+___________ test_frozen_relation_pool_contract_matches_rq2_manifest ____________
+
+    def test_frozen_relation_pool_contract_matches_rq2_manifest() -> None:
+>       loaded = target_worker.load_relation_supervision_pools(ROOT)
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'load_relation_supervision_pools'
+
+tools/stage5_runtime/tests/test_stage5_relation_target.py:25: AttributeError
+_____ test_relation_only_training_is_deterministic_and_has_no_ranking_loss _____
+
+    def test_relation_only_training_is_deterministic_and_has_no_ranking_loss() -> None:
+        rng = np.random.default_rng(0)
+        views = [
+            rng.normal(size=(8, 32)).astype(np.float32)
+            for _ in range(3)
+        ]
+        valids = [np.ones(8, dtype=bool) for _ in range(3)]
+        pools = {
+            level: {
+                "fine": (np.array([0, 3, 4]), np.array([1, 2, 5])),
+                "coarse": (np.array([0, 3, 6]), np.array([2, 4, 7])),
+                "inter": (np.array([0, 1, 6]), np.array([7, 5, 3])),
+            }
+            for level in range(1, 6)
+        }
+        kwargs = dict(
+            relation_item_ids=np.arange(8, dtype=np.int64),
+            pools=pools,
+            epochs=1,
+            batch_size=2,
+            event_count=4,
+            lr=1e-3,
+            weight_decay=1e-4,
+            seed=42,
+            relation_seed=42,
+            device="cpu",
+        )
+>       first = target_worker.train_relation_fusion(views, valids, **kwargs)
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'train_relation_fusion'
+
+tools/stage5_runtime/tests/test_stage5_relation_target.py:74: AttributeError
+=========================== short test summary info ============================
+FAILED tools/stage5_runtime/tests/test_stage5_relation_target.py::test_stage5_service_supports_euclidean_relation_spec - AssertionError: assert None == 'E'
+ +  where None = <built-in method get of dict object at 0x7f59e82fef00>('E')
+ +    where <built-in method get of dict object at 0x7f59e82fef00> = {'A': 'A', 'v3': 'A'}.get
+ +      where {'A': 'A', 'v3': 'A'} = service.SUPPORTED_SPECS
+FAILED tools/stage5_runtime/tests/test_stage5_relation_target.py::test_relation_update_schedule_matches_v3_event_budget - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'relation_update_schedule'
+FAILED tools/stage5_runtime/tests/test_stage5_relation_target.py::test_frozen_relation_pool_contract_matches_rq2_manifest - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'load_relation_supervision_pools'
+FAILED tools/stage5_runtime/tests/test_stage5_relation_target.py::test_relation_only_training_is_deterministic_and_has_no_ranking_loss - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'train_relation_fusion'
+4 failed in 10.87s
