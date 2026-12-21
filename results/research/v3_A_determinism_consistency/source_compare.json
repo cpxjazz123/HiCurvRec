@@ -1,0 +1,30 @@
+{
+  "config_file_sha256": {
+    "config/train_config.json": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+    "train_config.py": "21ed7bf5c3b8bebe7aa276f78b9ea0ea124ec3ab6a798dcb940ad7b545cb0e3d"
+  },
+  "differing_details": {
+    "motifgraphsid.py": {
+      "A": "174b227034560e8925365dc84606808fdb9fda40086a0c25f0fcc4c56aa63849",
+      "v3": "b06d848a7a060d818d1543a44c36d69efe7b23cac7e1b50851e4123fb1f3cdde"
+    },
+    "tests/test_trainer_wiring.py": {
+      "A": "ee4cfeb2062be3b8510f3d3607bc0df3e437280768f22c788dfbda22ab9dbc9e",
+      "v3": "70eed85e84ef792d15186fb0a247e3bb9add7cb7ce146a2ef1e274baefa0622b"
+    },
+    "train_rqvae.py": {
+      "A": "226ccefd2331c9222ef9bd74ca551050b07773435967ed88f105bec281b53b14",
+      "v3": "5ddd358ac31a916488fc50b8cb36c0fc55a4f40122684fd329df9fc942a66cd6"
+    }
+  },
+  "differing_files": [
+    "motifgraphsid.py",
+    "tests/test_trainer_wiring.py",
+    "train_rqvae.py"
+  ],
+  "files_json_py": 22,
+  "identical_files": 19,
+  "motifgraphsid_diff": "--- v3/motifgraphsid.py\n+++ A/motifgraphsid.py\n@@ -43,9 +43,9 @@\n GRAPH_SHA256 = \"21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b\"\n EMBEDDING_SHA256 = \"9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b\"\n \n-TARGET_REL = (\"results\", \"research\", \"motifgraphsid\", \"motifgraphsid_target_v3.npz\")\n-TARGET_SHA256 = \"5ac79efa76470fbe8146664fe05c0be7727dd1572710094fe8fcb59907d541a3\"\n-TARGET_DIGEST = \"7752d2328e3f6c84449b60573ea1dd7d909595b810a7795d2500190408406bb1\"\n+TARGET_REL = (\"results\", \"research\", \"rq2_multigranularity_geometry\", \"targets\", \"rq2mg_A_target.npz\")\n+TARGET_SHA256 = \"4114764c67a2235db8676f4392e2868620e230b4f5dd889d017a42f4a71a94ef\"\n+TARGET_DIGEST = \"73083f636983daab5a411a5f780a20f23de969347d0b3b90639216e3fb339587\"\n \n \n def repo_root() -> Path:\n",
+  "tree_A": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_rq3mg_A_rq",
+  "tree_v3": "stage2_RQ-VAE/TIGER_2018_motifgraphsid_v3_rq"
+}
