@@ -1,0 +1,108 @@
+{
+  "schema": "genrec.rq2.stage2_metrics/1",
+  "arm": "TIGER_2018_motifgraphsid_G3_uniform_init_frozen_proj_rq",
+  "run_id": "stage2_85c72d5c44b3472189d9d941a819e18c",
+  "stage2_run_id": "stage2_85c72d5c44b3472189d9d941a819e18c",
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_85c72d5c44b3472189d9d941a819e18c/TIGER_2018_motifgraphsid_G3_uniform_init_frozen_proj_rq/result/item_sids.json",
+  "sid_sha256": "6faddf66c73fd713e3883669846724d1b4b601c089b32c4722448da1630f77b6",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 5.415534037852856,
+    "L2": 11.497091642006326,
+    "L3": 13.16188740597846
+  },
+  "conditional_g3_bits": 1.6647957639721334,
+  "l3_refinement_gain_bits": 1.6647957639721334,
+  "l1_hard_er": 0.7902874212820927,
+  "l1_positive_hit_rate": 0.20971257871790733,
+  "l1_negative_hit_probability": 0.03178777860747938,
+  "l1_distinct": 57,
+  "distinct_l2_prefixes": 4314,
+  "distinct_l3_triples": 9450,
+  "distinct_full": 9922,
+  "l1_collision": 0.9942551904857891,
+  "l2_collision": 0.5652086272928845,
+  "l3_collision": 0.04757105422293895,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    57,
+    256,
+    256
+  ],
+  "max_bucket": [
+    643,
+    52,
+    27
+  ],
+  "max_bucket_by_level": [
+    643,
+    52,
+    27
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      5195,
+      683,
+      250
+    ],
+    "expected_negative_mass_by_level": [
+      787.4468516644793,
+      14.020776107248068,
+      0.661365509216848
+    ],
+    "positive_hit_rates_by_level": [
+      0.20971257871790733,
+      0.027571451638947198,
+      0.010092039399321816
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.03178777860747938,
+      0.0005659928995336697,
+      2.669810710547586e-05
+    ],
+    "l1_positive_hit_rate": 0.20971257871790733,
+    "l1_negative_hit_probability": 0.03178777860747938,
+    "l1_hard_er": 0.7902874212820927,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.04757105422293895,
+    "raw_unique": 9450,
+    "raw_total": 9922,
+    "structure_loss": 0.00041644777957117185,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9962709131223544,
+    "audit_loss": 0.008329277858138084,
+    "audit_swap_delta": 5.101785063743591e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "591c6a32f28b7d92bc5cb6b8da153eab5936d96193a2a7413da72a30857378d0",
+    "head_sha256": "e2bca9633a01aa2fa757c007e430c87760d59361dbc53c470f8b8a487926ef27"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": 1,
+    "global_batch_size": 16384,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "source_digest": "bd9027c1f61565e25e3b817d3db72e0445d53f4c5e4909ef6ee074b81a4d21a3",
+    "recipe_matches_baseline": true
+  },
+  "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; max_bucket_by_level over SID prefixes.",
+  "notes": "RQ2 full-pipeline structural-supervision Stage2 record written before Stage3; Euclidean full-catalog next-item ranking structural target only, no hyperbolic mechanism.",
+  "read_stage3_scores": false
+}
