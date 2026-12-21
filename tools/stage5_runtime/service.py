@@ -49,6 +49,8 @@ SUPPORTED_SPECS = {
     "g2": "G2",
     "G1_G2": "G1_G2",
     "g1_g2": "G1_G2",
+    "G3": "G3",
+    "g3": "G3",
 }
 WORKER = Path(__file__).with_name("target_worker.py")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -463,6 +465,8 @@ TOOLS = {
         "environment. Supported specs: A (alias v3), E (Euclidean relation-only "
         "independent pairs), F (Euclidean relation-only same-anchor triplets), "
         "G (Euclidean continuous JS-similarity pair cosine supervision), "
+        "G3 (adaptive fusion warm-started from frozen G_uniform projections: "
+        "projections frozen, only attention scorers trained), "
         "G_full/G_p4/G_k13/G_c4/G_uniform (RQ2 continuous supervision on one "
         "structural view or uniform three-view fusion). "
         "Optional verify_repeat runs "

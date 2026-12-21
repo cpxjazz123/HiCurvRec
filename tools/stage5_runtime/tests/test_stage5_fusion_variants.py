@@ -31,22 +31,25 @@ def _tensors(raw, masks):
 
 
 def test_new_specs_are_registered_with_expected_mechanisms() -> None:
-    for spec in ("G1_uniform", "G1", "G2", "G1_G2"):
+    for spec in ("G1_uniform", "G1", "G2", "G1_G2", "G3"):
         assert service.SUPPORTED_SPECS[spec] == spec
         assert target_worker.SUPPORTED_SPECS[spec] == spec
         assert service._normalize_spec(spec) == (spec, spec)
     expected = {
-        "G1_uniform": (True, True, None),
-        "G1": (True, False, None),
-        "G2": (False, False, 0.5),
-        "G1_G2": (True, False, 0.5),
+        "G1_uniform": (True, True, None, False, False),
+        "G1": (True, False, None, False, False),
+        "G2": (False, False, 0.5, False, False),
+        "G1_G2": (True, False, 0.5, False, False),
+        "G3": (False, False, None, True, True),
     }
-    for spec, (projection_normalize, uniform, alpha) in expected.items():
+    for spec, (projection_normalize, uniform, alpha, uniform_init, freeze_projections) in expected.items():
         cfg = target_worker.continuous_spec_view_config(spec)
         assert cfg["view_names"] == ("P4", "K1,3", "C4")
         assert cfg["projection_normalize"] is projection_normalize
         assert cfg["uniform_attention"] is uniform
         assert cfg["residual_alpha"] == alpha
+        assert cfg["uniform_init"] is uniform_init
+        assert cfg["freeze_projections"] is freeze_projections
     for spec in ("G", "G_uniform", "G_full"):
         cfg = target_worker.continuous_spec_view_config(spec)
         assert cfg["projection_normalize"] is False
@@ -253,6 +256,58 @@ def test_stage5_view_fusion_default_matches_original_viewfusion_and_deterministi
         assert np.array_equal(first["coords"].view(np.uint32), second["coords"].view(np.uint32))
         assert first["fusion_stats"]["projection_normalize"] is projection_normalize
         assert first["fusion_stats"]["residual_alpha"] == residual_alpha
+
+
+
+
+def test_g3_uniform_init_reconstructs_uniform_and_freezes_projections() -> None:
+    rng = np.random.default_rng(31)
+    views = [rng.normal(size=(6, 32)).astype(np.float32) for _ in range(3)]
+    valid = [np.ones(6, dtype=bool) for _ in range(3)]
+    base = rng.normal(size=(6, 6)).astype(np.float32)
+    similarity = 0.5 * (base + base.T)
+    similarity = np.clip(similarity, 0.0, 1.0).astype(np.float32)
+    np.fill_diagonal(similarity, 1.0)
+    kwargs = dict(
+        relation_item_ids=np.arange(6, dtype=np.int64),
+        similarity=similarity,
+        epochs=2, batch_size=2, event_count=6,
+        lr=1e-3, weight_decay=1e-4, seed=42, relation_seed=42, device="cpu",
+    )
+    uniform = target_worker.train_continuous_relation_fusion(
+        views, valid, uniform_attention=True, **kwargs
+    )
+    g3_kwargs = dict(
+        uniform_init=True, freeze_projections=True,
+        uniform_reference_coords=uniform["coords"],
+        uniform_reference_valid=uniform["valid"],
+        uniform_reference_path="synthetic_uniform_target.npz",
+        uniform_reference_sha256="0" * 64,
+    )
+    first = target_worker.train_continuous_relation_fusion(
+        views, valid, **g3_kwargs, **kwargs
+    )
+    second = target_worker.train_continuous_relation_fusion(
+        views, valid, **g3_kwargs, **kwargs
+    )
+    features = first["fusion_stats"]
+    assert features["uniform_init"] is True
+    assert features["freeze_projections"] is True
+    assert features["uniform_reference_exact_equal"] is True
+    assert features["adaptive_init_exact_equal"] is True
+    assert features["projection_weights_unchanged"] is True
+    assert features["uniform_attention"] is False
+    assert features["attention_scorers_frozen"] is False
+    assert np.array_equal(first["coords"].view(np.uint32), second["coords"].view(np.uint32))
+    assert any(v > 0.0 for v in first["attention"]["scorer_weight_norms"].values())
+    for name, value in uniform["attention"]["projection_weight_norms"].items():
+        assert first["attention"]["projection_weight_norms"][name] == pytest.approx(value, abs=1e-6)
+    bad = uniform["coords"].copy()
+    bad[0, 0] += 1.0
+    with pytest.raises(RuntimeError, match="uniform reference"):
+        target_worker.train_continuous_relation_fusion(
+            views, valid, **{**g3_kwargs, "uniform_reference_coords": bad}, **kwargs
+        )
 
 
 def test_diagnostics_include_effective_weights_vector_norms_and_strata() -> None:

@@ -65,6 +65,8 @@ SUPPORTED_SPECS = {
     "g2": "G2",
     "G1_G2": "G1_G2",
     "g1_g2": "G1_G2",
+    "G3": "G3",
+    "g3": "G3",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -119,6 +121,12 @@ CONTINUOUS_SPEC_VIEWS = {
         "projection_normalize": True,
         "residual_alpha": 0.5,
     },
+    "G3": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -143,6 +151,8 @@ def continuous_spec_view_config(spec: str) -> dict:
             config.get("projection_normalize", False)
         ),
         "residual_alpha": config.get("residual_alpha"),
+        "uniform_init": bool(config.get("uniform_init", False)),
+        "freeze_projections": bool(config.get("freeze_projections", False)),
     }
 
 
@@ -207,6 +217,9 @@ CONTINUOUS_MANIFEST_SHA256 = (
     "56f83fbdc40d73b591ed3a03d1c0d3e6678a07a3cde02efd2e911b5ea5f9b313"
 )
 CONTINUOUS_GEOMETRY = "euclidean"
+UNIFORM_REFERENCE_REL = Path(
+    "results/research/motifgraphsid/stage5_targets/rq2_G_uniform/target.npz"
+)
 
 
 def relation_update_schedule(
@@ -646,6 +659,61 @@ def continuous_similarity_correlation_loss(
     return 1.0 - correlation
 
 
+def _run_continuous_fusion_updates(
+    fusion,
+    optimizer,
+    schedule,
+    views_t,
+    valid_t,
+    relation_ids_t,
+    similarity_t,
+    target_mean,
+    target_variance,
+    *,
+    epochs: int,
+    log_every: int = 0,
+    log_tag: str = "continuous-relation-fusion",
+):
+    first_loss = None
+    last_loss = None
+    for epoch in range(1, int(epochs) + 1):
+        fusion.train()
+        epoch_losses = []
+        for _step in range(schedule["updates_per_epoch"]):
+            optimizer.zero_grad(set_to_none=True)
+            fused_all, _ = fusion(views_t, valid_t)
+            rel_coords = fused_all[relation_ids_t]
+            loss = continuous_similarity_correlation_loss(
+                rel_coords,
+                similarity_t,
+                target_mean,
+                target_variance,
+            )
+            if not bool(torch.isfinite(loss)):
+                raise RuntimeError(
+                    f"Stage5: non-finite continuous relation loss at epoch {epoch}"
+                )
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(
+                [p for p in fusion.parameters() if p.requires_grad],
+                RELATION_GRAD_CLIP_NORM,
+            )
+            optimizer.step()
+            epoch_losses.append(float(loss.detach().cpu().item()))
+        mean_loss = float(np.mean(epoch_losses)) if epoch_losses else 0.0
+        if first_loss is None:
+            first_loss = mean_loss
+        last_loss = mean_loss
+        if log_every and (
+            epoch == 1 or epoch % int(log_every) == 0 or epoch == int(epochs)
+        ):
+            print(
+                f"[{log_tag}] epoch={epoch} loss={mean_loss:.6f}",
+                flush=True,
+            )
+    return first_loss, last_loss
+
+
 def train_continuous_relation_fusion(
     views,
     valid,
@@ -656,6 +724,12 @@ def train_continuous_relation_fusion(
     uniform_attention: bool = False,
     projection_normalize: bool = False,
     residual_alpha: float | None = None,
+    uniform_init: bool = False,
+    freeze_projections: bool = False,
+    uniform_reference_coords: np.ndarray | None = None,
+    uniform_reference_valid: np.ndarray | None = None,
+    uniform_reference_path: str | None = None,
+    uniform_reference_sha256: str | None = None,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -712,6 +786,13 @@ def train_continuous_relation_fusion(
     )
     if len(names) != len(views):
         raise ValueError("Stage5: view_names length must match views")
+    if bool(freeze_projections) and not bool(uniform_init):
+        raise ValueError("Stage5: freeze_projections requires uniform_init")
+    if bool(uniform_init):
+        if bool(uniform_attention) or bool(projection_normalize) or residual_alpha is not None:
+            raise ValueError("Stage5: uniform_init requires plain adaptive fusion")
+        if uniform_reference_coords is None or uniform_reference_valid is None:
+            raise ValueError("Stage5: uniform_init requires uniform_reference_coords and uniform_reference_valid")
     if bool(projection_normalize) or residual_alpha is not None:
         fusion = Stage5ViewFusion(
             num_views=len(views),
@@ -720,51 +801,125 @@ def train_continuous_relation_fusion(
         ).to(device_obj)
     else:
         fusion = M.ViewFusion(num_views=len(views)).to(device_obj)
-    if bool(uniform_attention):
-        freeze_attention_scorers(fusion)
-    optimizer = torch.optim.AdamW(
-        [p for p in fusion.parameters() if p.requires_grad],
-        lr=float(lr),
-        weight_decay=float(weight_decay),
-    )
     schedule = relation_update_schedule(event_count, batch_size, epochs)
-    first_loss = None
-    last_loss = None
-    for epoch in range(1, int(epochs) + 1):
-        fusion.train()
-        epoch_losses = []
-        for _step in range(schedule["updates_per_epoch"]):
-            optimizer.zero_grad(set_to_none=True)
-            fused_all, _ = fusion(views_t, valid_t)
-            rel_coords = fused_all[relation_ids_t]
-            loss = continuous_similarity_correlation_loss(
-                rel_coords,
-                similarity_t,
-                target_mean,
-                target_variance,
+    uniform_metadata = {
+        "uniform_init": bool(uniform_init),
+        "freeze_projections": bool(freeze_projections),
+        "uniform_reference_target_path": uniform_reference_path,
+        "uniform_reference_target_sha256": uniform_reference_sha256,
+    }
+    if bool(uniform_init):
+        # Phase 1: deterministically recover the trained G_uniform projections.
+        # This is a bitwise replay of the frozen uniform model, not a new control result.
+        freeze_attention_scorers(fusion)
+        optimizer = torch.optim.AdamW(
+            [p for p in fusion.parameters() if p.requires_grad],
+            lr=float(lr),
+            weight_decay=float(weight_decay),
+        )
+        _phase1_first, phase1_last = _run_continuous_fusion_updates(
+            fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
+            similarity_t, target_mean, target_variance, epochs=epochs,
+            log_every=0, log_tag="uniform-replay",
+        )
+        uniform_metadata["uniform_reference_final_loss"] = float(phase1_last)
+        fusion.eval()
+        with torch.no_grad():
+            fused_u, item_valid_u = fusion(views_t, valid_t)
+            coords_u = fused_u.detach().cpu().numpy().astype(np.float32)
+            valid_u = item_valid_u.detach().cpu().numpy().astype(bool)
+            coords_u[~valid_u] = 0.0
+        ref_coords = np.asarray(uniform_reference_coords, dtype=np.float32)
+        ref_valid = np.asarray(uniform_reference_valid, dtype=bool)
+        if ref_coords.shape != coords_u.shape or ref_valid.shape != valid_u.shape:
+            raise RuntimeError(
+                f"Stage5: uniform reference shape mismatch: "
+                f"got coords {coords_u.shape} valid {valid_u.shape}, "
+                f"expected coords {ref_coords.shape} valid {ref_valid.shape}"
             )
-            if not bool(torch.isfinite(loss)):
-                raise RuntimeError(
-                    f"Stage5: non-finite continuous relation loss at epoch {epoch}"
-                )
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(
-                [p for p in fusion.parameters() if p.requires_grad],
-                RELATION_GRAD_CLIP_NORM,
+        uniform_reference_max_abs_diff = float(
+            np.max(np.abs(coords_u.astype(np.float64) - ref_coords.astype(np.float64)))
+        )
+        uniform_reference_exact_equal = bool(
+            np.array_equal(coords_u.view(np.uint32), ref_coords.view(np.uint32))
+            and np.array_equal(valid_u, ref_valid)
+        )
+        uniform_metadata.update({
+            "uniform_reference_exact_equal": uniform_reference_exact_equal,
+            "uniform_reference_coords_max_abs_diff": uniform_reference_max_abs_diff,
+        })
+        if not uniform_reference_exact_equal:
+            raise RuntimeError(
+                "Stage5: uniform reference structure mismatch "
+                f"(max_abs_diff={uniform_reference_max_abs_diff:.3e})"
             )
-            optimizer.step()
-            epoch_losses.append(float(loss.detach().cpu().item()))
-        mean_loss = float(np.mean(epoch_losses)) if epoch_losses else 0.0
-        if first_loss is None:
-            first_loss = mean_loss
-        last_loss = mean_loss
-        if log_every and (
-            epoch == 1 or epoch % int(log_every) == 0 or epoch == int(epochs)
-        ):
-            print(
-                f"[continuous-relation-fusion] epoch={epoch} loss={mean_loss:.6f}",
-                flush=True,
+        # Initial adaptive forward with zero attention scorers must be identical.
+        fusion.eval()
+        with torch.no_grad():
+            fused_init, item_valid_init = fusion(views_t, valid_t)
+            coords_init = fused_init.detach().cpu().numpy().astype(np.float32)
+            valid_init = item_valid_init.detach().cpu().numpy().astype(bool)
+            coords_init[~valid_init] = 0.0
+            adaptive_init_exact_equal = bool(
+                np.array_equal(coords_init.view(np.uint32), coords_u.view(np.uint32))
+                and np.array_equal(valid_init, valid_u)
             )
+            adaptive_init_max_abs_diff = float(
+                np.max(np.abs(coords_init.astype(np.float64) - coords_u.astype(np.float64)))
+            )
+            init_loss = continuous_similarity_correlation_loss(
+                fused_init[relation_ids_t], similarity_t, target_mean, target_variance
+            )
+            adaptive_init_loss = float(init_loss.detach().cpu().item())
+        uniform_metadata.update({
+            "adaptive_init_exact_equal": adaptive_init_exact_equal,
+            "adaptive_init_coords_max_abs_diff": adaptive_init_max_abs_diff,
+            "adaptive_init_loss": adaptive_init_loss,
+        })
+        if not adaptive_init_exact_equal:
+            raise RuntimeError(
+                "Stage5: adaptive init structure mismatch "
+                f"(max_abs_diff={adaptive_init_max_abs_diff:.3e})"
+            )
+        projection_before = [p.detach().clone() for p in fusion.projections.parameters()]
+        for parameter in fusion.projections.parameters():
+            parameter.requires_grad_(False)
+        for scorer in fusion.scorers:
+            with torch.no_grad():
+                scorer.weight.zero_()
+                scorer.bias.zero_()
+            for parameter in scorer.parameters():
+                parameter.requires_grad_(True)
+        optimizer = torch.optim.AdamW(
+            [p for p in fusion.parameters() if p.requires_grad],
+            lr=float(lr),
+            weight_decay=float(weight_decay),
+        )
+        first_loss, last_loss = _run_continuous_fusion_updates(
+            fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
+            similarity_t, target_mean, target_variance, epochs=epochs,
+            log_every=log_every, log_tag="continuous-relation-fusion",
+        )
+        projection_weights_unchanged = bool(all(
+            torch.equal(p.detach(), before)
+            for p, before in zip(fusion.projections.parameters(), projection_before)
+        ))
+        uniform_metadata["projection_weights_unchanged"] = projection_weights_unchanged
+        if not projection_weights_unchanged:
+            raise RuntimeError("Stage5: frozen uniform projections changed during attention training")
+    else:
+        if bool(uniform_attention):
+            freeze_attention_scorers(fusion)
+        optimizer = torch.optim.AdamW(
+            [p for p in fusion.parameters() if p.requires_grad],
+            lr=float(lr),
+            weight_decay=float(weight_decay),
+        )
+        first_loss, last_loss = _run_continuous_fusion_updates(
+            fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
+            similarity_t, target_mean, target_variance, epochs=epochs,
+            log_every=log_every, log_tag="continuous-relation-fusion",
+        )
     fusion.eval()
     with torch.no_grad():
         fused_all, item_valid = fusion(views_t, valid_t)
@@ -813,6 +968,19 @@ def train_continuous_relation_fusion(
             (sim > 1e-6)[np.triu_indices(int(relation_ids.size), 1)].mean()
         ),
     }
+    if bool(uniform_init):
+        continuous_summary.update({
+            "uniform_reference_final_loss": uniform_metadata.get(
+                "uniform_reference_final_loss"
+            ),
+            "adaptive_init_loss": uniform_metadata.get("adaptive_init_loss"),
+            "uniform_reference_exact_equal": uniform_metadata.get(
+                "uniform_reference_exact_equal"
+            ),
+            "adaptive_init_exact_equal": uniform_metadata.get(
+                "adaptive_init_exact_equal"
+            ),
+        })
     fusion_stats = {
         "events": int(event_count),
         "dropped_events": 0,
@@ -846,17 +1014,29 @@ def train_continuous_relation_fusion(
             None if residual_alpha is None else float(residual_alpha)
         ),
         "attention_mode": (
-            "uniform"
-            if bool(uniform_attention)
+            "uniform_init_frozen_projection_adaptive"
+            if bool(uniform_init)
             else (
-                "residual_adaptive"
-                if residual_alpha is not None
-                else "adaptive"
+                "uniform"
+                if bool(uniform_attention)
+                else (
+                    "residual_adaptive"
+                    if residual_alpha is not None
+                    else "adaptive"
+                )
             )
         ),
         "view_masking": view_masking,
         "continuous_supervision": continuous_summary,
     }
+    if bool(uniform_init):
+        fusion_stats.update(uniform_metadata)
+        fusion_stats["uniform_init"] = True
+        fusion_stats["freeze_projections"] = bool(freeze_projections)
+        fusion_stats["uniform_reference_phase1_epochs"] = int(epochs)
+        fusion_stats["uniform_reference_phase1_updates"] = int(
+            schedule["total_updates"]
+        )
     return {
         "coords": coords,
         "valid": valid_mask,
@@ -1674,6 +1854,36 @@ def generate_target_from_repo(
             raise RuntimeError(
                 "Stage5: continuous relation support item invalid for structural input"
             )
+        uniform_init_value = bool(spec_view_config.get("uniform_init", False))
+        freeze_projections_value = bool(
+            spec_view_config.get("freeze_projections", False)
+        )
+        uniform_reference_coords = None
+        uniform_reference_valid = None
+        uniform_reference_path = None
+        uniform_reference_sha256 = None
+        if uniform_init_value:
+            uniform_reference_file = repo / UNIFORM_REFERENCE_REL
+            if not uniform_reference_file.is_file():
+                raise FileNotFoundError(
+                    f"Stage5: frozen G_uniform reference target missing: "
+                    f"{uniform_reference_file}"
+                )
+            uniform_reference_path = str(UNIFORM_REFERENCE_REL)
+            uniform_reference_sha256 = sha256_file(uniform_reference_file)
+            uniform_reference_manifest = uniform_reference_file.with_name("manifest.json")
+            if uniform_reference_manifest.is_file():
+                ref_manifest = json.loads(
+                    uniform_reference_manifest.read_text(encoding="utf-8")
+                )
+                expected_ref_sha = (ref_manifest.get("target") or {}).get("sha256")
+                if expected_ref_sha and expected_ref_sha != uniform_reference_sha256:
+                    raise RuntimeError(
+                        "Stage5: frozen G_uniform target sha256 disagrees with its manifest"
+                    )
+            with np.load(uniform_reference_file, allow_pickle=False) as ref:
+                uniform_reference_coords = np.asarray(ref["coords"], dtype=np.float32)
+                uniform_reference_valid = np.asarray(ref["valid"], dtype=bool)
         relation_result = train_continuous_relation_fusion(
             view_list,
             mask_list,
@@ -1685,6 +1895,12 @@ def generate_target_from_repo(
                 spec_view_config.get("projection_normalize", False)
             ),
             residual_alpha=spec_view_config.get("residual_alpha"),
+            uniform_init=uniform_init_value,
+            freeze_projections=freeze_projections_value,
+            uniform_reference_coords=uniform_reference_coords,
+            uniform_reference_valid=uniform_reference_valid,
+            uniform_reference_path=uniform_reference_path,
+            uniform_reference_sha256=uniform_reference_sha256,
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -1743,6 +1959,10 @@ def generate_target_from_repo(
                     spec_view_config.get("projection_normalize", False)
                 ),
                 "residual_alpha": spec_view_config.get("residual_alpha"),
+                "uniform_init": uniform_init_value,
+                "freeze_projections": freeze_projections_value,
+                "uniform_reference_target_path": uniform_reference_path,
+                "uniform_reference_target_sha256": uniform_reference_sha256,
                 "attention_scorers_frozen": bool(
                     spec_view_config["uniform_attention"]
                 ),
