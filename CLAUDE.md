@@ -397,6 +397,14 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
     - **数据收集/诊断**：使用 `stage5` MCP（`stage5_collect` 等）。
     上述 MCP 编号与仓库历史目录名（`stage2_RQ-VAE`、`stage3_T5Train` 等）解耦；任何绕过对应 MCP 直接生成或启动的结果不得作为正式证据。MCP 未加载时先执行 `/mcp reload` 或重启 omp，不得以未加载为由绕过 MCP。
 
+## 19a. 动态词表(2026-12-21 owner 指令)
+
+106. **Stage4 恢复动态词表机制。** 禁止使用固定 unified vocab/EOS 常量；每个实验组根据自身 SID 文件自动确定
+    `max_sid_token = max(raw_sid + 1)`，并据此派生 `semantic_vocab_size=max_sid_token`、
+    `base_user_token=semantic_vocab_size+1`、`eos_token_id=base_user_token+n_user_tokens`、
+    `vocab_size=eos_token_id+1`。不同 SID 允许拥有不同词表大小；禁止截断 SID、禁止用固定上界挤压低码组、
+    禁止为对齐单一词表而重训只作形式一致性的对照。该规则覆盖旧 §19/#1206 中的统一固定 layout 要求。
+
 ## 附录 A:已废止条款
 
 保留编号以便对照历史引用;**全文见 git 历史**(`9ba91c7b^`、`f47caa01^` 等被引用提交之前的版本)。

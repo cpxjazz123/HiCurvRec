@@ -20,6 +20,15 @@ ARMS = {
     "G2": "TIGER_2018_motifgraphsid_G2_rq",
     "G1_G2": "TIGER_2018_motifgraphsid_G1_G2_rq",
 }
+EXPECTED_LAYOUT = {
+    "G_full": (790, 789),
+    "G_uniform": (791, 790),
+    "G": (784, 783),
+    "G1_uniform": (793, 792),
+    "G1": (782, 781),
+    "G2": (791, 790),
+    "G1_G2": (786, 785),
+}
 EXPECTED_SID = {
     "G_full": "0ffca231021d867823a2b6f40e2febbdefb7a27ca80bb5ab409681e9249e131a",
     "G_uniform": "7a67459e16696e500bc3df5911ffaaf65889e48d555199b07095a4cb772d6fb0",
@@ -45,7 +54,8 @@ def latest_test_final(name: str) -> tuple[Path, dict]:
         except Exception:
             continue
         cfg = data.get("stage3_input_config") or {}
-        if int(cfg.get("vocab_size", -1)) != 793 or int(cfg.get("eos_token_id", -1)) != 792:
+        expected_vocab, expected_eos = EXPECTED_LAYOUT[name]
+        if int(cfg.get("vocab_size", -1)) != expected_vocab or int(cfg.get("eos_token_id", -1)) != expected_eos:
             continue
         if data.get("sid_sha256") != EXPECTED_SID[name]:
             continue
