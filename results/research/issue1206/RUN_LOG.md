@@ -16,4 +16,10 @@
 - Four candidate trees copied from `stage2_RQ-VAE/baseline/TIGER_2018_motifgraphsid_G_continuous_rq` with only ARM_NAME/target binding changes; candidate tests: each 18 passed.
 - Public-infra fingerprint `INFRA_PRE_DISPATCH.sha256` matches `INFRA_START.sha256`.
 - Next: commit trees/targets/pre-dispatch evidence, then start formal Stage3 SID runs via `stage3_start` for four arms.
-- Next: commit mechanism/tests, verify frozen full-view equivalence, then generate four targets via Stage2 MCP with verify_repeat.
+- Formal Stage3 SID runs completed via `stage3_start` (4-card, 1000 epochs, seed 42):
+  - G1_uniform: run_id `stage2_3f6d6513dca14ad99147617863b03edd`, SID sha256 `9285d3372389fd427637fb80aa87db8005d92bd2408d0039a701774e50f3998f`, L3 collision 0.030236, L1 hard ER 0.856693, raw SID max col4=789 (max token 790).
+  - G1: run_id `stage2_ffc459c52e2c4cec82c37d0940aec09e`, SID sha256 `f5b41811614e546d9413e8fb9f0f2295cb296be8d58dd18c6d346d5242300269`, L3 collision 0.024693, L1 hard ER 0.872275, raw max col4=778.
+  - G2: run_id `stage2_6872f097f0e044a7bd76fa51781ea674`, SID sha256 `bab8051366b1a17f07a628128b60806862b54047f865068edb2c3ca5ff8bfd09`, L3 collision 0.022173, L1 hard ER 0.863192, raw max col4=787.
+  - G1_G2: run_id `stage2_cfdd5c8b63be4fa982f29312fa79e0fc`, SID sha256 `fcc7bf900862fc7f00f3087f62de8f60ad3cd65c8276870c23e89fb73c7f7b2f`, L3 collision 0.031344, L1 hard ER 0.841515, raw max col4=782.
+- Layout legality issue: fixed layout `semantic=788/base_user=789/eos=790/vocab=791` supports max raw 787; G1_uniform raw 789/max_token 790 exceeds it. Per issue instruction, no truncation and no single-arm expansion: expanded shared Stage4 layout to `semantic=790/base_user=791/eos=792/vocab=793`; `test_fixed_token_layout.py` 2 passed. Comparable G_full/G_uniform/G and all four new arms will be run under this common layout in Stage4.
+- Structural diagnostics/fusion diagnostics, Stage4 T5 runs, per-sample dump, Stage5 diagnostics, and report remain.
