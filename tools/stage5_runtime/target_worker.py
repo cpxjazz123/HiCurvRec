@@ -69,6 +69,8 @@ SUPPORTED_SPECS = {
     "g3": "G3",
     "G4": "G4",
     "g4": "G4",
+    "G5": "G5",
+    "g5": "G5",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -135,6 +137,12 @@ CONTINUOUS_SPEC_VIEWS = {
         "residual_alpha": 0.5,
         "uniform_init": True,
         "freeze_projections": True,
+    },
+    "G5": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": False,
     },
 }
 CACHE_KEY_BY_VIEW = {
@@ -902,7 +910,7 @@ def train_continuous_relation_fusion(
             )
         projection_before = [p.detach().clone() for p in fusion.projections.parameters()]
         for parameter in fusion.projections.parameters():
-            parameter.requires_grad_(False)
+            parameter.requires_grad_(not bool(freeze_projections))
         for scorer in fusion.scorers:
             with torch.no_grad():
                 scorer.weight.zero_()
@@ -924,7 +932,7 @@ def train_continuous_relation_fusion(
             for p, before in zip(fusion.projections.parameters(), projection_before)
         ))
         uniform_metadata["projection_weights_unchanged"] = projection_weights_unchanged
-        if not projection_weights_unchanged:
+        if bool(freeze_projections) and not projection_weights_unchanged:
             raise RuntimeError("Stage5: frozen uniform projections changed during attention training")
     else:
         if bool(uniform_attention):
@@ -1034,14 +1042,18 @@ def train_continuous_relation_fusion(
         ),
         "attention_mode": (
             "uniform_init_frozen_projection_adaptive"
-            if bool(uniform_init)
+            if bool(uniform_init) and bool(freeze_projections)
             else (
-                "uniform"
-                if bool(uniform_attention)
+                "uniform_init_joint_adaptive"
+                if bool(uniform_init)
                 else (
-                    "residual_adaptive"
-                    if residual_alpha is not None
-                    else "adaptive"
+                    "uniform"
+                    if bool(uniform_attention)
+                    else (
+                        "residual_adaptive"
+                        if residual_alpha is not None
+                        else "adaptive"
+                    )
                 )
             )
         ),

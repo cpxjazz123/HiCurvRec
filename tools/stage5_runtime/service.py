@@ -53,6 +53,8 @@ SUPPORTED_SPECS = {
     "g3": "G3",
     "G4": "G4",
     "g4": "G4",
+    "G5": "G5",
+    "g5": "G5",
 }
 WORKER = Path(__file__).with_name("target_worker.py")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -470,6 +472,7 @@ TOOLS = {
         "G3 (adaptive fusion warm-started from frozen G_uniform projections: "
         "projections frozen, only attention scorers trained), "
         "G4 (G3 plus residual alpha=0.5 uniform anchor on attention weights), "
+        "G5 (uniform-init joint projection+attention co-adaptation; projections unfrozen), "
         "G_full/G_p4/G_k13/G_c4/G_uniform (RQ2 continuous supervision on one "
         "structural view or uniform three-view fusion). "
         "Optional verify_repeat runs "
