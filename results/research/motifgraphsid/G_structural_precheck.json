@@ -1,0 +1,104 @@
+{
+  "schema": "genrec.motifgraphsid.continuous_struct_eval/1",
+  "valid_reference": {
+    "split": "valid",
+    "support_min": 10,
+    "n_items": 3687,
+    "pair_sample_seed": 0,
+    "n_pairs": 199951,
+    "jsd": "base-e JSD distance via dense_probability_rows + js_distance_matrix"
+  },
+  "test_same_anchor_reference": {
+    "split": "test",
+    "n_items": 4307,
+    "pool_size": 32768,
+    "sample_seed": 42,
+    "per_class_per_level": 512
+  },
+  "target_geometry": {
+    "control": {
+      "effective_rank": 25.313950894340493,
+      "mean_pairwise_cos": 0.11481121927499771,
+      "target_path": "results/research/motifgraphsid/stage5_targets/v3_repeat_1/target.npz"
+    },
+    "E": {
+      "effective_rank": 3.0253776890279735,
+      "mean_pairwise_cos": 0.14759215712547302,
+      "target_path": "results/research/motifgraphsid/stage5_targets/v3_E_relation/target.npz"
+    },
+    "F": {
+      "effective_rank": 3.3073072592355666,
+      "mean_pairwise_cos": 0.17863647639751434,
+      "target_path": "results/research/motifgraphsid/stage5_targets/v3_F_same_anchor/target.npz"
+    },
+    "G": {
+      "effective_rank": 27.854295333515704,
+      "mean_pairwise_cos": 0.10666868090629578,
+      "target_path": "results/research/motifgraphsid/stage5_targets/v3_G_continuous/target.npz"
+    }
+  },
+  "valid_jsd_fidelity": {
+    "control": {
+      "top10_overlap_vs_valid_jsd": 0.051206943314347705,
+      "pearson_target_distance_vs_valid_jsd": 0.26541388011336925,
+      "spearman_target_distance_vs_valid_jsd": 0.18287935924718987
+    },
+    "E": {
+      "top10_overlap_vs_valid_jsd": 0.03298074315161378,
+      "pearson_target_distance_vs_valid_jsd": 0.2614975081589892,
+      "spearman_target_distance_vs_valid_jsd": 0.20645789300819656
+    },
+    "F": {
+      "top10_overlap_vs_valid_jsd": 0.029997287767832927,
+      "pearson_target_distance_vs_valid_jsd": 0.26778166819000615,
+      "spearman_target_distance_vs_valid_jsd": 0.22011760124667626
+    },
+    "G": {
+      "top10_overlap_vs_valid_jsd": 0.0536750745863846,
+      "pearson_target_distance_vs_valid_jsd": 0.46146853137958666,
+      "spearman_target_distance_vs_valid_jsd": 0.34232169599257584
+    }
+  },
+  "test_same_anchor_order": {
+    "control": {
+      "joint_fine_lt_coarse_lt_inter": 0.326171875,
+      "fine_lt_coarse": 0.61328125,
+      "coarse_lt_inter": 0.632421875,
+      "mean_distance": {
+        "fine": 1.1414687592642832,
+        "coarse": 1.2151047211923536,
+        "inter": 1.316331687424854
+      }
+    },
+    "E": {
+      "joint_fine_lt_coarse_lt_inter": 0.333984375,
+      "fine_lt_coarse": 0.59140625,
+      "coarse_lt_inter": 0.660546875,
+      "mean_distance": {
+        "fine": 0.7348401918699297,
+        "coarse": 0.846330541695173,
+        "inter": 1.1717613756296135
+      }
+    },
+    "F": {
+      "joint_fine_lt_coarse_lt_inter": 0.347265625,
+      "fine_lt_coarse": 0.59296875,
+      "coarse_lt_inter": 0.683203125,
+      "mean_distance": {
+        "fine": 0.6801880314461657,
+        "coarse": 0.796077411711823,
+        "inter": 1.1240672821721602
+      }
+    },
+    "G": {
+      "joint_fine_lt_coarse_lt_inter": 0.37265625,
+      "fine_lt_coarse": 0.6375,
+      "coarse_lt_inter": 0.66328125,
+      "mean_distance": {
+        "fine": 1.094653621064025,
+        "coarse": 1.1845761038339078,
+        "inter": 1.2941633227931908
+      }
+    }
+  }
+}
