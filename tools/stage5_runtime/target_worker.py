@@ -81,6 +81,8 @@ SUPPORTED_SPECS = {
     "g9": "G9",
     "G10": "G10",
     "g10": "G10",
+    "G11": "G11",
+    "g11": "G11",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -201,6 +203,17 @@ CONTINUOUS_SPEC_VIEWS = {
         "combine_global_correlation": True,
         "center_logits_per_view": True,
     },
+    "G11": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+        "local_neighbor_k": 10,
+        "local_neighbor_temperature": 1.0,
+        "combine_global_correlation": True,
+        "attention_kl_weight": 1.0,
+        "support_gated_attention": True,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -240,6 +253,9 @@ def continuous_spec_view_config(spec: str) -> dict:
         ),
         "center_logits_per_view": bool(
             config.get("center_logits_per_view", False)
+        ),
+        "support_gated_attention": bool(
+            config.get("support_gated_attention", False)
         ),
     }
 
@@ -500,6 +516,7 @@ class Stage5ViewFusion(M.ViewFusion):
         projection_normalize: bool = False,
         residual_alpha: float | None = None,
         center_logits_per_view: bool = False,
+        support_rows: torch.Tensor | None = None,
     ) -> None:
         if residual_alpha is not None:
             alpha = float(residual_alpha)
@@ -517,6 +534,11 @@ class Stage5ViewFusion(M.ViewFusion):
         self.projection_normalize = bool(projection_normalize)
         self.residual_alpha = alpha
         self.center_logits_per_view = bool(center_logits_per_view)
+        self.support_rows = (
+            None
+            if support_rows is None
+            else support_rows.detach().clone().to(dtype=torch.bool)
+        )
 
     def decompose(self, views, valid) -> dict:
         if len(views) != self.num_views or len(valid) != self.num_views:
@@ -572,6 +594,17 @@ class Stage5ViewFusion(M.ViewFusion):
             attention / denominator,
             torch.zeros_like(attention),
         )
+        if self.support_rows is not None:
+            rows = self.support_rows.to(device=attention.device, dtype=torch.bool)
+            if rows.numel() < attention.shape[0]:
+                raise ValueError("support_rows length is smaller than item count")
+            rows = rows[: attention.shape[0]]
+            mask_float = mask.to(attention.dtype)
+            count = mask_float.sum(dim=1, keepdim=True).clamp_min(1.0)
+            uniform_attention = (mask_float / count) * has_any.unsqueeze(-1).to(attention.dtype)
+            attention = torch.where(
+                rows.unsqueeze(-1), attention, uniform_attention
+            )
         if self.residual_alpha is not None:
             mask_float = mask.to(attention.dtype)
             count = mask_float.sum(dim=1, keepdim=True).clamp_min(1.0)
@@ -1053,6 +1086,7 @@ def train_continuous_relation_fusion(
     global_attention: bool = False,
     attention_kl_weight: float = 0.0,
     center_logits_per_view: bool = False,
+    support_gated_attention: bool = False,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -1121,6 +1155,15 @@ def train_continuous_relation_fusion(
         if bool(global_attention):
             raise ValueError(
                 "Stage5: center_logits_per_view is incompatible with global_attention"
+            )
+    if bool(support_gated_attention):
+        if not bool(uniform_init) or not bool(freeze_projections):
+            raise ValueError(
+                "Stage5: support_gated_attention requires uniform_init and freeze_projections"
+            )
+        if bool(global_attention):
+            raise ValueError(
+                "Stage5: support_gated_attention is incompatible with global_attention"
             )
     local_positive_mask_np = None
     local_positive_mask_t = None
@@ -1231,12 +1274,20 @@ def train_continuous_relation_fusion(
             residual_alpha is not None
             or float(attention_kl_weight) > 0.0
             or bool(center_logits_per_view)
+            or bool(support_gated_attention)
         ):
+            support_rows = None
+            if bool(support_gated_attention):
+                support_rows = torch.zeros(
+                    item_count, dtype=torch.bool, device=device_obj
+                )
+                support_rows[relation_ids_t] = True
             adaptive_fusion = Stage5ViewFusion(
                 num_views=len(views),
                 projection_normalize=bool(projection_normalize),
                 residual_alpha=residual_alpha,
                 center_logits_per_view=bool(center_logits_per_view),
+                support_rows=support_rows,
             ).to(device_obj)
             adaptive_fusion.load_state_dict(fusion.state_dict())
             fusion = adaptive_fusion
@@ -1407,6 +1458,12 @@ def train_continuous_relation_fusion(
             + " ; attention scorer logits are mean-centered per view over "
             "valid items before masked softmax"
         )
+    if bool(support_gated_attention):
+        definition = (
+            definition
+            + " ; adaptive attention applies only to relation-support items, "
+            "non-support items use uniform available-view weights"
+        )
     objective = (
         "global_plus_normalized_local_neighbor_contrastive"
         if local_positive_mask_np is not None
@@ -1462,6 +1519,7 @@ def train_continuous_relation_fusion(
             None if last_kl is None else float(last_kl)
         ),
         "center_logits_per_view": bool(center_logits_per_view),
+        "support_gated_attention": bool(support_gated_attention),
         "positive_pair_fraction": float(
             (sim > 1e-6)[np.triu_indices(int(relation_ids.size), 1)].mean()
         ),
@@ -1516,6 +1574,7 @@ def train_continuous_relation_fusion(
             None if last_kl is None else float(last_kl)
         ),
         "center_logits_per_view": bool(center_logits_per_view),
+        "support_gated_attention": bool(support_gated_attention),
         "local_neighbor_k": (
             None if local_neighbor_k is None else int(local_neighbor_k)
         ),
@@ -1884,6 +1943,9 @@ def attention_diagnostics(
         "global_attention": global_attention,
         "attention_scope": attention_scope,
         "global_logits": global_logits_summary,
+        "support_gated_attention": getattr(
+            fusion, "support_rows", None
+        ) is not None,
     }
 
 
@@ -2430,6 +2492,9 @@ def generate_target_from_repo(
         center_logits_per_view_value = bool(
             spec_view_config.get("center_logits_per_view", False)
         )
+        support_gated_attention_value = bool(
+            spec_view_config.get("support_gated_attention", False)
+        )
         uniform_reference_coords = None
         uniform_reference_valid = None
         uniform_reference_path = None
@@ -2479,6 +2544,7 @@ def generate_target_from_repo(
             global_attention=global_attention_value,
             attention_kl_weight=attention_kl_weight_value,
             center_logits_per_view=center_logits_per_view_value,
+            support_gated_attention=support_gated_attention_value,
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -2549,6 +2615,7 @@ def generate_target_from_repo(
                 "global_attention": global_attention_value,
                 "attention_kl_weight": attention_kl_weight_value,
                 "center_logits_per_view": center_logits_per_view_value,
+                "support_gated_attention": support_gated_attention_value,
                 "uniform_reference_target_path": uniform_reference_path,
                 "uniform_reference_target_sha256": uniform_reference_sha256,
                 "attention_scorers_frozen": bool(

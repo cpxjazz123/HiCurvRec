@@ -32,7 +32,7 @@ def _tensors(raw, masks):
 
 
 def test_new_specs_are_registered_with_expected_mechanisms() -> None:
-    for spec in ("G1_uniform", "G1", "G2", "G1_G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"):
+    for spec in ("G1_uniform", "G1", "G2", "G1_G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11"):
         assert service.SUPPORTED_SPECS[spec] == spec
         assert target_worker.SUPPORTED_SPECS[spec] == spec
         assert service._normalize_spec(spec) == (spec, spec)
@@ -49,6 +49,7 @@ def test_new_specs_are_registered_with_expected_mechanisms() -> None:
         "G8": (False, False, None, True, True),
         "G9": (False, False, None, True, True),
         "G10": (False, False, None, True, True),
+        "G11": (False, False, None, True, True),
     }
     for spec, (projection_normalize, uniform, alpha, uniform_init, freeze_projections) in expected.items():
         cfg = target_worker.continuous_spec_view_config(spec)
@@ -58,11 +59,12 @@ def test_new_specs_are_registered_with_expected_mechanisms() -> None:
         assert cfg["residual_alpha"] == alpha
         assert cfg["uniform_init"] is uniform_init
         assert cfg["freeze_projections"] is freeze_projections
-        assert cfg["local_neighbor_k"] == (10 if spec in ("G6", "G7", "G8", "G9", "G10") else None)
-        assert cfg["combine_global_correlation"] is (spec in ("G7", "G8", "G9", "G10"))
+        assert cfg["local_neighbor_k"] == (10 if spec in ("G6", "G7", "G8", "G9", "G10", "G11") else None)
+        assert cfg["combine_global_correlation"] is (spec in ("G7", "G8", "G9", "G10", "G11"))
         assert cfg["global_attention"] is (spec == "G8")
-        assert cfg["attention_kl_weight"] == (1.0 if spec == "G9" else 0.0)
+        assert cfg["attention_kl_weight"] == (1.0 if spec in ("G9", "G11") else 0.0)
         assert cfg["center_logits_per_view"] is (spec == "G10")
+        assert cfg["support_gated_attention"] is (spec == "G11")
     for spec in ("G", "G_uniform", "G_full"):
         cfg = target_worker.continuous_spec_view_config(spec)
         assert cfg["projection_normalize"] is False
@@ -653,6 +655,98 @@ def test_g10_training_is_deterministic_and_differs_from_g7() -> None:
     assert fs["relation_loss_objective"] == "global_plus_normalized_local_neighbor_contrastive"
     assert np.array_equal(g10["coords"].view(np.uint32), g10_again["coords"].view(np.uint32))
     assert not np.array_equal(g10["coords"].view(np.uint32), g7["coords"].view(np.uint32))
+
+
+def test_g11_support_gating_forces_uniform_non_support_rows() -> None:
+    rng = np.random.default_rng(101)
+    n = 7
+    views = [
+        torch.tensor(rng.normal(size=(n, 4)), dtype=torch.float32)
+        for _ in range(3)
+    ]
+    masks = [torch.ones(n, dtype=torch.bool) for _ in range(3)]
+    masks[0][2] = False
+    masks[1][4] = False
+    support = torch.tensor([True, True, False, True, False, False, True])
+    fusion = target_worker.Stage5ViewFusion(
+        num_views=3, view_dim=4, fusion_dim=4,
+        projection_normalize=False, residual_alpha=None,
+        support_rows=support,
+    )
+    with torch.no_grad():
+        for index, scorer in enumerate(fusion.scorers):
+            scorer.weight.normal_(mean=0.0, std=0.8)
+            scorer.bias.fill_(float(index + 1))
+    details = fusion.decompose(views, masks)
+    weights = details["weights"].detach()
+    mask = details["masks"].detach()
+    for row in range(n):
+        assert torch.all(weights[row][~mask[row]] == 0.0)
+        if not bool(support[row]):
+            count = int(mask[row].sum().item())
+            if count:
+                expected = mask[row].to(weights.dtype) / float(count)
+                assert torch.allclose(weights[row], expected, atol=1e-7)
+            else:
+                assert torch.all(weights[row] == 0.0)
+    # With non-zero scorers, at least one support row must differ from uniform.
+    assert any(
+        not torch.allclose(weights[row], mask[row].to(weights.dtype) / mask[row].sum().clamp_min(1), atol=1e-6)
+        for row in torch.where(support)[0].tolist()
+    )
+
+
+def test_g11_training_metadata_and_non_support_uniform_weights() -> None:
+    rng = np.random.default_rng(103)
+    n = 12
+    support_ids = np.arange(6, dtype=np.int64)
+    views = [rng.normal(size=(n, 32)).astype(np.float32) for _ in range(3)]
+    valid = [np.ones(n, dtype=bool) for _ in range(3)]
+    base = rng.normal(size=(6, 6)).astype(np.float32)
+    similarity = 0.5 * (base + base.T)
+    similarity = np.clip(similarity, 0.0, 1.0).astype(np.float32)
+    np.fill_diagonal(similarity, 1.0)
+    kwargs = dict(
+        relation_item_ids=support_ids,
+        similarity=similarity,
+        epochs=2, batch_size=2, event_count=6,
+        lr=1e-3, weight_decay=1e-4, seed=42, relation_seed=42, device="cpu",
+    )
+    uniform = target_worker.train_continuous_relation_fusion(
+        views, valid, uniform_attention=True, **kwargs
+    )
+    g11_kwargs = dict(
+        uniform_init=True,
+        freeze_projections=True,
+        local_neighbor_k=5,
+        local_neighbor_temperature=1.0,
+        combine_global_correlation=True,
+        attention_kl_weight=1.0,
+        support_gated_attention=True,
+        uniform_reference_coords=uniform["coords"],
+        uniform_reference_valid=uniform["valid"],
+        uniform_reference_path="synthetic_uniform_target.npz",
+        uniform_reference_sha256="0" * 64,
+    )
+    first = target_worker.train_continuous_relation_fusion(
+        views, valid, **g11_kwargs, **kwargs
+    )
+    second = target_worker.train_continuous_relation_fusion(
+        views, valid, **g11_kwargs, **kwargs
+    )
+    fs = first["fusion_stats"]
+    assert fs["uniform_init"] is True
+    assert fs["freeze_projections"] is True
+    assert fs["attention_kl_weight"] == 1.0
+    assert fs["support_gated_attention"] is True
+    assert fs["uniform_reference_exact_equal"] is True
+    assert fs["adaptive_init_exact_equal"] is True
+    assert fs["projection_weights_unchanged"] is True
+    assert np.array_equal(first["coords"].view(np.uint32), second["coords"].view(np.uint32))
+    non_support = first["attention"]["relation_non_support"]
+    for name in ("P4", "K1,3", "C4"):
+        assert abs(float(non_support[name]["mean"]) - 1.0 / 3.0) < 1e-6
+        assert float(non_support[name]["std"]) < 1e-6
 
 
 def test_g8_global_attention_weights_are_item_shared_and_masked() -> None:

@@ -65,6 +65,8 @@ SUPPORTED_SPECS = {
     "g9": "G9",
     "G10": "G10",
     "g10": "G10",
+    "G11": "G11",
+    "g11": "G11",
 }
 WORKER = Path(__file__).with_name("target_worker.py")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -488,6 +490,7 @@ TOOLS = {
         "G8 (G7 objective with item-shared global view weights instead of per-item scorers), "
         "G9 (G7 objective plus unit-weight KL attention anchor to uniform available views), "
         "G10 (G7 objective with per-view mean-centered attention logits), "
+        "G11 (G9 KL anchor with adaptive attention gated to relation-support items), "
         "G_full/G_p4/G_k13/G_c4/G_uniform (RQ2 continuous supervision on one "
         "structural view or uniform three-view fusion). "
         "Optional verify_repeat runs "
