@@ -33,7 +33,6 @@ pin_deterministic_environment()
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
-import torch.nn.functional as F  # noqa: E402
 
 _V3_TREE = _REPO / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_motifgraphsid_v3_det_rq"
 if str(_V3_TREE) not in sys.path:
@@ -92,7 +91,6 @@ CONTINUOUS_METADATA_SHA256 = (
 CONTINUOUS_MANIFEST_SHA256 = (
     "56f83fbdc40d73b591ed3a03d1c0d3e6678a07a3cde02efd2e911b5ea5f9b313"
 )
-CONTINUOUS_PAIR_SAMPLES = 512 * 3 * 5
 CONTINUOUS_GEOMETRY = "euclidean"
 
 
@@ -274,30 +272,63 @@ def load_continuous_relation_supervision(repo: Path) -> dict:
     }
 
 
-def continuous_pair_cosine_loss(
+def continuous_similarity_statistics(
+    similarity: np.ndarray,
+) -> tuple[float, float]:
+    """Off-diagonal mean and variance of one continuous similarity matrix."""
+    arr = np.asarray(similarity, dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[0] != arr.shape[1] or arr.shape[0] < 2:
+        raise ValueError("similarity must be a square 2-D matrix with n>=2")
+    if not np.allclose(arr, arr.T, atol=1e-6, rtol=0.0):
+        raise ValueError("similarity must be symmetric")
+    n = int(arr.shape[0])
+    diag = np.diag(arr)
+    count = float(n * (n - 1))
+    mean = float((arr.sum() - diag.sum()) / count)
+    second = float(
+        ((arr * arr).sum() - (diag * diag).sum()) / count
+    )
+    variance = max(second - mean * mean, 0.0)
+    return mean, variance
+
+
+def continuous_similarity_correlation_loss(
     coords_ref: torch.Tensor,
-    left: torch.Tensor,
-    right: torch.Tensor,
     target_similarity: torch.Tensor,
+    target_mean: float,
+    target_variance: float,
+    *,
+    eps: float = 1e-8,
 ) -> torch.Tensor:
-    """MSE between unit-vector cosine similarity and continuous target s_ij."""
+    """1 - Pearson correlation between off-diagonal cosines and target s_ij."""
     if coords_ref.ndim != 2:
         raise ValueError("reference coordinates must be 2-D")
-    cosine = (coords_ref[left] * coords_ref[right]).sum(dim=-1)
-    return F.mse_loss(cosine, target_similarity.to(dtype=cosine.dtype))
-
-
-def sample_continuous_pair_indices(
-    n_items: int, rng: np.random.Generator, count: int
-) -> tuple[np.ndarray, np.ndarray]:
-    n_items = int(n_items)
-    count = int(count)
-    if n_items < 2 or count <= 0:
-        raise ValueError("Stage5: continuous pair sampling needs n>=2 and count>0")
-    left = rng.integers(0, n_items, size=count, dtype=np.int64)
-    right = rng.integers(0, n_items - 1, size=count, dtype=np.int64)
-    right = right + (right >= left).astype(np.int64)
-    return left, right
+    n = int(coords_ref.shape[0])
+    if target_similarity.ndim != 2 or target_similarity.shape != (n, n):
+        raise ValueError("target similarity shape must match coordinates")
+    if n < 2:
+        raise ValueError("correlation loss requires at least two items")
+    cosine = coords_ref @ coords_ref.transpose(0, 1)
+    diag_c = torch.diagonal(cosine)
+    diag_s = torch.diagonal(target_similarity)
+    count = float(n * (n - 1))
+    mean_c = (cosine.sum() - diag_c.sum()) / count
+    second_c = (
+        (cosine * cosine).sum() - (diag_c * diag_c).sum()
+    ) / count
+    cross = (
+        (cosine * target_similarity).sum() - (diag_c * diag_s).sum()
+    ) / count
+    var_c = torch.clamp(second_c - mean_c * mean_c, min=0.0)
+    mean_s = torch.as_tensor(
+        float(target_mean), dtype=cosine.dtype, device=cosine.device
+    )
+    var_s = torch.as_tensor(
+        float(target_variance), dtype=cosine.dtype, device=cosine.device
+    )
+    covariance = cross - mean_c * mean_s
+    correlation = covariance / torch.sqrt(var_c * var_s + float(eps))
+    return 1.0 - correlation
 
 
 def train_continuous_relation_fusion(
@@ -306,7 +337,6 @@ def train_continuous_relation_fusion(
     relation_item_ids: np.ndarray,
     similarity: np.ndarray,
     *,
-    pools: dict | None = None,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -316,13 +346,7 @@ def train_continuous_relation_fusion(
     relation_seed: int,
     device: str | torch.device = "cpu",
     log_every: int = 0,
-    pair_samples: int = CONTINUOUS_PAIR_SAMPLES,
 ) -> dict:
-    sample_relation_pairs = None
-    if pools is not None:
-        from tools.research.rq2_multigranularity_geometry import (
-            sample_relation_pairs,
-        )
     seed = int(seed)
     device_obj = torch.device(device)
     torch.use_deterministic_algorithms(True, warn_only=True)
@@ -357,15 +381,14 @@ def train_continuous_relation_fusion(
         relation_ids, dtype=torch.long, device=device_obj
     )
     similarity_t = torch.as_tensor(sim, dtype=torch.float32, device=device_obj)
+    target_mean, target_variance = continuous_similarity_statistics(sim)
     fusion = M.ViewFusion().to(device_obj)
     optimizer = torch.optim.AdamW(
         fusion.parameters(), lr=float(lr), weight_decay=float(weight_decay)
     )
-    relation_rng = np.random.default_rng(int(relation_seed))
     schedule = relation_update_schedule(event_count, batch_size, epochs)
     first_loss = None
     last_loss = None
-    sampled_pairs_per_update = None
     for epoch in range(1, int(epochs) + 1):
         fusion.train()
         epoch_losses = []
@@ -373,36 +396,11 @@ def train_continuous_relation_fusion(
             optimizer.zero_grad(set_to_none=True)
             fused_all, _ = fusion(views_t, valid_t)
             rel_coords = fused_all[relation_ids_t]
-            if sample_relation_pairs is not None:
-                sampled = sample_relation_pairs(
-                    pools,
-                    relation_rng,
-                    per_class=int(RELATION_PAIR_SAMPLES),
-                )
-                left_parts: list[np.ndarray] = []
-                right_parts: list[np.ndarray] = []
-                for level in sorted(sampled):
-                    for name in ("fine", "coarse", "inter"):
-                        pair_left, pair_right = sampled[level][name]
-                        left_parts.append(
-                            np.asarray(pair_left, dtype=np.int64)
-                        )
-                        right_parts.append(
-                            np.asarray(pair_right, dtype=np.int64)
-                        )
-                left = np.concatenate(left_parts)
-                right = np.concatenate(right_parts)
-                sampled_pairs_per_update = int(left.size)
-            else:
-                left, right = sample_continuous_pair_indices(
-                    int(relation_ids.size), relation_rng, int(pair_samples)
-                )
-                sampled_pairs_per_update = int(pair_samples)
-            left_t = torch.as_tensor(left, dtype=torch.long, device=device_obj)
-            right_t = torch.as_tensor(right, dtype=torch.long, device=device_obj)
-            target_t = similarity_t[left_t, right_t]
-            loss = continuous_pair_cosine_loss(
-                rel_coords, left_t, right_t, target_t
+            loss = continuous_similarity_correlation_loss(
+                rel_coords,
+                similarity_t,
+                target_mean,
+                target_variance,
             )
             if not bool(torch.isfinite(loss)):
                 raise RuntimeError(
@@ -434,34 +432,27 @@ def train_continuous_relation_fusion(
     attention = attention_diagnostics(
         fusion, views_t, valid_t, support_item_ids=relation_ids
     )
-    sampling_mode = (
-        "continuous_pair_cosine_pools"
-        if sample_relation_pairs is not None
-        else "continuous_pair_cosine"
-    )
-    sampled_pairs_value = int(sampled_pairs_per_update or pair_samples)
+    sampling_mode = "continuous_full_similarity_correlation"
     definition = (
         "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
-        "MSE(h_i.h_j, s_ij) over balanced fine/coarse/inter relation pools"
-        if sample_relation_pairs is not None
-        else "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
-        "MSE(h_i.h_j, s_ij) over uniformly sampled eligible pairs"
+        "1 - Pearson corr(h_i.h_j, s_ij) over all off-diagonal pairs of "
+        "the 3087 train-support items"
     )
     continuous_summary = {
         "definition": definition,
         "item_count": int(relation_ids.size),
         "sampling_mode": sampling_mode,
-        "sampled_pairs_per_update": int(sampled_pairs_value),
-        "pair_samples_per_update": int(sampled_pairs_value),
-        "pair_samples_per_class_per_level": (
-            int(RELATION_PAIR_SAMPLES)
-            if sample_relation_pairs is not None
-            else None
+        "uses_all_pairs": True,
+        "offdiagonal_pairs": int(
+            relation_ids.size * (relation_ids.size - 1) // 2
         ),
+        "target_mean": float(target_mean),
+        "target_variance": float(target_variance),
         "total_pair_terms": int(
-            sampled_pairs_value * schedule["total_updates"]
+            relation_ids.size * (relation_ids.size - 1) // 2
+            * schedule["total_updates"]
         ),
-        "rng_seed": int(relation_seed),
+        "rng_seed": None,
         "initial_loss": float(first_loss),
         "final_loss": float(last_loss),
         "positive_pair_fraction": float(
@@ -486,13 +477,9 @@ def train_continuous_relation_fusion(
         "relation_supervision": True,
         "relation_loss_only": True,
         "relation_loss_weight": float(RELATION_LOSS_WEIGHT),
-        "relation_pair_samples_per_update": int(sampled_pairs_value),
-        "relation_pair_samples_per_class_per_level": (
-            int(RELATION_PAIR_SAMPLES)
-            if sample_relation_pairs is not None
-            else None
-        ),
-        "relation_rng_seed": int(relation_seed),
+        "relation_pair_samples_per_update": None,
+        "relation_pair_samples_per_class_per_level": None,
+        "relation_rng_seed": None,
         "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
         "candidate_weight_used": False,
         "candidate_weight_decay": 0.0,
@@ -1079,13 +1066,6 @@ def generate_target_from_repo(
     candidate_weight_decay_value = float(M.CANDIDATE_WEIGHT_DECAY)
     if canonical_spec == "G":
         continuous_data = load_continuous_relation_supervision(repo)
-        relation_data = load_relation_supervision_pools(repo)
-        if not np.array_equal(
-            relation_data["item_ids"], continuous_data["item_ids"]
-        ):
-            raise RuntimeError(
-                "Stage5: continuous and discrete relation item ids disagree"
-            )
         relation_ids = np.asarray(
             continuous_data["item_ids"], dtype=np.int64
         )
@@ -1102,7 +1082,6 @@ def generate_target_from_repo(
             mask_list,
             relation_ids,
             continuous_data["similarity"],
-            pools=relation_data["pools"],
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -1131,22 +1110,12 @@ def generate_target_from_repo(
             "geometry": CONTINUOUS_GEOMETRY,
             "ranking_loss": False,
             "relation_loss_only": True,
-            "sampling_mode": "continuous_pair_cosine_pools",
+            "sampling_mode": "continuous_full_similarity_correlation",
             "definition": continuous_data["metadata"].get("definition"),
             "relation_loss_weight": 1.0,
             "grad_clip_norm": float(RELATION_GRAD_CLIP_NORM),
             "support_min": int(RELATION_SUPPORT_MIN),
-            "thresholds": [float(x) for x in RELATION_THRESHOLDS],
-            "pool_size": int(RELATION_POOL_SIZE),
-            "pair_samples_per_class_per_level": int(RELATION_PAIR_SAMPLES),
-            "rng_seed": int(RELATION_RNG_SEED),
-            "pools_path": str(RELATION_POOLS_REL),
-            "pools_sha256": relation_data["pools_sha256"],
-            "relation_metadata_path": str(RELATION_METADATA_REL),
-            "relation_metadata_sha256": relation_data["metadata_sha256"],
-            "relation_manifest_path": str(RELATION_MANIFEST_REL),
-            "relation_manifest_sha256": relation_data["manifest_sha256"],
-            "levels": relation_data["metadata"].get("levels"),
+            "rng_seed": None,
             "source_split": continuous_data["metadata"].get("source_split"),
             "source_sha256": continuous_data["metadata"].get("source_sha256"),
             "similarity_path": str(CONTINUOUS_SUPERVISION_REL),
@@ -1162,11 +1131,7 @@ def generate_target_from_repo(
             "covered_valid_items": covered_valid,
             "total_valid_items": int(valid.sum()),
             "valid_coverage": float(covered_valid / max(int(valid.sum()), 1)),
-            "sampled_pairs_per_update": int(
-                relation_result["continuous_supervision"][
-                    "sampled_pairs_per_update"
-                ]
-            ),
+            "uses_all_pairs": True,
             "continuous_supervision": relation_result["continuous_supervision"],
         }
         candidate_weight_decay_value = 0.0

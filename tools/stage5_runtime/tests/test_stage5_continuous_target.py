@@ -40,28 +40,43 @@ def test_frozen_continuous_supervision_contract() -> None:
     )
 
 
-def test_continuous_pair_cosine_loss_aligns_target_and_backpropagates() -> None:
+def test_continuous_similarity_correlation_loss_is_scale_invariant_and_backpropagates() -> None:
     coords = torch.tensor(
         [
-            [1.0, 0.0, 0.0],
-            [1.0, 0.0, 0.0],
-            [0.0, 1.0, 0.0],
-            [0.0, 0.0, 1.0],
+            [1.0, 0.0, 0.0, 0.0],
+            [0.8, 0.6, 0.0, 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
         ],
         dtype=torch.float32,
         requires_grad=True,
     )
-    left = torch.tensor([0, 0, 1, 2], dtype=torch.long)
-    right = torch.tensor([1, 2, 2, 3], dtype=torch.long)
-    target = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float32)
-    loss = target_worker.continuous_pair_cosine_loss(
-        coords, left, right, target
+    cosine = (coords.detach() @ coords.detach().T).numpy()
+    similarity = np.clip(cosine, 0.0, 1.0).astype(np.float32)
+    mean_s, var_s = target_worker.continuous_similarity_statistics(similarity)
+    loss = target_worker.continuous_similarity_correlation_loss(
+        coords,
+        torch.from_numpy(similarity),
+        mean_s,
+        var_s,
     )
-    assert float(loss.detach()) == 0.0
-    mismatched = target_worker.continuous_pair_cosine_loss(
-        coords, left, right, torch.zeros(4)
+    scaled = np.clip(0.5 * similarity + 0.1, 0.0, 1.0).astype(np.float32)
+    mean_scaled, var_scaled = target_worker.continuous_similarity_statistics(scaled)
+    scaled_loss = target_worker.continuous_similarity_correlation_loss(
+        coords,
+        torch.from_numpy(scaled),
+        mean_scaled,
+        var_scaled,
     )
-    assert float(mismatched.detach()) > 0.0
+    assert abs(float(loss.detach()) - float(scaled_loss.detach())) < 1e-4
+    assert abs(float(loss.detach())) < 1e-4
+    mismatched = target_worker.continuous_similarity_correlation_loss(
+        coords,
+        torch.from_numpy(np.flip(similarity, axis=0).copy()),
+        mean_s,
+        var_s,
+    )
+    assert float(mismatched.detach()) > float(loss.detach())
     mismatched.backward()
     assert coords.grad is not None
     assert float(coords.grad.abs().sum()) > 0.0
@@ -89,7 +104,6 @@ def test_continuous_relation_training_is_deterministic_and_has_no_ranking_loss()
         seed=42,
         relation_seed=42,
         device="cpu",
-        pair_samples=32,
     )
     first = target_worker.train_continuous_relation_fusion(
         views, valids, **kwargs
@@ -106,61 +120,11 @@ def test_continuous_relation_training_is_deterministic_and_has_no_ranking_loss()
     assert first["fusion_stats"]["total_updates"] == 4
     assert first["fusion_stats"]["ranking_loss"] is False
     assert first["fusion_stats"]["relation_supervision"] is True
-    assert first["fusion_stats"]["relation_sampling_mode"] == "continuous_pair_cosine"
+    assert first["fusion_stats"]["relation_sampling_mode"] == (
+        "continuous_full_similarity_correlation"
+    )
     assert first["fusion_stats"]["candidate_weight_used"] is False
     assert "candidate_weight" not in first
     assert "continuous_supervision" in first
     norms = np.linalg.norm(first["coords"][first["valid"]], axis=1)
     assert np.allclose(norms, 1.0, atol=1e-5, rtol=0.0)
-
-
-def test_continuous_relation_training_uses_balanced_relation_pools_when_given() -> None:
-    rng = np.random.default_rng(3)
-    views = [
-        rng.normal(size=(8, 32)).astype(np.float32) for _ in range(3)
-    ]
-    valids = [np.ones(8, dtype=bool) for _ in range(3)]
-    item_ids = np.arange(8, dtype=np.int64)
-    similarity = np.eye(8, dtype=np.float32)
-    pools = {
-        level: {
-            name: (
-                np.asarray([0, 1, 2, 3], dtype=np.int64),
-                np.asarray([1, 2, 3, 4], dtype=np.int64),
-            )
-            for name in ("fine", "coarse", "inter")
-        }
-        for level in (1, 2)
-    }
-    kwargs = dict(
-        relation_item_ids=item_ids,
-        similarity=similarity,
-        pools=pools,
-        epochs=1,
-        batch_size=2,
-        event_count=4,
-        lr=1e-3,
-        weight_decay=1e-4,
-        seed=42,
-        relation_seed=42,
-        device="cpu",
-    )
-    first = target_worker.train_continuous_relation_fusion(
-        views, valids, **kwargs
-    )
-    second = target_worker.train_continuous_relation_fusion(
-        views, valids, **kwargs
-    )
-    assert np.array_equal(
-        first["coords"].view(np.uint32), second["coords"].view(np.uint32)
-    )
-    assert first["fusion_stats"]["relation_sampling_mode"] == (
-        "continuous_pair_cosine_pools"
-    )
-    assert first["fusion_stats"]["relation_pair_samples_per_class_per_level"] == 512
-    assert first["continuous_supervision"]["sampling_mode"] == (
-        "continuous_pair_cosine_pools"
-    )
-    assert first["continuous_supervision"]["sampled_pairs_per_update"] == (
-        2 * 3 * min(512, 4)
-    )

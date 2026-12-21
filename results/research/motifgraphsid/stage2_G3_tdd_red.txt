@@ -1,0 +1,77 @@
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_continuous_similarity_correlation_loss_is_scale_invariant_and_backpropagates _
+
+    def test_continuous_similarity_correlation_loss_is_scale_invariant_and_backpropagates() -> None:
+        coords = torch.tensor(
+            [
+                [1.0, 0.0, 0.0, 0.0],
+                [0.8, 0.6, 0.0, 0.0],
+                [0.0, 1.0, 0.0, 0.0],
+                [0.0, 0.0, 1.0, 0.0],
+            ],
+            dtype=torch.float32,
+            requires_grad=True,
+        )
+        cosine = (coords.detach() @ coords.detach().T).numpy()
+        similarity = np.clip(cosine, 0.0, 1.0).astype(np.float32)
+>       mean_s, var_s = target_worker.continuous_similarity_statistics(similarity)
+E       AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'continuous_similarity_statistics'
+
+tools/stage5_runtime/tests/test_stage5_continuous_target.py:56: AttributeError
+__ test_continuous_relation_training_is_deterministic_and_has_no_ranking_loss __
+
+    def test_continuous_relation_training_is_deterministic_and_has_no_ranking_loss() -> None:
+        rng = np.random.default_rng(0)
+        views = [
+            rng.normal(size=(8, 32)).astype(np.float32) for _ in range(3)
+        ]
+        valids = [np.ones(8, dtype=bool) for _ in range(3)]
+        item_ids = np.arange(8, dtype=np.int64)
+        base = rng.normal(size=(8, 8)).astype(np.float32)
+        similarity = 0.5 * (base + base.T)
+        np.fill_diagonal(similarity, 1.0)
+        similarity = np.clip(similarity, 0.0, 1.0).astype(np.float32)
+        kwargs = dict(
+            relation_item_ids=item_ids,
+            similarity=similarity,
+            epochs=2,
+            batch_size=2,
+            event_count=4,
+            lr=1e-3,
+            weight_decay=1e-4,
+            seed=42,
+            relation_seed=42,
+            device="cpu",
+        )
+        first = target_worker.train_continuous_relation_fusion(
+            views, valids, **kwargs
+        )
+        second = target_worker.train_continuous_relation_fusion(
+            views, valids, **kwargs
+        )
+        assert np.array_equal(
+            first["coords"].view(np.uint32), second["coords"].view(np.uint32)
+        )
+        assert first["coords"].shape == (8, 32)
+        assert first["valid"].shape == (8,)
+        assert first["fusion_stats"]["updates_per_epoch"] == 2
+        assert first["fusion_stats"]["total_updates"] == 4
+        assert first["fusion_stats"]["ranking_loss"] is False
+        assert first["fusion_stats"]["relation_supervision"] is True
+>       assert first["fusion_stats"]["relation_sampling_mode"] == (
+            "continuous_full_similarity_correlation"
+        )
+E       AssertionError: assert 'continuous_pair_cosine' == 'continuous_f...y_correlation'
+E         
+E         - continuous_full_similarity_correlation
+E         + continuous_pair_cosine
+
+tools/stage5_runtime/tests/test_stage5_continuous_target.py:123: AssertionError
+=========================== short test summary info ============================
+FAILED tools/stage5_runtime/tests/test_stage5_continuous_target.py::test_continuous_similarity_correlation_loss_is_scale_invariant_and_backpropagates - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'continuous_similarity_statistics'
+FAILED tools/stage5_runtime/tests/test_stage5_continuous_target.py::test_continuous_relation_training_is_deterministic_and_has_no_ranking_loss - AssertionError: assert 'continuous_pair_cosine' == 'continuous_f...y_correlation'
+  
+  - continuous_full_similarity_correlation
+  + continuous_pair_cosine
+2 failed, 2 passed in 6.35s
