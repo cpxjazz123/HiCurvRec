@@ -2,6 +2,7 @@
 {{previous_context}}
 本轮研究主题：**在现有 MotifGraphSID v3 基础上迭代实现并验证四组固定对照 A–D（欧氏/双曲表示 × 是否加入多粒度关系监督），使正式 Stage3 `test_final` 的 `test_recall@10` 严格满足 `D > C > B > A` 或 `D > B > C > A`**。
 当前唯一有效最优基线：`TIGER_2018_motifgraphsid_v3_rq`，Stage3 test R@10=0.1041095、R@5=0.0836428、NDCG@10=0.0759519；见 `results/research/motifgraphsid/STAGE3_RESULT_v3.json` 与 `STAGE3_RESULT_v4.json`/`STAGE3_RESULT_v5.json`。v4（读出去归一化）和 v5（结构化候选先验）均已相对 v3 回退并被拒绝；不要再用欧氏 target 尺度或候选参数化做小修小补。请始终以磁盘上的最新结果 JSON、代码和测试为准。
+**双曲迭代复制基线（2026-12-21 owner 指令）：今后进行双曲方向迭代/新建候选树时，唯一复制起点固定为 `stage2_RQ-VAE/baseline/TIGER_2018_motifgraphsid_G_continuous_rq`（只读），不得从 `baseline/TIGER_2018_base_rq`、`baseline/TIGER_2018_beh_rq` 或其他候选树复制（§19b1）。**
 
 **A 组固定基线（2026-12-21 owner 指令）：A 组是基础对照，当前已有正式数据即可复用，从现在起及后续迭代均不再启动 A 组的 Stage2 或 Stage3。固定复用 A 组已有正式结果：arm `TIGER_2018_motifgraphsid_rq3mg_A_rq`，target `results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz`，Stage2 run_id `stage2_56d6cc2e81b9478e8c6f2a591f14d5ff`，SID sha256 `6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c`，Stage3 test R@10=0.09962861295010496；完整证据见 `results/research/rq3_multigranularity_exp3/STAGE3_RESULTS.json`。除非用户明确要求重跑 A，否则不得重跑 A。**
 
