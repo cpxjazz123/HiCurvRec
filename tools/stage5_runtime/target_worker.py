@@ -83,6 +83,8 @@ SUPPORTED_SPECS = {
     "g10": "G10",
     "G11": "G11",
     "g11": "G11",
+    "G12": "G12",
+    "g12": "G12",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -214,6 +216,17 @@ CONTINUOUS_SPEC_VIEWS = {
         "attention_kl_weight": 1.0,
         "support_gated_attention": True,
     },
+    "G12": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+        "local_neighbor_k": 10,
+        "local_neighbor_temperature": 1.0,
+        "combine_global_correlation": True,
+        "attention_kl_weight": 1.0,
+        "kl_anchor_support_only": True,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -256,6 +269,9 @@ def continuous_spec_view_config(spec: str) -> dict:
         ),
         "support_gated_attention": bool(
             config.get("support_gated_attention", False)
+        ),
+        "kl_anchor_support_only": bool(
+            config.get("kl_anchor_support_only", False)
         ),
     }
 
@@ -920,8 +936,10 @@ def local_neighbor_contrastive_loss(
     return (log_den - log_num).mean()
 
 
-def attention_uniform_kl_penalty(fusion, views, valid) -> torch.Tensor:
-    """Mean KL(uniform_available || attention) over items with any view."""
+def attention_uniform_kl_penalty(
+    fusion, views, valid, row_mask: torch.Tensor | None = None
+) -> torch.Tensor:
+    """Mean KL(uniform_available || attention) over active valid rows."""
     details = fusion.decompose(views, valid)
     attention = details["attention"]
     mask = details["masks"]
@@ -940,8 +958,14 @@ def attention_uniform_kl_penalty(fusion, views, valid) -> torch.Tensor:
         torch.zeros_like(attention),
     )
     row_kl = (uniform * (log_uniform - log_attention)).sum(dim=1)
-    row_kl = torch.where(has_any, row_kl, torch.zeros_like(row_kl))
-    denominator = has_any.to(attention.dtype).sum().clamp_min(1.0)
+    active = has_any
+    if row_mask is not None:
+        rows = row_mask.to(device=attention.device, dtype=torch.bool)
+        if rows.numel() < attention.shape[0]:
+            raise ValueError("KL row_mask length is smaller than item count")
+        active = has_any & rows[: attention.shape[0]]
+    row_kl = torch.where(active, row_kl, torch.zeros_like(row_kl))
+    denominator = active.to(attention.dtype).sum().clamp_min(1.0)
     return row_kl.sum() / denominator
 
 
@@ -989,6 +1013,7 @@ def _run_continuous_fusion_updates(
     local_neighbor_temperature: float = 1.0,
     combine_global_correlation: bool = False,
     attention_kl_weight: float = 0.0,
+    kl_anchor_rows: torch.Tensor | None = None,
     epochs: int,
     log_every: int = 0,
     log_tag: str = "continuous-relation-fusion",
@@ -1030,7 +1055,7 @@ def _run_continuous_fusion_updates(
                 )
             if float(attention_kl_weight) > 0.0:
                 kl_penalty = attention_uniform_kl_penalty(
-                    fusion, views_t, valid_t
+                    fusion, views_t, valid_t, row_mask=kl_anchor_rows
                 )
                 loss = loss + float(attention_kl_weight) * kl_penalty
                 epoch_kls.append(
@@ -1087,6 +1112,7 @@ def train_continuous_relation_fusion(
     attention_kl_weight: float = 0.0,
     center_logits_per_view: bool = False,
     support_gated_attention: bool = False,
+    kl_anchor_support_only: bool = False,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -1165,6 +1191,10 @@ def train_continuous_relation_fusion(
             raise ValueError(
                 "Stage5: support_gated_attention is incompatible with global_attention"
             )
+    if bool(kl_anchor_support_only) and float(attention_kl_weight) <= 0.0:
+        raise ValueError(
+            "Stage5: kl_anchor_support_only requires attention_kl_weight > 0"
+        )
     local_positive_mask_np = None
     local_positive_mask_t = None
     if local_neighbor_k is not None:
@@ -1201,6 +1231,12 @@ def train_continuous_relation_fusion(
     else:
         fusion = M.ViewFusion(num_views=len(views)).to(device_obj)
     schedule = relation_update_schedule(event_count, batch_size, epochs)
+    support_rows = None
+    if bool(support_gated_attention) or bool(kl_anchor_support_only):
+        support_rows = torch.zeros(
+            item_count, dtype=torch.bool, device=device_obj
+        )
+        support_rows[relation_ids_t] = True
     uniform_metadata = {
         "uniform_init": bool(uniform_init),
         "freeze_projections": bool(freeze_projections),
@@ -1276,12 +1312,6 @@ def train_continuous_relation_fusion(
             or bool(center_logits_per_view)
             or bool(support_gated_attention)
         ):
-            support_rows = None
-            if bool(support_gated_attention):
-                support_rows = torch.zeros(
-                    item_count, dtype=torch.bool, device=device_obj
-                )
-                support_rows[relation_ids_t] = True
             adaptive_fusion = Stage5ViewFusion(
                 num_views=len(views),
                 projection_normalize=bool(projection_normalize),
@@ -1356,6 +1386,9 @@ def train_continuous_relation_fusion(
                 local_neighbor_temperature=float(local_neighbor_temperature),
                 combine_global_correlation=bool(combine_global_correlation),
                 attention_kl_weight=float(attention_kl_weight),
+                kl_anchor_rows=(
+                    support_rows if bool(kl_anchor_support_only) else None
+                ),
                 epochs=epochs,
                 log_every=log_every, log_tag="continuous-relation-fusion",
             )
@@ -1383,6 +1416,9 @@ def train_continuous_relation_fusion(
                 local_neighbor_temperature=float(local_neighbor_temperature),
                 combine_global_correlation=bool(combine_global_correlation),
                 attention_kl_weight=float(attention_kl_weight),
+                kl_anchor_rows=(
+                    support_rows if bool(kl_anchor_support_only) else None
+                ),
                 epochs=epochs,
                 log_every=log_every, log_tag="continuous-relation-fusion",
             )
@@ -1464,6 +1500,11 @@ def train_continuous_relation_fusion(
             + " ; adaptive attention applies only to relation-support items, "
             "non-support items use uniform available-view weights"
         )
+    if bool(kl_anchor_support_only):
+        definition = (
+            definition
+            + " ; KL anchor mean is normalized over relation-support valid rows"
+        )
     objective = (
         "global_plus_normalized_local_neighbor_contrastive"
         if local_positive_mask_np is not None
@@ -1520,6 +1561,7 @@ def train_continuous_relation_fusion(
         ),
         "center_logits_per_view": bool(center_logits_per_view),
         "support_gated_attention": bool(support_gated_attention),
+        "kl_anchor_support_only": bool(kl_anchor_support_only),
         "positive_pair_fraction": float(
             (sim > 1e-6)[np.triu_indices(int(relation_ids.size), 1)].mean()
         ),
@@ -1575,6 +1617,7 @@ def train_continuous_relation_fusion(
         ),
         "center_logits_per_view": bool(center_logits_per_view),
         "support_gated_attention": bool(support_gated_attention),
+        "kl_anchor_support_only": bool(kl_anchor_support_only),
         "local_neighbor_k": (
             None if local_neighbor_k is None else int(local_neighbor_k)
         ),
@@ -2495,6 +2538,9 @@ def generate_target_from_repo(
         support_gated_attention_value = bool(
             spec_view_config.get("support_gated_attention", False)
         )
+        kl_anchor_support_only_value = bool(
+            spec_view_config.get("kl_anchor_support_only", False)
+        )
         uniform_reference_coords = None
         uniform_reference_valid = None
         uniform_reference_path = None
@@ -2545,6 +2591,7 @@ def generate_target_from_repo(
             attention_kl_weight=attention_kl_weight_value,
             center_logits_per_view=center_logits_per_view_value,
             support_gated_attention=support_gated_attention_value,
+            kl_anchor_support_only=kl_anchor_support_only_value,
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -2616,6 +2663,7 @@ def generate_target_from_repo(
                 "attention_kl_weight": attention_kl_weight_value,
                 "center_logits_per_view": center_logits_per_view_value,
                 "support_gated_attention": support_gated_attention_value,
+                "kl_anchor_support_only": kl_anchor_support_only_value,
                 "uniform_reference_target_path": uniform_reference_path,
                 "uniform_reference_target_sha256": uniform_reference_sha256,
                 "attention_scorers_frozen": bool(
