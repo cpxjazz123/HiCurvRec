@@ -79,6 +79,8 @@ SUPPORTED_SPECS = {
     "g8": "G8",
     "G9": "G9",
     "g9": "G9",
+    "G10": "G10",
+    "g10": "G10",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -189,6 +191,16 @@ CONTINUOUS_SPEC_VIEWS = {
         "combine_global_correlation": True,
         "attention_kl_weight": 1.0,
     },
+    "G10": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+        "local_neighbor_k": 10,
+        "local_neighbor_temperature": 1.0,
+        "combine_global_correlation": True,
+        "center_logits_per_view": True,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -225,6 +237,9 @@ def continuous_spec_view_config(spec: str) -> dict:
         "global_attention": bool(config.get("global_attention", False)),
         "attention_kl_weight": float(
             config.get("attention_kl_weight", 0.0)
+        ),
+        "center_logits_per_view": bool(
+            config.get("center_logits_per_view", False)
         ),
     }
 
@@ -484,6 +499,7 @@ class Stage5ViewFusion(M.ViewFusion):
         fusion_dim: int = int(M.FUSION_DIM),
         projection_normalize: bool = False,
         residual_alpha: float | None = None,
+        center_logits_per_view: bool = False,
     ) -> None:
         if residual_alpha is not None:
             alpha = float(residual_alpha)
@@ -500,6 +516,7 @@ class Stage5ViewFusion(M.ViewFusion):
         )
         self.projection_normalize = bool(projection_normalize)
         self.residual_alpha = alpha
+        self.center_logits_per_view = bool(center_logits_per_view)
 
     def decompose(self, views, valid) -> dict:
         if len(views) != self.num_views or len(valid) != self.num_views:
@@ -541,6 +558,11 @@ class Stage5ViewFusion(M.ViewFusion):
             dim=1,
         )
         mask = torch.stack(masks, dim=1)
+        if self.center_logits_per_view:
+            mask_float = mask.to(scores.dtype)
+            counts = mask_float.sum(dim=0, keepdim=True).clamp_min(1.0)
+            means = (scores * mask_float).sum(dim=0, keepdim=True) / counts
+            scores = (scores - means) * mask_float
         masked_scores = scores.masked_fill(~mask, float(M.NO_VIEW_LOGIT))
         attention = torch.softmax(masked_scores, dim=1) * mask.to(scores.dtype)
         denominator = attention.sum(dim=1, keepdim=True).clamp_min(1e-12)
@@ -588,6 +610,7 @@ class Stage5ViewFusion(M.ViewFusion):
             "fused": fused,
             "attention": attention,
             "weights": weights,
+            "logits": scores,
             "masks": mask,
             "has_any": has_any,
         }
@@ -667,6 +690,7 @@ class GlobalViewFusion(M.ViewFusion):
             "fused": fused,
             "attention": attention,
             "weights": weights,
+            "logits": scores,
             "masks": mask,
             "has_any": has_any,
         }
@@ -1028,6 +1052,7 @@ def train_continuous_relation_fusion(
     combine_global_correlation: bool = False,
     global_attention: bool = False,
     attention_kl_weight: float = 0.0,
+    center_logits_per_view: bool = False,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -1087,6 +1112,15 @@ def train_continuous_relation_fusion(
         if bool(projection_normalize) or residual_alpha is not None:
             raise ValueError(
                 "Stage5: global_attention requires unnormalized plain projections"
+            )
+    if bool(center_logits_per_view):
+        if not bool(uniform_init) or not bool(freeze_projections):
+            raise ValueError(
+                "Stage5: center_logits_per_view requires uniform_init and freeze_projections"
+            )
+        if bool(global_attention):
+            raise ValueError(
+                "Stage5: center_logits_per_view is incompatible with global_attention"
             )
     local_positive_mask_np = None
     local_positive_mask_t = None
@@ -1193,11 +1227,16 @@ def train_continuous_relation_fusion(
                     f"unexpected={load_result.unexpected_keys}"
                 )
             fusion = adaptive_fusion
-        elif residual_alpha is not None or float(attention_kl_weight) > 0.0:
+        elif (
+            residual_alpha is not None
+            or float(attention_kl_weight) > 0.0
+            or bool(center_logits_per_view)
+        ):
             adaptive_fusion = Stage5ViewFusion(
                 num_views=len(views),
                 projection_normalize=bool(projection_normalize),
                 residual_alpha=residual_alpha,
+                center_logits_per_view=bool(center_logits_per_view),
             ).to(device_obj)
             adaptive_fusion.load_state_dict(fusion.state_dict())
             fusion = adaptive_fusion
@@ -1362,6 +1401,12 @@ def train_continuous_relation_fusion(
             + f" + {float(attention_kl_weight):g} * mean_i "
             "KL(uniform_available || softmax(attention_scores_i))"
         )
+    if bool(center_logits_per_view):
+        definition = (
+            definition
+            + " ; attention scorer logits are mean-centered per view over "
+            "valid items before masked softmax"
+        )
     objective = (
         "global_plus_normalized_local_neighbor_contrastive"
         if local_positive_mask_np is not None
@@ -1416,6 +1461,7 @@ def train_continuous_relation_fusion(
         "attention_kl_final": (
             None if last_kl is None else float(last_kl)
         ),
+        "center_logits_per_view": bool(center_logits_per_view),
         "positive_pair_fraction": float(
             (sim > 1e-6)[np.triu_indices(int(relation_ids.size), 1)].mean()
         ),
@@ -1469,6 +1515,7 @@ def train_continuous_relation_fusion(
         "attention_kl_final": (
             None if last_kl is None else float(last_kl)
         ),
+        "center_logits_per_view": bool(center_logits_per_view),
         "local_neighbor_k": (
             None if local_neighbor_k is None else int(local_neighbor_k)
         ),
@@ -2380,6 +2427,9 @@ def generate_target_from_repo(
         attention_kl_weight_value = float(
             spec_view_config.get("attention_kl_weight", 0.0)
         )
+        center_logits_per_view_value = bool(
+            spec_view_config.get("center_logits_per_view", False)
+        )
         uniform_reference_coords = None
         uniform_reference_valid = None
         uniform_reference_path = None
@@ -2428,6 +2478,7 @@ def generate_target_from_repo(
             combine_global_correlation=combine_global_correlation_value,
             global_attention=global_attention_value,
             attention_kl_weight=attention_kl_weight_value,
+            center_logits_per_view=center_logits_per_view_value,
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -2497,6 +2548,7 @@ def generate_target_from_repo(
                 "combine_global_correlation": combine_global_correlation_value,
                 "global_attention": global_attention_value,
                 "attention_kl_weight": attention_kl_weight_value,
+                "center_logits_per_view": center_logits_per_view_value,
                 "uniform_reference_target_path": uniform_reference_path,
                 "uniform_reference_target_sha256": uniform_reference_sha256,
                 "attention_scorers_frozen": bool(
