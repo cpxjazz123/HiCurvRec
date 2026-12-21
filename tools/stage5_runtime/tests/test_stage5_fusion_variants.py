@@ -31,7 +31,7 @@ def _tensors(raw, masks):
 
 
 def test_new_specs_are_registered_with_expected_mechanisms() -> None:
-    for spec in ("G1_uniform", "G1", "G2", "G1_G2", "G3", "G4", "G5"):
+    for spec in ("G1_uniform", "G1", "G2", "G1_G2", "G3", "G4", "G5", "G6"):
         assert service.SUPPORTED_SPECS[spec] == spec
         assert target_worker.SUPPORTED_SPECS[spec] == spec
         assert service._normalize_spec(spec) == (spec, spec)
@@ -43,6 +43,7 @@ def test_new_specs_are_registered_with_expected_mechanisms() -> None:
         "G3": (False, False, None, True, True),
         "G4": (False, False, 0.5, True, True),
         "G5": (False, False, None, True, False),
+        "G6": (False, False, None, True, True),
     }
     for spec, (projection_normalize, uniform, alpha, uniform_init, freeze_projections) in expected.items():
         cfg = target_worker.continuous_spec_view_config(spec)
@@ -52,6 +53,7 @@ def test_new_specs_are_registered_with_expected_mechanisms() -> None:
         assert cfg["residual_alpha"] == alpha
         assert cfg["uniform_init"] is uniform_init
         assert cfg["freeze_projections"] is freeze_projections
+        assert cfg["local_neighbor_k"] == (10 if spec == "G6" else None)
     for spec in ("G", "G_uniform", "G_full"):
         cfg = target_worker.continuous_spec_view_config(spec)
         assert cfg["projection_normalize"] is False
@@ -346,6 +348,83 @@ def test_g5_uniform_init_reconstructs_uniform_and_coadapts_projections() -> None
         != pytest.approx(value, abs=1e-7)
         for name, value in uniform["attention"]["projection_weight_norms"].items()
     )
+
+
+def test_local_topk_neighbor_mask_and_contrastive_loss_are_deterministic() -> None:
+    rng = np.random.default_rng(53)
+    n = 12
+    base = rng.normal(size=(n, n)).astype(np.float32)
+    similarity = 0.5 * (base + base.T)
+    np.fill_diagonal(similarity, 1.0)
+    mask = target_worker.local_topk_neighbor_mask(similarity, 3)
+    mask_again = target_worker.local_topk_neighbor_mask(similarity, 3)
+    assert np.array_equal(mask, mask_again)
+    assert mask.shape == (n, n)
+    assert not np.diag(mask).any()
+    assert np.all(mask.sum(axis=1) == 3)
+    coords = torch.tensor(
+        rng.normal(size=(n, 8)), dtype=torch.float32, requires_grad=True
+    )
+    mask_t = torch.as_tensor(mask, dtype=torch.bool)
+    loss = target_worker.local_neighbor_contrastive_loss(
+        coords, mask_t, temperature=1.0
+    )
+    assert bool(torch.isfinite(loss))
+    loss.backward()
+    assert coords.grad is not None and bool(torch.isfinite(coords.grad).all())
+    assert float(coords.grad.abs().sum()) > 0.0
+    loss_again = target_worker.local_neighbor_contrastive_loss(
+        coords.detach(), mask_t, temperature=1.0
+    )
+    assert torch.equal(loss.detach(), loss_again.detach())
+
+
+def test_g6_uniform_init_local_neighbor_preservation_freezes_projections() -> None:
+    rng = np.random.default_rng(59)
+    n = 12
+    views = [rng.normal(size=(n, 32)).astype(np.float32) for _ in range(3)]
+    valid = [np.ones(n, dtype=bool) for _ in range(3)]
+    base = rng.normal(size=(n, n)).astype(np.float32)
+    similarity = 0.5 * (base + base.T)
+    similarity = np.clip(similarity, 0.0, 1.0).astype(np.float32)
+    np.fill_diagonal(similarity, 1.0)
+    kwargs = dict(
+        relation_item_ids=np.arange(n, dtype=np.int64),
+        similarity=similarity,
+        epochs=2, batch_size=2, event_count=n,
+        lr=1e-3, weight_decay=1e-4, seed=42, relation_seed=42, device="cpu",
+    )
+    uniform = target_worker.train_continuous_relation_fusion(
+        views, valid, uniform_attention=True, **kwargs
+    )
+    g6_kwargs = dict(
+        uniform_init=True,
+        freeze_projections=True,
+        local_neighbor_k=10,
+        local_neighbor_temperature=1.0,
+        uniform_reference_coords=uniform["coords"],
+        uniform_reference_valid=uniform["valid"],
+        uniform_reference_path="synthetic_uniform_target.npz",
+        uniform_reference_sha256="0" * 64,
+    )
+    first = target_worker.train_continuous_relation_fusion(
+        views, valid, **g6_kwargs, **kwargs
+    )
+    second = target_worker.train_continuous_relation_fusion(
+        views, valid, **g6_kwargs, **kwargs
+    )
+    fs = first["fusion_stats"]
+    assert fs["uniform_init"] is True
+    assert fs["freeze_projections"] is True
+    assert fs["local_neighbor_k"] == 10
+    assert fs["local_neighbor_temperature"] == 1.0
+    assert fs["relation_loss_objective"] == "local_topk_neighbor_contrastive"
+    assert fs["uniform_reference_exact_equal"] is True
+    assert fs["adaptive_init_exact_equal"] is True
+    assert fs["projection_weights_unchanged"] is True
+    assert np.array_equal(first["coords"].view(np.uint32), second["coords"].view(np.uint32))
+    assert any(v > 0.0 for v in first["attention"]["scorer_weight_norms"].values())
+    assert "top-10" in first["continuous_supervision"]["definition"]
 
 
 def test_g3_uniform_init_reconstructs_uniform_and_freezes_projections() -> None:

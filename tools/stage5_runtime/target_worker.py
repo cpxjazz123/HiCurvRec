@@ -71,6 +71,8 @@ SUPPORTED_SPECS = {
     "g4": "G4",
     "G5": "G5",
     "g5": "G5",
+    "G6": "G6",
+    "g6": "G6",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -144,6 +146,14 @@ CONTINUOUS_SPEC_VIEWS = {
         "uniform_init": True,
         "freeze_projections": False,
     },
+    "G6": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": False,
+        "uniform_init": True,
+        "freeze_projections": True,
+        "local_neighbor_k": 10,
+        "local_neighbor_temperature": 1.0,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -170,6 +180,10 @@ def continuous_spec_view_config(spec: str) -> dict:
         "residual_alpha": config.get("residual_alpha"),
         "uniform_init": bool(config.get("uniform_init", False)),
         "freeze_projections": bool(config.get("freeze_projections", False)),
+        "local_neighbor_k": config.get("local_neighbor_k"),
+        "local_neighbor_temperature": float(
+            config.get("local_neighbor_temperature", 1.0)
+        ),
     }
 
 
@@ -676,6 +690,58 @@ def continuous_similarity_correlation_loss(
     return 1.0 - correlation
 
 
+def local_topk_neighbor_mask(similarity: np.ndarray, k: int) -> np.ndarray:
+    arr = np.asarray(similarity, dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[0] != arr.shape[1] or arr.shape[0] < 2:
+        raise ValueError("local neighbor similarity must be square with n>=2")
+    n = int(arr.shape[0])
+    if isinstance(k, bool) or not isinstance(k, (int, np.integer)):
+        raise ValueError("local neighbor k must be an integer")
+    k = int(k)
+    if k < 1 or k >= n:
+        raise ValueError("local neighbor k must satisfy 1 <= k < n")
+    mask = np.zeros((n, n), dtype=bool)
+    for row in range(n):
+        values = arr[row].copy()
+        values[row] = -np.inf
+        order = np.argsort(-values, kind="stable")[:k]
+        if row in order:
+            raise ValueError("local neighbor mask must exclude self")
+        mask[row, order] = True
+    return mask
+
+
+def local_neighbor_contrastive_loss(
+    coords_ref: torch.Tensor,
+    positive_mask: torch.Tensor,
+    *,
+    temperature: float = 1.0,
+    eps: float = 1e-12,
+) -> torch.Tensor:
+    """Listwise top-k neighbor contrastive loss over unit-cosine logits."""
+    if coords_ref.ndim != 2:
+        raise ValueError("local neighbor coordinates must be 2-D")
+    n = int(coords_ref.shape[0])
+    if positive_mask.ndim != 2 or tuple(positive_mask.shape) != (n, n):
+        raise ValueError("local neighbor mask shape must match coordinates")
+    if not np.isfinite(temperature) or float(temperature) <= 0.0:
+        raise ValueError("local neighbor temperature must be positive")
+    mask = positive_mask.to(device=coords_ref.device, dtype=torch.bool)
+    diag = torch.eye(n, dtype=torch.bool, device=coords_ref.device)
+    if bool((mask & diag).any()):
+        raise ValueError("local neighbor mask must exclude diagonal")
+    if not bool(mask.any(dim=1).all()):
+        raise ValueError("local neighbor mask needs at least one positive per row")
+    unit = torch.nn.functional.normalize(coords_ref, p=2, dim=1, eps=float(eps))
+    logits = (unit @ unit.transpose(0, 1)) / float(temperature)
+    negative_fill = -1.0e9
+    log_den = torch.logsumexp(logits.masked_fill(diag, negative_fill), dim=1)
+    log_num = torch.logsumexp(
+        logits.masked_fill(~mask, negative_fill), dim=1
+    )
+    return (log_den - log_num).mean()
+
+
 def _run_continuous_fusion_updates(
     fusion,
     optimizer,
@@ -687,6 +753,8 @@ def _run_continuous_fusion_updates(
     target_mean,
     target_variance,
     *,
+    local_positive_mask: torch.Tensor | None = None,
+    local_neighbor_temperature: float = 1.0,
     epochs: int,
     log_every: int = 0,
     log_tag: str = "continuous-relation-fusion",
@@ -700,12 +768,19 @@ def _run_continuous_fusion_updates(
             optimizer.zero_grad(set_to_none=True)
             fused_all, _ = fusion(views_t, valid_t)
             rel_coords = fused_all[relation_ids_t]
-            loss = continuous_similarity_correlation_loss(
-                rel_coords,
-                similarity_t,
-                target_mean,
-                target_variance,
-            )
+            if local_positive_mask is not None:
+                loss = local_neighbor_contrastive_loss(
+                    rel_coords,
+                    local_positive_mask,
+                    temperature=float(local_neighbor_temperature),
+                )
+            else:
+                loss = continuous_similarity_correlation_loss(
+                    rel_coords,
+                    similarity_t,
+                    target_mean,
+                    target_variance,
+                )
             if not bool(torch.isfinite(loss)):
                 raise RuntimeError(
                     f"Stage5: non-finite continuous relation loss at epoch {epoch}"
@@ -747,6 +822,8 @@ def train_continuous_relation_fusion(
     uniform_reference_valid: np.ndarray | None = None,
     uniform_reference_path: str | None = None,
     uniform_reference_sha256: str | None = None,
+    local_neighbor_k: int | None = None,
+    local_neighbor_temperature: float = 1.0,
     epochs: int,
     batch_size: int,
     event_count: int,
@@ -792,6 +869,15 @@ def train_continuous_relation_fusion(
     )
     similarity_t = torch.as_tensor(sim, dtype=torch.float32, device=device_obj)
     target_mean, target_variance = continuous_similarity_statistics(sim)
+    if not np.isfinite(local_neighbor_temperature) or float(local_neighbor_temperature) <= 0.0:
+        raise ValueError("Stage5: local_neighbor_temperature must be positive")
+    local_positive_mask_np = None
+    local_positive_mask_t = None
+    if local_neighbor_k is not None:
+        local_positive_mask_np = local_topk_neighbor_mask(sim, int(local_neighbor_k))
+        local_positive_mask_t = torch.as_tensor(
+            local_positive_mask_np, dtype=torch.bool, device=device_obj
+        )
     names = (
         tuple(view_names)
         if view_names is not None
@@ -924,7 +1010,10 @@ def train_continuous_relation_fusion(
         )
         first_loss, last_loss = _run_continuous_fusion_updates(
             fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
-            similarity_t, target_mean, target_variance, epochs=epochs,
+            similarity_t, target_mean, target_variance,
+            local_positive_mask=local_positive_mask_t,
+            local_neighbor_temperature=float(local_neighbor_temperature),
+            epochs=epochs,
             log_every=log_every, log_tag="continuous-relation-fusion",
         )
         projection_weights_unchanged = bool(all(
@@ -944,7 +1033,10 @@ def train_continuous_relation_fusion(
         )
         first_loss, last_loss = _run_continuous_fusion_updates(
             fusion, optimizer, schedule, views_t, valid_t, relation_ids_t,
-            similarity_t, target_mean, target_variance, epochs=epochs,
+            similarity_t, target_mean, target_variance,
+            local_positive_mask=local_positive_mask_t,
+            local_neighbor_temperature=float(local_neighbor_temperature),
+            epochs=epochs,
             log_every=log_every, log_tag="continuous-relation-fusion",
         )
     fusion.eval()
@@ -968,17 +1060,36 @@ def train_continuous_relation_fusion(
         similarity=sim,
         view_names=names,
     )
-    sampling_mode = "continuous_full_similarity_correlation"
-    definition = (
-        "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
-        "1 - Pearson corr(h_i.h_j, s_ij) over all off-diagonal pairs of "
-        "the 3087 train-support items"
-    )
+    if local_positive_mask_np is not None:
+        sampling_mode = "local_topk_neighbor_contrastive"
+        definition = (
+            f"s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
+            f"train-only local top-{int(local_neighbor_k)} JSD neighbor "
+            "listwise contrastive loss over unit-cosine logits; positives = "
+            "deterministic row top-k target JSD neighbors; denominator = all "
+            "other train-support items; temperature="
+            f"{float(local_neighbor_temperature)}"
+        )
+    else:
+        sampling_mode = "continuous_full_similarity_correlation"
+        definition = (
+            "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); "
+            "1 - Pearson corr(h_i.h_j, s_ij) over all off-diagonal pairs of "
+            "the 3087 train-support items"
+        )
     continuous_summary = {
         "definition": definition,
         "item_count": int(relation_ids.size),
         "sampling_mode": sampling_mode,
-        "uses_all_pairs": True,
+        "uses_all_pairs": local_positive_mask_np is None,
+        "local_neighbor_k": (
+            None if local_neighbor_k is None else int(local_neighbor_k)
+        ),
+        "local_neighbor_temperature": (
+            None
+            if local_positive_mask_np is None
+            else float(local_neighbor_temperature)
+        ),
         "offdiagonal_pairs": int(
             relation_ids.size * (relation_ids.size - 1) // 2
         ),
@@ -1033,6 +1144,19 @@ def train_continuous_relation_fusion(
         "candidate_weight_used": False,
         "candidate_weight_decay": 0.0,
         "relation_sampling_mode": sampling_mode,
+        "relation_loss_objective": (
+            "local_topk_neighbor_contrastive"
+            if local_positive_mask_np is not None
+            else "global_pearson_correlation"
+        ),
+        "local_neighbor_k": (
+            None if local_neighbor_k is None else int(local_neighbor_k)
+        ),
+        "local_neighbor_temperature": (
+            None
+            if local_positive_mask_np is None
+            else float(local_neighbor_temperature)
+        ),
         "view_names": list(names),
         "uniform_attention": bool(uniform_attention),
         "attention_scorers_frozen": bool(uniform_attention),
@@ -1889,6 +2013,10 @@ def generate_target_from_repo(
         freeze_projections_value = bool(
             spec_view_config.get("freeze_projections", False)
         )
+        local_neighbor_k_value = spec_view_config.get("local_neighbor_k")
+        local_neighbor_temperature_value = float(
+            spec_view_config.get("local_neighbor_temperature", 1.0)
+        )
         uniform_reference_coords = None
         uniform_reference_valid = None
         uniform_reference_path = None
@@ -1932,6 +2060,8 @@ def generate_target_from_repo(
             uniform_reference_valid=uniform_reference_valid,
             uniform_reference_path=uniform_reference_path,
             uniform_reference_sha256=uniform_reference_sha256,
+            local_neighbor_k=local_neighbor_k_value,
+            local_neighbor_temperature=local_neighbor_temperature_value,
             epochs=epochs_value,
             batch_size=batch_value,
             event_count=int(len(anchor_ids)),
@@ -1992,6 +2122,12 @@ def generate_target_from_repo(
                 "residual_alpha": spec_view_config.get("residual_alpha"),
                 "uniform_init": uniform_init_value,
                 "freeze_projections": freeze_projections_value,
+                "local_neighbor_k": local_neighbor_k_value,
+                "local_neighbor_temperature": (
+                    None
+                    if local_neighbor_k_value is None
+                    else local_neighbor_temperature_value
+                ),
                 "uniform_reference_target_path": uniform_reference_path,
                 "uniform_reference_target_sha256": uniform_reference_sha256,
                 "attention_scorers_frozen": bool(
