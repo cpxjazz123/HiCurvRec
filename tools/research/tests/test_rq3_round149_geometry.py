@@ -20,6 +20,18 @@ def test_round149_keeps_isotropy_and_relation_weights():
     assert all(bool(spec["fuse_normalize"]) for spec in G.GROUP_SPECS.values())
 
 
+def test_round149_group_a_is_euclidean_ranking_without_relation_supervision():
+    spec = G.GROUP_SPECS["A"]
+    assert spec["space"] == "euclidean"
+    assert spec["relation_supervision"] is False
+    assert spec["fuse_normalize"] is True
+    assert G.GROUP_SPECS["B"]["space"] == "hyperbolic"
+    assert G.GROUP_SPECS["C"]["space"] == "euclidean"
+    assert G.GROUP_SPECS["D"]["space"] == "hyperbolic"
+    assert G.GROUP_SPECS["C"]["relation_supervision"] is True
+    assert G.GROUP_SPECS["D"]["relation_supervision"] is True
+
+
 def test_ranking_coordinates_detach_radial_gradient_but_keep_direction_gradient():
     directions = F.normalize(
         torch.tensor([[1.0, 2.0, 3.0], [-1.0, 1.0, 2.0]], dtype=torch.float64),
