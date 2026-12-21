@@ -4,6 +4,8 @@
 当前唯一有效最优基线：`TIGER_2018_motifgraphsid_v3_rq`，Stage3 test R@10=0.1041095、R@5=0.0836428、NDCG@10=0.0759519；见 `results/research/motifgraphsid/STAGE3_RESULT_v3.json` 与 `STAGE3_RESULT_v4.json`/`STAGE3_RESULT_v5.json`。v4（读出去归一化）和 v5（结构化候选先验）均已相对 v3 回退并被拒绝；不要再用欧氏 target 尺度或候选参数化做小修小补。请始终以磁盘上的最新结果 JSON、代码和测试为准。
 **双曲迭代复制基线（2026-12-21 owner 指令）：今后进行双曲方向迭代/新建候选树时，唯一复制起点固定为 `stage2_RQ-VAE/baseline/TIGER_2018_motifgraphsid_G_continuous_rq`（只读），不得从 `baseline/TIGER_2018_base_rq`、`baseline/TIGER_2018_beh_rq` 或其他候选树复制（§19b1）。**
 
+**分析数据基线（2026-12-21 owner 指令）：后续任何分析（机制诊断、对照分析、Stage4/Stage5 汇总、决策与报告）默认必须使用 `stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_continuous_rq` 的实验数据作为分析来源/参照；不得默认用旧 v3/A 或其他历史臂数据替代。历史结果仅可作为明确标注的补充对照（§19b2）。**
+
 **A 组固定基线（2026-12-21 owner 指令）：A 组是基础对照，当前已有正式数据即可复用，从现在起及后续迭代均不再启动 A 组的 Stage2 或 Stage3。固定复用 A 组已有正式结果：arm `TIGER_2018_motifgraphsid_rq3mg_A_rq`，target `results/research/rq2_multigranularity_geometry/targets/rq2mg_A_target.npz`，Stage2 run_id `stage2_56d6cc2e81b9478e8c6f2a591f14d5ff`，SID sha256 `6d4698285c6298c34a1d23407465d479ebf23139d2ffff5440df3948a5c69d3c`，Stage3 test R@10=0.09962861295010496；完整证据见 `results/research/rq3_multigranularity_exp3/STAGE3_RESULTS.json`。除非用户明确要求重跑 A，否则不得重跑 A。**
 
 **本轮硬性验收要求（2026-12-21 owner 指令，优先于下文冲突条款）：每一轮迭代必须让 B、C、D 三组固定对照各自完成一次完整 Stage2 正式训练（4 卡、1000 epochs、seed 42）和完整 Stage3 正式训练（150 epochs、beam 20、确定性协议），产出 B–D 每组 Stage2 指标、Stage3 `test_final`/结果 JSON、Stage4 诊断与 commit/push；A 组固定复用上述已有正式结果，不再每轮运行。最终 A–D 四组 Stage3 `test_final` 的 `test_recall@10` 必须严格满足下列完整排序之一（并列不算满足）：**

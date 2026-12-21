@@ -100,6 +100,11 @@
 19b1. **双曲迭代复制基线(2026-12-21 owner 指令)**:今后进行双曲方向的迭代/新候选时,新候选树**唯一复制起点**固定为
     `stage2_RQ-VAE/baseline/TIGER_2018_motifgraphsid_G_continuous_rq`(只读),不得从
     `baseline/TIGER_2018_base_rq`、`baseline/TIGER_2018_beh_rq` 或其他候选树复制;其他非双曲迭代仍按 §19b。
+19b2. **分析数据基线(2026-12-21 owner 指令)**:后续**任何分析**——包括机制诊断、对照分析、Stage4/Stage5 汇总、决策与报告——默认必须使用
+    `stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_continuous_rq` 的实验数据作为分析来源/参照,即该臂的正式 Stage2/Stage3/Stage4
+    产物(对应 `results/stage2_RQ-VAE/...`、`results/stage3_T5Train/TIGER_2018_motifgraphsid_G_continuous_rq/` 与
+    `results/research/motifgraphsid/` 中登记的 G 结果);不得默认改用旧 v3/A 或其他历史臂数据替代。若任务需要历史或额外对照,
+    可同时列出历史结果,但必须明确标注其仅作补充对照,主分析仍以 G continuous 实验数据为准。
 19d0. **Stage2 派发用冻结配方**:一个候选独占 4 张卡(`world_size=4`、全局 batch 4096、seed 42、1000 epoch);
     禁止为了并发把候选钉在单卡上改变全局 batch。并发只在显式标注"不可比"时作为诊断使用。
 19d0b. **Stage2 可并行**:多个 Stage2 候选不必串行,按显存与主机 GPU 数决定并发度;该规则只覆盖 Stage2——
