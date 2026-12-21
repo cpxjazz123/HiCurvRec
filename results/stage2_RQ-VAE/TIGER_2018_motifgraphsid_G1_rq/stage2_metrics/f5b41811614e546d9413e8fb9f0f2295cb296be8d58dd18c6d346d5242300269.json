@@ -104,5 +104,101 @@
   },
   "definitions": "catalogue metrics from item_sids.json first three levels; collision = 1 - distinct_prefix_l/items; l3_refinement_gain_bits = H(L1..L3)-H(L1..L2); l1_hard_er = 1 - mean L1 match over valid last-history-to-target pairs; max_bucket_by_level over SID prefixes.",
   "notes": "RQ2 full-pipeline structural-supervision Stage2 record written before Stage3; Euclidean full-catalog next-item ranking structural target only, no hyperbolic mechanism.",
-  "read_stage3_scores": false
+  "read_stage3_scores": false,
+  "target": {
+    "path": "results/research/motifgraphsid/stage5_targets/rq2_G1/target.npz",
+    "sha256": "85738421e96fe5744c88260b89c894aeee16732a62982f86dae865198c8577f2",
+    "digest": "03bc13472e16cf3f87f3b93e6a19cccf22141aad4f60b4d18080f3dbc7966864",
+    "canonical_spec": "G1",
+    "geometry": "euclidean",
+    "relation_supervision": {
+      "continuous_supervision": {
+        "definition": "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1); 1 - Pearson corr(h_i.h_j, s_ij) over all off-diagonal pairs of the 3087 train-support items",
+        "final_loss": 0.5211111352993891,
+        "initial_loss": 0.6754114536138681,
+        "item_count": 3087,
+        "offdiagonal_pairs": 4763241,
+        "positive_pair_fraction": 0.23309801036731084,
+        "rng_seed": null,
+        "sampling_mode": "continuous_full_similarity_correlation",
+        "target_mean": 0.011356792026711282,
+        "target_variance": 0.0005984320517050854,
+        "total_pair_terms": 30961066500,
+        "uses_all_pairs": true
+      },
+      "covered_items": 3087,
+      "covered_valid_items": 3087,
+      "definition": "s(i,j) = clip(1 - JS_2(P_i, P_j), 0, 1) with log base 2 over empirical training next-item distributions P_i",
+      "enabled": true,
+      "geometry": "euclidean",
+      "grad_clip_norm": 1.0,
+      "item_coverage": 0.31112678895383994,
+      "manifest_path": "results/research/motifgraphsid/continuous_relation_supervision/manifest.json",
+      "manifest_sha256": "56f83fbdc40d73b591ed3a03d1c0d3e6678a07a3cde02efd2e911b5ea5f9b313",
+      "metadata_path": "results/research/motifgraphsid/continuous_relation_supervision/metadata.json",
+      "metadata_sha256": "be02de99ab1fb406a27d25f6a5698167e565974a6c13b99003143ee275db5bb3",
+      "ranking_loss": false,
+      "relation_loss_only": true,
+      "relation_loss_weight": 1.0,
+      "rng_seed": null,
+      "sampling_mode": "continuous_full_similarity_correlation",
+      "similarity_array_sha256": "e40487da4ad9e32f1d44680821650d19f8dd228c41ade27ef45fcf59f0a995fd",
+      "similarity_file_sha256": "13bf2cb4cfdf458913ab42b210ecdefea89f37cf86d9d1b1477bfdb6b551dfc2",
+      "similarity_path": "results/research/motifgraphsid/continuous_relation_supervision/relation_continuous_similarity.npz",
+      "source_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+      "source_split": "train",
+      "structural_input": {
+        "attention_scorers_frozen": false,
+        "projection_normalize": true,
+        "residual_alpha": null,
+        "uniform_attention": false,
+        "view_names": [
+          "P4",
+          "K1,3",
+          "C4"
+        ]
+      },
+      "support_min": 10,
+      "total_items": 9922,
+      "total_valid_items": 9885,
+      "uses_all_pairs": true,
+      "valid_coverage": 0.31229135053110774,
+      "view_masking": {
+        "C4": {
+          "affected_items": 9416,
+          "compared_valid_items": 9416,
+          "delta_relation_loss": 0.16751724481582642,
+          "mean_cosine_with_full": 0.8692434064929143,
+          "mean_l2_shift": 0.43813491506741786,
+          "relation_common_items": 3087,
+          "relation_loss_full": 0.5210942625999451,
+          "relation_loss_masked": 0.6886115074157715,
+          "remaining_valid_items": 9885
+        },
+        "K1,3": {
+          "affected_items": 9883,
+          "compared_valid_items": 9883,
+          "delta_relation_loss": 0.1315314769744873,
+          "mean_cosine_with_full": 0.6397057189087364,
+          "mean_l2_shift": 0.7140445812531536,
+          "relation_common_items": 3087,
+          "relation_loss_full": 0.5210942625999451,
+          "relation_loss_masked": 0.6526257395744324,
+          "remaining_valid_items": 9885
+        },
+        "P4": {
+          "affected_items": 9885,
+          "compared_valid_items": 9883,
+          "delta_relation_loss": 0.1156243085861206,
+          "mean_cosine_with_full": 0.6513664306521902,
+          "mean_l2_shift": 0.6922372362186199,
+          "relation_common_items": 3087,
+          "relation_loss_full": 0.5210942625999451,
+          "relation_loss_masked": 0.6367185711860657,
+          "remaining_valid_items": 9883
+        }
+      }
+    },
+    "manifest_path": "results/research/motifgraphsid/stage5_targets/rq2_G1/manifest.json"
+  }
 }
