@@ -1,0 +1,31 @@
+{
+  "schema": "genrec.rq3.round148_geometry.verdict/1",
+  "round": 148,
+  "mechanism": "angular_isotropy_plus_radial_anchor_decoupled_radius",
+  "required_orderings": ["D > C > B > A", "D > B > C > A"],
+  "observed_ordering_descending": ["A", "B", "D", "C"],
+  "required_orderings_satisfied": false,
+  "group_r10": {
+    "A": 0.09962861295010496,
+    "B": 0.09813499111900532,
+    "C": 0.09551106087518166,
+    "D": 0.09684321007589214
+  },
+  "group_stage2_sid_sha256": {
+    "B": "92d299269cbd900d017df877dac9c9a2bc098a7945c7b4c5441c7028dfae2881",
+    "C": "49f5dba787a8523499684c233ae9a2d04f7bdf851ad2dcb19c43c1b59bc36628",
+    "D": "fdfee55a7bfcb4e109ffcdce9670b3ee653f880216f49bab316fd0e1523cffb9"
+  },
+  "group_stage2_run_ids": {
+    "B": "stage2_058ed15c2738430d9d10c5f948451f46",
+    "C": "stage2_f5146a62eefa4984b220897981d47d61",
+    "D": "stage2_a41c426a115741f085111a9b132c5c3e"
+  },
+  "stage4_root_relative": {
+    "B": "results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_r148_B_rq/TIGER_2018_motifgraphsid_v3_rq/434478257785_5ac79efa7647",
+    "C": "results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_r148_C_rq/TIGER_2018_motifgraphsid_v3_rq/4442fbe92d4a_5ac79efa7647",
+    "D": "results/research/motifgraphsid/stage4/TIGER_2018_motifgraphsid_r148_D_rq/TIGER_2018_motifgraphsid_v3_rq/121895ff0834_5ac79efa7647"
+  },
+  "diagnosis": "Radial anchoring recovered B from 0.09321 to 0.098135 (full hits 2309->2431) and kept B/D Stage4 validation top-10 positive vs v3 (+1.597/+1.140pp), but anchor weight 1.0 did not fix radial drift (anchor losses 0.124/0.355/0.189; norm max 3.62-3.91), so B did not recover Round 143 unit-norm angular-isotropic target quality (0.1020). C fell to 0.09551, D remained 0.09684, and D's Stage3 L3 conditional accuracy 86.4% trailed B 90.9%, leaving B with more full hits. Observed ordering A > B > D > C; neither required D-first ordering is satisfied.",
+  "next_hypothesis": "Round 149 relation-only radial parameter with stop-gradient to ranking: retain Round 143 unit directions u_i and angular isotropic penalty weight 1.0; introduce radial scalar s_i trained only through multigranularity relation loss, while next-item ranking and candidate logits use r_i=4*sigmoid(s_i) with s_i.detach() so ranking gradients cannot move radii. B has no relation loss and keeps radii exactly 1 (recovering Round 143 B target quality 0.1020); C/D learn relation-driven radial hierarchy without ranking interference; Euclidean C uses the same radial parameterization; D hyperbolic ranking uses relation-driven radii. Aim for D > C > B > A or D > B > C > A on formal Stage3 test R@10."
+}
