@@ -1,0 +1,110 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq",
+  "run_id": "stage2_210e60d47a6b4a869865be49090aa44d",
+  "stage2_run_id": "stage2_210e60d47a6b4a869865be49090aa44d",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_210e60d47a6b4a869865be49090aa44d/TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq/result/item_sids.json",
+    "sha256": "9d6dcbcfbc133978611d9af93c024be543db004c79d64264e5f2868aa0d3e5ca"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_210e60d47a6b4a869865be49090aa44d/TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq/result/item_sids.json",
+  "sid_sha256": "9d6dcbcfbc133978611d9af93c024be543db004c79d64264e5f2868aa0d3e5ca",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 7.751859556943208,
+    "L2": 12.722390095869471,
+    "L3": 13.22835574219452
+  },
+  "conditional_g3_bits": 0.5059656463250484,
+  "l3_refinement_gain_bits": 0.5059656463250484,
+  "l1_hard_er": 0.92931535604715,
+  "l1_positive_hit_rate": 0.07068464395285,
+  "l1_negative_hit_probability": 0.005139825360602832,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 7632,
+  "distinct_l3_triples": 9706,
+  "distinct_full": 9922,
+  "l1_collision": 0.9741987502519653,
+  "l2_collision": 0.23080024188671644,
+  "l3_collision": 0.021769804474904286,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    256,
+    256,
+    256
+  ],
+  "max_bucket": [
+    119,
+    24,
+    6
+  ],
+  "max_bucket_by_level": [
+    119,
+    24,
+    6
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      1751,
+      441,
+      373
+    ],
+    "expected_negative_mass_by_level": [
+      127.32375383285336,
+      2.0118373504336136,
+      0.23499334653785275
+    ],
+    "positive_hit_rates_by_level": [
+      0.07068464395285,
+      0.01780235750040368,
+      0.015057322783788149
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.005139825360602832,
+      8.121416722241294e-05,
+      9.486248447353978e-06
+    ],
+    "l1_positive_hit_rate": 0.07068464395285,
+    "l1_negative_hit_probability": 0.005139825360602832,
+    "l1_hard_er": 0.92931535604715,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.021769804474904286,
+    "raw_unique": 9706,
+    "raw_total": 9922,
+    "structure_loss": 0.0003120558612863533,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9490022172949002,
+    "audit_loss": 0.0062407138757407665,
+    "audit_swap_delta": 5.5369455367326736e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "53875ad3e075a7ee83f96eb15cdfcc20ca7d5cb8758d9bd28fa00496be442189",
+    "head_sha256": "f8591b07436996cd2a357b8a8320bd29ab8927345e93c9e4f51218d5fe947402"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": null,
+    "global_batch_size": null,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "recipe_matches_baseline": true
+  },
+  "read_stage3_scores": false,
+  "notes": "issue1212 manual section-63 layer record before Stage4 T5 launch"
+}

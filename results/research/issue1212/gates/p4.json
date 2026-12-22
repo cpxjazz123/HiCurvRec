@@ -1,0 +1,57 @@
+{
+  "allow": true,
+  "arm": "TIGER_2018_motifgraphsid_G_p4_cbkrevive_rq",
+  "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b79174480b1745169f5c2dd6af8965b8/TIGER_2018_motifgraphsid_G_p4_cbkrevive_rq/result/rqvae_best.pth",
+  "checkpoint_sha256": "3819a0a95ce2361be725ebd6642e9544156cd06afc37966ebb4fa92d43f65390",
+  "collision": 0.027413827857286854,
+  "dataset": "Amazon_2018_Instruments",
+  "effective_rank": 10.834279264207423,
+  "failures": [],
+  "final_status": "PASS",
+  "gate_version": "issue1209.v1",
+  "layer_utilization_min": 0.5,
+  "layers": [
+    {
+      "capacity": 256,
+      "layer": 1,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    },
+    {
+      "capacity": 256,
+      "layer": 2,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    },
+    {
+      "capacity": 256,
+      "layer": 3,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    }
+  ],
+  "limits": {
+    "collision": 0.4,
+    "effective_rank": 8.0,
+    "layer_utilization": 0.5,
+    "quant_error": [
+      0.035,
+      0.1
+    ]
+  },
+  "overall_collapse": 0.027413827857286854,
+  "quant_error": 0.0724087226681593,
+  "reason": "collision 0.0274 < 0.40; all 3 layers meet utilization >= 0.50; measured quantisation error 0.072 (band 0.035-0.100) and effective rank 10.83 (limit 8.0); WARNING effective rank 10.83 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it",
+  "schema": "genrec.stage4.sid_gate/1",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b79174480b1745169f5c2dd6af8965b8/TIGER_2018_motifgraphsid_G_p4_cbkrevive_rq/result/item_sids.json",
+  "sid_sha256": "e3441ae997b575ed7eefb6226c635c651298fa8b8197e1cf36d8538d699601f0",
+  "warnings": [
+    "effective rank 10.83 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+  ]
+}

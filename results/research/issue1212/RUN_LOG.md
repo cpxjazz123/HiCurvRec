@@ -13,4 +13,10 @@
 - Structural integration: copied per-variant original `motifgraphsid.py`; added `return_quantized=True` path to candidate `model/model.py`; trainer includes `MotifTarget`, readout head, Huber loss weight 0.05/delta 1.0 on cumulative hard-quantized tensor, DDP head broadcast/grad all_reduce, while retaining `revive_dead_codes` every 10 epochs and all #1210 config/loss/export semantics.
 - Tests: each candidate `python3.9 -m pytest <tree>/tests -q` → **17 passed** (full 10.06s, p4 10.03s, k13 10.76s, c4 11.62s); logs `pytest_<g>.log`, `TEST_RECEIPTS.txt`.
 - Source hashes and pre-dispatch infra fingerprint: `CANDIDATE_HASHES.txt`, `INFRA_BEFORE.sha256` (50 files).
-- No training launched yet.
+- 2026-12-22T03:5x–04:0xZ: Four Stage3 RQ-VAE runs via `mcp__stage3_start` (4-card DDP, 1000 epochs, seed 42, deterministic; source commit `aae7bbb5136c413aaa0b27fecddcd119db817bab`):
+  - full: run `stage2_174aec1c221c45a6aee20caf23c16896`, exit 0, gate PASS, overall collapse `0.02640597`, L1/L2/L3 `256/256/256`, structure loss `0.0003176823`, SID sha `758ea770...`
+  - p4: run `stage2_b79174480b1745169f5c2dd6af8965b8`, exit 0, gate PASS, overall collapse `0.02741383`, `256/256/256`, structure loss `0.0004338201`, SID sha `e3441ae9...`
+  - k13: run `stage2_e1c5ecc4586e4e73b9c555e59a2318c4`, exit 0, gate PASS, overall collapse `0.01128805`, `256/256/256`, structure loss `0.0003872205`, SID sha `9ffc86e7...`
+  - c4: run `stage2_210e60d47a6b4a869865be49090aa44d`, exit 0, gate PASS, overall collapse `0.02176980`, `256/256/256`, structure loss `0.0003120559`, SID sha `9d6dcbcf...`
+- Manual §63 layer records generated via `record_sid_layers.py` for all four (`results/stage2_RQ-VAE/<arm>/stage2_metrics/<sidsha>.json`); copies of gate receipts in `results/research/issue1212/gates/`; machine summary `STAGE3_SUMMARY.json`.
+- 2026-12-22T04:16Z: Stage4 T5 full-graph launched via `mcp__stage4_start` (pid 2746899, checkpoint dir ...); p4/k13/c4 queued after GPU availability.

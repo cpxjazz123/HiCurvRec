@@ -1,0 +1,57 @@
+{
+  "allow": true,
+  "arm": "TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq",
+  "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_210e60d47a6b4a869865be49090aa44d/TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq/result/rqvae_best.pth",
+  "checkpoint_sha256": "53875ad3e075a7ee83f96eb15cdfcc20ca7d5cb8758d9bd28fa00496be442189",
+  "collision": 0.021769804474904286,
+  "dataset": "Amazon_2018_Instruments",
+  "effective_rank": 8.906956120371495,
+  "failures": [],
+  "final_status": "PASS",
+  "gate_version": "issue1209.v1",
+  "layer_utilization_min": 0.5,
+  "layers": [
+    {
+      "capacity": 256,
+      "layer": 1,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    },
+    {
+      "capacity": 256,
+      "layer": 2,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    },
+    {
+      "capacity": 256,
+      "layer": 3,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    }
+  ],
+  "limits": {
+    "collision": 0.4,
+    "effective_rank": 8.0,
+    "layer_utilization": 0.5,
+    "quant_error": [
+      0.035,
+      0.1
+    ]
+  },
+  "overall_collapse": 0.021769804474904286,
+  "quant_error": 0.06973882597123776,
+  "reason": "collision 0.0218 < 0.40; all 3 layers meet utilization >= 0.50; measured quantisation error 0.070 (band 0.035-0.100) and effective rank 8.91 (limit 8.0); WARNING effective rank 8.91 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it",
+  "schema": "genrec.stage4.sid_gate/1",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_210e60d47a6b4a869865be49090aa44d/TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq/result/item_sids.json",
+  "sid_sha256": "9d6dcbcfbc133978611d9af93c024be543db004c79d64264e5f2868aa0d3e5ca",
+  "warnings": [
+    "effective rank 8.91 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+  ]
+}

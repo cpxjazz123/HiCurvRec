@@ -1,0 +1,65 @@
+{
+  "allow": true,
+  "archive_binding": {
+    "allow": true,
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_174aec1c221c45a6aee20caf23c16896/TIGER_2018_motifgraphsid_G_full_cbkrevive_rq/result/archive_binding.json",
+    "sha256": "f06d5f190e59cf4c08ee6c8e7e627531b32fd699c07d89bb493c2b56d8927d61"
+  },
+  "arm": "TIGER_2018_motifgraphsid_G_full_cbkrevive_rq",
+  "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_174aec1c221c45a6aee20caf23c16896/TIGER_2018_motifgraphsid_G_full_cbkrevive_rq/result/rqvae_best.pth",
+  "checkpoint_sha256": "fca81d468de1914e2f4cfb5e01e890a5705927d0197636c19d703b626b663382",
+  "collision": 0.026405966539004178,
+  "dataset": "Amazon_2018_Instruments",
+  "effective_rank": 9.795502764320991,
+  "export_manifest": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_174aec1c221c45a6aee20caf23c16896/TIGER_2018_motifgraphsid_G_full_cbkrevive_rq/result/export_manifest.json",
+  "failures": [],
+  "final_status": "PASS",
+  "gate_version": "issue1209.v1",
+  "layer_utilization_min": 0.5,
+  "layers": [
+    {
+      "capacity": 256,
+      "layer": 1,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    },
+    {
+      "capacity": 256,
+      "layer": 2,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    },
+    {
+      "capacity": 256,
+      "layer": 3,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    }
+  ],
+  "limits": {
+    "collision": 0.4,
+    "effective_rank": 8.0,
+    "layer_utilization": 0.5,
+    "quant_error": [
+      0.035,
+      0.1
+    ]
+  },
+  "overall_collapse": 0.026405966539004178,
+  "quant_error": 0.07456316925830068,
+  "reason": "collision 0.0264 < 0.40; all 3 layers meet utilization >= 0.50; measured quantisation error 0.075 (band 0.035-0.100) and effective rank 9.80 (limit 8.0); WARNING effective rank 9.80 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it",
+  "receipt_reused": true,
+  "schema": "genrec.stage4.sid_gate/1",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_174aec1c221c45a6aee20caf23c16896/TIGER_2018_motifgraphsid_G_full_cbkrevive_rq/result/item_sids.json",
+  "sid_sha256": "758ea7709058d792ab66298e2bea821d636736aa5420678e834563978f420f34",
+  "stage2_run_id": "stage2_174aec1c221c45a6aee20caf23c16896",
+  "warnings": [
+    "effective rank 9.80 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+  ]
+}

@@ -1,0 +1,785 @@
+{
+  "schema": "genrec.issue1212.stage3_summary/1",
+  "groups": {
+    "full": {
+      "arm": "TIGER_2018_motifgraphsid_G_full_cbkrevive_rq",
+      "run_id": "stage2_174aec1c221c45a6aee20caf23c16896",
+      "source_commit": "aae7bbb5136c413aaa0b27fecddcd119db817bab",
+      "source_tree": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_174aec1c221c45a6aee20caf23c16896/TIGER_2018_motifgraphsid_G_full_cbkrevive_rq/src",
+      "source_digest": "6377d67c9def8a8b75d481bf298e0f6d781dde798910dfcc5d974e6bdc3386d2",
+      "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+      "target": {
+        "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage5_targets/rq2_G_full/target.npz",
+        "sha256": "c98d01233dfe12ba389bd501ae6f0d55242662b4c6b2fb137c46e8ccedf76013",
+        "digest": "7b3005c8055b1eda606dccc994992423aee1bacd89b02b98024d9401a1b91187",
+        "coverage": 0.9962709131223544
+      },
+      "metrics": {
+        "epoch": 1000,
+        "loss": 0.000515909749083221,
+        "recon": 0.00012258097922313027,
+        "structure_loss": 0.00031768230837769806,
+        "structure_weight": 0.05,
+        "structure_valid_rows": 2466.0,
+        "structure_coverage": 0.9962709131223544,
+        "raw_unique": 9660,
+        "raw_total": 9922,
+        "collision": 0.026405966539004178,
+        "layer_used": [
+          256,
+          256,
+          256
+        ],
+        "layer_dead": [
+          0,
+          0,
+          0
+        ],
+        "layer_utilization": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "layer_entropy_bits": [
+          7.740874053745602,
+          7.6803629268597495,
+          7.956849394183861
+        ],
+        "layer_max_bucket_fraction": [
+          0.01159040516024995,
+          0.01914936504736948,
+          0.009776254787341261
+        ]
+      },
+      "training": {
+        "wall_time_s": 58.082,
+        "metrics_rows": 1105,
+        "init_occupancy": {
+          "event": "codebook_init",
+          "timestamp": 1797912334.1152873,
+          "wall_time_s": 13.802,
+          "epoch": 0,
+          "layer_used": [
+            256,
+            256,
+            256
+          ],
+          "layer_dead": [
+            0,
+            0,
+            0
+          ],
+          "layer_utilization": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer_entropy_bits": [
+            7.465730004711525,
+            7.490102751918475,
+            7.991708976060147
+          ],
+          "layer_max_bucket_fraction": [
+            0.01632735335617819,
+            0.01854464825639992,
+            0.007659746018947792
+          ]
+        },
+        "revival_summary": {
+          "events": 100,
+          "first_event_epoch": 10,
+          "last_event_epoch": 1000,
+          "total_revived": 1867,
+          "events_with_any_dead_after_epoch_200": 8,
+          "last_event": {
+            "event": "codebook_revival",
+            "timestamp": 1797912378.0386064,
+            "wall_time_s": 57.725,
+            "epoch": 1000,
+            "interval": 10,
+            "levels": [
+              {
+                "layer": 1,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 115
+              },
+              {
+                "layer": 2,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 190
+              },
+              {
+                "layer": 3,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 97
+              }
+            ]
+          }
+        }
+      },
+      "artifacts": {
+        "checkpoint_sha256": "fca81d468de1914e2f4cfb5e01e890a5705927d0197636c19d703b626b663382",
+        "sid_sha256": "758ea7709058d792ab66298e2bea821d636736aa5420678e834563978f420f34",
+        "head_sha256": "1f4af72bc67817444311c800aaf13608e024b0008363a098d2417b9822278f7d",
+        "summary_sha256": "811538660c8fc140344b2f047d63b595ca51e03bb616acab0b33c55eb335e4ca"
+      },
+      "audit": {
+        "audit_loss": 0.006352283526211977,
+        "audit_swap_delta": 5.226675420999527e-05
+      },
+      "gate_receipt": {
+        "original_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_full_cbkrevive_rq/sid_quality_gate/758ea7709058d792ab66298e2bea821d636736aa5420678e834563978f420f34.json",
+        "archive_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1212/gates/full.json",
+        "sha256": "36d74658e681ddc32dc7bd0bd4a330a0b8d74a9b8acba1bc23fd9fbc637f9684",
+        "allow": true,
+        "final_status": "PASS",
+        "overall_collapse": 0.026405966539004178,
+        "layers": [
+          {
+            "capacity": 256,
+            "layer": 1,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          },
+          {
+            "capacity": 256,
+            "layer": 2,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          },
+          {
+            "capacity": 256,
+            "layer": 3,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          }
+        ],
+        "quant_error": 0.07456316925830068,
+        "effective_rank": 9.795502764320991,
+        "warnings": [
+          "effective rank 9.80 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+        ],
+        "reason": "collision 0.0264 < 0.40; all 3 layers meet utilization >= 0.50; measured quantisation error 0.075 (band 0.035-0.100) and effective rank 9.80 (limit 8.0); WARNING effective rank 9.80 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+      },
+      "completion_receipt": {
+        "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_174aec1c221c45a6aee20caf23c16896/TIGER_2018_motifgraphsid_G_full_cbkrevive_rq/result/completion_receipt.json",
+        "status": "completed",
+        "exit_code": 0,
+        "world_size": 4,
+        "batch_size_per_rank": 4096,
+        "last_epoch": 1000,
+        "metrics_rows": 1105
+      },
+      "layer_record": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_full_cbkrevive_rq/stage2_metrics/758ea7709058d792ab66298e2bea821d636736aa5420678e834563978f420f34.json",
+      "tests": {
+        "passed": 17
+      }
+    },
+    "p4": {
+      "arm": "TIGER_2018_motifgraphsid_G_p4_cbkrevive_rq",
+      "run_id": "stage2_b79174480b1745169f5c2dd6af8965b8",
+      "source_commit": "aae7bbb5136c413aaa0b27fecddcd119db817bab",
+      "source_tree": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b79174480b1745169f5c2dd6af8965b8/TIGER_2018_motifgraphsid_G_p4_cbkrevive_rq/src",
+      "source_digest": "d37b4bd33a4ee059274660ddf6a53223b3d80d0942bf56a24758aa8dd4f0f85f",
+      "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+      "target": {
+        "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage5_targets/rq2_G_p4/target.npz",
+        "sha256": "a9bbdf6b79415b2c56c487f39d77d1655d9ccdfd4d3928871fa500e3f9d26ceb",
+        "digest": "810d3d10e709c861826f9b5b8c2251fbbe656b0e6fb2a5dce34cf66d8892eec7",
+        "coverage": 0.9962709131223544
+      },
+      "metrics": {
+        "epoch": 1000,
+        "loss": 0.0004859553955611773,
+        "recon": 0.00011887726577697322,
+        "structure_loss": 0.0004338200596976094,
+        "structure_weight": 0.05,
+        "structure_valid_rows": 2466.0,
+        "structure_coverage": 0.9962709131223544,
+        "raw_unique": 9650,
+        "raw_total": 9922,
+        "collision": 0.027413827857286854,
+        "layer_used": [
+          256,
+          256,
+          256
+        ],
+        "layer_dead": [
+          0,
+          0,
+          0
+        ],
+        "layer_utilization": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "layer_entropy_bits": [
+          7.739394024408944,
+          7.618896573218304,
+          7.957725691945011
+        ],
+        "layer_max_bucket_fraction": [
+          0.012195121951219513,
+          0.018343075992743398,
+          0.01159040516024995
+        ]
+      },
+      "training": {
+        "wall_time_s": 45.251,
+        "metrics_rows": 1105,
+        "init_occupancy": {
+          "event": "codebook_init",
+          "timestamp": 1797912450.3064468,
+          "wall_time_s": 3.833,
+          "epoch": 0,
+          "layer_used": [
+            256,
+            256,
+            256
+          ],
+          "layer_dead": [
+            0,
+            0,
+            0
+          ],
+          "layer_utilization": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer_entropy_bits": [
+            7.465730004711525,
+            7.490102751918475,
+            7.991708976060147
+          ],
+          "layer_max_bucket_fraction": [
+            0.01632735335617819,
+            0.01854464825639992,
+            0.007659746018947792
+          ]
+        },
+        "revival_summary": {
+          "events": 100,
+          "first_event_epoch": 10,
+          "last_event_epoch": 1000,
+          "total_revived": 1699,
+          "events_with_any_dead_after_epoch_200": 3,
+          "last_event": {
+            "event": "codebook_revival",
+            "timestamp": 1797912491.51157,
+            "wall_time_s": 45.038,
+            "epoch": 1000,
+            "interval": 10,
+            "levels": [
+              {
+                "layer": 1,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 121
+              },
+              {
+                "layer": 2,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 182
+              },
+              {
+                "layer": 3,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 115
+              }
+            ]
+          }
+        }
+      },
+      "artifacts": {
+        "checkpoint_sha256": "3819a0a95ce2361be725ebd6642e9544156cd06afc37966ebb4fa92d43f65390",
+        "sid_sha256": "e3441ae997b575ed7eefb6226c635c651298fa8b8197e1cf36d8538d699601f0",
+        "head_sha256": "d324cc5c4e93a43f7736041a4399d10c78cc22729556d4ec72059f833e1fd45a",
+        "summary_sha256": "eb2fcc6595f8b9687e7496131f004fa8b6de12669733a063f9e667811be0417c"
+      },
+      "audit": {
+        "audit_loss": 0.008675476536154747,
+        "audit_swap_delta": 5.088187754154205e-05
+      },
+      "gate_receipt": {
+        "original_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_p4_cbkrevive_rq/sid_quality_gate/e3441ae997b575ed7eefb6226c635c651298fa8b8197e1cf36d8538d699601f0.json",
+        "archive_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1212/gates/p4.json",
+        "sha256": "650899dedd0796878bb1a16530158d814a6ab2c2530acf58659321852c910c4c",
+        "allow": true,
+        "final_status": "PASS",
+        "overall_collapse": 0.027413827857286854,
+        "layers": [
+          {
+            "capacity": 256,
+            "layer": 1,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          },
+          {
+            "capacity": 256,
+            "layer": 2,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          },
+          {
+            "capacity": 256,
+            "layer": 3,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          }
+        ],
+        "quant_error": 0.0724087226681593,
+        "effective_rank": 10.834279264207423,
+        "warnings": [
+          "effective rank 10.83 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+        ],
+        "reason": "collision 0.0274 < 0.40; all 3 layers meet utilization >= 0.50; measured quantisation error 0.072 (band 0.035-0.100) and effective rank 10.83 (limit 8.0); WARNING effective rank 10.83 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+      },
+      "completion_receipt": {
+        "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_b79174480b1745169f5c2dd6af8965b8/TIGER_2018_motifgraphsid_G_p4_cbkrevive_rq/result/completion_receipt.json",
+        "status": "completed",
+        "exit_code": 0,
+        "world_size": 4,
+        "batch_size_per_rank": 4096,
+        "last_epoch": 1000,
+        "metrics_rows": 1105
+      },
+      "layer_record": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_p4_cbkrevive_rq/stage2_metrics/e3441ae997b575ed7eefb6226c635c651298fa8b8197e1cf36d8538d699601f0.json",
+      "tests": {
+        "passed": 17
+      }
+    },
+    "k13": {
+      "arm": "TIGER_2018_motifgraphsid_G_k13_cbkrevive_rq",
+      "run_id": "stage2_e1c5ecc4586e4e73b9c555e59a2318c4",
+      "source_commit": "aae7bbb5136c413aaa0b27fecddcd119db817bab",
+      "source_tree": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e1c5ecc4586e4e73b9c555e59a2318c4/TIGER_2018_motifgraphsid_G_k13_cbkrevive_rq/src",
+      "source_digest": "9dcee007760b4620757de2174f34a6bb30ab53a102ede8d1b335be96d0dd17df",
+      "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+      "target": {
+        "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage5_targets/rq2_G_k13/target.npz",
+        "sha256": "4e262db125472e8a0360796cef2ed55328bd4fd665ac797c22c92a420ed4d579",
+        "digest": "fef213a10e8af31d1a32e14ac5ec0780fc87ee8ddefedbedf5ad46983c99c135",
+        "coverage": 0.9960693408586978
+      },
+      "metrics": {
+        "epoch": 1000,
+        "loss": 0.00045781864901073277,
+        "recon": 0.00012558484741020948,
+        "structure_loss": 0.00038722048338968307,
+        "structure_weight": 0.05,
+        "structure_valid_rows": 2465.5,
+        "structure_coverage": 0.9960693408586978,
+        "raw_unique": 9810,
+        "raw_total": 9922,
+        "collision": 0.011288046764765136,
+        "layer_used": [
+          256,
+          256,
+          256
+        ],
+        "layer_dead": [
+          0,
+          0,
+          0
+        ],
+        "layer_utilization": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "layer_entropy_bits": [
+          7.772071502631411,
+          7.656486526457364,
+          7.955404969658181
+        ],
+        "layer_max_bucket_fraction": [
+          0.011288046764765169,
+          0.015117919774239064,
+          0.008062890546260835
+        ]
+      },
+      "training": {
+        "wall_time_s": 45.265,
+        "metrics_rows": 1105,
+        "init_occupancy": {
+          "event": "codebook_init",
+          "timestamp": 1797912545.0654047,
+          "wall_time_s": 3.886,
+          "epoch": 0,
+          "layer_used": [
+            256,
+            256,
+            256
+          ],
+          "layer_dead": [
+            0,
+            0,
+            0
+          ],
+          "layer_utilization": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer_entropy_bits": [
+            7.465730004711525,
+            7.490102751918475,
+            7.991708976060147
+          ],
+          "layer_max_bucket_fraction": [
+            0.01632735335617819,
+            0.01854464825639992,
+            0.007659746018947792
+          ]
+        },
+        "revival_summary": {
+          "events": 100,
+          "first_event_epoch": 10,
+          "last_event_epoch": 1000,
+          "total_revived": 1734,
+          "events_with_any_dead_after_epoch_200": 5,
+          "last_event": {
+            "event": "codebook_revival",
+            "timestamp": 1797912586.3160594,
+            "wall_time_s": 45.136,
+            "epoch": 1000,
+            "interval": 10,
+            "levels": [
+              {
+                "layer": 1,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 112
+              },
+              {
+                "layer": 2,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 150
+              },
+              {
+                "layer": 3,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 80
+              }
+            ]
+          }
+        }
+      },
+      "artifacts": {
+        "checkpoint_sha256": "968291b9cc90cae2842779f1a51adccbd3bcf2a5bedc34e7db3c9f122f6fe09a",
+        "sid_sha256": "9ffc86e72520ae235e290ee4420a8320e54c52285490ef560b0fc270dd08369d",
+        "head_sha256": "2b996d914cc42fd2bcc9f29c603bfc7a1c110d89a9ff70931df6a2853d2a4c08",
+        "summary_sha256": "242bdd9a8dc381b932a220c8f96f18cf8dd043e24907a47de4fbe63243340c47"
+      },
+      "audit": {
+        "audit_loss": 0.007744961883872747,
+        "audit_swap_delta": 5.018431693315506e-05
+      },
+      "gate_receipt": {
+        "original_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_k13_cbkrevive_rq/sid_quality_gate/9ffc86e72520ae235e290ee4420a8320e54c52285490ef560b0fc270dd08369d.json",
+        "archive_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1212/gates/k13.json",
+        "sha256": "e900c58dc101ba09174cd1a31e2a46893dea1dfe11ce90e11eebab5a33b3bd37",
+        "allow": true,
+        "final_status": "PASS",
+        "overall_collapse": 0.011288046764765136,
+        "layers": [
+          {
+            "capacity": 256,
+            "layer": 1,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          },
+          {
+            "capacity": 256,
+            "layer": 2,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          },
+          {
+            "capacity": 256,
+            "layer": 3,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          }
+        ],
+        "quant_error": 0.06636791540667598,
+        "effective_rank": 9.01727096455012,
+        "warnings": [
+          "effective rank 9.02 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+        ],
+        "reason": "collision 0.0113 < 0.40; all 3 layers meet utilization >= 0.50; measured quantisation error 0.066 (band 0.035-0.100) and effective rank 9.02 (limit 8.0); WARNING effective rank 9.02 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+      },
+      "completion_receipt": {
+        "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e1c5ecc4586e4e73b9c555e59a2318c4/TIGER_2018_motifgraphsid_G_k13_cbkrevive_rq/result/completion_receipt.json",
+        "status": "completed",
+        "exit_code": 0,
+        "world_size": 4,
+        "batch_size_per_rank": 4096,
+        "last_epoch": 1000,
+        "metrics_rows": 1105
+      },
+      "layer_record": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_k13_cbkrevive_rq/stage2_metrics/9ffc86e72520ae235e290ee4420a8320e54c52285490ef560b0fc270dd08369d.json",
+      "tests": {
+        "passed": 17
+      }
+    },
+    "c4": {
+      "arm": "TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq",
+      "run_id": "stage2_210e60d47a6b4a869865be49090aa44d",
+      "source_commit": "aae7bbb5136c413aaa0b27fecddcd119db817bab",
+      "source_tree": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_210e60d47a6b4a869865be49090aa44d/TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq/src",
+      "source_digest": "a38e86b85acb1ec405ee988bfb837df443f8fafba0e35a9b9f3f64b3aa62757b",
+      "config_sha256": "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64",
+      "target": {
+        "path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage5_targets/rq2_G_c4/target.npz",
+        "sha256": "15aeac4eb5bd9a5bd32ede346b5cc9359f608174b14868a87f580b1741fde4ad",
+        "digest": "b338a917582b9412d3570e3a1a634e151628476f057ab523731aa48908969a3d",
+        "coverage": 0.9490022172949002
+      },
+      "metrics": {
+        "epoch": 1000,
+        "loss": 0.0004763649412780069,
+        "recon": 0.00012409833834681194,
+        "structure_loss": 0.0003120558612863533,
+        "structure_weight": 0.05,
+        "structure_valid_rows": 2352.5,
+        "structure_coverage": 0.9490022172949002,
+        "raw_unique": 9706,
+        "raw_total": 9922,
+        "collision": 0.021769804474904286,
+        "layer_used": [
+          256,
+          256,
+          256
+        ],
+        "layer_dead": [
+          0,
+          0,
+          0
+        ],
+        "layer_utilization": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "layer_entropy_bits": [
+          7.751859556943208,
+          7.714248365223439,
+          7.956818181494284
+        ],
+        "layer_max_bucket_fraction": [
+          0.011993549687562992,
+          0.013202983269502117,
+          0.008667607337230397
+        ]
+      },
+      "training": {
+        "wall_time_s": 45.558,
+        "metrics_rows": 1105,
+        "init_occupancy": {
+          "event": "codebook_init",
+          "timestamp": 1797912658.8177934,
+          "wall_time_s": 4.046,
+          "epoch": 0,
+          "layer_used": [
+            256,
+            256,
+            256
+          ],
+          "layer_dead": [
+            0,
+            0,
+            0
+          ],
+          "layer_utilization": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer_entropy_bits": [
+            7.465730004711525,
+            7.490102751918475,
+            7.991708976060147
+          ],
+          "layer_max_bucket_fraction": [
+            0.01632735335617819,
+            0.01854464825639992,
+            0.007659746018947792
+          ]
+        },
+        "revival_summary": {
+          "events": 100,
+          "first_event_epoch": 10,
+          "last_event_epoch": 1000,
+          "total_revived": 1527,
+          "events_with_any_dead_after_epoch_200": 3,
+          "last_event": {
+            "event": "codebook_revival",
+            "timestamp": 1797912700.200877,
+            "wall_time_s": 45.429,
+            "epoch": 1000,
+            "interval": 10,
+            "levels": [
+              {
+                "layer": 1,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 119
+              },
+              {
+                "layer": 2,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 131
+              },
+              {
+                "layer": 3,
+                "before_used": 256,
+                "dead_before": 0,
+                "revived": 0,
+                "revived_used": 0,
+                "after_used": 256,
+                "after_dead": 0,
+                "after_max_bucket": 85
+              }
+            ]
+          }
+        }
+      },
+      "artifacts": {
+        "checkpoint_sha256": "53875ad3e075a7ee83f96eb15cdfcc20ca7d5cb8758d9bd28fa00496be442189",
+        "sid_sha256": "9d6dcbcfbc133978611d9af93c024be543db004c79d64264e5f2868aa0d3e5ca",
+        "head_sha256": "f8591b07436996cd2a357b8a8320bd29ab8927345e93c9e4f51218d5fe947402",
+        "summary_sha256": "c451a49055e1801e3485dc67f25c85467bd2a386e70eccf21e31e138cf422470"
+      },
+      "audit": {
+        "audit_loss": 0.0062407138757407665,
+        "audit_swap_delta": 5.5369455367326736e-05
+      },
+      "gate_receipt": {
+        "original_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq/sid_quality_gate/9d6dcbcfbc133978611d9af93c024be543db004c79d64264e5f2868aa0d3e5ca.json",
+        "archive_path": "/fs04/ar57/wenyu/GeneRec/results/research/issue1212/gates/c4.json",
+        "sha256": "30844afe7d3dd835f24cd1e0d9a951d6836bbec9e6e14fc49eaf80ca4e30913c",
+        "allow": true,
+        "final_status": "PASS",
+        "overall_collapse": 0.021769804474904286,
+        "layers": [
+          {
+            "capacity": 256,
+            "layer": 1,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          },
+          {
+            "capacity": 256,
+            "layer": 2,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          },
+          {
+            "capacity": 256,
+            "layer": 3,
+            "min_required": 128,
+            "passed": true,
+            "used": 256,
+            "utilization": 1.0
+          }
+        ],
+        "quant_error": 0.06973882597123776,
+        "effective_rank": 8.906956120371495,
+        "warnings": [
+          "effective rank 8.91 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+        ],
+        "reason": "collision 0.0218 < 0.40; all 3 layers meet utilization >= 0.50; measured quantisation error 0.070 (band 0.035-0.100) and effective rank 8.91 (limit 8.0); WARNING effective rank 8.91 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+      },
+      "completion_receipt": {
+        "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_210e60d47a6b4a869865be49090aa44d/TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq/result/completion_receipt.json",
+        "status": "completed",
+        "exit_code": 0,
+        "world_size": 4,
+        "batch_size_per_rank": 4096,
+        "last_epoch": 1000,
+        "metrics_rows": 1105
+      },
+      "layer_record": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/TIGER_2018_motifgraphsid_G_c4_cbkrevive_rq/stage2_metrics/9d6dcbcfbc133978611d9af93c024be543db004c79d64264e5f2868aa0d3e5ca.json",
+      "tests": {
+        "passed": 17
+      }
+    }
+  }
+}

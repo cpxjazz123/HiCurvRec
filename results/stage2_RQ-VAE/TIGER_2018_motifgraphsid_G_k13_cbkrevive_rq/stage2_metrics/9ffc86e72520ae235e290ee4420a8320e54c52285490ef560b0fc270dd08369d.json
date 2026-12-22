@@ -1,0 +1,110 @@
+{
+  "schema": "genrec.sid_layers/1",
+  "arm": "TIGER_2018_motifgraphsid_G_k13_cbkrevive_rq",
+  "run_id": "stage2_e1c5ecc4586e4e73b9c555e59a2318c4",
+  "stage2_run_id": "stage2_e1c5ecc4586e4e73b9c555e59a2318c4",
+  "sid": {
+    "path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e1c5ecc4586e4e73b9c555e59a2318c4/TIGER_2018_motifgraphsid_G_k13_cbkrevive_rq/result/item_sids.json",
+    "sha256": "9ffc86e72520ae235e290ee4420a8320e54c52285490ef560b0fc270dd08369d"
+  },
+  "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_e1c5ecc4586e4e73b9c555e59a2318c4/TIGER_2018_motifgraphsid_G_k13_cbkrevive_rq/result/item_sids.json",
+  "sid_sha256": "9ffc86e72520ae235e290ee4420a8320e54c52285490ef560b0fc270dd08369d",
+  "train_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/train.parquet",
+  "train_input_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790",
+  "valid_input": "/fs04/ar57/wenyu/GeneRec/results/stage0_build_parquet_2018/valid.parquet",
+  "valid_input_sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d",
+  "items": 9922,
+  "pairs": 24772,
+  "pairs_train": 131837,
+  "entropy_bits": {
+    "L1": 7.7720715026314116,
+    "L2": 12.822386915933643,
+    "L3": 13.251478416857145
+  },
+  "conditional_g3_bits": 0.42909150092350146,
+  "l3_refinement_gain_bits": 0.42909150092350146,
+  "l1_hard_er": 0.9508719522041014,
+  "l1_positive_hit_rate": 0.0491280477958986,
+  "l1_negative_hit_probability": 0.005270252177350487,
+  "l1_distinct": 256,
+  "distinct_l2_prefixes": 7936,
+  "distinct_l3_triples": 9810,
+  "distinct_full": 9922,
+  "l1_collision": 0.9741987502519653,
+  "l2_collision": 0.2001612578109252,
+  "l3_collision": 0.011288046764765136,
+  "l4_collision": 0.0,
+  "codebook_occupancy": [
+    256,
+    256,
+    256
+  ],
+  "max_bucket": [
+    112,
+    16,
+    9
+  ],
+  "max_bucket_by_level": [
+    112,
+    16,
+    9
+  ],
+  "validation_diagnostics": {
+    "scope": "recommendation valid last-history-to-target; exact legal uniform catalogue negatives",
+    "rows": 24772,
+    "effective_rows": 24772,
+    "excluded_empty_history": 0,
+    "excluded_empty_negative_population": 0,
+    "positive_hits_by_level": [
+      1217,
+      247,
+      223
+    ],
+    "expected_negative_mass_by_level": [
+      130.55468693732627,
+      1.5199932406549896,
+      0.12083516562010257
+    ],
+    "positive_hit_rates_by_level": [
+      0.0491280477958986,
+      0.009970934926529952,
+      0.009002099144195058
+    ],
+    "negative_hit_probabilities_by_level": [
+      0.005270252177350487,
+      6.1359326685572e-05,
+      4.877893009046608e-06
+    ],
+    "l1_positive_hit_rate": 0.0491280477958986,
+    "l1_negative_hit_probability": 0.005270252177350487,
+    "l1_hard_er": 0.9508719522041014,
+    "negative_sampling": false
+  },
+  "stage2_dynamics": {
+    "final_epoch": 1000,
+    "final_collision": 0.011288046764765136,
+    "raw_unique": 9810,
+    "raw_total": 9922,
+    "structure_loss": 0.00038722048338968307,
+    "structure_weight": 0.05,
+    "structure_coverage": 0.9960693408586978,
+    "audit_loss": 0.007744961883872747,
+    "audit_swap_delta": 5.018431693315506e-05,
+    "checkpoint_selection": "final_epoch"
+  },
+  "artifacts": {
+    "rqvae_best.pth_sha256": "968291b9cc90cae2842779f1a51adccbd3bcf2a5bedc34e7db3c9f122f6fe09a",
+    "head_sha256": "2b996d914cc42fd2bcc9f29c603bfc7a1c110d89a9ff70931df6a2853d2a4c08"
+  },
+  "stage2_protocol": {
+    "world_size": 4,
+    "batch_size_per_rank": 4096,
+    "gradient_accumulation_steps": null,
+    "global_batch_size": null,
+    "last_epoch": 1000,
+    "exit_code": 0,
+    "recipe_matches_baseline": true
+  },
+  "read_stage3_scores": false,
+  "notes": "issue1212 manual section-63 layer record before Stage4 T5 launch"
+}
