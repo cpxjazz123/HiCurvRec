@@ -1,0 +1,21 @@
+# Issue #1210 RUN LOG
+
+- 2026-12-22T02:24Z: Prompt update stage.
+  - Real scheduler entry: `.omp/extensions/motifgraphsid-iteration.ts` (dynamic `fs.readFileSync` of `.omp/motifgraphsid-iteration-prompt.md`).
+  - Old prompt sha256: `56823d51e2fa86c5f19253784a99b05735ef38385a2bdb5b469cbd43d20c8475`.
+  - New prompt sha256: `4f3df5de59e840b71e94779f731429652ccd482e8e91cb040e63fea080598822`.
+  - Test: `python3.9 -m pytest tools/research/tests/test_issue1210_prompt.py -q` → 3 passed.
+  - Commit: `9b76d3ff5485a6b818321764874d5c48d0a4ab9f`.
+- 2026-12-22T02:26Z: Baseline offline diagnosis.
+  - Frozen immutable run `stage2_44f3b441e874431c920aaeef9c9e64be`; overall collapse 0.104515, L1 117/256, L2 205/256, L3 256/256.
+  - `BASELINE_DIAGNOSIS.json` produced with deterministic CPU init proxy (all layers 256/256 initially) and final checkpoint norms/distances.
+- 2026-12-22T02:28Z: Candidate `TIGER_2018_base_cbkrevive_rq` created as independent copy of `baseline/TIGER_2018_base_rq`.
+  - Config JSON bytes identical to baseline (sha256 `00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64`).
+  - Only allowed mechanism changes: `model/model.py` (`revive_dead_codes`), `train_rqvae.py` (ARM_NAME, `CODEBOOK_REVIVAL_INTERVAL=10`, init/eval/revival diagnostics) and candidate `tests/`.
+  - Candidate source hashes:
+    - `train_rqvae.py`: `1da434c93ce607a1e210ed7e95317b05240f44e0ee2953e35132535314ea5acf`
+    - `model/model.py`: `336d04029a448ec265fa52c3203850cefd20354fd92f2ea20a879287b925f1bc`
+    - `tests/test_codebook_revival.py`: `b53cbbad13abb6e84f0d3a42ca356fed9683965e8d27bc77bfd4e0b42db3bead`
+  - Unit test: `python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_base_cbkrevive_rq/tests/test_codebook_revival.py -q` → 3 passed.
+  - Infra fingerprint pre-dispatch: `INFRA_BEFORE.sha256` (50 files; public framework unchanged from issue #1209).
+- GPU layout check via `stage3_status`: 4 visible cards, mode `ddp`, status `idle`; GPUs idle.
