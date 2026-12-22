@@ -19,6 +19,12 @@
   - Unit test: `python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_base_cbkrevive_rq/tests/test_codebook_revival.py -q` → 3 passed.
   - Infra fingerprint pre-dispatch: `INFRA_BEFORE.sha256` (50 files; public framework unchanged from issue #1209).
 - GPU layout check via `stage3_status`: 4 visible cards, mode `ddp`, status `idle`; GPUs idle.
+- 2026-12-22T14:08Z: Stage4 T5 completed for accepted candidate via reloaded `stage4_start` MCP.
+  - Run `results/stage3_T5Train/TIGER_2018_base_cbkrevive_rq/logs/Amazon_2018_Instruments/Dec-22-2026_13-53-33`; `finished`, exit 0, 150/150 epochs, 4-card DDP, deterministic, dynamic vocab 807/EOS 806, trainer sha `cb616c1f0ea89eea6efb10e10aaf50a7d45b53fc3ae7ac3ec455414f9d508579`.
+  - Test metrics: R@5 `0.070685`, R@10 `0.086347`, NDCG@5 `0.060303`, NDCG@10 `0.065356`.
+  - Baseline reference (same frozen T5 protocol; original TIGER SID `779dc301...`): R@5 `0.076498`, R@10 `0.094663`, NDCG@5 `0.064607`, NDCG@10 `0.070484`; Δ R@10 `-0.8316pp`.
+  - Checkpoint sha `80a5d9138bb2155760c60aa002adc7c3c7bc58454ca7590cffa0796a44d43c77`; test_final sha `bb85f7c7...`.
+  - Negative Stage4 result recorded in `results/research/issue1210/stage4/RESULT.json` and `REPORT.md`; no retuning or extra seed.
 - 2026-12-22T02:32Z: First formal candidate launch via MCP `stage3_start`.
   - First attempt refused by `check_behavior_graph` because an indentation typo made `train_rqvae.py` unparseable; fixed in commit `aab619470489f6221debcab4eb7861c0fbe2185d` (no training was launched for the refused attempt).
   - Corrected launch accepted (`mode=ddp`, expected_sha `aab619470489f6221debcab4eb7861c0fbe2185d`), run_id `stage2_743726368eee4d12ae8b91ad04f1c965`.
@@ -29,4 +35,4 @@
   - Worker generated official gate receipt at `results/stage2_RQ-VAE/TIGER_2018_base_cbkrevive_rq/sid_quality_gate/1c5934c7266195776868d6feb0d3ebf21463aaf1d1639ef72e875fba8260b277.json`; verified with `verify_gate_receipt` (`allow=true`, `final_status=PASS`).
   - Offline final diagnostics: `CANDIDATE_DIAGNOSIS.json`; gate baseline/candidate comparison: `GATE_COMPARISON.json`; verdict: `VERDICT.md`; report: `REPORT.md`.
   - Public infra fingerprints after training: `INFRA_AFTER.sha256` is byte-identical to `INFRA_BEFORE.sha256`; no public Infra changes.
-  - No Stage4 T5 training was launched; loop stopped after acceptance per issue contract.
+  - At Issue #1210 closure no Stage4 T5 training had been launched; loop stopped after acceptance per issue contract. A separate user-requested Stage4 follow-up was then executed and recorded above.

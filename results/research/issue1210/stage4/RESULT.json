@@ -1,0 +1,86 @@
+{
+  "schema": "genrec.issue1210.stage4_result/1",
+  "issue": 1210,
+  "candidate": "TIGER_2018_base_cbkrevive_rq",
+  "parent_baseline": "TIGER_2018_base_rq",
+  "stage4_variant": "TIGER_2018_base_cbkrevive_rq",
+  "sid_sha256": "1c5934c7266195776868d6feb0d3ebf21463aaf1d1639ef72e875fba8260b277",
+  "stage2_run_id": "stage2_743726368eee4d12ae8b91ad04f1c965",
+  "stage2_checkpoint_sha256": "2b1bcf6b452599742e747d178822212829603e5c1327b8cb3229aa6487589f37",
+  "stage4_run_dir": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_base_cbkrevive_rq/logs/Amazon_2018_Instruments/Dec-22-2026_13-53-33",
+  "stage4_checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage3_T5Train/TIGER_2018_base_cbkrevive_rq/ckpt/Amazon_2018_Instruments/Dec-22-2026_13-53-33/HG_Rec_best.pth",
+  "stage4_checkpoint_sha256": "80a5d9138bb2155760c60aa002adc7c3c7bc58454ca7590cffa0796a44d43c77",
+  "stage4_trainer_sha256": "cb616c1f0ea89eea6efb10e10aaf50a7d45b53fc3ae7ac3ec455414f9d508579",
+  "stage4_status": "finished",
+  "exit_code": 0,
+  "protocol": {
+    "num_epochs": 150,
+    "completed_epochs": 150,
+    "world_size": 4,
+    "batch_size_per_rank": 1024,
+    "seed": 42,
+    "beam_size": 20,
+    "no_eval": true,
+    "skip_test": false,
+    "deterministic": true,
+    "count_only": true,
+    "dynamic_vocab_size": 807,
+    "dynamic_eos_token_id": 806,
+    "stage3_trainer_sha256": "cb616c1f0ea89eea6efb10e10aaf50a7d45b53fc3ae7ac3ec455414f9d508579",
+    "stage4_total_wall_time_s": 864.756
+  },
+  "candidate_metrics": {
+    "n_eval": 24772,
+    "test_recall@5": 0.07068464395285,
+    "test_recall@10": 0.08634748910059745,
+    "test_ndcg@5": 0.06030343011576898,
+    "test_ndcg@10": 0.06535570948809032,
+    "layer_hits": {
+      "L1": 9478,
+      "L2": 3257,
+      "L3": 2856,
+      "full": 2139,
+      "L1_first_loss": 15294,
+      "L2_first_loss": 21515,
+      "L3_first_loss": 21916,
+      "L2_given_L1": 0.3436378982907786,
+      "L3_given_L2": 0.8768805649370587
+    }
+  },
+  "baseline_reference_metrics": {
+    "source": "results/stage3_T5Train/TIGER_2018_base_rq/logs/Amazon_2018_Instruments/Dec-16-2026_14-01-20/test_final.json",
+    "sid_sha256": "779dc3014aaa6422f51802f75305a390095edb5c19d8bb7a61e41e307adf1092",
+    "vocab_size": 808,
+    "eos_token_id": 807,
+    "test_recall@5": 0.07649765864685935,
+    "test_recall@10": 0.09466332956563862,
+    "test_ndcg@5": 0.06460717727512241,
+    "test_ndcg@10": 0.07048383710804915,
+    "layer_hits": {
+      "L1": 15389,
+      "L2": 4655,
+      "L3": 3181,
+      "full": 2345,
+      "L1_first_loss": 9383,
+      "L2_first_loss": 20117,
+      "L3_first_loss": 21591,
+      "L2_given_L1": 0.302488790694652,
+      "L3_given_L2": 0.6833512352309344
+    }
+  },
+  "delta_candidate_minus_baseline": {
+    "test_recall@5": -0.00581301469400935,
+    "test_recall@10": -0.00831584046504117,
+    "test_ndcg@5": -0.00430374715935343,
+    "test_ndcg@10": -0.00512812762000883,
+    "test_recall@10_percentage_points": -0.831584046504117
+  },
+  "interpretation": "Stage4 T5 completed end-to-end under the frozen 150-epoch protocol with dynamic vocab derived from candidate SID. Relative to the original TIGER baseline, R@10 is -0.8316pp (0.086347 vs 0.094663). The candidate passed the #1209 SID gate but its more uniform per-layer codebook occupancy accompanies lower L1 prefix hit rate and lower downstream R@10; this is recorded as the measured Stage4 outcome without post-hoc tuning.",
+  "files": {
+    "test_final": "results/research/issue1210/stage4/test_final.json",
+    "metrics": "results/research/issue1210/stage4/training_metrics.jsonl.txt",
+    "native_log": "results/research/issue1210/stage4/HG_Rec.log.txt",
+    "sha256sums": "results/research/issue1210/stage4/SHA256SUMS.txt"
+  },
+  "no_additional_training": true
+}
