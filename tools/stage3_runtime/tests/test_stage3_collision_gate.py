@@ -25,7 +25,7 @@ def _sha_lock_stub(monkeypatch):
                         lambda repo, sha: {"locked": True, "expected_sha": sha})
 
 BASE = ROOT / "results" / "stage2_RQ-VAE"
-ITEMS = 24587  # the gate compares the SID against stage1's own embedding table
+ITEMS = 9922  # the gate compares the SID against stage1's own 2018 embedding table
 WIDTH = 768
 CODES = 256
 
@@ -36,7 +36,8 @@ def _arm(distinct: int) -> Path:
     Codes stay below `CODES` so the vector measurement can index its codebooks.
     """
     folder = Path(tempfile.mkdtemp(prefix="collision_gate_", dir=BASE))
-    triples = [[index // 65536, (index // 256) % 256, index % 256]
+    triples = [[index % 128, (index + (index // 128) * 17) % 256,
+                (index * 3 + (index // 128) * 29) % 256]
                for index in range(distinct)]
     payload = {str(item): list(triples[item % distinct]) + [768] for item in range(ITEMS)}
     (folder / "item_sids.json").write_text(json.dumps(payload))
@@ -65,7 +66,7 @@ def test_a_sid_above_the_forty_percent_limit_is_refused():
 
 
 def test_a_sid_below_the_forty_percent_limit_passes_the_quality_gate():
-    sid = _arm(distinct=15982)  # 1 - 15982 / 24587 = 0.34998
+    sid = _arm(distinct=6450)  # 1 - 6450 / 9922 = 0.34993
     try:
         verdict = server.stage3_sid_quality(sid)
     finally:
@@ -77,7 +78,7 @@ def test_a_sid_below_the_forty_percent_limit_passes_the_quality_gate():
 def test_the_waiver_is_off_unless_the_caller_asks_for_it():
     """`evaluate(..., waive_collision=False)` is the default and must stay a refusal."""
     sys.path.insert(0, str(ROOT))
-    from tools.stage2_runtime import sid_quality
+    from tools.stage3_runtime import sid_quality
 
     sid = _arm(distinct=1)
     try:
@@ -90,24 +91,19 @@ def test_the_waiver_is_off_unless_the_caller_asks_for_it():
 
 
 def test_waiving_the_collision_gate_keeps_the_measured_collision_on_record():
-    """A waived run stays a refusal-flavoured record: the number is reported, not hidden.
-
-    The waiver exists so a deliberate out-of-gate run can be measured; it must never
-    look like a pass, so the verdict carries the real collision and an explicit
-    ``collision_gate_waived`` flag for the caller to record.
-    """
+    """Issue1209 disables the collision waiver: the measured collision stays on record."""
     sys.path.insert(0, str(ROOT))
-    from tools.stage2_runtime import sid_quality
+    from tools.stage3_runtime import sid_quality
 
     sid = _arm(distinct=1)
     try:
         verdict = sid_quality.evaluate(sid, waive_collision=True)
     finally:
         shutil.rmtree(sid.parent)
-    assert verdict["allow"] is True, verdict
+    assert verdict["allow"] is False, verdict
     assert verdict["collision_gate_waived"] is True
     assert verdict["collision"] == pytest.approx(1.0 - 1.0 / ITEMS, abs=1e-6)
-    assert "waived" in verdict["reason"].lower()
+    assert "waiver" in verdict["reason"].lower()
 
 
 def test_the_mcp_gate_forwards_the_waiver_and_records_it():
@@ -122,10 +118,11 @@ def test_the_mcp_gate_forwards_the_waiver_and_records_it():
                 str(sid), waive_collision=True, expected_sha="a" * 40)
     finally:
         shutil.rmtree(sid.parent)
-    # It may still refuse later (no embeddings, no live GPU), but the collision
-    # gate must no longer be the reason and the waiver must be reported.
+    # Issue1209 forbids skipping the collision check; the waiver is reported but
+    # the request is still refused on the measured collision and layer utilization.
     assert result.get("collision_gate_waived") is True, result
-    assert "0.40" not in str(result.get("refused", "")), result.get("refused")
+    assert result["started"] is False
+    assert "0.40" in str(result.get("refused", "")), result.get("refused")
 
 
 def test_the_launch_state_carries_the_waiver_and_the_measured_collision():

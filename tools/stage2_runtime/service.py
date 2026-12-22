@@ -827,6 +827,18 @@ def _wait_for_the_ranks(result_dir: Path, timeout: int) -> bool:
             return False
         time.sleep(5)
 
+def _write_sid_gate_receipt_for_sid(sid_path: Path, python: str) -> tuple[str | None, int | None]:
+    """Generate the post-export Stage3 SID gate receipt (issue1209)."""
+    if not Path(sid_path).is_file():
+        return None, None
+    from tools.stage3_runtime.sid_quality import gate_receipt_path
+    receipt_path = gate_receipt_path(sid_path)
+    done = subprocess.run(
+        [python, "-m", "tools.stage3_runtime.sid_quality",
+         str(sid_path), "--write-receipt"],
+        cwd=str(REPO), capture_output=True, text=True, timeout=1800,
+        env={**os.environ, "PYTHONPATH": str(REPO)})
+    return (str(receipt_path) if receipt_path is not None else None), int(done.returncode)
 def stage2_worker_main(tree_arg: str, spec: dict) -> int:
     """Machine admission -> immutable workspace -> the standard launcher adapter."""
     if str(REPO) not in sys.path:
@@ -984,6 +996,18 @@ def stage2_worker_main(tree_arg: str, spec: dict) -> int:
             "artifacts": sorted(name for name in STAGE2_REQUIRED_ARTIFACTS
                                 if (result_dir / name).is_file()),
         }
+        sid_path = result_dir / "item_sids.json"
+        gate_receipt = None
+        gate_exit = None
+        if complete and sid_path.is_file():
+            try:
+                gate_receipt, gate_exit = _write_sid_gate_receipt_for_sid(
+                    sid_path, spec["python"])
+            except Exception as exc:  # noqa: BLE001 - recorded on the completion receipt
+                gate_receipt = None
+                receipt["sid_gate_receipt_error"] = type(exc).__name__ + ": " + str(exc)
+        receipt["sid_gate_receipt"] = gate_receipt
+        receipt["sid_gate_receipt_exit_code"] = gate_exit
         receipt_path = result_dir / "completion_receipt.json"
         receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
         state.update(status=receipt["status"], exit_code=int(returncode),

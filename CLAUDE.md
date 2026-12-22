@@ -279,17 +279,27 @@ R2 归档已取消。每次 Stage3 跑完,结果保留在 `results/stage3_T5Trai
 88. **Stage2 机器准入只保留真实入口与行为图**:`run_all` 只执行 `check_entry` 与 `check_behavior_graph`(§89b);
     其余检查(冻结常量、四卡、编码器梯度、分配规则、命名、集合通信)保留为独立诊断,不阻断训练。
 
-89. **Stage3 入场:硬门槛只有三层码字碰撞率 < 0.4;量化误差与有效秩是强制记录并告警的诊断值**
-    (2026-11-19 指令;2026-11-21 owner 把硬门槛从 0.10 放宽到 0.4)。门槛由
-    `tools/stage3/server.py` 的 `stage3_start` 强制执行,逻辑在 `tools/stage3_runtime/sid_quality.py`
-    (以 `genrec_env_v2` 子进程运行,stdout 最后一行 JSON 为判决):**硬条件**
-    `collision = 1 − 不同三码三元组数 / 商品数 < 0.4`(只用前三码,第四项是导出时的碰撞计数器);缺 checkpoint、
-    缺 `stage1_GeneEmbedding/output/sentence_t5.npy`、或码本宽度与编码器输出不符时仍然拒绝。
+89. **Stage3→Stage4 入场硬门槛(issue1209):整体三层碰撞率 < 0.4 且每个实际量化层码本利用率 ≥ 0.5**
+    两项条件逻辑 AND，缺一即拒绝，所有方法/数据集统一在 `tools/stage3_runtime/sid_quality.py`
+    和 `tools/stage3_runtime/service.py` 执行。
+    - (a) 沿用官方整体 SID collapse 原始定义：`collision = 1 − 不同三码三元组数 / 商品数`
+      必须严格小于 0.4（等于 0.4 不合格），只用前三码，不加入消歧列，不重新映射/过滤 SID。
+    - (b) 逐个实际 RQ-VAE 量化层 l 检查 `U_l = distinct(c_l) / K_l >= 0.5`，
+      其中 `K_l` 是该层完整配置码本大小，`distinct(c_l)` 是正式导出 SID 在该层的不同码字数；
+      各层分别判断，不得用平均值、最大值或累计前缀 distinct 代替。当前 3×256 配置要求每层
+      至少使用 `ceil(256/2)=128` 个码字；其他层数/容量同样要求 `ceil(K_l/2)`。
+    第四列 SID 碰撞消歧 ID 不是量化层，不参与利用率检查，也不改变动态词表派生。空 SID、非法码字、
+    数据行不完整、层数/码本大小无法确认、缺失或不一致工件一律 fail closed。
+    门槛版本 `issue1209.v1`，判决 JSON 记录 gate 版本、SID/checkpoint SHA256、数据集、候选组、
+    每层配置容量/实际使用数/利用率/通过状态、整体 collapse、PASS/FAIL 与修复建议；
+    Stage3 正式导出后写可追溯 receipt，Stage4 启动前复核同一 SID/checkpoint 绑定与完整结果，
+    旧收据缺新指标时按原始工件重新核验；Stage4 MCP、直接启动、重试及冻结入口均在启动训练前
+    Stage3 formal export uses `stage3_start` (`tools/stage3/server.py`); Stage4
+    `stage4_start` (`tools/stage4/server.py`) enforces this gate before T5 launch.
     **诊断值**(越界只告警):`quant_error = mean ‖z − Σ 选中码字‖`(`z` 为 `encoder.mlp.*` **含 bias** 的前向输出;
-    码字取 `rq.vq_layers.*` 或 `rq.levels.*` 前三级),`effective_rank = (Σλ)² / Σλ²`。为什么只硬卡碰撞率:
-    实测 `mixed_rq` 家族的 quant_error 0.028–0.455、effective_rank 1.84–22.86,把向量窗口当硬门槛会让混合
-    曲率整条线无法进入 Stage3。研究价值由 Stage3 `test_R@10 > 0.065` 判定;§63 的 `l3_collision` 照记,
-    与门槛同一口径并列报告。
+    码字取 `rq.vq_layers.*` 或 `rq.levels.*` 前三级),`effective_rank = (Σλ)² / Σλ²`。量化误差与有效秩
+    仍作为强制记录和告警诊断，不作硬门槛（`mixed_rq` 家族实测超出旧向量窗口）。研究价值由 Stage3
+    `test_R@10 > 0.065` 判定；§63 的 `l3_collision` 照记，与门槛同一口径并列报告。
 89b. **统一无向行为图**:只维护一份无向商品行为图 `results/research/behavior_graph/`,四个文件即契约
     (`edges.parquet`、`graph.npz`、`node_features.npy`、`metadata.json`);AF3、graphlet、结构保真度等一切
     结构监督都必须读它,禁止各自重建。方向不是建模变量:有序序列保留在 `train.parquet`,确需有向图时从它重建。

@@ -34,7 +34,7 @@ def _gaoq_fixture(root: Path) -> tuple[Path, Path]:
         "tokens": torch.as_tensor(np.asarray(tokens, dtype=np.int64)),
         "level1_centers": torch.as_tensor(level1),
         "meta_b1": torch.tensor(3), "meta_b2": torch.tensor(2),
-        "meta_g2": torch.tensor(2), "meta_b3": torch.tensor(5),
+        "meta_g2": torch.tensor(6), "meta_b3": torch.tensor(10),
         "meta_l2norm": torch.tensor(0), "meta_balanced": torch.tensor(1),
     }
     for index in range(3):

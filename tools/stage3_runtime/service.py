@@ -1,6 +1,7 @@
 from __future__ import annotations
 from tools.mcp_shared.core import *
 from tools.mcp_shared.sha_lock import ShaLockError, assert_clean_expected_sha
+from tools.stage3_runtime import sid_quality as sid_quality_module
 from tools.stage2_identity import *
 from tools.stage2_runtime.service import (  # noqa: E402,F401
     _first_record, _gpu_processes, _last_record, _tail_text,
@@ -702,11 +703,12 @@ def record_sid_layers(sid: Path) -> dict:
 
 
 def stage3_sid_quality(sid: Path, waive_collision: bool = False) -> dict:
-    """Run the two-number Stage 3 entry gate in the project interpreter.
+    """Run the issue1209 Stage4 hard gate in the project interpreter.
 
     The gate needs numpy and torch, which the MCP server (stdlib only) does not
     have, so it runs as its own process; a failed or unparsable measurement is a
-    refusal, never a pass.
+    refusal, never a pass.  The waiver flag is retained only for compatibility;
+    issue1209 forbids skipping the collision check.
     """
     command = [PY2, "-m", "tools.stage3_runtime.sid_quality", str(sid)]
     if waive_collision:
@@ -727,8 +729,74 @@ def stage3_sid_quality(sid: Path, waive_collision: bool = False) -> dict:
     return verdict
 
 
+def _reusable_gate_receipt(sid: Path) -> dict | None:
+    """Return a current-gate receipt bound to the exact SID/checkpoint bytes, if any."""
+    receipt_path = sid_quality_module.gate_receipt_path(sid)
+    if receipt_path is None or not receipt_path.is_file():
+        return None
+    try:
+        record = json.loads(receipt_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(record, dict):
+        return None
+    if record.get("schema") != sid_quality_module.GATE_SCHEMA:
+        return None
+    if record.get("gate_version") != sid_quality_module.GATE_VERSION:
+        return None
+    try:
+        sid_digest = hashlib.sha256(sid.read_bytes()).hexdigest()
+        checkpoint = sid.parent / "rqvae_best.pth"
+        if not checkpoint.is_file():
+            return None
+        checkpoint_digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    except OSError:
+        return None
+    if record.get("sid_sha256") != sid_digest:
+        return None
+    if record.get("checkpoint_sha256") != checkpoint_digest:
+        return None
+    layers = record.get("layers")
+    if not isinstance(layers, list) or not layers:
+        return None
+    for layer in layers:
+        if not isinstance(layer, dict) or not all(
+                key in layer for key in ("layer", "used", "capacity", "utilization",
+                                         "min_required", "passed")):
+            return None
+        if not isinstance(layer.get("passed"), bool):
+            return None
+    if record.get("allow") not in (True, False):
+        return None
+    collision = record.get("overall_collapse")
+    if not isinstance(collision, (int, float)):
+        return None
+    if record.get("final_status") not in ("PASS", "FAIL"):
+        return None
+    if record.get("allow") is True:
+        if record.get("final_status") != "PASS":
+            return None
+        if collision >= sid_quality_module.COLLISION_LIMIT:
+            return None
+        if any(layer.get("passed") is not True for layer in layers):
+            return None
+    return record
+
+
+def _sid_quality_with_receipt(sid: Path, waive_collision: bool = False) -> dict:
+    record = _reusable_gate_receipt(sid)
+    if record is not None:
+        record = dict(record)
+        record["receipt_reused"] = True
+        return record
+    quality = stage3_sid_quality(sid, waive_collision=waive_collision)
+    quality = dict(quality)
+    receipt_path = sid_quality_module.write_gate_receipt(sid, quality)
+    quality["receipt_path"] = str(receipt_path) if receipt_path is not None else None
+    quality["receipt_reused"] = False
+    return quality
 def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = False, allow_binding_drift: bool = False, expected_sha: str | None = None) -> dict:
-    """Start Stage3 for the SID path given by the caller -- the only argument.
+    """Start Stage4 T5 for the SID path given by the caller -- the only argument.
 
     Nothing about the SID is hardcoded and nothing else is configurable: the path
     arrives as the single argument, must live under results/stage2_RQ-VAE/, is
@@ -771,12 +839,11 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
         return {"started": False, "refused": "export gate: " + export_gate["reason"],
                 "export_gate": export_gate}
 
-    # Owner policy (updated 2026-11-19): Stage 3 entry requires two numbers
-    # measured on the arm itself -- three-level collision strictly below 40% and
-    # quantisation error inside [0.20, 0.60].  Both are computed by
-    # tools/stage3_runtime/sid_quality.py; the other quality metrics stay
-    # diagnostic.  The mandatory layer record is still written before any
-    # Stage 3 result exists and is reported alongside the gate.
+    # Issue #1209 owner policy: Stage4 entry is a logical AND of the official
+    # overall three-level collision < 0.40 and every actual RQ-VAE layer
+    # distinct(c_l)/K_l >= 0.50.  Quantisation error and effective rank remain
+    # recorded diagnostics only.  The mandatory layer record is still written
+    # before any Stage4 result exists and is reported alongside the gate.
     try:
         layer_record = record_sid_layers(sid)
     except Exception as exc:  # noqa: BLE001 - the reason is reported, never hidden
@@ -805,7 +872,7 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
     }
     triples = {tuple(value[:3]) for value in payload.values() if hasattr(value, "__len__")}
     collision = 1.0 - (len(triples) / max(len(payload), 1))
-    quality = stage3_sid_quality(sid, waive_collision=bool(waive_collision))
+    quality = _sid_quality_with_receipt(sid, waive_collision=bool(waive_collision))
     waived = bool(quality.get("collision_gate_waived"))
     if not quality.get("allow"):
         return {
@@ -814,6 +881,7 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
             "collision": collision,
             "collision_gate_waived": waived,
             "sid_quality": quality,
+            "gate_receipt": quality.get("receipt_path"),
         }
     from tools.stage2_runtime.run_workspace import require_formal_sid
     try:
@@ -826,6 +894,12 @@ def tool_stage3_start(item_sids: str | None = None, waive_collision: bool = Fals
             "collision_gate_waived": waived,
             "sid_quality": quality,
         }
+    # Bind the receipt to the immutable run and export artifacts used by this launch.
+    quality["stage2_run_id"] = stage2_run["run_id"] if stage2_run else None
+    quality["export_manifest"] = export_gate.get("manifest")
+    quality["archive_binding"] = export_gate.get("archive_binding")
+    receipt_path = sid_quality_module.write_gate_receipt(sid, quality)
+    quality["receipt_path"] = str(receipt_path) if receipt_path is not None else quality.get("receipt_path")
     chosen_variant = derive_stage3_variant(sid_logical)
     context = {
         "sid": sid_info,
@@ -937,7 +1011,8 @@ TOOLS = {
         "fn": tool_stage3_start,
         "args": {"item_sids": "string, optional", "waive_collision": "boolean, optional",
                  "allow_binding_drift": "boolean, optional", "expected_sha": "string"},
-        "description": "Start one formal Stage4 T5 run for a Stage3 SID after the collision "
-        "gate and archive-binding check; the trainer starts immediately.",
+        "description": "Start one formal Stage4 T5 run for a Stage3 SID after the issue1209 "
+        "hard gate (overall collision < 0.40 and every layer utilization >= 0.50), "
+        "receipt verification and archive-binding check; the trainer starts immediately.",
     },
 }

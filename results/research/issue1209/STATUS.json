@@ -1,0 +1,27 @@
+{
+  "issue": 1209,
+  "state": "DONE_NO_TRAINING",
+  "infra_mode": "PUBLIC_FRAMEWORK",
+  "gate_version": "issue1209.v1",
+  "constraints": {
+    "training": false,
+    "stage3": false,
+    "stage4": false,
+    "sid_export": false,
+    "retrain": false,
+    "sid_remap": false
+  },
+  "limits": {
+    "overall_collapse_strict_less_than": 0.4,
+    "layer_utilization_min": 0.5,
+    "layer_min_distinct": "ceil(K_l/2)"
+  },
+  "tests": {
+    "issue1209_sid_gate": {"passed": 17, "failed": 0, "duration_s": 4.98},
+    "combined_gate_runtime": {"passed": 37, "failed": 0, "duration_s": 12.38},
+    "protected_trainer": {"passed": 22, "failed": 0, "duration_s": 37.95},
+    "stage2_runtime_receipts": {"passed": 28, "failed": 0, "duration_s": 69.47}
+  },
+  "historical_audit": "results/research/issue1209/HISTORICAL_AUDIT.json",
+  "gate_matrix": "results/research/issue1209/HARD_GATE_MATRIX.json"
+}

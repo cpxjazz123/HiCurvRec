@@ -1,0 +1,56 @@
+{
+  "schema": "genrec.issue1209.gate_matrix/1",
+  "gate_version": "issue1209.v1",
+  "gate_schema": "genrec.stage4.sid_gate/1",
+  "overall_collapse": {
+    "definition": "1 - distinct(three-code SID tuples) / items",
+    "limit": 0.4,
+    "strict_less_than": true,
+    "uses_disambiguation_column": false
+  },
+  "layer_utilization": {
+    "definition": "distinct(c_l) / K_l for every actual RQ-VAE quantization layer l",
+    "minimum": 0.5,
+    "min_distinct_formula": "ceil(K_l / 2)",
+    "aggregation": "logical AND over all layers",
+    "disambiguation_column_excluded": true
+  },
+  "waiver_bypass": false,
+  "fail_closed_rules": [
+    "empty or missing SID",
+    "non-contiguous/incomplete SID rows",
+    "inconsistent row widths or non-integer/negative tokens",
+    "illegal codeword index for configured capacity",
+    "missing checkpoint or embeddings",
+    "unknown layer count or codebook capacity",
+    "non-finite measurement",
+    "missing/old/hash-mismatched gate receipt"
+  ],
+  "cases": [
+    {"case": "all_pass", "overall_collapse": 0.39,
+     "layer_used": [128, 128, 128], "layer_capacity": [256, 256, 256],
+     "expected": "PASS"},
+    {"case": "overall_boundary", "overall_collapse": 0.40,
+     "layer_used": [128, 128, 128], "layer_capacity": [256, 256, 256],
+     "expected": "FAIL"},
+    {"case": "layer1_low", "overall_collapse": 0.19,
+     "layer_used": [127, 256, 256], "layer_capacity": [256, 256, 256],
+     "expected": "FAIL"},
+    {"case": "layer2_low", "overall_collapse": 0.19,
+     "layer_used": [256, 127, 256], "layer_capacity": [256, 256, 256],
+     "expected": "FAIL"},
+    {"case": "layer3_low", "overall_collapse": 0.19,
+     "layer_used": [256, 256, 127], "layer_capacity": [256, 256, 256],
+     "expected": "FAIL"},
+    {"case": "issue1207_direct_uniform", "overall_collapse": 0.193610,
+     "layer_used": [3, 249, 256], "layer_capacity": [256, 256, 256],
+     "expected": "FAIL", "blocked_before_t5_spawn": true}
+  ],
+  "ignored_columns": ["SID collision disambiguation column (column 4 in 3-layer SID)"],
+  "stage4_entry_guards": [
+    "tools/stage4/server.py::stage4_start -> tools/stage3_runtime/service.py::tool_stage3_start",
+    "stage3_T5Train/train_HG-Rec.py::main -> _enforce_stage4_sid_gate",
+    "tools/stage3_runtime/frozen_run.py::main/_worker -> _require_gate_receipt",
+    "stage3_T5Train/scripts/run_stage3_*.py invoke guarded trainer.main"
+  ]
+}

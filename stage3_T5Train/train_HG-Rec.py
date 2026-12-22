@@ -892,7 +892,22 @@ def _baseline_metrics_at(curve, epoch):
     return curve[max(earlier)] if earlier else None
 
 
+def _enforce_stage4_sid_gate():
+    """Issue1209: every training launch must present a valid hard-gate receipt."""
+    if int(NUM_EPOCHS) <= 0:
+        return
+    repo = Path(__file__).resolve().parents[1]
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from tools.stage3_runtime.sid_quality import verify_gate_receipt
+    verdict = verify_gate_receipt(CODE_PATH)
+    if not verdict.get("allow"):
+        raise RuntimeError("Stage4 SID admission gate blocked training: "
+                           + str(verdict.get("reason")))
+
+
 def main():
+    _enforce_stage4_sid_gate()
     # === 训练/模型配置: 0 argparse, 全部硬编码模块常量 (CLAUDE.md §4) ===
     config = {
         # 训练/吞吐

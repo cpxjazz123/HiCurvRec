@@ -100,7 +100,18 @@ def _write_manifest() -> None:
     MANIFEST.write_text(json.dumps(manifest, indent=2, sort_keys=True))
 
 
+def _require_gate_receipt() -> None:
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from tools.stage3_runtime.sid_quality import verify_gate_receipt
+    verdict = verify_gate_receipt(SID)
+    if not verdict.get("allow"):
+        raise SystemExit("frozen Stage4 launch blocked by SID gate: "
+                         + str(verdict.get("reason")))
+
+
 def _worker() -> int:
+    _require_gate_receipt()
     if str(SNAPSHOT_STAGE3) not in sys.path:
         sys.path.insert(0, str(SNAPSHOT_STAGE3))
     import importlib.util
@@ -142,6 +153,7 @@ def main() -> int:
     os.environ["GENREC_FROZEN_VARIANT"] = VARIANT
     os.environ["GENREC_FROZEN_STAGE2_RUN"] = STAGE2_RUN
     os.environ["GENREC_FROZEN_SID"] = str(SID)
+    _require_gate_receipt()
     _materialise()
     _write_manifest()
     env = os.environ.copy()

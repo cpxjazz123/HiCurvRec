@@ -28,7 +28,7 @@ def _fixture(root: Path) -> tuple[Path, Path]:
         "pca_mean": torch.zeros(8),
         "pca_components": torch.eye(8)[:4],
         "mu": torch.zeros(4),
-        "codebooks": torch.zeros(3, 8, 4),
+        "codebooks": torch.zeros(3, 4, 4),
     }
     torch.save({"state_dict": state, "mechanism": "prq_kmeans"},
                root / "rqvae_best.pth")
