@@ -1,6 +1,7 @@
 """Issue #1210 candidate tests: periodic data-driven dead-code revival."""
 from __future__ import annotations
 
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -91,9 +92,9 @@ def test_revival_is_a_noop_when_no_codes_are_dead_and_is_deterministic():
 
 
 def test_candidate_preserves_frozen_config_and_identity():
-    baseline = ROOT / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_base_rq"
-    assert (TREE / "config" / "train_config.json").read_bytes() == (
-        baseline / "config" / "train_config.json").read_bytes()
+    config_bytes = (TREE / "config" / "train_config.json").read_bytes()
+    assert hashlib.sha256(config_bytes).hexdigest() == (
+        "00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64")
     source = (TREE / "train_rqvae.py").read_text(encoding="utf-8")
     arm = re.search(r'^ARM_NAME = "([^"]+)"', source, re.MULTILINE)
     assert arm and arm.group(1) == "TIGER_2018_base_cbkrevive_rq"
