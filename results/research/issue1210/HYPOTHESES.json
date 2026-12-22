@@ -6,21 +6,26 @@
     {
       "id": "H1210-1",
       "statement": "L1/L2 codebook collapse is caused by dead-code lock-in after encoder residual drift; periodic data-driven revival of dead codebook entries using current training residual latents will restore and maintain >=128 used codes per layer.",
-      "status": "UNTESTED",
+      "status": "RESOLVED",
       "evidence": [
-        "results/research/issue1210/BASELINE_DIAGNOSIS.json"
+        "results/research/issue1210/BASELINE_DIAGNOSIS.json",
+        "results/research/issue1210/CANDIDATE_DIAGNOSIS.json",
+        "results/research/issue1210/gate_receipt.json",
+        "results/research/issue1210/GATE_COMPARISON.json"
       ],
       "origin_issue": 1210,
       "opened_round": "r01",
       "last_update": "2026-12-22",
-      "reopen_reason": null
+      "reopen_reason": null,
+      "resolution": "TIGER_2018_base_cbkrevive_rq trained for 1000 epochs; all three layers reached 256/256 used (final gate PASS, overall collapse 0.069240); after epoch 210 no layer had dead codes at any scheduled revival."
     },
     {
       "id": "H1210-0",
       "statement": "Null: content geometry intrinsically supports <128 L1 code regions, so revived codes cannot remain occupied through genuine training without degrading quantization/reconstruction.",
-      "status": "UNTESTED",
+      "status": "REFUTED",
       "evidence": [
-        "results/research/issue1210/BASELINE_DIAGNOSIS.json"
+        "results/research/issue1210/CANDIDATE_DIAGNOSIS.json",
+        "results/research/issue1210/gate_receipt.json"
       ],
       "origin_issue": 1210,
       "opened_round": "r01",
@@ -30,9 +35,10 @@
     {
       "id": "H1210-2",
       "statement": "Competing mechanism: collapse is driven by VQ commitment/codebook gradient imbalance, requiring an objective/gradient change rather than dead-entry revival.",
-      "status": "UNTESTED",
+      "status": "REFUTED",
       "evidence": [
-        "results/research/issue1210/BASELINE_DIAGNOSIS.json"
+        "results/research/issue1210/CANDIDATE_DIAGNOSIS.json",
+        "results/research/issue1210/GATE_COMPARISON.json"
       ],
       "origin_issue": 1210,
       "opened_round": "r01",

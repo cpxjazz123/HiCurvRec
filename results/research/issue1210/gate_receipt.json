@@ -1,0 +1,58 @@
+{
+  "allow": true,
+  "arm": "TIGER_2018_base_cbkrevive_rq",
+  "checkpoint": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_743726368eee4d12ae8b91ad04f1c965/TIGER_2018_base_cbkrevive_rq/result/rqvae_best.pth",
+  "checkpoint_sha256": "2b1bcf6b452599742e747d178822212829603e5c1327b8cb3229aa6487589f37",
+  "collision": 0.06924007256601494,
+  "dataset": "Amazon_2018_Instruments",
+  "effective_rank": 9.98286594713363,
+  "failures": [],
+  "final_status": "PASS",
+  "gate_version": "issue1209.v1",
+  "layer_utilization_min": 0.5,
+  "layers": [
+    {
+      "capacity": 256,
+      "layer": 1,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    },
+    {
+      "capacity": 256,
+      "layer": 2,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    },
+    {
+      "capacity": 256,
+      "layer": 3,
+      "min_required": 128,
+      "passed": true,
+      "used": 256,
+      "utilization": 1.0
+    }
+  ],
+  "limits": {
+    "collision": 0.4,
+    "effective_rank": 8.0,
+    "layer_utilization": 0.5,
+    "quant_error": [
+      0.035,
+      0.1
+    ]
+  },
+  "overall_collapse": 0.06924007256601494,
+  "quant_error": 0.030933002194337512,
+  "reason": "collision 0.0692 < 0.40; all 3 layers meet utilization >= 0.50; measured quantisation error 0.031 (band 0.035-0.100) and effective rank 9.98 (limit 8.0); WARNING quantisation error 0.031 is below 0.035: the codebook reproduces the item vectors instead of learning a structure that generalises | effective rank 9.98 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it",
+  "schema": "genrec.stage4.sid_gate/1",
+  "sid": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_743726368eee4d12ae8b91ad04f1c965/TIGER_2018_base_cbkrevive_rq/result/item_sids.json",
+  "sid_sha256": "1c5934c7266195776868d6feb0d3ebf21463aaf1d1639ef72e875fba8260b277",
+  "warnings": [
+    "quantisation error 0.031 is below 0.035: the codebook reproduces the item vectors instead of learning a structure that generalises",
+    "effective rank 9.98 is above 8.0: the encoder carries the input through unorganised and three codes may not cover it"
+  ]
+}

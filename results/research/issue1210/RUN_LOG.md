@@ -12,10 +12,21 @@
 - 2026-12-22T02:28Z: Candidate `TIGER_2018_base_cbkrevive_rq` created as independent copy of `baseline/TIGER_2018_base_rq`.
   - Config JSON bytes identical to baseline (sha256 `00ed04f4b50ed717e2d7671117bd4ec5f0ba57e9653080f37d25e18ad2930e64`).
   - Only allowed mechanism changes: `model/model.py` (`revive_dead_codes`), `train_rqvae.py` (ARM_NAME, `CODEBOOK_REVIVAL_INTERVAL=10`, init/eval/revival diagnostics) and candidate `tests/`.
-  - Candidate source hashes:
-    - `train_rqvae.py`: `1da434c93ce607a1e210ed7e95317b05240f44e0ee2953e35132535314ea5acf`
+  - Candidate source hashes (final after indentation fix commit `aab6194704`):
+    - `train_rqvae.py`: `9da904f0e8000d0561a4d520a14fc1487862a24197fc7f87d4ad006f4f9f2b9b`
     - `model/model.py`: `336d04029a448ec265fa52c3203850cefd20354fd92f2ea20a879287b925f1bc`
     - `tests/test_codebook_revival.py`: `b53cbbad13abb6e84f0d3a42ca356fed9683965e8d27bc77bfd4e0b42db3bead`
   - Unit test: `python3.9 -m pytest stage2_RQ-VAE/TIGER_2018_base_cbkrevive_rq/tests/test_codebook_revival.py -q` → 3 passed.
   - Infra fingerprint pre-dispatch: `INFRA_BEFORE.sha256` (50 files; public framework unchanged from issue #1209).
 - GPU layout check via `stage3_status`: 4 visible cards, mode `ddp`, status `idle`; GPUs idle.
+- 2026-12-22T02:32Z: First formal candidate launch via MCP `stage3_start`.
+  - First attempt refused by `check_behavior_graph` because an indentation typo made `train_rqvae.py` unparseable; fixed in commit `aab619470489f6221debcab4eb7861c0fbe2185d` (no training was launched for the refused attempt).
+  - Corrected launch accepted (`mode=ddp`, expected_sha `aab619470489f6221debcab4eb7861c0fbe2185d`), run_id `stage2_743726368eee4d12ae8b91ad04f1c965`.
+  - MCP `stage3_status` progressed to `completed`, exit code 0, completion receipt written.
+  - `source_digest`: `e41c666c890fe5546ac8fb29c1fad38781f3145a8508b16e3d6be936ce124252`; contract config JSON hash unchanged `00ed04f4...`.
+  - Training metrics: 1000 epochs, final loss `0.0001802879`, final recon `0.0001008433`, final overall collision `0.06924007256601494`; final layer used `[256,256,256]`; total wall time `88.652s` (cold/init + revival diagnostics overhead recorded).
+  - Checkpoint SHA256 `2b1bcf6b452599742e747d178822212829603e5c1327b8cb3229aa6487589f37`; SID SHA256 `1c5934c7266195776868d6feb0d3ebf21463aaf1d1639ef72e875fba8260b277`.
+  - Worker generated official gate receipt at `results/stage2_RQ-VAE/TIGER_2018_base_cbkrevive_rq/sid_quality_gate/1c5934c7266195776868d6feb0d3ebf21463aaf1d1639ef72e875fba8260b277.json`; verified with `verify_gate_receipt` (`allow=true`, `final_status=PASS`).
+  - Offline final diagnostics: `CANDIDATE_DIAGNOSIS.json`; gate baseline/candidate comparison: `GATE_COMPARISON.json`; verdict: `VERDICT.md`; report: `REPORT.md`.
+  - Public infra fingerprints after training: `INFRA_AFTER.sha256` is byte-identical to `INFRA_BEFORE.sha256`; no public Infra changes.
+  - No Stage4 T5 training was launched; loop stopped after acceptance per issue contract.

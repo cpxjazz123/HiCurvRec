@@ -1,0 +1,78 @@
+{
+  "schema": "genrec.issue1210.iteration_history/1",
+  "issue": 1210,
+  "rounds": [
+    {
+      "round": 1,
+      "candidate": "TIGER_2018_base_cbkrevive_rq",
+      "parent": "TIGER_2018_base_rq",
+      "parent_run_id": "stage2_44f3b441e874431c920aaeef9c9e64be",
+      "mechanism": "periodic data-driven dead-code revival (every 10 epochs) using current training residuals; no objective/assignment/config change",
+      "seed": 42,
+      "config": {
+        "EPOCHS": 1000,
+        "BATCH_SIZE_PER_RANK": 4096,
+        "CODEBOOK_NUM": 3,
+        "CODEBOOK_SIZE": [256, 256, 256],
+        "CODEBOOK_DIM": 32,
+        "LR": 0.001,
+        "WEIGHT_DECAY": 0.0001,
+        "VQ_TYPE": "vq",
+        "BETA": 0.25,
+        "SEED": 42,
+        "DDP_WORLD_SIZE": 4
+      },
+      "run_id": "stage2_743726368eee4d12ae8b91ad04f1c965",
+      "source_commit": "aab619470489f6221debcab4eb7861c0fbe2185d",
+      "overall_collapse": 0.06924007256601494,
+      "layer_used": [256, 256, 256],
+      "layer_capacity": [256, 256, 256],
+      "layer_utilization": [1.0, 1.0, 1.0],
+      "quant_error_diagnostic": 0.030933002194337512,
+      "effective_rank_diagnostic": 9.98286594713363,
+      "final_loss": 0.00018028789781965315,
+      "final_recon_mse": 0.00010084327368531376,
+      "final_quantization_loss_component": 0.00007944462413433939,
+      "layer_entropy_bits": [7.733753406183606, 7.294289539216382, 7.950378982598827],
+      "layer_max_bucket": [142, 278, 110],
+      "layer_max_bucket_fraction": [0.01431163071961298, 0.0280185446482564, 0.011086474501108648],
+      "checkpoint_sha256": "2b1bcf6b452599742e747d178822212829603e5c1327b8cb3229aa6487589f37",
+      "sid_sha256": "1c5934c7266195776868d6feb0d3ebf21463aaf1d1639ef72e875fba8260b277",
+      "gate_status": "PASS",
+      "gate_version": "issue1209.v1",
+      "gate_receipt": "results/research/issue1210/gate_receipt.json",
+      "metrics_log": "results/stage2_RQ-VAE/_runs/stage2_743726368eee4d12ae8b91ad04f1c965/TIGER_2018_base_cbkrevive_rq/result/logs/training_metrics.jsonl",
+      "native_log": "results/stage2_RQ-VAE/_runs/stage2_743726368eee4d12ae8b91ad04f1c965/TIGER_2018_base_cbkrevive_rq/result/logs/train_migrated.log",
+      "training_wall_s": 88.652,
+      "implementation_verification": {
+        "unit_tests": "3 passed",
+        "reconstruction_degraded": false,
+        "sid_remapping": false,
+        "stage4_t5_launched": false
+      }
+    }
+  ],
+  "failed_candidates": [],
+  "baseline_comparison": {
+    "parent": {
+      "overall_collapse": 0.10451521870590608,
+      "layer_used": [117, 205, 256],
+      "layer_utilization": [0.45703125, 0.80078125, 1.0],
+      "layer_entropy_bits": [6.460760100744914, 6.996160249004752, 7.958323804455909],
+      "layer_max_bucket": [348, 273, 91],
+      "final_recon_mse": 0.00010668233153410256,
+      "gate_status": "FAIL",
+      "sid_sha256": "779dc3014aaa6422f51802f75305a390095edb5c19d8bb7a61e41e307adf1092"
+    },
+    "candidate": {
+      "overall_collapse": 0.06924007256601494,
+      "layer_used": [256, 256, 256],
+      "layer_utilization": [1.0, 1.0, 1.0],
+      "layer_entropy_bits": [7.733753406183606, 7.294289539216382, 7.950378982598827],
+      "layer_max_bucket": [142, 278, 110],
+      "final_recon_mse": 0.00010084327368531376,
+      "gate_status": "PASS",
+      "sid_sha256": "1c5934c7266195776868d6feb0d3ebf21463aaf1d1639ef72e875fba8260b277"
+    }
+  }
+}
