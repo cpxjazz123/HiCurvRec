@@ -1,4 +1,4 @@
-"""Stage2 launch gate: candidate recipe must match canonical base_rq baseline."""
+"""Stage2 launch gate: candidate recipe must match canonical TIGER baseline."""
 from __future__ import annotations
 
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "stage2_RQ-VAE").is_dir())
-BASE = ROOT / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_base_rq"
+BASE = ROOT / "stage2_RQ-VAE" / "baseline" / "TIGER_2018_base_cbkrevive_rq"
 
 
 def _candidate_copy(base_dir: Path, destination: Path) -> Path:

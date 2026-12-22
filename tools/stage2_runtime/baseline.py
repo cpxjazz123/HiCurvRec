@@ -1,7 +1,7 @@
 """The one permitted starting tree, and the copies made from it (Issue #121).
 
 Issue #121 fixes the baseline: every new mechanism starts from
-``/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_2018_base_rq`` and from
+``/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_2018_base_cbkrevive_rq`` and from
 nothing else. This module copies that tree for a candidate, records the
 provenance of both the baseline and the copy, refuses to continue when the
 source is missing or unreadable, and refuses a candidate whose output paths

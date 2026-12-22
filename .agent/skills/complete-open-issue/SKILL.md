@@ -505,10 +505,10 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
    归档目标重名时使用带时间戳的独立目录,禁止覆盖、合并或删除既有归档。
 4. 同步仍需使用的路径常量、提示词与文档引用(§90);不改写历史运行的冻结证据。
    在 `INFRA.md` 记录旧路径 → 归档路径、执行命令及结果,并评论到 issue。
-5. 核对顶层不再残留任何旧机制目录后,才可从唯一来源 `baseline/TIGER_2018_beh_rq`
+5. 核对顶层不再残留任何旧机制目录后,才可从唯一来源 `baseline/TIGER_2018_base_cbkrevive_rq`
    复制新候选并设置 `ARM_NAME`,保持顶层仅一个活跃机制。归档未完成,禁止开始新机制探索或复制基线。
-   冻结基线共两棵、只读:`baseline/TIGER_2018_beh_rq`(迭代基线,2018 欧氏行为对比,R@10 0.1036)
-   与 `baseline/TIGER_2018_base_rq`(纯基线参照,R@10 0.0845);禁止重训二者。
+   冻结基线只保留 `baseline/TIGER_2018_base_cbkrevive_rq`;其余旧基线已移动至
+   `stage2_RQ-VAE/_archive/legacy_2026-12-22/baseline/` 只读存档,禁止重训。
 
 普通状态查询、当前机制的修复或续跑不触发此步骤;不得把正在推进的当前机制误归档。
 
@@ -522,7 +522,7 @@ cat  /home/wlia0047/ar57/wenyu/GeneRec/assets/manifest.json   # 若存在
 | 基线/对照 | 对照臂的 SID、recall、stage2_metrics 路径与 sha256 |
 | 解释器 | Stage0/1/3 用 `genrec_env/bin/python3.10`,Stage2 用 `genrec_env_v2/bin/python3.9`(CLAUDE.md §6–§8) |
 | 硬件 | `nvidia-smi` 可见卡数;四卡主机时端口 50202/50201 空闲,单卡主机由 launcher 自选端口(实测 50644 一类),无需手动占端口 |
-| 树 | 开始新机制前必须先按 §1.0a 归档全部旧机制,保留 `baseline/` 与 `_archive/`;十机制复现直接在 `stage2_RQ-VAE/reproduce/<ARM>/` 现有树上原地改代码,每个机制一棵、不重新复制(owner 2026-12-02);非十机制新臂才从只读的 `stage2_RQ-VAE/baseline/TIGER_2018_beh_rq` 复制候选树并只改 `ARM_NAME`(§19b/§90);`baseline/TIGER_2018_base_rq` 只作参照 |
+| 树 | 开始新机制前必须先按 §1.0a 归档全部旧机制,保留 `baseline/` 与 `_archive/`;十机制复现直接在 `stage2_RQ-VAE/reproduce/<ARM>/` 现有树上原地改代码,每个机制一棵、不重新复制(owner 2026-12-02);非十机制新臂才从只读的 `stage2_RQ-VAE/baseline/TIGER_2018_base_cbkrevive_rq` 复制候选树并只改 `ARM_NAME`(§19b/§90);其他旧基线仅作 `_archive/legacy_2026-12-22/baseline/` 下只读参照 |
 | 依赖 | `sympy`/`sympytorch` 等只在项目解释器里;装完复查 GPU |
 
 `INFRA.md` 每条写:`需求 → 命令 → 输出摘要 → sha256 → PASS / FAIL / INFRA_FAULT`。
