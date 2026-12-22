@@ -1,0 +1,204 @@
+{
+  "attention": {
+    "attention_mode": "direct_uniform",
+    "cancellation_valid_rows": 0,
+    "learnable_parameter_count": 0,
+    "near_zero_fused_valid_rows": 0,
+    "projection_count": 0,
+    "projection_weight_norms": {},
+    "scorer_weight_norms": {},
+    "uniform_attention": true,
+    "valid": {
+      "C4": {
+        "max": 0.3333333432674408,
+        "mean": 0.31751813456815603,
+        "min": 0.0,
+        "std": 0.07086335840194823
+      },
+      "K1,3": {
+        "max": 0.5,
+        "mean": 0.3411397835312314,
+        "min": 0.0,
+        "std": 0.03569109016893256
+      },
+      "P4": {
+        "max": 1.0,
+        "mean": 0.3413421102889451,
+        "min": 0.3333333432674408,
+        "std": 0.036579998993789414
+      }
+    },
+    "valid_rows": 9885,
+    "view_masking": {
+      "available_pattern_counts": {
+        "P4": 2,
+        "P4+K1,3": 467,
+        "P4+K1,3+C4": 9416,
+        "none": 37
+      },
+      "invalid_rows": 37,
+      "valid_rows": 9885,
+      "view_valid_counts": {
+        "C4": 9416,
+        "K1,3": 9883,
+        "P4": 9885
+      }
+    },
+    "zero_norm_input_rows": 0
+  },
+  "candidate_weight_decay": 0.0,
+  "candidate_weight_used": false,
+  "canonical_spec": "G_direct_uniform",
+  "canonical_views_contract": {
+    "cache_file_sha256": "932adddcffbfa2b3b35573078a811a2bfc79f87b25af7af26427216f20310a87",
+    "cache_path": "results/research/rq2_motif_predictive_value/rq2_dataset_cache.npz",
+    "schema": "genrec.motif_view_contract/1",
+    "view_sha256": {
+      "view_c4": "37c9bb05f0f60a556fdd61ca876bc4db99ff63e0c3103e9585ea7fd2ee7d98ff",
+      "view_k13": "d188c36962665cf90250ac6ff9cb461d9e35eb7c2ef22845f749e8e3c915fad5",
+      "view_p4": "629e73aa17bdad4bdd561046c0045061b46f5e17988175e3192605dae90d9228"
+    }
+  },
+  "content_digest": "44f4cd8e1b3324a4e2dc2c77eafd906082c4ed405f51ce96fa91ab15921031bf",
+  "coordinates": {
+    "effective_rank": 16.481308150806978,
+    "mean_pairwise_cos": 0.5008505582809448,
+    "norm_max": 1.0000001192092896,
+    "norm_mean": 1.0,
+    "norm_min": 0.9999998211860657,
+    "norm_std": 4.821067278726332e-08,
+    "top1_variance_fraction": 0.15512093302205798
+  },
+  "coverage": 0.9962709131223544,
+  "device": "cpu",
+  "fusion": {
+    "attention_mode": "direct_uniform",
+    "attention_scorers_frozen": false,
+    "available_pattern_counts": {
+      "P4": 2,
+      "P4+K1,3": 467,
+      "P4+K1,3+C4": 9416,
+      "none": 37
+    },
+    "batch_size": 0,
+    "cancellation_valid_rows": 0,
+    "candidate_weight_decay": 0.0,
+    "candidate_weight_used": false,
+    "catalog": 9913,
+    "continuous_supervision": {
+      "enabled": false,
+      "source_split": null,
+      "used_for_target": false
+    },
+    "direct_uniform": true,
+    "dropped_events": 0,
+    "epochs": 0,
+    "events": 24465,
+    "final_loss": null,
+    "finite_input": true,
+    "finite_output": true,
+    "fuse_normalize": true,
+    "initial_loss": null,
+    "learnable_parameter_count": 0,
+    "lr": 0.0,
+    "near_zero_fused_valid_rows": 0,
+    "normalization_epsilon": 1e-12,
+    "optimizer_steps": 0,
+    "optimizer_used": false,
+    "projection_count": 0,
+    "projection_normalize": false,
+    "ranking_loss": false,
+    "relation_loss_only": false,
+    "relation_loss_weight": 0.0,
+    "relation_supervision": false,
+    "relation_supervision_used": false,
+    "residual_alpha": null,
+    "structural_training": false,
+    "total_updates": 0,
+    "training_steps": 0,
+    "uniform_attention": true,
+    "updates_per_epoch": 0,
+    "view_masking": {
+      "available_pattern_counts": {
+        "P4": 2,
+        "P4+K1,3": 467,
+        "P4+K1,3+C4": 9416,
+        "none": 37
+      },
+      "invalid_rows": 37,
+      "valid_rows": 9885,
+      "view_valid_counts": {
+        "C4": 9416,
+        "K1,3": 9883,
+        "P4": 9885
+      }
+    },
+    "view_names": [
+      "P4",
+      "K1,3",
+      "C4"
+    ],
+    "view_normalize": true,
+    "weight_decay": 0.0,
+    "zero_norm_input_rows": 0
+  },
+  "geometry": "euclidean",
+  "header": {
+    "catalog_size": 9913,
+    "coord_dim": 32,
+    "embedding_sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b",
+    "event_count": 24465,
+    "fusion_batch_size": 0,
+    "fusion_epochs": 0,
+    "graph_sha256": "21307d052cf828eb9d26bfaa17da8eae885781f70723191c522986e2db5d6b3b",
+    "items_sha256": "d425d6649909167cb23dd5434c3af3495aaef59c373fb92a52a6bab8a715712d",
+    "second_order": 0.5,
+    "seed": 42,
+    "train_sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+  },
+  "lr": 0.0,
+  "relation_supervision": {
+    "cancellation_diagnostics": {
+      "cancellation_valid_rows": 0,
+      "near_zero_fused_valid_rows": 0,
+      "zero_norm_input_rows": 0
+    },
+    "direct_uniform": true,
+    "enabled": false,
+    "geometry": "euclidean",
+    "learnable_parameter_count": 0,
+    "projection_count": 0,
+    "ranking_loss": false,
+    "relation_loss_only": false,
+    "relation_supervision_used": false,
+    "structural_training": false,
+    "target_uses_relation_labels": false,
+    "training_steps": 0,
+    "uniform_attention": true,
+    "use_for_target": false,
+    "view_masking": {
+      "available_pattern_counts": {
+        "P4": 2,
+        "P4+K1,3": 467,
+        "P4+K1,3+C4": 9416,
+        "none": 37
+      },
+      "invalid_rows": 37,
+      "valid_rows": 9885,
+      "view_valid_counts": {
+        "C4": 9416,
+        "K1,3": 9883,
+        "P4": 9885
+      }
+    },
+    "view_names": [
+      "P4",
+      "K1,3",
+      "C4"
+    ]
+  },
+  "schema": "genrec.stage5.target_stats/1",
+  "spec": "G_direct_uniform",
+  "target_path": "/fs04/ar57/wenyu/GeneRec/results/research/motifgraphsid/stage5_targets/rq2_G_direct_uniform/target.npz",
+  "weight_decay": 0.0
+}
