@@ -174,8 +174,22 @@ export default function motifGraphSidLoop(pi: ExtensionAPI) {
 		const cwd = resolveCwd(ctx);
 		try {
 			const state = loadState(cwd);
-			if (!state.enabled || state.status === "done") return;
-			if (state.maxIterations > 0 && state.iteration >= state.maxIterations) return;
+			// Termination is controlled only by explicit /motif-loop off
+			// (state.enabled=false) or reaching maxIterations. A status:"done"
+			// written by an agent must never stop the mandatory loop early.
+			if (!state.enabled) return;
+			if (state.maxIterations > 0 && state.iteration >= state.maxIterations) {
+				if (state.status !== "done" || state.pendingContinuation) {
+					state.status = "done";
+					state.pendingContinuation = false;
+					writeState(cwd, state);
+				}
+				return;
+			}
+			if (state.status === "done") {
+				state.status = "continue";
+				writeState(cwd, state);
+			}
 			if (state.pendingContinuation) {
 				// Previous continuation was never acknowledged by agent_start.
 				// Retry the same round prompt without incrementing iteration/history.
