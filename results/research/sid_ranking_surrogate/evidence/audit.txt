@@ -1,0 +1,217 @@
+{
+  "dataset": "Amazon_2018_Instruments",
+  "dataset_assets": {
+    "items": {
+      "bytes": 3626132,
+      "exists": true,
+      "n_items": 9922,
+      "path": "results/stage0_build_parquet_2018/items.parquet",
+      "rows": 9922,
+      "sha256": "bec0dd070b4eb480413c84feeb7ab914ebb07ce0df6a43bfa8855aecc6143cc5"
+    },
+    "stage1_embeddings": {
+      "bytes": 30480512,
+      "exists": true,
+      "path": "stage1_GeneEmbedding/output_2018/sentence_t5.npy",
+      "sha256": "9203455102bb827891dd201add6c4fc6e479beadae4e9e055e6060befbf90a4b"
+    },
+    "test": {
+      "bytes": 980910,
+      "exists": true,
+      "n_users": 24772,
+      "path": "results/stage0_build_parquet_2018/test.parquet",
+      "rows": 24772,
+      "sha256": "d878decb22c1d289a197575f0c87c0ace11ba4dbcd90a5128a4c177e32c3d557"
+    },
+    "train": {
+      "bytes": 2917876,
+      "exists": true,
+      "n_users": 24772,
+      "path": "results/stage0_build_parquet_2018/train.parquet",
+      "rows": 131837,
+      "sha256": "813b24bee6dd0288b65cf0a17ee7febc76edd0721a41fd82ab4b85160b978790"
+    },
+    "valid": {
+      "bytes": 888539,
+      "exists": true,
+      "n_users": 24772,
+      "path": "results/stage0_build_parquet_2018/valid.parquet",
+      "rows": 24772,
+      "sha256": "c6d90d58435f0eac148ce88588de80557becaa8c6413859a67eed0a7c7d7180d"
+    }
+  },
+  "exclusions": [
+    {
+      "error": "illegal quantisation code at item 0 layer 1: 311 (capacity 256)",
+      "reason": "invalid_sid",
+      "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_f69fc37c970947efb1c748681f2c5b36/TIGER_2018_graphrecip_v40_l1cap_rq/result/item_sids.json",
+      "test_final_path": "results/stage3_T5Train/TIGER_2018_graphrecip_v40_l1cap_rq/logs/Amazon_2018_Instruments/Dec-13-2026_00-21-49/test_final.json"
+    },
+    {
+      "actual": "8c1b1dc602c8b202516b395c558ef1bf8aed048b84bf716f8420bdb3c1615729",
+      "declared": "fbb9a81e12fde171b8ac13f3c17565d96df599c70fa13cc6364caabe3b43ad91",
+      "reason": "sid_sha256_mismatch",
+      "sid_path": "/fs04/ar57/wenyu/GeneRec/results/stage2_RQ-VAE/_runs/stage2_bc22f15a99c84201843ddd69e9bbced1/TIGER_2018_guided_rq/result/item_sids.json",
+      "test_final_path": "results/stage3_T5Train/TIGER_2018_guided_rq/logs/Amazon_2018_Instruments/Dec-01-2026_20-32-04/test_final.json"
+    }
+  ],
+  "families": {
+    "adasid": 3,
+    "base": 7,
+    "behavior": 3,
+    "card": 2,
+    "diger": 3,
+    "drqcl": 2,
+    "flexcode": 2,
+    "geohrq": 1,
+    "graphbone": 1,
+    "graphcoord": 2,
+    "graphffl": 19,
+    "graphfrag": 1,
+    "graphgate": 1,
+    "graphhier": 1,
+    "graphhub": 1,
+    "graphm3": 28,
+    "graphm4": 16,
+    "graphrecip": 59,
+    "graphsq": 1,
+    "graphwedge": 11,
+    "grisrq": 2,
+    "hypervq": 1,
+    "hyprq": 2,
+    "lamia": 1,
+    "mmesid": 3,
+    "motifgraphsid": 158,
+    "pat": 2,
+    "prq": 1,
+    "reproduce_cost3": 20,
+    "reproduce_drqk": 4,
+    "reproduce_grit3": 4,
+    "reproduce_guided": 14,
+    "reproduce_hgrec3": 26,
+    "reproduce_letter5": 4,
+    "reproduce_qinco3": 3,
+    "reproduce_quasid2": 4,
+    "reproduce_r3": 3,
+    "reproduce_rot2": 11,
+    "resid": 1,
+    "rq": 1,
+    "rq2": 5,
+    "rqopq": 3,
+    "sdq": 1,
+    "simcit": 2,
+    "simrq": 1
+  },
+  "label_policy": "training labels must be identity-bound validation Recall@10 with label_kind=validation_recall@10; test_final test_recall@10 is never accepted as a label",
+  "n_candidates_gate_fail": 158,
+  "n_candidates_gate_pass": 283,
+  "n_candidates_strict_protocol": 227,
+  "n_candidates_with_repeated_sid_runs": 29,
+  "n_candidates_with_validation_label": 0,
+  "n_cv_groups": 45,
+  "n_duplicate_l2_partition_groups": 2,
+  "n_duplicate_l3_partition_groups": 0,
+  "n_duplicate_sid_sha_groups": 29,
+  "n_families": 45,
+  "n_items": 9922,
+  "n_runs_excluded_or_flagged": 2,
+  "n_runs_verified": 475,
+  "n_test_final_files_found": 477,
+  "n_unique_sid_sha256": 441,
+  "protocol_cohorts": {
+    "legacy_noncomparable": 229,
+    "strict_deterministic": 246
+  },
+  "schema": "genrec.sid_ranking_surrogate.label_audit/1",
+  "test_final_key_names": [
+    "archive_binding",
+    "archive_binding_note",
+    "archive_binding_sha256",
+    "best_checkpoint",
+    "checkpoint_sha256",
+    "evaluation_elapsed_s",
+    "evaluation_only",
+    "layer_hits",
+    "n_eval",
+    "per_user_rows",
+    "predictions",
+    "sid_path",
+    "sid_sha256",
+    "source_generation",
+    "stage2_checkpoint",
+    "stage2_checkpoint_sha256",
+    "stage2_export_manifest",
+    "stage2_export_manifest_sha256",
+    "stage2_run_id",
+    "stage2_source_tree",
+    "stage3_beam_search_sha256",
+    "stage3_checkpoint_sha256",
+    "stage3_completed_epochs",
+    "stage3_count_only",
+    "stage3_input_config",
+    "stage3_run_id",
+    "stage3_snapshot_commit",
+    "stage3_trainer_sha256",
+    "stage3_world_size",
+    "test_ndcg@10",
+    "test_ndcg@5",
+    "test_recall@10",
+    "test_recall@5"
+  ],
+  "validation_label_coverage": 0.0,
+  "validation_metric_events_in_training_metrics": [],
+  "validation_sources": {
+    "scanned_scope": "results/research/issue262/MATRIX.json + all 2018 Stage3 test_final/training logs",
+    "schema": "genrec.sid_ranking_surrogate.label_audit/1",
+    "usable_validation_labels_for_2018": 0,
+    "validation_sources_found": [
+      {
+        "arms": [
+          {
+            "arm": "TIGER_module_budget_prefix_rq",
+            "index": 102,
+            "validation_ndcg@10": 0.03194281550571263,
+            "validation_ndcg@5": 0.025688765803070127,
+            "validation_recall@10": 0.057643761207541916,
+            "validation_recall@5": 0.0381622242727067
+          },
+          {
+            "arm": "TIGER_periodic_budget_prefix_rq",
+            "index": 103,
+            "validation_ndcg@10": 0.031324229262892966,
+            "validation_ndcg@5": 0.024931760372334116,
+            "validation_recall@10": 0.0573129755044482,
+            "validation_recall@5": 0.03739619422343704
+          },
+          {
+            "arm": "TIGER_role_conditioned_l1_rq",
+            "index": 104,
+            "validation_ndcg@10": 0.02963427005665038,
+            "validation_ndcg@5": 0.023720105902666128,
+            "validation_recall@10": 0.05430108462891067,
+            "validation_recall@5": 0.03589895367259179
+          },
+          {
+            "arm": "TIGER_role_conditioned_l3_rq",
+            "index": 105,
+            "validation_ndcg@10": 0.0306349746480001,
+            "validation_ndcg@5": 0.024467220952448916,
+            "validation_recall@10": 0.05590278382283814,
+            "validation_recall@5": 0.0367346228172496
+          }
+        ],
+        "dataset": "Amazon_2023_Instruments",
+        "kind": "issue262_identity_bound_validation_records",
+        "path": "results/research/issue262/MATRIX.json",
+        "reason": "2023 dataset; never used as 2018 evidence (CLAUDE.md \u00a719g)",
+        "sha256": "905eff1d9aa5ae402e3f82f63e2fb8f28a1e4f2a212ed9c3729872e6c37f6793",
+        "usable_for_2018": false
+      }
+    ]
+  }
+}
+
+real	0m21.329s
+user	0m12.319s
+sys	0m2.001s
+EXIT_CODE=0

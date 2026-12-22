@@ -1,0 +1,84 @@
+F...F...........                                                         [100%]
+=================================== FAILURES ===================================
+_____ test_structural_and_gate_disambiguation_is_not_a_quantisation_layer ______
+
+tmp_path = PosixPath('/fs04/scratch2/ar57/wenyu/tmp/pytest-of-wlia0047/pytest-3331/test_structural_and_gate_disam0')
+
+    def test_structural_and_gate_disambiguation_is_not_a_quantisation_layer(tmp_path):
+        # Four items, two collide in first three codes; suffix makes the SID unique.
+        codes = np.asarray(
+            [
+                [0, 0, 1],
+                [0, 0, 1],
+                [1, 2, 3],
+                [2, 1, 0],
+            ],
+            dtype=np.int32,
+        )
+        disambig = np.asarray([768, 769, 768, 768], dtype=np.int64)
+        table, _ = _make_table(tmp_path, codes, disambig=disambig)
+        features, gate = F.structural_features(table)
+        assert features["l3_utilization"] == 3 / 256.0
+        assert features["gate_layer_utilization_min"] == 3 / 256.0
+        assert features["collision_l3"] == 0.25
+        assert features["disambig_distinct"] == 2.0
+        assert features["full_sid_collision"] == 0.0
+        assert features["disambig_unique_within_collision_group_frac"] == 1.0
+        assert gate["gate_version"] == "issue1209.v1"
+        # Utilization below 0.5 and collision above 0.4 must fail the gate.
+        assert gate["gate_pass"] is False
+>       assert any("collision" in r for r in gate["gate_fail_reasons"])
+E       assert False
+E        +  where False = any(<generator object test_structural_and_gate_disambiguation_is_not_a_quantisation_layer.<locals>.<genexpr> at 0x7fd6743e69b0>)
+
+tools/research/sid_ranking_surrogate/tests/test_features.py:62: AssertionError
+__________ test_sequence_predictability_signal_and_invalid_sequences ___________
+
+tmp_path = PosixPath('/fs04/scratch2/ar57/wenyu/tmp/pytest-of-wlia0047/pytest-3331/test_sequence_predictability_s0')
+
+    def test_sequence_predictability_signal_and_invalid_sequences(tmp_path):
+        # L1 class cycles deterministically 0 -> 1 -> 2 -> 0 for every user.
+        n_items = 12
+        codes = np.zeros((n_items, 3), dtype=np.int32)
+        for item in range(n_items):
+            codes[item, 0] = item // 4
+            codes[item, 1] = item % 4
+            codes[item, 2] = (item * 3) % 4
+        sequences = []
+        for user in range(30):
+            offset = user % 4
+            sequences.append(
+                [
+                    offset,
+                    4 + offset,
+                    8 + offset,
+                    (offset + 1) % 4,
+                    4 + (offset + 1) % 4,
+                    8 + (offset + 1) % 4,
+                    (offset + 2) % 4,
+                    4 + (offset + 2) % 4,
+                    8 + (offset + 2) % 4,
+                ]
+            )
+        context = F.build_behavior_context(
+            sequences,
+            n_items=n_items,
+            seed=11,
+            holdout_user_fraction=0.25,
+            pair_budget=8,
+            fit_transition_budget=400,
+            holdout_transition_budget=200,
+        )
+        features = F.sequence_features(codes, context)
+        assert features["seq_l1_accuracy"] > 0.8
+        assert features["seq_l1_nll_gain_bits"] > 0.0
+        assert features["seq_full_id_nll_bits"] >= 0.0
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tools/research/sid_ranking_surrogate/tests/test_features.py:261: Failed
+=========================== short test summary info ============================
+FAILED tools/research/sid_ranking_surrogate/tests/test_features.py::test_structural_and_gate_disambiguation_is_not_a_quantisation_layer - assert False
+ +  where False = any(<generator object test_structural_and_gate_disambiguation_is_not_a_quantisation_layer.<locals>.<genexpr> at 0x7fd6743e69b0>)
+FAILED tools/research/sid_ranking_surrogate/tests/test_features.py::test_sequence_predictability_signal_and_invalid_sequences - Failed: DID NOT RAISE <class 'ValueError'>
+2 failed, 14 passed in 0.87s

@@ -1,0 +1,133 @@
+F.F.F...........                                                         [100%]
+=================================== FAILURES ===================================
+_____ test_structural_and_gate_disambiguation_is_not_a_quantisation_layer ______
+
+tmp_path = PosixPath('/fs04/scratch2/ar57/wenyu/tmp/pytest-of-wlia0047/pytest-3329/test_structural_and_gate_disam0')
+
+    def test_structural_and_gate_disambiguation_is_not_a_quantisation_layer(tmp_path):
+        # Four items, two collide in first three codes; suffix makes the SID unique.
+        codes = np.asarray(
+            [
+                [0, 0, 1],
+                [0, 0, 1],
+                [1, 2, 3],
+                [2, 1, 0],
+            ],
+            dtype=np.int32,
+        )
+        disambig = np.asarray([768, 769, 768, 768], dtype=np.int64)
+        table, _ = _make_table(tmp_path, codes, disambig=disambig)
+        features, gate = F.structural_features(table)
+        assert features["l3_utilization"] == 3 / 256.0
+        assert features["gate_layer_utilization_min"] == 3 / 256.0
+        assert features["collision_l3"] == 0.25
+        assert features["disambig_distinct"] == 2.0
+        assert features["full_sid_collision"] == 0.0
+        assert features["disambig_unique_within_collision_group_frac"] == 1.0
+        assert gate["gate_version"] == "issue1209.v1"
+        # Utilization below 0.5 and collision above 0.4 must fail the gate.
+        assert gate["gate_pass"] is False
+>       assert any("collision" in r for r in gate["gate_fail_reasons"])
+E       assert False
+E        +  where False = any(<generator object test_structural_and_gate_disambiguation_is_not_a_quantisation_layer.<locals>.<genexpr> at 0x7f7de8048930>)
+
+tools/research/sid_ranking_surrogate/tests/test_features.py:62: AssertionError
+________________ test_feature_permutation_invariance_per_layer _________________
+
+tmp_path = PosixPath('/fs04/scratch2/ar57/wenyu/tmp/pytest-of-wlia0047/pytest-3329/test_feature_permutation_invar0')
+
+    def test_feature_permutation_invariance_per_layer(tmp_path):
+        rng = np.random.default_rng(123)
+        n_items = 40
+        codes = rng.integers(0, 8, size=(n_items, 3), dtype=np.int32)
+        # Ensure all items have some next item sequence.
+        sequences = [
+            [int(x) for x in rng.integers(0, n_items, size=6)] for _ in range(24)
+        ]
+        disambig = np.arange(n_items, dtype=np.int64) + 768
+        table, context, _ = _small_behavior(
+            tmp_path, codes, disambig, sequences
+        )
+        groups_before, gate_before = F.extract_feature_groups(table, context)
+        features_before = {k: dict(v) for k, v in groups_before.items()}
+    
+        # Consistent random bijection of code labels separately at each layer.
+        permutations = [rng.permutation(256)[:256] for _ in range(3)]
+        permuted_codes = np.stack(
+            [permutations[layer][codes[:, layer]] for layer in range(3)], axis=1
+        )
+        unique_suffix = np.unique(disambig)
+        suffix_map = {int(old): int(new) for old, new in zip(unique_suffix, rng.permutation(unique_suffix))}
+        permuted_disambig = np.asarray([suffix_map[int(v)] for v in disambig], dtype=np.int64)
+        table_perm, _ = _make_table(
+            tmp_path / "perm", permuted_codes, disambig=permuted_disambig
+        )
+        groups_after, gate_after = F.extract_feature_groups(table_perm, context)
+        for group in ("structural", "behavior", "sequence"):
+>           _assert_feature_dicts_close(features_before[group], groups_after[group])
+
+tools/research/sid_ranking_surrogate/tests/test_features.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = {'seq_full_id_accuracy': 0.0, 'seq_full_id_nll_bits': 21.710440125937616, 'seq_full_id_nll_gain_bits': -7.374593243012672, 'seq_l1_accuracy': 0.13333333333333333, ...}
+b = {'seq_full_id_accuracy': 0.0, 'seq_full_id_nll_bits': 21.710440125937616, 'seq_full_id_nll_gain_bits': -7.374593243012672, 'seq_l1_accuracy': 0.13333333333333333, ...}
+
+    def _assert_feature_dicts_close(a, b):
+        assert set(a) == set(b)
+        for key in a:
+            if a[key] is None or b[key] is None:
+                assert a[key] is None and b[key] is None, key
+            else:
+>               assert math.isclose(float(a[key]), float(b[key]), rel_tol=1e-12, abs_tol=1e-12), key
+E               AssertionError: seq_l3_accuracy
+E               assert False
+E                +  where False = <built-in function isclose>(0.1, 0.06666666666666667, rel_tol=1e-12, abs_tol=1e-12)
+E                +    where <built-in function isclose> = math.isclose
+E                +    and   0.1 = float(0.1)
+E                +    and   0.06666666666666667 = float(0.06666666666666667)
+
+tools/research/sid_ranking_surrogate/tests/test_features.py:36: AssertionError
+__________ test_sequence_predictability_signal_and_invalid_sequences ___________
+
+tmp_path = PosixPath('/fs04/scratch2/ar57/wenyu/tmp/pytest-of-wlia0047/pytest-3329/test_sequence_predictability_s0')
+
+    def test_sequence_predictability_signal_and_invalid_sequences(tmp_path):
+        # Deterministic transition 0 -> 1 -> 0 in item ids with distinct L1 codes.
+        n_items = 12
+        codes = np.zeros((n_items, 3), dtype=np.int32)
+        for item in range(n_items):
+            codes[item, 0] = item % 3
+            codes[item, 1] = (item // 3) % 2
+            codes[item, 2] = item % 2
+        sequences = []
+        for start in range(0, n_items, 2):
+            # Alternate between two items with different L1 codes.
+            item_a = start
+            item_b = (start + 1) % n_items
+            sequences.append([item_a, item_b] * 5)
+        context = F.build_behavior_context(
+            sequences,
+            n_items=n_items,
+            seed=11,
+            holdout_user_fraction=0.25,
+            pair_budget=8,
+            fit_transition_budget=200,
+            holdout_transition_budget=100,
+        )
+        codes_array = codes
+        features = F.sequence_features(codes_array, context)
+>       assert features["seq_l1_accuracy"] > 0.5
+E       assert 0.2777777777777778 > 0.5
+
+tools/research/sid_ranking_surrogate/tests/test_features.py:249: AssertionError
+=========================== short test summary info ============================
+FAILED tools/research/sid_ranking_surrogate/tests/test_features.py::test_structural_and_gate_disambiguation_is_not_a_quantisation_layer - assert False
+ +  where False = any(<generator object test_structural_and_gate_disambiguation_is_not_a_quantisation_layer.<locals>.<genexpr> at 0x7f7de8048930>)
+FAILED tools/research/sid_ranking_surrogate/tests/test_features.py::test_feature_permutation_invariance_per_layer - AssertionError: seq_l3_accuracy
+assert False
+ +  where False = <built-in function isclose>(0.1, 0.06666666666666667, rel_tol=1e-12, abs_tol=1e-12)
+ +    where <built-in function isclose> = math.isclose
+ +    and   0.1 = float(0.1)
+ +    and   0.06666666666666667 = float(0.06666666666666667)
+FAILED tools/research/sid_ranking_surrogate/tests/test_features.py::test_sequence_predictability_signal_and_invalid_sequences - assert 0.2777777777777778 > 0.5
+3 failed, 13 passed in 3.03s
