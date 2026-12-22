@@ -103,7 +103,7 @@ GRADIENT_CLIP_NORM  = CONFIG.GRADIENT_CLIP_NORM
 OPTIMIZER           = CONFIG.OPTIMIZER
 SEED                = CONFIG.SEED
 NUM_WORKERS         = CONFIG.NUM_WORKERS
- EVAL_INTERVAL       = CONFIG.EVAL_INTERVAL
+EVAL_INTERVAL       = CONFIG.EVAL_INTERVAL
 # Issue #1210 mechanism constant (not part of the frozen config JSON):
 # every 10 epochs, rank 0 revives codebook entries with zero assignments from
 # current training residuals and broadcasts the synchronized codebooks.
