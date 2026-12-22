@@ -1,0 +1,198 @@
+{
+  "aggregate_deltas_pp": {
+    "G_direct_uniform_minus_G": {
+      "test_ndcg@10": 0.2379767007050393,
+      "test_ndcg@5": 0.202682617266349,
+      "test_recall@10": 0.387534312933957,
+      "test_recall@5": 0.2704666559018243
+    },
+    "G_direct_uniform_minus_G9": {
+      "test_ndcg@10": 0.046494898777932336,
+      "test_ndcg@5": 0.018611779689425845,
+      "test_recall@10": -0.008073631519457669,
+      "test_recall@5": -0.10495720975294692
+    },
+    "G_direct_uniform_minus_G_full": {
+      "test_ndcg@10": 0.3959963672268238,
+      "test_ndcg@5": 0.3776821149532997,
+      "test_recall@10": 0.35927660261585587,
+      "test_recall@5": 0.3067979977393831
+    },
+    "G_direct_uniform_minus_G_uniform": {
+      "test_ndcg@10": -0.010107067982030593,
+      "test_ndcg@5": -0.01579770444979367,
+      "test_recall@10": -0.08880994671403297,
+      "test_recall@5": -0.13321492007104807
+    }
+  },
+  "candidate": {
+    "arm": "TIGER_2018_motifgraphsid_G_direct_uniform_rq",
+    "checkpoint_sha256": "0be25c1ae26fef3eaa888c976e3ddd03405edb48d3d5af960c16dad33764b890",
+    "count_only": true,
+    "layout": {
+      "eos_token_id": 792,
+      "vocab_size": 793
+    },
+    "metrics": {
+      "layer_hits": {
+        "L1": 24772,
+        "L1_first_loss": 0,
+        "L2": 12485,
+        "L2_first_loss": 12287,
+        "L2_given_L1": 0.5039964476021315,
+        "L3": 3446,
+        "L3_first_loss": 21326,
+        "L3_given_L2": 0.2760112134561474,
+        "full": 2483
+      },
+      "n_eval": 24772,
+      "stage3_checkpoint_sha256": "0be25c1ae26fef3eaa888c976e3ddd03405edb48d3d5af960c16dad33764b890",
+      "test_ndcg@10": 0.07445200975380854,
+      "test_ndcg@5": 0.06801231887325727,
+      "test_recall@10": 0.10023413531406426,
+      "test_recall@5": 0.08013079283061521
+    },
+    "sid_sha256": "f197e423917f35086fedd812bab6477c5af3aa29768147a6e5daab0cf8f3793e",
+    "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_G_direct_uniform_rq/logs/Amazon_2018_Instruments/Dec-22-2026_12-22-58/test_final.json",
+    "test_final_sha256": "4d0e9dbcd335c4e26e1ff23e9ba7a0db1b9cd74c4a893baa0db731dae7b68c22"
+  },
+  "controls": {
+    "G": {
+      "arm": "TIGER_2018_motifgraphsid_G_continuous_rq",
+      "checkpoint_sha256": "fd73079d249e8cbfff0244663b67792242383d1552bebbdce60cd528686fc478",
+      "count_only": true,
+      "layout": {
+        "eos_token_id": 783,
+        "vocab_size": 784
+      },
+      "metrics": {
+        "layer_hits": {
+          "L1": 16187,
+          "L1_first_loss": 8585,
+          "L2": 4282,
+          "L2_first_loss": 20490,
+          "L2_given_L1": 0.26453326743683203,
+          "L3": 3039,
+          "L3_first_loss": 21733,
+          "L3_given_L2": 0.7097150864082205,
+          "full": 2387
+        },
+        "n_eval": 24772,
+        "stage3_checkpoint_sha256": "fd73079d249e8cbfff0244663b67792242383d1552bebbdce60cd528686fc478",
+        "test_ndcg@10": 0.07207224274675815,
+        "test_ndcg@5": 0.06598549270059378,
+        "test_recall@10": 0.09635879218472469,
+        "test_recall@5": 0.07742612627159697
+      },
+      "sid_sha256": "f76f28a1dec90c437a20d9571f85ff646cefb1387992cd56051ee818bc48eed9",
+      "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_G_continuous_rq/logs/Amazon_2018_Instruments/Dec-22-2026_01-37-27/test_final.json",
+      "test_final_sha256": "fbf441aaad7f138d812fc21281ddca834fb7a19a8ca5f2fa46c2af146b920398"
+    },
+    "G9": {
+      "arm": "TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq",
+      "checkpoint_sha256": "a924d5ed2e649e0e850899000515ddb58874d903b691c491de608bf6e6e71344",
+      "count_only": true,
+      "layout": {
+        "eos_token_id": 788,
+        "vocab_size": 789
+      },
+      "metrics": {
+        "layer_hits": {
+          "L1": 21293,
+          "L1_first_loss": 3479,
+          "L2": 5155,
+          "L2_first_loss": 19617,
+          "L2_given_L1": 0.24209834217818063,
+          "L3": 3202,
+          "L3_first_loss": 21570,
+          "L3_given_L2": 0.6211445198836082,
+          "full": 2485
+        },
+        "n_eval": 24772,
+        "stage3_checkpoint_sha256": "a924d5ed2e649e0e850899000515ddb58874d903b691c491de608bf6e6e71344",
+        "test_ndcg@10": 0.07398706076602922,
+        "test_ndcg@5": 0.06782620107636302,
+        "test_recall@10": 0.10031487162925884,
+        "test_recall@5": 0.08118036492814468
+      },
+      "sid_sha256": "72e633b5d959e906c9ac56d8c8f245c8f0e1e2d5bbadfd48aedfa36db61c286b",
+      "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_G9_attention_kl_anchor_rq/logs/Amazon_2018_Instruments/Dec-22-2026_06-23-28/test_final.json",
+      "test_final_sha256": "47eb65b4fdc128ab83797bea960fcf345f384108f28548901e0ef7ef36eb1536"
+    },
+    "G_full": {
+      "arm": "TIGER_2018_motifgraphsid_G_full_rq",
+      "checkpoint_sha256": "b9827aba0d4c1c4f3e2b99a6d6767c2c61f14e33007717b3307971e789ba8e72",
+      "count_only": true,
+      "layout": {
+        "eos_token_id": 789,
+        "vocab_size": 790
+      },
+      "metrics": {
+        "layer_hits": {
+          "L1": 22561,
+          "L1_first_loss": 2211,
+          "L2": 5498,
+          "L2_first_loss": 19274,
+          "L2_given_L1": 0.2436948716812198,
+          "L3": 3204,
+          "L3_first_loss": 21568,
+          "L3_given_L2": 0.5827573663150236,
+          "full": 2394
+        },
+        "n_eval": 24772,
+        "stage3_checkpoint_sha256": "b9827aba0d4c1c4f3e2b99a6d6767c2c61f14e33007717b3307971e789ba8e72",
+        "test_ndcg@10": 0.0704920460815403,
+        "test_ndcg@5": 0.06423549772372428,
+        "test_recall@10": 0.0966413692879057,
+        "test_recall@5": 0.07706281285322138
+      },
+      "sid_sha256": "0ffca231021d867823a2b6f40e2febbdefb7a27ca80bb5ab409681e9249e131a",
+      "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_G_full_rq/logs/Amazon_2018_Instruments/Dec-22-2026_01-17-19/test_final.json",
+      "test_final_sha256": "818d7b424229446751cfe0e726bd2f4f77797865c8401f57d417d70a311b2b3d"
+    },
+    "G_uniform": {
+      "arm": "TIGER_2018_motifgraphsid_G_uniform_rq",
+      "checkpoint_sha256": "712813619fe0828fe8e978911185ca5327e1f40e52d45440eddd1841ce98ff96",
+      "count_only": true,
+      "layout": {
+        "eos_token_id": 790,
+        "vocab_size": 791
+      },
+      "metrics": {
+        "layer_hits": {
+          "L1": 21843,
+          "L1_first_loss": 2929,
+          "L2": 5305,
+          "L2_first_loss": 19467,
+          "L2_given_L1": 0.2428695691983702,
+          "L3": 3208,
+          "L3_first_loss": 21564,
+          "L3_given_L2": 0.604712535344015,
+          "full": 2505
+        },
+        "n_eval": 24772,
+        "stage3_checkpoint_sha256": "712813619fe0828fe8e978911185ca5327e1f40e52d45440eddd1841ce98ff96",
+        "test_ndcg@10": 0.07455308043362885,
+        "test_ndcg@5": 0.06817029591775521,
+        "test_recall@10": 0.10112223478120459,
+        "test_recall@5": 0.08146294203132569
+      },
+      "sid_sha256": "7a67459e16696e500bc3df5911ffaaf65889e48d555199b07095a4cb772d6fb0",
+      "test_final": "results/stage3_T5Train/TIGER_2018_motifgraphsid_G_uniform_rq/logs/Amazon_2018_Instruments/Dec-21-2026_21-34-54/test_final.json",
+      "test_final_sha256": "fc01b283a3140fae53ec6509f68cc4e84e55e7e282cde90f29effc94caf54483"
+    }
+  },
+  "issue": 1207,
+  "per_sample": {
+    "available": false,
+    "controls_per_sample": {
+      "G": "results/research/rq2_continuous_fusion/per_sample/G_top10_hits.npz",
+      "G_full": "results/research/rq2_continuous_fusion/per_sample/G_full_top10_hits.npz",
+      "G_uniform": "results/research/rq2_continuous_fusion/per_sample/G_uniform_top10_hits.npz"
+    },
+    "paired_test_deltas": "NOT_AVAILABLE for candidate vs controls (candidate per-sample vector missing); aggregate test delta reported above; validation per-event paired McNemar/bootstrap reported via Stage5 collect.",
+    "reason": "Stage4 MCP enforces GENREC_COUNT_ONLY=1; test_final has no predictions/rank0.jsonl or trace artifacts, so candidate per-sample test Top-10 hit vectors are not emitted by policy."
+  },
+  "schema": "genrec.issue1207.stage4/1",
+  "stage5_collect": null
+}

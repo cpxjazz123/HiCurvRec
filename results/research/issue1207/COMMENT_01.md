@@ -1,0 +1,6 @@
+Progress checkpoint (INFRA_MODE=FROZEN):
+
+- `G_direct_uniform` implemented in the existing Stage2 target MCP service/worker with no learnable projection/attention, no optimizer/training, and no relation-supervision/label reads. Dedicated tests: 3 passed; full Stage5 runtime suite: 48 passed.
+- Target generated via Stage2 MCP with `--verify-repeat`: two independent workers bitwise identical; target sha256 `927c1528b507c96e3c6250894303f1832c1afc1c0be13f7bdad72cee01f0b7d6`, content digest `44f4cd8e1b3324a4e2dc2c77eafd906082c4ed405f51ce96fa91ab15921031bf`, valid rows 9885, mask patterns `P4+K1,3+C4=9416, P4+K1,3=467, P4=2, none=37`, zero/cancellation rows 0.
+- Locked candidate tree copied with only ARM_NAME/target path-hash-digest changes; tree tests 18 passed; Stage3 RQ-VAE 4-card 1000-epoch run completed (`stage2_acc9e32d74dd47b183b75807c2ce5a10`), SID sha256 `f197e423917f35086fedd812bab6477c5af3aa29768147a6e5daab0cf8f3793e`, L1/L2/L3 distinct `3/314/8001`, L3 collision `0.19361015924208824` (< 0.40 gate), conditional G3 `5.201279`, L1 hard ER `0.017318`.
+- Stage4 T5 150-epoch deterministic dynamic-vocab training is running (4 cards); full test_final, Stage5 collect against G_uniform and G_full, and REPORT/VERDICT/closure follow.

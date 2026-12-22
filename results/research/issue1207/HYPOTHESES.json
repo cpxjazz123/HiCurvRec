@@ -5,8 +5,12 @@
     {
       "id": "H1207-1",
       "statement": "Learned projections are needed to align independent P4/K1,3/C4 SVD coordinate bases; direct normalized equal averaging without projections/training will underperform G_uniform on downstream T5 R@10.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "SUPPORTED",
+      "evidence": [
+        "results/research/issue1207/REPORT.md",
+        "results/research/issue1207/stage4_results.json",
+        "results/research/issue1207/structure_diagnostics.json"
+      ],
       "origin_issue": 1207,
       "opened_round": "r01",
       "last_update": "2026-12-22",
@@ -15,8 +19,12 @@
     {
       "id": "H1207-2",
       "statement": "Canonical view coordinates share enough item/sign geometry that direct normalized equal averaging without projections/training matches or exceeds the learned-projection G_uniform control on downstream T5 R@10.",
-      "status": "UNTESTED",
-      "evidence": [],
+      "status": "REFUTED",
+      "evidence": [
+        "results/research/issue1207/REPORT.md",
+        "results/research/issue1207/stage4_results.json",
+        "results/research/issue1207/stage4_test_final.json"
+      ],
       "origin_issue": 1207,
       "opened_round": "r01",
       "last_update": "2026-12-22",
@@ -28,6 +36,7 @@
       "status": "SUPPORTED",
       "evidence": [
         "results/research/issue1207/DIAGNOSIS.md",
+        "results/research/issue1207/structure_diagnostics.json",
         "results/research/motifgraphsid/stage5_targets/rq2_G_uniform/manifest.json"
       ],
       "origin_issue": 1207,

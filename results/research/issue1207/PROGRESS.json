@@ -1,19 +1,21 @@
 {
   "issue": 1207,
-  "commit": "0d581dcce1",
-  "state": "WORKING",
+  "commit": "pending-final-commit",
+  "state": "COMPLETED",
   "infra_mode": "FROZEN",
-  "done": [],
+  "done": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"],
   "reused": [
     "canonical_views:results/research/rq2_motif_predictive_value/rq2_dataset_cache.npz",
     "G_uniform:results/research/motifgraphsid/stage5_targets/rq2_G_uniform",
     "G_full:results/research/rq2_continuous_fusion/REPORT.md"
   ],
-  "not_run": ["C1-C7"],
+  "not_run": [
+    "candidate_test_per_sample_predictions (Stage4 MCP count-only policy; documented NOT_AVAILABLE)"
+  ],
   "failed": [],
   "infra_faults": [],
   "running": [],
-  "next_commands": ["implement G_direct_uniform in tools/stage5_runtime", "run Stage2 MCP generate --spec G_direct_uniform --verify-repeat"],
+  "next_commands": ["git push origin main", "gh issue comment/close 1207"],
   "blocked_by": null,
-  "updated_at": "2026-12-22T00:00:00Z"
+  "updated_at": "2026-12-22T12:45:00Z"
 }
