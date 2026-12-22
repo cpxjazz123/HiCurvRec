@@ -1,0 +1,43 @@
+{
+  "schema": "genrec.hypotheses/1",
+  "issue": 1210,
+  "inherited_from": "results/research/issue1209/HISTORICAL_AUDIT.json",
+  "hypotheses": [
+    {
+      "id": "H1210-1",
+      "statement": "L1/L2 codebook collapse is caused by dead-code lock-in after encoder residual drift; periodic data-driven revival of dead codebook entries using current training residual latents will restore and maintain >=128 used codes per layer.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue1210/BASELINE_DIAGNOSIS.json"
+      ],
+      "origin_issue": 1210,
+      "opened_round": "r01",
+      "last_update": "2026-12-22",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1210-0",
+      "statement": "Null: content geometry intrinsically supports <128 L1 code regions, so revived codes cannot remain occupied through genuine training without degrading quantization/reconstruction.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue1210/BASELINE_DIAGNOSIS.json"
+      ],
+      "origin_issue": 1210,
+      "opened_round": "r01",
+      "last_update": "2026-12-22",
+      "reopen_reason": null
+    },
+    {
+      "id": "H1210-2",
+      "statement": "Competing mechanism: collapse is driven by VQ commitment/codebook gradient imbalance, requiring an objective/gradient change rather than dead-entry revival.",
+      "status": "UNTESTED",
+      "evidence": [
+        "results/research/issue1210/BASELINE_DIAGNOSIS.json"
+      ],
+      "origin_issue": 1210,
+      "opened_round": "r01",
+      "last_update": "2026-12-22",
+      "reopen_reason": null
+    }
+  ]
+}

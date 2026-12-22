@@ -1,0 +1,40 @@
+{
+  "schema": "genrec.issue1210.prompt_update/1",
+  "issue": 1210,
+  "updated_at": "2026-12-22T02:24:00Z",
+  "scheduler_entry": {
+    "path": ".omp/extensions/motifgraphsid-iteration.ts",
+    "sha256": "2f017bd9cb87d2667021b45be447cec2afb13ec7ebf61cd69d05dfd36b6afe37",
+    "invocation": "buildPrompt(cwd, iteration, maxIterations, previous) reads PROMPT_REL via fs.readFileSync(templatePath) on every session_stop continuation; then replaces {{iteration}}, {{cap}}, {{previous_context}}",
+    "prompt_rel_line": 6,
+    "prompt_read_line": 90,
+    "placeholder_substitutions": [105, 106, 107],
+    "note": "No scheduler code was modified; the real prompt file read dynamically by the extension was replaced."
+  },
+  "prompt": {
+    "path": ".omp/motifgraphsid-iteration-prompt.md",
+    "before_sha256": "56823d51e2fa86c5f19253784a99b05735ef38385a2bdb5b469cbd43d20c8475",
+    "before_archive": "results/research/issue1210/prompt_before.md",
+    "after_sha256": "4f3df5de59e840b71e94779f731429652ccd482e8e91cb040e63fea080598822",
+    "placeholders_preserved": ["{{iteration}}", "{{cap}}", "{{previous_context}}"],
+    "required_contract_elements": [
+      "only TIGER no-structure-supervision codebook quality goal",
+      "3x256, overall collapse < 0.4, each layer >=128 used codes (>=0.5)",
+      "read full history archive and preserve failed results",
+      "parent selection and mechanism hypothesis before independent candidate",
+      "real deterministic Stage3 RQ-VAE via MCP and public gate receipt",
+      "no Stage4 T5 / no T5 Recall optimization",
+      "stop after first accepted candidate"
+    ]
+  },
+  "activation_evidence": {
+    "dynamic_read": true,
+    "live_state_after_update": {
+      "iteration": 162,
+      "maxIterations": 200,
+      "enabled": true,
+      "status": "continue"
+    },
+    "verification": "Prompt change is effective for the next extension buildPrompt call without reloading the extension because it is read from disk on every call; manual issue1210 iterations use this contract directly."
+  }
+}
