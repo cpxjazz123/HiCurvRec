@@ -71,6 +71,8 @@ SUPPORTED_SPECS = {
     "g12": "G12",
     "G13": "G13",
     "g13": "G13",
+    "G_direct_uniform": "G_direct_uniform",
+    "g_direct_uniform": "G_direct_uniform",
 }
 WORKER = Path(__file__).with_name("target_worker.py")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -497,6 +499,8 @@ TOOLS = {
         "G11 (G9 KL anchor with adaptive attention gated to relation-support items), "
         "G12 (G9 attention with KL anchor mean normalized over relation-support rows), "
         "G13 (G9 attention with KL anchor mean normalized over relation-non-support rows), "
+        "G_direct_uniform (direct normalized masked equal average of P4/K1,3/C4 "
+        "views; no learnable projection/attention and no structural training), "
         "G_full/G_p4/G_k13/G_c4/G_uniform (RQ2 continuous supervision on one "
         "structural view or uniform three-view fusion). "
         "Optional verify_repeat runs "

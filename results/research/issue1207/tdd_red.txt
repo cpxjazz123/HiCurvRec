@@ -1,0 +1,89 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________________ test_g_direct_uniform_spec_registered _____________________
+
+    def test_g_direct_uniform_spec_registered() -> None:
+>       assert service.SUPPORTED_SPECS["G_direct_uniform"] == "G_direct_uniform"
+E       KeyError: 'G_direct_uniform'
+
+tools/stage5_runtime/tests/test_stage5_direct_uniform.py:75: KeyError
+_________ test_direct_uniform_manual_reference_masks_zero_cancellation _________
+
+    def test_direct_uniform_manual_reference_masks_zero_cancellation() -> None:
+        raw, masks = _synthetic_inputs()
+        with mock.patch.object(torch.nn.Linear, "__init__", side_effect=AssertionError("no module")):
+            with mock.patch.object(torch.optim.Optimizer, "step", side_effect=AssertionError("no optimizer")):
+                with mock.patch.object(torch.optim.Optimizer, "zero_grad", side_effect=AssertionError("no optimizer")):
+>                   result = target_worker.direct_uniform_fusion(raw, masks)
+E                   AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'direct_uniform_fusion'
+
+tools/stage5_runtime/tests/test_stage5_direct_uniform.py:92: AttributeError
+___ test_direct_uniform_target_builder_has_no_relation_or_train_label_reads ____
+
+    def test_direct_uniform_target_builder_has_no_relation_or_train_label_reads() -> None:
+        base = Path(tempfile.mkdtemp(prefix="_direct_uniform_test_", dir=ROOT / "results/research/issue1207"))
+        try:
+            repo, cache, metadata = _synthetic_repo(base)
+            out = base / "out"
+            out.mkdir()
+            target_path = out / "target.npz"
+            stats_path = out / "stats.json"
+    
+            with mock.patch.object(
+                target_worker,
+                "load_continuous_relation_supervision",
+                side_effect=AssertionError("relation supervision must not be loaded"),
+            ), mock.patch.object(
+                target_worker,
+                "_load_train_events",
+                side_effect=AssertionError("train labels/events must not be loaded"),
+            ):
+>               result = target_worker.generate_target_from_repo(
+                    repo,
+                    cache,
+                    metadata,
+                    target_path,
+                    stats_path,
+                    spec="G_direct_uniform",
+                    epochs=None,
+                    batch_size=None,
+                    device="cpu",
+                )
+
+tools/stage5_runtime/tests/test_stage5_direct_uniform.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue1207/_direct_uniform_test_hkzwlipd/repo')
+cache_path = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue1207/_direct_uniform_test_hkzwlipd/repo/results/research/rq2_motif_predictive_value/rq2_dataset_cache.npz')
+metadata_path = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue1207/_direct_uniform_test_hkzwlipd/repo/results/research/rq2_motif_predictive_value/rq2_dataset_metadata.json')
+target_path = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue1207/_direct_uniform_test_hkzwlipd/out/target.npz')
+stats_path = PosixPath('/fs04/ar57/wenyu/GeneRec/results/research/issue1207/_direct_uniform_test_hkzwlipd/out/stats.json')
+
+    def generate_target_from_repo(
+        repo: Path,
+        cache_path: Path,
+        metadata_path: Path,
+        target_path: Path,
+        stats_path: Path,
+        *,
+        spec: str = "A",
+        epochs: int | None = None,
+        batch_size: int | None = None,
+        device: str | None = None,
+        lr: float | None = None,
+        weight_decay: float | None = None,
+    ) -> dict:
+        """Build one canonical target artifact from an exact-hash view cache."""
+        spec = str(spec or "A")
+        if spec not in SUPPORTED_SPECS:
+>           raise ValueError(
+                f"Stage5: unsupported target spec {spec!r}; supported={sorted(SUPPORTED_SPECS)}"
+            )
+E           ValueError: Stage5: unsupported target spec 'G_direct_uniform'; supported=['A', 'E', 'F', 'G', 'G1', 'G10', 'G11', 'G12', 'G13', 'G1_G2', 'G1_uniform', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G_c4', 'G_full', 'G_k13', 'G_p4', 'G_uniform', 'g1', 'g10', 'g11', 'g12', 'g13', 'g1_g2', 'g1_uniform', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g_c4', 'g_full', 'g_k13', 'g_p4', 'g_uniform', 'v3']
+
+tools/stage5_runtime/target_worker.py:2448: ValueError
+=========================== short test summary info ============================
+FAILED tools/stage5_runtime/tests/test_stage5_direct_uniform.py::test_g_direct_uniform_spec_registered - KeyError: 'G_direct_uniform'
+FAILED tools/stage5_runtime/tests/test_stage5_direct_uniform.py::test_direct_uniform_manual_reference_masks_zero_cancellation - AttributeError: module 'tools.stage5_runtime.target_worker' has no attribute 'direct_uniform_fusion'
+FAILED tools/stage5_runtime/tests/test_stage5_direct_uniform.py::test_direct_uniform_target_builder_has_no_relation_or_train_label_reads - ValueError: Stage5: unsupported target spec 'G_direct_uniform'; supported=['A', 'E', 'F', 'G', 'G1', 'G10', 'G11', 'G12', 'G13', 'G1_G2', 'G1_uniform', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G_c4', 'G_full', 'G_k13', 'G_p4', 'G_uniform', 'g1', 'g10', 'g11', 'g12', 'g13', 'g1_g2', 'g1_uniform', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g_c4', 'g_full', 'g_k13', 'g_p4', 'g_uniform', 'v3']
+3 failed in 3.00s

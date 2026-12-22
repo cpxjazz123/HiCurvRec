@@ -87,6 +87,8 @@ SUPPORTED_SPECS = {
     "g12": "G12",
     "G13": "G13",
     "g13": "G13",
+    "G_direct_uniform": "G_direct_uniform",
+    "g_direct_uniform": "G_direct_uniform",
 }
 _CONTINUOUS_COMMON = {
     "view_names": ("P4", "K1,3", "C4"),
@@ -240,6 +242,12 @@ CONTINUOUS_SPEC_VIEWS = {
         "attention_kl_weight": 1.0,
         "kl_anchor_non_support_only": True,
     },
+    "G_direct_uniform": {
+        **_CONTINUOUS_COMMON,
+        "uniform_attention": True,
+        "direct_uniform": True,
+        "structural_training": False,
+    },
 }
 CACHE_KEY_BY_VIEW = {
     "P4": "view_p4",
@@ -289,6 +297,10 @@ def continuous_spec_view_config(spec: str) -> dict:
         "kl_anchor_non_support_only": bool(
             config.get("kl_anchor_non_support_only", False)
         ),
+        "direct_uniform": bool(config.get("direct_uniform", False)),
+        "structural_training": bool(
+            config.get("structural_training", True)
+        ),
     }
 
 
@@ -301,6 +313,8 @@ def _geometry_for_spec(canonical_spec: str) -> str:
 
 
 def _has_relation_supervision(canonical_spec: str) -> bool:
+    if canonical_spec == "G_direct_uniform":
+        return False
     return canonical_spec in ("E", "F") or canonical_spec in CONTINUOUS_SPEC_VIEWS
 
 RELATION_POOLS_REL = Path(
@@ -2428,6 +2442,226 @@ def _view_adapter(
     return ordered_views, ordered_masks
 
 
+def direct_uniform_fusion(
+    views,
+    valid,
+    *,
+    view_names: tuple[str, ...] | None = None,
+) -> dict:
+    """Direct normalized masked average with no learnable parameters/training.
+
+    Formula (issue 1207):
+      u_i^(m) = x_i^(m) / max(||x_i^(m)||_2, 1e-12)
+      a_i = sum_{m in M_i} u_i^(m) / |M_i|
+      z_i = a_i / max(||a_i||_2, 1e-12)
+    """
+    if len(views) != 3 or len(valid) != 3:
+        raise ValueError("Stage5: direct_uniform_fusion requires three views")
+    names = tuple(M.MOTIF_NAMES if view_names is None else view_names)
+    if len(names) != 3:
+        raise ValueError("Stage5: direct_uniform_fusion requires three view names")
+    arrays = [np.asarray(view, dtype=np.float32) for view in views]
+    masks = [np.asarray(mask, dtype=bool) for mask in valid]
+    shape = arrays[0].shape
+    if len(shape) != 2 or shape[1] != VIEW_DIM:
+        raise ValueError(
+            f"Stage5: direct uniform view must be (N, {VIEW_DIM}), got {shape}"
+        )
+    for array, mask in zip(arrays, masks):
+        if array.shape != shape:
+            raise ValueError("Stage5: direct uniform view shape mismatch")
+        if mask.shape != (shape[0],):
+            raise ValueError("Stage5: direct uniform mask shape mismatch")
+        if not np.isfinite(array).all():
+            raise ValueError("Stage5: direct uniform view has non-finite values")
+
+    with torch.no_grad():
+        views_t = [
+            torch.as_tensor(array, dtype=torch.float32, device="cpu")
+            for array in arrays
+        ]
+        masks_t = [
+            torch.as_tensor(mask, dtype=torch.bool, device="cpu")
+            for mask in masks
+        ]
+        normalized = []
+        input_norms = []
+        for view, mask in zip(views_t, masks_t):
+            norm = view.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+            input_norms.append(view.norm(dim=-1, keepdim=True).squeeze(-1))
+            normalized.append(
+                torch.where(
+                    mask.unsqueeze(-1),
+                    view / norm,
+                    torch.zeros_like(view),
+                )
+            )
+        mask_stack = torch.stack(masks_t, dim=1)
+        has_any = mask_stack.any(dim=1)
+        mask_float = mask_stack.to(dtype=torch.float32)
+        count = mask_float.sum(dim=1, keepdim=True).clamp_min(1.0)
+        weights = (mask_float / count) * has_any.unsqueeze(-1).to(torch.float32)
+        pre_fused = torch.stack(
+            [
+                weights[:, index:index + 1] * hidden
+                for index, hidden in enumerate(normalized)
+            ],
+            dim=1,
+        ).sum(dim=1)
+        pre_norm = pre_fused.norm(dim=-1, keepdim=True)
+        final_denom = pre_norm.clamp_min(1e-12)
+        fused = torch.where(
+            has_any.unsqueeze(-1),
+            pre_fused / final_denom,
+            torch.zeros_like(pre_fused),
+        )
+        coords = fused.detach().cpu().numpy().astype(np.float32)
+        valid_out = has_any.detach().cpu().numpy().astype(bool)
+        pre_norms = pre_norm.detach().cpu().numpy().reshape(-1).astype(np.float64)
+        weights_np = weights.detach().cpu().numpy().astype(np.float64)
+        input_norms_np = np.stack(
+            [item.detach().cpu().numpy() for item in input_norms], axis=1
+        ).astype(np.float64)
+        masks_np = np.stack(masks, axis=1)
+
+    coords[~valid_out] = 0.0
+    if not np.isfinite(coords).all():
+        raise RuntimeError("Stage5: direct uniform produced non-finite coords")
+    finite_input = bool(
+        np.isfinite(arrays[0]).all()
+        and np.isfinite(arrays[1]).all()
+        and np.isfinite(arrays[2]).all()
+    )
+    zero_norm_input_rows = int(np.sum((input_norms_np <= 1e-12) & masks_np))
+    near_zero_valid = (pre_norms <= 1e-12) & valid_out
+    near_zero_fused_valid_rows = int(near_zero_valid.sum())
+    nonzero_input = (input_norms_np > 1e-12) & masks_np
+    any_nonzero_input = nonzero_input.any(axis=1)
+    cancellation_valid_rows = int(
+        (near_zero_valid & any_nonzero_input).sum()
+    )
+    pattern_counts: dict[str, int] = {}
+    for row in range(shape[0]):
+        available = [
+            names[index]
+            for index in range(3)
+            if bool(masks_np[row, index])
+        ]
+        key = "+".join(available) if available else "none"
+        pattern_counts[key] = pattern_counts.get(key, 0) + 1
+
+    def _summary(values: np.ndarray) -> dict:
+        if values.size == 0:
+            return {"mean": None, "std": None, "min": None, "max": None}
+        return {
+            "mean": float(values.mean()),
+            "std": float(values.std()),
+            "min": float(values.min()),
+            "max": float(values.max()),
+        }
+
+    valid_weight_summary = {
+        names[index]: _summary(weights_np[valid_out, index])
+        for index in range(3)
+    }
+    view_masking = {
+        "valid_rows": int(valid_out.sum()),
+        "invalid_rows": int((~valid_out).sum()),
+        "available_pattern_counts": dict(sorted(pattern_counts.items())),
+        "view_valid_counts": {
+            names[index]: int(masks_np[:, index].sum())
+            for index in range(3)
+        },
+    }
+    attention = {
+        "attention_mode": "direct_uniform",
+        "uniform_attention": True,
+        "projection_count": 0,
+        "projection_weight_norms": {},
+        "scorer_weight_norms": {},
+        "learnable_parameter_count": 0,
+        "valid_rows": int(valid_out.sum()),
+        "valid": valid_weight_summary,
+        "view_masking": view_masking,
+        "cancellation_valid_rows": cancellation_valid_rows,
+        "near_zero_fused_valid_rows": near_zero_fused_valid_rows,
+        "zero_norm_input_rows": zero_norm_input_rows,
+    }
+    fusion_stats = {
+        "attention_mode": "direct_uniform",
+        "direct_uniform": True,
+        "uniform_attention": True,
+        "projection_count": 0,
+        "learnable_parameter_count": 0,
+        "training_steps": 0,
+        "optimizer_steps": 0,
+        "optimizer_used": False,
+        "relation_supervision": False,
+        "relation_supervision_used": False,
+        "structural_training": False,
+        "ranking_loss": False,
+        "relation_loss_only": False,
+        "relation_loss_weight": 0.0,
+        "epochs": 0,
+        "batch_size": 0,
+        "lr": 0.0,
+        "weight_decay": 0.0,
+        "updates_per_epoch": 0,
+        "total_updates": 0,
+        "initial_loss": None,
+        "final_loss": None,
+        "view_normalize": True,
+        "fuse_normalize": True,
+        "normalization_epsilon": 1e-12,
+        "view_names": list(names),
+        "view_masking": view_masking,
+        "available_pattern_counts": dict(sorted(pattern_counts.items())),
+        "zero_norm_input_rows": zero_norm_input_rows,
+        "near_zero_fused_valid_rows": near_zero_fused_valid_rows,
+        "cancellation_valid_rows": cancellation_valid_rows,
+        "finite_input": finite_input,
+        "finite_output": bool(np.isfinite(coords).all()),
+        "attention_scorers_frozen": False,
+        "projection_normalize": False,
+        "residual_alpha": None,
+        "continuous_supervision": {
+            "enabled": False,
+            "used_for_target": False,
+            "source_split": None,
+        },
+    }
+    relation_supervision = {
+        "enabled": False,
+        "geometry": CONTINUOUS_GEOMETRY,
+        "ranking_loss": False,
+        "relation_loss_only": False,
+        "structural_training": False,
+        "target_uses_relation_labels": False,
+        "relation_supervision_used": False,
+        "use_for_target": False,
+        "view_names": list(names),
+        "uniform_attention": True,
+        "direct_uniform": True,
+        "projection_count": 0,
+        "learnable_parameter_count": 0,
+        "training_steps": 0,
+        "view_masking": view_masking,
+        "cancellation_diagnostics": {
+            "zero_norm_input_rows": zero_norm_input_rows,
+            "near_zero_fused_valid_rows": near_zero_fused_valid_rows,
+            "cancellation_valid_rows": cancellation_valid_rows,
+        },
+    }
+    return {
+        "coords": coords,
+        "valid": valid_out,
+        "attention": attention,
+        "fusion_stats": fusion_stats,
+        "relation_supervision": relation_supervision,
+        "view_masking": view_masking,
+    }
+
+
 def generate_target_from_repo(
     repo: Path,
     cache_path: Path,
@@ -2463,9 +2697,14 @@ def generate_target_from_repo(
         raise RuntimeError(
             f"Stage5: metadata view_dim={expected_view_dim} disagrees with {VIEW_DIM}"
         )
+    direct_uniform_value = canonical_spec == "G_direct_uniform"
     train_path = repo / "results/stage0_build_parquet_2018/train.parquet"
     expected_train_sha = metadata.get("train_sha256")
-    if expected_train_sha and sha256_file(train_path) != str(expected_train_sha):
+    if (
+        not direct_uniform_value
+        and expected_train_sha
+        and sha256_file(train_path) != str(expected_train_sha)
+    ):
         raise RuntimeError(
             "Stage5: train.parquet sha256 disagrees with canonical metadata"
         )
@@ -2492,15 +2731,26 @@ def generate_target_from_repo(
         }
     view_names = tuple(spec_view_config["view_names"])
     view_list, mask_list = _view_adapter(views, valids, view_names=view_names)
-    anchor_ids, target_ids, catalog_ids = _load_train_events(repo)
-    if int(anchor_ids.min(initial=0)) < 0:
-        raise RuntimeError("Stage5: negative anchor id")
     item_count = int(view_list[0].shape[0])
-    if (
-        anchor_ids.size
-        and max(int(anchor_ids.max()), int(target_ids.max())) >= item_count
-    ):
-        raise RuntimeError("Stage5: event item id outside canonical view item range")
+    if direct_uniform_value:
+        if "catalog_ids" not in arrays:
+            raise RuntimeError("Stage5: canonical cache lacks catalog_ids")
+        catalog_ids = np.asarray(arrays["catalog_ids"], dtype=np.int64)
+        anchor_ids = np.zeros(0, dtype=np.int64)
+        target_ids = np.zeros(0, dtype=np.int64)
+        event_count_value = int(metadata.get("train_events", 0))
+    else:
+        anchor_ids, target_ids, catalog_ids = _load_train_events(repo)
+        if int(anchor_ids.min(initial=0)) < 0:
+            raise RuntimeError("Stage5: negative anchor id")
+        if (
+            anchor_ids.size
+            and max(int(anchor_ids.max()), int(target_ids.max())) >= item_count
+        ):
+            raise RuntimeError(
+                "Stage5: event item id outside canonical view item range"
+            )
+        event_count_value = int(len(anchor_ids))
     expected_catalog = metadata.get("catalog_size")
     if expected_catalog is not None and int(expected_catalog) != int(len(catalog_ids)):
         raise RuntimeError(
@@ -2508,19 +2758,26 @@ def generate_target_from_repo(
             f"{len(catalog_ids)} != {expected_catalog}"
         )
 
-    epochs_value = int(M.FUSION_EPOCHS if epochs is None else epochs)
-    batch_value = int(M.FUSION_BATCH_SIZE if batch_size is None else batch_size)
-    lr_value = float(M.FUSION_LR if lr is None else lr)
-    weight_decay_value = float(
-        M.FUSION_WEIGHT_DECAY if weight_decay is None else weight_decay
-    )
-    device_value = str(
-        device
-        if device is not None
-        else ("cuda:0" if torch.cuda.is_available() else "cpu")
-    )
-    if epochs_value <= 0 or batch_value <= 0:
-        raise ValueError("Stage5: epochs and batch_size must be positive")
+    if direct_uniform_value:
+        epochs_value = 0
+        batch_value = 0
+        lr_value = 0.0
+        weight_decay_value = 0.0
+        device_value = "cpu"
+    else:
+        epochs_value = int(M.FUSION_EPOCHS if epochs is None else epochs)
+        batch_value = int(M.FUSION_BATCH_SIZE if batch_size is None else batch_size)
+        lr_value = float(M.FUSION_LR if lr is None else lr)
+        weight_decay_value = float(
+            M.FUSION_WEIGHT_DECAY if weight_decay is None else weight_decay
+        )
+        device_value = str(
+            device
+            if device is not None
+            else ("cuda:0" if torch.cuda.is_available() else "cpu")
+        )
+        if epochs_value <= 0 or batch_value <= 0:
+            raise ValueError("Stage5: epochs and batch_size must be positive")
 
     torch.use_deterministic_algorithms(True, warn_only=True)
     attention_value = None
@@ -2532,7 +2789,24 @@ def generate_target_from_repo(
     }
     candidate_weight = None
     candidate_weight_decay_value = float(M.CANDIDATE_WEIGHT_DECAY)
-    if canonical_spec in CONTINUOUS_SPEC_VIEWS:
+    if direct_uniform_value:
+        direct_result = direct_uniform_fusion(
+            view_list, mask_list, view_names=view_names
+        )
+        coords = direct_result["coords"]
+        valid = direct_result["valid"]
+        fusion_stats = dict(direct_result["fusion_stats"])
+        fusion_stats.update({
+            "events": int(event_count_value),
+            "dropped_events": 0,
+            "catalog": int(len(catalog_ids)),
+            "candidate_weight_used": False,
+            "candidate_weight_decay": 0.0,
+        })
+        attention_value = direct_result["attention"]
+        relation_supervision_value = direct_result["relation_supervision"]
+        candidate_weight_decay_value = 0.0
+    elif canonical_spec in CONTINUOUS_SPEC_VIEWS:
         continuous_data = load_continuous_relation_supervision(repo)
         relation_ids = np.asarray(
             continuous_data["item_ids"], dtype=np.int64
@@ -2635,7 +2909,7 @@ def generate_target_from_repo(
             kl_anchor_non_support_only=kl_anchor_non_support_only_value,
             epochs=epochs_value,
             batch_size=batch_value,
-            event_count=int(len(anchor_ids)),
+            event_count=int(event_count_value),
             lr=lr_value,
             weight_decay=weight_decay_value,
             seed=int(M.SEED),
@@ -2647,7 +2921,7 @@ def generate_target_from_repo(
         valid = relation_result["valid"]
         fusion_stats = dict(relation_result["fusion_stats"])
         fusion_stats.update({
-            "events": int(len(anchor_ids)),
+            "events": int(event_count_value),
             "dropped_events": 0,
             "catalog": int(len(catalog_ids)),
             "candidate_weight_used": False,
@@ -2729,7 +3003,7 @@ def generate_target_from_repo(
             relation_data["pools"],
             epochs=epochs_value,
             batch_size=batch_value,
-            event_count=int(len(anchor_ids)),
+            event_count=int(event_count_value),
             lr=lr_value,
             weight_decay=weight_decay_value,
             seed=int(M.SEED),
@@ -2744,7 +3018,7 @@ def generate_target_from_repo(
         valid = relation_result["valid"]
         fusion_stats = dict(relation_result["fusion_stats"])
         fusion_stats.update({
-            "events": int(len(anchor_ids)),
+            "events": int(event_count_value),
             "dropped_events": 0,
             "catalog": int(len(catalog_ids)),
             "candidate_weight_used": False,
@@ -2825,7 +3099,9 @@ def generate_target_from_repo(
     if not valid.any():
         raise RuntimeError("Stage5: target has no valid item")
     valid_norms = np.linalg.norm(coords[valid], axis=1)
-    if not np.isfinite(valid_norms).all() or (valid_norms <= 1e-12).any():
+    if not np.isfinite(valid_norms).all():
+        raise RuntimeError("Stage5: invalid fused target norm")
+    if not direct_uniform_value and (valid_norms <= 1e-12).any():
         raise RuntimeError("Stage5: invalid fused target norm")
 
     item_ids = np.arange(item_count, dtype=np.int64)
@@ -2839,7 +3115,7 @@ def generate_target_from_repo(
         "second_order": float(M.SECOND_ORDER),
         "fusion_epochs": int(epochs_value),
         "fusion_batch_size": int(batch_value),
-        "event_count": int(len(anchor_ids)),
+        "event_count": int(event_count_value),
         "catalog_size": int(len(catalog_ids)),
     }
     digest = M.compute_target_digest(
@@ -2863,7 +3139,7 @@ def generate_target_from_repo(
         "second_order": np.array(float(M.SECOND_ORDER), dtype=np.float64),
         "fusion_epochs": np.array(int(epochs_value), dtype=np.int64),
         "fusion_batch_size": np.array(int(batch_value), dtype=np.int64),
-        "event_count": np.array(int(len(anchor_ids)), dtype=np.int64),
+        "event_count": np.array(int(event_count_value), dtype=np.int64),
         "catalog_size": np.array(int(len(catalog_ids)), dtype=np.int64),
         "curvature": np.array(1.0, dtype=np.float64),
         "temperature": np.array(1.0, dtype=np.float64),
