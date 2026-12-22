@@ -17,10 +17,11 @@ from pathlib import Path
 
 #: The only tree a new mechanism may be built from. The owner moved the frozen samples under
 #: ``stage2_RQ-VAE/baseline/`` on 2026-11-15 and replaced them with the 2018 trees on 2026-11-29;
-#: the pure content baseline became the sole copy source on 2026-12-16;
+#: the pure content baseline became the sole copy source on 2026-12-16; on 2026-12-22 the owner
+#: designated ``TIGER_2018_base_cbkrevive_rq`` as the unified TIGER baseline;
 #: the path is absolute on purpose so a stale copy cannot
 #: be picked up by accident.
-CANONICAL_BASELINE = Path("/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_2018_base_rq")
+CANONICAL_BASELINE = Path("/home/wlia0047/ar57/wenyu/GeneRec/stage2_RQ-VAE/baseline/TIGER_2018_base_cbkrevive_rq")
 
 #: Files that belong to a run, not to a source tree.
 _RUN_ARTIFACTS = ("logs", "results", "dataset", "__pycache__", "ckpt")
